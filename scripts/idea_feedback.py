@@ -48,9 +48,10 @@ FAILURES
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--agent", required=True)
+    ap.add_argument("--round", default="1", choices=["1", "1b"])
     a = ap.parse_args()
-    ideas = {i.id: i for i in load_jsonl(IDEAS / "raw" / f"{a.agent}_r1.jsonl")}
-    chk = load_checks(IDEAS / "verification" / f"{a.agent}_r1.csv")
+    ideas = {i.id: i for i in load_jsonl(IDEAS / "raw" / f"{a.agent}_r{a.round}.jsonl")}
+    chk = load_checks(IDEAS / "verification" / f"{a.agent}_r{a.round}.csv")
     bad = chk[~chk["verdict"].isin(PASS)]
     out_dir = IDEAS / "feedback"
     out_dir.mkdir(exist_ok=True)
@@ -64,7 +65,7 @@ def main() -> int:
             f"  problem: {EXPLAIN.get(r['verdict'], r['verdict'])}"
             + (f" (detail: {r['note']})" if r.get("note") else "")
         )
-    path = out_dir / f"{a.agent}_r1_feedback.md"
+    path = out_dir / f"{a.agent}_r{a.round}_feedback.md"
     path.write_text("\n".join(lines) + "\n")
     print(f"{path}: {len(bad)} failures of {len(chk)}")
     return 0

@@ -6,7 +6,8 @@ Usage:
         --answer runs/<stamp>_ideas-codex/codex.md
 
 Writes (all committed):
-    research/ideas/raw/<agent>_r<round>.md        full answer as returned
+    research/ideas/raw/<agent>_r<round>.md        full answer as returned (round 1b = supplementary
+                                                  new ideas, merged with round 1)
     research/ideas/raw/<agent>_r<round>.jsonl     validated ideas (one per line)
     research/ideas/verification/<agent>_r<round>.csv   one row per idea with the verdict
 Page cache: data/cache/pages (not committed).
@@ -17,6 +18,7 @@ from __future__ import annotations
 import argparse
 import csv
 import json
+import logging
 import shutil
 import sys
 from collections import Counter
@@ -31,9 +33,10 @@ IDEAS = REPO_ROOT / "research" / "ideas"
 
 
 def main() -> int:
+    logging.getLogger("pypdf").setLevel(logging.ERROR)  # malformed-PDF noise
     ap = argparse.ArgumentParser()
     ap.add_argument("--agent", required=True, choices=sorted(AGENT_PREFIX))
-    ap.add_argument("--round", type=int, default=1)
+    ap.add_argument("--round", default="1", choices=["1", "1b", "2"])
     ap.add_argument("--answer", type=Path, required=True)
     ap.add_argument("--workers", type=int, default=12)
     a = ap.parse_args()

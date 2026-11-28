@@ -40,8 +40,11 @@ def load(agent: str) -> AgentRounds:
     r2_text = (raw / f"{agent}_r2.md").read_text() if (raw / f"{agent}_r2.md").is_file() else ""
     return AgentRounds(
         agent=agent,
-        r1=load_jsonl(raw / f"{agent}_r1.jsonl"),
-        r1_checks=load_checks(ver / f"{agent}_r1.csv"),
+        r1=load_jsonl(raw / f"{agent}_r1.jsonl") + load_jsonl(raw / f"{agent}_r1b.jsonl"),
+        r1_checks=pd.concat(
+            [load_checks(ver / f"{agent}_r1.csv"), load_checks(ver / f"{agent}_r1b.csv")],
+            ignore_index=True,
+        ),
         r2=load_jsonl(raw / f"{agent}_r2.jsonl"),
         r2_checks=load_checks(ver / f"{agent}_r2.csv"),
         retracted=parse_retractions(r2_text),
