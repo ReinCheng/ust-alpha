@@ -36,7 +36,7 @@ def main() -> int:
     logging.getLogger("pypdf").setLevel(logging.ERROR)  # malformed-PDF noise
     ap = argparse.ArgumentParser()
     ap.add_argument("--agent", required=True, choices=sorted(AGENT_PREFIX))
-    ap.add_argument("--round", default="1", choices=["1", "1b", "2"])
+    ap.add_argument("--round", default="1", choices=["1", "1b", "2", "3", "3fix"])
     ap.add_argument("--answer", type=Path, required=True)
     ap.add_argument("--workers", type=int, default=12)
     a = ap.parse_args()

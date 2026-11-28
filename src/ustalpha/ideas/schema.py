@@ -51,6 +51,7 @@ SourceType = Literal[
 ReadLevel = Literal["full", "abstract", "snippet"]
 Grade = Literal["A", "B", "C", "D", "E"]
 Relevance = Literal["direct", "transfer", "speculative"]
+SelfVerdict = Literal["keep", "maybe", "drop", ""]
 
 AGENT_PREFIX = {"codex": "CX", "grok": "GK", "agy": "GM", "claude": "CL"}
 MAX_QUOTE_WORDS = 25  # contract says 20; allow small overrun, flag above this
@@ -84,6 +85,15 @@ class Idea(BaseModel):
     intraday_relevance: Relevance
     costs_risks: str
     novel: bool
+    # Round 3 (multilingual hunt + self-judgment); optional so rounds 1-2 still parse.
+    source_language: str = "en"
+    quote_en: str = ""
+    self_plausibility: int | None = Field(default=None, ge=1, le=5)
+    self_novelty: int | None = Field(default=None, ge=1, le=5)
+    self_verdict: SelfVerdict = ""
+    self_reasoning: str = ""
+    testable_now: bool | None = None
+    quick_test: str = ""
 
     @field_validator("year", mode="before")
     @classmethod
