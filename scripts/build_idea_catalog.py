@@ -71,12 +71,22 @@ def main() -> int:
         lambda s: ",".join(sorted(set(s)))
     )
     cat["pass"] = cat["verdict"].isin(PASS)
+    themes_path = IDEAS / "themes.csv"
+    themes = pd.read_csv(themes_path) if themes_path.is_file() else pd.DataFrame(columns=["id"])
+    cat = (
+        cat.merge(themes[["id", "theme", "theme_name"]], on="id", how="left")
+        if len(themes)
+        else cat
+    )
+    if "theme" not in cat:
+        cat["theme"], cat["theme_name"] = "", ""
+    cat[["theme", "theme_name"]] = cat[["theme", "theme_name"]].fillna("unassigned")
     # evidence that is only the paper title proves the source exists, not that it supports the idea
     cat["quote_is_title"] = [
         title_similarity(q, t) >= QUOTE_TITLE_SIM or len(q.split()) <= 6
         for q, t in zip(cat["evidence_quote"], cat["source_title"], strict=True)
     ]
-    cols = ["id", "agent", "verdict", "pass", "quote_is_title", "round", "cluster", "cluster_size",
+    cols = ["id", "agent", "verdict", "pass", "quote_is_title", "round", "theme", "theme_name", "cluster", "cluster_size",
             "agents_in_cluster", "category", "title", "evidence_grade", "intraday_relevance",
             "horizon_min", "trade_type", "instruments", "data_access", "novel", "source_type",
             "source_title", "authors", "year", "url", "doi_or_arxiv", "read_level",
