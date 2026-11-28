@@ -38,7 +38,7 @@ Pulled by the earlier Gemini project from Databento `GLBX.MDP3` ($119.81 of the 
 | 5 | Extended session 18:00–07:00 ET | London/Asia moves, overnight drift | Databento |
 | 6 | CTD, conversion factor, futures DV01 per contract per day | bp-of-yield targets, DV01-neutral curves/flies | Bloomberg (or computed from CME deliverable lists + cash prices) |
 | 7 | Economic calendar with timestamp, actual, consensus | surprise and event-window signals | Bloomberg ECO (or a calendar vendor) |
-| 8 | Auction results (size, high yield, WI, tail, takedowns) | auction inverted-V signal | Treasury Fiscal Data API (free) |
+| 8 | Auction results (size, high yield, WI, tail, takedowns) | auction inverted-V signal | Treasury Fiscal Data API (free): `ustalpha.data.fiscal_auctions`, 2018→ ≈ 930 coupon auctions; lags ~4 weeks, history only |
 | 9 | Cash OTR intraday yields | cash legs, 7y/20y points, basis | Bloomberg (limited history) / BrokerTec via CME DataMine (licensed) |
 | 10 | New data after 2026-11-20 | the only clean out-of-sample | Databento, ongoing |
 
