@@ -16,7 +16,10 @@ python3 $F --doctor                                  # resolve binaries
 python3 $F --agent grok --tag lit-x --prompt-file research/briefs/x.md
 python3 $F --all --tag review-ofi --prompt-file brief.md --context src/features/ofi.py
 python3 $F --agent codex --mode edit --tag impl-ofi --prompt-file brief.md   # then: git diff
+python3 $F --all --tag rev --prompt-file b.md --skill ust-alpha-research  # inline a skill for every worker
 ```
+
+Project skills reach workers like this: codex and agy load `AGENTS.md` and `.agents/skills` (a link to `.claude/skills`) themselves. Grok loads project files only for folders trusted in Grok, so fleet always prepends `AGENTS.md` and the skill index to Grok's brief. `--skill NAME` inlines a whole SKILL.md for every worker; use it whenever a task depends on a skill. The exact brief each worker got is saved as `<agent>.prompt.md`.
 
 Each run writes `runs/<stamp>_<tag>/{prompt.md, <agent>.md, <agent>.log, summary.json}`.
 Run long jobs with Bash `run_in_background: true`; never poll.

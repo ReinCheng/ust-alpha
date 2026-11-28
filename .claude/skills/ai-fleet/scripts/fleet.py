@@ -98,6 +98,52 @@ READ_PREAMBLE = (
 )
 
 
+SKILLS_DIR = Path(".claude/skills")
+
+
+def skill_index(cwd: Path) -> list[tuple[str, str, Path]]:
+    """(name, description, path) for every project skill under <cwd>/.claude/skills."""
+    out = []
+    for f in sorted((cwd / SKILLS_DIR).glob("*/SKILL.md")):
+        meta = {}
+        lines = f.read_text().splitlines()
+        if lines and lines[0].strip() == "---":
+            for ln in lines[1:]:
+                if ln.strip() == "---":
+                    break
+                k, _, v = ln.partition(":")
+                meta[k.strip()] = v.strip()
+        out.append((meta.get("name", f.parent.name), meta.get("description", ""), f))
+    return out
+
+
+def project_context(cwd: Path, with_rules: bool, skills: list[str]) -> str:
+    """Project rules, skill index and inlined skills, for workers that do not load them.
+
+    Grok loads project files only for folders the user trusted in Grok, so it always gets
+    AGENTS.md and the skill index from here. `--skill NAME` inlines a full SKILL.md for
+    every agent, so a brief does not depend on a worker finding the skill on its own.
+    """
+    idx = skill_index(cwd)
+    names = {n for n, _, _ in idx}
+    unknown = sorted(set(skills) - names)
+    if unknown:
+        raise SystemExit(f"unknown --skill {unknown}; have {sorted(names)}")
+    parts = []
+    if with_rules and (cwd / "AGENTS.md").exists():
+        parts.append(
+            f'<project_rules file="AGENTS.md">\n{(cwd / "AGENTS.md").read_text()}</project_rules>'
+        )
+        lst = "\n".join(f"- {n} ({p.relative_to(cwd)}): {d}" for n, d, p in idx if n != "ai-fleet")
+        parts.append(
+            f"<project_skills>\nRead the SKILL.md of any skill that fits the task.\n{lst}\n</project_skills>"
+        )
+    for n, _, p in idx:
+        if n in skills:
+            parts.append(f'<skill name="{n}">\n{p.read_text()}</skill>')
+    return "\n\n".join(parts) + ("\n\n" if parts else "")
+
+
 def build_cmd(
     agent: str,
     binp: str,
@@ -227,6 +273,8 @@ def run_one(agent: str, a, prompt: str, run_dir: Path) -> dict:
     if err:
         res["error"] = "POLICY: " + err
         return res
+    prompt = project_context(a.cwd, agent == "grok", a.skill) + prompt
+    (run_dir / f"{agent}.prompt.md").write_text(prompt)
     cmd, stdin = build_cmd(agent, binp, a.mode, a.cwd, prompt, out, model, effort, a.timeout)
     t0 = time.time()
     try:
@@ -263,6 +311,12 @@ def main() -> int:
         default=[],
         help="file(s) whose contents are appended to the prompt",
     )
+    ap.add_argument(
+        "--skill",
+        action="append",
+        default=[],
+        help="project skill to inline in the brief for every agent (repeatable)",
+    )
     ap.add_argument("--cwd", type=Path, default=PROJECT_ROOT)
     ap.add_argument("--tag", default="task")
     ap.add_argument("--timeout", type=int, default=900, help="seconds per agent")
@@ -291,6 +345,8 @@ def main() -> int:
             if pol == "ok" and ag == "agy" and b:
                 pol = "ok" if agy_has_model(b, m) else "NOT AVAILABLE to current sign-in"
             print(f"{ag:6s} model={m:22s} effort={e!s:6s} policy={pol}  bin={b or 'NOT FOUND'}")
+        print("skills: " + ", ".join(n for n, _, _ in skill_index(a.cwd.resolve())))
+        print("grok gets AGENTS.md + skill index injected (it loads project files only if trusted)")
         return 0
 
     agents = AGENTS if a.all else (a.agent or [])
