@@ -1,6 +1,6 @@
 # Idea catalog (verified entries)
 
-196 verified ideas in 196 distinct clusters, from 4 researchers. Full table incl. unverified: `catalog.csv`. Grades: A peer-reviewed/central-bank rates-intraday evidence ... E rumour. Relevance: direct = tested on UST/rates <= 60m.
+246 verified ideas in 246 distinct clusters, from 4 researchers. Full table incl. unverified: `catalog.csv`. Grades: A peer-reviewed/central-bank rates-intraday evidence ... E rumour. Relevance: direct = tested on UST/rates <= 60m.
 
 
 ## order_flow (4)
@@ -29,7 +29,7 @@
 | GM-005 | Limit Order Book Volume Profile Heavy-Tail Skewness & POC | C | transfer | 5-30 | have_databento | [Heavy-Tailed Features and Empirical Analysis of the Limit Order Book V](https://arxiv.org/abs/1210.7215) |
 | GM-006 | Market Profile (TPO) Value Area & Acceptance/Rejection | C | transfer | 5-30 | have_databento | [ViperQ: Order Flow Pattern Recognition via Auction Market Theory for R](https://arxiv.org/abs/2609.13825) |
 
-## event_macro (9)
+## event_macro (14)
 
 | id | idea | grade | relevance | horizon | data | source |
 |---|---|---|---|---|---|---|
@@ -42,8 +42,13 @@
 | GK-029 | Powell press conference fades the 2:00pm two-year move | C | direct | 30-45 | have_databento | [The market impact of the Fed press conference](https://cepr.org/voxeu/columns/market-impact-fed-press-conference) |
 | GK-030 | Statement minute is not the last word on guidance | C | direct | 5-30 | have_databento | [The market impact of the Fed press conference](https://cepr.org/voxeu/columns/market-impact-fed-press-conference) |
 | GM-047 | FRED + ALFRED Vintage Point-in-Time Macro MCP Server | D | direct | daily conditioner | free | [fred-mcp](https://github.com/mcpwright/fred-mcp) |
+| GK-064 | European data already in the Bund | E | speculative | 5-30 | databento_buy | [Getting into treasury bonds-notes futures (US/EU)](https://www.elitetrader.com/et/threads/getting-into-treasury-bonds-notes-futures-us-eu.355311/) |
+| GK-083 | Auction then minutes, one hour apart | E | speculative | 30-60 | free | [FOMC Minutes Wednesday: reading a pre-NFP document in a post-NFP marke](https://www.elitetrader.com/et/threads/fomc-minutes-wednesday-reading-a-pre-nfp-document-in-a-post-nfp-market.391563/) |
+| GK-084 | Stale minutes after a payrolls shock | E | speculative | 5-20 | have_databento | [FOMC Minutes Wednesday: reading a pre-NFP document in a post-NFP marke](https://www.elitetrader.com/et/threads/fomc-minutes-wednesday-reading-a-pre-nfp-document-in-a-post-nfp-market.391563/) |
+| GK-085 | ISM prices-paid, not the headline | E | speculative | 5-30 | have_databento | [Two numbers that matter more than headlines this week: ISM prices paid](https://www.elitetrader.com/et/threads/two-numbers-that-matter-more-than-headlines-this-week-ism-prices-paid-auction-tails.391564/) |
+| GK-104 | Small surprises still move the ten-year | E | speculative | 5-15 | have_databento | [The 10-year Treasury yield has been super sensitive](https://x.com/NickTimiraos/status/1879558051537236092) |
 
-## auction_supply (13)
+## auction_supply (20)
 
 | id | idea | grade | relevance | horizon | data | source |
 |---|---|---|---|---|---|---|
@@ -59,9 +64,16 @@
 | GK-022 | Doubled long-end liquidity buybacks are a calendar bid | D | speculative | 30-60 | free | [Remarks by PDO Assistant Secretary McMaster Before the 2025 Annual Pri](https://home.treasury.gov/news/press-releases/sb0267) |
 | GK-032 | Monday 3:00pm financing estimates lead the Wednesday refunding | D | direct | 30 | free | [Most Recent Quarterly Refunding Documents](https://home.treasury.gov/policy-issues/financing-the-government/quarterly-refunding/most-recent-quarterly-refunding-documents) |
 | GK-033 | Wednesday 8:30am refunding statement is a data-time event | D | direct | 15-30 | free | [Most Recent Quarterly Refunding Documents](https://home.treasury.gov/policy-issues/financing-the-government/quarterly-refunding/most-recent-quarterly-refunding-documents) |
+| GK-068 | Buyback eligible list at 11:00 ET | D | speculative | 30-60 | free | [FAQs about Treasury Securities Buybacks](https://www.treasurydirect.gov/help-center/faqs/buyback-faqs/) |
+| GK-091 | Liquidity-support bid from 13:40 to 14:00 ET | D | direct | 20-30 | free | [Liquidity Support Buybacks: Schedule & Results](https://www.tftc.io/treasury-buybacks/liquidity-support) |
+| GK-092 | A six-percent fill is not support | D | speculative | 5-20 | free | [Liquidity Support Buybacks: Schedule & Results](https://www.tftc.io/treasury-buybacks/liquidity-support) |
+| GK-093 | Preliminary buyback notice the day before | D | speculative | 30-60 | free | [Liquidity Support Buybacks: Schedule & Results](https://www.tftc.io/treasury-buybacks/liquidity-support) |
 | GM-063 | Treasury Fiscal Data API: Daily Treasury Statement (TGA) & Auction Micro-Details | D | direct | 5-60 | free | [U.S. Treasury Fiscal Data API Documentation](https://fiscaldata.treasury.gov/api-documentation/) |
+| GK-086 | A two-basis-point thirty-year tail | E | speculative | 5-30 | free | [Two numbers that matter more than headlines this week: ISM prices paid](https://www.elitetrader.com/et/threads/two-numbers-that-matter-more-than-headlines-this-week-ism-prices-paid-auction-tails.391564/) |
+| GK-100 | QRA and buybacks can hit a steepener | E | speculative | 15-30 | free | [US curve steepeners are very popular](https://x.com/MacroAlf/status/1948064566031851945) |
+| GK-108 | Tail versus when-issued at the auction stop | E | speculative | 5-15 | free | [U.S. $44 billion 7-year Treasury auction tails](https://x.com/DeItaone/status/2125628756547031259) |
 
-## calendar_seasonality (11)
+## calendar_seasonality (17)
 
 | id | idea | grade | relevance | horizon | data | source |
 |---|---|---|---|---|---|---|
@@ -75,9 +87,15 @@
 | GK-013 | September 2024 quarter-end was the largest SOFR gap since 2019 | C | direct | daily conditioner | free | [Monitoring Money Market Dynamics Around Year-end](https://tellerwindow.newyorkfed.org/2025/01/16/monitoring-money-market-dynamics-around-year-end/) |
 | GK-015 | Fade the year-end SOFR spike on the first January print | C | direct | 60 | free | [Monitoring Money Market Dynamics Around Year-end](https://tellerwindow.newyorkfed.org/2025/01/16/monitoring-money-market-dynamics-around-year-end/) |
 | GK-018 | Large coupon-interest dates add reserves | D | speculative | 30-60 | free | [Remarks by PDO Assistant Secretary McMaster Before the 2025 Annual Pri](https://home.treasury.gov/news/press-releases/sb0267) |
+| GK-069 | Tax-date cash-management buybacks | D | speculative | 30-60 | free | [FAQs about Treasury Securities Buybacks](https://www.treasurydirect.gov/help-center/faqs/buyback-faqs/) |
 | GK-056 | Month-end 60/40 flows hit ZN and ZB into the 16:00 close | E | speculative | 15-30 | have_databento | [Month-end and quarter-end rebalancing: flows without a release time](https://senzoukria.com/events/month-end-quarter-end-rebalancing) |
+| GK-062 | Bank-desk window ends near noon ET | E | speculative | 5-30 | have_databento | [Getting into treasury bonds-notes futures (US/EU)](https://www.elitetrader.com/et/threads/getting-into-treasury-bonds-notes-futures-us-eu.355311/) |
+| GK-063 | Ignore the old 8:20 pit open | E | speculative | 5-30 | have_databento | [Getting into treasury bonds-notes futures (US/EU)](https://www.elitetrader.com/et/threads/getting-into-treasury-bonds-notes-futures-us-eu.355311/) |
+| GK-097 | Fade the first London push | E | transfer | 15-30 | have_databento | [The London Open](https://midnightfutures.com/the-london-open/) |
+| GK-109 | Columbus Day: futures open, cash shut | E | speculative | 15-30 | free | [Treasury futures trade, cash shut for Columbus Day](https://x.com/azrael_options/status/2108238985437077939) |
+| GK-110 | Holiday collateral bid is not a macro bid | E | speculative | 15-30 | free | [Collateral demand versus confidence in Treasuries](https://x.com/afsheenjaf/status/2125733000491012496) |
 
-## cross_asset (6)
+## cross_asset (9)
 
 | id | idea | grade | relevance | horizon | data | source |
 |---|---|---|---|---|---|---|
@@ -86,9 +104,12 @@
 | GK-048 | Convexity rebalancing extends the intraday range | C | speculative | 30-60 | bloomberg | [Awakening the MBS Convexity Beast](https://www.convexitymaven.com/wp-content/uploads/2026/05/Convexity-Maven-Awakening-the-MBS-Convexity-Beast.pdf) |
 | GK-054 | Dutch pension headlines steepen euro 10s30s within the session | C | direct | 15-60 | bloomberg | [Dutch pension reforms are bumping up rates from the long end](https://think.ing.com/articles/dutch-pension-reforms-are-bumping-up-rates-from-the-long-end/) |
 | GK-050 | GSE duration-gap hedging buys strength and sells weakness | D | transfer | 15-60 | free | [Awakening the MBS Convexity Beast](https://www.convexitymaven.com/wp-content/uploads/2026/05/Convexity-Maven-Awakening-the-MBS-Convexity-Beast.pdf) |
+| GK-094 | Overnight yield spike when the haven bid fails | D | speculative | 30-60 | have_databento | [What We Learned About Treasuries on the Night of April 8](https://podcasts.apple.com/us/podcast/what-we-learned-about-treasuries-on-the-night-of-april-8/id1056200096?i=1000705233459) |
 | GK-057 | VIX Wednesday open is an ES hedge, then a conditional bond trade | E | speculative | 15-30 | have_databento | [VIX Expiration Day Explained for ES Traders](https://gammatape.com/blog/vix-expiration-day-explained) |
+| GK-087 | Long end absorbs what equities ignore | E | speculative | 5-15 | have_databento | [Two numbers that matter more than headlines this week: ISM prices paid](https://www.elitetrader.com/et/threads/two-numbers-that-matter-more-than-headlines-this-week-ism-prices-paid-auction-tails.391564/) |
+| GK-102 | Do not trade bonds off crude alone | E | speculative | 15-30 | have_databento | [The bond market is NOT about crude prices](https://x.com/biancoresearch/status/2120140578042310945) |
 
-## curve_rv (7)
+## curve_rv (12)
 
 | id | idea | grade | relevance | horizon | data | source |
 |---|---|---|---|---|---|---|
@@ -97,10 +118,15 @@
 | GK-055 | Disappointing January pension flows flatten 10s30s | C | transfer | daily conditioner | bloomberg | [Dutch pension reforms are bumping up rates from the long end](https://think.ing.com/articles/dutch-pension-reforms-are-bumping-up-rates-from-the-long-end/) |
 | GM-014 | Neural-Augmented Kalman Filter Dynamic Hedge Ratio for Curve/Pairs | C | transfer | 5-60 | have_databento | [Neural Augmented Kalman Filtering with Bollinger Bands for Pairs Tradi](https://arxiv.org/abs/2210.15448) |
 | GK-044 | Front-end short gamma versus long-end long gamma is a steepener | D | speculative | 30-60 | databento_buy | [Treasury Futures Gamma Exposure: Dealer Positioning Across the Curve (](https://flashalpha.com/articles/treasury-futures-gamma-exposure-zn-zb-dealer-positioning) |
+| GK-090 | Inverted forwards are a crash option, not a path | D | transfer | daily conditioner | bloomberg | [Harley Bassman: Convexity Spells Opportunity](https://www.macrovoices.com/podcast-transcripts/1238-harley-bassman-convexity-spells-opportunity) |
+| GK-096 | Post-inversion steepener as the base case | D | transfer | daily conditioner | have_databento | [Harley Bassman on Why the Big Moves in the Bond Market Are Done](https://www.listennotes.com/podcasts/odd-lots/harley-bassman-on-why-the-C9kryZ4-jRw/) |
 | GM-036 | DRIFT Duration-Neutral Mean-Reverting Treasury Futures Portfolio | D | direct | 15-60 | have_databento | [TreasuryFutureTrading (DRIFT Model)](https://github.com/jerryxyx/TreasuryFutureTrading) |
 | GM-038 | Numba Systematic Yield-Curve Long/Short Backtesting Suite | D | direct | 15-60 | have_databento | [quant-research-backtester](https://github.com/hocine-chabane/quant-research-backtester) |
+| GK-066 | Gilt desk marks the curve off the CTD | E | speculative | 5-15 | bloomberg | [Bond price conventions](https://www.trade2win.com/threads/bond-price-conventions.53592/) |
+| GK-099 | Steepener needs 12 to 13 bp a quarter | E | transfer | daily conditioner | bloomberg | [The yield curve is rapidly flattening](https://x.com/MacroAlf/status/1921959805390102623) |
+| GK-101 | Term premium can keep steepening | E | speculative | 15-30 | bloomberg | [Long bonds are not offering big juice](https://x.com/MacroAlf/status/1953336391875580368) |
 
-## basis_repo (14)
+## basis_repo (19)
 
 | id | idea | grade | relevance | horizon | data | source |
 |---|---|---|---|---|---|---|
@@ -117,9 +143,14 @@
 | GK-014 | Year-end turn is pre-funded in late November | C | transfer | daily conditioner | bloomberg | [Monitoring Money Market Dynamics Around Year-end](https://tellerwindow.newyorkfed.org/2025/01/16/monitoring-money-market-dynamics-around-year-end/) |
 | GK-024 | Dealers absorbed basis risk from hedge funds after eSLR | C | transfer | daily conditioner | free | [Modernizing Financial Regulation: Initial Observations from eSLR](https://www.federalreserve.gov/newsevents/speech/bowman20261001a.htm) |
 | GK-051 | Repo demand from the basis trade exhausts RRP then lifts SOFR over IOR | D | transfer | daily conditioner | free | [Balance Sheet Dominance](https://fedguy.com/balance-sheet-dominance/) |
+| GK-074 | Delivery-month late-day wildcard residual | D | speculative | 15-60 | bloomberg | [The Delivery Option and the Wildcard Play](https://quantmemo.com/concepts/the-delivery-option-and-the-wildcard-play) |
+| GK-075 | Futures embed a short delivery option | D | speculative | daily conditioner | bloomberg | [The Delivery Option and the Wildcard Play](https://quantmemo.com/concepts/the-delivery-option-and-the-wildcard-play) |
 | GM-037 | Automatic-Differentiation Bond-Future Basis & Key-Rate Risk Engine (Rateslib) | D | direct | 5-60 | databento_buy | [Rateslib: A Fixed Income Library for Python](https://github.com/attack68/rateslib) |
+| GK-065 | CTD squeeze richens the bond versus futures | E | speculative | 15-60 | bloomberg | [Bond price conventions](https://www.trade2win.com/threads/bond-price-conventions.53592/) |
+| GK-067 | Higher yields lift gross basis | E | speculative | 15-60 | bloomberg | [Bond price conventions](https://www.trade2win.com/threads/bond-price-conventions.53592/) |
+| GK-107 | Basis unwind hits cash harder than futures | E | speculative | 15-60 | bloomberg | [Hedge funds long cash, short futures](https://x.com/ConvexityMaven/status/2110102791721206179) |
 
-## vol_options (14)
+## vol_options (20)
 
 | id | idea | grade | relevance | horizon | data | source |
 |---|---|---|---|---|---|---|
@@ -127,6 +158,9 @@
 | CX-027 | Treasury options dealer gamma feedback | B | speculative | 5-15 | databento_buy | [Gamma positioning and market quality](https://pure.eur.nl/files/149733755/1-s2.0-S0165188924000721-main.pdf) |
 | CX-028 | Serial Treasury option strike attraction | B | transfer | 5-15 | databento_buy | [Pinning in the S&P 500 futures](https://d-nb.info/1112655492/34) |
 | GM-052 | Optiver Realized-Vol Winning Features: Multi-Subwindow WAP RV & Cross-Instrument kNN Aggregation | B | direct | 5-30 | have_databento | [Optiver Realized Volatility Prediction (1st Place Solution: Nearest Ne](https://www.kaggle.com/competitions/optiver-realized-volatility-prediction) |
+| GK-077 | Bond-futures negative convexity is back | C | speculative | 15-60 | have_databento | [A Fat Cat in a Small Door](https://www.convexitymaven.com/wp-content/uploads/2026/10/Convexity-Maven-Fat-Cat.pdf) |
+| GK-080 | Sell the TLT straddle over FOMC | C | transfer | 30-60 | databento_buy | [Trading the Event Volatility](https://blog.tradingriot.com/p/trading-the-event-volatility) |
+| GK-081 | Do not sell rates vol on a random day | C | transfer | daily conditioner | databento_buy | [Trading the Event Volatility](https://blog.tradingriot.com/p/trading-the-event-volatility) |
 | GM-076 | Intraday Options Dealer Gamma Exposure (GEX) & 0DTE Hedging Conditioner | C | transfer | 5-30 (or daily conditioner) | databento_buy | [Inferring Latent Market Forces: Evaluating LLM Detection of Gamma Expo](https://arxiv.org/abs/2512.17923) |
 | GK-038 | SOFR option open interest clusters on quarterly IMM strikes | D | speculative | 15-30 | databento_buy | [CTAs up bond shorts ahead of US inflation data](https://hedgeweek.com/news/ctas-up-bond-shorts-ahead-of-us-inflation-data) |
 | GK-039 | Eighty-three SOFR option expiries, including two weekly mid-curves | D | speculative | 30-60 | databento_buy | [SOFR Futures and Options Globex Strategy Guide](https://www.cmegroup.com/articles/2024/sofr-futures-and-options-globex-strategy-guide.html) |
@@ -135,10 +169,13 @@
 | GK-042 | Event-dated ZN strikes evaporate after the number | D | speculative | 5-15 | databento_buy | [Treasury Futures Gamma Exposure: Dealer Positioning Across the Curve (](https://flashalpha.com/articles/treasury-futures-gamma-exposure-zn-zb-dealer-positioning) |
 | GK-043 | 10y gamma is hedged in 5s or bonds | D | speculative | 10-20 | databento_buy | [Treasury Futures Gamma Exposure: Dealer Positioning Across the Curve (](https://flashalpha.com/articles/treasury-futures-gamma-exposure-zn-zb-dealer-positioning) |
 | GK-046 | CTD switch breaks the futures-price gamma map | D | direct | daily conditioner | bloomberg | [Treasury Futures Gamma Exposure: Dealer Positioning Across the Curve (](https://flashalpha.com/articles/treasury-futures-gamma-exposure-zn-zb-dealer-positioning) |
+| GK-082 | Event fear sits in the Treasury leg | D | transfer | daily conditioner | paid_other | [Trading the Event Volatility](https://blog.tradingriot.com/p/trading-the-event-volatility) |
+| GK-088 | Sell rates convexity when MOVE is rich | D | transfer | daily conditioner | paid_other | [Harley Bassman: Convexity Spells Opportunity](https://www.macrovoices.com/podcast-transcripts/1238-harley-bassman-convexity-spells-opportunity) |
 | GM-075 | Cboe LiveVol DataShop & ORATS Intraday Options Surface / TLT-SPY Skew Feeds | D | transfer | 5-30 | paid_other | [ORATS Options Data API](https://orats.com/data-api) |
 | CL-010 | ZB/ZN options dealer gamma regime (call/put walls) | E | speculative | 5-30 | databento_buy | [ZB Futures Gamma Exposure (GEX): Live Dealer Levels, Call/Put Wall & G](https://flashalpha.com/futures/zb/gamma) |
+| GK-106 | Event-day vol, not calendar-day vol | E | speculative | 30-60 | databento_buy | [Event Day model versus calendar-day vol](https://x.com/ConvexityMaven/status/2112114626645094652) |
 
-## positioning_flows (14)
+## positioning_flows (18)
 
 | id | idea | grade | relevance | horizon | data | source |
 |---|---|---|---|---|---|---|
@@ -153,11 +190,15 @@
 | CX-025 | Corporate pricing and Treasury-lock unwind | C | speculative | 5-30 | paid_other | [Pre-Issuance Hedging of Fixed-Rate Debt](https://onlinelibrary.wiley.com/doi/abs/10.1111/j.1745-6622.2011.00356.x) |
 | GK-004 | Basis-trade size as a fragility conditioner | C | transfer | daily conditioner | free | [Recent Developments in Treasury Market Liquidity and Funding Condition](https://www.newyorkfed.org/newsevents/speeches/2025/per250509) |
 | GK-036 | CTA 10y sensitivity of about $300 million per basis point | C | direct | 5-30 | paid_other | [CTAs up bond shorts ahead of US inflation data](https://hedgeweek.com/news/ctas-up-bond-shorts-ahead-of-us-inflation-data) |
+| GK-071 | Front-end futures shorts are only half basis | C | transfer | daily conditioner | free | [Leverage and Deleverage in Treasuries](https://mispricedhq.substack.com/p/leverage-and-deleverage-in-treasuries) |
+| GK-078 | CTD extension forces the wrong-way hedge | C | speculative | 15-60 | bloomberg | [A Fat Cat in a Small Door](https://www.convexitymaven.com/wp-content/uploads/2026/10/Convexity-Maven-Fat-Cat.pdf) |
 | GK-034 | Primary-dealer statistics hit at Thursday 4:15pm | D | transfer | daily conditioner | free | [Primary Dealer Statistics](https://www.newyorkfed.org/markets/counterparties/primary-dealers-statistics) |
 | GK-035 | CFTC report is Tuesday positions at Friday 3:30pm | D | transfer | daily conditioner | free | [Commitments of Traders Release Schedule](https://www.cftc.gov/MarketReports/CommitmentsofTraders/ReleaseSchedule/index.htm) |
 | GK-037 | Crowded CTA shorts favor buying the two-year after weak jobs | D | transfer | 30 | have_databento | [CTAs up bond shorts ahead of US inflation data](https://hedgeweek.com/news/ctas-up-bond-shorts-ahead-of-us-inflation-data) |
+| GK-073 | CTA bond shorts live in futures | E | speculative | 15-60 | have_databento | [Leverage and Deleverage in Treasuries](https://mispricedhq.substack.com/p/leverage-and-deleverage-in-treasuries) |
+| GK-111 | SOFR mid-curve call buildup | E | speculative | 15-60 | paid_other | [ICYMI overnight macro notes](https://x.com/ZackEiseman/status/2125554491671871698) |
 
-## technical_indicator (10)
+## technical_indicator (12)
 
 | id | idea | grade | relevance | horizon | data | source |
 |---|---|---|---|---|---|---|
@@ -167,10 +208,12 @@
 | GM-010 | Donchian / Keltner / Bollinger Channel Features Combined with Order Flow in TabNet | C | transfer | 1-15 | have_databento | [Neural Network and Order Flow, Technical Analysis: Predicting short-te](https://arxiv.org/abs/2203.12457) |
 | GM-013 | State-Space Kalman Filter Level-Velocity Trend | C | transfer | 5-30 | have_databento | [Trend Without Hiccups: A Kalman Filter Approach](https://arxiv.org/abs/1808.03297) |
 | CL-011 | Claude trading-skills pack (indicators, walk-forward, backtest) | D | speculative | 5-30 | have_databento | [agiprolabs/claude-trading-skills](https://github.com/agiprolabs/claude-trading-skills) |
+| GK-079 | Six percent on the twenty-year as a vortex | D | speculative | 15-60 | have_databento | [A Fat Cat in a Small Door](https://www.convexitymaven.com/wp-content/uploads/2026/10/Convexity-Maven-Fat-Cat.pdf) |
 | GM-002 | Event-Anchored VWAP (AVWAP) Deviation | D | speculative | 5-30 | have_databento | [EarnForex/Anchored-VWAP](https://github.com/EarnForex/Anchored-VWAP) |
 | GM-012 | Heikin-Ashi Smoothed Bar Feature Extraction | D | transfer | 5-30 | have_databento | [Mid-price Prediction Based on Machine Learning Methods with Technical ](https://arxiv.org/abs/1907.09452) |
 | GM-019 | Floor-Trader Pivot Points (Inverse/Breakout vs Fade) | D | transfer | 15-60 | have_databento | [Pivot Point Trading in the Foreign Exchange Market — A Test for Market](https://lup.lub.lu.se/student-papers/record/8979805) |
 | GM-022 | TA-Lib Canonical C-Accelerated Technical Feature Set | D | transfer | 5-30 | have_databento | [ta-lib-python](https://github.com/TA-Lib/ta-lib-python) |
+| GK-103 | A 25 bp week is an epic yield move | E | speculative | 30-60 | have_databento | [The 10-year yield has risen over 25 bps in four days](https://x.com/biancoresearch/status/2121078591731777540) |
 
 ## sentiment_text (11)
 
@@ -234,7 +277,7 @@
 | GM-041 | HyperFrequency Algorithmic Trading & Backtesting Agent Skills | D | speculative | any | free | [HyperFrequency Skills](https://github.com/HyperFrequency/skills) |
 | GM-060 | Numerai Feature Neutralization & Era Boosting for Regime Robustness | D | speculative | 5-30 | have_databento | [numerai-tools](https://github.com/numerai/numerai-tools) |
 
-## regime_filter (17)
+## regime_filter (21)
 
 | id | idea | grade | relevance | horizon | data | source |
 |---|---|---|---|---|---|---|
@@ -254,9 +297,13 @@
 | GK-031 | Fed blackout: no new speaker impulse after the second Saturday | D | direct | daily conditioner | free | [FOMC Policy on External Communications of Committee Participants](https://www.federalreserve.gov/monetarypolicy/files/fomc_extcommunicationparticipants.pdf) |
 | GK-049 | Fed MBS paydowns hand convexity back to the market | D | speculative | daily conditioner | free | [Awakening the MBS Convexity Beast](https://www.convexitymaven.com/wp-content/uploads/2026/05/Convexity-Maven-Awakening-the-MBS-Convexity-Beast.pdf) |
 | GK-053 | SOFR above IOR is not proof banks are out of reserves | D | transfer | daily conditioner | free | [Balance Sheet Dominance](https://fedguy.com/balance-sheet-dominance/) |
+| GK-072 | Basis unwind is not a yield signal | D | speculative | daily conditioner | free | [Leverage and Deleverage in Treasuries](https://mispricedhq.substack.com/p/leverage-and-deleverage-in-treasuries) |
+| GK-089 | No bad bonds, only a rich price | D | speculative | daily conditioner | paid_other | [Harley Bassman: Convexity Spells Opportunity](https://www.macrovoices.com/podcast-transcripts/1238-harley-bassman-convexity-spells-opportunity) |
+| GK-095 | Stock-bond hedge breakdown as a regime | D | transfer | daily conditioner | have_databento | [What We Learned About Treasuries on the Night of April 8](https://podcasts.apple.com/us/podcast/what-we-learned-about-treasuries-on-the-night-of-april-8/id1056200096?i=1000705233459) |
 | GK-060 | Warsh nominal-GDP rule as a 10y level anchor | E | speculative | daily conditioner | free | [Warsh on market signals and the 10-year](https://x.com/NickTimiraos/status/2125763140314882385) |
+| GK-105 | Yields up and the dollar down is a rare US state | E | speculative | 15-60 | have_databento | [Yields higher, currency lower](https://x.com/NickTimiraos/status/1910422833643028649) |
 
-## risk_execution (10)
+## risk_execution (13)
 
 | id | idea | grade | relevance | horizon | data | source |
 |---|---|---|---|---|---|---|
@@ -267,9 +314,12 @@
 | GM-034 | hftbacktest Queue-Position-Aware Order Book Imbalance Execution | C | direct | 1-15 | have_databento | [hftbacktest: High-Frequency Trading and Market Making Backtesting Tool](https://github.com/nkaz001/hftbacktest) |
 | GK-045 | Rates pin is weaker than the equity pin | D | direct | 30-60 | databento_buy | [Treasury Futures Gamma Exposure: Dealer Positioning Across the Curve (](https://flashalpha.com/articles/treasury-futures-gamma-exposure-zn-zb-dealer-positioning) |
 | GK-052 | Do not treat the SRF as a hard intraday cap on SOFR | D | direct | 15-60 | free | [Balance Sheet Dominance](https://fedguy.com/balance-sheet-dominance/) |
+| GK-070 | Buybacks are not a stress backstop | D | speculative | 15-60 | have_databento | [FAQs about Treasury Securities Buybacks](https://www.treasurydirect.gov/help-center/faqs/buyback-faqs/) |
+| GK-076 | Cheap implied repo can be option value | D | speculative | daily conditioner | bloomberg | [The Delivery Option and the Wildcard Play](https://quantmemo.com/concepts/the-delivery-option-and-the-wildcard-play) |
 | GM-024 | VectorBT High-Throughput Parameter-Sensitivity & Walk-Forward Sweep Engine | D | direct | 5-30 | have_databento | [vectorbt](https://github.com/polakowo/vectorbt) |
 | GM-035 | NautilusTrader Event-Driven L2 Imbalance & Multi-Venue Architecture | D | direct | 1-15 | have_databento | [NautilusTrader](https://github.com/nautechsystems/nautilus_trader) |
 | GM-042 | PIT-Safe & Lookahead-Auditing Quant Strategy Skill | D | direct | any | free | [claude-code-quant-strategy](https://github.com/linhuanheng/claude-code-quant-strategy) |
+| GK-098 | Flat before the 08:30 print unless that is the plan | E | transfer | 5-15 | free | [The London Open](https://midnightfutures.com/the-london-open/) |
 
 ## other (8)
 
