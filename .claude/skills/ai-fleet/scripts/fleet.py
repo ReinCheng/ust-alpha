@@ -17,6 +17,7 @@ Modes
         codex: -s workspace-write | grok: --permission-mode acceptEdits | agy: --mode accept-edits
 Dangerous bypass flags are never used.
 """
+
 from __future__ import annotations
 
 import argparse
@@ -41,7 +42,11 @@ AGENTS = list(BIN_CANDIDATES)
 #   codex: GPT-6.2-Sol, effort >= high       grok: grok-4.7, effort >= high
 #   agy:   Gemini 4 Neon High or better (needs GEMINI_API_KEY / AGY_ADC_AUTH sign-in)
 DEFAULT_MODEL = {"codex": "gpt-6.2-sol", "grok": "grok-4.7", "agy": "gemini-4-neon-high"}
-DEFAULT_EFFORT = {"codex": "xhigh", "grok": "high", "agy": None}  # agy effort is part of the model id
+DEFAULT_EFFORT = {
+    "codex": "xhigh",
+    "grok": "high",
+    "agy": None,
+}  # agy effort is part of the model id
 ALLOWED_MODELS = {
     "codex": {"gpt-6.2-sol"},
     "grok": {"grok-4.7"},
@@ -55,7 +60,9 @@ def check_policy(agent: str, model: str, effort: str | None) -> str | None:
     if os.environ.get("FLEET_ALLOW_ANY_MODEL") == "1":
         return None
     if model not in ALLOWED_MODELS[agent]:
-        return f"model '{model}' is below the policy floor; allowed: {sorted(ALLOWED_MODELS[agent])}"
+        return (
+            f"model '{model}' is below the policy floor; allowed: {sorted(ALLOWED_MODELS[agent])}"
+        )
     if effort and effort not in EFFORT_FLOOR:
         return f"effort '{effort}' is below the policy floor (high or above)"
     return None
@@ -67,6 +74,8 @@ def agy_has_model(binp: str, model: str) -> bool:
     except Exception:
         return False
     return any(line.split("\t")[0].strip() == model for line in out.splitlines())
+
+
 PROJECT_ROOT = Path(__file__).resolve().parents[4]  # .claude/skills/ai-fleet/scripts/fleet.py
 
 
@@ -81,20 +90,50 @@ def find_bin(agent: str) -> str | None:
     return None
 
 
-def build_cmd(agent: str, binp: str, mode: str, cwd: Path, prompt: str, out: Path,
-              model: str | None, effort: str | None, timeout: int) -> tuple[list[str], str | None]:
+def build_cmd(
+    agent: str,
+    binp: str,
+    mode: str,
+    cwd: Path,
+    prompt: str,
+    out: Path,
+    model: str | None,
+    effort: str | None,
+    timeout: int,
+) -> tuple[list[str], str | None]:
     """Return (argv, stdin_text)."""
     if agent == "codex":
-        cmd = [binp, "exec", "-s", "read-only" if mode == "read" else "workspace-write",
-               "--skip-git-repo-check", "--color", "never", "-C", str(cwd), "-o", str(out)]
+        cmd = [
+            binp,
+            "exec",
+            "-s",
+            "read-only" if mode == "read" else "workspace-write",
+            "--skip-git-repo-check",
+            "--color",
+            "never",
+            "-C",
+            str(cwd),
+            "-o",
+            str(out),
+        ]
         if model:
             cmd += ["-m", model]
         if effort:
             cmd += ["-c", f'model_reasoning_effort="{effort}"']
         return cmd + ["-"], prompt
     if agent == "grok":
-        cmd = [binp, "-p", prompt, "--cwd", str(cwd), "--no-memory", "--output-format", "plain",
-               "--permission-mode", "plan" if mode == "read" else "acceptEdits"]
+        cmd = [
+            binp,
+            "-p",
+            prompt,
+            "--cwd",
+            str(cwd),
+            "--no-memory",
+            "--output-format",
+            "plain",
+            "--permission-mode",
+            "plan" if mode == "read" else "acceptEdits",
+        ]
         if model:
             cmd += ["-m", model]
         if effort:
@@ -102,9 +141,11 @@ def build_cmd(agent: str, binp: str, mode: str, cwd: Path, prompt: str, out: Pat
         return cmd, None
     if agent == "agy":
         if mode == "read":  # headless agy auto-denies shell; keep it on built-in tools
-            prompt = ("HEADLESS RUN: answer fully in your final message. Do not run shell/terminal "
-                      "commands, do not write files, do not create plans or ask for approval. Use your "
-                      "built-in web search / URL reading / file reading tools only.\n\n" + prompt)
+            prompt = (
+                "HEADLESS RUN: answer fully in your final message. Do not run shell/terminal "
+                "commands, do not write files, do not create plans or ask for approval. Use your "
+                "built-in web search / URL reading / file reading tools only.\n\n" + prompt
+            )
         cmd = [binp, "-p", prompt, "--add-dir", str(cwd), "--print-timeout", f"{timeout}s"]
         cmd += ["--mode", "plan", "--sandbox"] if mode == "read" else ["--mode", "accept-edits"]
         if model:
@@ -113,6 +154,46 @@ def build_cmd(agent: str, binp: str, mode: str, cwd: Path, prompt: str, out: Pat
             cmd += ["--effort", effort]
         return cmd, None
     raise ValueError(agent)
+
+
+EDIT_CONTRACT = """
+CONTRIBUTION CONTRACT (binding; your work is rejected otherwise):
+- Read AGENTS.md and CONTRIBUTING.md in the repo root first and follow them exactly.
+- You may create or modify ONLY these paths (globs): {allow}. Touch nothing else.
+- Do not commit, push, create branches, or touch .env / credentials / data/.
+- Before finishing run: make format && make check   (ruff, mypy --strict, pytest). Fix until it passes.
+- Final message: list every file you changed, the `make check` result, and any open doubts.
+"""
+
+
+def git_dirty(cwd: Path) -> set[str]:
+    out = subprocess.run(
+        ["git", "status", "--porcelain", "--untracked-files=all"],
+        capture_output=True,
+        text=True,
+        cwd=str(cwd),
+    ).stdout
+    return {line[3:].strip().split(" -> ")[-1] for line in out.splitlines() if line.strip()}
+
+
+def run_gate(cwd: Path, run_dir: Path, before: set[str], allow: list[str]) -> dict:
+    """After an edit run: find changed files, check scope, run `make check`."""
+    import fnmatch
+
+    changed = sorted(git_dirty(cwd) - before)
+    out_of_scope = [f for f in changed if not any(fnmatch.fnmatch(f, g) for g in allow)]
+    p = subprocess.run(
+        ["make", "check"], capture_output=True, text=True, cwd=str(cwd), timeout=1800
+    )
+    (run_dir / "gate.log").write_text(p.stdout + "\n" + p.stderr)
+    gate = {
+        "changed": changed,
+        "out_of_scope": out_of_scope,
+        "make_check_rc": p.returncode,
+        "passed": p.returncode == 0 and not out_of_scope,
+    }
+    (run_dir / "gate.json").write_text(json.dumps(gate, indent=2))
+    return gate
 
 
 def run_one(agent: str, a, prompt: str, run_dir: Path) -> dict:
@@ -130,16 +211,19 @@ def run_one(agent: str, a, prompt: str, run_dir: Path) -> dict:
     res["model"], res["effort"] = model, effort
     err = check_policy(agent, model, effort)
     if not err and agent == "agy" and not agy_has_model(binp, model):
-        err = (f"'{model}' is not offered to the current agy sign-in. Gemini 4 Neon needs a "
-               "GEMINI_API_KEY or AGY_ADC_AUTH sign-in (set by the user). Refusing to fall back.")
+        err = (
+            f"'{model}' is not offered to the current agy sign-in. Gemini 4 Neon needs a "
+            "GEMINI_API_KEY or AGY_ADC_AUTH sign-in (set by the user). Refusing to fall back."
+        )
     if err:
         res["error"] = "POLICY: " + err
         return res
     cmd, stdin = build_cmd(agent, binp, a.mode, a.cwd, prompt, out, model, effort, a.timeout)
     t0 = time.time()
     try:
-        p = subprocess.run(cmd, input=stdin, capture_output=True, text=True,
-                           cwd=str(a.cwd), timeout=a.timeout + 30)
+        p = subprocess.run(
+            cmd, input=stdin, capture_output=True, text=True, cwd=str(a.cwd), timeout=a.timeout + 30
+        )
         log.write_text(f"$ {' '.join(cmd[:3])} ...\n--- stdout\n{p.stdout}\n--- stderr\n{p.stderr}")
         if agent != "codex":  # codex writes -o itself
             out.write_text(p.stdout.strip() + "\n")
@@ -155,21 +239,36 @@ def run_one(agent: str, a, prompt: str, run_dir: Path) -> dict:
 
 
 def main() -> int:
-    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap = argparse.ArgumentParser(
+        description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
+    )
     ap.add_argument("--agent", action="append", choices=AGENTS, help="repeatable")
     ap.add_argument("--all", action="store_true", help="codex + grok + agy in parallel")
     ap.add_argument("--mode", choices=["read", "edit"], default="read")
     ap.add_argument("--prompt")
     ap.add_argument("--prompt-file", type=Path)
-    ap.add_argument("--context", type=Path, action="append", default=[],
-                    help="file(s) whose contents are appended to the prompt")
+    ap.add_argument(
+        "--context",
+        type=Path,
+        action="append",
+        default=[],
+        help="file(s) whose contents are appended to the prompt",
+    )
     ap.add_argument("--cwd", type=Path, default=PROJECT_ROOT)
     ap.add_argument("--tag", default="task")
     ap.add_argument("--timeout", type=int, default=900, help="seconds per agent")
-    ap.add_argument("--effort", help="reasoning effort passed to every agent (low|medium|high|xhigh)")
+    ap.add_argument(
+        "--effort", help="reasoning effort passed to every agent (low|medium|high|xhigh)"
+    )
     for ag in AGENTS:
         ap.add_argument(f"--{ag}-model")
     ap.add_argument("--runs-dir", type=Path, default=PROJECT_ROOT / "runs")
+    ap.add_argument(
+        "--allow",
+        action="append",
+        default=[],
+        help="edit mode: glob of paths the worker may change (repeatable, required)",
+    )
     ap.add_argument("--json", action="store_true")
     ap.add_argument("--doctor", action="store_true", help="show resolved binaries and exit")
     a = ap.parse_args()
@@ -182,7 +281,7 @@ def main() -> int:
             pol = check_policy(ag, m, e) or "ok"
             if pol == "ok" and ag == "agy" and b:
                 pol = "ok" if agy_has_model(b, m) else "NOT AVAILABLE to current sign-in"
-            print(f"{ag:6s} model={m:22s} effort={str(e):6s} policy={pol}  bin={b or 'NOT FOUND'}")
+            print(f"{ag:6s} model={m:22s} effort={e!s:6s} policy={pol}  bin={b or 'NOT FOUND'}")
         return 0
 
     agents = AGENTS if a.all else (a.agent or [])
@@ -197,8 +296,16 @@ def main() -> int:
     else:
         ap.error("no prompt")
     for c in a.context:
-        prompt += f"\n\n<file path=\"{c}\">\n{c.read_text()}\n</file>"
+        prompt += f'\n\n<file path="{c}">\n{c.read_text()}\n</file>'
     a.cwd = a.cwd.resolve()
+    before: set[str] = set()
+    if a.mode == "edit":
+        if len(agents) != 1:
+            ap.error("edit mode takes exactly one agent (parallel writers would collide)")
+        if not a.allow:
+            ap.error("edit mode needs --allow <glob> for every path the worker may change")
+        prompt += EDIT_CONTRACT.format(allow=", ".join(a.allow))
+        before = git_dirty(a.cwd)
 
     stamp = dt.datetime.now().strftime("%Y%m%d-%H%M%S")
     run_dir = a.runs_dir / f"{stamp}_{a.tag}"
@@ -207,6 +314,14 @@ def main() -> int:
 
     with cf.ThreadPoolExecutor(len(agents)) as ex:
         results = list(ex.map(lambda ag: run_one(ag, a, prompt, run_dir), agents))
+    if a.mode == "edit" and results[0]["ok"]:
+        results[0]["gate"] = run_gate(a.cwd, run_dir, before, a.allow)
+        results[0]["ok"] = results[0]["gate"]["passed"]
+        if not results[0]["ok"]:
+            results[0]["error"] = (
+                f"GATE FAILED: make check rc={results[0]['gate']['make_check_rc']}, "
+                f"out_of_scope={results[0]['gate']['out_of_scope']}"
+            )
     (run_dir / "summary.json").write_text(json.dumps(results, indent=2))
 
     if a.json:
@@ -214,8 +329,10 @@ def main() -> int:
     else:
         print(f"run_dir: {run_dir}")
         for r in results:
-            print(f"[{'OK ' if r['ok'] else 'ERR'}] {r['agent']:5s} {r.get('model','')}/{r.get('effort') or '-'} "
-                  f"{r['secs']:>7}s  {r['out'] or ''}  {r['error'] or ''}")
+            print(
+                f"[{'OK ' if r['ok'] else 'ERR'}] {r['agent']:5s} {r.get('model', '')}/{r.get('effort') or '-'} "
+                f"{r['secs']:>7}s  {r['out'] or ''}  {r['error'] or ''}"
+            )
     return 0 if all(r["ok"] for r in results) else 1
 
 

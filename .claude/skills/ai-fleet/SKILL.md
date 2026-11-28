@@ -56,6 +56,20 @@ OUTPUT: exact format (Markdown / YAML / JSON schema); cite sources with URLs
 DONE WHEN: ...
 ```
 
+## Edit-mode quality gate (mandatory)
+
+`--mode edit` takes exactly one agent and requires `--allow <glob>` for every path the worker may touch. fleet appends the contribution contract (AGENTS.md + CONTRIBUTING.md, scope, `make check`) to the brief, then after the run:
+1. lists files the worker changed (`git status` diff vs before),
+2. flags any change outside `--allow`,
+3. runs `make check` (ruff, mypy strict, pytest) → `gate.json`, `gate.log`.
+
+The run counts as OK only if the gate passes. Claude still reads the full `git diff` before committing; out-of-scope edits are reverted, failing code is fixed or rejected. Never commit worker code that has not passed the gate.
+
+```bash
+python3 $F --agent codex --mode edit --tag impl-yahoo --prompt-file brief.md \
+  --allow 'src/ustalpha/data/yahoo.py' --allow 'tests/data/test_yahoo.py'
+```
+
 ## Rules
 
 - Never pass dangerous bypass flags (`--dangerously-*`, `--always-approve`, `danger-full-access`). The wrapper doesn't.

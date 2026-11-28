@@ -1,0 +1,92 @@
+[project]
+name = "ustalpha"
+version = "0.1.0"
+description = "Multi-asset intraday alpha research for US Treasury cash and futures"
+readme = "README.md"
+requires-python = ">=3.13,<3.14"
+dependencies = [
+    "numpy>=2.1",
+    "pandas>=2.2",
+    "pyarrow>=18",
+    "duckdb>=1.1",
+    "scipy>=1.14",
+    "statsmodels>=0.14",
+    "scikit-learn>=1.5",
+    "cvxpy>=1.6",
+    "matplotlib>=3.9",
+    "pydantic>=2.9",
+    "yfinance>=0.2.50",
+    "databento>=0.50",
+]
+
+[dependency-groups]
+dev = [
+    "ruff>=0.8",
+    "mypy>=1.13",
+    "pandas-stubs>=2.2",
+    "pytest>=8.3",
+    "pytest-cov>=6.0",
+    "hypothesis>=6.120",
+    "pre-commit>=4.0",
+    "jupyterlab>=4.3",
+    "ipykernel>=6.29",
+    "nbclient>=0.10",
+    "nbformat>=5.10",
+]
+
+[build-system]
+requires = ["hatchling>=1.25"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/ustalpha"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py313"
+src = ["src", "tests"]
+extend-include = ["*.ipynb"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "N", "SIM", "RUF", "PD", "NPY", "PL", "PT", "D", "ANN", "TID"]
+ignore = [
+    "D105", "D107",        # magic/init docstrings
+    "PLR0913",             # research functions take many params
+    "PLR2004",             # magic numbers are often market constants; name the important ones
+    "ANN401",
+]
+
+[tool.ruff.lint.pydocstyle]
+convention = "google"
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["D", "ANN", "PLR2004"]
+"notebooks/**" = ["D", "ANN", "E402", "T201"]
+# Operational scripts: stdlib CLIs, not library code
+".claude/skills/**/scripts/*.py" = ["D", "ANN", "PLR0911", "PLR0912", "PLR0915", "PLR0917", "PLW2901", "PLW1510", "PLC0415", "RUF005", "E501"]
+"scripts/*.py" = ["D", "ANN", "E501"]
+
+[tool.ruff.lint.flake8-tidy-imports]
+ban-relative-imports = "all"
+
+[tool.mypy]
+python_version = "3.13"
+strict = true
+files = ["src"]
+plugins = []
+warn_unused_ignores = true
+
+[[tool.mypy.overrides]]
+module = ["yfinance.*", "databento.*", "cvxpy.*", "statsmodels.*", "sklearn.*", "scipy.*", "duckdb.*"]
+ignore_missing_imports = true
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q --strict-markers"
+markers = [
+    "network: needs internet (skipped by default in CI)",
+    "localdata: needs ~/Desktop/Signal_research data (skipped if absent)",
+]
+
+[tool.coverage.run]
+source = ["src/ustalpha"]
