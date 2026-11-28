@@ -12,7 +12,7 @@ Examples
 
 Modes
   read  (default) analysis / research / review. No file edits.
-        codex: -s read-only | grok: --permission-mode plan | agy: --mode plan --sandbox
+        codex: -s read-only | grok: --permission-mode plan --allow Fetch --deny Read(.env*) | agy: --mode plan --sandbox
   edit  bounded implementation inside --cwd. Inspect `git diff` afterwards.
         codex: -s workspace-write | grok: --permission-mode acceptEdits | agy: --mode accept-edits
 Dangerous bypass flags are never used.
@@ -90,6 +90,7 @@ def find_bin(agent: str) -> str | None:
     return None
 
 
+SECRET_GLOBS = (".env", "**/.env", ".env.*", "**/.env.*")
 READ_PREAMBLE = (
     "HEADLESS RUN: answer fully in your final message. Do not run shell/terminal "
     "commands (they are auto-denied and end the run), do not write files, do not create plans or "
@@ -142,6 +143,9 @@ def build_cmd(
             "plain",
             "--permission-mode",
             "plan" if mode == "read" else "acceptEdits",
+            # never read secrets; read mode may fetch web pages without a (headless-fatal) prompt
+            *[f"--deny=Read({g})" for g in SECRET_GLOBS],
+            *(["--allow", "Fetch"] if mode == "read" else []),
         ]
         if model:
             cmd += ["-m", model]

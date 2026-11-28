@@ -97,6 +97,22 @@ def quote_match(quote: str, text: str) -> QuoteMatch:
     return "absent"
 
 
+BOT_CHALLENGE_MARKERS = (
+    "making sure you're not a bot",
+    "client challenge",
+    "just a moment",
+    "attention required",
+    "verify you are human",
+    "enable javascript and cookies",
+)
+
+
+def is_bot_challenge(text: str) -> bool:
+    """True if a fetched page is an anti-bot interstitial rather than the source itself."""
+    head = text[:3000].lower()
+    return any(m in head for m in BOT_CHALLENGE_MARKERS)
+
+
 def title_similarity(a: str, b: str) -> float:
     """Token Jaccard similarity of two titles after normalisation."""
     sa, sb = set(normalize(a).split()), set(normalize(b).split())
@@ -308,7 +324,7 @@ def verify_idea(idea: Idea, fetch: Fetch) -> Check:
     if page.status in DEAD_CODES or (page.status is None and "Name" in page.error):
         v: Verdict = "id_verified" if id_check == "match" else "dead"
         return done(v, page, "unchecked", 0, page.error or f"HTTP {page.status}")
-    if len(normalize(text)) < 200:
+    if len(normalize(text)) < 200 or is_bot_challenge(text):
         v = "id_verified" if id_check == "match" else "unverifiable"
         return done(v, page, "unchecked", len(text), page.error or "no readable text (blocked/JS)")
     q = quote_match(idea.evidence_quote, text)

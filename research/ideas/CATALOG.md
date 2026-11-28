@@ -1,17 +1,18 @@
 # Idea catalog (verified entries)
 
-177 verified ideas in 177 distinct clusters, from 4 researchers. Full table incl. unverified: `catalog.csv`. Grades: A peer-reviewed/central-bank rates-intraday evidence ... E rumour. Relevance: direct = tested on UST/rates <= 60m.
+196 verified ideas in 196 distinct clusters, from 4 researchers. Full table incl. unverified: `catalog.csv`. Grades: A peer-reviewed/central-bank rates-intraday evidence ... E rumour. Relevance: direct = tested on UST/rates <= 60m.
 
 
-## order_flow (3)
+## order_flow (4)
 
 | id | idea | grade | relevance | horizon | data | source |
 |---|---|---|---|---|---|---|
 | CX-004 | Participant role and trade permanence | A | direct | 5-10 | unknown | [Price Discovery in the U.S. Treasury Cash Market: On Principal Trading](https://www.federalreserve.gov/econres/feds/price-discovery-in-the-us-treasury-cash-market-on-principal-trading-firms-and-dealers.htm) |
 | CX-006 | Persistent flow in a thin book | A | direct | 5-20 | databento_buy | [Order Flow Imbalances and Amplification of Price Movements: Evidence f](https://www.federalreserve.gov/econres/notes/feds-notes/order-flow-imbalances-and-amplification-of-price-movements-evidence-from-u-s-treasury-markets-20251103.html) |
 | CL-009 | Convexity-hedging block trades in fast selloffs | D | speculative | 15-30 | databento_buy | [US Treasuries selloff exacerbated as mortgage investors hedge against ](https://www.kitco.com/news/off-the-wire/2026-05-21/us-treasuries-selloff-exacerbated-mortgage-investors-hedge-against) |
+| GM-007 | Cumulative Volume Delta (CVD) Price-Flow Divergence | D | speculative | 5-15 | have_databento | [Cumulative-Volume-Delta](https://github.com/EarnForex/Cumulative-Volume-Delta) |
 
-## microstructure (8)
+## microstructure (12)
 
 | id | idea | grade | relevance | horizon | data | source |
 |---|---|---|---|---|---|---|
@@ -20,9 +21,13 @@
 | CX-008 | Tick-regime-weighted cash–futures price discovery | A | direct | 1-5 | paid_other | [Tick Size, Competition for Liquidity Provision, and Price Discovery: E](https://www.newyorkfed.org/research/staff_reports/sr886) |
 | GM-027 | VPIN (Volume-Synchronized Probability of Informed Trading) | A | direct | 5-30 | have_databento | [Flow Toxicity and Liquidity in a High-frequency World](https://doi.org/10.1093/rfs/hhs053) |
 | GM-030 | Roll Implicit Effective Bid-Ask Spread & Serial Covariance Regime | A | direct | 5-30 | have_databento | [A Simple Implicit Measure of the Effective Bid-Ask Spread in an Effici](https://doi.org/10.1111/j.1540-6261.1984.tb03897.x) |
+| GM-064 | BrokerTec Cash UST Tick & Limit-Order Price-Discovery Microstructure | A | direct | 5-15 | paid_other | [The Microstructure of a U.S. Treasury ECN: The BrokerTec Platform](https://www.newyorkfed.org/research/staff_reports/sr381.html) |
+| GM-028 | Rolling Intraday Kyle's Lambda (Price Impact Slope) | B | transfer | 5-30 | have_databento | [Continuous Auctions and Insider Trading](https://ideas.repec.org/a/ecm/emetrp/v53y1985i6p1315-35.html) |
+| GM-029 | Intraday Amihud Illiquidity Ratio & Curve Liquidity Spread | B | transfer | 15-60 | have_databento | [Illiquidity and stock returns: cross-section and time-series effects](https://ideas.repec.org/a/eee/finmar/v5y2002i1p31-56.html) |
 | GM-053 | Optiver Closing-Auction Winning Features: Relative Imbalance & Far/Near Reference Divergence | B | direct | 1-10 | have_databento | [Optiver - Trading at the Close (Solution Feature Set)](https://github.com/liyiyan128/optiver-trading-at-the-close) |
 | GK-005 | Off-the-run bid-ask doubles before on-the-run | C | direct | 15-60 | bloomberg | [Recent Developments in Treasury Market Liquidity and Funding Condition](https://www.newyorkfed.org/newsevents/speeches/2025/per250509) |
 | GM-005 | Limit Order Book Volume Profile Heavy-Tail Skewness & POC | C | transfer | 5-30 | have_databento | [Heavy-Tailed Features and Empirical Analysis of the Limit Order Book V](https://arxiv.org/abs/1210.7215) |
+| GM-006 | Market Profile (TPO) Value Area & Acceptance/Rejection | C | transfer | 5-30 | have_databento | [ViperQ: Order Flow Pattern Recognition via Auction Market Theory for R](https://arxiv.org/abs/2609.13825) |
 
 ## event_macro (9)
 
@@ -56,7 +61,7 @@
 | GK-033 | Wednesday 8:30am refunding statement is a data-time event | D | direct | 15-30 | free | [Most Recent Quarterly Refunding Documents](https://home.treasury.gov/policy-issues/financing-the-government/quarterly-refunding/most-recent-quarterly-refunding-documents) |
 | GM-063 | Treasury Fiscal Data API: Daily Treasury Statement (TGA) & Auction Micro-Details | D | direct | 5-60 | free | [U.S. Treasury Fiscal Data API Documentation](https://fiscaldata.treasury.gov/api-documentation/) |
 
-## calendar_seasonality (9)
+## calendar_seasonality (11)
 
 | id | idea | grade | relevance | horizon | data | source |
 |---|---|---|---|---|---|---|
@@ -65,6 +70,8 @@
 | GK-010 | Foreign-dealer tri-party withdrawal on the turn | A | direct | daily conditioner | free | [What Happens on Quarter-Ends in the Repo Market](https://www.federalreserve.gov/econres/notes/feds-notes/what-happens-on-quarter-ends-in-the-repo-market-20250606.html) |
 | GK-012 | Month-end repo gap is smaller than quarter-end but same sign | A | direct | daily conditioner | free | [What Happens on Quarter-Ends in the Repo Market](https://www.federalreserve.gov/econres/notes/feds-notes/what-happens-on-quarter-ends-in-the-repo-market-20250606.html) |
 | CL-005 | Insurer-driven end-of-month return pattern (coupon Treasuries, futures, swaps) | B | transfer | daily conditioner | have_databento | [Predictable End-of-Month Treasury Returns](https://rodneywhitecenter.wharton.upenn.edu/wp-content/uploads/2019/12/17-19.Schwarz.pdf) |
+| GM-018 | Overnight-to-Intraday (CO-OC) Gap Reversal in Futures | B | transfer | 15-60 | have_databento | [A tug of war: Overnight versus intraday expected returns](https://ideas.repec.org/a/eee/jfinec/v134y2019i1p192-213.html) |
+| GM-077 | NY Fed Overnight Drift & Asymmetric Inventory-Risk Reversal Conditioner | B | transfer | 30-60 | have_databento | [The Overnight Drift](https://www.newyorkfed.org/research/staff_reports/sr917.html) |
 | GK-013 | September 2024 quarter-end was the largest SOFR gap since 2019 | C | direct | daily conditioner | free | [Monitoring Money Market Dynamics Around Year-end](https://tellerwindow.newyorkfed.org/2025/01/16/monitoring-money-market-dynamics-around-year-end/) |
 | GK-015 | Fade the year-end SOFR spike on the first January print | C | direct | 60 | free | [Monitoring Money Market Dynamics Around Year-end](https://tellerwindow.newyorkfed.org/2025/01/16/monitoring-money-market-dynamics-around-year-end/) |
 | GK-018 | Large coupon-interest dates add reserves | D | speculative | 30-60 | free | [Remarks by PDO Assistant Secretary McMaster Before the 2025 Annual Pri](https://home.treasury.gov/news/press-releases/sb0267) |
@@ -81,10 +88,11 @@
 | GK-050 | GSE duration-gap hedging buys strength and sells weakness | D | transfer | 15-60 | free | [Awakening the MBS Convexity Beast](https://www.convexitymaven.com/wp-content/uploads/2026/05/Convexity-Maven-Awakening-the-MBS-Convexity-Beast.pdf) |
 | GK-057 | VIX Wednesday open is an ES hedge, then a conditional bond trade | E | speculative | 15-30 | have_databento | [VIX Expiration Day Explained for ES Traders](https://gammatape.com/blog/vix-expiration-day-explained) |
 
-## curve_rv (6)
+## curve_rv (7)
 
 | id | idea | grade | relevance | horizon | data | source |
 |---|---|---|---|---|---|---|
+| GM-017 | Intraday Realized Skewness & Realized Kurtosis Across Curve Tenors | B | transfer | 30-60 (or daily conditioner) | have_databento | [Does realized skewness predict the cross-section of equity returns?](https://ideas.repec.org/a/eee/jfinec/v118y2015i1p135-167.html) |
 | GK-007 | TIPS liquidity-premium jump versus nominals | C | transfer | daily conditioner | bloomberg | [Recent Developments in Treasury Market Liquidity and Funding Condition](https://www.newyorkfed.org/newsevents/speeches/2025/per250509) |
 | GK-055 | Disappointing January pension flows flatten 10s30s | C | transfer | daily conditioner | bloomberg | [Dutch pension reforms are bumping up rates from the long end](https://think.ing.com/articles/dutch-pension-reforms-are-bumping-up-rates-from-the-long-end/) |
 | GM-014 | Neural-Augmented Kalman Filter Dynamic Hedge Ratio for Curve/Pairs | C | transfer | 5-60 | have_databento | [Neural Augmented Kalman Filtering with Bollinger Bands for Pairs Tradi](https://arxiv.org/abs/2210.15448) |
@@ -111,7 +119,7 @@
 | GK-051 | Repo demand from the basis trade exhausts RRP then lifts SOFR over IOR | D | transfer | daily conditioner | free | [Balance Sheet Dominance](https://fedguy.com/balance-sheet-dominance/) |
 | GM-037 | Automatic-Differentiation Bond-Future Basis & Key-Rate Risk Engine (Rateslib) | D | direct | 5-60 | databento_buy | [Rateslib: A Fixed Income Library for Python](https://github.com/attack68/rateslib) |
 
-## vol_options (13)
+## vol_options (14)
 
 | id | idea | grade | relevance | horizon | data | source |
 |---|---|---|---|---|---|---|
@@ -119,6 +127,7 @@
 | CX-027 | Treasury options dealer gamma feedback | B | speculative | 5-15 | databento_buy | [Gamma positioning and market quality](https://pure.eur.nl/files/149733755/1-s2.0-S0165188924000721-main.pdf) |
 | CX-028 | Serial Treasury option strike attraction | B | transfer | 5-15 | databento_buy | [Pinning in the S&P 500 futures](https://d-nb.info/1112655492/34) |
 | GM-052 | Optiver Realized-Vol Winning Features: Multi-Subwindow WAP RV & Cross-Instrument kNN Aggregation | B | direct | 5-30 | have_databento | [Optiver Realized Volatility Prediction (1st Place Solution: Nearest Ne](https://www.kaggle.com/competitions/optiver-realized-volatility-prediction) |
+| GM-076 | Intraday Options Dealer Gamma Exposure (GEX) & 0DTE Hedging Conditioner | C | transfer | 5-30 (or daily conditioner) | databento_buy | [Inferring Latent Market Forces: Evaluating LLM Detection of Gamma Expo](https://arxiv.org/abs/2512.17923) |
 | GK-038 | SOFR option open interest clusters on quarterly IMM strikes | D | speculative | 15-30 | databento_buy | [CTAs up bond shorts ahead of US inflation data](https://hedgeweek.com/news/ctas-up-bond-shorts-ahead-of-us-inflation-data) |
 | GK-039 | Eighty-three SOFR option expiries, including two weekly mid-curves | D | speculative | 30-60 | databento_buy | [SOFR Futures and Options Globex Strategy Guide](https://www.cmegroup.com/articles/2024/sofr-futures-and-options-globex-strategy-guide.html) |
 | GK-040 | Treasury weekly options expire every weekday into the event | D | speculative | 15-30 | databento_buy | [Weekly U.S. Treasury options](https://www.cmegroup.com/markets/interest-rates/weekly-treasury-options.html) |
@@ -148,14 +157,17 @@
 | GK-035 | CFTC report is Tuesday positions at Friday 3:30pm | D | transfer | daily conditioner | free | [Commitments of Traders Release Schedule](https://www.cftc.gov/MarketReports/CommitmentsofTraders/ReleaseSchedule/index.htm) |
 | GK-037 | Crowded CTA shorts favor buying the two-year after weak jobs | D | transfer | 30 | have_databento | [CTAs up bond shorts ahead of US inflation data](https://hedgeweek.com/news/ctas-up-bond-shorts-ahead-of-us-inflation-data) |
 
-## technical_indicator (7)
+## technical_indicator (10)
 
 | id | idea | grade | relevance | horizon | data | source |
 |---|---|---|---|---|---|---|
 | GM-004 | OHLCV Intraday Momentum & Breakout Falsification Gate | B | transfer | 5-75 | have_databento | [Structural Limits of OHLCV-Based Intraday Momentum Signals in MNQ Futu](https://arxiv.org/abs/2605.04004) |
+| GM-011 | Ichimoku Cloud (Tenkan/Kijun/Kumo) Multi-Horizon Midpoint Trend | B | transfer | 15-60 | have_databento | [Ichimoku Cloud Forecasting Returns in the U.S.](https://www.econstor.eu/handle/10419/305863) |
+| GM-003 | 5-Minute Opening Range Breakout (ORB) with Relative Volume Filter | C | transfer | 5-60 | have_databento | [A Profitable Day Trading Strategy For The U.S. Equity Market](https://ideas.repec.org/p/chf/rpseri/rp2498.html) |
 | GM-010 | Donchian / Keltner / Bollinger Channel Features Combined with Order Flow in TabNet | C | transfer | 1-15 | have_databento | [Neural Network and Order Flow, Technical Analysis: Predicting short-te](https://arxiv.org/abs/2203.12457) |
 | GM-013 | State-Space Kalman Filter Level-Velocity Trend | C | transfer | 5-30 | have_databento | [Trend Without Hiccups: A Kalman Filter Approach](https://arxiv.org/abs/1808.03297) |
 | CL-011 | Claude trading-skills pack (indicators, walk-forward, backtest) | D | speculative | 5-30 | have_databento | [agiprolabs/claude-trading-skills](https://github.com/agiprolabs/claude-trading-skills) |
+| GM-002 | Event-Anchored VWAP (AVWAP) Deviation | D | speculative | 5-30 | have_databento | [EarnForex/Anchored-VWAP](https://github.com/EarnForex/Anchored-VWAP) |
 | GM-012 | Heikin-Ashi Smoothed Bar Feature Extraction | D | transfer | 5-30 | have_databento | [Mid-price Prediction Based on Machine Learning Methods with Technical ](https://arxiv.org/abs/1907.09452) |
 | GM-019 | Floor-Trader Pivot Points (Inverse/Breakout vs Fade) | D | transfer | 15-60 | have_databento | [Pivot Point Trading in the Foreign Exchange Market — A Test for Market](https://lup.lub.lu.se/student-papers/record/8979805) |
 | GM-022 | TA-Lib Canonical C-Accelerated Technical Feature Set | D | transfer | 5-30 | have_databento | [ta-lib-python](https://github.com/TA-Lib/ta-lib-python) |
@@ -176,7 +188,7 @@
 | GK-058 | Timiraos relay of a numbered hike preference | E | speculative | 5-15 | free | [Waller on the October inflation report](https://x.com/NickTimiraos/status/2120085169696604432) |
 | GK-059 | Minutes nuance via the Timiraos summary at the release | E | speculative | 10-20 | free | [October FOMC minutes post](https://x.com/NickTimiraos/status/2123130469390704922) |
 
-## alternative_data (17)
+## alternative_data (19)
 
 | id | idea | grade | relevance | horizon | data | source |
 |---|---|---|---|---|---|---|
@@ -194,11 +206,13 @@
 | CX-042 | CPI tail odds before the print | C | transfer | 5-30 | paid_other | [The Shape of Macroeconomic Beliefs](https://arxiv.org/abs/2606.30040) |
 | CX-046 | Search-based growth information before hard data | C | transfer | weekly conditioner | free | [Nowcasting Growth using Google Trends Data: A Bayesian Structural Time](https://arxiv.org/abs/2011.00938) |
 | GK-016 | Year-end ON RRP jump means private cash is full | C | direct | daily conditioner | free | [Monitoring Money Market Dynamics Around Year-end](https://tellerwindow.newyorkfed.org/2025/01/16/monitoring-money-market-dynamics-around-year-end/) |
+| GM-062 | Polymarket CLOB Real-Time Macro, Tariff & Policy Probability Feed | C | transfer | 5-30 | free | [The Anatomy of a Decentralized Prediction Market: Microstructure Evide](https://arxiv.org/abs/2604.24366) |
 | GM-070 | Kpler Real-Time Seaborne Crude & LNG Flows Inflation Conditioner | D | speculative | daily conditioner | paid_other | [Kpler Liquids API & Commodity Intelligence](https://www.kpler.com/) |
 | GM-071 | Vortexa Seaborne Energy Flows & Floating-Storage SDK Feed | D | speculative | daily conditioner | paid_other | [Vortexa Energy Analytics & Python SDK](https://www.vortexa.com/) |
 | GM-072 | Truflation Daily Real-Time US Inflation Index (CPI Nowcast Conditioner) | D | transfer | daily conditioner | paid_other | [Truflation Real-Time Economic Data](https://truflation.com/) |
+| GM-074 | Nasdaq Data Link (Quandl) & Quiver Quantitative Alt-Data Feeds | D | speculative | daily conditioner | paid_other | [Quiver-Quantitative/python-api](https://github.com/Quiver-Quantitative/python-api) |
 
-## ml_method (14)
+## ml_method (17)
 
 | id | idea | grade | relevance | horizon | data | source |
 |---|---|---|---|---|---|---|
@@ -209,15 +223,18 @@
 | GM-054 | Jane Street Autoencoder Denoising & Multi-Horizon Auxiliary Target MLP | B | direct | 5-60 | have_databento | [Jane Street Market Prediction (Autoencoder + Multi-Target Pipeline)](https://github.com/scaomath/kaggle-jane-street) |
 | GM-058 | Two Sigma Regime-Weighted Linear + GBDT Ensembling & Missingness Signals | B | direct | 5-30 | have_databento | [Two Sigma Financial Modeling Challenge](https://www.kaggle.com/c/two-sigma-financial-modeling) |
 | GM-059 | Ubiquant Pearson-Correlation (IC) Loss & Row-Wise Cross-Feature Moments | B | direct | 5-30 | have_databento | [Ubiquant Market Prediction](https://www.kaggle.com/competitions/ubiquant-market-prediction) |
+| GM-021 | Microsoft Qlib Alpha158 / Alpha360 Feature Factory | C | transfer | 5-30 | have_databento | [Qlib: An AI-oriented Quantitative Investment Platform](https://raw.githubusercontent.com/microsoft/qlib/main/examples/benchmarks/README.md) |
 | GM-026 | Fixed-Width Window Fractional Differentiation (FFD) | C | direct | 5-60 | have_databento | [Fracdiff: Super-fast Fractional Differentiation](https://github.com/fracdiff/fracdiff) |
 | GM-032 | tsfresh Scalable Hypothesis-Tested Time-Series Feature Screening | C | transfer | 5-30 | have_databento | [Time Series FeatuRe Extraction on basis of Scalable Hypothesis tests (](https://github.com/blue-yonder/tsfresh) |
 | GM-045 | Microsoft RD-Agent(Q) Autonomous Factor-Mining & Hypothesis-Feedback Loop | C | transfer | 5-30 | free | [RD-Agent](https://github.com/microsoft/RD-Agent) |
 | GM-046 | TradingAgents Multi-Agent Bull/Bear Research & Risk Debate Pattern | C | speculative | daily conditioner | free | [TradingAgents: Multi-Agents LLM Financial Trading Framework](https://github.com/TauricResearch/TradingAgents) |
 | GM-055 | Jane Street 2025 Real-Time Online Learning & Lagged Responder Adaptation | C | direct | 5-30 | have_databento | [Jane Street Real-Time Market Data Forecasting](https://www.kaggle.com/competitions/jane-street-real-time-market-data-forecasting) |
+| GM-023 | pandas-ta Extended Intraday Volatility & Volume Feature Library | D | speculative | 5-30 | have_databento | [pandas-ta-classic](https://pypi.org/project/pandas-ta-classic/) |
 | GM-039 | ML4T 61-Skill Quant Discipline Library for AI Coding Agents | D | direct | any | free | [ML4T Agent Skills](https://github.com/ml4t/skills) |
 | GM-041 | HyperFrequency Algorithmic Trading & Backtesting Agent Skills | D | speculative | any | free | [HyperFrequency Skills](https://github.com/HyperFrequency/skills) |
+| GM-060 | Numerai Feature Neutralization & Era Boosting for Regime Robustness | D | speculative | 5-30 | have_databento | [numerai-tools](https://github.com/numerai/numerai-tools) |
 
-## regime_filter (15)
+## regime_filter (17)
 
 | id | idea | grade | relevance | horizon | data | source |
 |---|---|---|---|---|---|---|
@@ -231,6 +248,8 @@
 | GM-031 | SADF / GSADF Structural Break (Explosive Trend) Detector | B | transfer | 15-60 | have_databento | [Testing for Multiple Bubbles: Historical Episodes of Exuberance and Co](https://doi.org/10.1111/iere.12132) |
 | GK-003 | Do not assume a basis-trade unwind when repo is stable | C | direct | daily conditioner | free | [Recent Developments in Treasury Market Liquidity and Funding Condition](https://www.newyorkfed.org/newsevents/speeches/2025/per250509) |
 | GK-023 | eSLR headroom cut auction-day intraday volatility | C | direct | daily conditioner | have_databento | [Modernizing Financial Regulation: Initial Observations from eSLR](https://www.federalreserve.gov/newsevents/speech/bowman20261001a.htm) |
+| GM-015 | Rolling Hurst Exponent & LOB Imbalance Relaxation Regime Filter | C | transfer | 5-30 | have_databento | [Applications of physical methods in high-frequency futures markets](https://arxiv.org/abs/0712.2910) |
+| GM-016 | Real-Time Order-Flow Markov Entropy Volatility State Variable | C | transfer | 5-15 | have_databento | [Hidden Order in Trades Predicts the Size of Price Moves](https://arxiv.org/abs/2512.15720) |
 | GK-019 | Mid-month and month-end cash needs above $800 billion | D | transfer | daily conditioner | free | [Remarks by PDO Assistant Secretary McMaster Before the 2025 Annual Pri](https://home.treasury.gov/news/press-releases/sb0267) |
 | GK-031 | Fed blackout: no new speaker impulse after the second Saturday | D | direct | daily conditioner | free | [FOMC Policy on External Communications of Committee Participants](https://www.federalreserve.gov/monetarypolicy/files/fomc_extcommunicationparticipants.pdf) |
 | GK-049 | Fed MBS paydowns hand convexity back to the market | D | speculative | daily conditioner | free | [Awakening the MBS Convexity Beast](https://www.convexitymaven.com/wp-content/uploads/2026/05/Convexity-Maven-Awakening-the-MBS-Convexity-Beast.pdf) |
@@ -265,34 +284,10 @@
 | GM-050 | QuantConnect Official Remote MCP Server | D | transfer | any | paid_other | [QuantConnect Remote MCP Server](https://github.com/QuantConnect/mcp-server) |
 | GM-051 | Polygon.io, Financial Datasets & Open-Market-Data Multi-Provider MCP Servers | D | transfer | daily conditioner | free | [open-market-data](https://github.com/anotb/open-market-data) |
 
-## Not verified (25)
+## Not verified (1)
 
 Kept for transparency; not usable until a citation is confirmed.
 
 | id | idea | verdict | url |
 |---|---|---|---|
-| GM-062 | Polymarket CLOB Real-Time Macro, Tariff & Policy Probability Feed | quote_not_found | https://docs.polymarket.com/ |
-| GM-074 | Nasdaq Data Link (Quandl) & Quiver Quantitative Alt-Data Feeds | quote_not_found | https://www.quiverquant.com/api/ |
-| GM-064 | CME DataMine BrokerTec Cash UST & MDP 3.0 Historical Tick Archive | unverifiable | https://www.cmegroup.com/market-data/datamine-historical-data.html |
-| GM-018 | Overnight-to-Intraday (CO-OC) Gap Reversal in Futures | unverifiable | https://papers.ssrn.com/sol3/papers.cfm?abstract_id=2730304 |
-| GM-077 | NY Fed Overnight Drift & Asymmetric Inventory-Risk Reversal Conditioner | unverifiable | https://papers.ssrn.com/sol3/papers.cfm?abstract_id=3546173 |
-| GM-067 | Bloomberg Event-Driven Feeds (EDF) Machine-Readable Macro & News Analytics | unverifiable | https://www.bloomberg.com/professional/product/event-driven-feeds/ |
-| GM-028 | Rolling Intraday Kyle's Lambda (Price Impact Slope) | quote_not_found | https://doi.org/10.2307/1913210 |
-| GM-016 | Real-Time Order-Flow Markov Entropy Volatility State Variable | id_mismatch | https://arxiv.org/abs/2512.15720 |
-| GM-029 | Intraday Amihud Illiquidity Ratio & Curve Liquidity Spread | quote_not_found | https://doi.org/10.1016/S1386-4181(01)00024-6 |
-| GM-021 | Microsoft Qlib Alpha158 / Alpha360 Feature Factory | quote_not_found | https://github.com/microsoft/qlib |
-| GM-060 | Numerai Feature Neutralization & Era Boosting for Regime Robustness | quote_not_found | https://github.com/numerai/example-scripts |
-| GM-007 | Cumulative Volume Delta (CVD) Price-Flow Divergence | dead | https://bookmap.com/knowledge-base/cumulative-volume-delta/ |
-| GM-076 | Unusual Whales & SpotGamma Intraday Options Flow / Dealer Gamma Exposure (GEX) | dead | https://unusualwhales.com/api |
-| GM-015 | Rolling Hurst Exponent & LOB Imbalance Relaxation Regime Filter | id_mismatch | https://arxiv.org/abs/0712.2910 |
-| GM-069 | Accern (Wand AI) Unstructured Financial & Macro NLP Event Extraction | unverifiable | https://accern.com/ |
-| GM-001 | Session VWAP Trend-Cross Breakout | unverifiable | https://ssrn.com/abstract=4631351 |
-| GM-003 | 5-Minute Opening Range Breakout (ORB) with Relative Volume Filter | unverifiable | https://papers.ssrn.com/sol3/papers.cfm?abstract_id=4729284 |
-| GM-008 | Bollinger-inside-Keltner (TTM) Volatility Squeeze | dead | https://quanterlab.com/research/the-calm-before-more-calm-the-ttm-squeeze-the-bollinger-squeeze-and-volatility-clustering-in-twenty-years-of-s-p-500-stocks |
-| GM-009 | Short-Lookback RSI / Stochastic / Williams %R Mean Reversion | dead | https://statoasis.com/overfit/rsi-vs-stochastic-vs-williams |
-| GM-002 | Event-Anchored VWAP (AVWAP) Deviation | quote_not_found | https://www.luxalgo.com/library/indicator/anchored-vwap/ |
-| GM-011 | Ichimoku Cloud (Tenkan/Kijun/Kumo) Multi-Horizon Midpoint Trend | quote_not_found | https://doi.org/10.17549/gbfr.2022.27.5.17 |
-| GM-023 | pandas-ta Extended Intraday Volatility & Volume Feature Library | dead | https://github.com/twopirllc/pandas-ta |
-| GM-006 | Market Profile (TPO) Value Area & Acceptance/Rejection | unverifiable | https://www.cmegroup.com/education/glossary.html |
-| GM-017 | Intraday Realized Skewness & Realized Kurtosis Across Curve Tenors | quote_not_found | https://doi.org/10.1016/j.jfineco.2015.02.009 |
-| GM-065 | CME Treasury CVOL (Implied Volatility, Skew & Up/Down Variance) Feed | unverifiable | https://www.cmegroup.com/market-data/cme-group-volatility-indexes.html |
+| GM-008 | Bollinger-inside-Keltner (TTM) Volatility Squeeze | dead | https://raw.githubusercontent.com/xgboosted/pandas-ta-classic/main/pandas_ta/momentum/squeeze.py |

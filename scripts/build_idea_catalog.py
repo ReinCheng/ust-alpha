@@ -23,7 +23,9 @@ from ustalpha.ideas.catalog import (
     scorecard,
 )
 from ustalpha.ideas.schema import AGENT_PREFIX
+from ustalpha.ideas.verify import title_similarity
 
+QUOTE_TITLE_SIM = 0.8
 IDEAS = REPO_ROOT / "research" / "ideas"
 AGENTS = {"codex": "Codex (GPT-6.2-Sol xhigh)", "grok": "Grok 4.7 high",
           "agy": "Gemini 4 Neon High", "claude": "Claude"}  # fmt: skip
@@ -69,7 +71,12 @@ def main() -> int:
         lambda s: ",".join(sorted(set(s)))
     )
     cat["pass"] = cat["verdict"].isin(PASS)
-    cols = ["id", "agent", "verdict", "pass", "round", "cluster", "cluster_size",
+    # evidence that is only the paper title proves the source exists, not that it supports the idea
+    cat["quote_is_title"] = [
+        title_similarity(q, t) >= QUOTE_TITLE_SIM or len(q.split()) <= 6
+        for q, t in zip(cat["evidence_quote"], cat["source_title"], strict=True)
+    ]
+    cols = ["id", "agent", "verdict", "pass", "quote_is_title", "round", "cluster", "cluster_size",
             "agents_in_cluster", "category", "title", "evidence_grade", "intraday_relevance",
             "horizon_min", "trade_type", "instruments", "data_access", "novel", "source_type",
             "source_title", "authors", "year", "url", "doi_or_arxiv", "read_level",

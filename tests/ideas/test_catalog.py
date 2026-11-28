@@ -43,7 +43,7 @@ def test_final_entries_apply_fixes_and_retractions() -> None:
 
 def test_scorecard_counts() -> None:
     s = scorecard(rounds())
-    assert (s["submitted"], s["verified_r1"], s["failed_r1"]) == (4, 1, 3)
+    assert (s["submitted"], s["ok_r1_auto"], s["failed_r1"]) == (4, 1, 3)
     assert (s["fixed_r2"], s["retracted"], s["final_pass"]) == (1, 1, 2)
     assert (s["final_unverifiable"], s["final_failed_citation"]) == (1, 0)
 
@@ -76,4 +76,5 @@ def test_manual_override_counts_as_pass() -> None:
     assert fin.loc["CX-004", "verdict"] == "verified"
     assert not bool(fin.loc["CX-004", "unresolved"])
     s = scorecard(r)
-    assert (s["verified_manual"], s["final_pass"], s["final_unverifiable"]) == (1, 3, 0)
+    assert (s["ok_r1_manual"], s["failed_r1"], s["final_pass"]) == (1, 2, 3)
+    assert s["first_time_right"] == 0.5

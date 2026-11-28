@@ -149,3 +149,11 @@ def test_x_status_uses_mirror_and_titles() -> None:
     )
     assert resolve_fetch_url("https://example.org/a") == "https://example.org/a"
     assert title_similarity("Order Flow and Bond Prices", "order flow and bond prices") == 1.0
+
+
+def test_bot_challenge_page_is_unverifiable_not_a_failure() -> None:
+    challenge = (
+        "<html><title>Making sure you're not a bot!</title><body>" + "x y z " * 400 + "</body>"
+    )
+    fetch = fake_fetch({"https://example.org/paper": html("https://example.org/paper", challenge)})
+    assert verify_idea(idea(), fetch).verdict == "unverifiable"

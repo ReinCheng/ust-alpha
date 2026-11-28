@@ -101,26 +101,33 @@ def final_entries(a: AgentRounds) -> pd.DataFrame:
 
 
 def scorecard(a: AgentRounds) -> dict[str, object]:
-    """Accountability numbers for one agent."""
+    """Accountability numbers for one agent.
+
+    ``ok_r1_manual`` counts round-1 entries our robot could not read (bot-blocked) but a manual
+    browser check confirmed; they count as correct first time. Manual checks of round-2 fixes are
+    counted in ``fixed_r2`` instead.
+    """
     v1 = a.r1_checks["verdict"] if len(a.r1_checks) else pd.Series(dtype=str)
+    fixed_ids = {i.id for i in a.r2}
+    r1_ids = set(a.r1_checks["id"])
+    auto_ok = set(a.r1_checks.loc[v1.isin(PASS), "id"]) if len(v1) else set()
+    manual_r1 = {k for k, v in a.manual.items() if v in PASS and k in r1_ids - fixed_ids} - auto_ok
     fin = final_entries(a)
-    failed_r1 = int((~v1.isin(PASS)).sum())
     fixed_ok = int(((fin["round"] == 2) & fin["verdict"].isin(PASS)).sum()) if len(fin) else 0
     still_bad = fin[~fin["verdict"].isin(PASS)] if len(fin) else fin
+    ok_r1 = len(auto_ok) + len(manual_r1)
     return {
         "agent": a.agent,
         "submitted": len(a.r1),
-        "verified_r1": int(v1.isin(PASS).sum()),
-        "verified_manual": sum(
-            1 for k, v in a.manual.items() if v in PASS and k in set(a.r1_checks["id"])
-        ),
-        "failed_r1": failed_r1,
+        "ok_r1_auto": len(auto_ok),
+        "ok_r1_manual": len(manual_r1),
+        "failed_r1": len(a.r1) - ok_r1,
         "fixed_r2": fixed_ok,
         "retracted": len(a.retracted),
         "final_pass": int(fin["verdict"].isin(PASS).sum()) if len(fin) else 0,
         "final_unverifiable": int((still_bad["verdict"] == "unverifiable").sum()),
         "final_failed_citation": int(still_bad["verdict"].isin(FAIL_FABRICATION).sum()),
-        "pass_rate_r1": round(float(v1.isin(PASS).mean()), 3) if len(v1) else 0.0,
+        "first_time_right": round(ok_r1 / len(a.r1), 3) if a.r1 else 0.0,
     }
 
 

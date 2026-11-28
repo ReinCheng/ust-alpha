@@ -1,3 +1,3 @@
-I'll hunt practitioner and social sources for new 5–30 minute UST ideas, starting from GK-062, and I'll check the round-1 catalog first so nothing is repeated.
+I'll hunt practitioner and social sources only—X, Reddit, forums, Substacks, podcasts, and books—and open each page so every quote is verbatim. Numbering starts at GK-062.
 
-Round-1 ideas stop at GK-061, mostly official and sell-side. Next I’ll pull trader posts, forums, and show notes, and only keep lines I can quote from the page itself.
+The first pass was thin on desk folklore. Next I’ll open specific trader posts, forum threads, and show notes and pull short verbatim lines.
