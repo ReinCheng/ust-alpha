@@ -46,7 +46,7 @@ Priority = (evidence in literature) × (data we can get) × (survives costs at 5
 
 ## F. Seasonality / flows
 23. Time-of-day return and vol profile (use as conditioner and for cost-aware timing).
-24. Month-end index extension into 15:00 → long-end bid; quarter-end.
+24. Month-end index extension into the Bloomberg index strike → long-end bid, give-back after; quarter-end. Strike is **16:00 ET since 2021-01-14** (15:00 before): split samples at that date. Membership is fixed 2 business days before month-end (2-day lockout since Sep 2024).
 25. Roll-week dynamics in calendar spreads and outright pressure.
 26. CME 15:00 settlement window effects.
 
@@ -67,21 +67,25 @@ Priority = (evidence in literature) × (data we can get) × (survives costs at 5
 36. CTD switch proximity: changes in futures DV01 / convexity; hedge-ratio drift.
 37. Calendar spread (front-back) vs fair value from carry and roll during roll window.
 
-## Evidence-ranked first wave (from fleet run 2026-11-27)
+## Evidence-ranked first wave (fleet v2, 2026-11-27, verified)
 
-Sources: `research/lit/academic_evidence_map.md` (Grok), `research/lit/practitioner_rv_and_data.md` (Antigravity), formulas in `references/factors_detailed.md` (Codex, 59 YAML factors).
+Sources: `research/lit/academic_evidence_map.md` (Grok 4.7 high), `research/lit/practitioner_rv_and_data.md` (Gemini 4 Neon High), formulas in `references/factors_detailed.md` (Codex GPT-6.2-Sol, 59 YAML factors). Verification: `research/lit/VERIFICATION.md`.
 
-Outright / event (literature-backed):
-1. Rest-of-day return → last 30m into the 15:00 settlement (Baltussen-Da-Lammers-Martens 2021; bond t > 4).
-2. Month-end index-extension duration bid into the snapshot, give-back after (Soebhag-Verwijmeren-Martinetti 2026, unverified; Dyer-Fleming-Shachar 2024).
-3. Auction-day inverted V: concession into 13:00, reversal after; separate from the tail surprise (Fleming-Liu-Nguyen 2026, SR1188).
-4. Post-release customer/aggressor flow over the next 15m, entered after spreads normalize (Menkveld-Sarkar-van der Wel; Fleming-Remolona).
-5. Flow imbalance × thin depth (Dobrev et al. 2025): flow only matters when depth is poor → interaction term, not a raw signal.
-6. Post-FOMC first 15-30m drift in the shock's direction (Indriawan-Jiao-Tse 2021).
+Organizing facts (Grok v2): macro news is priced within ~1 minute (Ederington-Lee 1993; Balduzzi-Elton-Green 2001); cash-futures and equity-Treasury lead-lags are milliseconds (Dobrev-Schaumburg). What is slow enough for 5-30m: inventory and flow — auctions, post-news customer flow, index strikes, pre-release drift.
 
-RV (practitioner-ranked): DV01-weighted cross-strip OFI_curve; curve-beta shock catch-up via CME ICS (TUT, FYT, NOB); TN-vs-TY / UB-vs-US dislocation; SR3 → TU/FV residual lead-lag; roll-window calendar-spread deviation; PCA fly only at |z| > 2 and 30-60m.
+Outright / event (consensus of both Grok runs + Neon):
+1. **Pre-release drift**: sign of futures return t−30m→t−2m before tier-1 releases predicts the move through t+5m (Kurov-Sancetta-Strasser-Wolfe 2019, ~40% of adjustment on 9/20 releases; re-estimate on recent data).
+2. **Signed aggressor flow × thin depth**, 5-15m (Brandt-Kavajecz 2004; Pasquariello-Vega 2007; Dobrev et al. 2025): interaction term, scale by forecast dispersion.
+3. **Month-end index extension**: long duration into the 16:00 ET strike, fade after (Soebhag et al. 2026, unverified; Dyer-Fleming-Shachar 2024).
+4. **Post-news flow continuation**, minutes 1-15 after NFP/CPI/FOMC, signed by aggressor volume, entered after spreads normalize (Menkveld-Sarkar-van der Wel; Green 2004).
+5. **Auction inverted V**: concession into 13:00, reversal after; tail/stop-through only as a scale (Fleming-Liu-Nguyen 2026 SR1188, 0.7-1.2bp; Lou-Yan-Zhang 2013).
+6. **CME top-of-book imbalance**, 1-10m, strongest right after releases (Fleming-Mizrach-Nguyen 2018).
+7. **TU/FV flow leads TY/US/WN on macro days** (Brandt-Kavajecz-Underwood 2007).
+8. **Last 30m in the session's direction**, flat overnight (Baltussen-Da-Lammers-Martens 2021).
 
-Deprioritized by evidence: cash-leads-futures (lead is ~milliseconds); ES/USDJPY lead as standalone (no support found at 5-30m); first-half-hour momentum (dominated by rest-of-day); fast cash-futures dislocation (HFT territory). Still test cheaply as conditioners.
+RV (Neon-ranked): depth-conditioned cross-tenor multi-level OFI on CME ICS (TUT, FYT, NOB; Cont-Cucuringu-Zhang 2023 lagged cross-OFI); auction-tenor fly inverted V; SR3 → TU/FV residual lead-lag; month-end curve flattener into strike; TN-vs-TY (TEX) / UB-vs-US (BOB) dislocation; roll-window calendar deviation; curve-beta catch-up; PCA fly only at |z| > 2.2, 30-60m.
+
+Deprioritized by evidence: cash-leads-futures and ES/USDJPY leads at 5-30m (milliseconds today); first-half-hour momentum; directional trades in the first 15m post-release without a flow signal. Keep as cheap conditioner tests.
 
 ## Implementation notes
 - Implement each factor as a pure function `f(data_until_t) -> value_t` in `src/factors/<family>.py` with a unit test that shifts data and verifies no lookahead.

@@ -37,5 +37,5 @@
 - 10:00 ET: ISM, JOLTS, consumer sentiment, new/existing home sales.
 - 14:00 ET: FOMC statement (+ 14:30 press conference), minutes.
 - 11:30 ET bill auctions; 13:00 ET coupon auctions (2y/5y/7y end-of-month; 3y/10y/30y refunding cycle; 20y; TIPS). Quarterly refunding announcement (Wed, 08:30).
-- Month-end: index extension flows into the 15:00 close; quarter-end balance-sheet effects.
+- Month-end: index extension flows into the Bloomberg index strike, 16:00 ET since 2021-01-14 (15:00 before); CME settlement for TY etc. is ~15:00 ET. Quarter-end balance-sheet effects.
 - Store `actual`, `consensus`, `prior` so surprise = (actual - consensus) / historical stdev of surprises.

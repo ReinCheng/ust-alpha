@@ -1,364 +1,171 @@
-> Source: Grok worker run runs/20261127-211250_lit-academic. Status: worker output, spot-checked by Claude on 2026-11-27 (arXiv 2601.23172, BIS r_qt2512y, NY Fed SR1188, Liberty Street 2024-09 verified to exist; SSRN 7601879 not verifiable by automated fetch). Treat effect sizes as claims until read in full.
+> Source: Grok grok-4.7 / effort high, run runs/20261127-212747_lit-academic-v2. Verified by Claude 2026-11-27: 29 URLs checked (18 live, 9 publisher/DOI bot-blocks, 1 dead personal-page PDF), all 8 DOIs resolved via Crossref with matching title/authors/year. See research/lit/VERIFICATION.md.
 
-I'll build this from primary sources: academic papers and central-bank notes, with effect sizes only where the text actually states them. First I'll scan the repo for existing research context, then search the nine mechanisms in parallel.
+I'll build an evidence map from primary papers and central-bank notes, starting with the core order-flow, price-discovery, and auction studies, then the shorter-horizon and cross-asset work.
 
-The literature supports a small set of 5–30 minute Treasury-futures signals. Most of the famous order-flow results are daily and contemporaneous. Cash-versus-futures leadership is a few milliseconds, and the headline surprise is in the price inside about a minute. What can still clear a futures spread is settlement-window momentum, the month-end duration bid, the auction-day inverted V, and post-news order flow when the book is thin.
+Core order-flow and auction papers are located. Next I’ll pull effect sizes from the PDFs and cover announcements, lead-lag, momentum, and basis.
 
-Reading labels below: **Full** means the note or the relevant PDF text was read through. **Partial** means abstract plus results sections or tables. **Snippet** means abstract or a secondary extract only. Numbers appear only where the source states them.
+The auction and announcement papers have usable magnitudes. I’ll now extract numbers from the PDFs and fill the remaining mechanisms.
 
-## What the horizon filter does
+The published record supports a few 5–30 minute Treasury signals. Most of the famous order-flow results are daily, and several well-known intraday patterns are volatility or same-minute jumps, not a forecast you can trade after costs.
 
-A 5–30 minute futures book cares about a lead, not a contemporaneous regression. Three results kill otherwise attractive stories.
+Read status is marked on every source. “PDF” means a substantial portion of the paper text was read. “Abstract” means the abstract, SSRN page, or a short extract only. No effect size below is inferred beyond those sources.
 
-- The cash-futures lead is about 5 milliseconds in both directions, the microwave lag between BrokerTec in Secaucus and CME in Aurora. It is still a millisecond lag in Treasury and equity cash-futures data from 2010–2024 (Dobrev and Schaumburg, Liberty Street Economics, 19 August 2015; Dobrev and Schaumburg, GWU working paper 2026-011). There is no slow “futures will catch up to cash” trade.
-- Scheduled news is in the price within about one minute (Balduzzi, Elton, and Green, 2001). On the two largest payroll surprises in the Beechey and Wright (2008) sample, the 10-year move was done inside ten minutes. A 5–30 minute rule that simply follows the headline is late.
-- Lucca and Moench (2015) find the pre-FOMC equity drift and explicitly find no such effect in US Treasuries or money-market futures. Indriawan, Jiao, and Tse (2021) also find no pre-FOMC drift in long-term US or German bond futures.
+## What survives a 5–30 minute screen
 
-Cost yardstick, desk arithmetic, not a paper: the 10-year note future (TY) ticks in halves of 1/32, $15.625 a contract. One tick is a fraction of a yield basis point. A signal under roughly half a basis point has to be traded passively or only when depth is good. A one-basis-point move with a single round trip can survive.
+Three facts organize the map.
+
+1. Scheduled macro news is in the price within about one minute. Later 5-minute returns are, in the classic samples, independent of that first print (Ederington and Lee 1993; Balduzzi, Elton, and Green 2001; Andersen, Bollerslev, Diebold, and Vega 2007).
+2. The slow pieces are inventory and flow: the hours around auctions, the 15 minutes of post-news customer flow, the minutes into an index strike, and a pre-release drift that starts about 30 minutes before some prints.
+3. Cash versus futures, and equity futures versus Treasuries, adjust in milliseconds in the modern market, not in 5–30 minutes (Dobrev and Schaumburg 2015).
+
+A round-trip in TY or FV that crosses one tick is on the order of a few tenths of a basis point of yield. Anything whose published gross move is smaller than that, or whose horizon is several days, is flagged as the wrong object for this desk.
 
 ## 1. Order flow and book imbalance
 
-### Brandt and Kavajecz (2004). Partial (opening pages of the Journal of Finance PDF)
+**Brandt and Kavajecz (2004).** Michael W. Brandt and Kenneth A. Kavajecz, “Price Discovery in the U.S. Treasury Market: The Impact of Orderflow and Liquidity on the Yield Curve,” *Journal of Finance* 59(6), 2623–2654. https://doi.org/10.1111/j.1540-6261.2004.00711.x. NBER WP 9529. **PDF (introduction and main estimates).** GovPX interdealer cash, on-the-run sector. **Horizon: daily, not 5–30 minutes.** On days without major macro announcements, order-flow imbalance accounts for up to 26% of day-to-day yield variation. A one-standard-deviation excess buy (sell) moves yields by more than 2.5 bp, about half a daily standard deviation. The move is still there after two weeks, so they reject a pure inventory premium. In low liquidity the same shock is more than 3.3 bp, with adjusted \(R^2\) up to 26%. **Signal to test:** same-contract signed volume, but only as a 5–15 minute forecast when inside depth is in its low tail. The paper itself does not estimate that horizon.
 
-Michael W. Brandt and Kenneth A. Kavajecz, 2004, “Price Discovery in the U.S. Treasury Market: The Impact of Orderflow and Liquidity on the Yield Curve,” *Journal of Finance* 59(6), 2623–2654. https://doi.org/10.1111/j.1540-6261.2004.00711.x
+**Pasquariello and Vega (2007).** Paolo Pasquariello and Clara Vega, “Informed and Strategic Order Flow in the Bond Markets,” *Review of Financial Studies* 20(6), 1975–2019. https://doi.org/10.1093/rfs/hhm034. **PDF extract of the dispersion results; not the full article.** GovPX 2y, 5y, 10y, daily, announcement and non-announcement days. A one-standard-deviation unanticipated order-flow shock lowers yields by 7.19 / 10.04 / 6.84 bp (2y / 5y / 10y) on high belief-dispersion days, versus 4.08 / 4.07 / 2.86 bp on low-dispersion days. Adjusted \(R^2\) of daily 5y yield changes on unanticipated flow is 41.38% versus 9.65%. **Signal:** scale any intraday flow signal by forecast dispersion (or a MOVE/depth proxy). The \(R^2\) is contemporaneous and daily. It is not a 30-minute forecast \(R^2\).
 
-GovPX interdealer cash, daily net order flow, on-the-run curve. Horizon is the day, and the impact is still there two weeks later. On days without major macro announcements, order-flow imbalance accounts for up to 26% of day-to-day yield variation. A one-standard-deviation excess of buying (selling) moves yields down (up) by more than 2.5 basis points, about half the standard deviation of daily yield changes. In low liquidity the same shock is more than 3.3 basis points, adjusted R² up to 26%. They reject an inventory-premium interpretation at that horizon.
+**Green (2004).** T. Clifton Green, “Economic News and the Impact of Trading on Bond Prices,” *Journal of Finance* 59(3), 1201–1233. https://doi.org/10.1111/j.1540-6261.2004.00660.x. **Abstract only.** GovPX around macro releases. The informational role of trading rises after announcements, more so when the initial price impact is large and the public signal is noisy. No numeric impact or \(R^2\) was extracted. **Signal:** post-print signed volume should forecast the next few minutes only when the surprise is large. Treat as a hypothesis until re-estimated. The one-minute jump papers below say most of the level is already in.
 
-**Signal:** on non-announcement days, do not fade signed cash flow inside the hour and expect a snap-back. The paper does not estimate a 5–30 minute forecast. Low depth raises the weight on flow.
+**Menkveld, Sarkar, and van der Wel (2012).** Albert J. Menkveld, Asani Sarkar, and Michel van der Wel, “Customer Order Flow, Intermediaries, and Discovery of the Equilibrium Risk-Free Rate,” *Journal of Financial and Quantitative Analysis* 47(4), 821–849. https://doi.org/10.1017/S0022109012000245. Working paper: CFS 2008/47, https://www.econstor.eu/bitstream/10419/43221/1/606194592.pdf. **PDF of the working paper’s result paragraph; published abstract only.** 30-year Treasury futures, pit and electronic, customer versus own-account. Prices jump at the announcement, then intermediaries use customer flow over the next 15 minutes to finish the move. After stripping feedback trading, that flow is about one-fourth of the explained post-announcement rate change, and it is stronger when analyst forecasts are dispersed. **Signal:** CME aggressor-signed volume from minute 1 to 15 after NFP, CPI, or FOMC, signed with the surprise, predicts the remainder of the move. Best when forecast dispersion is high. This is the cleanest published 15-minute flow result in Treasury futures. It is 30y-centric and partly from the open-outcry era.
 
-### Green (2004). Snippet (abstract)
+**Fleming, Mizrach, and Nguyen (2018).** Michael J. Fleming, Bruce Mizrach, and Giang Nguyen, “The Microstructure of a U.S. Treasury ECN: The BrokerTec Platform,” *Journal of Financial Markets* 40, 2–22. https://doi.org/10.1016/j.finmar.2017.05.004. NY Fed Staff Report 381. **Abstract plus ScienceDirect highlights; not the full PDF.** BrokerTec on-the-runs, tick-level VAR of price, trades, and limit orders. Trades and limit orders both move price. Limit orders have smaller impact per event but, because they vary more, contribute more of the variance of efficient-price updates. Trade impact rises with maturity: about 0.006 256ths of 1% of par per $1 million of buyer-initiated volume in the 2-year, to 0.450 256ths in the 30-year. Submissions have about 4–11% more price impact than cancellations. Impact of trades and especially limit orders is higher after FOMC and macro releases. **Signal:** top-of-book depth imbalance on CME (and BrokerTec if you have it), horizon 1–10 minutes, interacted with an announcement dummy. A predictive \(R^2\) at 5–30 minutes is not in the paper. Per-million impacts are far inside a tick, so only large, one-sided imbalances are candidates.
 
-T. Clifton Green, 2004, “Economic News and the Impact of Trading on Bond Prices,” *Journal of Finance* 59(3), 1201–1233. https://doi.org/10.1111/j.1540-6261.2004.00660.x
+**Fleming and Nguyen (2019).** Michael J. Fleming and Giang Nguyen, “Price and Size Discovery in Financial Markets: Evidence from the U.S. Treasury Securities Market,” *Review of Asset Pricing Studies* 9(2), 256–295. NY Fed SR 624, https://www.newyorkfed.org/research/staff_reports/sr624.html. **Abstract.** BrokerTec workups. Shocks to workup order flow explain 6–8% of benchmark-note return variation and about 10% of yield-curve level-factor variation. Client information shows up in workup; public-news information shows up in lit trades. **Contemporaneous, not a lead of futures.** Useful as a state variable (workup selling = client supply), not as a 5–30 minute alpha by itself.
 
-GovPX around macro releases. The informational role of trading rises after announcements, more so when the initial price impact is large, the surprise is large, and the public signal is less precise. Horizon is intraday. I did not recover the regression window or coefficients from the abstract.
+**Dobrev, Liu, Kim, and Rodriguez (2025).** Dobrislav Dobrev, Edith X. Liu, Joon Kim, and Marius Rodriguez, “Order Flow Imbalances and Amplification of Price Movements: Evidence from U.S. Treasury Markets,” FEDS Notes, 3 November 2025. https://doi.org/10.17016/2380-7172.3954. **Page text read; two event windows, not a regression.** BrokerTec 10y cash and CME 10y futures, 31 March–16 April 2025, second-by-second. On 7 April, just after 10:10, cumulative 10y futures sell imbalance exceeded $2 billion and then faded over about 10 minutes as a tariff-pause rumor was denied. 9 April had similar volume but alternating, smaller imbalances and a much smaller price range. Futures volume exceeds cash. **Signal:** a large one-sided CME imbalance continues while the headline stands and reverses within about 10 minutes if the headline is killed. This is an event study of two mornings. It is not an out-of-sample \(R^2\).
 
-**Signal:** after a large tier-1 surprise, trade with post-print signed flow rather than fading the print. Treat the coefficient as unknown until re-estimated on CME.
-
-### Pasquariello and Vega (2007). Partial (working-paper PDF result paragraph; published abstract)
-
-Paolo Pasquariello and Clara Vega, 2007, “Informed and Strategic Order Flow in the Bond Markets,” *Review of Financial Studies* 20(6), 1975–2019. https://doi.org/10.1093/rfs/hhm034. Working-paper text: https://webuser.bus.umich.edu/ppasquar/pasquavega.pdf
-
-Daily 2-year, 5-year, and 10-year yields, GovPX order flow, real-time macro news. Unanticipated order flow has a permanent impact on announcement and non-announcement days. A one-standard-deviation abnormal-flow shock cuts yields by 7.19, 10.04, and 6.84 basis points (2y, 5y, 10y) on high forecast-dispersion days, versus 4.08, 4.07, and 2.86 on low-dispersion days. Adjusted R² of daily 5-year yield changes on unanticipated flow is 41.38% when dispersion is high and 9.65% when it is low.
-
-**Signal:** raise the weight on flow, and lower the weight on the headline, when the cross-section of economist forecasts is wide. These basis-point numbers are daily and contemporaneous. They are not a 15-minute forecast.
-
-A companion paper, Pasquariello and Vega, “Strategic Order Flow in the On-the-Run and Off-the-Run Bond Markets” (SSRN, 5 February 2007, https://papers.ssrn.com/sol3/papers.cfm?abstract_id=936650), is daily and finds significant off-the-run versus on-the-run spread differentials, not significant yield differentials once duration, convexity, and repo are controlled. Snippet only. Not a futures-return signal.
-
-### Menkveld, Sarkar, and van der Wel (2012). Partial (2007–08 working papers; 2012 abstract)
-
-Albert J. Menkveld, Asani Sarkar, and Michel van der Wel, 2012, “Customer Order Flow, Intermediaries, and Discovery of the Equilibrium Risk-Free Rate,” *Journal of Financial and Quantitative Analysis* 47(4), 821–849. https://doi.org/10.1017/S0022109012000245
-
-30-year Treasury futures, electronic and open-outcry, customer versus own-account flow around macro announcements. The published abstract: prices reflect part of the announcement immediately, and intermediaries use customer flow afterward to find the rest. The 2007 Tinbergen abstract says that, in the 15 minutes after the news, customer orders account for one-third of the effect relative to the instantaneous move. The June 2008 CFS working paper, after removing feedback trading, puts the customer-flow share at one-fourth of the explained rate change. Informativeness is strongest when analyst forecasts are most dispersed. Dual traders’ own-account trades are more profitable in the first 15 minutes, when customer flow is most informative.
-
-**Signal:** in the 15 minutes after a tier-1 print, follow aggressive flow that looks like customer demand, especially on high-dispersion days. A modern book that sees only the aggressor flag has a proxy, not the pit’s customer flag. This is the cleanest published order-flow result at the target horizon.
-
-### Fleming, Mizrach, and Nguyen (2018). Partial (NY Fed blog, staff-report appendix table, journal highlights)
-
-Michael J. Fleming, Bruce Mizrach, and Giang Nguyen, 2018, “The Microstructure of a U.S. Treasury ECN: The BrokerTec Platform,” *Journal of Financial Markets* 40, 2–22. Staff Report 381, revised March 2017: https://www.newyorkfed.org/research/staff_reports/sr381.html. Blog: https://libertystreeteconomics.newyorkfed.org/2018/12/price-impact-of-trades-and-limit-orders-in-the-us-treasury-securities-market/
-
-BrokerTec on-the-run 2y through 30y, 2010–2011, trade-by-trade VAR(5). Limit orders and trades both move price. Limit-order submissions have a price impact about 4–11% higher than cancellations. Limit orders contribute more to the variance of efficient-price updates than trades, because they vary more. Trades and limit orders are more informative in the 60 minutes after FOMC and after employment, retail sales, GDP, CPI, and PPI than in the same window on other days, and more informative after the release than before it.
-
-Appendix price impacts, in 256ths of a percent of par, per the regression scaling in the appendix (a $100 million market buy in the 5-year raises the price by just over 2/256, a bit more than one cash tick): 5-year buy-trade coefficient 0.0248 and sell −0.0244; 10-year about 0.059. Best-five bid and ask limit-order coefficients are smaller but significant (5-year bid 0.0145, ask −0.0151). A one-standard-deviation trade-flow shock moves price permanently by about 0.2–0.3 standard deviations of the trade-to-trade price change (journal text via ResearchGate extract).
-
-**Signal:** use multi-level book changes, not only signed trades. Add at the touch predicts the same direction as a trade. Raise both coefficients in the hour after FOMC and the 8:30 releases. This is a permanent-impact VAR, not a 5–30 minute R².
-
-### Fleming and Nguyen (2019). Snippet (staff-report abstract)
-
-Michael J. Fleming and Giang Nguyen, 2019, “Price and Size Discovery in Financial Markets: Evidence from the U.S. Treasury Securities Market,” *Review of Asset Pricing Studies* 9(2), 256–295. Staff Report 624: https://www.newyorkfed.org/research/staff_reports/sr624.html
-
-BrokerTec workups. Workup order-flow shocks explain 6–8% of benchmark-note return variation and, across maturities, 10% of the variation in the yield-curve level factor. Client information shows up in workup trades. Public-announcement information shows up in lit (pre-workup) trades.
-
-**Signal:** only if the desk sees workup prints. Lit flow after a number is public-information processing. Workup flow is more likely hidden client interest. Not a forecast from the futures tape alone.
-
-### Dobrev, Liu, Kim, and Rodriguez (2025). Full (FEDS Note text)
-
-Dobrislav Dobrev, Edith Liu, Joon Kim, and Marius Rodriguez, 3 November 2025, “Order Flow Imbalances and Amplification of Price Movements: Evidence from U.S. Treasury Markets,” FEDS Notes. https://doi.org/10.17016/2380-7172.3954
-
-BrokerTec on-the-run cash and CME 10-year futures, 7:00–17:00 ET, March–April 2025, with a depth-volatility history from January 2010. This is a case study, not a regression. On 7 April 2025, just after 10:10, cumulative 10-year futures trade imbalance exceeded $2 billion of selling and then faded over about ten minutes. The 9 April window had a similar volume spike (about ten times the prior-month same-time-of-day average, comparable to 15 October 2014) and a similar depth collapse, but the cumulative imbalance was about two to three times smaller and the price move was much smaller. Futures volume systematically exceeded cash volume. The 31 March 2025 month-end and quarter-end volume spike, with normal depth, did not produce a large yield move.
-
-**Signal:** in a 5–15 minute window, trade with a large one-sided futures imbalance only when depth is already impaired. The same volume with two-sided flow, or with normal depth, is not a trend. Sample is two stress windows. Use it as a state switch, not as a backtested Sharpe.
+**Not found.** A published regression of BrokerTec or eSpeed book imbalance on 5–30 minute-ahead on-the-run or futures returns, with \(R^2\) and costs. Cont, Kukanov, and Stoikov (2014) is an equity order-flow-imbalance model. It was not found applied to Treasuries in this search.
 
 ## 2. Futures versus cash, and which tenor leads
 
-### Mizrach and Neely (2008). Partial (abstract and introduction)
+**Mizrach and Neely (2008).** Bruce Mizrach and Christopher J. Neely, “Information Shares in the U.S. Treasury Market,” *Journal of Banking and Finance* 32(7), 1221–1233. St. Louis WP 2005-070, https://doi.org/10.20955/wp.2005.070. **PDF of the published first page and abstract.** GovPX cash versus CME futures, high-frequency information shares, not a return forecast. From 1998 the lower-bound information share of 30-year futures is typically above 50%. GovPX shares for the 5-year and 10-year typically fail to reach 50% from 1999; the 2-year cash share is higher but falls after 1998. Spreads, trade counts, and realized volatility explain up to 21% of daily information shares. In a five-market system the 30-year futures contract and the 5-year cash note dominate. Macro days modestly raise the futures share inside a one-hour post-announcement window. **Signal:** none at 5–30 minutes. Use it as venue choice: in that sample, discovery sat in 30y futures and 5y cash. The sample ends before BrokerTec’s current structure, Ultra 10s, Ultra Bonds, and the 20-year.
 
-Bruce Mizrach and Christopher J. Neely, 2008, “Information shares in the US Treasury market,” *Journal of Banking & Finance* 32(7), 1221–1233. https://doi.org/10.1016/j.jbankfin.2007.10.007. Working paper: https://papers.ssrn.com/sol3/papers.cfm?abstract_id=928501
+**Brandt, Kavajecz, and Underwood (2007).** Michael W. Brandt, Kenneth A. Kavajecz, and Shane E. Underwood, “Price Discovery in the U.S. Treasury Futures Market,” *Journal of Futures Markets* 27(11), 1021–1051. https://doi.org/10.1002/fut.20275. **Extracts from the published PDF, not a full read.** Cash and futures net order flow both move both markets. The informative cash flow is in the on-the-run 2-year and 5-year; 10-year and 30-year cash flow is much less informative. Two-year and five-year buying lifts the whole curve and steepens it. Repo specialness shifts discovery toward futures because cash is expensive to short. Retail trades move futures with the trade; exchange-member trades move prices the other way. **Horizon looks daily.** **Signal to test intraday:** ZT/ZF aggressor flow on macro days as a lead of TY/US/WN over 5–30 minutes. The lag length is not estimated in what was read.
 
-GovPX cash versus CME futures, high-frequency returns. I did not confirm the sampling interval in the pages read. From 1999, 5-year and 10-year GovPX information shares typically fail to reach 50%. The 2-year cash share is higher and also falls after 1998. The working-paper abstract: the lower-bound information share of 30-year futures typically exceeds 50% from 1998. Relative bid-ask spreads, trade counts, and realized volatility explain up to 21% of daily information shares. On roughly one quarter of public-information releases the futures share rises, but announcements rarely matter once liquidity is controlled. In a five-market system the 30-year future and the 5-year cash market dominate price discovery.
+**Dobrev and Schaumburg (2015).** Dobrislav Dobrev and Ernst Schaumburg, “High-Frequency Cross-Market Trading in U.S. Treasury Markets,” Liberty Street Economics, 19 August 2015. https://libertystreeteconomics.newyorkfed.org/2015/08/high-frequency-cross-market-trading-in-us-treasury-markets/. Companion: “The Liquidity Mirage,” 9 October 2015. **Blog text read.** BrokerTec cash (Secaucus) and CME futures (Aurora). Cross-market trades pile up at about +5 ms and −5 ms, both directions, matching microwave time-of-flight. E-mini S&P 500 futures lead 10-year cash at about +5 ms and cash does not lead E-mini. A Reuters summary of the same post says cross-market activity is about 8% of cash volume on normal days, about 15% on 15 October 2014, and as high as 20% on some days. The October blog says about 20% of futures trades at the bid (offer) coincide with a same-side depth cut on BrokerTec, peaking near 5 ms. **Signal:** do not budget a 5–30 minute cash-versus-futures lead. The lag is a latency arb. E-mini leading Treasuries is also a millisecond fact, not a half-hour fact.
 
-**Signal:** put the level signal on futures, especially the long end. Give the 5-year cash market a role in slope. Re-estimate. GovPX is the pre-BrokerTec market.
-
-### Brandt, Kavajecz, and Underwood (2007). Partial (archived working-paper extract)
-
-Michael W. Brandt, Kenneth A. Kavajecz, and Shane E. Underwood, 2007, “Price Discovery in the Treasury Futures Market,” *Journal of Futures Markets* 27(11), 1021–1051. https://doi.org/10.1002/fut.20275
-
-Daily cash and futures prices and net order flow. Own-market order flow moves both markets, and the result survives controlling for the other market’s flow. Local (pit market-maker) flow has almost no impact on daily returns. Exchange-member and retail-customer flow does. Repo specialness shifts discovery toward futures because the cash bond is expensive to trade.
-
-**Signal:** when the CTD is on special, trust futures flow more than cash flow. Daily sample, pit-era trader types. The customer-versus-local split is the ancestor of Menkveld, Sarkar, and van der Wel.
-
-### Mixon and Tuzun (2018 / 2025). Partial (CFTC PDF abstract and opening findings)
-
-Scott Mixon and Tugkan Tuzun, September 2018, “Price Pressure and Price Discovery in the Term Structure of Interest Rates,” FEDS Working Paper 2018-65. https://www.cftc.gov/sites/default/files/2019-03/201809%20Mixon%20Tuzun%20-%20ada.pdf. Published *Journal of Fixed Income*, 8 August 2025, https://doi.org/10.3905/jfi.2025.1.212 (published abstract only).
-
-A term-structure model splits yield changes into a near-permanent order-flow piece and a transitory dealer-inventory piece. Net long dealer inventories go with higher yields. Cash inventory presses yields more than futures inventory. Dealers’ typical short Treasury exposure over 2001–2013 lined up with a 10-year yield about 5 basis points lower on average. Price discovery in the level is most strongly tied to non-dealer order flow in the 10-year futures. Slope discovery is tied to 10-year futures and to 5-year cash.
-
-**Signal:** for a curve book, take the level from TY aggressor flow and the slope residual from 5-year cash versus TY. Fade the inventory piece. Follow the order-flow piece. The inventory result is not estimated at 5–30 minutes.
-
-### Dobrev and Schaumburg (2015, 2016, 2026). Partial
-
-Dobrislav Dobrev and Ernst Schaumburg, 19 August 2015, “High-Frequency Cross-Market Trading in U.S. Treasury Markets,” Liberty Street Economics. https://libertystreeteconomics.newyorkfed.org/2015/08/high-frequency-cross-market-trading-in-us-treasury-markets/
-
-Same authors, 17 February 2016, “High-Frequency Cross-Market Trading and Market Volatility.” https://libertystreeteconomics.newyorkfed.org/2016/02/high-frequency-cross-market-trading-and-market-volatility/
-
-Same authors, “High-Frequency Cross-Market Trading: Model-Free Measurement and Testable Implications,” GWU working paper 2026-011. https://ideas.repec.org/p/gwc/wpaper/2026-011.html (abstract).
-
-Millisecond trades, BrokerTec notes and CME futures, and a 5-year versus 10-year comparison. Cash and futures each lead the other at about ±5 milliseconds. The 5s–10s cash pair trades almost simultaneously (spike at zero lag, on the order of the 0.2 millisecond matching-engine latency). The 5s–10s futures pair is simultaneous but more diffuse. Equity cash-futures activity is asymmetric: S&P futures lead cash. The 2010–2024 paper finds the same microwave-lag spike, stronger in stress and after FOMC, and does not reject independence at distant lags.
-
-**Signal:** none at 5–30 minutes. Use the result as an execution rule. Hedge in the market that is already printing, and do not carry a cash-futures lead as alpha.
-
-### Upper and Werner (2002). Snippet. German Bund, not US
-
-Christian Upper and Thomas Werner, 2002, “Tail Wags Dog? Time-Varying Information Shares in the Bund Market,” Bundesbank discussion paper. https://papers.ssrn.com/sol3/papers.cfm?abstract_id=379400
-
-Bund futures versus cash bonds in 1998. In calm periods the cash bonds contribute 19–33% of efficient-price variation. In the two weeks after the LTCM recapitalization the cash share fell to about zero.
-
-**Signal:** in stress, assume US futures will also take more of the discovery. Analogy only.
+**Cross-tenor price lead.** A minute-level Granger study with a stable “tenor X leads tenor Y by N minutes” coefficient was not found. The order-flow evidence says the front end (2s and 5s) carries the information, and the information-share evidence says 5y cash and 30y futures dominated an older system. That is not the same as “ZF returns from t−5 to t predict TY from t to t+5” with a published t-stat.
 
 ## 3. Macro announcements
 
-### Fleming and Remolona (1999). Snippet (abstract)
+**Ederington and Lee (1993).** Louis H. Ederington and Jae Ha Lee, “How Markets Process Information: News Releases and Volatility,” *Journal of Finance* 48(4), 1161–1191. https://doi.org/10.1111/j.1540-6261.1993.tb04750.x. **Abstract (detailed).** Interest-rate and FX futures, including Treasury bond futures. Announcements explain most of the time-of-day and day-of-week volatility pattern. The bulk of the price adjustment is inside the first minute. Volatility stays materially higher for about 15 minutes and slightly higher for several hours. Later price changes are basically independent of the first minute’s return. **Signal:** do not fade or chase the first print as a directional rule. The implementable piece is a 15-minute risk filter: spreads and variance are still elevated, expected drift versus the first minute is about zero.
 
-Michael J. Fleming and Eli M. Remolona, 1999, “Price Formation and Liquidity in the U.S. Treasury Market: The Response to Public Information,” *Journal of Finance* 54(5), 1901–1915. https://papers.ssrn.com/sol3/papers.cfm?abstract_id=152709
+**Balduzzi, Elton, and Green (2001).** Pierluigi Balduzzi, Edwin J. Elton, and T. Clifton Green, “Economic News and Bond Prices: Evidence from the U.S. Treasury Market,” *Journal of Financial and Quantitative Analysis* 36(4), 523–543. **Abstract.** GovPX bills, 2y, 10y, 30y. Seventeen releases move prices; the adjustment is generally within one minute. Spreads normalize in 5–15 minutes. Volume and volatility stay high longer. No per-release basis-point table was extracted.
 
-GovPX. Two stages. First, a sharp, nearly instantaneous price change with trading volume falling and the spread blowing out. The price does not need a trade. Second, volume surges, volatility stays high, and spreads stay moderately wide while traders work off private disagreements.
+**Fleming and Remolona (1999).** Michael J. Fleming and Eli M. Remolona, “Price Formation and Liquidity in the U.S. Treasury Market: The Response to Public Information,” *Journal of Finance* 54(5), 1901–1915. NY Fed SR 27. **Abstract.** Two stages. Stage one: the price jumps and volume drops, so the jump does not require trading; the spread blows out. Stage two: volume surges while volatility and a moderately wide spread persist, as accounts trade out of disagreement. **Signal:** the jump is not a flow signal. Flow matters in the second stage, which is the Menkveld window.
 
-**Signal:** the directional jump is the first stage. The 5–30 minute trade is the second stage, and only if post-print flow agrees. Do not pay the announcement spread to chase the headline.
+**Andersen, Bollerslev, Diebold, and Vega (2007).** Torben G. Andersen, Tim Bollerslev, Francis X. Diebold, and Clara Vega, “Real-time Price Discovery in Global Stock, Bond and Foreign Exchange Markets,” *Journal of International Economics* 73(2), 251–277. https://www.federalreserve.gov/pubs/ifdp/2006/871/ifdp871.pdf (IFDP 871). **PDF (methods and bond-response discussion).** Five-minute futures: US T-bond, German Bobl, UK Gilt, S&P 500, FTSE, DAX, and dollar pairs. Positive real-activity and inflation surprises lower bond prices in expansions and contractions. “Almost invariably, only the simultaneous effect is significant.” Leads and lags of returns were tried and did not change that. Nonfarm payrolls is the dominant release. **Signal:** at the five-minute grid, post-news continuation in bonds is not what this sample shows. A cross-asset lead (ES, Bund, USDJPY into TY) at 5–30 minutes has a low prior from this paper.
 
-### Balduzzi, Elton, and Green (2001). Snippet (abstract)
+**Bollerslev, Cai, and Song (2000).** Tim Bollerslev, Jun Cai, and Frank M. Song, “Intraday Periodicity, Long Memory Volatility, and Macroeconomic Announcement Effects in the US Treasury Bond Market,” *Journal of Empirical Finance* 7, 37–55. https://public.econ.duke.edu/~boller/Published_Papers/joef_00.pdf. **PDF introduction.** Five-minute 30-year bond futures, 1994–1997. Volatility spikes at 08:30 and 10:00 Eastern. Largest announcement effects: Humphrey–Hawkins testimony and the employment report (instantaneous volatility jumps on the order of 2100% and 1400% in their specification), then PPI, employment cost, retail sales, and NAPM (now ISM). **This is a variance model, not a drift.** It says the clock is the release calendar.
 
-Pierluigi Balduzzi, Edwin J. Elton, and T. Clifton Green, 2001, “Economic News and Bond Prices: Evidence from the U.S. Treasury Market,” *Journal of Financial and Quantitative Analysis* 36(4), 523–543. https://doi.org/10.2307/2676223
+**Fleming and Piazzesi (2005).** Michael J. Fleming and Monika Piazzesi, “Monetary Policy Tick-by-Tick,” unpublished, 22 August 2005. http://www.nber.org/~confer/2006/mms06/fleming.pdf. **PDF extracts, not a journal article.** GovPX around FOMC. Average absolute yield changes in the hour around the announcement are large even when the average target-surprise coefficient on long yields is small. Yield changes in half-hour buckets after the announcement are still correlated with the surprise, but much of that sluggishness is intermeeting moves. Eric Swanson’s discussion of the same paper (Bank of Canada, 2006, https://www.bankofcanada.ca/wp-content/uploads/2010/08/swanson2.pdf) says the momentum is real and that bid-ask spreads eliminate the trading profits. **Signal:** a 30-minute post-FOMC continuation is the wrong default for scheduled 14:00 statements. If tested at all, restrict it to intermeeting moves and assume the spread takes it.
 
-Intraday interdealer bills, 2-year, 10-year, and 30-year. Seventeen releases move at least one maturity, and the maturity pattern differs. Adjustment generally occurs within one minute. Volatility and volume stay elevated. Spreads widen at the release and are back to normal in five to fifteen minutes. I did not read the surprise coefficients.
+**Kurov, Sancetta, Strasser, and Wolfe (2019).** Alexander Kurov, Alessio Sancetta, Georg Strasser, and Marketa Halova Wolfe, “Price Drift Before U.S. Macroeconomic News: Private Information about Public Announcements?,” *Journal of Financial and Quantitative Analysis* 54(1), 449–479. https://papers.ssrn.com/sol3/papers.cfm?abstract_id=2637528. **Published abstract and working-paper abstracts; the announcement-level table was not read.** Stock-index futures and Treasury futures, 30 releases. Nine of the 20 releases that move markets show informed trading before the official time. Prices start in the correct direction about 30 minutes prior. That pre-drift is on average about 40% of the total adjustment (an earlier 2015 working paper said about half, and seven of 18, for 2008–2014). **Signal that is actually tradable from public prices:** the sign of the Treasury-futures return from t−30 to t−2 before a tier-1 release predicts the remaining jump through t+5. You are following the early informed flow, not forecasting the print. Two caveats. The paper’s sample is mostly pre-lockup reform, and a later Kurov–Sancetta–Wolfe paper on UK data shows the drift shrinks when prerelease access ends. Which nine US releases drive the Treasury leg was not extracted here, so do not assume CPI and NFP both qualify until the table is re-read.
 
-**Signal:** no standalone 5–30 minute continuation of the surprise. A practical rule is to avoid crossing the spread in the first minute. Spreads are usable again inside 5–15 minutes, which is when a flow-based entry is cheaper.
+**Lucca and Moench (2015).** David O. Lucca and Emanuel Moench, “The Pre-FOMC Announcement Drift,” *Journal of Finance* 70(1), 329–371. https://doi.org/10.1111/jofi.12196. **Abstract plus Liberty Street Economics, 11 July 2012.** Large pre-FOMC equity drift (on the order of 3.9 percentage points a year in the 24 hours before the decision, versus about 0.9 on all other days, in the blog’s decomposition). **They find no such effect in US Treasuries or money-market futures.** **Do not port the equity pre-FOMC drift into TU/TY.**
 
-### Beechey and Wright (2008). Partial (FEDS PDF extract)
+**Hu, Pan, Wang, and Zhu (2022).** Grace Xing Hu, Jun Pan, Jiang Wang, and Haoxiang Zhu, “Premium for Heightened Uncertainty: Explaining Pre-Announcement Market Returns,” *Journal of Financial Economics* 145(3), 909–936. **Abstract.** This premium is in the S&P, from the prior cash close to five minutes before the release: about 10.1 bp (NFP), 9.1 bp (ISM), 7.5 bp (GDP), September 1994–May 2018. It is an equity overnight result. It is not a Treasury futures result.
 
-Meredith J. Beechey and Jonathan H. Wright, 2008, “The High-Frequency Impact of News on Long-Term Yields and Forward Rates: Is It Real?,” Finance and Economics Discussion Series 2008-39. https://www.federalreserve.gov/pubs/feds/2008/200839/200839pap.pdf
+## 4. Auctions, when-issued, tails
 
-Five-minute nominal and TIPS yields. On 2 April 2004 (payrolls 208,000 above survey) and 6 August 2004 (193,000 below), the 10-year jump was finished within ten minutes. TIPS yields moved as fast as nominal yields in the five-minute data. Real-activity news hits real rates much more than inflation compensation. A payroll surprise is the example they give.
+**Lou, Yan, and Zhang (2013).** Dong Lou, Hongjun Yan, and Jinfan Zhang, “Anticipated and Repeated Shocks in Liquid Markets,” *Review of Financial Studies* 26(8), 1891–1912. https://doi.org/10.1093/rfs/hht034. **PDF of the circulating version hosted by Treasury** (https://home.treasury.gov/system/files/276/2011-session-2-yan-shocks-in-liquid-market-PAPER.pdf) **plus the RFS abstract.** Secondary-market notes, 1980–2008 in the version SR 1188 cites. The 5-day return on the on-the-run 2-year before the next 2-year auction is 8.89 bp lower than the 5-day post-auction return (t = 2.93). A duration-neutral long-short around 2-year auctions (short the 2-year versus a 6-month/10-year match for 10 days before, reverse for 10 days after) has an annualized Sharpe ratio of 1.08 in that draft. Issuance cost is 9–18 bp of auction size in the published abstract. SR 1188’s summary of the published sample: yields up 2–3 bp into the auction, then down about 2 bp, mostly inside 3–4 days, stronger in the 2-year than the 10-year. **Horizon is days. Not a 5–30 minute signal.** A discussant’s Sharpe of 1.44 pre-cost is someone else’s strategy spec; use 1.08 and 8.89 bp (t = 2.93).
 
-**Signal:** by ten minutes the level has moved. A 15–30 minute trade needs a different predictor than the surprise itself.
+**Fleming, Liu, and Nguyen (2026).** Michael J. Fleming, Weiling Liu, and Giang Nguyen, “Intraday Price Pressure and Order Flow Around U.S. Treasury Auctions,” Federal Reserve Bank of New York Staff Report 1188, March 2026, revised October 2026. https://doi.org/10.59576/sr.1188. https://www.newyorkfed.org/medialibrary/media/research/staff_reports/sr1188.pdf. **PDF of the July 2026 text (introduction through the auction-background section).** The NY Fed page says revised October 2026; numbers below are from the July PDF that was opened. GovPX then BrokerTec, on-the-run sector of the maturity being auctioned, 1991–2024, minute data, six-hour window around auction close and the results release. Yields rise into the auction and fall after results. Average size of that intraday yield swing is 0.7–1.2 bp across maturities. The same inverted V does not appear around FOMC or employment releases. Net interdealer selling before the auction and net buying after; the flow-driven component accounts for much of the pressure. Pressure is larger when dealer risk-bearing capacity is tight and smaller when end-investor demand is strong or elastic. The effect is still there but smaller in recent years as funds take more of the auction directly. Liquidity is good before the auction (depth up, volatility down) and volatility spikes only at the results. **Signal:** over the last 30–60 minutes into the deadline, be short duration in the sector being auctioned if signed flow is offered; cover in the 30–60 minutes after results. Gross edge of the whole multi-hour V is only 0.7–1.2 bp, and it has shrunk, so this survives costs only with passive execution and only when flow and dealer balance-sheet proxies agree. It will not pay a three-leg cross.
 
-### Andersen, Bollerslev, Diebold, and Vega (2007). Partial (IFDP HTML)
+**Goldreich (2007).** David Goldreich, “Underpricing in Discriminatory and Uniform-Price Treasury Auctions,” *Journal of Financial and Quantitative Analysis* 42(2), 443–466. Author PDF: http://www-2.rotman.utoronto.ca/david.goldreich/JFQA.pdf. **PDF of the underpricing estimates.** Notes and bonds versus the when-issued market in a short window around 13:00. Average underpricing is 0.32 bp in yield under uniform price (about 1.3 cents per $100) and 0.59 bp under discriminatory auctions (about 3.5 cents per $100). **This is the auction stop versus WI at the same moment, not a secondary-market drift.** Too small to trade as a futures scalp. Use a large tail only as a scale factor on the SR 1188 reversal (a tail means the post-results bid is less reliable). A published coefficient of “tail in bp → next 30-minute futures return” was not found.
 
-Torben G. Andersen, Tim Bollerslev, Francis X. Diebold, and Clara Vega, 2007, “Real-time price discovery in global stock, bond and foreign exchange markets,” *Journal of International Economics* 73(2), 251–277. https://doi.org/10.1016/j.jinteco.2007.02.004. IFDP 871: https://www.federalreserve.gov/pubs/ifdp/2006/871/ifdp871.htm
+**Fleming, Nguyen, and Rosenberg (2024).** Michael J. Fleming, Giang Nguyen, and Joshua V. Rosenberg, “How Do Treasury Dealers Manage Their Positions?,” published version of NY Fed SR 299 (revised March 2024). https://www.newyorkfed.org/research/staff_reports/sr299.html. **Abstract and introduction extracts.** Weekly dealer positions, 1990–2020. Issuance is the main driver of weekly inventory. Positions rise in auction weeks, when prices are depressed, and subsequent price appreciation compensates dealers. Offsetting in adjacent weeks is partial. Futures hedging of that inventory is not significant. Post-crisis, dealers take less and lay it off faster, and the compensation has diminished as funds buy at auction. **Horizon: a week.** Confirms the economic mechanism behind Lou–Yan–Zhang and SR 1188. Not a 5–30 minute rule.
 
-Five-minute futures returns: US bond futures over a longer sample, S&P 500 futures from 2 January 1994, European contracts 1 July 1998–31 December 2002. Surprises produce conditional-mean jumps. For bonds, positive real shocks and inflation shocks lower prices in expansions and contractions. Equity responses change sign with the business cycle, which is why the average stock-bond correlation is low. Contemporaneous cross-market links remain after controlling for the news.
-
-**Signal:** use the release as a common jump across TY, Bund, and FX, not as a lead from one to another. I did not extract the basis-point coefficients. Stock-bond correlation is a regime switch, not a 15-minute signal by itself.
-
-### Lucca and Moench (2015). Snippet (abstract)
-
-David O. Lucca and Emanuel Moench, 2015, “The Pre-FOMC Announcement Drift,” *Journal of Finance* 70(1), 329–371. https://doi.org/10.1111/jofi.12196
-
-Large pre-FOMC excess returns in US and international equities. No such effect in US Treasuries or money-market futures. Other major US macro releases do not produce a pre-announcement equity premium either.
-
-**Signal:** do not run the equity pre-FOMC drift in TU, FV, TY, or US.
-
-### Kurov, Sancetta, Strasser, and Wolfe (2019). Snippet (published abstract; working-paper extract for the sample)
-
-Alexander Kurov, Alessio Sancetta, Georg Strasser, and Marketa Halova Wolfe, 2019, “Price Drift Before U.S. Macroeconomic News: Private Information about Public Announcements?,” *Journal of Financial and Quantitative Analysis* 54(1), 449–479. https://www.jstor.org/stable/26592051
-
-E-mini S&P 500 and 10-year Treasury note futures around 30 announcements. The published abstract: 9 of the 20 market-moving releases show substantial informed trading before the official time. Prices move in the direction of the eventual surprise from about 30 minutes prior. That pre-move is about 40% of the total adjustment. The working-paper extract (second-by-second data, January 2008–March 2014) used a slightly different count (7 of 21, about half). Use the published figures. I did not read a post-lockup test.
-
-**Signal:** the public TY return and signed volume from about 8:00 to 8:29 predict the direction of the print. That is a 30-minute signal, and it is also adverse selection against whoever is on the other side. Re-estimate after lockup reform before sizing it. Do not treat a research result about leakage as a license to trade non-public data.
-
-### Hu, Pan, Wang, and Zhu (2022). Snippet. Equities, included because it is often misread as a bond result
-
-Grace Xing Hu, Jun Pan, Jiang Wang, and Haoxiang Zhu, 2022, “Premium for Heightened Uncertainty: Explaining Pre-Announcement Market Returns,” *Journal of Financial Economics* 145(3), 909–936. https://doi.org/10.1016/j.jfineco.2021.09.015
-
-S&P 500 futures, September 1994–May 2018. Pre-announcement equity returns, with no abnormal variance, average 10.1, 9.1, and 7.5 basis points before NFP, ISM, and GDP, measured from the prior 16:00 cash close to five minutes before the release.
-
-**Signal:** none for Treasuries. Lucca and Moench already report the bond null for the FOMC window.
-
-### Indriawan, Jiao, and Tse (2021). Snippet (abstract and highlights)
-
-Ivan Indriawan, Feng Jiao, and Yiuman Tse, 2021, “The FOMC announcement returns on long-term US and German bond futures,” *Journal of Banking & Finance* 123, 106027. https://doi.org/10.1016/j.jbankfin.2020.106027
-
-Transaction-level long-term US Treasury and German Bund futures after the financial crisis. No pre-FOMC drift. A sizable post-announcement drift, in the direction of the policy shock, coincides with more informative post-release order flow and lasts up to 15 days. A strategy that is long after expansionary shocks and short after contractionary shocks has a Sharpe up to four times buy-and-hold. One highlight says about 40% of German and 97% of US Treasury-note realized intraday excess returns on those days come from announcement days. I did not read the table, so treat that split as a highlight, not a verified cell.
-
-**Signal:** after the statement, take the first 15–30 minutes in the direction of the shock only as the start of a slower drift. The published Sharpe is a multi-day holding period. Inside a hard 30-minute mandate, hand the residual to a longer book.
-
-### Jiang, Lo, and Verdelhan (2011). Partial (author PDF opening results)
-
-George J. Jiang, Ingrid Lo, and Adrien Verdelhan, 2011, “Information Shocks, Liquidity Shocks, Jumps, and Price Discovery: Evidence from the U.S. Treasury Market,” *Journal of Financial and Quantitative Analysis* 46(2), 527–551. https://dspace.mit.edu/handle/1721.1/72081
-
-GovPX-era jumps. About 90% of 2-year jumps fall within 10 minutes of a scheduled announcement. Announcement surprises have limited power to explain which announcements jump. Pre-announcement shocks to the spread and to depth predict jump frequency in a probit, after controlling for the surprise. Post-jump order flow is less informative than order flow when the announcement does not jump.
-
-**Signal:** a sudden widening of the spread and a drop in depth in the minutes before 8:30 is a jump warning, not a sign. After a jump, cut the weight on subsequent flow.
-
-## 4. Auction cycle, when-issued, tails
-
-### Lou, Yan, and Zhang (2013). Snippet, plus the summary in Fleming, Liu, and Nguyen
-
-Dong Lou, Hongjun Yan, and Jinfan Zhang, 2013, “Anticipated and Repeated Shocks in Liquid Markets,” *Review of Financial Studies* 26(8), 1891–1912. https://doi.org/10.1093/rfs/hht034
-
-2-year, 5-year, and 10-year notes, January 1980–June 2008, daily. I did not read the paper. Fleming, Liu, and Nguyen (Staff Report 1188), who did, report: yields rise 2–3 basis points in the days into and including the auction, then fall by roughly 2 basis points. Most of the move is inside 3–4 days of a 20-day window. About half of the cumulative changes are significant. The 2-year effect is stronger than the 10-year. Issuance cost 9–18 basis points of auction size (the authors’ own abstract).
-
-**Signal:** the multi-day concession is real and mostly outside a 5–30 minute book. Do not add it on top of the intraday V below or you will double-count.
-
-### Fleming, Liu, and Nguyen (2026). Partial (PDF: abstract, introduction, data section)
-
-Michael J. Fleming, Weiling Liu, and Giang Nguyen, March 2026, revised October 2026, “Intraday Price Pressure and Order Flow Around U.S. Treasury Auctions,” Federal Reserve Bank of New York Staff Report 1188. https://www.newyorkfed.org/medialibrary/media/research/staff_reports/sr1188.pdf
-
-GovPX (June 1991–December 2000) and BrokerTec (January 2001–July 2024), one-minute on-the-run quotes, auctions of the next 2y, 3y, 5y, 7y, 10y, and 30y. Yields rise for hours into the auction and reverse after results: an inverted V centered on the auction close and the results release. Average magnitude over that intraday window is 0.7–1.2 basis points across maturities. The same window around FOMC and employment does not produce the inverted V. The effect is smaller in recent years as investment funds buy more at auction and dealer intermediation falls. Depth is higher and volatility is lower than usual before the auction. Volatility spikes at the results and then normalizes.
-
-Net order flow over the three hours before the auction is negative and over the three hours after is positive. Excluding the 30-year, pre-auction selling is $231–377 million and post-auction buying is $112–274 million. The flow-driven component accounts for much of the price pressure. One-minute price impact, day before the auction, runs from 0.046 basis points per $1 billion (2-year) to 1.412 (30-year). Best-quote depth averages $383 million (2-year) versus $8 million (30-year) in that long sample. They separate this from auction underpricing: Goldreich (2007) is cited for about 0.3 basis point of yield underpricing versus when-issued, and they drop a short interval after the results so the reversal is not the tail surprise.
-
-**Signal:** sell the on-the-run (or the matching future) into the auction while net flow is offered, and buy it back after the results, only outside the results print. Condition on dealer balance-sheet tightness and on the flow actually showing up. Skip or shrink it when funds are the marginal buyer. 0.7–1.2 basis points is a few TY ticks, so this works if it is one round trip, not a churn. The path is hours long. The steepest part of the V is the piece that fits 15–30 minutes.
-
-### Sigaux (2024). Snippet. Italy, same mechanism
-
-Jean-David Sigaux, 2024, “Trading ahead of treasury auctions,” *Journal of Banking & Finance* 158, 107032. https://doi.org/10.1016/j.jbankfin.2023.107032. ECB Working Paper 2208: https://www.ecb.europa.eu/pub/pdf/scpwps/ecb.wp2208.en.pdf
-
-Dealer meetings and auction announcements explain a 2.4 basis point yield increase in Italian government bonds in the days ahead of issuance.
-
-**Signal:** none for CME. It supports the supply-uncertainty channel behind Lou, Yan, and Zhang.
-
-When-issued tails are the information channel, not the concession. A stop-through or a tail should be followed, not faded. Staff Report 1188 is explicit that underpricing and the secondary-market V are different objects.
+**Nyborg and Sundaresan (1996).** Kjell Nyborg and Suresh Sundaresan, “Discriminatory versus Uniform Treasury Auctions: Evidence from When-Issued Transactions,” *Journal of Financial Economics* 42(1), 63–104. **Not read.** Cited by SR 1188 and Goldreich on when-issued underpricing. No number is taken from it here.
 
 ## 5. Intraday momentum, time of day, month-end
 
-### Gao, Han, Li, and Zhou (2018). Partial (JFE text extract). Equities first
+**Baltussen, Da, Lammers, and Martens (2021).** Guido Baltussen, Zhi Da, Sten Lammers, and Martin Martens, “Hedging Demand and Market Intraday Momentum,” *Journal of Financial Economics* 142(1), 377–403. https://doi.org/10.1016/j.jfineco.2021.04.029. **Abstract and ScienceDirect highlights; bond-only table not read.** More than 60 equity, bond, commodity, and currency futures, 1974–2020. The return from the previous close until 30 minutes before the close positively predicts the last 30 minutes. Asset-class Sharpe ratios of a simple strategy are between 0.87 and 1.73. The effect reverts over the following days. They tie it to short-gamma hedging by options market-makers and leveraged ETFs. **Signal:** in TY/FV/US, trade the last 30 minutes in the direction of the session so far, and flatten by the close. Bond-specific \(R^2\) and Sharpe were not extracted, so this is “the paper includes bonds and says the pattern is everywhere,” not a measured TY Sharpe.
 
-Lei Gao, Yufeng Han, Sophia Zhengzi Li, and Guofu Zhou, 2018, “Market intraday momentum,” *Journal of Financial Economics* 129(2), 394–414. https://doi.org/10.1016/j.jfineco.2018.05.009
+**Gao, Han, Li, and Zhou (2018).** Lei Gao, Yufeng Han, Sophia Zhengzi Li, and Guofu Zhou, “Market Intraday Momentum,” *Journal of Financial Economics* 129(2), 394–414. https://doi.org/10.1016/j.jfineco.2018.05.009. **PDF abstract and introduction.** SPY, 1993–2013. First half-hour return, measured from the prior close, predicts the last half-hour. Predictive \(R^2\) is 1.6%, and 2.6% if the twelfth half-hour is added. Stronger on volatile, high-volume, recession, and macro days. **Equity ETF only.** Do not assume it holds in Treasury futures. The bond analogue that was actually published is Chinese five-year Treasury futures: Wei Zhang, Pengfei Wang, and Yi Li, “Bond Intraday Momentum,” *Journal of Behavioral and Experimental Finance* 31 (2021), 100515. First 15 minutes predict the last 15 minutes. **Not CME. Not transferable without a test.**
 
-SPY, 1993–2013, 30-minute bars. The first half-hour return, measured from the previous close, predicts the last half-hour. Predictive R² is 1.6%. Adding the twelfth half-hour (the bin before the last) raises R² to 2.6%. Stronger on volatile days, high-volume days, recession days, and macro-release days. Baltussen, Da, Lammers, and Martens say the result also holds for nine other equity ETFs and one bond ETF. I did not read a bond-ETF coefficient in Gao.
+**Soebhag, Verwijmeren, and Martinetti (2026).** Amar Soebhag, Patrick Verwijmeren, and Fabio Martinetti, “Buying Duration: Index Rebalancing and Price Pressure in Government Bond Markets,” SSRN, 12 October 2026. https://papers.ssrn.com/sol3/papers.cfm?abstract_id=7601879. **Abstract only.** US and German government-bond futures, 2003–2024. Duration-scaled futures earn 1.19 bp on the last trading day versus 0.07 bp on other days. Month-ends are 47% of average monthly returns. The effect peaks at the index pricing snapshot, partially reverses afterward, is stronger when the duration extension and rate volatility are larger, and moved when Bloomberg shifted the US pricing time (German indexes, unchanged, did not move). **Signal:** buy duration in the window into the 16:00 ET strike on month-end (15:00 Chicago after January 2021; 15:00 ET before that), and fade part of it after the print. This is the best identified 15-minute calendar effect in the search. The abstract does not split the 1.19 bp into the pre-snapshot slice versus the rest of the day. A secondary write-up (Absolut Research, summarizing the paper) says about 8.4% of US futures volume on month-end sits in the last 15 minutes before the snapshot versus 2.7% on other days, and that extensions are about 0.06–0.09 years. Those volume figures were not in the abstract. Treat them as unchecked.
 
-**Signal:** for ES or NQ, first-half-hour (from the prior close) into the last half-hour. For Treasuries, prefer the bond-futures paper below. Gao’s bond evidence is second-hand in what I read.
+**Dyer, Fleming, and Shachar (2026).** Henry Dyer, Michael J. Fleming, and Or Shachar, “Treasury Trading at the Close,” Liberty Street Economics, 22 September 2026. https://libertystreeteconomics.newyorkfed.org/2026/09/treasury-trading-at-the-close/. **Blog text.** Volume, not returns. Trading has shifted from 15:00 ET to 16:00 ET after a major index provider moved its strike in January 2021. On month-end days in 2025, 15:45–16:15 is more than a quarter of daily activity, and about half of that quarter is 15:55–16:00. An earlier post they cite found volume about 58% higher on the last trading day of the month. **Use as confirmation that the Soebhag window is where the flow is. No return coefficient in the blog.**
 
-### Baltussen, Da, Lammers, and Martens (2021). Partial (PDF: introduction, contract list, Tables 2–3 rows)
-
-Guido Baltussen, Zhi Da, Sten Lammers, and Martin Martens, 2021, “Hedging demand and market intraday momentum,” *Journal of Financial Economics* 142(1), 377–403. https://doi.org/10.1016/j.jfineco.2021.04.029. PDF: https://www3.nd.edu/~zda/intramom.pdf
-
-Tick Data futures, December 1974–May 2020, including TU, FV, TY, US, and UB. For those US contracts they set the session at 8:20–15:00 ET from the volume spike and the end of daily settlement, so the last half-hour is 14:30–15:00. The predictor that wins is the rest-of-day return (prior close through 14:30), not only the first half-hour. Pooled government-bond futures: slope on the first-half-hour return is 1.59 (t = 4.65) and 1.66 (t = 4.99), with slopes and adjusted R² multiplied by 100 in the table. When the first-half-hour and rest-of-day returns have the same sign, the rest-of-day slope is 2.00 (t = 6.43) and adjusted R² is 0.91%; the first-half-hour slope is 1.94 (t = 5.04) and adjusted R² is 0.41%. When the signs differ, the rest-of-day slope stays positive (1.32, t = 1.84) and the first-half-hour slope flips and is insignificant. Asset-class timing strategies have annualized Sharpes between 0.87 and 1.73. I did not extract the bond-only Sharpe from Table 6. The last-half-hour return reverts over the next three days in bonds, which they read as transitory hedging pressure rather than information. The pattern is in both 1974–1999 and 2000–2020.
-
-**Signal:** at 14:30 ET, be long the future if the session-to-date return is positive and short if it is negative, and flatten by 15:00. One round trip, in the liquid settlement window. Do not hold it overnight. The bond R² is under 1%, so this is a small edge with a tight spread, not a large basis-point event. Re-estimate on TU, FV, TY, US, and UB alone after 2010 before treating the pooled t-statistic as the live one. Gamma hedging and overnight margin are the stated reasons the demand arrives in the last half-hour.
-
-### Martinetti, Soebhag, and Verwijmeren (2026). Snippet (SSRN abstract). Secondary press summary separated
-
-Amar Soebhag, Patrick Verwijmeren, and Fabio Martinetti, 12 October 2026, “Buying Duration: Index Rebalancing and Price Pressure in Government Bond Markets,” SSRN. https://papers.ssrn.com/sol3/papers.cfm?abstract_id=7601879
-
-Author abstract: major fixed-income indices rebalance at month-end and systematically extend duration. Duration-scaled government-bond futures earn 1.19 basis points on the last trading day versus 0.07 on other days. Month-ends account for 47% of average monthly returns. The effect peaks around the index pricing snapshot, partially reverses afterward, is stronger when the extension is larger and rate volatility is higher, and shifts after Bloomberg changed the index pricing time. A secondary write-up (Absolut Research, 3 November 2026) adds a 2003–2024 US and German futures sample, duration extensions of 0.06–0.09 years, and Treasury-ETF turnover of about 2% on month-end versus under 0.5% on other days. Those three facts are not in the abstract I read.
-
-**Signal:** buy duration into the snapshot and sell part of it in the minutes after. The post-snapshot give-back is the 5–30 minute piece. Confirm the current Bloomberg clock before coding the clock time. One day a month.
-
-### Dyer, Fleming, and Shachar (2024). Snippet (Liberty Street abstract)
-
-Henry Dyer, Michael J. Fleming, and Or Shachar, 24 September 2024, “End-of-Month Liquidity in the Treasury Market,” Liberty Street Economics. https://libertystreeteconomics.newyorkfed.org/2024/09/end-of-month-liquidity-in-the-treasury-market/
-
-Benchmark cash trading now concentrates on the last business day, and the price impact of trades is smaller that day. They attribute it to passive fixed-income index rebalancing. This is a liquidity fact, not a return premium.
-
-**Signal:** the month-end duration trade in the previous paper is entered in a deeper book. That helps it survive costs. It does not by itself say which way to trade. Dobrev and coauthors’ 31 March 2025 example matches this: a month-end volume spike with normal depth did not move yields.
+**London open, NY futures open, non-month-end 15:00.** Not found as a positive expected-return seasonality. Ederington–Lee and Bollerslev–Cai–Song attribute the intraday variance clock to the 08:30 and 10:00 release slots. A NY Fed depth note (Liberty Street Economics, 12 February 2024, BrokerTec inside depth, 2019–2023) shows depth is higher in New York hours than in Asia or London. That is a liquidity fact. It says London-hour signals face a thinner book, which raises both slippage and the Brandt–Kavajecz impact multiplier.
 
 ## 6. Cross-asset lead-lag
 
-What I could verify:
+What was found is contemporaneous or millisecond.
 
-- Andersen, Bollerslev, Diebold, and Vega (2007), above: 5-minute US, German, and UK bond, equity, and FX futures jump together on US news, and stay correlated after the news is controlled for. Contemporaneous, not a lead.
-- Indriawan, Jiao, and Tse (2021), above: US and German bond futures both drift after FOMC. Comovement, not a Bund lead.
-- Dobrev and Schaumburg (2016): S&P futures lead S&P cash at about +5 milliseconds. That does not say ES leads TY by minutes.
+- Andersen et al. (2007), five-minute system of T-bond, Bobl, Gilt, S&P, and dollar rates: bond responses to US news are simultaneous; cross-market links exist after controlling for news, but they are same-interval.
+- Dobrev and Schaumburg (2015): E-mini leads 10-year cash by about 5 ms, one way.
+- Lucca and Moench (2015): the pre-FOMC equity drift is not in Treasuries, so you cannot lean on “ES drifted, TY will follow” into FOMC.
 
-I did not find a paper, with a horizon, a coefficient, and a standard error, that establishes a 5–30 minute lead from ES or NQ, USDJPY, oil, gilt futures, SOFR futures, or swaps into US Treasury futures. Kuttner (2001) and Gürkaynak, Sack, and Swanson are high-frequency policy-surprise papers using federal-funds or Eurodollar futures. They measure the surprise. They are not a SOFR-leads-TY trading rule. I am not filling that gap with practitioner correlations.
+**Not found, and therefore not cited with numbers:** a 5–30 minute predictive regression of TY or FV on lagged ES/NQ, USDJPY, Bund or Gilt futures, WTI, or SOFR futures, with t-stats, in a journal or central-bank paper. SOFR and fed-funds futures are the standard high-frequency policy instruments (Gürkaynak, Sack, and Swanson, *International Journal of Central Banking* 2005, is the measurement framework; not re-read this session). In that literature the Treasury yield change and the futures-implied surprise are measured in the same short window. That design assumes the Treasury has already moved, which cuts against a slow SOFR→TU lead.
 
-**Signal:** none until the desk estimates it. Around an 8:30 release, treat ES, USDJPY, and TY as one jump (Andersen and coauthors), and do not assume a slow equity lead.
+**Prior for a test, stated as a prior:** Bund or Gilt in the first minutes after a European release, during the London hour when BrokerTec depth is lower, is the least implausible cross-asset lead. ES→TY at 5–30 minutes is the least plausible, because the documented lead is 5 ms.
 
-## 7. Volatility and liquidity as conditioners
+## 7. Volatility and liquidity as a conditioner
 
-### Nguyen, Engle, Fleming, and Ghysels (2020). Snippet (abstract)
+These are multipliers, not standalone drifts.
 
-Giang Nguyen, Robert Engle, Michael Fleming, and Eric Ghysels, 2020, “Liquidity and volatility in the U.S. Treasury market,” *Journal of Econometrics* 217(2), 207–229. https://doi.org/10.1016/j.jeconom.2019.12.002. Staff Report 590.
+- Brandt and Kavajecz: the same order-flow shock is >3.3 bp in low liquidity versus >2.5 bp overall, daily.
+- Pasquariello and Vega: flow \(R^2\) goes from about 10% to about 41% when beliefs are dispersed, daily.
+- Menkveld, Sarkar, and van der Wel: post-news customer flow is more informative when forecasts are dispersed, 15-minute window.
+- Dobrev et al. (2025): similar volume, very different imbalance, very different 10-minute price path, in a thin book.
+- Bollerslev, Cai, and Song: the 08:30 and 10:00 slots are where variance lives, so any flow coefficient estimated there is not comparable to a 12:00 coefficient.
+- SR 1188: auction pressure is larger when dealers are constrained, even though pre-auction depth is actually good. Thin depth is not the only stress state. Balance-sheet capacity is another.
 
-Intraday BrokerTec depth, volume, and volatility in a log-ACD. All three are highly persistent. Volatility’s short-run persistence is lower than depth’s or volume’s. Liquidity and volume help explain volatility. Volatility does not help explain them. In the 2007–09 crisis, and around announcements, each series loads more on its latest observation. They build liquidity-at-risk monitors. No return regression.
-
-**Signal:** a depth or spread shock persists, so a thin book at 8:25 is still a thin book at 8:40. Use it to scale size on the flow and auction signals. It is not a sign.
-
-Brandt and Kavajecz (low liquidity, larger permanent flow impact), Fleming, Mizrach, and Nguyen (higher impact after announcements), Staff Report 1188 (price impact from 0.046 to 1.412 basis points per $1 billion along the curve), and the November 2025 FEDS Note (same volume, very different price path once depth and imbalance differ) are the conditioning evidence. I did not find a paper in which the MOVE index itself predicts 5–30 minute Treasury returns.
+No paper in this search interacts a 5–30 minute signal with the MOVE index specifically. MOVE is a reasonable proxy for the dispersion and volatility states above. It is not itself a published conditioning variable at this horizon.
 
 ## 8. Curve and butterfly mean reversion
 
-I did not find a peer-reviewed estimate of the half-life of a US Treasury butterfly or of a PCA residual at 5–30 minutes, with a t-statistic.
+**Gap.** A peer-reviewed estimate of 5–30 minute half-lives for 2s5s10s or 5s10s30s butterflies, or for PCA residuals of on-the-run or futures yields, was not found.
 
-The closest objects are different:
+What exists nearby is slower. Practitioner PCA (the Quant Stack Exchange discussion of Salmon’s *Principles of Principal Components*, and similar notes) treats curvature as mean-reverting after neutralizing level and slope, with the first three components explaining most of daily curve variance. A master’s thesis that was opened (Imperial, Hamdani) reports butterfly residual half-lives of about 17–34 days on daily data. That is a different horizon, and it is not a journal result. Hu, Pan, and Wang’s Treasury “noise” measure (*Journal of Finance*, 2013) is the daily cousin: curve fitting error and subsequent returns. It was not re-opened this session, so no coefficient is quoted.
 
-- Mixon and Tuzun: the inventory component of yields is transitory and the order-flow component is not. That is a reason to fade dealer balance-sheet pressure and not to fade informed flow. Horizon is not minutes.
-- Brandt and Kavajecz: daily order-flow effects on the curve are still there after two weeks. Fading “the curve went too far” fights that result if the move was flow.
-- Staff Report 1188: the auction V is a supply residual that does revert inside the day, and it is not a PCA butterfly.
+**Implication for 5–30 minutes:** a butterfly is three or more futures legs. If the economic half-life is days, the intraday residual is mostly microstructure noise plus legging. It is a poor candidate to survive costs inside half an hour. The test worth running is whether the residual’s next 15-minute change is predictable after you have already conditioned on order flow. The literature does not say that it is.
 
-**Signal:** do not put a generic 2s10s30s z-score fade in the 5–30 minute book on the basis of published US evidence. If it is traded, it is a hypothesis. The published distinction is: fade anticipated supply, follow unanticipated flow.
+## 9. Basis, CTD, implied repo, rolls
 
-## 9. Basis, CTD, implied repo, the roll
+**Barth and Kahn.** Daniel Barth and R. Jay Kahn, “Hedge Funds and the Treasury Cash-Futures Disconnect,” Office of Financial Research working paper, 1 April 2021. https://www.financialresearch.gov/working-papers/2021/04/01/hedge-funds-and-the-treasury-cash-futures-disconnect/. A 2025 journal version appears as “Hedge funds and the Treasury cash-futures basis trade” (ScienceDirect, *Journal of Monetary Economics* PII S0304393225000947; abstract-level only). **Abstract.** The basis trade is a large share of hedge-fund Treasury and repo positions. In March 2020, higher futures margins and wider repo spreads coincided with roughly $100 billion of Treasury sales by basis traders in the version summarized on ScienceDirect; the OFR abstract’s emphasis is that the unwind was a consequence of the stress, not the primary cause. **Horizon: days to weeks, and a crisis episode.** Not a 5–30 minute forecast of the net basis.
 
-### Dallas Fed Economics, 15 July 2025. Partial (article extract). Authors not in the extract
+**Brandt, Kavajecz, and Underwood (2007),** already cited: when the CTD is on special, discovery moves toward futures. That is a state switch for the cash-futures lead, measured in an older sample, not an implied-repo scalp.
 
-“How sensitive is the Treasury cash-futures basis trade to funding condition shifts?,” Federal Reserve Bank of Dallas, 15 July 2025. https://dallasfed.org/research/economics/2025/0715
+**Not found:** a paper with a t-stat on intraday mean reversion of implied repo, net basis, or the calendar spread during the roll week for TU, FV, TY, US, or WN. CME’s basis primers are contract mechanics, not predictability tests. Delivery-option and CTD-switch value is real, and it is a multi-day option, not a 5-minute signal. Roll-week effects belong on a calendar as a risk state (spreads wider, CTD can flip), not as a top intraday alpha.
 
-Even with a full three months to delivery, a 40–50 basis point rise in repo is required to move the basis by about 3 ticks (about 10 basis points of notional, in their words). The basis is much more sensitive to intermediation capacity than to funding. A large gap between implied repo and actual term repo is the symptom of that capacity constraint.
+## Ranked list: 15 signals for 5–30 minute UST futures
 
-**Signal:** a 5–30 minute wiggle in overnight repo does not move the basis enough to trade. Do not run an implied-repo scalp as an intraday outright. Do watch the basis as a stress flag for the flow signals: when the basis is dislocated, depth in the future is not a reliable liquidity measure.
+Ranked by identification quality, match to a 5–30 minute holding period, and whether the published gross move can clear roughly a few tenths of a basis point after a passive or mid execution in FV/TY. Ranks 6–15 are tests with a stated prior, not established alphas. Contracts with almost no academic coverage at this horizon: the 3-year, Ultra 10 (TN), 20-year (TWE), and, in the older samples, Ultra Bond (WN/UB). Most futures evidence is 30-year pit-era US or 10-year.
 
-### Glicoes, Iorio, Monin, and Petrasek (2024). Snippet (note opening and citation block)
+| Rank | Signal | Why it is this high or this low |
+| --- | --- | --- |
+| 1 | Public pre-drift into tier-1 releases. Sign of the futures return from t−30 to t−2 predicts the jump through t+5. | Kurov et al.: about 40% of the adjustment is already in by the release, starting ~30 minutes prior, in Treasury futures as well as equity futures. The leftover fraction is large relative to a tick. Main failure mode is that the drift was leakage and died after lockup changes. Re-estimate by release, post-2017. |
+| 2 | Aggressor-signed volume, 5–15 minutes, only when depth is thin or the imbalance is huge. | Daily impact is large (Brandt–Kavajecz; Pasquariello–Vega) but contemporaneous. The intraday piece that is actually measured is Menkveld’s 15-minute post-news flow (about one-fourth of the explained move) and Dobrev et al. 2025 (>$2bn in 10y futures, 10-minute path). Average flow is inside the spread. The trade is the tail of the imbalance distribution. If the headline is denied, fade it; do not join it. |
+| 3 | Month-end: buy duration into the index strike, fade afterward. | Soebhag et al.: 1.19 bp versus 0.07 bp on the last day, 47% of the monthly futures return, partial reversal, and a Bloomberg time-change that moved US and not Germany. Dyer–Fleming–Shachar put the volume in a few minutes around 16:00 ET. The open item is how much of the 1.19 bp sits inside that 15-minute window. |
+| 4 | Post-news continuation via flow, not via the surprise. Minutes 1–15 after NFP, CPI, FOMC, signed by aggressor volume, larger when forecasts disagree. | Combines Menkveld (the flow window) with Ederington–Lee and Andersen et al. (the surprise itself is done in one to five minutes). This is the version of “announcement drift” that the microstructure papers support. |
+| 5 | Auction-sector concession into the deadline, reversal after results, only if pre-auction flow is offered and dealers look constrained. | SR 1188 identifies the V cleanly and ties it to flow. The whole swing is 0.7–1.2 bp over hours and has shrunk. Trade the steepest segment, passively, in the auctioned sector (ZT into a 2y auction, ZF into a 5y, ZN into a 10y). Skip it when the pre-auction book is two-sided. |
+| 6 | CME top-of-book imbalance, 1–10 minutes, especially in the 15 minutes after a release. | Fleming–Mizrach–Nguyen: limit orders explain more price-innovation variance than trades, and their impact rises after announcements. No published 5–30 minute \(R^2\). Ranked on mechanism, not on a measured alpha. Requires book data, not just last trade. |
+| 7 | ZT/ZF signed flow leads ZN/ZB/UB on macro days, 5–30 minutes. | Brandt–Kavajecz–Underwood: 2y and 5y cash flow moves level and slope; 10y and 30y flow does not. Horizon in the paper is not intraday. Test the lag. If it is only a few seconds, drop it. |
+| 8 | Last 30 minutes in the direction of the session, flat overnight. | Baltussen et al. document this across futures including bonds, Sharpe 0.87–1.73 at asset-class level, then reversal over subsequent days. Bond-only number not extracted. Gamma-hedging demand is weaker in rates than in ES, so expect a smaller Sharpe than the equity leg. |
+| 9 | Do not take directional risk in the first 15 minutes after NFP, CPI, PPI, claims, retail sales, or ISM unless rank 2 or 4 is on. | Ederington–Lee: later returns are independent of the first minute, and volatility stays high for ~15 minutes. This survives costs by avoiding a negative-edge trade. It is a filter, and it is the result the classic papers actually report. |
+| 10 | Scale ranks 2, 4, and 6 by forecast dispersion and by a depth/MOVE state. | Pasquariello–Vega is the quantitative benchmark (5y daily \(R^2\) 41% versus 10%; 10 bp versus 4 bp per standard-deviation flow). Daily. Use it as a weight, not as a second position. |
+| 11 | Headline-cancellation reversal of a large imbalance, about 10 minutes. | Dobrev et al. 2025, 7 April versus 9 April. Two days. High economic size when it happens, low frequency, easy to overfit. Needs a pre-registered rule for what counts as a denial. |
+| 12 | Tail or stop-through as a scale on the post-auction reversal, not as its own trade. | Goldreich’s underpricing is 0.32 bp versus WI. That does not clear costs. A very weak auction can cancel rank 5. No published 30-minute coefficient. |
+| 13 | FOMC half-hour continuation, intermeeting surprises only. | Fleming–Piazzesi find sluggish half-hour buckets; Swanson’s discussion says the spread removes the profit, and scheduled meetings are fast. Low expected value after costs. |
+| 14 | Bund or Gilt return over the first 5 minutes after a European release, London hour only, as a lead of ZN. | No clean paper. Prior comes from Andersen et al.’s simultaneous cross-market coefficients (which argue against it) and from lower London depth (which gives a thin-book window). ES, NQ, USDJPY, and WTI at 5–30 minutes rank below this. The documented ES lead is 5 ms. |
+| 15 | Net-basis or calendar-spread dislocation on roll week, 15–30 minutes, only when the sector is on special. | Brandt–Kavajecz–Underwood support a specialness state shift. Barth–Kahn support multi-day basis stress, not a scalp. Three reasons this is last: no intraday t-stat was found, the basis is a financing trade, and legging plus roll liquidity will eat a sub-basis-point move. |
 
-Jonathan Glicoes, Benjamin Iorio, Phillip Monin, and Lubomir Petrasek, 8 March 2024, “Quantifying Treasury Cash-Futures Basis Trades,” FEDS Notes. https://doi.org/10.17016/2380-7172.3458
+Explicitly off the list, because the evidence points the other way or the horizon is wrong:
 
-They define an option-adjusted basis net of carry, an annualized yield on a long-CTD, short-futures, term-repo trade, including carry and CTD option value. It is a positioning and profitability measure. It is not a minutes-ahead return regression.
+- Pre-FOMC drift in Treasury futures. Lucca and Moench’s result is a zero.
+- Gao–Han–Li–Zhou first-half-hour momentum, until someone shows it in CME rates. The published bond version is Chinese futures.
+- Unconditional post-print reversal. The first-minute return does not forecast the next ones.
+- Intraday PCA butterfly. The half-lives that turned up are measured in days, and the package is multi-leg.
+- Cash versus futures at a 5–30 minute lag. The lead is about 5 ms in both directions.
+- The Lou–Yan–Zhang 10-day auction Sharpe. Real, and the wrong horizon. The intraday slice is rank 5, and it is an order of magnitude smaller.
 
-**Signal:** none at 5–30 minutes. Use the series as a slow regime input.
+## How to test without fooling the desk
 
-I did not find a tested US Treasury calendar-roll return anomaly. What the contract design implies, and what the Dallas Fed arithmetic supports, is a hygiene rule: in the delivery month and across a CTD switch, a “yield” signal on the front future is contaminated by the delivery option. Roll the signal to the next contract or trade the DV01-weighted butterfly of front versus back only if it is explicitly a roll trade. CME’s own basis notes are educational, not evidence of predictability.
+Estimate everything on CME trade-and-book data for ZT, ZF, ZN, TN, ZB, and UB, with BrokerTec on-the-run flow as a second signed-volume series, not as a lagged price series. Hold fixed the clock: 08:30 and 10:00 releases, auction deadlines (usually 13:00 ET for coupons, sometimes 11:30), FOMC at 14:00, and the month-end strike at 16:00 ET after January 2021. Report coefficients in yield basis points per contract DV01, after a passive fill and after a one-tick cross. A signal that is 0.3 bp before costs and 0.3 bp of slippage is not a signal.
 
-## Gaps, stated as gaps
-
-- No verified 5–30 minute lead from ES, NQ, USDJPY, oil, gilts, SOFR, or swaps into TY.
-- No verified intraday US butterfly or PCA-residual half-life.
-- No verified post-2014 test of the Kurov pre-release drift.
-- No US-only, post-2010 Sharpe for the Baltussen 14:30–15:00 rule in the pages I read.
-- Brandt–Kavajecz and Pasquariello–Vega R² numbers must not be pasted onto a 15-minute CME regression.
-- Equity order-book papers (Cont, Kukanov, and Stoikov, 2014; Gould and Bonart, 2015) are the right functional form and the wrong market. Fleming, Mizrach, and Nguyen are the Treasury version, and they are impact regressions.
-
-## Top 15 signals for a 5–30 minute UST futures book
-
-Ranked by the chance that a single round trip clears the spread in TU, FV, TY, US, or UB, using only evidence above. Sharpes are the authors’, not a live backtest.
-
-1. **Rest-of-day return into the 14:30–15:00 settlement (Baltussen, Da, Lammers, and Martens).** Pooled bond t-statistics are above 4, the holding period is exactly the last 30 minutes, and US note and bond futures are in the sample with that clock. The edge reverts over the next three days, so the flatten at 15:00 is part of the signal. R² is under 1%. It survives because the spread is tight and you trade once. Re-estimate on US contracts after 2010.
-
-2. **Buy duration into the month-end index snapshot and reduce after it (Soebhag, Verwijmeren, and Martinetti).** 1.19 basis points versus 0.07 on other days, 47% of the average monthly return, with a partial reversal after the snapshot. Dyer, Fleming, and Shachar show price impact is smaller that day, so the cost side helps. Confirm the current snapshot time. Abstract only.
-
-3. **Auction-day inverted V, traded with the flow and outside the results print (Fleming, Liu, and Nguyen).** 0.7–1.2 basis points, inverted V, absent on FOMC and payroll days. Pre-auction net selling of a few hundred million dollars, then net buying. Shrink it when non-dealers are absorbing the auction, which the paper says has been happening. One round trip. The multi-day Lou–Yan–Zhang concession is the same phenomenon and should not be stacked on top.
-
-4. **Fifteen-minute post-announcement customer flow (Menkveld, Sarkar, and van der Wel).** One-fourth to one-third of the announcement effect, in the working papers, arrives through customer flow in the next 15 minutes, more so when forecasts disagree. This is the right horizon. Map “customer” onto whatever the CME feed still distinguishes. If the feed cannot, this signal degrades into signal 5.
-
-5. **One-sided futures imbalance only when depth is already bad (Dobrev, Liu, Kim, and Rodriguez).** The 7 April 2025 sell imbalance, above $2 billion inside roughly ten minutes, moved price. A similar volume spike on 9 April, with a much smaller imbalance, did not. Normal-depth month-end volume did not. Rare, large, and the right side of the cost line when it triggers. It is a case study.
-
-6. **Depth and spread as a size switch on signals 4 and 5 (Fleming–Mizrach–Nguyen, Brandt–Kavajecz, Staff Report 1188).** A $100 million 5-year market buy was about one cash tick in 2010–11. Impact runs from 0.046 basis points per $1 billion in the 2-year to 1.412 in the 30-year in the auction-eve sample. Low liquidity is where flow clears the spread. In a deep book the same flow does not.
-
-7. **Take the level from 10-year futures flow and do not trade a slow cash lead (Mixon–Tuzun, Mizrach–Neely, Dobrev–Schaumburg).** Level discovery sits in non-dealer 10-year futures flow. From 1999 the 5-year and 10-year cash information shares are usually under half. The cash-futures lead is ±5 milliseconds through 2024. The implementable piece is: signal on TY aggressor flow, use 5-year cash only for a slope residual, and never leg “cash leads futures by ten minutes.”
-
-8. **Post-FOMC drift in the direction of the shock, first slice only (Indriawan, Jiao, and Tse).** No pre-drift, in their paper or in Lucca and Moench. Post-statement order flow is more informative and the drift can last days, with a strategy Sharpe up to four times buy-and-hold. For this book, the 15–30 minutes after the statement are the entry, not the whole trade.
-
-9. **Do not pay the announcement spread. Enter the flow trade after spreads mean-revert (Fleming–Remolona, Balduzzi–Elton–Green, Beechey–Wright).** The price jump is inside one minute, and inside ten minutes on the large payroll days Beechey and Wright plot. Spreads are back in 5–15 minutes while volume and volatility stay high. The surviving directional trade is signal 4, entered once the spread has normalized.
-
-10. **Public pre-8:30 drift as a small, compliance-sensitive overlay (Kurov, Sancetta, Strasser, and Wolfe).** About 40% of the adjustment, starting about 30 minutes before the release, on 9 of 20 market-moving announcements, in Treasury futures as well as equity futures. Sample in the working paper is 2008–2014. Re-estimate after lockup changes. Size it only if the live coefficient is still there. The other side of this trade is the informed flow.
-
-11. **High forecast dispersion raises the flow weight (Pasquariello and Vega; same interaction in Menkveld and in Green).** Daily 5-year R² is 41% versus 10%, and the yield response to a one-standard-deviation flow shock is roughly doubled. Use dispersion of economist forecasts as a multiplier on signals 4 and 5. Do not treat 7–10 basis points as a 15-minute expectation.
-
-12. **Pre-announcement depth and spread as a jump filter (Jiang, Lo, and Verdelhan).** About 90% of 2-year jumps are within 10 minutes of scheduled news, and the surprise does a poor job of saying which releases jump. A pre-8:30 drop in depth predicts the jump. After a jump, their order-flow coefficient falls. This keeps signals 4 and 5 from being applied with the wrong size.
-
-13. **Persistence of depth as the holding-period rule (Nguyen, Engle, Fleming, and Ghysels).** Depth, volume, and volatility are highly persistent intraday, and liquidity predicts volatility rather than the reverse. If the book is thin at the release, it is still thin fifteen minutes later, so the impact coefficient from signal 6 stays on. No sign comes from this paper.
-
-14. **Separate the auction tail from the auction V (Staff Report 1188, citing Goldreich’s roughly 0.3 basis point underpricing).** Fade the pre-auction cheapening. Follow the stop-out surprise. Mixing them turns a supply reversal into a fight with information. The V is 0.7–1.2 basis points. The tail is a different, smaller, and same-direction object.
-
-15. **Roll and CTD hygiene, so the other signals are not measured on the wrong instrument (Dallas Fed, 15 July 2025; Glicoes, Iorio, Monin, and Petrasek).** A funding shock large enough to move the basis by about 3 ticks is 40–50 basis points of repo over a quarter. That is not a 5–30 minute alpha. It is a reason to shift signals off the front contract when the CTD is switching or the contract is in delivery. Ignoring that will show up as fake mean reversion in the outright.
-
-Left off on purpose: Gao’s first-half-hour rule as a bond signal (Baltussen’s rest-of-day return dominates it, and the bond R² on the first half-hour is about 0.4%), any ES or USDJPY lead, any butterfly z-score, and any daily order-flow R² used as if it were a 15-minute forecast.
+The two results most likely to disappoint out of sample are rank 1, if the pre-drift was prerelease access, and rank 5, because SR 1188 already finds the auction V has weakened as non-dealers buy the auction directly. Rank 3 has the cleanest natural experiment and the most comfortable ratio of published move to horizon.
