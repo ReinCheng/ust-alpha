@@ -14,7 +14,9 @@ def _need_data() -> None:
 
 
 def test_load_one_day_zn() -> None:
-    df = dbl.load_panel_1m(["ZN"], date(2026, 9, 15), date(2026, 9, 15), columns=["mid_px", "spread"])
+    df = dbl.load_panel_1m(
+        ["ZN"], date(2026, 9, 15), date(2026, 9, 15), columns=["mid_px", "spread"]
+    )
     assert set(df["symbol"]) == {"ZN"}
     assert str(df["bar_end_utc"].dt.tz) == "UTC"
     assert df["bar_end_utc"].is_monotonic_increasing

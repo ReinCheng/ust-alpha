@@ -24,21 +24,22 @@ import databento as db
 ROOT = Path(__file__).resolve().parents[1]
 DATASET = "GLBX.MDP3"
 
+UST8 = [f"{r}.v.0" for r in ("ZT", "Z3N", "ZF", "ZN", "TN", "TWE", "ZB", "UB")]
 CORE6 = ["ZT.v.0", "ZF.v.0", "ZN.v.0", "TN.v.0", "ZB.v.0", "UB.v.0"]
-ADD_CURVE = ["Z3N.v.0", "TWE.v.0"]
-ADD_XASSET = ["ES.v.0", "NQ.v.0"]
-SR3_STRIP = [f"SR3.c.{i}" for i in range(8)]  # 2 years of quarterly SOFR futures by calendar rank
-ICS_PARENTS = ["TUT.FUT", "FYT.FUT", "NOB.FUT", "BOB.FUT", "TEX.FUT"]  # may not resolve; reported
+UST_PARENTS = [f"{r}.FUT" for r in ("ZT", "Z3N", "ZF", "ZN", "TN", "TWE", "ZB", "UB")]
+XASSET_CME = [
+    f"{r}.v.0" for r in ("ES", "NQ", "RTY", "CL", "NG", "GC", "HG", "6E", "6J", "6B", "ZQ")
+]
+SR3_STRIP = [f"SR3.c.{i}" for i in range(12)]  # 3 years of quarterly SOFR futures by calendar rank
 
-W = ("2025-08-01", "2026-11-21")  # window we already hold (end exclusive)
+W = ("2025-08-01", "2026-11-21")  # window we already hold at 1s (end exclusive)
 NEW = ("2026-11-21", "2026-11-28")  # genuinely unseen data
-HIST = ("2019-01-02", "2025-08-01")  # history extension
-M3 = ("2026-08-21", "2026-11-21")  # last 3 months
-M1 = ("2026-10-21", "2026-11-21")  # last month
+LONG = ("2018-01-02", "2026-11-28")  # plan: 1-minute history, full session
 
+# Plan agreed after the 2026-11-27 multi-agent data review (docs/DATA_STRATEGY.md):
+# 1-minute bars everywhere; trades only for UST roots (aggregated to 1m signed volume, tape discarded).
 SCENARIOS = [
     # id, description, symbols, stype, schemas, (start, end)
-    # Z0 = calibration: what we already bought (Signal_research report says $119.81 total)
     (
         "Z0",
         "CALIBRATION existing purchase: ohlcv-1s+bbo-1s+statistics, core 6",
@@ -47,61 +48,60 @@ SCENARIOS = [
         ["ohlcv-1s", "bbo-1s", "statistics"],
         W,
     ),
-    ("A1", "trades, core 6, existing window", CORE6, "continuous", ["trades"], W),
-    ("A2", "tbbo (trades+BBO), core 6, existing window", CORE6, "continuous", ["tbbo"], W),
-    ("B1", "mbp-10 depth, core 6, last 3 months", CORE6, "continuous", ["mbp-10"], M3),
-    ("B2", "mbp-10 depth, core 6, existing window", CORE6, "continuous", ["mbp-10"], W),
-    ("B3", "mbo full book, ZN only, last month", ["ZN.v.0"], "continuous", ["mbo"], M1),
-    ("C1", "history 2019-2025: ohlcv-1s, core 6", CORE6, "continuous", ["ohlcv-1s"], HIST),
-    ("C2", "history 2019-2025: bbo-1s, core 6", CORE6, "continuous", ["bbo-1s"], HIST),
-    ("C3", "history 2019-2025: trades, core 6", CORE6, "continuous", ["trades"], HIST),
-    ("C4", "history 2019-2025: statistics, core 6", CORE6, "continuous", ["statistics"], HIST),
     (
-        "D1",
-        "3Y + 20Y: bbo-1s + trades, existing window",
-        ADD_CURVE,
+        "P1",
+        "UST 8 front: ohlcv-1m + bbo-1m + statistics, 2018-now",
+        UST8,
         "continuous",
-        ["bbo-1s", "trades"],
-        W,
+        ["ohlcv-1m", "bbo-1m", "statistics"],
+        LONG,
     ),
     (
-        "D2",
-        "SR3 strip (8): bbo-1s + trades, existing window",
+        "P2",
+        "UST 8 all expiries (parent): ohlcv-1m + definition, 2018-now",
+        UST_PARENTS,
+        "parent",
+        ["ohlcv-1m", "definition"],
+        LONG,
+    ),
+    (
+        "P3",
+        "cross-asset CME (ES NQ RTY CL NG GC HG 6E 6J 6B ZQ): ohlcv-1m, 2018-now",
+        XASSET_CME,
+        "continuous",
+        ["ohlcv-1m"],
+        LONG,
+    ),
+    (
+        "P4",
+        "SOFR futures strip (12): ohlcv-1m + bbo-1m, 2018-now",
         SR3_STRIP,
         "continuous",
-        ["bbo-1s", "trades"],
-        W,
+        ["ohlcv-1m", "bbo-1m"],
+        LONG,
     ),
     (
-        "D3",
-        "ES + NQ: bbo-1s + trades, existing window",
-        ADD_XASSET,
+        "T1",
+        "trades ZN only, 2018-now (for 1m signed volume)",
+        ["ZN.v.0"],
         "continuous",
-        ["bbo-1s", "trades"],
-        W,
+        ["trades"],
+        LONG,
     ),
     (
-        "D4",
-        "3Y+20Y+SR3+ES+NQ: bbo-1s + trades, 2019-2025",
-        ADD_CURVE + SR3_STRIP + ADD_XASSET,
+        "T2",
+        "trades other 7 UST roots, 2018-now",
+        [s for s in UST8 if not s.startswith("ZN")],
         "continuous",
-        ["bbo-1s", "trades"],
-        HIST,
-    ),
-    (
-        "E1",
-        "CME ICS curve spreads (parent): bbo-1s + trades, existing window",
-        ICS_PARENTS,
-        "parent",
-        ["bbo-1s", "trades"],
-        W,
+        ["trades"],
+        LONG,
     ),
     (
         "F1",
-        "new data since 2026-11-21: ohlcv-1s+bbo-1s+statistics+trades, core 6",
+        "new data since 2026-11-21 at 1s (continuity with Signal_research)",
         CORE6,
         "continuous",
-        ["ohlcv-1s", "bbo-1s", "statistics", "trades"],
+        ["ohlcv-1s", "bbo-1s", "statistics"],
         NEW,
     ),
 ]

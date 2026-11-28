@@ -65,7 +65,7 @@ def load_panel_1m(
     try:
         con.execute("SET TimeZone='UTC'")
         df = con.execute(
-            f"SELECT {cols} FROM read_parquet(?) "  # noqa: S608 - cols validated by DuckDB binder
+            f"SELECT {cols} FROM read_parquet(?) "
             "WHERE symbol IN (SELECT unnest(?)) AND session_date BETWEEN ? AND ? "
             "ORDER BY symbol, bar_end_utc",
             [str(path), syms, start or s.start, end or s.end],

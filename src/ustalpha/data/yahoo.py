@@ -36,8 +36,18 @@ BAR_LENGTH: Final[dict[str, timedelta]] = {
     "60m": timedelta(hours=1),
     "1d": timedelta(days=1),
 }
-TIDY_COLUMNS: Final = ("symbol", "ts_utc", "bar_end_utc", "open", "high", "low", "close",
-                       "volume", "interval", "source")
+TIDY_COLUMNS: Final = (
+    "symbol",
+    "ts_utc",
+    "bar_end_utc",
+    "open",
+    "high",
+    "low",
+    "close",
+    "volume",
+    "interval",
+    "source",
+)
 
 
 class VendorLimitError(ValueError):
@@ -105,15 +115,21 @@ def fetch_bars(
     end = end or pd.Timestamp.now(tz="UTC")
     check_range(interval, start)
     span = MAX_SPAN_PER_REQUEST.get(interval)
-    edges = (
-        [*pd.date_range(start, end, freq=span), end] if span is not None else [start, end]
-    )
+    edges = [*pd.date_range(start, end, freq=span), end] if span is not None else [start, end]
     parts = []
     for a, b in zip(edges[:-1], edges[1:], strict=True):
         if a >= b:
             continue
-        raw = yf.download(symbol, start=a, end=b, interval=interval, progress=False,
-                          auto_adjust=False, prepost=prepost, threads=False)
+        raw = yf.download(
+            symbol,
+            start=a,
+            end=b,
+            interval=interval,
+            progress=False,
+            auto_adjust=False,
+            prepost=prepost,
+            threads=False,
+        )
         parts.append(tidy(raw, symbol, interval))
         log.info("yahoo %s %s %s..%s rows=%d", symbol, interval, a, b, len(parts[-1]))
     frames = [p for p in parts if not p.empty]

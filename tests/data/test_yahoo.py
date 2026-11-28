@@ -22,7 +22,9 @@ def test_unknown_interval() -> None:
 
 def test_tidy_converts_to_utc_and_bar_end() -> None:
     idx = pd.date_range("2026-11-20 09:30", periods=3, freq="5min", tz="America/New_York")
-    raw = pd.DataFrame({"Open": 1.0, "High": 2.0, "Low": 0.5, "Close": 1.5, "Volume": 10}, index=idx)
+    raw = pd.DataFrame(
+        {"Open": 1.0, "High": 2.0, "Low": 0.5, "Close": 1.5, "Volume": 10}, index=idx
+    )
     out = tidy(raw, "TLT", "5m")
     assert str(out["ts_utc"].dt.tz) == "UTC"
     assert (out["bar_end_utc"] - out["ts_utc"]).eq(pd.Timedelta(minutes=5)).all()
@@ -31,5 +33,7 @@ def test_tidy_converts_to_utc_and_bar_end() -> None:
 
 @pytest.mark.network
 def test_fetch_daily_tlt() -> None:
-    df = fetch_bars("TLT", "1d", pd.Timestamp("2026-11-01", tz="UTC"), pd.Timestamp("2026-11-10", tz="UTC"))
+    df = fetch_bars(
+        "TLT", "1d", pd.Timestamp("2026-11-01", tz="UTC"), pd.Timestamp("2026-11-10", tz="UTC")
+    )
     assert len(df) >= 5

@@ -66,7 +66,7 @@ def signed_flow_coverage(start: date, end: date, src: DatabentoLocal | None = No
                avg(CASE WHEN b.last_trade_side IN ('A','B') THEN 1 ELSE 0 END) AS side_known
         FROM o JOIN b ON o.symbol = b.symbol AND o.bar_end_utc = b.ts_utc
         GROUP BY 1 ORDER BY 1
-    """  # noqa: S608 - paths come from the typed config, not user input
+    """
     con = _con()
     try:
         return con.execute(sql, [start, end, start, end]).df()
@@ -97,8 +97,10 @@ def yahoo_history_depth(symbols: Sequence[str], intervals: Sequence[str]) -> pd.
     now = pd.Timestamp.now(tz="UTC")
     for interval in intervals:
         lim = yahoo.MAX_LOOKBACK[interval]
-        start = now - (lim - pd.Timedelta(days=1)) if lim is not None else pd.Timestamp(
-            "1960-01-01", tz="UTC"
+        start = (
+            now - (lim - pd.Timedelta(days=1))
+            if lim is not None
+            else pd.Timestamp("1960-01-01", tz="UTC")
         )
         if interval == "1m":
             start = now - pd.Timedelta(days=7)
@@ -133,12 +135,10 @@ def window_volume_share(
     """
     s = src or source()
     sums = ",\n".join(
-        f"sum(CASE WHEN minute_of_day_et BETWEEN {a} AND {b} THEN volume END) AS \"w_{name}\""
+        f'sum(CASE WHEN minute_of_day_et BETWEEN {a} AND {b} THEN volume END) AS "w_{name}"'
         for name, (a, b) in windows.items()
     )
-    means = ",\n".join(
-        f"round(avg(\"w_{name}\" / tot) * 100, 2) AS \"{name}\"" for name in windows
-    )
+    means = ",\n".join(f'round(avg("w_{name}" / tot) * 100, 2) AS "{name}"' for name in windows)
     sql = f"""
         WITH p AS (SELECT * FROM read_parquet(?) WHERE NOT is_outage_day),
              me AS (SELECT max(session_date) AS d FROM p GROUP BY date_trunc('month', session_date)),
@@ -149,7 +149,7 @@ def window_volume_share(
                    AS day_type,
                count(*) AS n_days, {means}
         FROM v GROUP BY 1, 2 ORDER BY 1, 2
-    """  # noqa: S608 - window names/bounds come from code, not user input
+    """
     con = _con()
     try:
         return con.execute(sql, [str(s.path("panel_1m"))]).df()
