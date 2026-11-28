@@ -1,3 +1,5 @@
+HEADLESS RUN: do NOT run shell/terminal commands (curl etc. are auto-denied and end your run). Use only your built-in web search, X search and URL-reading tools. Answer fully in your final message.
+
 ROLE: market-intelligence researcher (round 1b, supplementary). Use X/Twitter search and web search
 extensively. ID PREFIX: GK, numbering continues from GK-061.
 

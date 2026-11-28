@@ -90,6 +90,13 @@ def find_bin(agent: str) -> str | None:
     return None
 
 
+READ_PREAMBLE = (
+    "HEADLESS RUN: answer fully in your final message. Do not run shell/terminal "
+    "commands (they are auto-denied and end the run), do not write files, do not create plans or "
+    "ask for approval. Use your built-in web search / URL reading / file reading tools only.\n\n"
+)
+
+
 def build_cmd(
     agent: str,
     binp: str,
@@ -122,6 +129,8 @@ def build_cmd(
             cmd += ["-c", f'model_reasoning_effort="{effort}"']
         return cmd + ["-"], prompt
     if agent == "grok":
+        if mode == "read":  # plan mode auto-denies shell (e.g. curl) and the run then stops early
+            prompt = READ_PREAMBLE + prompt
         cmd = [
             binp,
             "-p",
@@ -141,11 +150,7 @@ def build_cmd(
         return cmd, None
     if agent == "agy":
         if mode == "read":  # headless agy auto-denies shell; keep it on built-in tools
-            prompt = (
-                "HEADLESS RUN: answer fully in your final message. Do not run shell/terminal "
-                "commands, do not write files, do not create plans or ask for approval. Use your "
-                "built-in web search / URL reading / file reading tools only.\n\n" + prompt
-            )
+            prompt = READ_PREAMBLE + prompt
         cmd = [binp, "-p", prompt, "--add-dir", str(cwd), "--print-timeout", f"{timeout}s"]
         cmd += ["--mode", "plan", "--sandbox"] if mode == "read" else ["--mode", "accept-edits"]
         if model:
