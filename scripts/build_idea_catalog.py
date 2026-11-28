@@ -18,9 +18,11 @@ from ustalpha.ideas.catalog import (
     final_entries,
     load_checks,
     load_jsonl,
+    load_manual,
     parse_retractions,
     scorecard,
 )
+from ustalpha.ideas.schema import AGENT_PREFIX
 
 IDEAS = REPO_ROOT / "research" / "ideas"
 AGENTS = {"codex": "Codex (GPT-6.2-Sol xhigh)", "grok": "Grok 4.7 high",
@@ -43,6 +45,11 @@ def load(agent: str) -> AgentRounds:
         r2=load_jsonl(raw / f"{agent}_r2.jsonl"),
         r2_checks=load_checks(ver / f"{agent}_r2.csv"),
         retracted=parse_retractions(r2_text),
+        manual={
+            k: v
+            for k, v in load_manual(ver / "manual.csv").items()
+            if k.startswith(AGENT_PREFIX[agent])
+        },
     )
 
 

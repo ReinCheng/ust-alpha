@@ -67,3 +67,13 @@ def test_cluster_duplicates() -> None:
         ]
     )
     assert cluster_duplicates(df).tolist() == ["CX-001", "CX-001", "GM-001", "CL-001"]
+
+
+def test_manual_override_counts_as_pass() -> None:
+    r = rounds()
+    r = AgentRounds(**{**r.__dict__, "manual": {"CX-004": "verified"}})
+    fin = final_entries(r).set_index("id")
+    assert fin.loc["CX-004", "verdict"] == "verified"
+    assert not bool(fin.loc["CX-004", "unresolved"])
+    s = scorecard(r)
+    assert (s["verified_manual"], s["final_pass"], s["final_unverifiable"]) == (1, 3, 0)

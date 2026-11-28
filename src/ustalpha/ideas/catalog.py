@@ -10,7 +10,7 @@ from __future__ import annotations
 
 import json
 import re
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 
 import pandas as pd
@@ -59,6 +59,15 @@ class AgentRounds:
     r2: list[Idea]
     r2_checks: pd.DataFrame
     retracted: set[str]
+    manual: dict[str, str] = field(default_factory=dict)  # id -> verdict from a manual check
+
+
+def load_manual(path: Path) -> dict[str, str]:
+    """Manual verdicts (``id,verdict,method,note``) recorded when the automatic fetch failed."""
+    if not path.is_file():
+        return {}
+    df = pd.read_csv(path, dtype=str, keep_default_na=False)
+    return dict(zip(df["id"], df["verdict"], strict=True))
 
 
 def final_entries(a: AgentRounds) -> pd.DataFrame:
@@ -78,6 +87,7 @@ def final_entries(a: AgentRounds) -> pd.DataFrame:
             idea, verdict, rnd = fixed[i.id], v2.get(i.id, "unchecked"), 2
         else:
             idea, verdict, rnd = i, v1.get(i.id, "unchecked"), 1
+        verdict = a.manual.get(i.id, verdict)
         rows.append(
             {
                 **idea.model_dump(),
@@ -101,6 +111,9 @@ def scorecard(a: AgentRounds) -> dict[str, object]:
         "agent": a.agent,
         "submitted": len(a.r1),
         "verified_r1": int(v1.isin(PASS).sum()),
+        "verified_manual": sum(
+            1 for k, v in a.manual.items() if v in PASS and k in set(a.r1_checks["id"])
+        ),
         "failed_r1": failed_r1,
         "fixed_r2": fixed_ok,
         "retracted": len(a.retracted),

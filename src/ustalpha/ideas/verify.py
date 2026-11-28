@@ -12,6 +12,7 @@ import hashlib
 import io
 import json
 import re
+import ssl
 import unicodedata
 import urllib.error
 import urllib.request
@@ -22,6 +23,8 @@ from difflib import SequenceMatcher
 from html.parser import HTMLParser
 from pathlib import Path
 from typing import Literal
+
+import truststore
 
 from ustalpha.ideas.schema import Idea
 
@@ -154,17 +157,27 @@ def resolve_fetch_url(url: str) -> str:
     return url
 
 
-def http_fetch(url: str, timeout: float = 25.0) -> Page:
-    """Plain urllib GET with a browser user agent. Never raises."""
+_TLS = truststore.SSLContext(ssl.PROTOCOL_TLS_CLIENT)  # OS trust store; verification stays on
+
+
+def _get(url: str, timeout: float) -> Page:
     req = urllib.request.Request(url, headers={"User-Agent": _UA, "Accept": "*/*"})
     try:
-        with urllib.request.urlopen(req, timeout=timeout) as r:
+        with urllib.request.urlopen(req, timeout=timeout, context=_TLS) as r:
             body = r.read(15_000_000)
             return Page(r.geturl(), r.status, r.headers.get("Content-Type", ""), body)
     except urllib.error.HTTPError as e:
         return Page(url, e.code, "", b"", f"HTTP {e.code}")
-    except Exception as e:
+    except Exception as e:  # DNS, TLS, timeout: all reported, none raised
         return Page(url, None, "", b"", f"{type(e).__name__}: {e}"[:200])
+
+
+def http_fetch(url: str, timeout: float = 60.0) -> Page:
+    """GET with a browser user agent and the OS trust store; one retry on timeout. Never raises."""
+    p = _get(url, timeout)
+    if p.status is None and "timed out" in p.error:
+        p = _get(url, timeout * 2)
+    return p
 
 
 def cached_fetch(cache_dir: Path, fetch: Fetch = http_fetch) -> Fetch:
