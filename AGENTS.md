@@ -15,4 +15,6 @@ Hard rules
 4. Never touch credentials, broker/execution configs, or place orders. Research only.
 5. Workers: stay inside the paths named in your brief; state uncertainty; cite sources with URLs; never invent citations.
 
+Data: see `docs/DATA.md` and `configs/data_sources.toml` (existing Databento data lives read-only in ~/Desktop/Signal_research/data).
+
 Layout: `data/` (raw/clean, not committed) · `src/factors/` · `src/` (targets, backtest, optimizer) · `research/` (briefs, lit, signals, trials) · `runs/` (fleet outputs) · `docs/`.

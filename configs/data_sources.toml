@@ -1,0 +1,13 @@
+# External data locations (read-only). Never copy vendor data into this repo.
+[databento_signal_research]
+root = "~/Desktop/Signal_research/data"
+bars = "futures/market/bars/source=databento"        # ohlcv-1s, hive: symbol=, session_date=
+bbo = "futures/market/bbo/source=databento"          # bbo-1s incl. last_trade_side
+statistics = "futures/market/statistics/source=databento"
+panel_1m = "futures/derived/panel_1m.parquet"
+panel_1m_micro = "futures/derived/panel_1m_micro.parquet"
+symbols = ["ZT", "ZF", "ZN", "TN", "ZB", "UB"]
+start = "2025-08-01"
+end = "2026-11-20"
+consumed_holdout = ["2026-10-01", "2026-11-20"]      # already used by Signal_research POD_ALPHA101_V1
+notes = "docs/DATA.md"
