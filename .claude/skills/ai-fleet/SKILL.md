@@ -21,8 +21,6 @@ python3 $F --agent codex --mode edit --tag impl-ofi --prompt-file brief.md   # t
 Each run writes `runs/<stamp>_<tag>/{prompt.md, <agent>.md, <agent>.log, summary.json}`.
 Run long jobs with Bash `run_in_background: true`; never poll.
 
-## Who does what
-
 ## Model floor policy (user requirement - mandatory)
 
 | Worker | Pinned model | Effort | Floor |
@@ -31,7 +29,9 @@ Run long jobs with Bash `run_in_background: true`; never poll.
 | grok | `grok-4.7` | `high` (default) | Grok 4.7, effort ≥ high |
 | agy | `gemini-4-neon-high` | in model id | Gemini 4 Neon High or XHigh |
 
-`fleet.py` enforces this and **fails closed**: it refuses lower models/effort and never falls back (e.g. to Gemini 4 Hydrogen). Gemini 4 Neon is only offered to agy when signed in with `GEMINI_API_KEY` or `AGY_ADC_AUTH`; until the user sets that up, agy runs are refused and its tasks go to codex/grok. `python3 $F --doctor` shows the status. Verify the model actually used from the run log (`codex.log` header shows `model:` and `reasoning effort:`); don't trust a model's self-report.
+`fleet.py` enforces this and **fails closed**: it refuses lower models/effort and never falls back (e.g. to Gemini 4 Hydrogen). fleet checks `agy models` before each agy run; Gemini 4 Neon is offered on the user's Google AI Pro sign-in (checked 2026-11-28). `python3 $F --doctor` shows the status. Verify the model actually used from the run log (`codex.log` header shows `model:` and `reasoning effort:`); don't trust a model's self-report.
+
+## Who does what
 
 | Worker | Best at | Default mode |
 |---|---|---|
@@ -45,6 +45,16 @@ Patterns:
 - **Goldfish review**: after Claude writes a signal/backtest, send the code + results to `--all` with "find lookahead, leakage, cost and overfitting bugs; rank by severity". Workers never saw the reasoning, so they catch hidden assumptions.
 - **Implementation**: codex `--mode edit` on a scoped brief (files, interface, tests, done-criteria). Claude runs the tests and reads the diff before accepting.
 - **Tie-break**: when two workers disagree on a fact, Claude checks the primary source.
+
+## Quotas (check before a large fan-out)
+
+| Worker | Where to read it | Windows |
+|---|---|---|
+| codex | `rate_limits` in the newest `~/.codex/sessions/**/rollout-*.jsonl` | 5-hour + weekly |
+| grok | `billing: fetched credits config` in `~/.grok/logs/unified.jsonl` (`grok usage` needs the TUI) | weekly |
+| agy | Antigravity app → Settings → Models ("Models & Usage") | 5-hour + weekly; Claude/GPT models have a separate pool |
+
+Gemini's weekly pool is the tightest (Google AI Pro). Route bulk work to codex/grok when it is low.
 
 ## Brief template
 

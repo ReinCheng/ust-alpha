@@ -4,7 +4,7 @@ End goal: a library of validated 5-30 minute signals for UST cash (2y-30y OTR) a
 
 ## Phase 0 - Tooling (done)
 - Project skills: `ust-alpha-research`, `ust-factor-library`, `ust-portfolio-optimizer`, `ai-fleet`.
-- Fleet: Claude orchestrates Codex (GPT-6), Grok 4.7 and Antigravity (Gemini 4 Hydrogen) via `fleet.py`.
+- Fleet: Claude orchestrates Codex (GPT-6.2-Sol xhigh), Grok 4.7 (high) and Antigravity (Gemini 4 Neon High) via `fleet.py`.
 - First fleet run: literature map (Grok), practitioner/RV/data survey (Antigravity), factor spec (Codex) → `research/lit/`.
 
 ## Phase 1 - Data (blocking; user decision needed)

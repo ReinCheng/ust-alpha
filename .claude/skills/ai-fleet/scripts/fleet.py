@@ -40,7 +40,7 @@ AGENTS = list(BIN_CANDIDATES)
 
 # Model floor policy (user requirement, 2026-11-27). Fail closed: never fall back to a weaker model.
 #   codex: GPT-6.2-Sol, effort >= high       grok: grok-4.7, effort >= high
-#   agy:   Gemini 4 Neon High or better (needs GEMINI_API_KEY / AGY_ADC_AUTH sign-in)
+#   agy:   Gemini 4 Neon High or better (offered on the user's Google AI Pro sign-in since 2026-11-28)
 DEFAULT_MODEL = {"codex": "gpt-6.2-sol", "grok": "grok-4.7", "agy": "gemini-4-neon-high"}
 DEFAULT_EFFORT = {
     "codex": "xhigh",
@@ -221,8 +221,8 @@ def run_one(agent: str, a, prompt: str, run_dir: Path) -> dict:
     err = check_policy(agent, model, effort)
     if not err and agent == "agy" and not agy_has_model(binp, model):
         err = (
-            f"'{model}' is not offered to the current agy sign-in. Gemini 4 Neon needs a "
-            "GEMINI_API_KEY or AGY_ADC_AUTH sign-in (set by the user). Refusing to fall back."
+            f"'{model}' is not offered to the current agy sign-in (check `agy models` and the "
+            "Antigravity quota page). Refusing to fall back."
         )
     if err:
         res["error"] = "POLICY: " + err
