@@ -32,6 +32,7 @@ def load_panel_1m(
     symbols: Sequence[str] | None = None,
     start: date | None = None,
     end: date | None = None,
+    *,
     columns: Sequence[str] | None = None,
     panel: str = "panel_1m",
     src: DatabentoLocal | None = None,

@@ -141,7 +141,8 @@ def window_volume_share(
     means = ",\n".join(f'round(avg("w_{name}" / tot) * 100, 2) AS "{name}"' for name in windows)
     sql = f"""
         WITH p AS (SELECT * FROM read_parquet(?) WHERE NOT is_outage_day),
-             me AS (SELECT max(session_date) AS d FROM p GROUP BY date_trunc('month', session_date)),
+             me AS (SELECT max(session_date) AS d FROM p
+                    GROUP BY date_trunc('month', session_date)),
              v AS (SELECT symbol, session_date, sum(volume) AS tot, {sums}
                    FROM p GROUP BY 1, 2)
         SELECT symbol,

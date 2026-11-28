@@ -3,6 +3,7 @@ from datetime import date
 import pytest
 
 from ustalpha.data import databento_local as dbl
+from ustalpha.data.audit import window_volume_share
 
 pytestmark = pytest.mark.localdata
 
@@ -29,8 +30,6 @@ def test_unknown_symbol_raises() -> None:
 
 
 def test_window_share_month_end_split() -> None:
-    from ustalpha.data.audit import window_volume_share
-
     df = window_volume_share({"all_day": (420, 1019)})
     assert set(df["day_type"]) == {"month_end", "other"}
     assert df["all_day"].between(99.0, 100.01).all()  # whole session = 100% of volume

@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import logging
 from datetime import timedelta
+from itertools import pairwise
 from typing import Final
 
 import pandas as pd
@@ -117,7 +118,7 @@ def fetch_bars(
     span = MAX_SPAN_PER_REQUEST.get(interval)
     edges = [*pd.date_range(start, end, freq=span), end] if span is not None else [start, end]
     parts = []
-    for a, b in zip(edges[:-1], edges[1:], strict=True):
+    for a, b in pairwise(edges):
         if a >= b:
             continue
         raw = yf.download(
