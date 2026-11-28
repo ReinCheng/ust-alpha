@@ -23,11 +23,21 @@ Run long jobs with Bash `run_in_background: true`; never poll.
 
 ## Who does what
 
-| Worker | Model (Nov 2026) | Best at | Default mode |
+## Model floor policy (user requirement - mandatory)
+
+| Worker | Pinned model | Effort | Floor |
 |---|---|---|---|
-| **codex** | GPT-6 | Implementation, tests, refactors, precise specs, code review | `read`; `edit` for bounded coding (`-s workspace-write`) |
-| **grok** | grok-4.7 | Web search / literature, fast contrarian takes, X/news context | `read` (`--permission-mode plan`) |
-| **agy** | Gemini 4 Hydrogen | Long-context reading (whole repo, long PDFs), independent review | `read` (`--mode plan --sandbox`) |
+| codex | `gpt-6.2-sol` | `xhigh` (default) | GPT-6.2-Sol, effort ≥ high |
+| grok | `grok-4.7` | `high` (default) | Grok 4.7, effort ≥ high |
+| agy | `gemini-4-neon-high` | in model id | Gemini 4 Neon High or XHigh |
+
+`fleet.py` enforces this and **fails closed**: it refuses lower models/effort and never falls back (e.g. to Gemini 4 Hydrogen). Gemini 4 Neon is only offered to agy when signed in with `GEMINI_API_KEY` or `AGY_ADC_AUTH`; until the user sets that up, agy runs are refused and its tasks go to codex/grok. `python3 $F --doctor` shows the status. Verify the model actually used from the run log (`codex.log` header shows `model:` and `reasoning effort:`); don't trust a model's self-report.
+
+| Worker | Best at | Default mode |
+|---|---|---|
+| **codex** | Implementation, tests, refactors, precise specs, code review | `read`; `edit` for bounded coding (`-s workspace-write`) |
+| **grok** | Web search / literature, fast contrarian takes, X/news context | `read` (`--permission-mode plan`) |
+| **agy** | Long-context reading (whole repo, long PDFs), independent review | `read` (`--mode plan --sandbox`) |
 | **claude (you)** | - | Planning, briefs, verification, running backtests, final judgment | - |
 
 Patterns:

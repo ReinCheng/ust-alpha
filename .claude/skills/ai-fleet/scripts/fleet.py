@@ -36,6 +36,37 @@ BIN_CANDIDATES = {
     "agy": ["agy", "/Applications/Gemini.app/Contents/Helpers/agy"],
 }
 AGENTS = list(BIN_CANDIDATES)
+
+# Model floor policy (user requirement, 2026-11-27). Fail closed: never fall back to a weaker model.
+#   codex: GPT-6.2-Sol, effort >= high       grok: grok-4.7, effort >= high
+#   agy:   Gemini 4 Neon High or better (needs GEMINI_API_KEY / AGY_ADC_AUTH sign-in)
+DEFAULT_MODEL = {"codex": "gpt-6.2-sol", "grok": "grok-4.7", "agy": "gemini-4-neon-high"}
+DEFAULT_EFFORT = {"codex": "xhigh", "grok": "high", "agy": None}  # agy effort is part of the model id
+ALLOWED_MODELS = {
+    "codex": {"gpt-6.2-sol"},
+    "grok": {"grok-4.7"},
+    "agy": {"gemini-4-neon-high", "gemini-4-neon-xhigh"},
+}
+EFFORT_FLOOR = ["high", "xhigh", "max", "ultra"]
+
+
+def check_policy(agent: str, model: str, effort: str | None) -> str | None:
+    """Return an error string if the model/effort violates the floor policy."""
+    if os.environ.get("FLEET_ALLOW_ANY_MODEL") == "1":
+        return None
+    if model not in ALLOWED_MODELS[agent]:
+        return f"model '{model}' is below the policy floor; allowed: {sorted(ALLOWED_MODELS[agent])}"
+    if effort and effort not in EFFORT_FLOOR:
+        return f"effort '{effort}' is below the policy floor (high or above)"
+    return None
+
+
+def agy_has_model(binp: str, model: str) -> bool:
+    try:
+        out = subprocess.run([binp, "models"], capture_output=True, text=True, timeout=60).stdout
+    except Exception:
+        return False
+    return any(line.split("\t")[0].strip() == model for line in out.splitlines())
 PROJECT_ROOT = Path(__file__).resolve().parents[4]  # .claude/skills/ai-fleet/scripts/fleet.py
 
 
@@ -92,8 +123,19 @@ def run_one(agent: str, a, prompt: str, run_dir: Path) -> dict:
         return res
     out = run_dir / f"{agent}.md"
     log = run_dir / f"{agent}.log"
-    model = getattr(a, f"{agent}_model") or None
-    cmd, stdin = build_cmd(agent, binp, a.mode, a.cwd, prompt, out, model, a.effort, a.timeout)
+    model = getattr(a, f"{agent}_model") or DEFAULT_MODEL[agent]
+    effort = a.effort or DEFAULT_EFFORT[agent]
+    if agent == "agy":
+        effort = None
+    res["model"], res["effort"] = model, effort
+    err = check_policy(agent, model, effort)
+    if not err and agent == "agy" and not agy_has_model(binp, model):
+        err = (f"'{model}' is not offered to the current agy sign-in. Gemini 4 Neon needs a "
+               "GEMINI_API_KEY or AGY_ADC_AUTH sign-in (set by the user). Refusing to fall back.")
+    if err:
+        res["error"] = "POLICY: " + err
+        return res
+    cmd, stdin = build_cmd(agent, binp, a.mode, a.cwd, prompt, out, model, effort, a.timeout)
     t0 = time.time()
     try:
         p = subprocess.run(cmd, input=stdin, capture_output=True, text=True,
@@ -134,7 +176,13 @@ def main() -> int:
 
     if a.doctor:
         for ag in AGENTS:
-            print(f"{ag:6s} {find_bin(ag) or 'NOT FOUND'}")
+            b = find_bin(ag)
+            m = getattr(a, f"{ag}_model") or DEFAULT_MODEL[ag]
+            e = None if ag == "agy" else (a.effort or DEFAULT_EFFORT[ag])
+            pol = check_policy(ag, m, e) or "ok"
+            if pol == "ok" and ag == "agy" and b:
+                pol = "ok" if agy_has_model(b, m) else "NOT AVAILABLE to current sign-in"
+            print(f"{ag:6s} model={m:22s} effort={str(e):6s} policy={pol}  bin={b or 'NOT FOUND'}")
         return 0
 
     agents = AGENTS if a.all else (a.agent or [])
@@ -166,7 +214,8 @@ def main() -> int:
     else:
         print(f"run_dir: {run_dir}")
         for r in results:
-            print(f"[{'OK ' if r['ok'] else 'ERR'}] {r['agent']:5s} {r['secs']:>7}s  {r['out'] or ''}  {r['error'] or ''}")
+            print(f"[{'OK ' if r['ok'] else 'ERR'}] {r['agent']:5s} {r.get('model','')}/{r.get('effort') or '-'} "
+                  f"{r['secs']:>7}s  {r['out'] or ''}  {r['error'] or ''}")
     return 0 if all(r["ok"] for r in results) else 1
 
 
