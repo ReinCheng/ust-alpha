@@ -1,0 +1,174 @@
+#!/usr/bin/env python3
+"""fleet.py - drive Codex CLI, Grok Build CLI and Antigravity (agy) headless from Claude.
+
+Claude is the orchestrator; these are workers. Every run is saved under
+<project>/runs/<stamp>_<tag>/<agent>.md (final answer) and <agent>.log (stderr/stdout).
+
+Examples
+  fleet.py --agent grok --tag lit-ofi --prompt "Find papers on ..."
+  fleet.py --all --tag review --prompt-file brief.md --context src/signal.py
+  fleet.py --agent codex --mode edit --tag impl-ofi --prompt-file brief.md
+  echo "question" | fleet.py --agent agy --agent grok
+
+Modes
+  read  (default) analysis / research / review. No file edits.
+        codex: -s read-only | grok: --permission-mode plan | agy: --mode plan --sandbox
+  edit  bounded implementation inside --cwd. Inspect `git diff` afterwards.
+        codex: -s workspace-write | grok: --permission-mode acceptEdits | agy: --mode accept-edits
+Dangerous bypass flags are never used.
+"""
+from __future__ import annotations
+
+import argparse
+import concurrent.futures as cf
+import datetime as dt
+import json
+import os
+import shutil
+import subprocess
+import sys
+import time
+from pathlib import Path
+
+BIN_CANDIDATES = {
+    "codex": ["codex", "/Applications/ChatGPT.app/Contents/Resources/codex-cli/bin/codex"],
+    "grok": ["grok", str(Path.home() / ".grok/bin/grok")],
+    "agy": ["agy", "/Applications/Gemini.app/Contents/Helpers/agy"],
+}
+AGENTS = list(BIN_CANDIDATES)
+PROJECT_ROOT = Path(__file__).resolve().parents[4]  # .claude/skills/ai-fleet/scripts/fleet.py
+
+
+def find_bin(agent: str) -> str | None:
+    env = os.environ.get(f"FLEET_{agent.upper()}_BIN")
+    if env and Path(env).exists():
+        return env
+    for c in BIN_CANDIDATES[agent]:
+        p = shutil.which(c) if "/" not in c else (c if Path(c).exists() else None)
+        if p:
+            return p
+    return None
+
+
+def build_cmd(agent: str, binp: str, mode: str, cwd: Path, prompt: str, out: Path,
+              model: str | None, effort: str | None, timeout: int) -> tuple[list[str], str | None]:
+    """Return (argv, stdin_text)."""
+    if agent == "codex":
+        cmd = [binp, "exec", "-s", "read-only" if mode == "read" else "workspace-write",
+               "--skip-git-repo-check", "--color", "never", "-C", str(cwd), "-o", str(out)]
+        if model:
+            cmd += ["-m", model]
+        if effort:
+            cmd += ["-c", f'model_reasoning_effort="{effort}"']
+        return cmd + ["-"], prompt
+    if agent == "grok":
+        cmd = [binp, "-p", prompt, "--cwd", str(cwd), "--no-memory", "--output-format", "plain",
+               "--permission-mode", "plan" if mode == "read" else "acceptEdits"]
+        if model:
+            cmd += ["-m", model]
+        if effort:
+            cmd += ["--reasoning-effort", effort]
+        return cmd, None
+    if agent == "agy":
+        if mode == "read":  # headless agy auto-denies shell; keep it on built-in tools
+            prompt = ("HEADLESS RUN: answer fully in your final message. Do not run shell/terminal "
+                      "commands, do not write files, do not create plans or ask for approval. Use your "
+                      "built-in web search / URL reading / file reading tools only.\n\n" + prompt)
+        cmd = [binp, "-p", prompt, "--add-dir", str(cwd), "--print-timeout", f"{timeout}s"]
+        cmd += ["--mode", "plan", "--sandbox"] if mode == "read" else ["--mode", "accept-edits"]
+        if model:
+            cmd += ["--model", model]
+        if effort:
+            cmd += ["--effort", effort]
+        return cmd, None
+    raise ValueError(agent)
+
+
+def run_one(agent: str, a, prompt: str, run_dir: Path) -> dict:
+    binp = find_bin(agent)
+    res = {"agent": agent, "ok": False, "out": None, "secs": 0.0, "error": None}
+    if not binp:
+        res["error"] = "binary not found"
+        return res
+    out = run_dir / f"{agent}.md"
+    log = run_dir / f"{agent}.log"
+    model = getattr(a, f"{agent}_model") or None
+    cmd, stdin = build_cmd(agent, binp, a.mode, a.cwd, prompt, out, model, a.effort, a.timeout)
+    t0 = time.time()
+    try:
+        p = subprocess.run(cmd, input=stdin, capture_output=True, text=True,
+                           cwd=str(a.cwd), timeout=a.timeout + 30)
+        log.write_text(f"$ {' '.join(cmd[:3])} ...\n--- stdout\n{p.stdout}\n--- stderr\n{p.stderr}")
+        if agent != "codex":  # codex writes -o itself
+            out.write_text(p.stdout.strip() + "\n")
+        res["ok"] = p.returncode == 0 and out.exists() and out.stat().st_size > 1
+        if not res["ok"]:
+            res["error"] = f"rc={p.returncode}: {(p.stderr or p.stdout)[-400:]}"
+    except subprocess.TimeoutExpired as e:
+        log.write_text(f"TIMEOUT after {a.timeout}s\n{e.stdout or ''}\n{e.stderr or ''}")
+        res["error"] = f"timeout {a.timeout}s"
+    res["secs"] = round(time.time() - t0, 1)
+    res["out"] = str(out) if out.exists() else None
+    return res
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--agent", action="append", choices=AGENTS, help="repeatable")
+    ap.add_argument("--all", action="store_true", help="codex + grok + agy in parallel")
+    ap.add_argument("--mode", choices=["read", "edit"], default="read")
+    ap.add_argument("--prompt")
+    ap.add_argument("--prompt-file", type=Path)
+    ap.add_argument("--context", type=Path, action="append", default=[],
+                    help="file(s) whose contents are appended to the prompt")
+    ap.add_argument("--cwd", type=Path, default=PROJECT_ROOT)
+    ap.add_argument("--tag", default="task")
+    ap.add_argument("--timeout", type=int, default=900, help="seconds per agent")
+    ap.add_argument("--effort", help="reasoning effort passed to every agent (low|medium|high|xhigh)")
+    for ag in AGENTS:
+        ap.add_argument(f"--{ag}-model")
+    ap.add_argument("--runs-dir", type=Path, default=PROJECT_ROOT / "runs")
+    ap.add_argument("--json", action="store_true")
+    ap.add_argument("--doctor", action="store_true", help="show resolved binaries and exit")
+    a = ap.parse_args()
+
+    if a.doctor:
+        for ag in AGENTS:
+            print(f"{ag:6s} {find_bin(ag) or 'NOT FOUND'}")
+        return 0
+
+    agents = AGENTS if a.all else (a.agent or [])
+    if not agents:
+        ap.error("pick --agent ... or --all")
+    if a.prompt_file:
+        prompt = a.prompt_file.read_text()
+    elif a.prompt:
+        prompt = a.prompt
+    elif not sys.stdin.isatty():
+        prompt = sys.stdin.read()
+    else:
+        ap.error("no prompt")
+    for c in a.context:
+        prompt += f"\n\n<file path=\"{c}\">\n{c.read_text()}\n</file>"
+    a.cwd = a.cwd.resolve()
+
+    stamp = dt.datetime.now().strftime("%Y%m%d-%H%M%S")
+    run_dir = a.runs_dir / f"{stamp}_{a.tag}"
+    run_dir.mkdir(parents=True, exist_ok=True)
+    (run_dir / "prompt.md").write_text(prompt)
+
+    with cf.ThreadPoolExecutor(len(agents)) as ex:
+        results = list(ex.map(lambda ag: run_one(ag, a, prompt, run_dir), agents))
+    (run_dir / "summary.json").write_text(json.dumps(results, indent=2))
+
+    if a.json:
+        print(json.dumps({"run_dir": str(run_dir), "results": results}, indent=2))
+    else:
+        print(f"run_dir: {run_dir}")
+        for r in results:
+            print(f"[{'OK ' if r['ok'] else 'ERR'}] {r['agent']:5s} {r['secs']:>7}s  {r['out'] or ''}  {r['error'] or ''}")
+    return 0 if all(r["ok"] for r in results) else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())
