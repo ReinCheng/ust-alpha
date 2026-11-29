@@ -51,6 +51,9 @@ Patterns:
 
 ## Quotas (check before a large fan-out)
 
+Run `make usage` (`scripts/usage.py`, local files only, under a second): tokens in the last 5h / 7d,
+models used, and the 5-hour / weekly limits with reset times where the tool records them.
+
 | Worker | Where to read it | Windows |
 |---|---|---|
 | codex | `rate_limits` in the newest `~/.codex/sessions/**/rollout-*.jsonl` | 5-hour + weekly |

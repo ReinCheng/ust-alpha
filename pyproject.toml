@@ -68,6 +68,8 @@ convention = "google"
 # Operational scripts: stdlib CLIs, not library code
 ".claude/skills/**/scripts/*.py" = ["D", "ANN", "PLR0911", "PLR0912", "PLR0915", "PLR0917", "PLW2901", "PLW1510", "PLC0415", "RUF005", "E501"]
 "scripts/*.py" = ["D", "ANN", "E501"]
+# usage.py must run on the system python3 (3.9): no 3.10+ rewrites (datetime.UTC, zip strict=)
+".claude/skills/ai-fleet/scripts/usage.py" = ["UP017", "B905"]
 
 [tool.ruff.lint.flake8-tidy-imports]
 ban-relative-imports = "all"
