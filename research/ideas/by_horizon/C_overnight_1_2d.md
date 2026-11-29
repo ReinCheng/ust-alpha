@@ -1,4 +1,4 @@
-# C_overnight_1_2d: Overnight to 2 days (57 verified ideas)
+# C_overnight_1_2d: Overnight to 2 days (60 verified ideas)
 
 
 ## alternative_data (1)
@@ -18,7 +18,7 @@
 | GK-199 | A new ultra bond was added to the China futures basket immediately | C | transfer | announcement day | free | no | [2024年我国国债期货市场运行报告](https://finance.sina.com.cn/money/bond/2025-04-18/doc-inetqqsv2432211.shtml) |
 | CX-312 | Customer absorption after a Treasury reopening | D | speculative | 1 session | paid_other | no | [FINRA Adopts Amendments to Enhance Post-Trade Transparency i](https://www.finra.org/sites/default/files/2024-03/Regulatory_Notice_24-06.pdf) |
 
-## basis_repo (14)
+## basis_repo (17)
 
 | id | idea | grade | rel | horizon | data | test now | source |
 |---|---|---|---|---|---|---|---|
@@ -26,6 +26,7 @@
 | GK-164 | SOMA lending fee is the specialness spread, floored at 5bp | A | direct | overnight to 1 session | free | no | [FAQs: SOMA Securities Lending Program](https://www.newyorkfed.org/markets/sec_faq) |
 | GK-165 | SOMA will not lend the last slice of a controlled issue | A | direct | 1 session | free | no | [FAQs: SOMA Securities Lending Program](https://www.newyorkfed.org/markets/sec_faq) |
 | GK-166 | A SOMA fail replaces the lending fee with GC plus the fails charge | A | direct | overnight | free | no | [FAQs: SOMA Securities Lending Program](https://www.newyorkfed.org/markets/sec_faq) |
+| GM-242 | FICC DVP vs GCF Repo Percentile Dispersion (10th-90th Tail) Collateral Scarcity Signal | A | transfer | 1-5 days | free | yes | [Negative Rates in Bilateral Repo Markets](https://www.financialresearch.gov/briefs/2021/09/27/negative-rates-in-bilateral-repo-markets/) |
 | CX-119 | Hedging demand by eligible bond per free float | B | transfer | 1-2 sessions | paid_other | no | [The Eurosystem’s asset purchase programmes, securities lendi](https://link.springer.com/article/10.1007/s11573-025-01243-w) |
 | CX-122 | Term-lock versus overnight-refinance basis wedge | B | transfer | 1-2 sessions | paid_other | no | [How sensitive is the Treasury cash-futures basis trade to fu](https://www.dallasfed.org/research/economics/2025/0715) |
 | CX-137 | Canadian EFP activity outside the delivery basket | B | transfer | 1-2 sessions | paid_other | no | [How big is cash-futures basis trading in Canada’s government](https://www.bankofcanada.ca/2024/06/staff-analytical-note-2024-16/) |
@@ -35,6 +36,8 @@
 | CX-141 | New bond blocked from the near delivery basket | D | transfer | 1-2 sessions | paid_other | no | [Euro-Fixed Income Futures-Kontrakte: Einführung einer Mindes](https://www.eurex.com/ex-de/ressourcen/rundschreiben/rundschreiben-3311074) |
 | CX-142 | Issuer-owned stock as an effective float release | D | transfer | 1-2 sessions | paid_other | no | [Repo-Markt](https://www.deutsche-finanzagentur.de/bundeswertpapiere/handel/repo-markt) |
 | CX-302 | Cash buybacks that tighten the borrowable float | D | speculative | 1-2 sessions | paid_other | no | [FAQs about Treasury Securities Buybacks](https://www.treasurydirect.gov/help-center/faqs/buyback-faqs/) |
+| GM-164 | Cross-Contract CTD Split Turning the Bond Futures Roll Into an ASW Curve RV Trade | D | direct | 1-5 days | bloomberg | no | [The Bond Futures Roll](https://creditfrommacrotomicro.substack.com/p/the-bond-futures-roll) |
+| GM-177 | QuantLib-Python Treasury Futures CTD & Implied-Repo Valuation Pipeline | D | transfer | intraday/daily pricing engine | bloomberg | no | [Valuing Treasury Futures Using QuantLib Python](http://gouthamanbalaraman.com/blog/value-treasury-futures-quantlib-python.html) |
 | GK-302 | Max implied repo picks the China CTD, and a funding gap is the arb | E | transfer | 1 session | paid_other | no | [期货交易品种介绍——国债期货](https://zhuanlan.zhihu.com/p/414521686) |
 
 ## calendar_seasonality (3)

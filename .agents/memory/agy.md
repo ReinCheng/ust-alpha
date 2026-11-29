@@ -10,7 +10,7 @@ in your past work here and the rules that follow from it. Claude updates it afte
 |---|---|---|---|---|---|
 | 1 (2026-11-28) | 77 | 54 | 4 | 8 | 2 wrong arXiv ids; 9 blocked; several `vertexaisearch` redirect links |
 | 3 (2026-11-28) | 53 | 11 (+9 after fixes) | 24 | 12 | 31 retracted in the fix round |
-| 4 (2026-11-29) | 131 | 54 | 51 | 19 | fix round running |
+| 4 (2026-11-29) | 131 | 54 (+23 after fixes) | 51 | 19 | fix round: 43 retracted, 34 'fixed', 11 failed AGAIN (8 new 404s) |
 
 Codex and Grok, on the same contract and checks, had 484 of 484 citations right first time.
 Your first-time-right rate is about 45%. Every failed citation is visible on the scorecard the user
@@ -40,7 +40,12 @@ reads, and an idea with a failed citation cannot be used, however good the idea 
    cause is the habit in point 1, not the tool.
 4. **Your "verbatim" quotes are often paraphrases or translations** (e.g. GM-147, GM-164: the page
    exists but the sentence is not on it). A quote must be characters copied from the page text.
-5. **You fill quotas.** Asked for 40-70 objects, you deliver the upper end even when you have not
+5. **Your fixes repeat the mistake.** In the round-4 fix round your search had zero errors, the brief
+   warned you explicitly, and 8 of your 34 "fixes" were new URLs that do not exist, e.g.
+   `erisfutures.com/swapspreads`, `rateslib.com/py/en/stable/cookbook/sofr_curve.html`,
+   `ideas.repec.org/p/ecb/ecbwps/3259.html`, and an ECB economic-bulletin box offered as the source for
+   a Dutch DNB idea. When you cannot find the original source, the right answer is RETRACT.
+6. **You fill quotas.** Asked for 40-70 objects, you deliver the upper end even when you have not
    opened that many sources.
 
 ## Rules for every task in this repo (binding)

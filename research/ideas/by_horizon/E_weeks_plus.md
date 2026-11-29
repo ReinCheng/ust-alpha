@@ -1,4 +1,4 @@
-# E_weeks_plus: Weeks or longer (32 verified ideas)
+# E_weeks_plus: Weeks or longer (36 verified ideas)
 
 
 ## auction_supply (2)
@@ -8,11 +8,13 @@
 | GK-183 | Bond-supply shocks did not predict Treasury returns in this decomposition | B | transfer | weekly | free | no | [Return Predictability in the Treasury Market: Real Rates, In](https://www.nber.org/papers/w16892) |
 | GM-285 | Net Duration-Supply Portfolio-Rebalance Term-Premium Decomposition During QT | C | transfer | 1-4 weeks | free | no | [De impact van kwantitatieve verkrapping zal bescheiden zijn](https://esb.nu/de-impact-van-kwantitatieve-verkrapping-zal-bescheiden-zijn) |
 
-## basis_repo (4)
+## basis_repo (6)
 
 | id | idea | grade | rel | horizon | data | test now | source |
 |---|---|---|---|---|---|---|---|
 | GK-176 | Do not fade a wide basis while the book is still growing | A | transfer | 1-4 weeks | paid_other | no | [Hedge funds and the Treasury cash-futures basis trade](https://econpapers.repec.org/RePEc:eee:moneco:v:155:y:2025:i:c:s0304393225000947) |
+| GM-139 | SOMA Ownership Share & Fed Collateral-Scarcity Specialness Predictor | A | transfer | 1-4 weeks | paid_other | no | [The Scarcity Value of Treasury Collateral: Repo Market Effec](https://www.federalreserve.gov/pubs/feds/2014/201460/201460pap.pdf) |
+| GM-244 | Synthetic T-Bill + Futures Replication Overvaluation vs Cash Coupons | A | transfer | 2-8 weeks | paid_other | no | [Hedge Funds and the Treasury Cash-Futures Disconnect](https://www.financialresearch.gov/working-papers/files/OFRwp-21-01-hedge-funds-and-the-treasury-cash-futures-disconnect.pdf) |
 | GK-193 | Japanese linkers and climate bonds are not deliverable | B | transfer | standing rule | free | no | [受渡適格銘柄・交換比率](https://www.jpx.co.jp/derivatives/products/jgb/jgb-futures/02.html) |
 | GK-198 | When China yields sit below the 3% notional, the short bond is CTD | C | transfer | while the yield gap persists | paid_other | no | [2024年我国国债期货市场运行报告](https://finance.sina.com.cn/money/bond/2025-04-18/doc-inetqqsv2432211.shtml) |
 | GK-285 | Official ownership of the incoming CTD widens calendar-spread vol | D | transfer | 20-40 sessions | free | no | [市中残が少ない10年366回債がチーペスト銘柄になる問題についてのメモ](https://note.com/hattori0819/n/n8c690f5f6c4c) |
@@ -35,10 +37,11 @@
 |---|---|---|---|---|---|---|---|
 | GK-207 | Ultra-long futures existed in only six countries before Korea's 30y | D | speculative | first year | paid_other | no | [한국거래소 30년 국채선물 상장…단기·장기·초장기 현선물 라인업 완성](https://news.einfomax.co.kr/news/articleView.html?idxno=4300043) |
 
-## curve_rv (3)
+## curve_rv (4)
 
 | id | idea | grade | rel | horizon | data | test now | source |
 |---|---|---|---|---|---|---|---|
+| GM-253 | Systematic Forecaster Short-Rate Underprediction Ahead of Yield-Curve Inversions | B | transfer | 1-4 weeks | free | no | [Can Yield Curve Inversions Be Predicted?](https://www.clevelandfed.org/publications/economic-commentary/2018/ec-201806-can-yield-curve-inversions-be-predicted) |
 | GM-272 | Shifting-Endpoint Macro Mean Reversion (r* + Trend Inflation Anchor) for Yield-Curve Trades | B | transfer | 2-8 weeks | free | no | [Treasury yield curve and macro trends](https://macrosynergy.com/research/treasury-yield-curve-and-macro-trends) |
 | GM-160 | ACM Term-Premium Regime-Timed Curve & Duration Factor Strategy | C | transfer | 1-4 weeks | free | yes | [Trading the Term Premium](https://ssrn.com/abstract=4324696) |
 | GM-166 | Curve-Inversion Sign Flip of Roll-Down Carry Cushion in Butterfly & Curve Selection | D | transfer | 1-4 weeks | free | yes | [Not All Carry Is Created Equal](https://bondvigilantes.com/blog/2026/11/not-all-carry-is-created-equal/) |
@@ -50,11 +53,12 @@
 | GK-171 | Asset-manager longs minus hedge-fund shorts as unfilled hedge demand | A | transfer | 1-4 weeks | free | no | [Recent Developments in Hedge Funds' Treasury Futures and Rep](https://www.federalreserve.gov/econres/notes/feds-notes/recent-developments-in-hedge-funds-treasury-futures-and-repo-positions-20230830.html) |
 | GK-269 | Tether bill-share level richens 1-month bills | C | transfer | 2-4 weeks | free | no | [The Stablecoin Discount: Evidence of Tether's U.S. Treasury ](https://arxiv.org/abs/2505.12413) |
 
-## stir_policy (4)
+## stir_policy (5)
 
 | id | idea | grade | rel | horizon | data | test now | source |
 |---|---|---|---|---|---|---|---|
 | CL-023 | Fed Funds futures carry a predictable, countercyclical risk premium | A | transfer | 1-3 months | databento_buy | no | [Futures Prices as Risk-Adjusted Forecasts of Monetary Policy](https://www.frbsf.org/research-and-insights/publications/working-papers/2006/09/futures-prices-as-risk-adjusted-forecasts-of-monetary-policy/) |
+| GM-237 | Macro-Finance Risk-Premium Bias in Deferred Fed Funds Futures (ZQ) | A | transfer | 1-4 weeks | databento_buy | no | [A Simple Macro-Finance Measure of Risk Premia in Fed Funds F](https://www.federalreserve.gov/econres/notes/feds-notes/simple-macro-finance-measure-of-risk-premia-in-fed-funds-futures-20190108.htm) |
 | CX-207 | Stress-dependent correction to Fed funds futures forecasts | B | transfer | 2-6 weeks | databento_buy | no | [Monetary policy expectation errors](https://www.bis.org/publications/working-paper-996-monetary-policy-expectation-errors) |
 | GM-264 | Opinionated-Market Disagreement Inducing Partial Fed Policy Accommodation Drift | B | speculative | 2-6 weeks | databento_buy | no | [Monetary Policy with Opinionated Markets](https://www.nber.org/papers/w27313) |
 | GM-271 | Inertial FOMC Policy-Cycle Momentum in Front-End 2-Year Treasury Notes (ZT) | C | transfer | 1-6 weeks | have_databento | yes | [2-Year Notes Momentum: Extracting Term Structure Anomalies f](https://quantpedia.com/2-year-notes-momentum-extracting-term-structure-anomalies-from-fomc-cycles/) |

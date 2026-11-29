@@ -1,4 +1,4 @@
-# A_intraday_5_60m: Intraday 5-60 min (core 5-30 min book) (261 verified ideas)
+# A_intraday_5_60m: Intraday 5-60 min (core 5-30 min book) (262 verified ideas)
 
 
 ## alternative_data (12)
@@ -278,7 +278,7 @@
 | GK-058 | Timiraos relay of a numbered hike preference | E | speculative | 5-15 | free | ? | [Waller on the October inflation report](https://x.com/NickTimiraos/status/2120085169696604432) |
 | GK-059 | Minutes nuance via the Timiraos summary at the release | E | speculative | 10-20 | free | ? | [October FOMC minutes post](https://x.com/NickTimiraos/status/2123130469390704922) |
 
-## stir_policy (13)
+## stir_policy (14)
 
 | id | idea | grade | rel | horizon | data | test now | source |
 |---|---|---|---|---|---|---|---|
@@ -291,6 +291,7 @@
 | CX-245 | Medium-horizon policy guidance with a pinned front end | B | transfer | 5-30 | paid_other | no | [Денежно-кредитные условия и трансмиссия ДКП](https://www.cbr.ru/Collection/Collection/File/64511/DKU_2610.pdf) |
 | CL-020 | Fed reserve-management purchase announcement (around the 9th business day) as a front-end event | C | speculative | 5-30 | have_databento | yes | [FAQs: Reserve Management Purchases and Reinvestment Purchase](https://www.newyorkfed.org/markets/reserve-management-reinvestment-purchases-faq) |
 | CX-214 | Split repo shocks by whether stress crosses venues | C | direct | 10-60 | paid_other | no | [Anatomy of the Repo Rate Spikes in September 2019](https://www.financialresearch.gov/working-papers/2023/04/25/anatomy-of-the-repo-rate-spikes-in-september-2019/) |
+| GM-286 | Survey vs Market-Implied Rate-Expectation Wedge as Front-End Repricing Signal | C | transfer | 5-60 | free | no | [Bostadspriser och ränteförväntningar](https://www.riksbank.se/globalassets/media/rapporter/ekonomiska-kommentarer/svenska/2022/bostadspriser-och-ranteforvantningar.pdf) |
 | CX-204 | Time-staggered repricing of red and green SOFR packs | D | speculative | 5-20 | databento_buy | no | [SOFR Futures Packs and Bundles](https://www.cmegroup.com/education/articles-and-reports/sofr-futures-packs-and-bundles) |
 | CX-205 | Price a policy timing hump with an SR3 condor | D | speculative | 5-30 | databento_buy | no | [SOFR Futures and Options Globex Strategy Guide](https://www.cmegroup.com/articles/2024/sofr-futures-and-options-globex-strategy-guide.html) |
 | CX-304 | SOFR-to-EFFR release gap in remaining SR1-ZQ accrual | D | speculative | 10-30 min | databento_buy | no | [Additional Information about Reference Rates Administered by](https://www.newyorkfed.org/markets/reference-rates/additional-information-about-reference-rates) |

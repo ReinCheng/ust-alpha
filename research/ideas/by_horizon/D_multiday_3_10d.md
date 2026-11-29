@@ -1,4 +1,4 @@
-# D_multiday_3_10d: Multi-day, 3-10 days (94 verified ideas)
+# D_multiday_3_10d: Multi-day, 3-10 days (98 verified ideas)
 
 
 ## alternative_data (1)
@@ -7,19 +7,21 @@
 |---|---|---|---|---|---|---|---|
 | CL-031 | Stablecoin inflows push down 3-month bill yields, more when bills are scarce | B | transfer | 1-10 days | free | yes | [Stablecoins and safe asset prices](https://www.bis.org/publ/work1270.htm) |
 
-## auction_supply (3)
+## auction_supply (4)
 
 | id | idea | grade | rel | horizon | data | test now | source |
 |---|---|---|---|---|---|---|---|
 | GK-184 | Pre-auction cheapening costs Treasury 9 to 18bp of size | A | transfer | 2-5 sessions | bloomberg | no | [Anticipated and repeated shocks in liquid markets](https://researchonline.lse.ac.uk/id/eprint/46329/) |
 | CX-109 | Relative free-float growth in 7s and 20s | C | transfer | 3-10 sessions | paid_other | no | [Report to the Secretary of the Treasury from the Treasury Bo](https://home.treasury.gov/news/press-releases/jy0308) |
 | CX-153 | Odd-lot residual after a sovereign switch auction | D | transfer | 3-10 sessions | paid_other | no | [Procedury przetargowe](https://www.gov.pl/web/finanse/procedury-przetargowe1) |
+| GM-269 | Tenor-Differentiated TGA Cash Drain (Bills vs Coupons Liquidity Absorption) | D | transfer | 2-5 days | free | yes | [Treasury Issuance is what really matters](https://johncomiskey.substack.com/p/treasury-issuance-is-what-really) |
 
-## basis_repo (25)
+## basis_repo (26)
 
 | id | idea | grade | rel | horizon | data | test now | source |
 |---|---|---|---|---|---|---|---|
 | CL-017 | Basis trade at $830bn: futures roll and margin events as fragility triggers | A | speculative | 1-5 days | databento_buy | no | [Decomposing Hedge Funds' U.S. Treasury Exposures](https://www.federalreserve.gov/econres/notes/feds-notes/decomposing-hedge-funds-u-s-treasury-exposures-20260622.html) |
+| GM-246 | Sponsored Cleared Repo MMF-to-Hedge-Fund Link as Funding-Tightness Accelerator | A | transfer | 2-10 days | free | no | [Who borrows from money market funds?](https://www.bis.org/publ/qtrpdf/r_qt2312d.htm) |
 | CX-123 | Delivery-option compression versus true basis demand | B | transfer | 3-10 sessions | paid_other | no | [Contract design, higher yields make basis trade alternatives](https://www.dallasfed.org/research/economics/2026/1016) |
 | CX-136 | Two-week repo cliff versus overnight gilt carry | B | transfer | 3-10 sessions | paid_other | no | [Enhancing the resilience of the gilt repo market](https://www.bankofengland.co.uk/paper/2025/discussion-paper/enhancing-the-resilience-of-the-gilt-repo-market) |
 | GK-190 | JGB seller chooses the deliverable bond | B | transfer | life of the contract | free | no | [国債（JGB）先物 制度概要](https://www.jpx.co.jp/derivatives/products/jgb/jgb-futures/01.html) |
@@ -132,7 +134,7 @@
 | CX-313 | Holiday calendar mismatch in SOFR versus Fed Funds futures | D | speculative | 3-7 sessions | paid_other | no | [Statement Regarding the Publication of Reference Rates on Fr](https://www.newyorkfed.org/markets/opolicy/operating_policy_260312a) |
 | GK-318 | Empty RRP makes the next TGA build a reserve event | E | speculative | 1-5 days | free | yes | [What to Watch Into Year-End](https://x.com/SovereignChainA/status/2126266966390526356) |
 
-## swaps_spreads (12)
+## swaps_spreads (13)
 
 | id | idea | grade | rel | horizon | data | test now | source |
 |---|---|---|---|---|---|---|---|
@@ -146,11 +148,13 @@
 | CL-028 | Quarter-end balance-sheet cost pushes swap spreads more negative into reporting dates | C | speculative | 5-15 days | paid_other | no | [Negative interest rate swap spreads signal pressure in gover](https://www.bis.org/publ/qtrpdf/r_qt2412y.htm) |
 | GK-271 | SOFR futures convexity versus OIS matters past two years | C | transfer | 5-20 days | databento_buy | no | [Dynamic Term Structure Models for SOFR Futures](https://arxiv.org/abs/2103.11180) |
 | GK-315 | Split funding stress into credit versus rollover | C | transfer | 2-5 days | databento_buy | no | [Decomposing Libor in Transition: Evidence from the Futures M](https://papers.ssrn.com/sol3/papers.cfm?abstract_id=4011937) |
+| GM-156 | eSLR Bank-Regulation Reform Catalyst for SOFR Swap-Spread Widening | C | transfer | 2-20 days | bloomberg | no | [Agencies finalize modifications to enhanced supplementary le](https://www.federalreserve.gov/newsevents/pressreleases/bcreg20251125b.htm) |
 | GK-274 | SOFR-swap convexity gap widens with maturity | D | transfer | 5-20 days | databento_buy | no | [Understanding Convexity Bias](https://www.cmegroup.com/education/courses/understanding-stir-futures/understanding-convexity-bias.html) |
 | GK-277 | Red-pack futures yield versus swap quote is the convexity | D | direct | 2-10 days | bloomberg | no | [Using SOFR Packs and Bundles in Convexity Trades](https://www.cmegroup.com/articles/2024/using-sofr-packs-and-bundles-in-convexity-trades.html) |
 
-## vol_options (1)
+## vol_options (2)
 
 | id | idea | grade | rel | horizon | data | test now | source |
 |---|---|---|---|---|---|---|---|
 | GK-267 | Swaption model-free implied vol beats GARCH for swap realized vol | A | transfer | 5-21 days | paid_other | no | [Forecasting swap rate volatility with information from swapt](https://www.bis.org/publications/working-paper-1068-forecasting-swap-rate-volatility-information-swaptions) |
+| GM-276 | Swaption Forward-Rate Correlation Pricing RV (Bermudan / Mid-Curve Vol vs Realized Curve Correlation) | C | transfer | 3-15 days | paid_other | no | [Berms without Calibration](https://arxiv.org/abs/2510.15984) |

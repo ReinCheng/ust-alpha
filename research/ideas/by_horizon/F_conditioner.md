@@ -1,4 +1,4 @@
-# F_conditioner: Conditioners and regime filters (gate or size other trades) (171 verified ideas)
+# F_conditioner: Conditioners and regime filters (gate or size other trades) (177 verified ideas)
 
 
 ## alternative_data (8)
@@ -23,7 +23,7 @@
 | GK-020 | Bill-supply surge did not cheapen bills versus SOFR | C | transfer | daily conditioner | free | ? | [Remarks by PDO Assistant Secretary McMaster Before the 2025 ](https://home.treasury.gov/news/press-releases/sb0267) |
 | CX-101 | Post-auction dealer purchase option moneyness | D | speculative | daily conditioner | paid_other | no | [발행방법](https://ktb.moef.go.kr/isuMth.do) |
 
-## basis_repo (23)
+## basis_repo (29)
 
 | id | idea | grade | rel | horizon | data | test now | source |
 |---|---|---|---|---|---|---|---|
@@ -31,10 +31,16 @@
 | GK-169 | Sponsored-repo growth flags the basis because OTR/OFR arb is matched | A | transfer | weekly conditioner | free | no | [Recent Developments in Hedge Funds' Treasury Futures and Rep](https://www.federalreserve.gov/econres/notes/feds-notes/recent-developments-in-hedge-funds-treasury-futures-and-repo-positions-20230830.html) |
 | GK-170 | CTD collateral in sponsored repo is a change indicator, not the size | A | transfer | weekly conditioner | paid_other | no | [Recent Developments in Hedge Funds' Treasury Futures and Rep](https://www.federalreserve.gov/econres/notes/feds-notes/recent-developments-in-hedge-funds-treasury-futures-and-repo-positions-20230830.html) |
 | GM-097 | Incomplete Money-Market Hike Pass-Through Under Excess Liquidity & Collateral Scarcity | A | transfer | daily conditioner | free | no | [La transmission des hausses de taux de la BCE au marché moné](https://www.banque-france.fr/fr/publications-et-statistiques/publications/la-transmission-des-hausses-de-taux-de-la-bce-au-marche-monetaire) |
+| GM-137 | Sponsored-Repo vs CFTC Leveraged-Short Basis Crowding Divergence | A | transfer | weekly conditioner | free | no | [Recent Developments in Hedge Funds' Treasury Futures and Rep](https://www.federalreserve.gov/econres/notes/feds-notes/recent-developments-in-hedge-funds-treasury-futures-and-repo-positions-is-the-basis-trade-back-20230830.htm) |
+| GM-146 | OFR Cleared-Repo Share Monitor for Basis-Trade Funding Fragility | A | transfer | weekly conditioner | free | no | [Hedge Fund Participation in Cleared Repo](https://www.financialresearch.gov/briefs/files/OFRBrief-26-01-hedge-fund-participation-cleared-repo.pdf) |
+| GM-179 | Canadian CGB Basis-Trade Crowding ($51B/Month) as Cross-Market Global Basis Spillover Signal | A | transfer | 1-3 days | bloomberg | no | [How big is cash-futures basis trading in Canada’s government](https://www.bankofcanada.ca/2024/06/staff-analytical-note-2024-16/) |
+| GM-243 | Collateral-Eligibility Segmentation in Repo Intermediation (MMF vs Dealer Flexibility) | A | transfer | 3-10 days | free | no | [Repo Market Intermediation: Dealer Cash and Collateral Flow ](https://www.financialresearch.gov/briefs/files/OFRBrief-24-07-repo-market-intermediation.pdf) |
+| GM-249 | FICC GCF Repo (Treasury vs Agency MBS Collateral Spread) Interdealer Stress Signal | A | transfer | 1-3 days | free | no | [Reference Guide to U.S. Repo and Securities Lending Markets](https://www.financialresearch.gov/working-papers/files/OFRwp-2015-17_Reference-Guide-to-U.S.-Repo-and-Securities-Lending-Markets.pdf) |
 | CX-014 | Cross-segment repo balance-sheet premium | B | transfer | daily conditioner | free | ? | [Dealer Balance Sheet Constraints Evidence from Dealer-Level ](https://www.federalreserve.gov/econres/notes/feds-notes/dealer-balance-sheet-constraints-evidence-from-dealer-level-data-across-repo-market-segments-20240923.html) |
 | CX-018 | QT-conditioned repo sensitivity | B | transfer | daily conditioner | free | ? | [Repo Rate Sensitivity to Treasury Issuance and Quantitative ](https://www.federalreserve.gov/econres/notes/Feds-notes/repo-rate-sensitivity-to-treasury-issuance-and-quantitative-tightening-20250212.html) |
 | CX-087 | Securities-lending relief weighted by official holdings | B | transfer | 1-2 sessions | paid_other | no | [日本銀行の国債補完供給の要件緩和措置がレポ市場における国債需給に及ぼす影響](https://www.boj.or.jp/research/wps_rev/wps_2025/wp25j09.htm) |
 | CX-120 | Fail-chain exposure at collateral return dates | B | transfer | 1-2 sessions | paid_other | no | [The Systemic Nature of Settlement Fails](https://www.federalreserve.gov/econres/notes/feds-notes/the-systemic-nature-of-settlement-fails-20170703.html) |
+| GM-182 | Short-Dated Collateral Repo Specialness Peak During Tightening Cycles (BoE Gilt Transfer) | B | transfer | regime conditioner | paid_other | no | [How has the changing cash-collateral backdrop affected repo ](https://www.bankofengland.co.uk/bank-overground/2024/how-has-the-changing-cash-collateral-backdrop-affected-repo-markets) |
 | CX-118 | Asymmetric cash RV hurdle from special repo | C | speculative | 15-60 min | paid_other | no | [Bond Market Intermediation and the Role of Repo](https://www.federalreserve.gov/econres/feds/bond-market-intermediation-and-the-role-of-repo.htm) |
 | CX-126 | Variation-margin cash drain before basis liquidation | C | transfer | 10-60 min | paid_other | no | [Basis Trades and Treasury Market Illiquidity](https://www.financialresearch.gov/briefs/files/OFRBr_2020_01_Basis-Trades.pdf) |
 | GK-014 | Year-end turn is pre-funded in late November | C | transfer | daily conditioner | bloomberg | ? | [Monitoring Money Market Dynamics Around Year-end](https://tellerwindow.newyorkfed.org/2025/01/16/monitoring-money-market-dynamics-around-year-end/) |
