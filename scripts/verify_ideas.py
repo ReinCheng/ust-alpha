@@ -19,7 +19,6 @@ import argparse
 import csv
 import json
 import logging
-import shutil
 import sys
 from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
@@ -48,7 +47,10 @@ def main() -> int:
     raw_dir.mkdir(parents=True, exist_ok=True)
     ver_dir.mkdir(parents=True, exist_ok=True)
     if a.answer.resolve() != (raw_dir / f"{tag}.md").resolve():
-        shutil.copyfile(a.answer, raw_dir / f"{tag}.md")
+        # stored without trailing whitespace so the commit hooks never rewrite it
+        text = a.answer.read_text()
+        clean = "\n".join(ln.rstrip() for ln in text.splitlines()).rstrip() + "\n"
+        (raw_dir / f"{tag}.md").write_text(clean)
 
     ideas, errors = parse_ideas(a.answer.read_text())
     prefix = AGENT_PREFIX[a.agent]
