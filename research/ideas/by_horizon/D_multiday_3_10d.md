@@ -1,4 +1,4 @@
-# D_multiday_3_10d: Multi-day, 3-10 days (116 verified ideas)
+# D_multiday_3_10d: Multi-day, 3-10 days (121 verified ideas)
 
 
 ## alternative_data (1)
@@ -17,11 +17,12 @@
 | CX-153 | Odd-lot residual after a sovereign switch auction | D | transfer | 3-10 sessions | paid_other | no | [Procedury przetargowe](https://www.gov.pl/web/finanse/procedury-przetargowe1) |
 | GM-269 | Tenor-Differentiated TGA Cash Drain (Bills vs Coupons Liquidity Absorption) | D | transfer | 2-5 days | free | yes | [Treasury Issuance is what really matters](https://johncomiskey.substack.com/p/treasury-issuance-is-what-really) |
 
-## basis_repo (31)
+## basis_repo (32)
 
 | id | idea | grade | rel | horizon | data | test now | source |
 |---|---|---|---|---|---|---|---|
 | CL-017 | Basis trade at $830bn: futures roll and margin events as fragility triggers | A | speculative | 1-5 days | databento_buy | no | [Decomposing Hedge Funds' U.S. Treasury Exposures](https://www.federalreserve.gov/econres/notes/feds-notes/decomposing-hedge-funds-u-s-treasury-exposures-20260622.html) |
+| GM-179 | Canadian CGB Basis-Trade Crowding ($51B/Month) as Cross-Market Global Basis Spillover Signal | A | transfer | 1-5 days | bloomberg | no | [How big is cash-futures basis trading in Canada’s government](https://www.bankofcanada.ca/2024/06/staff-analytical-note-2024-16/) |
 | GM-246 | Sponsored Cleared Repo MMF-to-Hedge-Fund Link as Funding-Tightness Accelerator | A | transfer | 2-10 days | free | no | [Who borrows from money market funds?](https://www.bis.org/publ/qtrpdf/r_qt2312d.htm) |
 | GM-313 | Positioning- and Delivery-Option-Gated Quarterly Futures Roll Calendar Arbitrage | A | transfer | 3-10 days | databento_buy | no | [Hedge funds and the Treasury cash-futures basis trade](https://econpapers.repec.org/RePEc:eee:moneco:v:155:y:2025:i:c:s0304393225000947) |
 | CX-123 | Delivery-option compression versus true basis demand | B | transfer | 3-10 sessions | paid_other | no | [Contract design, higher yields make basis trade alternatives](https://www.dallasfed.org/research/economics/2026/1016) |
@@ -89,10 +90,11 @@
 | CX-151 | Reopening path to target issue size | D | transfer | 3-10 sessions | paid_other | no | [Financieringsbeleid](https://www.dsta.nl/onderwerpen/f/financieringsbeleid) |
 | CX-303 | Deflation-floor repricing across seasoned TIPS | D | speculative | 3-5 sessions | paid_other | no | [Treasury Inflation-Protected Securities (TIPS)](https://www.treasurydirect.gov/marketable-securities/tips/) |
 
-## cross_asset (1)
+## cross_asset (2)
 
 | id | idea | grade | rel | horizon | data | test now | source |
 |---|---|---|---|---|---|---|---|
+| GK-124 | Unexpected Treasury supply lifts Bund yields for about 10 days | C | transfer | about 10 days | paid_other | no | [Less special, less contagious? US Treasury supply spillovers](https://www.esm.europa.eu/blog/less-special-less-contagious-us-treasury-supply-spillovers-bund-yields) |
 | GM-314 | Convenience-Yield-Regime Switch for US Treasury Supply Spillovers into Bunds and Long-End Divergence | C | transfer | 1-10 days | paid_other | no | [Less special, less contagious? US Treasury supply spillovers](https://www.esm.europa.eu/blog/less-special-less-contagious-us-treasury-supply-spillovers-bund-yields) |
 
 ## curve_rv (7)
@@ -134,7 +136,7 @@
 |---|---|---|---|---|---|---|---|
 | GK-201 | China basis books leave before delivery month; little of the open interest delivers | C | transfer | into the roll | paid_other | no | [期货｜国债期货入门指南](https://finance.sina.com.cn/money/bond/market/2025-04-25/doc-ineuivsc2205550.shtml) |
 
-## stir_policy (16)
+## stir_policy (18)
 
 | id | idea | grade | rel | horizon | data | test now | source |
 |---|---|---|---|---|---|---|---|
@@ -146,6 +148,8 @@
 | CX-301 | Funding pressure after auction inventory clears | B | transfer | 3 sessions | databento_buy | no | [Treasury Issuance and Dealer Balance Sheets](https://www.federalreserve.gov/econres/notes/feds-notes/treasury-issuance-and-dealer-balance-sheets-20261030.html) |
 | CX-306 | Unsecured tail breadth before the EFFR median moves | B | transfer | 3 sessions | databento_buy | no | [Bankers’ Banks and their Role in the Federal Funds Market](https://www.federalreserve.gov/econres/notes/feds-notes/bankers-banks-and-their-role-in-the-federal-funds-market-20260130.html) |
 | GK-310 | Euro repo books shrink 12.5% into quarter-end | B | transfer | 2-7 days | paid_other | no | [Window dressing of regulatory metrics: Evidence from repo ma](https://www.sciencedirect.com/science/article/abs/pii/S1042957324000147) |
+| GM-257 | Overnight Benchmark Flatlining Regime as Front-End Basis Vol Collapse Indicator | B | transfer | 2-10 days | free | no | [SONIA: steady as she goes](https://bankunderground.co.uk/2024/08/14/sonia-steady-as-she-goes/) |
+| GM-280 | Composite Money-Market Rate Deviation Index (O/N Repo + 1W FX Swap vs Policy Rate) | B | transfer | 1-5 days | paid_other | no | [Öngörülebilir Para Politikası: Sapma Endeksi Ne Söylüyor?](https://tcmbblog.org/wps/wcm/connect/blog/tr/main+menu/analizler/ongorulebilir_para_pol) |
 | CL-019 | SR1 weights the last business day: Friday quarter-ends count three times | C | speculative | 1-20 days | databento_buy | no | [CME SOFR Futures and Quarter-End Volatility in Treasury Repo](https://www.cmegroup.com/education/articles-and-reports/cme-sofr-futures-and-quarter-end-volatility-in-treasury-repo-rates.html) |
 | CX-208 | Fade stale dot anchoring between SEP releases | C | transfer | 3-10 sessions | paid_other | no | [Anchored to the Dot Plot: Central Bank Projections and Inter](https://www.federalreserve.gov/econres/feds/files/2026026pap.pdf) |
 | GK-402 | Stablecoin redemptions cheapen bills by more than creations richen them | C | transfer | 1-10 days | free | no | [Stablecoins and safe asset prices](https://www.bis.org/publications/working-paper-1270-stablecoins-and-safe-asset-prices.pdf) |
@@ -155,13 +159,14 @@
 | CX-313 | Holiday calendar mismatch in SOFR versus Fed Funds futures | D | speculative | 3-7 sessions | paid_other | no | [Statement Regarding the Publication of Reference Rates on Fr](https://www.newyorkfed.org/markets/opolicy/operating_policy_260312a) |
 | GK-318 | Empty RRP makes the next TGA build a reserve event | E | speculative | 1-5 days | free | yes | [What to Watch Into Year-End](https://x.com/SovereignChainA/status/2126266966390526356) |
 
-## swaps_spreads (14)
+## swaps_spreads (15)
 
 | id | idea | grade | rel | horizon | data | test now | source |
 |---|---|---|---|---|---|---|---|
 | GK-167 | SLR raises the swap-spread level that pays dealers to enter | A | transfer | 5-20 sessions | bloomberg | no | [Negative Swap Spreads](https://www.newyorkfed.org/research/epr/2018/EPR_2018_negative-swap-spreads_boyarchenko) |
 | GK-186 | Split funding shocks from specialist balance-sheet shocks | A | transfer | 1-10 sessions | bloomberg | no | [Segmented Arbitrage](https://www.hbs.edu/faculty/Pages/item.aspx?num=65867) |
 | GK-279 | FHLBs leaving fed funds pull EFFR up when repo is rich | A | transfer | 3-10 days | free | no | [Money Market Conditions and the Federal Reserve's Balance Sh](https://www.newyorkfed.org/newsevents/speeches/2025/per251112) |
+| GM-152 | BIS Hedge-Fund Swap-Spread RV Trade Sizing & De-Leveraging Cascade Indicator | A | transfer | 1-5 days | bloomberg | no | [Sizing up hedge funds' relative value trades in US Treasurie](https://www.bis.org/publ/qtrpdf/r_qt2512y.htm) |
 | GM-155 | Arbitrage-Free SOFR Swap-Spread Fair-Value Residual (Repo Cost & Basel III Decomposition) | A | transfer | 3-15 days | bloomberg | no | [The Treasury — SOFR Swap Spread Puzzle Explained](https://www.worldscientific.com/doi/abs/10.1142/S2010139226500011) |
 | GM-302 | Cash OTR Swap Spread vs CME Invoice Spread Balance-Sheet Migration Box | A | transfer | 3-10 days | bloomberg | no | [Intermediary Balance Sheets and the Treasury Yield Curve](https://nber.org/papers/w30222) |
 | CX-115 | Sovereign-risk gate for the inflation basis | B | transfer | 3-10 sessions | paid_other | no | [Exploring the TIPS‑Treasury Valuation Puzzle](https://libertystreeteconomics.newyorkfed.org/2024/07/exploring-the-tips-treasury-valuation-puzzle/) |

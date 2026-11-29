@@ -1,4 +1,4 @@
-# F_conditioner: Conditioners and regime filters (gate or size other trades) (170 verified ideas)
+# F_conditioner: Conditioners and regime filters (gate or size other trades) (152 verified ideas)
 
 
 ## alternative_data (8)
@@ -21,7 +21,7 @@
 | GK-020 | Bill-supply surge did not cheapen bills versus SOFR | C | transfer | daily conditioner | free | ? | [Remarks by PDO Assistant Secretary McMaster Before the 2025 ](https://home.treasury.gov/news/press-releases/sb0267) |
 | CX-101 | Post-auction dealer purchase option moneyness | D | speculative | daily conditioner | paid_other | no | [발행방법](https://ktb.moef.go.kr/isuMth.do) |
 
-## basis_repo (26)
+## basis_repo (20)
 
 | id | idea | grade | rel | horizon | data | test now | source |
 |---|---|---|---|---|---|---|---|
@@ -31,35 +31,28 @@
 | GM-097 | Incomplete Money-Market Hike Pass-Through Under Excess Liquidity & Collateral Scarcity | A | transfer | daily conditioner | free | no | [La transmission des hausses de taux de la BCE au marché moné](https://www.banque-france.fr/fr/publications-et-statistiques/publications/la-transmission-des-hausses-de-taux-de-la-bce-au-marche-monetaire) |
 | GM-137 | Sponsored-Repo vs CFTC Leveraged-Short Basis Crowding Divergence | A | transfer | weekly conditioner | free | no | [Recent Developments in Hedge Funds' Treasury Futures and Rep](https://www.federalreserve.gov/econres/notes/feds-notes/recent-developments-in-hedge-funds-treasury-futures-and-repo-positions-is-the-basis-trade-back-20230830.htm) |
 | GM-146 | OFR Cleared-Repo Share Monitor for Basis-Trade Funding Fragility | A | transfer | weekly conditioner | free | no | [Hedge Fund Participation in Cleared Repo](https://www.financialresearch.gov/briefs/files/OFRBrief-26-01-hedge-fund-participation-cleared-repo.pdf) |
-| GM-179 | Canadian CGB Basis-Trade Crowding ($51B/Month) as Cross-Market Global Basis Spillover Signal | A | transfer | 1-5 days | bloomberg | no | [How big is cash-futures basis trading in Canada’s government](https://www.bankofcanada.ca/2024/06/staff-analytical-note-2024-16/) |
 | GM-243 | Collateral-Eligibility Segmentation in Repo Intermediation (MMF vs Dealer Flexibility) | A | transfer | 3-10 days | free | no | [Repo Market Intermediation: Dealer Cash and Collateral Flow ](https://www.financialresearch.gov/briefs/files/OFRBrief-24-07-repo-market-intermediation.pdf) |
-| GM-249 | FICC GCF Repo (Treasury vs Agency MBS Collateral Spread) Interdealer Stress Signal | A | transfer | 1-3 days | free | no | [Reference Guide to U.S. Repo and Securities Lending Markets](https://www.financialresearch.gov/working-papers/files/OFRwp-2015-17_Reference-Guide-to-U.S.-Repo-and-Securities-Lending-Markets.pdf) |
 | CX-014 | Cross-segment repo balance-sheet premium | B | transfer | daily conditioner | free | ? | [Dealer Balance Sheet Constraints Evidence from Dealer-Level ](https://www.federalreserve.gov/econres/notes/feds-notes/dealer-balance-sheet-constraints-evidence-from-dealer-level-data-across-repo-market-segments-20240923.html) |
 | CX-018 | QT-conditioned repo sensitivity | B | transfer | daily conditioner | free | ? | [Repo Rate Sensitivity to Treasury Issuance and Quantitative ](https://www.federalreserve.gov/econres/notes/Feds-notes/repo-rate-sensitivity-to-treasury-issuance-and-quantitative-tightening-20250212.html) |
-| CX-087 | Securities-lending relief weighted by official holdings | B | transfer | 1-2 sessions | paid_other | no | [日本銀行の国債補完供給の要件緩和措置がレポ市場における国債需給に及ぼす影響](https://www.boj.or.jp/research/wps_rev/wps_2025/wp25j09.htm) |
 | CX-120 | Fail-chain exposure at collateral return dates | B | transfer | 1-2 sessions | paid_other | no | [The Systemic Nature of Settlement Fails](https://www.federalreserve.gov/econres/notes/feds-notes/the-systemic-nature-of-settlement-fails-20170703.html) |
 | GM-182 | Short-Dated Collateral Repo Specialness Peak During Tightening Cycles (BoE Gilt Transfer) | B | transfer | regime conditioner | paid_other | no | [How has the changing cash-collateral backdrop affected repo ](https://www.bankofengland.co.uk/bank-overground/2024/how-has-the-changing-cash-collateral-backdrop-affected-repo-markets) |
 | CX-118 | Asymmetric cash RV hurdle from special repo | C | speculative | 15-60 min | paid_other | no | [Bond Market Intermediation and the Role of Repo](https://www.federalreserve.gov/econres/feds/bond-market-intermediation-and-the-role-of-repo.htm) |
-| CX-126 | Variation-margin cash drain before basis liquidation | C | transfer | 10-60 min | paid_other | no | [Basis Trades and Treasury Market Illiquidity](https://www.financialresearch.gov/briefs/files/OFRBr_2020_01_Basis-Trades.pdf) |
 | GK-014 | Year-end turn is pre-funded in late November | C | transfer | daily conditioner | bloomberg | ? | [Monitoring Money Market Dynamics Around Year-end](https://tellerwindow.newyorkfed.org/2025/01/16/monitoring-money-market-dynamics-around-year-end/) |
 | GK-120 | Conversion factor assumes a flat curve | C | transfer | daily conditioner | paid_other | no | [Stylized Facts and Market Microstructure: An In-Depth Explor](https://arxiv.org/html/2401.10722v1) |
 | GK-139 | China 10y basis mean-reversion won; the 5y lost | C | transfer | daily conditioner | bloomberg | no | [基于情景模拟法的国债基差交易策略](https://finance.sina.cn/2020-12-01/detail-iiznezxs4673057.d.html) |
 | GK-140 | Do not run the 5y basis mean-reversion that failed in China | C | transfer | daily conditioner | bloomberg | no | [基于情景模拟法的国债基差交易策略](https://finance.sina.cn/2020-12-01/detail-iiznezxs4673057.d.html) |
 | CX-071 | Funding-auction price dispersion versus injection size | D | speculative | 10-30 | unknown | no | [〖金融街发布〗人民银行决定从即日起启用公开市场买断式逆回购操作工具](https://www.cnfin.com/yw-lb/detail/20241028/4127292_1.html) |
 | CX-090 | Low-float CTD on the incoming contract | D | speculative | daily conditioner | paid_other | no | [市中残が少ない10年366回債がチーペスト銘柄になる問題についてのメモ](https://note.com/hattori0819/n/n8c690f5f6c4c) |
-| CX-148 | Cash-collateral lending route for scarce Bonos | D | transfer | 1-2 sessions | paid_other | no | [Préstamo de valores](https://www.bde.es/wbe/es/areas-actuacion/politica-monetaria/prestamos-valores/) |
-| CX-152 | New-issue collateral backstop near its size cap | D | transfer | 1-2 sessions | paid_other | no | [Marknadsvårdande repor](https://www.riksgalden.se/var-verksamhet/statens-upplaning/strategi-och-policy/marknadsvardande-repor/) |
 | GK-075 | Futures embed a short delivery option | D | speculative | daily conditioner | bloomberg | ? | [The Delivery Option and the Wildcard Play](https://quantmemo.com/concepts/the-delivery-option-and-the-wildcard-play) |
 | GK-153 | Spot DV01 tails and forward DV01 tails disagree | D | direct | daily conditioner | bloomberg | no | [Treasury Futures Calendar Spreads with Tails](https://www.cmegroup.com/education/articles-and-reports/treasury-futures-calendar-spreads-with-tails.html) |
 
-## calendar_seasonality (4)
+## calendar_seasonality (3)
 
 | id | idea | grade | rel | horizon | data | test now | source |
 |---|---|---|---|---|---|---|---|
 | GK-010 | Foreign-dealer tri-party withdrawal on the turn | A | direct | daily conditioner | free | ? | [What Happens on Quarter-Ends in the Repo Market](https://www.federalreserve.gov/econres/notes/feds-notes/what-happens-on-quarter-ends-in-the-repo-market-20250606.html) |
 | GK-116 | Local lunch hole raises price impact | A | transfer | 5-30 | have_databento | yes | [RDP 2025-07: Back to the Futures: Liquidity in Australian Bo](https://www.rba.gov.au/publications/rdp/2025/2025-07/data-and-some-descriptive-statistics.html) |
 | CL-005 | Insurer-driven end-of-month return pattern (coupon Treasuries, futures, swaps) | B | transfer | daily conditioner | have_databento | ? | [Predictable End-of-Month Treasury Returns](https://rodneywhitecenter.wharton.upenn.edu/wp-content/uploads/2019/12/17-19.Schwarz.pdf) |
-| GM-077 | NY Fed Overnight Drift & Asymmetric Inventory-Risk Reversal Conditioner | B | transfer | overnight | have_databento | ? | [The Overnight Drift](https://www.newyorkfed.org/research/staff_reports/sr917.html) |
 
 ## cash_rv (6)
 
@@ -72,11 +65,10 @@
 | GM-194 | Transaction-Based vs Indicative-Quote Yield Curve Residual Filter (Bank Indonesia 2026 Transfer) | C | transfer | daily data-hygiene filter | paid_other | no | [Bank Indonesia Perkuat Transmisi Kebijakan melalui Publikasi](https://www.bi.go.id/id/publikasi/ruang-media/news-release/Pages/sp_2811826.aspx) |
 | CX-150 | OFZ knot density as a long-end fit diagnostic | D | speculative | 1-2 sessions | paid_other | no | [Кривая бескупонной доходности государственных облигаций](https://www.cbr.ru/hd_base/zcyc_params/zcyc) |
 
-## cross_asset (2)
+## cross_asset (1)
 
 | id | idea | grade | rel | horizon | data | test now | source |
 |---|---|---|---|---|---|---|---|
-| GK-124 | Unexpected Treasury supply lifts Bund yields for about 10 days | C | transfer | about 10 days | paid_other | no | [Less special, less contagious? US Treasury supply spillovers](https://www.esm.europa.eu/blog/less-special-less-contagious-us-treasury-supply-spillovers-bund-yields) |
 | GK-126 | April 2025: Treasury yields up, Bund yields down | C | transfer | daily conditioner | paid_other | no | [Less special, less contagious? US Treasury supply spillovers](https://www.esm.europa.eu/blog/less-special-less-contagious-us-treasury-supply-spillovers-bund-yields) |
 
 ## curve_rv (6)
@@ -129,7 +121,7 @@
 | GK-146 | B3 position limits force a reduction, not just extra margin | D | speculative | daily conditioner | unknown | no | [07 - Negociação e Risco](https://www.b3.com.br/pt_br/produtos-e-servicos/negociacao/juros/programa-de-treinamento-di/07-negociacao-e-risco.htm) |
 | GK-413 | Geared Treasury ETF rebalance is a small swap with dealers, not a UB print | D | direct | daily conditioner | free | yes | [UBT Ultra 20+ Year Treasury](https://www.proshares.com/our-etfs/leveraged-and-inverse/ubt) |
 
-## regime_filter (49)
+## regime_filter (47)
 
 | id | idea | grade | rel | horizon | data | test now | source |
 |---|---|---|---|---|---|---|---|
@@ -173,17 +165,15 @@
 | GM-252 | Treasury Central-Clearing Mandate Margin & Liquidity Migration (Swaps Precedent) | C | transfer | 3-20 days | free | no | [Central Clearing Mandates and Market Power: Lessons from Swa](https://www.chicagofed.org/publications/chicago-fed-letter/2026/526) |
 | CX-064 | Equal-return paths with different travel distances | D | transfer | 5-20 | have_databento | yes | [海通证券高频量价因子在股票与期货中的表现](https://v6.bigquant.com/data/datasources/cn_stock_factors_hf_ht_hf_price_volume) |
 | CX-065 | Volume concentration during a completed signal window | D | transfer | 5-20 | have_databento | yes | [海通证券高频量价因子在股票与期货中的表现](https://v6.bigquant.com/data/datasources/cn_stock_factors_hf_ht_hf_price_volume) |
-| GK-019 | Mid-month and month-end cash needs above $800 billion | D | transfer | 1-3 sessions before the 15th and month-end | free | ? | [Remarks by PDO Assistant Secretary McMaster Before the 2025 ](https://home.treasury.gov/news/press-releases/sb0267) |
 | GK-031 | Fed blackout: no new speaker impulse after the second Saturday | D | direct | daily conditioner | free | ? | [FOMC Policy on External Communications of Committee Particip](https://www.federalreserve.gov/monetarypolicy/files/fomc_extcommunicationparticipants.pdf) |
 | GK-049 | Fed MBS paydowns hand convexity back to the market | D | speculative | daily conditioner | free | ? | [Awakening the MBS Convexity Beast](https://www.convexitymaven.com/wp-content/uploads/2026/05/Convexity-Maven-Awakening-the-MBS-Convexity-Beast.pdf) |
 | GK-053 | SOFR above IOR is not proof banks are out of reserves | D | transfer | daily conditioner | free | ? | [Balance Sheet Dominance](https://fedguy.com/balance-sheet-dominance/) |
 | GK-072 | Basis unwind is not a yield signal | D | speculative | daily conditioner | free | ? | [Leverage and Deleverage in Treasuries](https://mispricedhq.substack.com/p/leverage-and-deleverage-in-treasuries) |
 | GK-089 | No bad bonds, only a rich price | D | speculative | daily conditioner | paid_other | ? | [Harley Bassman: Convexity Spells Opportunity](https://www.macrovoices.com/podcast-transcripts/1238-harley-bassman-convexity-spells-opportunity) |
 | GK-095 | Stock-bond hedge breakdown as a regime | D | transfer | daily conditioner | have_databento | ? | [What We Learned About Treasuries on the Night of April 8](https://podcasts.apple.com/us/podcast/what-we-learned-about-treasuries-on-the-night-of-april-8/id1056200096?i=1000705233459) |
-| GK-060 | Warsh nominal-GDP rule as a 10y level anchor | E | speculative | weeks, reviewed once a week | free | ? | [Warsh on market signals and the 10-year](https://x.com/NickTimiraos/status/2125763140314882385) |
 | GK-317 | SOFR 4 to 5bp over IORB as a desk liquidity flag | E | speculative | daily conditioner | free | yes | [SOFR at +5bps > IORB](https://x.com/BretRosenthal/status/2126336149123710992) |
 
-## risk_execution (19)
+## risk_execution (18)
 
 | id | idea | grade | rel | horizon | data | test now | source |
 |---|---|---|---|---|---|---|---|
@@ -200,7 +190,6 @@
 | CX-068 | Stress a one-leg fill before entering curve trades | D | speculative | 5-30 | have_databento | yes | [国债期货高频：8%—10%年化目标的成本门槛](https://www.qingxuange.com/static/research/china-treasury-futures-high-frequency-strategy-2026.html) |
 | CX-080 | No clearing print as a price-discovery outage | D | speculative | 5-20 | paid_other | no | [先物市場における「板寄せ」について](https://note.com/hattori0819/n/n6a7824b55575) |
 | CX-084 | Roll crossover can change the source of venue-wide risk | D | speculative | 5-20 | databento_buy | no | [長期国債先物取引に係る中心限月取引の変更](https://www.jpx.co.jp/news/2020/20260910-01.html) |
-| CX-157 | OAT settlement sparsity and invoice marks | D | speculative | 5-30 min | paid_other | no | [Euro-OAT-Futures](https://www.eurex.com/ex-de/maerkte/int/fix/staatsanleihen/Euro-OAT-Futures-138606) |
 | CX-307 | Shared implied liquidity in Treasury spread execution | D | speculative | 5-30 min | databento_buy | no | [Liquidity in implied inter-commodity spread markets](https://www.cmegroup.com/articles/2023/liquidity-in-implied-inter-commodity-spread-markets.html) |
 | GK-076 | Cheap implied repo can be option value | D | speculative | daily conditioner | bloomberg | ? | [The Delivery Option and the Wildcard Play](https://quantmemo.com/concepts/the-delivery-option-and-the-wildcard-play) |
 | GK-122 | Roll flow hides in TAS calendar spreads | D | direct | daily conditioner | databento_buy | no | [FAQ: Trading at Settlement (TAS) for US Treasury futures](https://www.cmegroup.com/articles/faqs/faq-trading-at-settlement-tas-for-us-treasury-futures.html) |
@@ -214,23 +203,18 @@
 | CX-039 | Social-text divergence during Fed communications | B | transfer | 5-15 | paid_other | ? | [Monetary Policy and Financial Markets: Evidence from Twitter](https://www.degruyterbrill.com/document/doi/10.1515/bejm-2025-0070/html) |
 | CX-045 | Beige Book wages versus demand divergence | B | transfer | daily conditioner | free | ? | [Do Anecdotes Matter? Exploring the Beige Book through Textua](https://www.federalreserve.gov/econres/feds/files/2026004pap.pdf) |
 
-## stir_policy (5)
+## stir_policy (1)
 
 | id | idea | grade | rel | horizon | data | test now | source |
 |---|---|---|---|---|---|---|---|
-| GM-257 | Overnight Benchmark Flatlining Regime as Front-End Basis Vol Collapse Indicator | B | transfer | 2-10 days | free | no | [SONIA: steady as she goes](https://bankunderground.co.uk/2024/08/14/sonia-steady-as-she-goes/) |
-| GM-280 | Composite Money-Market Rate Deviation Index (O/N Repo + 1W FX Swap vs Policy Rate) | B | transfer | 1-5 days | paid_other | no | [Öngörülebilir Para Politikası: Sapma Endeksi Ne Söylüyor?](https://tcmbblog.org/wps/wcm/connect/blog/tr/main+menu/analizler/ongorulebilir_para_pol) |
-| CX-253 | Tax-day repo upper tail versus matched unsecured dispersion | D | speculative | 5-30 min | free | yes | [Additional Information about Reference Rates Administered by](https://www.newyorkfed.org/markets/reference-rates/additional-information-about-reference-rates) |
-| GM-270 | Bill-Issuance-Gated ON RRP Drain vs Repo-Financed Coupon Drain During QT | D | transfer | 1-4 weeks | free | no | [The QT Timebomb](https://fedguy.com/the-qt-timebomb/) |
 | GK-319 | China funding-rate identity is DR007, not the policy rate | E | transfer | daily conditioner | free | yes | [【基础知识补充一 同业拆借 R007 DR007】](https://zhuanlan.zhihu.com/p/50328953) |
 
-## swaps_spreads (4)
+## swaps_spreads (3)
 
 | id | idea | grade | rel | horizon | data | test now | source |
 |---|---|---|---|---|---|---|---|
 | GK-172 | OFR residual long Treasury exposure as a swap-trade upper bound | A | transfer | quarterly conditioner | free | no | [Sizing up hedge funds' relative value trades in US Treasurie](https://www.bis.org/publications/sizing-hedge-funds-relative-value-trades-us-treasuries-and-interest-rate-swaps) |
 | GK-173 | Since 2024 the basis book stalled and the swap trade grew the repo | A | transfer | quarterly conditioner | free | no | [Sizing up hedge funds' relative value trades in US Treasurie](https://www.bis.org/publications/sizing-hedge-funds-relative-value-trades-us-treasuries-and-interest-rate-swaps) |
-| GM-152 | BIS Hedge-Fund Swap-Spread RV Trade Sizing & De-Leveraging Cascade Indicator | A | transfer | 1-5 days | bloomberg | no | [Sizing up hedge funds' relative value trades in US Treasurie](https://www.bis.org/publ/qtrpdf/r_qt2512y.htm) |
 | CX-235 | Inflation-premium wedge between two- and ten-year OIS | B | transfer | daily conditioner | bloomberg | no | [Zinsstrukturkurven in der volkswirtschaftlichen Analyse](https://www.bundesbank.de/resource/blob/903520/a520bc8541fc77f8da689e3cc685dfb8/472B63F073F071307366337C94F8C870/2023-01-zinsstrukturkurven-data.pdf) |
 
 ## technical_indicator (2)
@@ -240,16 +224,14 @@
 | GM-004 | OHLCV Intraday Momentum & Breakout Falsification Gate | B | transfer | 5-75 | have_databento | ? | [Structural Limits of OHLCV-Based Intraday Momentum Signals i](https://arxiv.org/abs/2605.04004) |
 | GK-148 | Bund 128.5 to 130 as a repeated sell zone | E | transfer | daily conditioner | paid_other | no | [Bund-Future: Ruhiges Hoch – aber kein neuer Trend](https://www.wallstreet-online.de/nachricht/20527710-carsten-stork-bund-future-ruhiges-trend) |
 
-## vol_options (11)
+## vol_options (9)
 
 | id | idea | grade | rel | horizon | data | test now | source |
 |---|---|---|---|---|---|---|---|
 | CX-095 | Use futures to flag stale Treasury option marks | A | direct | 5-15 | databento_buy | no | [국채선물 및 옵션시장의 일중 가격변화와 거래량](https://www.kci.go.kr/kciportal/ci/sereArticleSearch/ciSereArtiView.kci?sereArticleSearchBean.artiId=ART000868014) |
 | CX-096 | Executable parity gaps as a liquidity alarm | A | direct | 5-15 | databento_buy | no | [국채선물 및 옵션시장의 일중 가격변화와 거래량](https://www.kci.go.kr/kciportal/ci/sereArticleSearch/ciSereArtiView.kci?sereArticleSearchBean.artiId=ART000868014) |
-| GK-268 | Swaption variance premium persists across market states | A | transfer | 21-63 days | paid_other | no | [Forecasting swap rate volatility with information from swapt](https://www.bis.org/publications/working-paper-1068-forecasting-swap-rate-volatility-information-swaptions) |
 | GM-239 | Inflation- vs Growth-Uncertainty Decomposition of Short-Rate Implied Volatility | A | transfer | 2-10 days | paid_other | yes | [Drivers of Option-Implied Interest Rate Volatility](https://www.federalreserve.gov/econres/notes/feds-notes/drivers-of-option-implied-interest-rate-volatility-20241024.html) |
 | CX-206 | Policy skew as a next-session front-end asymmetry | B | transfer | daily conditioner | paid_other | no | [How Do Financial Markets Perceive the Balance of Risks to th](https://www.kansascityfed.org/research/economic-bulletin/how-do-financial-markets-perceive-the-balance-of-risks-to-the-policy-rate/) |
-| CX-252 | Mortgage spread residual after stripping refinancing option value | B | transfer | 1-2 sessions | bloomberg | no | [Why Mortgage Rates Exceed Treasury Yields](https://www.bostonfed.org/publications/current-policy-perspectives/2026/why-mortgage-rates-exceed-treasury-yields.aspx) |
 | GM-052 | Optiver Realized-Vol Winning Features: Multi-Subwindow WAP RV & Cross-Instrument kNN Aggregation | B | direct | 5-30 | have_databento | ? | [Optiver Realized Volatility Prediction (1st Place Solution: ](https://www.kaggle.com/competitions/optiver-realized-volatility-prediction) |
 | GK-081 | Do not sell rates vol on a random day | C | transfer | daily conditioner | databento_buy | ? | [Trading the Event Volatility](https://blog.tradingriot.com/p/trading-the-event-volatility) |
 | GM-076 | Intraday Options Dealer Gamma Exposure (GEX) & 0DTE Hedging Conditioner | C | transfer | 5-30 (or daily conditioner) | databento_buy | ? | [Inferring Latent Market Forces: Evaluating LLM Detection of ](https://arxiv.org/abs/2512.17923) |

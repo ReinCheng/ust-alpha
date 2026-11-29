@@ -22,7 +22,7 @@ from ustalpha.ideas.catalog import (
     parse_retractions,
     scorecard,
 )
-from ustalpha.ideas.horizon import BOOKS, classify
+from ustalpha.ideas.horizon import BOOKS, assign_books
 from ustalpha.ideas.schema import AGENT_PREFIX, Idea
 from ustalpha.ideas.verify import title_similarity
 
@@ -87,26 +87,6 @@ def md_cell(s: object) -> str:
     return str(s).replace("|", "\\|").replace("\n", " ")
 
 
-def assign_books(cat: pd.DataFrame) -> None:
-    """Apply horizon re-tags (``horizon_overrides.csv``) and set the holding-period ``book``."""
-    ov_path = IDEAS / "horizon_overrides.csv"
-    cat["horizon_retagged_by"] = ""
-    if ov_path.is_file():
-        ov = pd.read_csv(ov_path, dtype=str, keep_default_na=False).set_index("id")
-        hit = cat["id"].isin(ov.index)
-        for col in ("horizon_class", "horizon_min"):
-            new = cat.loc[hit, "id"].map(ov[col])
-            cat.loc[hit, col] = new.where(new != "", cat.loc[hit, col])
-        cat.loc[hit, "horizon_retagged_by"] = cat.loc[hit, "id"].map(ov["by"])
-    cat["book"] = [
-        classify(h, hc, tt, c, st)
-        for h, hc, tt, c, st in zip(
-            cat["horizon_min"], cat["horizon_class"], cat["trade_type"], cat["category"],
-            cat["source_type"], strict=True,
-        )
-    ]  # fmt: skip
-
-
 def write_books(ok: pd.DataFrame) -> None:
     """One Markdown list per holding-period book, plus BOOKS.md with the counts."""
     out = IDEAS / "by_horizon"
@@ -165,7 +145,9 @@ def main() -> int:
         for q, t in zip(cat["evidence_quote"], cat["source_title"], strict=True)
     ]
     cat["source_round"] = cat["id"].map(source_round)
-    assign_books(cat)
+    ov_path = IDEAS / "horizon_overrides.csv"
+    ov = pd.read_csv(ov_path, dtype=str, keep_default_na=False) if ov_path.is_file() else None
+    cat = assign_books(cat, ov)
     cols = ["id", "agent", "verdict", "pass", "quote_is_title", "round", "source_round", "book", "horizon_retagged_by", "theme", "theme_name", "cluster", "cluster_size",
             "agents_in_cluster", "category", "title", "evidence_grade", "intraday_relevance",
             "horizon_min", "horizon_class", "trade_type", "instruments", "data_access", "novel", "source_type",

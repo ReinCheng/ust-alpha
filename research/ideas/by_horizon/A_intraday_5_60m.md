@@ -1,4 +1,4 @@
-# A_intraday_5_60m: Intraday 5-60 min (core 5-30 min book) (268 verified ideas)
+# A_intraday_5_60m: Intraday 5-60 min (core 5-30 min book) (271 verified ideas)
 
 
 ## alternative_data (12)
@@ -57,7 +57,7 @@
 | GK-108 | Tail versus when-issued at the auction stop | E | speculative | 5-15 | free | ? | [U.S. $44 billion 7-year Treasury auction tails](https://x.com/DeItaone/status/2125628756547031259) |
 | GK-300 | A strong KTB auction can rally bonds on a supply day | E | transfer | 5-30 | have_databento | yes | [국고채 금리, 국내 증시 급락과 입찰 수요 호조에 일제히 하락 마감](https://www.specialtimes.co.kr/news/articleView.html?idxno=486149) |
 
-## basis_repo (19)
+## basis_repo (20)
 
 | id | idea | grade | rel | horizon | data | test now | source |
 |---|---|---|---|---|---|---|---|
@@ -70,6 +70,7 @@
 | CX-145 | Repo-first stress on low-float OATs and USTs | B | transfer | 10-30 min | paid_other | no | [Déterminants, évolutions de la liquidité de la dette souvera](https://publications.banque-france.fr/determinants-evolutions-de-la-liquidite-de-la-dette-souveraine-francaise-et-resilience-au-cours-de) |
 | CX-059 | Use different cash bonds for opposite basis directions | C | transfer | 15-60 | paid_other | no | [固收量化套利策略系列之三：基差预测框架以及期现套利策略构建](https://stock.finance.sina.com.cn/stock/go.php/vReport_Show/kind/11/rptid/773667836913/index.phtml) |
 | CX-104 | Forced collateral recall during a futures roll | C | transfer | 10-30 | unknown | no | [국채선물 롤오버장 뒤흔든 대차 리콜, 뭐지?](https://www.etoday.co.kr/news/view/2537020?trc=right_categori_news) |
+| CX-126 | Variation-margin cash drain before basis liquidation | C | transfer | 10-60 min | paid_other | no | [Basis Trades and Treasury Market Illiquidity](https://www.financialresearch.gov/briefs/files/OFRBr_2020_01_Basis-Trades.pdf) |
 | CX-159 | Staggered deferred Treasury Link listing | C | speculative | 10-30 min | paid_other | no | [Discussion Paper: Calibrating Treasury Link DV01-Weighted Sp](https://www.cmegroup.com/articles/2026/calibrating-treasury-link-dv01-weighted-spreads.html) |
 | GK-001 | Swap-spread unwind sells long Treasuries | C | direct | 30-60 | bloomberg | ? | [Recent Developments in Treasury Market Liquidity and Funding](https://www.newyorkfed.org/newsevents/speeches/2025/per250509) |
 | GK-008 | Morning SRF lowers the quarter-end repo hurdle | C | direct | 30-60 | free | ? | [Recent Developments in Treasury Market Liquidity and Funding](https://www.newyorkfed.org/newsevents/speeches/2025/per250509) |
@@ -253,13 +254,14 @@
 | GM-311 | Liquidity-Shock Half-Life Switch: Unifying Intraday OFI Continuation vs Mean Reversion | A | direct | 5-20 | have_databento | yes | [わが国の国債先物の日中市場流動性](https://www.boj.or.jp/research/wps_rev/lab/lab16j08.htm) |
 | GK-105 | Yields up and the dollar down is a rare US state | E | speculative | 15-60 | have_databento | ? | [Yields higher, currency lower](https://x.com/NickTimiraos/status/1910422833643028649) |
 
-## risk_execution (11)
+## risk_execution (12)
 
 | id | idea | grade | rel | horizon | data | test now | source |
 |---|---|---|---|---|---|---|---|
 | GK-113 | Post-print spread stays wide until volume returns | A | direct | 5-30 | have_databento | yes | [Price Formation and Liquidity in the U.S. Treasury Market: E](https://www.newyorkfed.org/research/staff_reports/sr27) |
 | GK-209 | Korea 30y tick is 0.02 and the daily limit is 3.9 percent | B | transfer | intraday to daily | free | no | [30년국채선물](https://www.krx.co.kr/contents/OPN/01/01040506/OPN01040506.jsp) |
 | GK-006 | On-the-run depth collapse as a stop-widening filter | C | direct | 5-30 | bloomberg | ? | [Recent Developments in Treasury Market Liquidity and Funding](https://www.newyorkfed.org/newsevents/speeches/2025/per250509) |
+| CX-157 | OAT settlement sparsity and invoice marks | D | speculative | 5-30 min | paid_other | no | [Euro-OAT-Futures](https://www.eurex.com/ex-de/maerkte/int/fix/staatsanleihen/Euro-OAT-Futures-138606) |
 | GK-045 | Rates pin is weaker than the equity pin | D | direct | 30-60 | databento_buy | ? | [Treasury Futures Gamma Exposure: Dealer Positioning Across t](https://flashalpha.com/articles/treasury-futures-gamma-exposure-zn-zb-dealer-positioning) |
 | GK-052 | Do not treat the SRF as a hard intraday cap on SOFR | D | direct | 15-60 | free | ? | [Balance Sheet Dominance](https://fedguy.com/balance-sheet-dominance/) |
 | GK-070 | Buybacks are not a stress backstop | D | speculative | 15-60 | have_databento | ? | [FAQs about Treasury Securities Buybacks](https://www.treasurydirect.gov/help-center/faqs/buyback-faqs/) |
@@ -284,7 +286,7 @@
 | GK-058 | Timiraos relay of a numbered hike preference | E | speculative | 5-15 | free | ? | [Waller on the October inflation report](https://x.com/NickTimiraos/status/2120085169696604432) |
 | GK-059 | Minutes nuance via the Timiraos summary at the release | E | speculative | 10-20 | free | ? | [October FOMC minutes post](https://x.com/NickTimiraos/status/2123130469390704922) |
 
-## stir_policy (14)
+## stir_policy (15)
 
 | id | idea | grade | rel | horizon | data | test now | source |
 |---|---|---|---|---|---|---|---|
@@ -300,6 +302,7 @@
 | GM-286 | Survey vs Market-Implied Rate-Expectation Wedge as Front-End Repricing Signal | C | transfer | 5-60 | free | no | [Bostadspriser och ränteförväntningar](https://www.riksbank.se/globalassets/media/rapporter/ekonomiska-kommentarer/svenska/2022/bostadspriser-och-ranteforvantningar.pdf) |
 | CX-204 | Time-staggered repricing of red and green SOFR packs | D | speculative | 5-20 | databento_buy | no | [SOFR Futures Packs and Bundles](https://www.cmegroup.com/education/articles-and-reports/sofr-futures-packs-and-bundles) |
 | CX-205 | Price a policy timing hump with an SR3 condor | D | speculative | 5-30 | databento_buy | no | [SOFR Futures and Options Globex Strategy Guide](https://www.cmegroup.com/articles/2024/sofr-futures-and-options-globex-strategy-guide.html) |
+| CX-253 | Tax-day repo upper tail versus matched unsecured dispersion | D | speculative | 5-30 min | free | yes | [Additional Information about Reference Rates Administered by](https://www.newyorkfed.org/markets/reference-rates/additional-information-about-reference-rates) |
 | CX-304 | SOFR-to-EFFR release gap in remaining SR1-ZQ accrual | D | speculative | 10-30 min | databento_buy | no | [Additional Information about Reference Rates Administered by](https://www.newyorkfed.org/markets/reference-rates/additional-information-about-reference-rates) |
 | GM-287 | Transaction-Based Overnight Benchmark (SWESTR) Volume-Weighted Drift Transfer to SOFR | D | direct | 5-60 | free | no | [SWESTR \| Sveriges Riksbank](https://www.riksbank.se/sv/statistik/swestr) |
 

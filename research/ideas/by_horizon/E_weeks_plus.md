@@ -1,4 +1,4 @@
-# E_weeks_plus: Weeks or longer (42 verified ideas)
+# E_weeks_plus: Weeks or longer (45 verified ideas)
 
 
 ## auction_supply (2)
@@ -55,7 +55,13 @@
 | GM-316 | Official-Only Foreign Demand (Ex-Cayman Basis) Conditioning Long-End Curve & Refunding Supply | A | transfer | 1-4 weeks | free | yes | [The Cross-Border Trail of the Treasury Basis Trade](https://www.federalreserve.gov/econres/notes/feds-notes/the-cross-border-trail-of-the-treasury-basis-trade-20251015.html) |
 | GK-269 | Tether bill-share level richens 1-month bills | C | transfer | 2-4 weeks | free | no | [The Stablecoin Discount: Evidence of Tether's U.S. Treasury ](https://arxiv.org/abs/2505.12413) |
 
-## stir_policy (5)
+## regime_filter (1)
+
+| id | idea | grade | rel | horizon | data | test now | source |
+|---|---|---|---|---|---|---|---|
+| GK-060 | Warsh nominal-GDP rule as a 10y level anchor | E | speculative | weeks, reviewed once a week | free | ? | [Warsh on market signals and the 10-year](https://x.com/NickTimiraos/status/2125763140314882385) |
+
+## stir_policy (6)
 
 | id | idea | grade | rel | horizon | data | test now | source |
 |---|---|---|---|---|---|---|---|
@@ -64,6 +70,7 @@
 | CX-207 | Stress-dependent correction to Fed funds futures forecasts | B | transfer | 2-6 weeks | databento_buy | no | [Monetary policy expectation errors](https://www.bis.org/publications/working-paper-996-monetary-policy-expectation-errors) |
 | GM-264 | Opinionated-Market Disagreement Inducing Partial Fed Policy Accommodation Drift | B | speculative | 2-6 weeks | databento_buy | no | [Monetary Policy with Opinionated Markets](https://www.nber.org/papers/w27313) |
 | GM-271 | Inertial FOMC Policy-Cycle Momentum in Front-End 2-Year Treasury Notes (ZT) | C | transfer | 1-6 weeks | have_databento | yes | [2-Year Notes Momentum: Extracting Term Structure Anomalies f](https://quantpedia.com/2-year-notes-momentum-extracting-term-structure-anomalies-from-fomc-cycles/) |
+| GM-270 | Bill-Issuance-Gated ON RRP Drain vs Repo-Financed Coupon Drain During QT | D | transfer | 1-4 weeks | free | no | [The QT Timebomb](https://fedguy.com/the-qt-timebomb/) |
 
 ## swaps_spreads (10)
 
@@ -80,10 +87,11 @@
 | GK-415 | Pension funding improvement is the pay-fixed side of the 30y swap spread | B | transfer | 4-8 weeks | free | no | [An Explanation of Negative Swap Spreads: Demand for Duration](https://doi.org/10.1111/jofi.12750) |
 | GK-418 | Fade a swap-spread blowout only when it is a dealer supply shock | B | transfer | 2-8 weeks | bloomberg | no | [Demand-and-Supply Imbalance Risk and Long-Term Swap Spreads](https://www.hbs.edu/faculty/Pages/item.aspx?num=65944) |
 
-## vol_options (3)
+## vol_options (4)
 
 | id | idea | grade | rel | horizon | data | test now | source |
 |---|---|---|---|---|---|---|---|
+| GK-268 | Swaption variance premium persists across market states | A | transfer | 21-63 days | paid_other | no | [Forecasting swap rate volatility with information from swapt](https://www.bis.org/publications/working-paper-1068-forecasting-swap-rate-volatility-information-swaptions) |
 | GM-265 | Asymmetric FOMC SEP Loss Function Skewing Front-End Rate Options | B | transfer | 2-8 weeks | paid_other | no | [Asymmetries in Federal Reserve Objectives](https://www.nber.org/papers/w31003) |
 | GM-262 | Semi-Static Replication of Bermudan/Callable Swaptions via Discount-Bond Options Basket | C | speculative | 1-4 weeks | bloomberg | no | [A semi-static replication approach to efficient hedging and ](https://arxiv.org/abs/2202.01027) |
 | GK-088 | Sell rates convexity when MOVE is rich | D | transfer | about 1 month | paid_other | ? | [Harley Bassman: Convexity Spells Opportunity](https://www.macrovoices.com/podcast-transcripts/1238-harley-bassman-convexity-spells-opportunity) |
