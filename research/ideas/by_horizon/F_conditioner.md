@@ -1,4 +1,4 @@
-# F_conditioner: Conditioners and regime filters (gate or size other trades) (162 verified ideas)
+# F_conditioner: Conditioners and regime filters (gate or size other trades) (165 verified ideas)
 
 
 ## alternative_data (8)
@@ -63,14 +63,16 @@
 | GM-077 | NY Fed Overnight Drift & Asymmetric Inventory-Risk Reversal Conditioner | B | transfer | 30-60 | have_databento | ? | [The Overnight Drift](https://www.newyorkfed.org/research/staff_reports/sr917.html) |
 | GK-013 | September 2024 quarter-end was the largest SOFR gap since 2019 | C | direct | daily conditioner | free | ? | [Monitoring Money Market Dynamics Around Year-end](https://tellerwindow.newyorkfed.org/2025/01/16/monitoring-money-market-dynamics-around-year-end/) |
 
-## cash_rv (5)
+## cash_rv (7)
 
 | id | idea | grade | rel | horizon | data | test now | source |
 |---|---|---|---|---|---|---|---|
+| GM-162 | Hu-Pan-Wang Fitted-Curve Noise Dispersion as Intermediary Capital Stress Gate | A | transfer | daily conditioner | paid_other | no | [Noise as Information for Illiquidity](https://onlinelibrary.wiley.com/doi/10.1111/jofi.12083) |
 | CL-026 | Treasuries cheapen after crises: aggregate richness as a slow regime for spread trades | B | speculative | 1-3 months | paid_other | no | [Treasury Richness](https://www.nber.org/system/files/working_papers/w29081/w29081.pdf) |
 | GK-179 | Treasury curve noise as a market-wide arbitrage-capital gauge | B | transfer | 1-10 sessions | bloomberg | no | [Noise as Information for Illiquidity](https://www.nber.org/papers/w16468) |
 | GK-182 | TIPS-nominal liquidity premium of 30bp, and above 150bp in 2008-09 | B | transfer | weekly conditioner | bloomberg | no | [Return Predictability in the Treasury Market: Real Rates, In](https://www.nber.org/papers/w16892) |
 | GK-305 | Long-maturity convenience is more negative than the bill's | B | speculative | weekly conditioner | bloomberg | no | [Treasury Buybacks and the Convenience Yield](https://www.stlouisfed.org/on-the-economy/2026/nov/treasury-buybacks-convenience-yield) |
+| GM-194 | Transaction-Based vs Indicative-Quote Yield Curve Residual Filter (Bank Indonesia 2026 Transfer) | C | transfer | daily data-hygiene filter | paid_other | no | [Bank Indonesia Perkuat Transmisi Kebijakan melalui Publikasi](https://www.bi.go.id/id/publikasi/ruang-media/news-release/Pages/sp_2811826.aspx) |
 | CX-150 | OFZ knot density as a long-end fit diagnostic | D | speculative | 1-2 sessions | paid_other | no | [Кривая бескупонной доходности государственных облигаций](https://www.cbr.ru/hd_base/zcyc_params/zcyc) |
 
 ## cross_asset (2)
@@ -217,12 +219,13 @@
 | CX-253 | Tax-day repo upper tail versus matched unsecured dispersion | D | speculative | 5-30 from publication | free | yes | [Additional Information about Reference Rates Administered by](https://www.newyorkfed.org/markets/reference-rates/additional-information-about-reference-rates) |
 | GK-319 | China funding-rate identity is DR007, not the policy rate | E | transfer | daily conditioner | free | yes | [【基础知识补充一 同业拆借 R007 DR007】](https://zhuanlan.zhihu.com/p/50328953) |
 
-## swaps_spreads (3)
+## swaps_spreads (4)
 
 | id | idea | grade | rel | horizon | data | test now | source |
 |---|---|---|---|---|---|---|---|
 | GK-172 | OFR residual long Treasury exposure as a swap-trade upper bound | A | transfer | quarterly conditioner | free | no | [Sizing up hedge funds' relative value trades in US Treasurie](https://www.bis.org/publications/sizing-hedge-funds-relative-value-trades-us-treasuries-and-interest-rate-swaps) |
 | GK-173 | Since 2024 the basis book stalled and the swap trade grew the repo | A | transfer | quarterly conditioner | free | no | [Sizing up hedge funds' relative value trades in US Treasurie](https://www.bis.org/publications/sizing-hedge-funds-relative-value-trades-us-treasuries-and-interest-rate-swaps) |
+| GM-152 | BIS Hedge-Fund Swap-Spread RV Trade Sizing & De-Leveraging Cascade Indicator | A | transfer | 1-5 days | bloomberg | no | [Sizing up hedge funds' relative value trades in US Treasurie](https://www.bis.org/publ/qtrpdf/r_qt2512y.htm) |
 | CX-235 | Inflation-premium wedge between two- and ten-year OIS | B | transfer | daily conditioner | bloomberg | no | [Zinsstrukturkurven in der volkswirtschaftlichen Analyse](https://www.bundesbank.de/resource/blob/903520/a520bc8541fc77f8da689e3cc685dfb8/472B63F073F071307366337C94F8C870/2023-01-zinsstrukturkurven-data.pdf) |
 
 ## technical_indicator (2)

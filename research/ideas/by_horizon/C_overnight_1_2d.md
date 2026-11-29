@@ -1,4 +1,4 @@
-# C_overnight_1_2d: Overnight to 2 days (49 verified ideas)
+# C_overnight_1_2d: Overnight to 2 days (50 verified ideas)
 
 
 ## alternative_data (1)
@@ -98,10 +98,11 @@
 | GK-306 | GSE cash around the 18th leans against settlement SOFR | D | transfer | 1 session | free | yes | [US TSYS/OVERNIGHT REPO: Secured Rates Dip Slightly On GSE Ca](https://www.mnimarkets.com/articles/secured-rates-dip-slightly-on-gse-cash-inflow-1787160786953) |
 | GK-301 | Korean CD up while KTB yields fall is a local funding split | E | speculative | 1 session | free | yes | [국고채 금리, 국내 증시 급락과 입찰 수요 호조에 일제히 하락 마감](https://www.specialtimes.co.kr/news/articleView.html?idxno=486149) |
 
-## swaps_spreads (1)
+## swaps_spreads (2)
 
 | id | idea | grade | rel | horizon | data | test now | source |
 |---|---|---|---|---|---|---|---|
+| GM-136 | Hedge Fund Swap-Spread Arbitrage Footprint ($305B) Unwind Fragility Signal | A | direct | 1-3 days | bloomberg | no | [Decomposing Hedge Funds' U.S. Treasury Exposures](https://www.federalreserve.gov/econres/notes/feds-notes/decomposing-hedge-funds-u-s-treasury-exposures-20260622.html) |
 | CX-130 | Delivery-date invoice swap box | D | speculative | 1-2 sessions | paid_other | no | [Treasury Invoice Swaps Contract Specifications](https://www.cmegroup.com/trading/interest-rates/files/treasury-invoice-contract-specifications.pdf) |
 
 ## vol_options (1)

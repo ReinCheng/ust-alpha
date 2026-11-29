@@ -1,4 +1,4 @@
-# E_weeks_plus: Weeks or longer (18 verified ideas)
+# E_weeks_plus: Weeks or longer (25 verified ideas)
 
 
 ## auction_supply (1)
@@ -16,7 +16,7 @@
 | GK-198 | When China yields sit below the 3% notional, the short bond is CTD | C | transfer | while the yield gap persists | paid_other | no | [2024年我国国债期货市场运行报告](https://finance.sina.com.cn/money/bond/2025-04-18/doc-inetqqsv2432211.shtml) |
 | GK-285 | Official ownership of the incoming CTD widens calendar-spread vol | D | transfer | 20-40 sessions | free | no | [市中残が少ない10年366回債がチーペスト銘柄になる問題についてのメモ](https://note.com/hattori0819/n/n8c690f5f6c4c) |
 
-## cash_rv (4)
+## cash_rv (7)
 
 | id | idea | grade | rel | horizon | data | test now | source |
 |---|---|---|---|---|---|---|---|
@@ -24,12 +24,22 @@
 | GK-180 | Asset-swapped TIPS versus nominals can gap by more than $20 | A | transfer | weeks to months | bloomberg | no | [The TIPS-Treasury Bond Puzzle](https://www.gsb.stanford.edu/faculty-research/publications/tips-treasury-bond-puzzle) |
 | GK-181 | Nominals stayed rich to asset-swapped TIPS almost all the time | A | transfer | weeks | bloomberg | no | [The TIPS-Treasury Bond Puzzle](https://www.gsb.stanford.edu/faculty-research/publications/tips-treasury-bond-puzzle) |
 | GK-188 | TIPS interest strips cannot reconstitute a nominal | A | speculative | package | free | no | [31 CFR 356.31 How does the STRIPS program work?](https://www.law.cornell.edu/cfr/text/31/356.31) |
+| GM-134 | TIPS-Treasury Inflation Basis (ILS Minus Breakeven) Arbitrage | A | transfer | 1-6 weeks | bloomberg | no | [Exploring the TIPS-Treasury Valuation Puzzle](https://libertystreeteconomics.newyorkfed.org/2024/07/exploring-the-tips-treasury-valuation-puzzle/) |
+| GM-140 | Three-Component TIPS Real-Yield Liquidity Discount Mean Reversion | A | transfer | 2-8 weeks | bloomberg | no | [Tips from TIPS: The Informational Content of Treasury Inflat](https://www.federalreserve.gov/pubs/feds/2010/201019/201019pap.pdf) |
+| GM-163 | Old-OTR vs New-OTR 30-Year Auction-Cycle Roll Convergence Trade | A | transfer | 4-12 weeks | paid_other | no | [The bond/old-bond spread](https://www.sciencedirect.com/science/article/pii/S0304405X02002076) |
 
 ## cross_asset (1)
 
 | id | idea | grade | rel | horizon | data | test now | source |
 |---|---|---|---|---|---|---|---|
 | GK-207 | Ultra-long futures existed in only six countries before Korea's 30y | D | speculative | first year | paid_other | no | [한국거래소 30년 국채선물 상장…단기·장기·초장기 현선물 라인업 완성](https://news.einfomax.co.kr/news/articleView.html?idxno=4300043) |
+
+## curve_rv (2)
+
+| id | idea | grade | rel | horizon | data | test now | source |
+|---|---|---|---|---|---|---|---|
+| GM-160 | ACM Term-Premium Regime-Timed Curve & Duration Factor Strategy | C | transfer | 1-4 weeks | free | yes | [Trading the Term Premium](https://ssrn.com/abstract=4324696) |
+| GM-166 | Curve-Inversion Sign Flip of Roll-Down Carry Cushion in Butterfly & Curve Selection | D | transfer | 1-4 weeks | free | yes | [Not All Carry Is Created Equal](https://bondvigilantes.com/blog/2026/11/not-all-carry-is-created-equal/) |
 
 ## positioning_flows (2)
 
@@ -45,7 +55,7 @@
 | CL-023 | Fed Funds futures carry a predictable, countercyclical risk premium | A | transfer | 1-3 months | databento_buy | no | [Futures Prices as Risk-Adjusted Forecasts of Monetary Policy](https://www.frbsf.org/research-and-insights/publications/working-papers/2006/09/futures-prices-as-risk-adjusted-forecasts-of-monetary-policy/) |
 | CX-207 | Stress-dependent correction to Fed funds futures forecasts | B | transfer | 2-6 weeks | databento_buy | no | [Monetary policy expectation errors](https://www.bis.org/publications/working-paper-996-monetary-policy-expectation-errors) |
 
-## swaps_spreads (4)
+## swaps_spreads (6)
 
 | id | idea | grade | rel | horizon | data | test now | source |
 |---|---|---|---|---|---|---|---|
@@ -53,3 +63,5 @@
 | CL-027 | Primary-dealer net Treasury positions drive swap spreads in the net-long regime | A | speculative | 1-4 weeks | paid_other | no | [Intermediary Balance Sheets and the Treasury Yield Curve](https://nber.org/papers/w30222) |
 | GK-174 | April 2025 swap-trade unwind was about 11 percent | A | transfer | 1-4 weeks | free | no | [Sizing up hedge funds' relative value trades in US Treasurie](https://www.bis.org/publications/sizing-hedge-funds-relative-value-trades-us-treasuries-and-interest-rate-swaps) |
 | GK-177 | Treasury minus OIS as an inconvenience yield, not a credit spread | A | transfer | 1-8 weeks | bloomberg | no | [Treasury Inconvenience Yields during the COVID-19 Crisis](https://www.nber.org/papers/w27416) |
+| GM-135 | Signed Dealer-Inventory Regime Switching for Negative Swap Spreads | A | transfer | 1-4 weeks | bloomberg | no | [Understanding the “Inconvenience” of U.S. Treasury Bonds](https://libertystreeteconomics.newyorkfed.org/2023/02/understanding-the-inconvenience-of-u-s-treasury-bonds/) |
+| GM-154 | USD FX Basis vs US Treasury Convenience Decoupling Driven by Relative Debt Supply | A | transfer | multi-week | bloomberg | no | [Decoupling Dollar and Treasury Privilege](https://www.nber.org/papers/w35000) |

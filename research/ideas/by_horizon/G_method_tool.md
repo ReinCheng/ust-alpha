@@ -1,4 +1,4 @@
-# G_method_tool: Methods, tools and data (not a trade by themselves) (48 verified ideas)
+# G_method_tool: Methods, tools and data (not a trade by themselves) (50 verified ideas)
 
 
 ## alternative_data (1)
@@ -16,12 +16,19 @@
 | GK-143 | Basis improvement is not the P&L if DV01 is unmatched | D | transfer | daily conditioner | bloomberg | no | [国债期货 CTD 期现基差套利策略](https://docs.dolphindb.com/zh/tutorials/treasury_futures_ctd_basis_arbitrage.html) |
 | GM-037 | Automatic-Differentiation Bond-Future Basis & Key-Rate Risk Engine (Rateslib) | D | direct | 5-60 | databento_buy | ? | [Rateslib: A Fixed Income Library for Python](https://github.com/attack68/rateslib) |
 
-## curve_rv (2)
+## cash_rv (1)
+
+| id | idea | grade | rel | horizon | data | test now | source |
+|---|---|---|---|---|---|---|---|
+| GM-175 | Open-Source Nelson-Siegel-Svensson Curve Fitter for Systematic CUSIP Yield Residuals | D | transfer | 3-15 days | free | yes | [nelson_siegel_svensson](https://github.com/luphord/nelson_siegel_svensson) |
+
+## curve_rv (3)
 
 | id | idea | grade | rel | horizon | data | test now | source |
 |---|---|---|---|---|---|---|---|
 | GM-036 | DRIFT Duration-Neutral Mean-Reverting Treasury Futures Portfolio | D | direct | 15-60 | have_databento | ? | [TreasuryFutureTrading (DRIFT Model)](https://github.com/jerryxyx/TreasuryFutureTrading) |
 | GM-038 | Numba Systematic Yield-Curve Long/Short Backtesting Suite | D | direct | 15-60 | have_databento | ? | [quant-research-backtester](https://github.com/hocine-chabane/quant-research-backtester) |
+| GM-174 | Hagan-West Monotone-Convex Curve Calibration & Cross-Market Bund/UST Basis Engine | D | transfer | daily analytics / signal engine | bloomberg | no | [yield-curve-bootstrap](https://github.com/tancredeg/yield-curve-bootstrap) |
 
 ## event_macro (1)
 

@@ -1,4 +1,4 @@
-# A_intraday_5_60m: Intraday 5-60 min (core 5-30 min book) (252 verified ideas)
+# A_intraday_5_60m: Intraday 5-60 min (core 5-30 min book) (253 verified ideas)
 
 
 ## alternative_data (11)
@@ -132,7 +132,7 @@
 | GK-102 | Do not trade bonds off crude alone | E | speculative | 15-30 | have_databento | ? | [The bond market is NOT about crude prices](https://x.com/biancoresearch/status/2120140578042310945) |
 | GK-149 | A quiet Bund drift can still be a risk-off reflex | E | speculative | 30-60 | have_databento | yes | [Bund-Future: Ruhiges Hoch – aber kein neuer Trend](https://www.wallstreet-online.de/nachricht/20527710-carsten-stork-bund-future-ruhiges-trend) |
 
-## curve_rv (10)
+## curve_rv (11)
 
 | id | idea | grade | rel | horizon | data | test now | source |
 |---|---|---|---|---|---|---|---|
@@ -146,6 +146,7 @@
 | GM-086 | Executable Bid-Ask Triangular Arbitrage Parity Across Three Curve Tenors | D | transfer | 5-30 | have_databento | yes | [Треугольный арбитраж](https://www.mql5.com/ru/articles/3150) |
 | GK-066 | Gilt desk marks the curve off the CTD | E | speculative | 5-15 | bloomberg | ? | [Bond price conventions](https://www.trade2win.com/threads/bond-price-conventions.53592/) |
 | GK-101 | Term premium can keep steepening | E | speculative | 15-30 | bloomberg | ? | [Long bonds are not offering big juice](https://x.com/MacroAlf/status/1953336391875580368) |
+| GM-173 | Globex Intraday Spread Triad (NOB / FIT / TUT) Relative-Slope Reversion | E | direct | 10-30 | have_databento | yes | [Treasury Futures (ZB/ZN): The Complete Trading Guide](https://nexusfi.com/a/instruments/treasury-futures-zb-zn) |
 
 ## event_macro (25)
 

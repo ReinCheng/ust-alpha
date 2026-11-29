@@ -1,4 +1,4 @@
-# D_multiday_3_10d: Multi-day, 3-10 days (73 verified ideas)
+# D_multiday_3_10d: Multi-day, 3-10 days (82 verified ideas)
 
 
 ## alternative_data (1)
@@ -15,7 +15,7 @@
 | CX-109 | Relative free-float growth in 7s and 20s | C | transfer | 3-10 sessions | paid_other | no | [Report to the Secretary of the Treasury from the Treasury Bo](https://home.treasury.gov/news/press-releases/jy0308) |
 | CX-153 | Odd-lot residual after a sovereign switch auction | D | transfer | 3-10 sessions | paid_other | no | [Procedury przetargowe](https://www.gov.pl/web/finanse/procedury-przetargowe1) |
 
-## basis_repo (24)
+## basis_repo (25)
 
 | id | idea | grade | rel | horizon | data | test now | source |
 |---|---|---|---|---|---|---|---|
@@ -25,6 +25,7 @@
 | GK-190 | JGB seller chooses the deliverable bond | B | transfer | life of the contract | free | no | [国債（JGB）先物 制度概要](https://www.jpx.co.jp/derivatives/products/jgb/jgb-futures/01.html) |
 | GK-191 | JGB notional coupons differ, and a new bond can miss the issue cutoff | B | transfer | at auction and listing | free | no | [国債（JGB）先物 制度概要](https://www.jpx.co.jp/derivatives/products/jgb/jgb-futures/01.html) |
 | GK-208 | Korea 30y futures are cash-settled on two named bonds | B | transfer | until the next bond designation | free | no | [30년국채선물](https://www.krx.co.kr/contents/OPN/01/01040506/OPN01040506.jsp) |
+| GM-184 | Conversion-Factor Deviation Quality/Timing/EOM Option Pricing (China T-Futures Transfer) | B | transfer | 3-15 days | bloomberg | no | [Embedded theoretical quality option pricing in Treasury bond](https://doi.org/10.1002/ijfe.3006) |
 | CX-124 | Cross-margin eligibility as a basis hurdle shock | C | transfer | 3-10 sessions | paid_other | no | [How the U.S. Treasury Futures Market and the Basis Trade Cou](https://www.chicagofed.org/publications/chicago-fed-letter/2026/517) |
 | GK-196 | Expected funding looseness lifts the China calendar | C | transfer | roll window | paid_other | no | [跨期价差系列专题一：理论定价与影响因子](https://www.sohu.com/a/789205147_121118710) |
 | GK-197 | Wide front net basis makes shorts roll first and the calendar widen | C | transfer | roll window | paid_other | no | [跨期价差系列专题一：理论定价与影响因子](https://www.sohu.com/a/789205147_121118710) |
@@ -50,7 +51,7 @@
 |---|---|---|---|---|---|---|---|
 | GK-311 | Quarter-end repo withdrawal starts 2 to 3 days ahead | B | transfer | 2-10 days | free | yes | [Window dressing of regulatory metrics: Evidence from repo ma](https://www.sciencedirect.com/science/article/abs/pii/S1042957324000147) |
 
-## cash_rv (12)
+## cash_rv (19)
 
 | id | idea | grade | rel | horizon | data | test now | source |
 |---|---|---|---|---|---|---|---|
@@ -59,11 +60,18 @@
 | GK-162 | Principal STRIPS trade richer and in larger size than coupon STRIPS | A | transfer | 5-20 sessions | bloomberg | no | [Stripping STRIPs Trading Activity](https://libertystreeteconomics.newyorkfed.org/2026/08/stripping-strips-trading-activity/) |
 | GK-187 | Coupon STRIPS of one maturity are fungible; principal STRIPS are not | A | speculative | package | free | no | [31 CFR 356.31 How does the STRIPS program work?](https://www.law.cornell.edu/cfr/text/31/356.31) |
 | GK-189 | Reconstitution needs the principal and every remaining coupon | A | speculative | package | bloomberg | no | [31 CFR 356.31 How does the STRIPS program work?](https://www.law.cornell.edu/cfr/text/31/356.31) |
+| GM-131 | First-Off-the-Run Seasoning Spread & Bid-Ask Jump Gate | A | transfer | 3-15 days | paid_other | no | [Liquidity and Trading Dynamics in the Off-the-Run U.S. Treas](https://www.newyorkfed.org/research/staff_reports/sr1170.html) |
+| GM-133 | STRIPS Reconstitution & Zero-Coupon Principal vs Coupon-Bond Convexity Arbitrage | A | transfer | 3-10 days | paid_other | no | [Stripping STRIPs Trading Activity](https://libertystreeteconomics.newyorkfed.org/2026/08/stripping-strips-trading-activity/) |
+| GM-138 | Fed Reserve-Management T-Bill Purchases Compressing Bill-vs-SOFR Spread | A | transfer | 1-5 days | bloomberg | no | [Repo Markets and the Fed's Balance Sheet: Implications for M](https://www.federalreserve.gov/econres/notes/feds-notes/repo-markets-and-the-feds-balance-sheet-implications-for-monetary-policy-implementation-20260826.html) |
+| GM-153 | Stablecoin Net Issuance Flows Compressing 3-Month T-Bill Yields vs SOFR/OIS | A | transfer | 2-10 days | free | no | [Stablecoins and Safe Asset Prices](https://www.bis.org/publ/work1270.htm) |
+| GM-159 | Kernel Ridge Regression (KR) Nonparametric Discount-Curve CUSIP Residuals | A | transfer | 2-10 days | paid_other | no | [Stripping the Discount Curve — A Robust Machine Learning App](https://ssrn.com/abstract=4058150) |
+| GM-183 | JGB 7-Year CTD Curve Kink Transfer to UST 7-Year / TY Deliverable Sector | A | transfer | 3-10 days | free | yes | [Market Operations in Fiscal 2022](https://www.boj.or.jp/en/research/brp/mor/data/mor230908.pdf) |
 | CX-112 | Principal STRIPS demand and parent-bond float | B | transfer | 3-10 sessions | paid_other | no | [Stripping STRIPs Trading Activity](https://libertystreeteconomics.newyorkfed.org/2026/08/stripping-strips-trading-activity/) |
 | CX-114 | Age-matched TIPS residual against nominals | B | transfer | 3-10 sessions | paid_other | no | [The TIPS Liquidity Premium](https://www.fedinprint.org/item/fedfwp/9040/original) |
 | CX-116 | MMF reinvestment by bill maturity bucket | B | transfer | 3-10 sessions | paid_other | no | [Money market funds and the pricing of near-money assets](https://www.bis.org/publications/working-paper-1096-money-market-funds-and-pricing-near-money-assets) |
 | CX-139 | When-issued financing residue after auction concession | B | transfer | 3-5 sessions | paid_other | no | [Treasury Issuance and Dealer Balance Sheets](https://www.federalreserve.gov/econres/notes/feds-notes/treasury-issuance-and-dealer-balance-sheets-20261030.html) |
 | CX-215 | Money-fund bill reinvestment by maturity bucket | B | transfer | 3-10 sessions | paid_other | no | [Money market funds and the pricing of near-money assets](https://www.bis.org/publications/working-paper-1096-money-market-funds-and-pricing-near-money-assets) |
+| GM-161 | Coupon STRIPS (C-STRIPS) vs Principal STRIPS (P-STRIPS) Same-Date Yield Wedge | B | transfer | 5-20 days | paid_other | no | [Yield differences between coupon and principal STRIPS](https://www.emerald.com/insight/content/doi/10.1108/MF-08-2013-0217/full/html) |
 | CX-144 | OAT fungibility as a principal-STRIPS control | D | transfer | 3-10 sessions | paid_other | no | [Les OAT démembrées (STRIPS)](https://www.aft.gouv.fr/fr/oat-demembrees-strips) |
 | CX-151 | Reopening path to target issue size | D | transfer | 3-10 sessions | paid_other | no | [Financieringsbeleid](https://www.dsta.nl/onderwerpen/f/financieringsbeleid) |
 
@@ -112,13 +120,14 @@
 | CX-239 | Funding wedge when a client cohort gains clearing access | D | transfer | 3-10 sessions | paid_other | no | [N. 48 - Il ruolo fondamentale del mercato repo e delle contr](https://www.bancaditalia.it/pubblicazioni/mercati-infrastrutture-e-sistemi-di-pagamento/approfondimenti/2024-048/index.html) |
 | GK-318 | Empty RRP makes the next TGA build a reserve event | E | speculative | 1-5 days | free | yes | [What to Watch Into Year-End](https://x.com/SovereignChainA/status/2126266966390526356) |
 
-## swaps_spreads (11)
+## swaps_spreads (12)
 
 | id | idea | grade | rel | horizon | data | test now | source |
 |---|---|---|---|---|---|---|---|
 | GK-167 | SLR raises the swap-spread level that pays dealers to enter | A | transfer | 5-20 sessions | bloomberg | no | [Negative Swap Spreads](https://www.newyorkfed.org/research/epr/2018/EPR_2018_negative-swap-spreads_boyarchenko) |
 | GK-186 | Split funding shocks from specialist balance-sheet shocks | A | transfer | 1-10 sessions | bloomberg | no | [Segmented Arbitrage](https://www.hbs.edu/faculty/Pages/item.aspx?num=65867) |
 | GK-279 | FHLBs leaving fed funds pull EFFR up when repo is rich | A | transfer | 3-10 days | free | no | [Money Market Conditions and the Federal Reserve's Balance Sh](https://www.newyorkfed.org/newsevents/speeches/2025/per251112) |
+| GM-155 | Arbitrage-Free SOFR Swap-Spread Fair-Value Residual (Repo Cost & Basel III Decomposition) | A | transfer | 3-15 days | bloomberg | no | [The Treasury — SOFR Swap Spread Puzzle Explained](https://www.worldscientific.com/doi/abs/10.1142/S2010139226500011) |
 | CX-115 | Sovereign-risk gate for the inflation basis | B | transfer | 3-10 sessions | paid_other | no | [Exploring the TIPS‑Treasury Valuation Puzzle](https://libertystreeteconomics.newyorkfed.org/2024/07/exploring-the-tips-treasury-valuation-puzzle/) |
 | CX-132 | Swap-versus-futures basis substitution | B | transfer | 3-10 sessions | paid_other | no | [Sizing up hedge funds' relative value trades in US Treasurie](https://www.bis.org/publications/qr-202512/sizing-hedge-funds-relative-value-trades-us-treasuries-and-interest-rate-swaps) |
 | CX-203 | Volatility-conditioned SR3–OIS convexity wedge | B | transfer | 3-10 sessions | paid_other | no | [Dynamic term structure models for SOFR futures](https://researchprofiles.ku.dk/en/publications/dynamic-term-structure-models-for-sofr-futures/) |

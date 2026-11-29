@@ -10,6 +10,8 @@ from __future__ import annotations
 import argparse
 import sys
 
+import pandas as pd
+
 from ustalpha.config import REPO_ROOT
 from ustalpha.ideas.catalog import PASS, load_checks, load_jsonl
 
@@ -52,6 +54,15 @@ def main() -> int:
     a = ap.parse_args()
     ideas = {i.id: i for i in load_jsonl(IDEAS / "raw" / f"{a.agent}_r{a.round}.jsonl")}
     chk = load_checks(IDEAS / "verification" / f"{a.agent}_r{a.round}.csv")
+    man_path = IDEAS / "verification" / "manual.csv"
+    if man_path.is_file():  # Claude's browser/API checks override the robot's verdict
+        man = pd.read_csv(man_path, dtype=str, keep_default_na=False).drop_duplicates(
+            "id", keep="last"
+        )
+        man = man.set_index("id")
+        hit = chk["id"].isin(man.index)
+        chk.loc[hit, "verdict"] = chk.loc[hit, "id"].map(man["verdict"])
+        chk.loc[hit, "note"] = "Claude checked by hand: " + chk.loc[hit, "id"].map(man["note"])
     bad = chk[~chk["verdict"].isin(PASS)]
     out_dir = IDEAS / "feedback"
     out_dir.mkdir(exist_ok=True)
