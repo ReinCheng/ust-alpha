@@ -65,12 +65,21 @@ Fetch = Callable[[str], Page]
 
 
 # --------------------------------------------------------------------------- text utils
+# Han, kana and hangul are written without spaces: treat each character as one token so that
+# exact and fuzzy matching work the same way as for space-separated languages.
+_CJK = re.compile(r"([\u3040-\u30ff\u3400-\u4dbf\u4e00-\u9fff\uac00-\ud7af\uf900-\ufaff])")
+
+
 def normalize(s: str) -> str:
-    """Lowercase, NFKC, unify quotes/dashes, keep only alphanumerics separated by spaces."""
+    """Lowercase, NFKC, unify quotes/dashes; keep letters and digits of any script as tokens.
+
+    Latin/Cyrillic/... words are tokens; every CJK character is its own token.
+    """
     s = unicodedata.normalize("NFKC", s).lower()
     s = s.replace("ﬁ", "fi").replace("ﬂ", "fl")
     s = re.sub(r"-\s*\n\s*", "", s)  # de-hyphenate PDF line breaks
-    return " ".join(re.findall(r"[a-z0-9]+", s))
+    s = _CJK.sub(r" \1 ", s)
+    return " ".join(re.findall(r"[^\W_]+", s))
 
 
 def quote_match(quote: str, text: str) -> QuoteMatch:
@@ -141,6 +150,21 @@ class _TextExtractor(HTMLParser):
             self.parts.append(data)
 
 
+def decode_html(body: bytes, content_type: str = "") -> str:
+    """Decode with the charset from the header or <meta>, else UTF-8 (GBK, Shift_JIS, EUC-KR)."""
+    m = re.search(r"charset=[\"']?([\w-]+)", content_type, re.I) or re.search(
+        rb"<meta[^>]+charset=[\"']?([\w-]+)", body[:4096], re.I
+    )
+    enc = m.group(1) if m else "utf-8"
+    enc = enc.decode("ascii", "replace") if isinstance(enc, bytes) else enc
+    if enc.lower() in {"gb2312", "gbk"}:
+        enc = "gb18030"  # superset; avoids errors on characters outside GB2312
+    try:
+        return body.decode(enc, errors="replace")
+    except LookupError:
+        return body.decode("utf-8", errors="replace")
+
+
 def page_text(page: Page) -> str:
     """Readable text of a fetched page (HTML, PDF, JSON, plain text)."""
     body = page.body
@@ -154,7 +178,7 @@ def page_text(page: Page) -> str:
             return "\n".join((p.extract_text() or "") for p in reader.pages[:80])
         except Exception:
             return ""
-    raw = body.decode("utf-8", errors="replace")
+    raw = decode_html(body, page.content_type)
     if "json" in page.content_type:
         return raw
     if "html" in page.content_type or raw.lstrip()[:1] == "<":

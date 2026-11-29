@@ -6,6 +6,7 @@ from ustalpha.ideas.schema import Idea, extract_jsonl, parse_ideas
 from ustalpha.ideas.verify import (
     Page,
     check_identifier,
+    decode_html,
     normalize,
     quote_match,
     resolve_fetch_url,
@@ -157,3 +158,14 @@ def test_bot_challenge_page_is_unverifiable_not_a_failure() -> None:
     )
     fetch = fake_fetch({"https://example.org/paper": html("https://example.org/paper", challenge)})
     assert verify_idea(idea(), fetch).verdict == "unverifiable"
+
+
+def test_normalize_keeps_cjk_and_matches_quotes() -> None:
+    assert normalize("国债期货 T2509") == "国 债 期 货 t2509"
+    assert quote_match("日内策略", "这是国债期货的日内策略研究") == "exact"
+    assert quote_match("債券先物の日中取引", "長期国債先物の日中取引について") == "near"
+
+
+def test_decode_html_uses_meta_charset() -> None:
+    body = '<html><meta charset="gbk"><p>国债期货</p></html>'.encode("gbk")
+    assert "国债期货" in decode_html(body)
