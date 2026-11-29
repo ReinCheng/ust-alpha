@@ -37,3 +37,14 @@ def test_fetch_daily_tlt() -> None:
         "TLT", "1d", pd.Timestamp("2026-11-01", tz="UTC"), pd.Timestamp("2026-11-10", tz="UTC")
     )
     assert len(df) >= 5
+
+
+def test_naive_intraday_index_is_rejected() -> None:
+    raw = pd.DataFrame(
+        {"Open": [1.0], "High": [1.0], "Low": [1.0], "Close": [1.0], "Volume": [10]},
+        index=pd.DatetimeIndex(["2026-11-02 09:30"]),
+    )
+    with pytest.raises(ValueError, match="naive intraday"):
+        tidy(raw, "ES=F", "1m")
+    daily = tidy(raw, "ES=F", "1d")  # daily dates are allowed
+    assert str(daily["ts_utc"].iloc[0].tz) == "UTC"

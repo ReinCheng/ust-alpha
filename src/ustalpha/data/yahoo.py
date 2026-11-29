@@ -76,6 +76,11 @@ def tidy(raw: pd.DataFrame, symbol: str, interval: str) -> pd.DataFrame:
         df.columns = df.columns.get_level_values(0)
     df = df.rename(columns=str.lower)
     idx = pd.DatetimeIndex(df.index)
+    if idx.tz is None and interval != "1d":
+        # a naive intraday index could be exchange-local or UTC; guessing would shift every bar
+        msg = f"naive intraday index for {symbol} ({interval}); refusing to guess its time zone"
+        raise ValueError(msg)
+    # daily bars are dates: stamped at 00:00 UTC, so bar_end (+1 day) falls after the US close
     ts = idx.tz_localize("UTC") if idx.tz is None else idx.tz_convert("UTC")
     out = pd.DataFrame(
         {

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import re
 from collections.abc import Sequence
 from datetime import date
 
@@ -52,24 +53,28 @@ def signed_flow_coverage(start: date, end: date, src: DatabentoLocal | None = No
     root = s.root.expanduser()
     bbo = f"{root / s.bbo}/**/*.parquet"
     bars = f"{root / s.bars}/**/*.parquet"
-    sql = f"""
+    # every traded second stays in the denominator (LEFT JOIN); signed = side known (A/B)
+    sql = """
         WITH b AS (SELECT symbol, ts_utc, last_trade_sz, last_trade_side
-                   FROM read_parquet('{bbo}', hive_partitioning = 1)
+                   FROM read_parquet(?, hive_partitioning = 1)
                    WHERE session_date BETWEEN ? AND ?),
              o AS (SELECT symbol, bar_end_utc, volume
-                   FROM read_parquet('{bars}', hive_partitioning = 1)
+                   FROM read_parquet(?, hive_partitioning = 1)
                    WHERE session_date BETWEEN ? AND ? AND volume > 0)
         SELECT o.symbol,
-               sum(o.volume)                                   AS volume,
-               sum(b.last_trade_sz)                            AS last_trade_volume,
-               sum(b.last_trade_sz) / sum(o.volume)            AS coverage,
-               avg(CASE WHEN b.last_trade_side IN ('A','B') THEN 1 ELSE 0 END) AS side_known
-        FROM o JOIN b ON o.symbol = b.symbol AND o.bar_end_utc = b.ts_utc
+               sum(o.volume)                                              AS volume,
+               coalesce(sum(b.last_trade_sz), 0)                          AS last_trade_volume,
+               coalesce(sum(CASE WHEN b.last_trade_side IN ('A','B')
+                                 THEN b.last_trade_sz END), 0)            AS signed_volume,
+               coalesce(sum(b.last_trade_sz), 0) / sum(o.volume)          AS coverage,
+               coalesce(sum(CASE WHEN b.last_trade_side IN ('A','B')
+                                 THEN b.last_trade_sz END), 0) / sum(o.volume) AS signed_coverage
+        FROM o LEFT JOIN b ON o.symbol = b.symbol AND o.bar_end_utc = b.ts_utc
         GROUP BY 1 ORDER BY 1
     """
     con = _con()
     try:
-        return con.execute(sql, [start, end, start, end]).df()
+        return con.execute(sql, [bbo, start, end, bars, start, end]).df()
     finally:
         con.close()
 
@@ -131,18 +136,26 @@ def window_volume_share(
 
     Returns:
         Rows per (symbol, day type) with the mean share (%) per window and day counts.
-        Month-end = last session of each calendar month in the panel.
+        Month-end = last session of each complete calendar month in the panel.
     """
     s = src or source()
+    for name, (a, b) in windows.items():
+        if not re.fullmatch(r"[A-Za-z0-9_:\-]{1,32}", name) or not (0 <= int(a) <= int(b) < 1440):
+            msg = f"bad window {name!r}: {(a, b)}"
+            raise ValueError(msg)
     sums = ",\n".join(
-        f'sum(CASE WHEN minute_of_day_et BETWEEN {a} AND {b} THEN volume END) AS "w_{name}"'
+        f"sum(CASE WHEN minute_of_day_et BETWEEN {int(a)} AND {int(b)} THEN volume END)"
+        f' AS "w_{name}"'
         for name, (a, b) in windows.items()
     )
     means = ",\n".join(f'round(avg("w_{name}" / tot) * 100, 2) AS "{name}"' for name in windows)
     sql = f"""
         WITH p AS (SELECT * FROM read_parquet(?) WHERE NOT is_outage_day),
              me AS (SELECT max(session_date) AS d FROM p
-                    GROUP BY date_trunc('month', session_date)),
+                    GROUP BY date_trunc('month', session_date)
+                    -- the panel's last month may be truncated: its last day is not a month-end
+                    HAVING date_trunc('month', max(session_date))
+                           < (SELECT date_trunc('month', max(session_date)) FROM p)),
              v AS (SELECT symbol, session_date, sum(volume) AS tot, {sums}
                    FROM p GROUP BY 1, 2)
         SELECT symbol,

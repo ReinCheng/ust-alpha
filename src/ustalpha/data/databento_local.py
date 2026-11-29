@@ -5,6 +5,7 @@ Source layout and audit: ``docs/DATA.md``. Nothing here writes to that directory
 
 from __future__ import annotations
 
+import re
 from collections.abc import Sequence
 from datetime import date
 from pathlib import Path
@@ -20,6 +21,17 @@ PANEL_KEY_COLUMNS = ("symbol", "session_date", "contract", "bar_end_utc")
 def source() -> DatabentoLocal:
     """Configured Databento source (paths expanded)."""
     return load_data_sources().databento_signal_research
+
+
+_IDENT = re.compile(r"^[A-Za-z_][A-Za-z0-9_]*$")
+
+
+def quote_ident(name: str) -> str:
+    """Validate a column name and quote it for SQL (column names are never interpolated raw)."""
+    if not _IDENT.match(name):
+        msg = f"invalid column name {name!r}"
+        raise ValueError(msg)
+    return f'"{name}"'
 
 
 def available(src: DatabentoLocal | None = None) -> bool:
@@ -56,12 +68,19 @@ def load_panel_1m(
     if not path.is_file():
         msg = f"panel not found: {path}"
         raise FileNotFoundError(msg)
+    if symbols is not None and not list(symbols):
+        msg = "symbols is an empty list; pass None for all configured symbols"
+        raise ValueError(msg)
     syms = list(symbols or s.symbols)
     unknown = set(syms) - set(s.symbols)
     if unknown:
         msg = f"unknown symbols {sorted(unknown)}; configured: {list(s.symbols)}"
         raise ValueError(msg)
-    cols = "*" if columns is None else ", ".join(dict.fromkeys([*PANEL_KEY_COLUMNS, *columns]))
+    cols = (
+        "*"
+        if columns is None
+        else ", ".join(quote_ident(c) for c in dict.fromkeys([*PANEL_KEY_COLUMNS, *columns]))
+    )
     con = duckdb.connect()
     try:
         con.execute("SET TimeZone='UTC'")

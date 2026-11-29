@@ -36,3 +36,9 @@ def test_one_tick_zn_in_pbps() -> None:
 def test_dv01_must_be_positive() -> None:
     with pytest.raises(ValueError, match="positive"):
         pbps_to_bp(1.0, 100.0, 0.0, 100_000.0)
+
+
+def test_unverified_spec_needs_opt_in() -> None:
+    with pytest.raises(ValueError, match="unverified"):
+        spec("Z3N")
+    assert spec("Z3N", allow_unverified=True).root == "Z3N"

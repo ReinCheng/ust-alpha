@@ -56,13 +56,23 @@ TREASURY_FUTURES: Final[dict[str, FuturesSpec]] = {
 }
 
 
-def spec(root: str) -> FuturesSpec:
-    """Return the spec for a CME root (``"ZN"``) or raise ``KeyError``."""
+def spec(root: str, *, allow_unverified: bool = False) -> FuturesSpec:
+    """Return the spec for a CME root (``"ZN"``).
+
+    Raises:
+        KeyError: unknown root.
+        ValueError: the spec is not yet verified against the CME rulebook (pass
+            ``allow_unverified=True`` only for exploratory work, never for P&L).
+    """
     try:
-        return TREASURY_FUTURES[root]
+        s = TREASURY_FUTURES[root]
     except KeyError:
         msg = f"unknown Treasury futures root {root!r}; known: {sorted(TREASURY_FUTURES)}"
         raise KeyError(msg) from None
+    if not s.verified and not allow_unverified:
+        msg = f"{root} contract spec is unverified (tick/face); check the CME rulebook first"
+        raise ValueError(msg)
+    return s
 
 
 def pbps_to_bp(
