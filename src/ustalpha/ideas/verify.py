@@ -8,11 +8,14 @@ unit-testable offline.
 
 from __future__ import annotations
 
+import datetime as dt
 import hashlib
 import io
 import json
+import os
 import re
 import ssl
+import threading
 import unicodedata
 import urllib.error
 import urllib.request
@@ -220,30 +223,44 @@ def http_fetch(url: str, timeout: float = 60.0) -> Page:
     return p
 
 
+CACHE_STATUSES = frozenset({200, 404, 410})  # stable answers; 403/429/5xx are retried next run
+
+
 def cached_fetch(cache_dir: Path, fetch: Fetch = http_fetch) -> Fetch:
-    """Wrap ``fetch`` with an on-disk cache (keyed by URL hash)."""
+    """Wrap ``fetch`` with an on-disk cache keyed by URL hash.
+
+    Only stable answers (200, 404, 410) are cached, so a page that was blocked or erroring is
+    fetched again next time. Writes are atomic (temp file + rename) and one lock per key keeps
+    the 12 verifier threads from writing the same entry at once.
+    """
     cache_dir.mkdir(parents=True, exist_ok=True)
+    locks: dict[str, threading.Lock] = {}
+    guard = threading.Lock()
+
+    def _atomic(path: Path, data: bytes) -> None:
+        tmp = path.with_suffix(path.suffix + f".{threading.get_ident()}.tmp")
+        tmp.write_bytes(data)
+        os.replace(tmp, path)
 
     def _f(url: str) -> Page:
         key = hashlib.sha256(url.encode()).hexdigest()[:24]
-        meta, blob = cache_dir / f"{key}.json", cache_dir / f"{key}.bin"
-        if meta.is_file() and blob.is_file():
-            m = json.loads(meta.read_text())
-            return Page(m["url"], m["status"], m["content_type"], blob.read_bytes(), m["error"])
-        p = fetch(url)
-        if p.status is not None:  # do not cache transient network errors
-            blob.write_bytes(p.body)
-            meta.write_text(
-                json.dumps(
-                    {
-                        "url": p.url,
-                        "status": p.status,
-                        "content_type": p.content_type,
-                        "error": p.error,
-                    }
-                )
-            )
-        return p
+        with guard:
+            lock = locks.setdefault(key, threading.Lock())
+        with lock:
+            meta, blob = cache_dir / f"{key}.json", cache_dir / f"{key}.bin"
+            if meta.is_file() and blob.is_file():
+                m = json.loads(meta.read_text())
+                if m["status"] in CACHE_STATUSES:
+                    return Page(
+                        m["url"], m["status"], m["content_type"], blob.read_bytes(), m["error"]
+                    )
+            p = fetch(url)
+            if p.status in CACHE_STATUSES:
+                _atomic(blob, p.body)
+                info = {"url": p.url, "status": p.status, "content_type": p.content_type,
+                        "error": p.error}  # fmt: skip
+                _atomic(meta, json.dumps(info).encode())
+            return p
 
     return _f
 
@@ -319,8 +336,17 @@ class Check:
         return asdict(self)
 
 
-ARCHIVE_PREFIX = "https://web.archive.org/web/2026id_/"
+ARCHIVE_PREFIX = f"https://web.archive.org/web/{dt.date.today().year}id_/"  # nearest copy
 SHORT_TEXT = 2000  # below this a "quote not found" may be a failed extraction, not a bad quote
+
+
+_DNS_MARKERS = ("Name or service not known", "nodename nor servname", "Name does not resolve",
+                "getaddrinfo failed", "No address associated")  # fmt: skip
+
+
+def _is_dns_error(error: str) -> bool:
+    """True if a fetch error means the host does not exist (Linux and macOS wordings)."""
+    return any(m in error for m in _DNS_MARKERS)
 
 
 def archive_text(url: str, fetch: Fetch) -> str:
@@ -358,7 +384,7 @@ def verify_idea(idea: Idea, fetch: Fetch) -> Check:
         return done("bad_url", None, "unchecked", 0, "redirect/search link or empty url")
     page = fetch(resolve_fetch_url(url))
     text = page_text(page) if page.status == 200 else ""
-    if page.status in DEAD_CODES or (page.status is None and "Name" in page.error):
+    if page.status in DEAD_CODES or (page.status is None and _is_dns_error(page.error)):
         v: Verdict = "id_verified" if id_check == "match" else "dead"
         return done(v, page, "unchecked", 0, page.error or f"HTTP {page.status}")
     blocked = len(normalize(text)) < 200 or is_bot_challenge(text)

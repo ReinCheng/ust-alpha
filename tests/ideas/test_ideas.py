@@ -5,6 +5,7 @@ import pytest
 from ustalpha.ideas.schema import Idea, extract_jsonl, parse_ideas
 from ustalpha.ideas.verify import (
     Page,
+    cached_fetch,
     check_identifier,
     decode_html,
     normalize,
@@ -193,3 +194,19 @@ def test_long_page_without_quote_does_not_use_archive() -> None:
     other = "<p>" + "unrelated text " * 400 + "</p>"
     pages = {url: html(url, other), "https://web.archive.org/web/2026id_/" + url: html("a")}
     assert verify_idea(idea(), fake_fetch(pages)).verdict == "quote_not_found"
+
+
+def test_cache_keeps_only_stable_answers(tmp_path) -> None:
+    calls: list[str] = []
+
+    def fetch(url: str) -> Page:
+        calls.append(url)
+        return Page(url, 403 if "blocked" in url else 200, "text/html", b"<p>x</p>")
+
+    f = cached_fetch(tmp_path, fetch)
+    f("https://a.org/ok")
+    f("https://a.org/ok")
+    f("https://a.org/blocked")
+    f("https://a.org/blocked")
+    assert calls == ["https://a.org/ok", "https://a.org/blocked", "https://a.org/blocked"]
+    assert not list(tmp_path.glob("*.tmp"))
