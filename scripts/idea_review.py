@@ -58,7 +58,7 @@ def packet(agent: str) -> Path:
         lines.append("")
     REVIEWS.mkdir(parents=True, exist_ok=True)
     out = REVIEWS / f"packet_{agent}.md"
-    out.write_text("\n".join(lines))
+    out.write_text("\n".join(ln.rstrip() for ln in lines).rstrip() + "\n")
     print(f"{out}: {len(others)} ideas")
     return out
 

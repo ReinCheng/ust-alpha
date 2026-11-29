@@ -137,7 +137,7 @@ def write_books(ok: pd.DataFrame) -> None:
         (out / f"{code}.md").write_text("\n".join(lines) + "\n")
     ct = pd.crosstab(ok["category"], ok["book"]).reindex(columns=list(BOOKS), fill_value=0)
     idx += ["", "## Category x book", "", ct.to_markdown(), ""]
-    (out / "BOOKS.md").write_text("\n".join(idx) + "\n")
+    (out / "BOOKS.md").write_text("\n".join(idx).rstrip() + "\n")
 
 
 def main() -> int:
