@@ -1,4 +1,4 @@
-# D_multiday_3_10d: Multi-day, 3-10 days (82 verified ideas)
+# D_multiday_3_10d: Multi-day, 3-10 days (87 verified ideas)
 
 
 ## alternative_data (1)
@@ -45,10 +45,11 @@
 | GK-289 | Reverse basis arb is slower because the short bond is hard | D | transfer | 2-10 days | bloomberg | no | [国债：IRR与期现套利初探](https://finance.sina.cn/futuremarket/qszx/2021-06-29/detail-ikqcfnca3955557.d.html?vt=4) |
 | GK-290 | Negative IRR must be deep before the reverse trade | D | transfer | 2-10 days | paid_other | no | [国债：IRR与期现套利初探](https://finance.sina.cn/futuremarket/qszx/2021-06-29/detail-ikqcfnca3955557.d.html?vt=4) |
 
-## calendar_seasonality (1)
+## calendar_seasonality (2)
 
 | id | idea | grade | rel | horizon | data | test now | source |
 |---|---|---|---|---|---|---|---|
+| GM-248 | GSE Mid-Month Mortgage Cash-Cycle Repo Dip and Month-End Rebound | A | transfer | 5-10 days | free | yes | [Pass-Through Efficiency in the Fed's New Monetary Policy Set](https://www.kansascityfed.org/documents/7030/Duffie_JH2016.pdf) |
 | GK-311 | Quarter-end repo withdrawal starts 2 to 3 days ahead | B | transfer | 2-10 days | free | yes | [Window dressing of regulatory metrics: Evidence from repo ma](https://www.sciencedirect.com/science/article/abs/pii/S1042957324000147) |
 
 ## cash_rv (19)
@@ -85,13 +86,16 @@
 | GK-293 | Duration-neutral curve P&L is mostly net basis | C | transfer | 1-5 days | bloomberg | no | [期货｜跨品种套利，如何剔除净基差的影响？](https://finance.sina.com.cn/roll/2025-12-10/doc-inhaicte9949428.shtml) |
 | GK-295 | Curve percentile fades fail when the center shifts | D | transfer | 2-10 days | have_databento | yes | [利率衍生品月报：国债期货跨品种套利策略解析](https://stock.finance.sina.com.cn/stock/go.php/vReport_Show/kind/lastest/rptid/829404060287/index.phtml) |
 
-## positioning_flows (5)
+## positioning_flows (8)
 
 | id | idea | grade | rel | horizon | data | test now | source |
 |---|---|---|---|---|---|---|---|
 | GK-265 | Stablecoin inflow shock richens 3-month bills only | A | transfer | 1-10 days | free | no | [Stablecoins and safe asset prices](https://www.bis.org/publications/working-paper-1270-stablecoins-and-safe-asset-prices) |
+| GM-245 | Dollar Stablecoin Inflows Compress 3-Month T-Bill Yields Over 1-10 Days | A | transfer | 1-10 days | free | yes | [Stablecoins and Safe Asset Prices](https://www.bis.org/publ/work1270.htm) |
 | CX-216 | Issuer-weighted stablecoin inflows into three-month bills | B | transfer | 3-10 sessions | paid_other | no | [Stablecoins and safe asset prices](https://www.bis.org/publications/working-paper-1270-stablecoins-and-safe-asset-prices) |
 | CX-247 | Hedge build before pension conversion and release afterward | B | transfer | 3-10 sessions | paid_other | no | [Pensioensector goed voorbereid op liquiditeitsstress](https://www.dnb.nl/nieuws-voor-de-sector/toezicht-2025/q4/pensioensector-goed-voorbereid-op-liquiditeitsstress/) |
+| GM-274 | Fast Time-Series Momentum in Bond Futures as Synthetic Long-Straddle Crisis Alpha | B | transfer | 2-10 days | have_databento | yes | [Trend Following: Equity and Bond Crisis Alpha](https://www.man.com/maninstitute/trend-following-equity-and-bond-crisis-alpha) |
+| GM-284 | Pension Inflation-Indexation Cap Driving Asymmetric Long-End Rate-Hedge Reduction | B | transfer | 2-10 days | have_databento | yes | [Pensioenfondsen dekten sinds kredietcrisis een derde renteri](https://esb.nu/pensioenfondsen-dekten-sinds-kredietcrisis-een-derde-renterisico-af) |
 | CX-219 | Mutual-fund benchmark duration demand after cash allocation changes | C | transfer | 3-10 sessions | paid_other | no | [Reaching for Duration and Leverage in the Treasury Market](https://www.frbsf.org/wp-content/uploads/Kahn-paper.pdf) |
 | GK-206 | Primary-dealer scores pull balance sheets into the new 30y future | C | transfer | evaluation window | paid_other | no | [한국거래소 30년 국채선물 상장…단기·장기·초장기 현선물 라인업 완성](https://news.einfomax.co.kr/news/articleView.html?idxno=4300043) |
 
@@ -107,7 +111,7 @@
 |---|---|---|---|---|---|---|---|
 | GK-201 | China basis books leave before delivery month; little of the open interest delivers | C | transfer | into the roll | paid_other | no | [期货｜国债期货入门指南](https://finance.sina.com.cn/money/bond/market/2025-04-25/doc-ineuivsc2205550.shtml) |
 
-## stir_policy (8)
+## stir_policy (9)
 
 | id | idea | grade | rel | horizon | data | test now | source |
 |---|---|---|---|---|---|---|---|
@@ -117,6 +121,7 @@
 | GK-310 | Euro repo books shrink 12.5% into quarter-end | B | transfer | 2-7 days | paid_other | no | [Window dressing of regulatory metrics: Evidence from repo ma](https://www.sciencedirect.com/science/article/abs/pii/S1042957324000147) |
 | CL-019 | SR1 weights the last business day: Friday quarter-ends count three times | C | speculative | 1-20 days | databento_buy | no | [CME SOFR Futures and Quarter-End Volatility in Treasury Repo](https://www.cmegroup.com/education/articles-and-reports/cme-sofr-futures-and-quarter-end-volatility-in-treasury-repo-rates.html) |
 | CX-208 | Fade stale dot anchoring between SEP releases | C | transfer | 3-10 sessions | paid_other | no | [Anchored to the Dot Plot: Central Bank Projections and Inter](https://www.federalreserve.gov/econres/feds/files/2026026pap.pdf) |
+| GM-258 | Affine Dynamic Term-Structure Convexity Adjustment for Deferred SR3 SOFR Futures | C | transfer | 3-15 days | paid_other | no | [Dynamic Term Structure Models for SOFR Futures](https://arxiv.org/abs/2103.11180) |
 | CX-239 | Funding wedge when a client cohort gains clearing access | D | transfer | 3-10 sessions | paid_other | no | [N. 48 - Il ruolo fondamentale del mercato repo e delle contr](https://www.bancaditalia.it/pubblicazioni/mercati-infrastrutture-e-sistemi-di-pagamento/approfondimenti/2024-048/index.html) |
 | GK-318 | Empty RRP makes the next TGA build a reserve event | E | speculative | 1-5 days | free | yes | [What to Watch Into Year-End](https://x.com/SovereignChainA/status/2126266966390526356) |
 

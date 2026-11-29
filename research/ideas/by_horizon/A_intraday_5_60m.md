@@ -1,13 +1,14 @@
-# A_intraday_5_60m: Intraday 5-60 min (core 5-30 min book) (253 verified ideas)
+# A_intraday_5_60m: Intraday 5-60 min (core 5-30 min book) (256 verified ideas)
 
 
-## alternative_data (11)
+## alternative_data (12)
 
 | id | idea | grade | rel | horizon | data | test now | source |
 |---|---|---|---|---|---|---|---|
 | CL-006 | Kalshi distribution as the macro-surprise baseline | A | transfer | 1-30 | free | ? | [Kalshi and the Rise of Macro Markets](https://www.federalreserve.gov/econres/feds/files/2026010pap.pdf) |
 | CX-040 | Kalshi–OIS meeting expectation gap | A | direct | 5-20 | paid_other | ? | [Kalshi and the Rise of Macro Markets](https://www.federalreserve.gov/econres/feds/files/2026010pap.pdf) |
 | GM-061 | Kalshi CFTC-Regulated Macro Event-Contract Real-Time Implied Probabilities | A | direct | 5-60 | free | ? | [Kalshi and the Rise of Macro Markets](https://www.federalreserve.gov/econres/feds/kalshi-and-the-rise-of-macro-markets.htm) |
+| GM-240 | Kalshi Meeting-Specific FOMC Rate Distribution Skew vs STIR Options Gap | A | direct | 5-60 | free | no | [Kalshi and the Rise of Macro Markets](https://www.federalreserve.gov/econres/feds/files/2026010pap.pdf) |
 | CX-043 | GDPNow residual revision | B | transfer | 5-30 | free | ? | [GDPNow: A Model for GDP “Nowcasting”](https://fraser.stlouisfed.org/files/docs/historical/frbatl/wp/frbatl_wp_2014-07.pdf) |
 | CX-044 | Cleveland inflation-nowcast consensus wedge | B | transfer | 5-15 | free | ? | [A Real-Time Assessment of Inflation Nowcasting at the Clevel](https://www.clevelandfed.org/publications/economic-commentary/2023/ec-202306-real-time-assessment-inflation-nowcasting-cleveland-fed) |
 | CX-051 | Payroll surprise using a second measurement | B | transfer | 5-15 | free | ? | [Improving the Accuracy of Economic Measurement with Multiple](https://www.federalreserve.gov/econres/feds/files/2019065pap.pdf) |
@@ -259,7 +260,7 @@
 | GK-098 | Flat before the 08:30 print unless that is the plan | E | transfer | 5-15 | free | ? | [The London Open](https://midnightfutures.com/the-london-open/) |
 | GK-129 | ZB day-trade edge is only five to eight ticks | E | direct | 5-60 | have_databento | yes | [ICT Core Content 2017 Month10 第6回 債券トレードの基礎とオープニングレンジ](https://note.com/murone169/n/n8971d80a20fe) |
 
-## sentiment_text (9)
+## sentiment_text (10)
 
 | id | idea | grade | rel | horizon | data | test now | source |
 |---|---|---|---|---|---|---|---|
@@ -268,12 +269,13 @@
 | CX-032 | Streaming LLM presser surprise | C | transfer | 5-15 | paid_other | ? | [The Fed's Fine-Tune: Coarse Statements and Predictive Presse](https://www.federalreserve.gov/econres/feds/the-feds-fine-tune-coarse-statements-and-predictive-pressers.htm) |
 | CX-034 | Financial-press sentiment by policy tool | C | transfer | 5-20 | paid_other | ? | [Gauging the Sentiment of Federal Open Market Committee Commu](https://www.federalreserve.gov/econres/feds/gauging-the-sentiment-of-federal-open-market-committee-communications-through-the-eyes-of-the-financial-press.htm) |
 | GM-057 | Two Sigma News Urgency-Decay & Novelty-Weighted Sentiment Momentum | C | transfer | 5-30 | paid_other | ? | [Two Sigma: Using News to Predict Stock Movements](https://www.kaggle.com/c/two-sigma-financial-news) |
+| GM-259 | Delta-Consistent LLM Scoring (DCS) of Inter-Meeting FOMC Statement Shifts | C | direct | 1-25 | free | yes | [Mind the Shift: Decoding Monetary Policy Stance from FOMC St](https://arxiv.org/abs/2603.14313) |
 | GM-066 | RavenPack Edge Real-Time Macro & Central-Bank News Sentiment | D | direct | 5-30 | paid_other | ? | [RavenPack Edge](https://www.ravenpack.com/products/edge/) |
 | GM-068 | Prattle (Liquidnet) Central-Bank / Fed-Speak Hawkish-Dovish Scoring | D | direct | 5-60 | paid_other | ? | [Liquidnet Purchases NLP Firm Prattle](https://www.tradersmagazine.com/departments/brokers/liquidnet-purchases-nlp-firm-prattle/) |
 | GK-058 | Timiraos relay of a numbered hike preference | E | speculative | 5-15 | free | ? | [Waller on the October inflation report](https://x.com/NickTimiraos/status/2120085169696604432) |
 | GK-059 | Minutes nuance via the Timiraos summary at the release | E | speculative | 10-20 | free | ? | [October FOMC minutes post](https://x.com/NickTimiraos/status/2123130469390704922) |
 
-## stir_policy (11)
+## stir_policy (12)
 
 | id | idea | grade | rel | horizon | data | test now | source |
 |---|---|---|---|---|---|---|---|
@@ -288,6 +290,7 @@
 | CX-214 | Split repo shocks by whether stress crosses venues | C | direct | 10-60 | paid_other | no | [Anatomy of the Repo Rate Spikes in September 2019](https://www.financialresearch.gov/working-papers/2023/04/25/anatomy-of-the-repo-rate-spikes-in-september-2019/) |
 | CX-204 | Time-staggered repricing of red and green SOFR packs | D | speculative | 5-20 | databento_buy | no | [SOFR Futures Packs and Bundles](https://www.cmegroup.com/education/articles-and-reports/sofr-futures-packs-and-bundles) |
 | CX-205 | Price a policy timing hump with an SR3 condor | D | speculative | 5-30 | databento_buy | no | [SOFR Futures and Options Globex Strategy Guide](https://www.cmegroup.com/articles/2024/sofr-futures-and-options-globex-strategy-guide.html) |
+| GM-287 | Transaction-Based Overnight Benchmark (SWESTR) Volume-Weighted Drift Transfer to SOFR | D | direct | 5-60 | free | no | [SWESTR \| Sveriges Riksbank](https://www.riksbank.se/sv/statistik/swestr) |
 
 ## swaps_spreads (5)
 

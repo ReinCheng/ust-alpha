@@ -1,4 +1,4 @@
-# G_method_tool: Methods, tools and data (not a trade by themselves) (50 verified ideas)
+# G_method_tool: Methods, tools and data (not a trade by themselves) (53 verified ideas)
 
 
 ## alternative_data (1)
@@ -42,7 +42,7 @@
 |---|---|---|---|---|---|---|---|
 | CX-062 | Burstiness of quote replenishment times | D | transfer | 5-15 | databento_buy | no | [High-Frequency Factor Construction Using Order and Trade Dat](https://github.com/YichuanAlex/high_frequency_order_trade_factors) |
 
-## ml_method (22)
+## ml_method (24)
 
 | id | idea | grade | rel | horizon | data | test now | source |
 |---|---|---|---|---|---|---|---|
@@ -62,6 +62,8 @@
 | GM-045 | Microsoft RD-Agent(Q) Autonomous Factor-Mining & Hypothesis-Feedback Loop | C | transfer | 5-30 | free | ? | [RD-Agent](https://github.com/microsoft/RD-Agent) |
 | GM-046 | TradingAgents Multi-Agent Bull/Bear Research & Risk Debate Pattern | C | speculative | daily conditioner | free | ? | [TradingAgents: Multi-Agents LLM Financial Trading Framework](https://github.com/TauricResearch/TradingAgents) |
 | GM-055 | Jane Street 2025 Real-Time Online Learning & Lagged Responder Adaptation | C | direct | 5-30 | have_databento | ? | [Jane Street Real-Time Market Data Forecasting](https://www.kaggle.com/competitions/jane-street-real-time-market-data-forecasting) |
+| GM-260 | HJM No-Arbitrage Neural State-Space Filter (LSTM + Kalman + AER) for 1-5d Yield Forecasting | C | transfer | 1-5 days | have_databento | yes | [Arbitrage-Free Bond and Yield Curve Forecasting with Neural ](https://arxiv.org/abs/2511.17892) |
+| GM-278 | Distributionally Robust ML + Factor-Augmented Dynamic Nelson-Siegel Yield Curve Forecasting | C | transfer | 1-10 days | free | yes | [forecasting_the_US_treasury_yield_curve (Liu & Cheng 2026 im](https://github.com/chirindaopensource/forecasting_the_US_treasury_yield_curve) |
 | CX-060 | Penalize tail-driven factor selection | D | speculative | 5-30 | have_databento | yes | [一种基于订单簿的国债期货日内实时交易方法](https://patents.google.com/patent/CN119295216A/zh) |
 | CX-061 | Match signal memory to its forecast horizon | D | speculative | 5-30 | have_databento | yes | [一种基于订单簿的国债期货日内实时交易方法](https://patents.google.com/patent/CN119295216A/zh) |
 | GM-023 | pandas-ta Extended Intraday Volatility & Volume Feature Library | D | speculative | 5-30 | have_databento | ? | [pandas-ta-classic](https://pypi.org/project/pandas-ta-classic/) |
@@ -96,6 +98,12 @@
 | GM-024 | VectorBT High-Throughput Parameter-Sensitivity & Walk-Forward Sweep Engine | D | direct | 5-30 | have_databento | ? | [vectorbt](https://github.com/polakowo/vectorbt) |
 | GM-035 | NautilusTrader Event-Driven L2 Imbalance & Multi-Venue Architecture | D | direct | 1-15 | have_databento | ? | [NautilusTrader](https://github.com/nautechsystems/nautilus_trader) |
 | GM-042 | PIT-Safe & Lookahead-Auditing Quant Strategy Skill | D | direct | any | free | ? | [claude-code-quant-strategy](https://github.com/linhuanheng/claude-code-quant-strategy) |
+
+## stir_policy (1)
+
+| id | idea | grade | rel | horizon | data | test now | source |
+|---|---|---|---|---|---|---|---|
+| GM-277 | Open-Source ZQ FedWatch Probability Engine (pyfedwatch) for Real-Time FOMC Repricing | D | direct | 5-45 | databento_buy | no | [pyfedwatch: A Python Implementation of the CME FedWatch Tool](https://github.com/ARahimiQuant/pyfedwatch) |
 
 ## technical_indicator (4)
 

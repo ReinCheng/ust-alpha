@@ -1,11 +1,12 @@
-# E_weeks_plus: Weeks or longer (25 verified ideas)
+# E_weeks_plus: Weeks or longer (32 verified ideas)
 
 
-## auction_supply (1)
+## auction_supply (2)
 
 | id | idea | grade | rel | horizon | data | test now | source |
 |---|---|---|---|---|---|---|---|
 | GK-183 | Bond-supply shocks did not predict Treasury returns in this decomposition | B | transfer | weekly | free | no | [Return Predictability in the Treasury Market: Real Rates, In](https://www.nber.org/papers/w16892) |
+| GM-285 | Net Duration-Supply Portfolio-Rebalance Term-Premium Decomposition During QT | C | transfer | 1-4 weeks | free | no | [De impact van kwantitatieve verkrapping zal bescheiden zijn](https://esb.nu/de-impact-van-kwantitatieve-verkrapping-zal-bescheiden-zijn) |
 
 ## basis_repo (4)
 
@@ -34,10 +35,11 @@
 |---|---|---|---|---|---|---|---|
 | GK-207 | Ultra-long futures existed in only six countries before Korea's 30y | D | speculative | first year | paid_other | no | [한국거래소 30년 국채선물 상장…단기·장기·초장기 현선물 라인업 완성](https://news.einfomax.co.kr/news/articleView.html?idxno=4300043) |
 
-## curve_rv (2)
+## curve_rv (3)
 
 | id | idea | grade | rel | horizon | data | test now | source |
 |---|---|---|---|---|---|---|---|
+| GM-272 | Shifting-Endpoint Macro Mean Reversion (r* + Trend Inflation Anchor) for Yield-Curve Trades | B | transfer | 2-8 weeks | free | no | [Treasury yield curve and macro trends](https://macrosynergy.com/research/treasury-yield-curve-and-macro-trends) |
 | GM-160 | ACM Term-Premium Regime-Timed Curve & Duration Factor Strategy | C | transfer | 1-4 weeks | free | yes | [Trading the Term Premium](https://ssrn.com/abstract=4324696) |
 | GM-166 | Curve-Inversion Sign Flip of Roll-Down Carry Cushion in Butterfly & Curve Selection | D | transfer | 1-4 weeks | free | yes | [Not All Carry Is Created Equal](https://bondvigilantes.com/blog/2026/11/not-all-carry-is-created-equal/) |
 
@@ -48,14 +50,16 @@
 | GK-171 | Asset-manager longs minus hedge-fund shorts as unfilled hedge demand | A | transfer | 1-4 weeks | free | no | [Recent Developments in Hedge Funds' Treasury Futures and Rep](https://www.federalreserve.gov/econres/notes/feds-notes/recent-developments-in-hedge-funds-treasury-futures-and-repo-positions-20230830.html) |
 | GK-269 | Tether bill-share level richens 1-month bills | C | transfer | 2-4 weeks | free | no | [The Stablecoin Discount: Evidence of Tether's U.S. Treasury ](https://arxiv.org/abs/2505.12413) |
 
-## stir_policy (2)
+## stir_policy (4)
 
 | id | idea | grade | rel | horizon | data | test now | source |
 |---|---|---|---|---|---|---|---|
 | CL-023 | Fed Funds futures carry a predictable, countercyclical risk premium | A | transfer | 1-3 months | databento_buy | no | [Futures Prices as Risk-Adjusted Forecasts of Monetary Policy](https://www.frbsf.org/research-and-insights/publications/working-papers/2006/09/futures-prices-as-risk-adjusted-forecasts-of-monetary-policy/) |
 | CX-207 | Stress-dependent correction to Fed funds futures forecasts | B | transfer | 2-6 weeks | databento_buy | no | [Monetary policy expectation errors](https://www.bis.org/publications/working-paper-996-monetary-policy-expectation-errors) |
+| GM-264 | Opinionated-Market Disagreement Inducing Partial Fed Policy Accommodation Drift | B | speculative | 2-6 weeks | databento_buy | no | [Monetary Policy with Opinionated Markets](https://www.nber.org/papers/w27313) |
+| GM-271 | Inertial FOMC Policy-Cycle Momentum in Front-End 2-Year Treasury Notes (ZT) | C | transfer | 1-6 weeks | have_databento | yes | [2-Year Notes Momentum: Extracting Term Structure Anomalies f](https://quantpedia.com/2-year-notes-momentum-extracting-term-structure-anomalies-from-fomc-cycles/) |
 
-## swaps_spreads (6)
+## swaps_spreads (7)
 
 | id | idea | grade | rel | horizon | data | test now | source |
 |---|---|---|---|---|---|---|---|
@@ -65,3 +69,11 @@
 | GK-177 | Treasury minus OIS as an inconvenience yield, not a credit spread | A | transfer | 1-8 weeks | bloomberg | no | [Treasury Inconvenience Yields during the COVID-19 Crisis](https://www.nber.org/papers/w27416) |
 | GM-135 | Signed Dealer-Inventory Regime Switching for Negative Swap Spreads | A | transfer | 1-4 weeks | bloomberg | no | [Understanding the “Inconvenience” of U.S. Treasury Bonds](https://libertystreeteconomics.newyorkfed.org/2023/02/understanding-the-inconvenience-of-u-s-treasury-bonds/) |
 | GM-154 | USD FX Basis vs US Treasury Convenience Decoupling Driven by Relative Debt Supply | A | transfer | multi-week | bloomberg | no | [Decoupling Dollar and Treasury Privilege](https://www.nber.org/papers/w35000) |
+| GM-263 | Balance-Sheet Friction Pricing of Negative Long-End Treasury Swap Spreads | A | transfer | 1-4 weeks | paid_other | no | [Negative Swap Spreads and Limited Arbitrage](https://www.nber.org/papers/w25422) |
+
+## vol_options (2)
+
+| id | idea | grade | rel | horizon | data | test now | source |
+|---|---|---|---|---|---|---|---|
+| GM-265 | Asymmetric FOMC SEP Loss Function Skewing Front-End Rate Options | B | transfer | 2-8 weeks | paid_other | no | [Asymmetries in Federal Reserve Objectives](https://www.nber.org/papers/w31003) |
+| GM-262 | Semi-Static Replication of Bermudan/Callable Swaptions via Discount-Bond Options Basket | C | speculative | 1-4 weeks | bloomberg | no | [A semi-static replication approach to efficient hedging and ](https://arxiv.org/abs/2202.01027) |

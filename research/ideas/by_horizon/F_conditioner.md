@@ -1,4 +1,4 @@
-# F_conditioner: Conditioners and regime filters (gate or size other trades) (165 verified ideas)
+# F_conditioner: Conditioners and regime filters (gate or size other trades) (171 verified ideas)
 
 
 ## alternative_data (8)
@@ -136,7 +136,7 @@
 | GK-035 | CFTC report is Tuesday positions at Friday 3:30pm | D | transfer | daily conditioner | free | ? | [Commitments of Traders Release Schedule](https://www.cftc.gov/MarketReports/CommitmentsofTraders/ReleaseSchedule/index.htm) |
 | GK-146 | B3 position limits force a reduction, not just extra margin | D | speculative | daily conditioner | unknown | no | [07 - Negociação e Risco](https://www.b3.com.br/pt_br/produtos-e-servicos/negociacao/juros/programa-de-treinamento-di/07-negociacao-e-risco.htm) |
 
-## regime_filter (41)
+## regime_filter (43)
 
 | id | idea | grade | rel | horizon | data | test now | source |
 |---|---|---|---|---|---|---|---|
@@ -170,6 +170,8 @@
 | GM-015 | Rolling Hurst Exponent & LOB Imbalance Relaxation Regime Filter | C | transfer | 5-30 | have_databento | ? | [Applications of physical methods in high-frequency futures m](https://arxiv.org/abs/0712.2910) |
 | GM-016 | Real-Time Order-Flow Markov Entropy Volatility State Variable | C | transfer | 5-15 | have_databento | ? | [Hidden Order in Trades Predicts the Size of Price Moves](https://arxiv.org/abs/2512.15720) |
 | GM-080 | Central-Bank Tightening Lagged Volatility Expansion Conditioner (2-3 Month Lag) | C | transfer | daily conditioner | free | no | [Влияние процентной ставки центрального банка на волатильност](https://cyberleninka.ru/article/n/vliyanie-protsentnoy-stavki-tsentralnogo-banka-na-volatilnost-fondovogo-rynka-i-hedzhirovanie-optsionnymi-strategiyami) |
+| GM-236 | SOMA Market-Function Purchase Regime Switch (Liquidity Stress vs Macro QE) | C | transfer | 1-5 days | free | no | [Market Function Purchases by the Federal Reserve](https://libertystreeteconomics.newyorkfed.org/2020/08/market-function-purchases-by-the-federal-reserve.html) |
+| GM-252 | Treasury Central-Clearing Mandate Margin & Liquidity Migration (Swaps Precedent) | C | transfer | 3-20 days | free | no | [Central Clearing Mandates and Market Power: Lessons from Swa](https://www.chicagofed.org/publications/chicago-fed-letter/2026/526) |
 | CX-064 | Equal-return paths with different travel distances | D | transfer | 5-20 | have_databento | yes | [海通证券高频量价因子在股票与期货中的表现](https://v6.bigquant.com/data/datasources/cn_stock_factors_hf_ht_hf_price_volume) |
 | CX-065 | Volume concentration during a completed signal window | D | transfer | 5-20 | have_databento | yes | [海通证券高频量价因子在股票与期货中的表现](https://v6.bigquant.com/data/datasources/cn_stock_factors_hf_ht_hf_price_volume) |
 | GK-019 | Mid-month and month-end cash needs above $800 billion | D | transfer | daily conditioner | free | ? | [Remarks by PDO Assistant Secretary McMaster Before the 2025 ](https://home.treasury.gov/news/press-releases/sb0267) |
@@ -212,11 +214,14 @@
 | CX-039 | Social-text divergence during Fed communications | B | transfer | 5-15 | paid_other | ? | [Monetary Policy and Financial Markets: Evidence from Twitter](https://www.degruyterbrill.com/document/doi/10.1515/bejm-2025-0070/html) |
 | CX-045 | Beige Book wages versus demand divergence | B | transfer | daily conditioner | free | ? | [Do Anecdotes Matter? Exploring the Beige Book through Textua](https://www.federalreserve.gov/econres/feds/files/2026004pap.pdf) |
 
-## stir_policy (2)
+## stir_policy (5)
 
 | id | idea | grade | rel | horizon | data | test now | source |
 |---|---|---|---|---|---|---|---|
+| GM-257 | Overnight Benchmark Flatlining Regime as Front-End Basis Vol Collapse Indicator | B | transfer | 2-10 days | free | no | [SONIA: steady as she goes](https://bankunderground.co.uk/2024/08/14/sonia-steady-as-she-goes/) |
+| GM-280 | Composite Money-Market Rate Deviation Index (O/N Repo + 1W FX Swap vs Policy Rate) | B | transfer | 1-5 days | paid_other | no | [Öngörülebilir Para Politikası: Sapma Endeksi Ne Söylüyor?](https://tcmbblog.org/wps/wcm/connect/blog/tr/main+menu/analizler/ongorulebilir_para_pol) |
 | CX-253 | Tax-day repo upper tail versus matched unsecured dispersion | D | speculative | 5-30 from publication | free | yes | [Additional Information about Reference Rates Administered by](https://www.newyorkfed.org/markets/reference-rates/additional-information-about-reference-rates) |
+| GM-270 | Bill-Issuance-Gated ON RRP Drain vs Repo-Financed Coupon Drain During QT | D | transfer | 1-4 weeks | free | no | [The QT Timebomb](https://fedguy.com/the-qt-timebomb/) |
 | GK-319 | China funding-rate identity is DR007, not the policy rate | E | transfer | daily conditioner | free | yes | [【基础知识补充一 同业拆借 R007 DR007】](https://zhuanlan.zhihu.com/p/50328953) |
 
 ## swaps_spreads (4)
@@ -235,13 +240,14 @@
 | GM-004 | OHLCV Intraday Momentum & Breakout Falsification Gate | B | transfer | 5-75 | have_databento | ? | [Structural Limits of OHLCV-Based Intraday Momentum Signals i](https://arxiv.org/abs/2605.04004) |
 | GK-148 | Bund 128.5 to 130 as a repeated sell zone | E | transfer | daily conditioner | paid_other | no | [Bund-Future: Ruhiges Hoch – aber kein neuer Trend](https://www.wallstreet-online.de/nachricht/20527710-carsten-stork-bund-future-ruhiges-trend) |
 
-## vol_options (11)
+## vol_options (12)
 
 | id | idea | grade | rel | horizon | data | test now | source |
 |---|---|---|---|---|---|---|---|
 | CX-095 | Use futures to flag stale Treasury option marks | A | direct | 5-15 | databento_buy | no | [국채선물 및 옵션시장의 일중 가격변화와 거래량](https://www.kci.go.kr/kciportal/ci/sereArticleSearch/ciSereArtiView.kci?sereArticleSearchBean.artiId=ART000868014) |
 | CX-096 | Executable parity gaps as a liquidity alarm | A | direct | 5-15 | databento_buy | no | [국채선물 및 옵션시장의 일중 가격변화와 거래량](https://www.kci.go.kr/kciportal/ci/sereArticleSearch/ciSereArtiView.kci?sereArticleSearchBean.artiId=ART000868014) |
 | GK-268 | Swaption variance premium persists across market states | A | transfer | 21-63 days | paid_other | no | [Forecasting swap rate volatility with information from swapt](https://www.bis.org/publications/working-paper-1068-forecasting-swap-rate-volatility-information-swaptions) |
+| GM-239 | Inflation- vs Growth-Uncertainty Decomposition of Short-Rate Implied Volatility | A | transfer | 2-10 days | paid_other | yes | [Drivers of Option-Implied Interest Rate Volatility](https://www.federalreserve.gov/econres/notes/feds-notes/drivers-of-option-implied-interest-rate-volatility-20241024.html) |
 | CX-206 | Policy skew as a next-session front-end asymmetry | B | transfer | daily conditioner | paid_other | no | [How Do Financial Markets Perceive the Balance of Risks to th](https://www.kansascityfed.org/research/economic-bulletin/how-do-financial-markets-perceive-the-balance-of-risks-to-the-policy-rate/) |
 | CX-252 | Mortgage spread residual after stripping refinancing option value | B | transfer | 1-2 sessions | bloomberg | no | [Why Mortgage Rates Exceed Treasury Yields](https://www.bostonfed.org/publications/current-policy-perspectives/2026/why-mortgage-rates-exceed-treasury-yields.aspx) |
 | GM-052 | Optiver Realized-Vol Winning Features: Multi-Subwindow WAP RV & Cross-Instrument kNN Aggregation | B | direct | 5-30 | have_databento | ? | [Optiver Realized Volatility Prediction (1st Place Solution: ](https://www.kaggle.com/competitions/optiver-realized-volatility-prediction) |

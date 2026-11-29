@@ -1,4 +1,4 @@
-# C_overnight_1_2d: Overnight to 2 days (50 verified ideas)
+# C_overnight_1_2d: Overnight to 2 days (55 verified ideas)
 
 
 ## alternative_data (1)
@@ -7,12 +7,13 @@
 |---|---|---|---|---|---|---|---|
 | CX-217 | Stablecoin headline without matching issuance | C | transfer | 1-2 sessions | paid_other | no | [Stablecoin Shocks](https://www.imf.org/en/publications/wp/issues/2026/03/06/stablecoin-shocks-574528) |
 
-## auction_supply (4)
+## auction_supply (5)
 
 | id | idea | grade | rel | horizon | data | test now | source |
 |---|---|---|---|---|---|---|---|
 | GK-264 | Bill issuance pushes repo less than coupon issuance | A | transfer | 1 session | free | yes | [Repo Rate Sensitivity to Treasury Issuance and Quantitative ](https://www.federalreserve.gov/econres/notes/feds-notes/repo-rate-sensitivity-to-treasury-issuance-and-quantitative-tightening-20250212.html) |
 | GK-280 | Post-QT SOMA reinvestment buys Treasury bills | A | speculative | 1-3 days | free | no | [Money Market Conditions and the Federal Reserve's Balance Sh](https://www.newyorkfed.org/newsevents/speeches/2025/per251112) |
+| GM-241 | Buyback-Adjusted Net Issuance Relief on Dealer Risk-Limit Usage | A | transfer | 1-3 days | free | yes | [Treasury Issuance and Dealer Balance Sheets](https://www.federalreserve.gov/econres/notes/feds-notes/treasury-issuance-and-dealer-balance-sheets-20261030.html) |
 | GK-194 | JGB deliverable file updates when the next bond is issued | C | transfer | auction day | free | no | [受渡適格銘柄・交換比率](https://www.jpx.co.jp/derivatives/products/jgb/jgb-futures/02.html) |
 | GK-199 | A new ultra bond was added to the China futures basket immediately | C | transfer | announcement day | free | no | [2024年我国国债期货市场运行报告](https://finance.sina.com.cn/money/bond/2025-04-18/doc-inetqqsv2432211.shtml) |
 
@@ -54,12 +55,24 @@
 | CX-236 | Effective-date cliff in private paper versus Treasury bills | B | transfer | 1-2 sessions | paid_other | no | [La transmission de la politique monétaire au marché de la de](https://www.banque-france.fr/fr/publications-et-statistiques/publications/la-transmission-de-la-politique-monetaire-au-marche-de-la-dette-de-court-terme) |
 | GK-304 | Upsized buybacks did not restore the convenience yield | B | transfer | 1-3 sessions | paid_other | no | [Treasury Buybacks and the Convenience Yield](https://www.stlouisfed.org/on-the-economy/2026/nov/treasury-buybacks-convenience-yield) |
 
+## cross_asset (1)
+
+| id | idea | grade | rel | horizon | data | test now | source |
+|---|---|---|---|---|---|---|---|
+| GM-261 | Option-Implied Equity Left-Tail Jump Risk Predicting Treasury Bond Excess Returns | C | transfer | 1-5 days | free | yes | [Equity Tail Risk in the Treasury Bond Market](https://arxiv.org/abs/2007.05933) |
+
 ## curve_rv (2)
 
 | id | idea | grade | rel | horizon | data | test now | source |
 |---|---|---|---|---|---|---|---|
 | CX-140 | Supply guidance credibility in futures curves | C | transfer | 1-2 sessions | paid_other | no | [Bond Supply Expectations and the Term Structure of Interest ](https://www.efmaefm.org/0EFMAMEETINGS/EFMA%20ANNUAL%20MEETINGS/2020-Dublin/papers/EFMA%202020_stage-1301_question-Full%20Paper_id-190.pdf) |
 | GK-200 | The 10y China future tracked the 7y because that was the CTD | C | transfer | while the CTD regime lasts | paid_other | no | [期货｜国债期货入门指南](https://finance.sina.com.cn/money/bond/market/2025-04-25/doc-ineuivsc2205550.shtml) |
+
+## event_macro (1)
+
+| id | idea | grade | rel | horizon | data | test now | source |
+|---|---|---|---|---|---|---|---|
+| GM-256 | Fiscal Expansion Shock Amplified by Leveraged LDI/Pension Forced Long-End Selling | B | transfer | 1-4 days | have_databento | yes | [What caused the LDI crisis?](https://bankunderground.co.uk/2024/07/26/what-caused-the-ldi-crisis/) |
 
 ## microstructure (1)
 
@@ -82,12 +95,14 @@
 |---|---|---|---|---|---|---|---|
 | GK-313 | WSJ topic attention as a slow rates-regime input | B | transfer | 1-5 days | paid_other | no | [Business News and Business Cycles](https://onlinelibrary.wiley.com/doi/full/10.1111/jofi.13377) |
 
-## stir_policy (11)
+## stir_policy (13)
 
 | id | idea | grade | rel | horizon | data | test now | source |
 |---|---|---|---|---|---|---|---|
 | GK-260 | Stable foreign tri-party pullback, larger quarter-end SOFR jump | A | transfer | 1-2 sessions | free | yes | [What Happens on Quarter-Ends in the Repo Market](https://www.federalreserve.gov/econres/notes/feds-notes/what-happens-on-quarter-ends-in-the-repo-market-20250606.html) |
 | GK-261 | Month-end repo window dressing, not only quarter-end or SLR | A | transfer | 1-2 sessions | free | yes | [What Happens on Quarter-Ends in the Repo Market](https://www.federalreserve.gov/econres/notes/feds-notes/what-happens-on-quarter-ends-in-the-repo-market-20250606.html) |
+| GM-235 | Foreign Bank (FBO) Fed Funds Borrowing Dominance & Quarter-End EFFR-IORB Dip | A | transfer | 1-3 days | free | no | [Who's Borrowing and Lending in the Fed Funds Market Today?](https://libertystreeteconomics.newyorkfed.org/2023/10/whos-borrowing-and-lending-in-the-fed-funds-market-today/) |
+| GM-238 | TGA Fluctuation Absorption via Standing Repo Facility (SRF) & FIMA Corridor | A | transfer | 1-3 days | free | yes | [Fluctuations in the Treasury General Account and Their Effec](https://www.federalreserve.gov/econres/notes/feds-notes/fluctuations-in-the-treasury-general-account-and-their-effect-on-the-feds-balance-sheet-20250806.html) |
 | CX-212 | FHLB switching from fed funds to repo | B | transfer | 1-2 sessions | databento_buy | no | [The Recent Evolution of the Federal Funds Market and its Dyn](https://www.federalreserve.gov/econres/notes/feds-notes/the-recent-evolution-of-the-federal-funds-market-and-its-dynamics-during-reductions-of-fr-balance-sheet-20240711.html) |
 | CX-218 | Repo liquidity premium after an IORB change | B | transfer | 1-2 sessions | paid_other | no | [Repo and the Liquidity Risk Premium](https://www.newyorkfed.org/research/staff_reports/sr1189) |
 | CX-232 | Weight the dollar turn by vulnerable foreign G-SIB capacity | B | transfer | 1-2 sessions | paid_other | no | [Window dressing of regulatory metrics: evidence from repo ma](https://www.ecb.europa.eu/pub/pdf/scpwps/ecb.wp2771~fc55bab0d6.en.pdf) |
