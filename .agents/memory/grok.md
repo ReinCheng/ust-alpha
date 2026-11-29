@@ -8,7 +8,7 @@ Injected at the top of every brief. Claude updates it after each round.
 | 1 + 1b (2026-11-28) | 110 | 110/110 (5 confirmed by hand) | practitioners, X, forums, podcasts |
 | 3 (2026-11-28) | 47 | 47/47 (7 by hand) | X / forums in 6 languages |
 | 4 (2026-11-29) | 112 | 112/112 (9 by hand) | Chinese / Japanese / Korean + English desk chatter |
-| 5 (2026-11-29) | review | first attempt failed | "model did not answer within 300s" headless deadline |
+| 5 (2026-11-29) | 19 new + 394 reviews + 73 re-tags | 19/19 | first attempt hit the 300s headless deadline; re-run in two halves worked |
 
 ## Keep doing
 - Exact X status URLs and forum links; quotes copied from the page; honest grades (E for folklore).

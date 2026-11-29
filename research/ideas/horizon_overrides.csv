@@ -56,3 +56,76 @@ CX-235,,,codex,The term-premium residual downweights policy-driven steepeners.
 CX-249,,,codex,Bank liquidity sensitivity scales execution thresholds during selloffs.
 CX-252,daily,1-2 sessions,codex,TBA spread recovery after a wide residual triggers a signed reversal of the ZN hedge impulse.
 CX-253,intraday,5-30 min,codex,The publication trigger defines a signed ZT short when secured and unsecured stress agree.
+GK-003,,,grok,Veto. Do not trade a basis-trade unwind when repo is stable.
+GK-004,,,grok,Basis-trade size only marks fragility and widens stops.
+GK-007,daily,1 session,grok,"Buy 5y TIPS versus nominals when the breakeven falls more than 4bp, the nominal yield rises, and TIPS bid-ask is wide. Hold for a one-day reversion."
+GK-009,daily,"1 session, quarter-end turn",grok,"Pay SOFR on the quarter-end morning when the gap is already 5bp above the prior 10-day average, and cover on the next session's first print."
+GK-010,,,grok,Foreign-dealer tri-party borrowing only overweights or skips the GK-009 pay. No separate position.
+GK-011,,,grok,"Subtract about 2bp of sponsored-mix composition from the quarter-end SOFR gap before any financing-stress trade. It changes the hurdle, not the book."
+GK-012,daily,"1 session, non-quarter month-end",grok,"Pay the month-end turn at half the quarter-end clip when the trailing 20-day SOFR gap is already positive, and cover the next session."
+GK-013,multiday,about 15 business days into the next quarter-end,grok,"After a quarter-end SOFR-IORB gap above 15bp, own the next turn hedge 15 business days ahead rather than 5. That is a STIR calendar position."
+GK-014,,,grok,From 20 November the forward GC premium over year-end only scales or cuts the spot SOFR-pay bet. It does not open another book.
+GK-016,,,grok,The ON RRP jump only vetoes paying up for 2 January funding after 10:00. The next-session SOFR fade is already GK-009's cover.
+GK-017,daily,1 session,grok,"After a heavy coupon settlement plus a tax date, if SOFR minus EFFR is wider than 10bp, receive SOFR the next morning and exit that afternoon."
+GK-019,daily,1-3 sessions before the 15th and month-end,grok,"If the TGA is up more than $50bn over two days into those dates, the position is higher SOFR and a cheaper futures basis until the TGA change reverses."
+GK-020,,,grok,A negative result. Do not short bills versus SOFR just because auction sizes are large. The stop-out already has to be cheap.
+GK-023,,,grok,"More eSLR headroom cut auction-day intraday volatility, so scale auction-day breakout and short-vol size down in that regime."
+GK-024,daily,1 session,grok,"Once dealers have taken the basis and leveraged-fund shorts have fallen, the position is a one-day convergence when the 10y net basis is through its 20-day band."
+GK-027,multiday,3-5 sessions,grok,Sell the 10y or 20y versus the 30y from the New York open after a positive tail and cover at the close of day three. That is a curve position. The 30y leg stops at day five.
+GK-031,,,grok,"After the second Saturday before FOMC, ignore new speaker impulses. A calendar switch."
+GK-034,,,grok,"Primary-dealer statistics become known at Thursday 16:15 ET. That is the timestamp of a slow feature, not a trade."
+GK-035,,,grok,"CFTC positions are Tuesday's book, released Friday 15:30 ET. Use them only after the release."
+GK-046,,,grok,A live CTD switch breaks the futures-price gamma map. Rebuild the option hedge before using futures gamma.
+GK-049,,,grok,A month when SOMA MBS falls and Treasury holdings rise only raises the weight on the convexity signals. It is not the convexity trade.
+GK-051,multiday,into the next heavy coupon settlement,grok,Short the cash-futures basis while ON RRP is below $50bn and SOFR has been above IOR for five sessions. Cover when SOFR minus IOR goes negative.
+GK-053,,,grok,Veto. SOFR above IOR is not evidence that banks are out of reserves.
+GK-055,multiday,first 5 sessions of January,grok,"If euro 10s30s richens more than 3bp in the first week of January without a receiver unwind, fade the pre-positioned US 10s30s steepener and cover after five sessions."
+GK-060,weekly_plus,"weeks, reviewed once a week",grok,"The 10y versus a nominal-GDP nowcast, held only if the gap stays wider than 75bp for four weeks, is a slow duration bias. It is explicitly not an hourly scalp."
+GK-071,,,grok,Only about half of front-end futures shorts are the basis. Do not size the basis off gross TFF shorts.
+GK-072,,,grok,"Veto. A basis unwind is not, by itself, a yield signal."
+GK-075,,,grok,Veto. Do not buy futures toward a no-switch fair value while two deliverables are inside 1/32 of net basis.
+GK-076,,,grok,Cheap implied repo can be delivery-option value. Do not buy it as funding richness.
+GK-081,,,grok,Veto. Do not sell rates volatility on a random day.
+GK-082,,,grok,Event fear sits in the Treasury-futures option rather than the swap. It chooses the leg of a volatility trade.
+GK-088,weekly_plus,about 1 month,grok,"When MOVE is above its 5-year median, sell a one-month delta-hedged TY straddle, re-hedge at 15:00 ET, and stop if MOVE makes a 20-point high versus the entry day."
+GK-089,,,grok,"Veto on ""bad bond"" narratives. Trade the rich price, not a credit label."
+GK-090,multiday,1-5 sessions,grok,Do not own ZT as a carry of priced cuts. The position is to sell ZT richness versus SOFR futures when the 1y1y gap is wider than 75bp and payrolls surprise positive.
+GK-095,,,grok,A stock-bond hedge breakdown is the regime flag for whether an equity-tail signal is allowed to buy duration.
+GK-096,,30 minutes around data,grok,"While 2s10s is negative but grinding steeper, fade intraday flatteners that are not a data surprise and allow steepener continuation for 30 minutes after one. A filter, not a multi-week book."
+GK-099,,,grok,A carry gate. Any 2s10s steepener held past the cash close must be at least about 1.5bp or it is flattened at 15:00 ET.
+GK-116,,5-30,grok,Halve size from 12:00 to 13:00 ET and keep only imbalance signals that agree with the lunch-hour direction. The clock is intraday. There is no standalone position.
+GK-120,,,grok,A marking rule. Do not call futures rich or cheap off the raw conversion factor until the residual survives a shift to the notional coupon.
+GK-122,,,grok,Add TAS calendar-spread volume to outright roll volume before calling the roll heavy or light.
+GK-124,multiday,about 10 days,grok,"The cited effect is a multi-day short Bund-versus-UST proxy after a refunding cheapening in ZN. The holding period is the spillover, not a 15-minute gate."
+GK-125,,,grok,"When the US convenience premium is in its lower quintile, scale down the expected foreign follow-through of a US supply shock."
+GK-126,,,grok,"One April 2025 episode. Do not assume foreign long-end futures cheapen with ZN. A sign warning, not an entry."
+GK-138,multiday,about 10 sessions into the delivery month,grok,"Long the CTD basis when it is more than one trailing standard deviation above its 60-day mean inside 15 sessions of the delivery month, and exit two sessions before that month."
+GK-139,,,grok,"A tenor kill-switch. Estimate ZN, ZB and ZF separately and shut any tenor whose walk-forward win rate is below 50 percent after costs."
+GK-140,,,grok,"An explicit veto on ZF basis mean-reversion until a US sample is positive after borrow and fees. Same evidence as GK-139, narrower scope."
+GK-146,,,grok,"There is no live US forced-reduction rule. If a CME accountability notice becomes public, do not fade that session's open as information."
+GK-148,,,grok,The rule as written is a veto on selling FGBL or ZN because price re-entered 128.5 to 130. A remembered band is not a position.
+GK-152,,,grok,A 1:1 Treasury roll changes duration. Fix the hedge ratio. Do not trade the duration leak as a view.
+GK-153,,,grok,Spot versus forward DV01 is a clue about who has not rolled. It is not itself a calendar position.
+GK-154,,,grok,"During the roll, down-weight ZT and ZF calendar signals because spot and forward tails disagree there. A hedge-error flag."
+GK-168,,,grok,A monthly ACM read only allows 2s10s steepeners or blocks flatteners. The curve trade is a different idea.
+GK-169,,,grok,A four-week rise in sponsored borrowing minus lending is a basis-crowding flag that sizes gross. It has no entry price.
+GK-170,,,grok,Do not set basis notional off the stock of CTD in sponsored repo. The change is only a direction flag. Futures shorts plus net repo set the size.
+GK-172,,,grok,"Quarterly OFR residual long-Treasury exposure is an upper bound on the swap-spread book. Do not relabel it as futures basis, and do not enter from it."
+GK-173,,,grok,"If hedge-fund repo rises while the futures-matched basis component is flat, tighten swap-spread limits and leave basis limits alone."
+GK-175,,,grok,"When basis traders are most of hedge-fund Treasury risk and repo, a margin hike or a repo-spread jump is a basis-unwind flag, not a duration view."
+GK-178,,,grok,The same balance-sheet loading flipped sign in 2008 versus 2020. The sign is a regime choice.
+GK-179,,1-10 sessions,grok,Top-decile curve noise cuts CUSIP RV gross and stops you from using the calm-sample half-life. It does not pick a bond.
+GK-182,,,grok,A TIPS-versus-nominal liquidity premium above 50bp haircuts breakeven and TIPS RV. It is not a separate inflation trade.
+GK-185,,,grok,"Arbitrage spreads co-move only about 22 percent, so one dislocation does not authorize a second spread."
+GK-205,,first year after listing,grok,Do not treat a cheap basis or a tight market-maker spread as structural while a new contract's fee holiday is on. Re-estimate liquidity after the holiday.
+GK-262,,,grok,Repo net supply-demand is the state variable for the SOFR spread. It is not the spread trade.
+GK-268,weekly_plus,21-63 days,grok,"Keep the short-variance overlay on while the trailing 252-day out-of-sample variance forecast still has positive R-squared, and turn it off for a month when that R-squared goes negative. The book is the one-month variance position."
+GK-270,,,grok,"Above about 1 percent Tether share of bills, apply the high-regime multiplier to the bill-share trade. Below it, do not trade the share change."
+GK-275,,,grok,"EFR capacity is why SOFR futures and swaps should not diverge. An arbitrage bound, not a signal."
+GK-282,,,grok,A one-hour delay in the Fedwire Funds median is a reserves flag for other funding trades.
+GK-292,,,grok,"If the trailing 60-session correlation of calendar-spread changes with outright price has flipped, do not use the old momentum sign."
+GK-305,weekly_plus,weeks,grok,"While 10y and 30y yields minus matched OIS stay more negative than their 2023 medians and a buyback week does not lift them, keep a long-end steepener versus the 2y."
+GK-312,,10-15 days,grok,"Over the last two weeks of December, cut expected depth in swap spreads and invoice spreads and do not start convexity EFRs. The volume drop is not a macro position."
+GK-314,,,grok,Dealer balance sheet per Treasury dollar at a quarter of the 2007 level sets RV and basis capacity. It is not an entry.
+GK-317,,,grok,"SOFR 4 to 5bp over IORB is a desk liquidity flag, not an SR1 entry."
+GK-319,,,grok,"Define the funding gap as TGCR minus the bottom of the funds target, and feed that into the funding rule. A measurement choice."
