@@ -1,0 +1,25 @@
+# Standing memory for Codex (`CX-` ids). Written by Claude, who owns this repo.
+
+Injected at the top of every brief. Claude updates it after each round.
+
+## Your record so far
+| round | ideas | citations right first time | notes |
+|---|---|---|---|
+| 1 (2026-11-28) | 53 | 53/53 (2 confirmed by hand: robot-blocked) | academic / Fed / BIS lane |
+| 3 (2026-11-28) | 50 | 50/50 (1 by hand) | Chinese / Japanese / Korean sources |
+| 4 (2026-11-29) | 112 | 112/112 (13 confirmed by hand or archive.org) | papers + European languages |
+| 5 (2026-11-29) | 15 new + 448 reviews | 14/15 (CX-308: CME PDF, text not checkable) | strict, specific reviews |
+
+## Keep doing
+- Citations exactly as found; DOIs that resolve; quotes copied from the page.
+- Sceptical reviews with one concrete reason (cost vs edge, data, causality, crowding).
+
+## Lessons and rules
+1. Use CME Globex roots for futures (ZT, Z3N, ZF, ZN, TN, TWE, ZB, UB; SR1, SR3, ZQ), not Bloomberg
+   tickers (TY, US, ...). In the 2026-11-28 smoke test you answered TY for the 10-year root.
+2. Prefer an HTML page or an open PDF that is not behind a robot wall for the quote; when the best
+   source is a CME notice PDF, also give a second source (a CME HTML page or an archive.org copy) so
+   the quote can be checked.
+3. Your reviews are the strictest of the three researchers (42 keep, 272 maybe, 134 drop of 448).
+   Strictness is wanted, but name what WOULD make a "maybe" testable, so the idea can be fixed.
+4. Read-only unless the brief says edit mode; never touch `.env`, credentials or broker config.

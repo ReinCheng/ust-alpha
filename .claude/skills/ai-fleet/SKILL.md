@@ -49,6 +49,13 @@ Patterns:
 - **Implementation**: codex `--mode edit` on a scoped brief (files, interface, tests, done-criteria). Claude runs the tests and reads the diff before accepting.
 - **Tie-break**: when two workers disagree on a fact, Claude checks the primary source.
 
+## Standing memory (per worker)
+
+`.agents/memory/<agent>.md` (codex, grok, agy) is written and kept up to date by Claude: the worker's
+track record, its recurring mistakes with real examples, and the rules it must follow. `fleet.py`
+puts it at the top of every prompt (`<your_standing_memory>`), so it applies to every run. Update a
+worker's file after each round in which it made a new kind of mistake or improved.
+
 ## Quotas (check before a large fan-out)
 
 Run `make usage` (`scripts/usage.py`, local files only, under a second): tokens in the last 5h / 7d,

@@ -99,6 +99,15 @@ READ_PREAMBLE = (
 
 
 SKILLS_DIR = Path(".claude/skills")
+MEMORY_DIR = Path(".agents/memory")  # one standing-memory file per worker, maintained by Claude
+
+
+def agent_memory(cwd: Path, agent: str) -> str:
+    """The worker's standing memory (``.agents/memory/<agent>.md``), wrapped for the prompt, or ""."""
+    f = cwd / MEMORY_DIR / f"{agent}.md"
+    if not f.is_file():
+        return ""
+    return f'<your_standing_memory file="{f.relative_to(cwd)}">\n{f.read_text()}</your_standing_memory>\n\n'
 
 
 def skill_index(cwd: Path) -> list[tuple[str, str, Path]]:
@@ -273,7 +282,7 @@ def run_one(agent: str, a, prompt: str, run_dir: Path) -> dict:
     if err:
         res["error"] = "POLICY: " + err
         return res
-    prompt = project_context(a.cwd, agent == "grok", a.skill) + prompt
+    prompt = agent_memory(a.cwd, agent) + project_context(a.cwd, agent == "grok", a.skill) + prompt
     (run_dir / f"{agent}.prompt.md").write_text(prompt)
     cmd, stdin = build_cmd(agent, binp, a.mode, a.cwd, prompt, out, model, effort, a.timeout)
     t0 = time.time()
