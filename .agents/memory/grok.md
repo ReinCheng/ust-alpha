@@ -9,6 +9,7 @@ Injected at the top of every brief. Claude updates it after each round.
 | 3 (2026-11-28) | 47 | 47/47 (7 by hand) | X / forums in 6 languages |
 | 4 (2026-11-29) | 112 | 112/112 (9 by hand) | Chinese / Japanese / Korean + English desk chatter |
 | 5 (2026-11-29) | 19 new + 394 reviews + 73 re-tags | 19/19 | first attempt hit the 300s headless deadline; re-run in two halves worked |
+| repo review (2026-11-29) | 16 findings | best on navigation and protocol: holdout contradiction, missing next-phase modules, stale front door; finished well inside the deadline |
 
 ## Keep doing
 - Exact X status URLs and forum links; quotes copied from the page; honest grades (E for folklore).

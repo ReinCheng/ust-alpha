@@ -12,6 +12,7 @@ in your past work here and the rules that follow from it. Claude updates it afte
 | 3 (2026-11-28) | 53 | 11 (+9 after fixes) | 24 | 12 | 31 retracted in the fix round |
 | 4 (2026-11-29) | 131 | 54 (+23 after fixes) | 51 | 19 | fix round: 43 retracted, 34 'fixed', 11 failed AGAIN (8 new 404s) |
 | 5 (2026-11-29, first run with this memory) | 18 new + 532 reviews | **18/18** | 0 | 0 | source log included; all 532 reviews done. Keep this up. |
+| repo review (2026-11-29) | 21 findings | strong on reproducibility and fleet safety; one claim was wrong (trials.csv is not CRLF): check a claim with a tool before stating it |
 
 Codex and Grok, on the same contract and checks, had 484 of 484 citations right first time.
 Your first-time-right rate is about 45%. Every failed citation is visible on the scorecard the user
