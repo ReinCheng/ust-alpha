@@ -16,7 +16,10 @@ Category = Literal[
     "calendar_seasonality",
     "cross_asset",
     "curve_rv",
+    "cash_rv",
     "basis_repo",
+    "stir_policy",
+    "swaps_spreads",
     "vol_options",
     "positioning_flows",
     "technical_indicator",
@@ -27,7 +30,9 @@ Category = Literal[
     "risk_execution",
     "other",
 ]
-TradeType = Literal["duration", "curve", "fly", "basis", "any", "conditioner"]
+TradeType = Literal[
+    "duration", "curve", "fly", "basis", "cusip_rv", "spread", "stir", "any", "conditioner"
+]
 DataAccess = Literal[
     "have_databento", "databento_buy", "free", "paid_other", "bloomberg", "unknown"
 ]
@@ -52,6 +57,7 @@ ReadLevel = Literal["full", "abstract", "snippet"]
 Grade = Literal["A", "B", "C", "D", "E"]
 Relevance = Literal["direct", "transfer", "speculative"]
 SelfVerdict = Literal["keep", "maybe", "drop", ""]
+HorizonClass = Literal["intraday", "daily", "multiday", "weekly_plus", ""]
 
 AGENT_PREFIX = {"codex": "CX", "grok": "GK", "agy": "GM", "claude": "CL"}
 MAX_QUOTE_WORDS = 25  # contract says 20; allow small overrun, flag above this
@@ -94,6 +100,8 @@ class Idea(BaseModel):
     self_reasoning: str = ""
     testable_now: bool | None = None
     quick_test: str = ""
+    # Round 4 (whole UST desk: cash RV, basis, STIR); optional so earlier rounds still parse.
+    horizon_class: HorizonClass = ""
 
     @field_validator("year", mode="before")
     @classmethod
