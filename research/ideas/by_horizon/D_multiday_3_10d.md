@@ -1,4 +1,4 @@
-# D_multiday_3_10d: Multi-day, 3-10 days (87 verified ideas)
+# D_multiday_3_10d: Multi-day, 3-10 days (94 verified ideas)
 
 
 ## alternative_data (1)
@@ -52,7 +52,7 @@
 | GM-248 | GSE Mid-Month Mortgage Cash-Cycle Repo Dip and Month-End Rebound | A | transfer | 5-10 days | free | yes | [Pass-Through Efficiency in the Fed's New Monetary Policy Set](https://www.kansascityfed.org/documents/7030/Duffie_JH2016.pdf) |
 | GK-311 | Quarter-end repo withdrawal starts 2 to 3 days ahead | B | transfer | 2-10 days | free | yes | [Window dressing of regulatory metrics: Evidence from repo ma](https://www.sciencedirect.com/science/article/abs/pii/S1042957324000147) |
 
-## cash_rv (19)
+## cash_rv (22)
 
 | id | idea | grade | rel | horizon | data | test now | source |
 |---|---|---|---|---|---|---|---|
@@ -72,9 +72,12 @@
 | CX-116 | MMF reinvestment by bill maturity bucket | B | transfer | 3-10 sessions | paid_other | no | [Money market funds and the pricing of near-money assets](https://www.bis.org/publications/working-paper-1096-money-market-funds-and-pricing-near-money-assets) |
 | CX-139 | When-issued financing residue after auction concession | B | transfer | 3-5 sessions | paid_other | no | [Treasury Issuance and Dealer Balance Sheets](https://www.federalreserve.gov/econres/notes/feds-notes/treasury-issuance-and-dealer-balance-sheets-20261030.html) |
 | CX-215 | Money-fund bill reinvestment by maturity bucket | B | transfer | 3-10 sessions | paid_other | no | [Money market funds and the pricing of near-money assets](https://www.bis.org/publications/working-paper-1096-money-market-funds-and-pricing-near-money-assets) |
+| CX-309 | Stablecoin redemptions that outrun cash reserves | B | transfer | 3-5 sessions | paid_other | no | [Stablecoins and safe asset prices](https://www.bis.org/publications/working-paper-1270-stablecoins-and-safe-asset-prices) |
+| CX-311 | Long TIPS fire-sale discount versus a real-rate hedge | B | transfer | 3-5 sessions | paid_other | no | [An anatomy of the 2022 gilt market crisis](https://www.bankofengland.co.uk/working-paper/2023/an-anatomy-of-the-2022-gilt-market-crisis) |
 | GM-161 | Coupon STRIPS (C-STRIPS) vs Principal STRIPS (P-STRIPS) Same-Date Yield Wedge | B | transfer | 5-20 days | paid_other | no | [Yield differences between coupon and principal STRIPS](https://www.emerald.com/insight/content/doi/10.1108/MF-08-2013-0217/full/html) |
 | CX-144 | OAT fungibility as a principal-STRIPS control | D | transfer | 3-10 sessions | paid_other | no | [Les OAT démembrées (STRIPS)](https://www.aft.gouv.fr/fr/oat-demembrees-strips) |
 | CX-151 | Reopening path to target issue size | D | transfer | 3-10 sessions | paid_other | no | [Financieringsbeleid](https://www.dsta.nl/onderwerpen/f/financieringsbeleid) |
+| CX-303 | Deflation-floor repricing across seasoned TIPS | D | speculative | 3-5 sessions | paid_other | no | [Treasury Inflation-Protected Securities (TIPS)](https://www.treasurydirect.gov/marketable-securities/tips/) |
 
 ## curve_rv (5)
 
@@ -111,18 +114,22 @@
 |---|---|---|---|---|---|---|---|
 | GK-201 | China basis books leave before delivery month; little of the open interest delivers | C | transfer | into the roll | paid_other | no | [期货｜国债期货入门指南](https://finance.sina.com.cn/money/bond/market/2025-04-25/doc-ineuivsc2205550.shtml) |
 
-## stir_policy (9)
+## stir_policy (13)
 
 | id | idea | grade | rel | horizon | data | test now | source |
 |---|---|---|---|---|---|---|---|
 | CL-018 | Quarter-end SOFR spike forecast from a fixed foreign-bank withdrawal and shrinking reserves | A | speculative | 1-10 days | databento_buy | no | [What Happens on Quarter-Ends in the Repo Market](https://www.federalreserve.gov/econres/notes/feds-notes/what-happens-on-quarter-ends-in-the-repo-market-20250606.html) |
 | GK-278 | TGA rebuild after RRP is empty tightens repo | A | transfer | 1-5 days | free | yes | [Money Market Conditions and the Federal Reserve's Balance Sh](https://www.newyorkfed.org/newsevents/speeches/2025/per251112) |
 | CL-033 | Tri-party repo pressure leads EFFR even with reserves above the minimum | B | speculative | 1-10 days | databento_buy | yes | [Repo Markets and the Fed's Balance Sheet: Implications for M](https://www.federalreserve.gov/econres/notes/feds-notes/repo-markets-and-the-feds-balance-sheet-implications-for-monetary-policy-implementation-20260826.html) |
+| CX-301 | Funding pressure after auction inventory clears | B | transfer | 3 sessions | databento_buy | no | [Treasury Issuance and Dealer Balance Sheets](https://www.federalreserve.gov/econres/notes/feds-notes/treasury-issuance-and-dealer-balance-sheets-20261030.html) |
+| CX-306 | Unsecured tail breadth before the EFFR median moves | B | transfer | 3 sessions | databento_buy | no | [Bankers’ Banks and their Role in the Federal Funds Market](https://www.federalreserve.gov/econres/notes/feds-notes/bankers-banks-and-their-role-in-the-federal-funds-market-20260130.html) |
 | GK-310 | Euro repo books shrink 12.5% into quarter-end | B | transfer | 2-7 days | paid_other | no | [Window dressing of regulatory metrics: Evidence from repo ma](https://www.sciencedirect.com/science/article/abs/pii/S1042957324000147) |
 | CL-019 | SR1 weights the last business day: Friday quarter-ends count three times | C | speculative | 1-20 days | databento_buy | no | [CME SOFR Futures and Quarter-End Volatility in Treasury Repo](https://www.cmegroup.com/education/articles-and-reports/cme-sofr-futures-and-quarter-end-volatility-in-treasury-repo-rates.html) |
 | CX-208 | Fade stale dot anchoring between SEP releases | C | transfer | 3-10 sessions | paid_other | no | [Anchored to the Dot Plot: Central Bank Projections and Inter](https://www.federalreserve.gov/econres/feds/files/2026026pap.pdf) |
 | GM-258 | Affine Dynamic Term-Structure Convexity Adjustment for Deferred SR3 SOFR Futures | C | transfer | 3-15 days | paid_other | no | [Dynamic Term Structure Models for SOFR Futures](https://arxiv.org/abs/2103.11180) |
 | CX-239 | Funding wedge when a client cohort gains clearing access | D | transfer | 3-10 sessions | paid_other | no | [N. 48 - Il ruolo fondamentale del mercato repo e delle contr](https://www.bancaditalia.it/pubblicazioni/mercati-infrastrutture-e-sistemi-di-pagamento/approfondimenti/2024-048/index.html) |
+| CX-305 | Term-to-overnight refinancing migration before turns | D | speculative | 3 sessions | databento_buy | no | [OFR U.S. Repo Market Data Release Methodology for DVP Cleare](https://www.financialresearch.gov/data/files/2025-08-Methodology-DVP.pdf) |
+| CX-313 | Holiday calendar mismatch in SOFR versus Fed Funds futures | D | speculative | 3-7 sessions | paid_other | no | [Statement Regarding the Publication of Reference Rates on Fr](https://www.newyorkfed.org/markets/opolicy/operating_policy_260312a) |
 | GK-318 | Empty RRP makes the next TGA build a reserve event | E | speculative | 1-5 days | free | yes | [What to Watch Into Year-End](https://x.com/SovereignChainA/status/2126266966390526356) |
 
 ## swaps_spreads (12)

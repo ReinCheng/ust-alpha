@@ -1,4 +1,4 @@
-# C_overnight_1_2d: Overnight to 2 days (55 verified ideas)
+# C_overnight_1_2d: Overnight to 2 days (57 verified ideas)
 
 
 ## alternative_data (1)
@@ -7,7 +7,7 @@
 |---|---|---|---|---|---|---|---|
 | CX-217 | Stablecoin headline without matching issuance | C | transfer | 1-2 sessions | paid_other | no | [Stablecoin Shocks](https://www.imf.org/en/publications/wp/issues/2026/03/06/stablecoin-shocks-574528) |
 
-## auction_supply (5)
+## auction_supply (6)
 
 | id | idea | grade | rel | horizon | data | test now | source |
 |---|---|---|---|---|---|---|---|
@@ -16,8 +16,9 @@
 | GM-241 | Buyback-Adjusted Net Issuance Relief on Dealer Risk-Limit Usage | A | transfer | 1-3 days | free | yes | [Treasury Issuance and Dealer Balance Sheets](https://www.federalreserve.gov/econres/notes/feds-notes/treasury-issuance-and-dealer-balance-sheets-20261030.html) |
 | GK-194 | JGB deliverable file updates when the next bond is issued | C | transfer | auction day | free | no | [受渡適格銘柄・交換比率](https://www.jpx.co.jp/derivatives/products/jgb/jgb-futures/02.html) |
 | GK-199 | A new ultra bond was added to the China futures basket immediately | C | transfer | announcement day | free | no | [2024年我国国债期货市场运行报告](https://finance.sina.com.cn/money/bond/2025-04-18/doc-inetqqsv2432211.shtml) |
+| CX-312 | Customer absorption after a Treasury reopening | D | speculative | 1 session | paid_other | no | [FINRA Adopts Amendments to Enhance Post-Trade Transparency i](https://www.finra.org/sites/default/files/2024-03/Regulatory_Notice_24-06.pdf) |
 
-## basis_repo (13)
+## basis_repo (14)
 
 | id | idea | grade | rel | horizon | data | test now | source |
 |---|---|---|---|---|---|---|---|
@@ -33,6 +34,7 @@
 | CX-125 | Frozen invoice after long-contract last trade | D | speculative | 1-2 sessions | paid_other | no | [The Treasury Futures Delivery Process, 8th Edition](https://www.cmegroup.com/trading/interest-rates/files/us-treasury-futures-delivery-process.pdf) |
 | CX-141 | New bond blocked from the near delivery basket | D | transfer | 1-2 sessions | paid_other | no | [Euro-Fixed Income Futures-Kontrakte: Einführung einer Mindes](https://www.eurex.com/ex-de/ressourcen/rundschreiben/rundschreiben-3311074) |
 | CX-142 | Issuer-owned stock as an effective float release | D | transfer | 1-2 sessions | paid_other | no | [Repo-Markt](https://www.deutsche-finanzagentur.de/bundeswertpapiere/handel/repo-markt) |
+| CX-302 | Cash buybacks that tighten the borrowable float | D | speculative | 1-2 sessions | paid_other | no | [FAQs about Treasury Securities Buybacks](https://www.treasurydirect.gov/help-center/faqs/buyback-faqs/) |
 | GK-302 | Max implied repo picks the China CTD, and a funding gap is the arb | E | transfer | 1 session | paid_other | no | [期货交易品种介绍——国债期货](https://zhuanlan.zhihu.com/p/414521686) |
 
 ## calendar_seasonality (3)

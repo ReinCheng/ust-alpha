@@ -33,7 +33,7 @@
 | GM-097 | Incomplete Money-Market Hike Pass-Through Under Excess Liquidity & Collateral Scarcity | A | transfer | daily conditioner | free | no | [La transmission des hausses de taux de la BCE au marché moné](https://www.banque-france.fr/fr/publications-et-statistiques/publications/la-transmission-des-hausses-de-taux-de-la-bce-au-marche-monetaire) |
 | CX-014 | Cross-segment repo balance-sheet premium | B | transfer | daily conditioner | free | ? | [Dealer Balance Sheet Constraints Evidence from Dealer-Level ](https://www.federalreserve.gov/econres/notes/feds-notes/dealer-balance-sheet-constraints-evidence-from-dealer-level-data-across-repo-market-segments-20240923.html) |
 | CX-018 | QT-conditioned repo sensitivity | B | transfer | daily conditioner | free | ? | [Repo Rate Sensitivity to Treasury Issuance and Quantitative ](https://www.federalreserve.gov/econres/notes/Feds-notes/repo-rate-sensitivity-to-treasury-issuance-and-quantitative-tightening-20250212.html) |
-| CX-087 | Securities-lending relief weighted by official holdings | B | transfer | daily conditioner | paid_other | no | [日本銀行の国債補完供給の要件緩和措置がレポ市場における国債需給に及ぼす影響](https://www.boj.or.jp/research/wps_rev/wps_2025/wp25j09.htm) |
+| CX-087 | Securities-lending relief weighted by official holdings | B | transfer | 1-2 sessions | paid_other | no | [日本銀行の国債補完供給の要件緩和措置がレポ市場における国債需給に及ぼす影響](https://www.boj.or.jp/research/wps_rev/wps_2025/wp25j09.htm) |
 | CX-120 | Fail-chain exposure at collateral return dates | B | transfer | 1-2 sessions | paid_other | no | [The Systemic Nature of Settlement Fails](https://www.federalreserve.gov/econres/notes/feds-notes/the-systemic-nature-of-settlement-fails-20170703.html) |
 | CX-118 | Asymmetric cash RV hurdle from special repo | C | speculative | 15-60 min | paid_other | no | [Bond Market Intermediation and the Role of Repo](https://www.federalreserve.gov/econres/feds/bond-market-intermediation-and-the-role-of-repo.htm) |
 | CX-126 | Variation-margin cash drain before basis liquidation | C | transfer | 10-60 min | paid_other | no | [Basis Trades and Treasury Market Illiquidity](https://www.financialresearch.gov/briefs/files/OFRBr_2020_01_Basis-Trades.pdf) |
@@ -118,7 +118,7 @@
 | CX-079 | Instability of an indicative JGB auction price | D | speculative | 5-15 | paid_other | no | [先物市場における「板寄せ」について](https://note.com/hattori0819/n/n6a7824b55575) |
 | CX-083 | Negotiated-block activity versus screen participation | D | speculative | 5-30 | databento_buy | no | [J-NET取引](https://www.jpx.co.jp/derivatives/rules/j-net/) |
 
-## positioning_flows (13)
+## positioning_flows (12)
 
 | id | idea | grade | rel | horizon | data | test now | source |
 |---|---|---|---|---|---|---|---|
@@ -127,7 +127,6 @@
 | CL-034 | TIC understates hedge-fund Treasury demand: Cayman basis funds hide in custodial data | B | speculative | monthly | free | yes | [The Cross-Border Trail of the Treasury Basis Trade](https://www.federalreserve.gov/econres/notes/feds-notes/the-cross-border-trail-of-the-treasury-basis-trade-20251015.html) |
 | CX-024 | Pension-funded-status receiver regime | B | transfer | monthly conditioner | bloomberg | ? | [An explanation of negative swap spreads: demand for duration](https://www.bis.org/publications/working-paper-705-explanation-negative-swap-spreads-demand-duration-underfunded-pension-plans) |
 | CX-049 | Foreign Treasury flow and supply absorption | B | transfer | monthly conditioner | free | ? | [The CSLT: Unifying U.S. Cross-Border Securities Holdings and](https://www.federalreserve.gov/econres/notes/feds-notes/the-cslt-unifying-u-s-cross-border-securities-holdings-and-transactions-data-20260521.html) |
-| CX-127 | Steepener crowding net of basis and swap trades | B | speculative | 10-30 min with quarterly conditioner | paid_other | no | [Decomposing Hedge Funds’ U.S. Treasury Exposures](https://www.federalreserve.gov/econres/notes/feds-notes/decomposing-hedge-funds-u-s-treasury-exposures-20260622.html) |
 | GK-312 | G-SIB scores cut year-end derivatives by 3 to 5 percent | B | transfer | 10-15 days | paid_other | no | [Arbitraging the G-SIB framework: causal evidence of window d](https://www.suerf.org/publications/suerf-policy-notes-and-briefs/arbitraging-the-g-sib-framework-causal-evidence-of-window-dressing/) |
 | GK-004 | Basis-trade size as a fragility conditioner | C | transfer | daily conditioner | free | ? | [Recent Developments in Treasury Market Liquidity and Funding](https://www.newyorkfed.org/newsevents/speeches/2025/per250509) |
 | GK-071 | Front-end futures shorts are only half basis | C | transfer | daily conditioner | free | ? | [Leverage and Deleverage in Treasuries](https://mispricedhq.substack.com/p/leverage-and-deleverage-in-treasuries) |
@@ -184,7 +183,7 @@
 | GK-060 | Warsh nominal-GDP rule as a 10y level anchor | E | speculative | daily conditioner | free | ? | [Warsh on market signals and the 10-year](https://x.com/NickTimiraos/status/2125763140314882385) |
 | GK-317 | SOFR 4 to 5bp over IORB as a desk liquidity flag | E | speculative | daily conditioner | free | yes | [SOFR at +5bps > IORB](https://x.com/BretRosenthal/status/2126336149123710992) |
 
-## risk_execution (18)
+## risk_execution (19)
 
 | id | idea | grade | rel | horizon | data | test now | source |
 |---|---|---|---|---|---|---|---|
@@ -202,6 +201,7 @@
 | CX-080 | No clearing print as a price-discovery outage | D | speculative | 5-20 | paid_other | no | [先物市場における「板寄せ」について](https://note.com/hattori0819/n/n6a7824b55575) |
 | CX-084 | Roll crossover can change the source of venue-wide risk | D | speculative | 5-20 | databento_buy | no | [長期国債先物取引に係る中心限月取引の変更](https://www.jpx.co.jp/news/2020/20260910-01.html) |
 | CX-157 | OAT settlement sparsity and invoice marks | D | speculative | 5-30 min | paid_other | no | [Euro-OAT-Futures](https://www.eurex.com/ex-de/maerkte/int/fix/staatsanleihen/Euro-OAT-Futures-138606) |
+| CX-307 | Shared implied liquidity in Treasury spread execution | D | speculative | 5-30 min | databento_buy | no | [Liquidity in implied inter-commodity spread markets](https://www.cmegroup.com/articles/2023/liquidity-in-implied-inter-commodity-spread-markets.html) |
 | GK-076 | Cheap implied repo can be option value | D | speculative | daily conditioner | bloomberg | ? | [The Delivery Option and the Wildcard Play](https://quantmemo.com/concepts/the-delivery-option-and-the-wildcard-play) |
 | GK-122 | Roll flow hides in TAS calendar spreads | D | direct | daily conditioner | databento_buy | no | [FAQ: Trading at Settlement (TAS) for US Treasury futures](https://www.cmegroup.com/articles/faqs/faq-trading-at-settlement-tas-for-us-treasury-futures.html) |
 | GK-152 | A 1:1 Treasury roll changes the duration | D | direct | daily conditioner | bloomberg | no | [Treasury Futures Calendar Spreads with Tails](https://www.cmegroup.com/education/articles-and-reports/treasury-futures-calendar-spreads-with-tails.html) |
@@ -220,7 +220,7 @@
 |---|---|---|---|---|---|---|---|
 | GM-257 | Overnight Benchmark Flatlining Regime as Front-End Basis Vol Collapse Indicator | B | transfer | 2-10 days | free | no | [SONIA: steady as she goes](https://bankunderground.co.uk/2024/08/14/sonia-steady-as-she-goes/) |
 | GM-280 | Composite Money-Market Rate Deviation Index (O/N Repo + 1W FX Swap vs Policy Rate) | B | transfer | 1-5 days | paid_other | no | [Öngörülebilir Para Politikası: Sapma Endeksi Ne Söylüyor?](https://tcmbblog.org/wps/wcm/connect/blog/tr/main+menu/analizler/ongorulebilir_para_pol) |
-| CX-253 | Tax-day repo upper tail versus matched unsecured dispersion | D | speculative | 5-30 from publication | free | yes | [Additional Information about Reference Rates Administered by](https://www.newyorkfed.org/markets/reference-rates/additional-information-about-reference-rates) |
+| CX-253 | Tax-day repo upper tail versus matched unsecured dispersion | D | speculative | 5-30 min | free | yes | [Additional Information about Reference Rates Administered by](https://www.newyorkfed.org/markets/reference-rates/additional-information-about-reference-rates) |
 | GM-270 | Bill-Issuance-Gated ON RRP Drain vs Repo-Financed Coupon Drain During QT | D | transfer | 1-4 weeks | free | no | [The QT Timebomb](https://fedguy.com/the-qt-timebomb/) |
 | GK-319 | China funding-rate identity is DR007, not the policy rate | E | transfer | daily conditioner | free | yes | [【基础知识补充一 同业拆借 R007 DR007】](https://zhuanlan.zhihu.com/p/50328953) |
 
