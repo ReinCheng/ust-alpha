@@ -24,7 +24,7 @@ EXPLAIN = {
     "bad_url": "search/redirect link (e.g. vertexaisearch) or empty URL; give the canonical page.",
 }
 
-HEADER = """ROLE: you submitted the ideas below in round 1 of our idea hunt. Claude checked every citation
+HEADER = """ROLE: you submitted the ideas below in round {rnd} of our idea hunt. Claude checked every citation
 mechanically (URL fetch, verbatim quote search, Crossref/arXiv title match). These {n} entries FAILED.
 You are accountable for each one.
 
@@ -37,7 +37,7 @@ Do not add new ideas. Do not change ids. Never invent a source to save an idea; 
 fine, a second failed citation is recorded as a failure on your scorecard.
 
 OUTPUT FORMAT (exactly):
-1. one ```jsonl block with the corrected objects (same schema as round 1, attached contract);
+1. one ```jsonl block with the corrected objects (same schema as your original round, attached contract);
 2. one line `RETRACT: <id>, <id>, ...` (or `RETRACT: none`);
 3. one line per id: `<id>: <what was wrong and what you changed>`.
 
@@ -48,14 +48,14 @@ FAILURES
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--agent", required=True)
-    ap.add_argument("--round", default="1", choices=["1", "1b"])
+    ap.add_argument("--round", default="1", choices=["1", "1b", "3"])
     a = ap.parse_args()
     ideas = {i.id: i for i in load_jsonl(IDEAS / "raw" / f"{a.agent}_r{a.round}.jsonl")}
     chk = load_checks(IDEAS / "verification" / f"{a.agent}_r{a.round}.csv")
     bad = chk[~chk["verdict"].isin(PASS)]
     out_dir = IDEAS / "feedback"
     out_dir.mkdir(exist_ok=True)
-    lines = [HEADER.format(n=len(bad))]
+    lines = [HEADER.format(n=len(bad), rnd=a.round)]
     for _, r in bad.iterrows():
         i = ideas[r["id"]]
         lines.append(
