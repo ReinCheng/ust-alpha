@@ -62,8 +62,10 @@ intraday-only rule are re-tagged by their authors in round 5 (`horizon_overrides
 1. Fetch the URL (browser user agent, OS trust store; X posts via a public mirror).
 2. Search the page text (HTML or PDF, any language, CJK-aware) for the verbatim `evidence_quote`
    (exact after normalisation, or >= 85% fuzzy).
-3. Resolve the DOI on Crossref and the arXiv id on the arXiv API, and compare the title.
-4. Verdicts: `verified`, `id_verified`, `quote_not_found`, `id_mismatch`, `dead`, `unverifiable`
+3. If the live page blocks robots or its text does not extract, check the public web.archive.org
+   copy instead (never for dead links, so an invented URL cannot pass this way).
+4. Resolve the DOI on Crossref and the arXiv id on the arXiv API, and compare the title.
+5. Verdicts: `verified`, `id_verified`, `quote_not_found`, `id_mismatch`, `dead`, `unverifiable`
    (bot wall / JS), `bad_url`.
 
 Limits: a matched quote proves the source exists and contains those words, not that the idea works.

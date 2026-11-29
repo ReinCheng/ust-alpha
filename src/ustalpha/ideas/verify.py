@@ -319,6 +319,19 @@ class Check:
         return asdict(self)
 
 
+ARCHIVE_PREFIX = "https://web.archive.org/web/2026id_/"
+SHORT_TEXT = 2000  # below this a "quote not found" may be a failed extraction, not a bad quote
+
+
+def archive_text(url: str, fetch: Fetch) -> str:
+    """Text of the Wayback Machine copy nearest to 2026 (``id_`` = original bytes), or ""."""
+    page = fetch(ARCHIVE_PREFIX + url)
+    if page.status != 200:
+        return ""
+    text = page_text(page)
+    return "" if is_bot_challenge(text) else text
+
+
 def verify_idea(idea: Idea, fetch: Fetch) -> Check:
     """Run all checks for one idea and assign a single verdict."""
     url = idea.url.strip()
@@ -348,10 +361,17 @@ def verify_idea(idea: Idea, fetch: Fetch) -> Check:
     if page.status in DEAD_CODES or (page.status is None and "Name" in page.error):
         v: Verdict = "id_verified" if id_check == "match" else "dead"
         return done(v, page, "unchecked", 0, page.error or f"HTTP {page.status}")
-    if len(normalize(text)) < 200 or is_bot_challenge(text):
-        v = "id_verified" if id_check == "match" else "unverifiable"
-        return done(v, page, "unchecked", len(text), page.error or "no readable text (blocked/JS)")
-    q = quote_match(idea.evidence_quote, text)
+    blocked = len(normalize(text)) < 200 or is_bot_challenge(text)
+    q = "unchecked" if blocked else quote_match(idea.evidence_quote, text)
     if q in {"exact", "near"}:
         return done("verified", page, q, len(text), "")
+    if blocked or len(text) < SHORT_TEXT:
+        # the live page blocks robots or did not extract: check the public archive copy
+        arch = archive_text(url, fetch)
+        aq = quote_match(idea.evidence_quote, arch) if len(normalize(arch)) >= 200 else "unchecked"
+        if aq in {"exact", "near"}:
+            return done("verified", page, aq, len(arch), "quote found in web.archive.org copy")
+    if blocked:
+        v = "id_verified" if id_check == "match" else "unverifiable"
+        return done(v, page, "unchecked", len(text), page.error or "no readable text (blocked/JS)")
     return done("quote_not_found", page, q, len(text), "")

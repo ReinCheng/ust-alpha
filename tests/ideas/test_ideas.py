@@ -169,3 +169,27 @@ def test_normalize_keeps_cjk_and_matches_quotes() -> None:
 def test_decode_html_uses_meta_charset() -> None:
     body = '<html><meta charset="gbk"><p>国债期货</p></html>'.encode("gbk")
     assert "国债期货" in decode_html(body)
+
+
+def test_blocked_page_verified_via_archive_copy() -> None:
+    url = BASE["url"]
+    pages = {
+        url: Page(url, 403, "", b"", "HTTP 403"),
+        "https://web.archive.org/web/2026id_/" + url: html("archive"),
+    }
+    c = verify_idea(idea(), fake_fetch(pages))
+    assert c.verdict == "verified"
+    assert "archive" in c.note
+
+
+def test_blocked_page_without_archive_stays_unverifiable() -> None:
+    url = BASE["url"]
+    c = verify_idea(idea(), fake_fetch({url: Page(url, 403, "", b"", "HTTP 403")}))
+    assert c.verdict == "unverifiable"
+
+
+def test_long_page_without_quote_does_not_use_archive() -> None:
+    url = BASE["url"]
+    other = "<p>" + "unrelated text " * 400 + "</p>"
+    pages = {url: html(url, other), "https://web.archive.org/web/2026id_/" + url: html("a")}
+    assert verify_idea(idea(), fake_fetch(pages)).verdict == "quote_not_found"
