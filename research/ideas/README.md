@@ -10,7 +10,8 @@ failure goes back to the researcher who cited it (fix or retract) and is counted
 | Gemini (`GM-`) | Gemini 4 Neon High | r1 indicators, repos, skills, vendors; r3 Europe/Russia/LatAm/India; r4 English social, exchange/vendor docs, uncovered languages |
 | Claude (`CL-`) | Claude | gap-filling every round; verification, cross-review and synthesis |
 
-**Start here:** `by_horizon/BOOKS.md`, then `notebooks/01_idea_catalog.ipynb`.
+**Start here:** `final/README.md` (ranked list per book) and `notebooks/03_final_idea_list.ipynb`.
+The raw catalog by book is `by_horizon/BOOKS.md`; the round-1 overview is `notebooks/01_idea_catalog.ipynb`.
 
 ## Scope and books
 Tradable: CME Treasury futures, cash Treasuries (on- and off-the-run, bills, TIPS), SOFR futures and
@@ -56,7 +57,8 @@ intraday-only rule are re-tagged by their authors in round 5 (`horizon_overrides
 | `by_horizon/BOOKS.md`, `by_horizon/<book>.md` | verified entries by holding period, then category |
 | `SCORECARD.md` | per-researcher accountability numbers |
 | `reviews/` | round-5 packets, each reviewer's votes, and the vote tally |
-| `themes.csv`, `shortlist.csv`, `not_feasible.csv` | Claude's synthesis (being redone after round 5) |
+| `final/final_list.csv`, `final/<book>.md` | final ranked list: peer votes, tier, duplicate group, our own test result (`scripts/build_final_list.py`) |
+| `themes.csv`, `shortlist.csv`, `not_feasible.csv` | round-1 synthesis, superseded by `final/` |
 
 ## How every citation is checked (`src/ustalpha/ideas/verify.py`)
 1. Fetch the URL (browser user agent, OS trust store; X posts via a public mirror).

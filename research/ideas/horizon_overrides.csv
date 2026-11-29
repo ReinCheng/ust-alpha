@@ -129,3 +129,42 @@ GK-312,,10-15 days,grok,"Over the last two weeks of December, cut expected depth
 GK-314,,,grok,Dealer balance sheet per Treasury dollar at a quarter of the 2007 level sets RV and basis capacity. It is not an entry.
 GK-317,,,grok,"SOFR 4 to 5bp over IORB is a desk liquidity flag, not an SR1 entry."
 GK-319,,,grok,"Define the funding gap as TGCR minus the bottom of the funds target, and feed that into the funding rule. A measurement choice."
+GM-004,,,agy,Falsification gate rejecting naive OHLCV intraday breakouts and momentum rules.
+GM-015,,,agy,Rolling Hurst exponent and LOB relaxation classifier switching intraday continuation vs fade weights.
+GM-016,,,agy,Unsigned order-flow Markov entropy volatility state variable for intraday sizing.
+GM-017,intraday,30-60,agy,"Tradable cross-tenor intraday skew/kurtosis reversal signal across curve futures, not merely a daily gate."
+GM-027,,,agy,Unsigned flow-toxicity state variable (VPIN) gating intraday execution and sizing rather than generating signed direction.
+GM-028,,,agy,Rolling intraday Kyle's lambda price-impact slope scaling OFI signals and cost hurdles rather than predicting direction.
+GM-029,,,agy,Unsigned Amihud illiquidity ratio and curve liquidity spread gating execution costs and RV hurdles.
+GM-030,,,agy,Implicit bid-ask spread and serial-covariance regime measure gating intraday reversion vs momentum.
+GM-031,,,agy,Explosive-trend structural-break detector (SADF/GSADF) switching between mean-reversion and breakout regimes.
+GM-052,,,agy,"Unsigned realized-volatility forecasting feature set used for risk scaling, vol targeting, and option hedging."
+GM-070,,,agy,Slow physical-energy inflation-regime input acting indirectly through WTI/breakevens; gates trades rather than trading standalone.
+GM-071,,,agy,Pre-EIA crude-flow surprise conditioner only; indirect transmission to rates does not justify a standalone trade.
+GM-072,,,agy,Daily pre-CPI bias filter; OER/shelter methodology divergence from BLS CPI precludes standalone execution.
+GM-073,,,agy,Slow macro-surprise filter with severe Google Trends rescaling risk; not a standalone UST trade.
+GM-076,,,agy,Intraday dealer gamma regime filter switching continuation vs pinning; unverified dealer-sign assumption prevents standalone use.
+GM-077,daily,overnight,agy,Explicit overnight holding-period trade (16:59 to 07:00 ET) from asymmetric closing inventory risk; belongs in the overnight book subject to post-2021 decay testing.
+GM-079,,,agy,"Three-dimensional intraday liquidity state (costs, activity, elasticity) conditioning signal weights and execution."
+GM-080,,,agy,Slow monetary-tightening lagged volatility-expansion regime filter (2-3 month lag).
+GM-092,,,agy,Effective-lower-bound regime filter reweighting forward-guidance sensitivity across curve tenors.
+GM-093,,,agy,Slow bank reserve-buffer and duration-gap net-worth regime modifying monetary-policy transmission.
+GM-097,,,agy,Excess-liquidity and collateral-scarcity regime state modifying policy pass-through; gates front-end signals.
+GM-099,,,agy,Four-dimensional bond liquidity composite gating cash-RV capacity and bid-ask hurdles.
+GM-115,,,agy,Pre-policy-meeting T-2 adverse-selection/PIN peak filter gating liquidity provision and spread assumptions around FOMC.
+GM-125,,,agy,Extreme tail-index (Hill estimator) risk-regime indicator gating futures leverage and short-vol exposure.
+GM-137,,,agy,Weekly basis-crowding and stop-tightening gate combining OFR sponsored repo and CFTC shorts; lagged for standalone entry.
+GM-146,,,agy,Weekly funding-structure fragility monitor sizing basis leverage rather than timing directional entries.
+GM-152,multiday,1-5 days,agy,"Standalone swap-spread deleveraging-cascade trade (riding 10y/30y swap-spread tightening during leveraged RV unwinds, then fading post-washout)."
+GM-162,,,agy,Cross-sectional fitted-curve noise gauge measuring intermediary arbitrage-capital stress; cuts CUSIP-RV gross rather than predicting direction.
+GM-179,multiday,1-5 days,agy,Standalone cross-market basis-spillover trade (reducing/hedging UST basis or trading CGB/UST basis divergence on crowding shocks).
+GM-182,,,agy,Monetary-tightening cycle state governing when short-dated collateral specialness peaks; gates repo/basis books.
+GM-194,,,agy,Daily data-hygiene filter removing indicative-quote artifacts before fitting cash-RV curves.
+GM-236,,,agy,Rare tail-event operational regime switch overriding short-bond trend models during emergency Fed market-function purchases.
+GM-239,,,agy,Regime classifier splitting elevated rate IV into inflation-uncertainty vs growth-uncertainty states to gate direction and curve slope.
+GM-243,,,agy,Slow monthly/multiday collateral-segmentation plumbing regime sizing dealer funding stress rather than generating standalone trades.
+GM-249,daily,1-3 days,agy,Daily DTCC GCF MBS-vs-Treasury and GCF-vs-TGCR spread spikes directly trigger 1-3 day front-end SR1/ZT funding-stress trades.
+GM-252,,,agy,Multi-quarter structural clearing-mandate migration regime adjusting basis/swap-spread margin hurdles rather than a standalone signal.
+GM-257,multiday,2-10 days,agy,Standalone front-end vol/basis compression trade (selling short-dated STIR/basis vol or carrying front SR1-ZQ when overnight fixes flatline).
+GM-270,weekly_plus,1-4 weeks,agy,Standalone multi-week STIR/bill-vs-SOFR and repo-tightening trade driven by Treasury bill-vs-coupon issuance mix as ON RRP drains.
+GM-280,multiday,1-5 days,agy,Standalone multi-day money-market funding-stress trade in front-end SR1/ZQ when O/N repo and 1W FX swap deviate jointly from policy rate.

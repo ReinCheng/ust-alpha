@@ -15,10 +15,13 @@ Scoring (stated so it can be argued with):
                 best-scoring member of a group is ranked, the others are listed under it
     tier 1: quality >= 0.70, reviewed at least once, and no reviewer voted drop; tier 2: quality >= 0.50; tier 3: the rest
     rejected: at least two reviewers voted drop and none voted keep
+    our own tests (research/trials.csv) override votes: a quick-test "drop" moves the idea to tier 3
+    with the result shown; a quick-test survivor goes to tier 1 (data beat opinions)
 """
 
 from __future__ import annotations
 
+import re
 import sys
 
 import pandas as pd
@@ -43,6 +46,20 @@ def load_reviews() -> pd.DataFrame:
     ]
     cols = ["id", "reviewer", "vote", "dup_of", "reason"]
     return pd.concat(frames, ignore_index=True)[cols] if frames else pd.DataFrame(columns=cols)
+
+
+def trial_results() -> dict[str, str]:
+    """{idea id: our latest quick-test decision} from research/trials.csv (signal names start with the id)."""
+    path = REPO_ROOT / "research" / "trials.csv"
+    if not path.is_file():
+        return {}
+    t = pd.read_csv(path, dtype=str, keep_default_na=False)
+    out: dict[str, str] = {}
+    for sig, dec in zip(t["signal"], t["decision"], strict=True):
+        m = re.match(r"^(cx|gk|gm|cl)(\d{3})_", sig)
+        if m:
+            out[f"{m.group(1).upper()}-{m.group(2)}"] = dec
+    return out
 
 
 def dup_groups(ids: list[str], rev: pd.DataFrame) -> dict[str, str]:
@@ -95,6 +112,11 @@ def score(cat: pd.DataFrame, rev: pd.DataFrame) -> pd.DataFrame:
     df["tier"] = 3
     df.loc[df["quality"] >= TIER2, "tier"] = 2
     df.loc[(df["quality"] >= TIER1) & (df["drop"] == 0) & (df["n_reviews"] > 0), "tier"] = 1
+    df["our_test"] = df["id"].map(trial_results()).fillna("")
+    failed = df["our_test"].str.startswith("drop")
+    passed = df["our_test"].str.contains("pre-register|promote")
+    df.loc[failed, "tier"] = 3
+    df.loc[passed, "tier"] = 1
     # within a duplicate group only the best-scoring member is ranked
     df = df.sort_values(["dup_group", "quality"], ascending=[True, False])
     df["group_lead"] = ~df.duplicated("dup_group")
@@ -121,15 +143,15 @@ def write_book(code: str, name: str, sub: pd.DataFrame) -> list[str]:
         tt = ranked[ranked["tier"] == t]
         lines += [
             f"\n## Tier {t} ({len(tt)})\n",
-            "| # | id | idea | votes K/M/D | quality | grade | horizon | test now | data | also covers |",
-            "|---|---|---|---|---|---|---|---|---|---|",
+            "| # | id | idea | votes K/M/D | quality | grade | horizon | test now | data | our test | also covers |",
+            "|---|---|---|---|---|---|---|---|---|---|---|",
         ]
         for k, (_, r) in enumerate(tt.iterrows(), 1):
             tn = {"True": "yes", "False": "no"}.get(str(r["testable_now"]), "?")
             lines.append(
                 f"| {k} | {r['id']} | {md(r['title'])} | {r['keep']}/{r['maybe']}/{r['drop']} | "
                 f"{r['quality']:.2f} | {r['evidence_grade']} | {md(r['horizon_min'])} | {tn} | "
-                f"{r['data_access']} | {r['also_covers']} |"
+                f"{r['data_access']} | {md(r['our_test'])} | {r['also_covers']} |"
             )
     lines += [f"\n## Rejected by peers ({len(rej)})\n", "| id | idea | why |", "|---|---|---|"]
     lines += [
@@ -150,7 +172,7 @@ def main() -> int:
     df = score(cat, load_reviews())
     OUT.mkdir(exist_ok=True)
     keep_cols = ["id", "agent", "book", "tier", "quality", "peer_score", "n_reviews", "keep",
-                 "maybe", "drop", "rejected", "group_lead", "duplicate_of", "also_covers",
+                 "maybe", "drop", "rejected", "our_test", "group_lead", "duplicate_of", "also_covers",
                  "category", "title", "evidence_grade", "intraday_relevance", "horizon_min",
                  "horizon_class", "trade_type", "instruments", "data_access", "testable_now",
                  "quick_test", "signal_definition", "mechanism", "source_title", "url",

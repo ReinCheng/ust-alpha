@@ -1,0 +1,68 @@
+id,reviewer,vote,dup_of,reason
+GM-304,claude,maybe,CL-006,Kalshi variance gate refines CL-006; needs Kalshi history and consensus; worth it only if CL-006 survives
+GM-310,claude,drop,GK-151,5-second box reversion is below our horizon and latency; GK-151 already failed at 1m
+GM-311,claude,maybe,,Combines three known conditioners; testable now on 1s data but many thresholds invite overfitting
+GM-308,claude,maybe,GK-029,Refines shortlist #1 (statement->presser reversal); intraday breakevens need Bloomberg; test the plain version first
+GM-286,claude,drop,,Survey medians are monthly and stale; a 40bp wedge selects a few regimes; no causal trigger
+GM-254,claude,keep,,Target/path/term decomposition on FOMC days is the right state variable for shortlist #1; needs SR1/ZQ data
+GM-300,claude,maybe,CL-022,Netting same-week buybacks against auction DV01 is a sensible refinement of the concession test; free data
+GM-307,claude,maybe,,Useful unwind classifier for risk; needs swaps and cash basis intraday
+GM-305,claude,maybe,,MBS convexity paying flow is real but the proxy is coarse; needs TBA data
+GM-250,claude,maybe,,Eris swap futures are thin; invoice-spread RV is better done with OTC swaps
+GM-268,claude,drop,,Grade E with a speculative hedging-flow proxy; mechanism already in convexity entries
+GM-309,claude,maybe,CL-025,Curve version of CL-025; testable now from 16:55 to 07:00
+GM-242,claude,maybe,,Free repo percentiles as a scarcity gauge for basis; plausible conditioner
+GK-404,claude,maybe,CL-018,Caps the turn fade at the sponsored-repo slice; tiny edge but free SOFR data to calibrate
+GK-405,claude,maybe,,Splitting EFFR turn sign by FHLB vs FBO behaviour is plausible; few quarter-ends to test
+GK-408,claude,keep,,Coupon vs bill issuance repo sensitivity is a mechanical forced-financing effect; testable now with DTS and SOFR
+GK-410,claude,keep,GK-408,Correct timing for GK-408 (issue date not auction date); test together
+GM-164,claude,maybe,CL-030,Roll fair value with two different CTDs; needs cash and repo
+GM-177,claude,maybe,,"A pricing tool, not alpha; useful once we buy cash data"
+GK-411,claude,maybe,,Afternoon SRF take-up leading next-day SOFR is testable on free NY Fed data
+GM-246,claude,maybe,,"Sponsored-repo share plus MMF outflows; slow data, plausible funding gauge"
+GM-301,claude,maybe,GK-402,Same asymmetric stablecoin redemption effect as GK-402
+GM-302,claude,maybe,,"Swap spread vs invoice spread box is a real RV but needs swaps, CTD and dealer data"
+GM-303,claude,maybe,CL-018,Same quarter-end turn forecast as CL-018 extended to SERFF
+GM-306,claude,maybe,CL-014,Index extension plus buyback double bid; needs off-the-run prices
+GM-312,claude,drop,,Many gated vol premia at once; paid data and heavy overfitting risk
+GM-313,claude,maybe,CL-030,Roll calendar arbitrage with more gates; same core as CL-030
+GM-315,claude,maybe,,Unsecured-tail breadth leading SR1-ZQ is testable on free NY Fed rates
+GK-400,claude,maybe,,Contraction side of MBS hedging; lagged MBS duration data make the timing loose
+GK-401,claude,keep,,Long rates overreact to short-rate impulses and partly revert; testable on daily futures now and fits book D
+GK-406,claude,maybe,,Repo financing size as a basis risk gate; slow but sensible
+GK-412,claude,maybe,,Risk rule for crowded basis contracts; keep as an execution rule
+GK-402,claude,keep,CL-031,Redemption side of CL-031 with free on-chain data; test both signs together
+GM-156,claude,maybe,,"Regulatory-event trade; few events, timing set by rule makers"
+GM-276,claude,drop,,Swaption correlation RV is outside our instruments and data
+GM-314,claude,maybe,,US-Bund convenience regime around supply shocks; plausible conditioner
+GM-269,claude,maybe,GK-408,Same bills-vs-coupons settlement drain as GK-408
+GM-237,claude,keep,CL-023,Risk premium in deferred Fed Funds futures; same family as CL-023; slow but well documented
+GM-139,claude,maybe,,SOMA share as a scarcity screen; needs repo specialness data
+GM-244,claude,maybe,,Basis carry richness vs delivery option; needs CTD and repo data
+GM-316,claude,maybe,CL-034,Official-only foreign demand; same data hygiene as CL-034
+GK-407,claude,maybe,CL-027,Dealer inventory as swap-spread expected return; same family as CL-027
+GK-415,claude,maybe,,"Pension funded status to 30y spread; slow, few independent points"
+GK-418,claude,keep,CL-015,Classifies swap-spread shocks before fading them; makes CL-015 tradeable
+GM-253,claude,drop,,Pre-inversion forecaster bias rests on a handful of cycles
+GM-137,claude,maybe,,Basis crowding divergence; weekly conditioner for basis risk
+GM-146,claude,maybe,GM-137,Same basis-fragility gauge as GM-137 from OFR data
+GM-179,claude,maybe,,Canadian basis as an early warning; correlation not shown
+GM-243,claude,maybe,,Collateral-tier repo spreads as dealer stress; plausible conditioner
+GM-249,claude,maybe,GM-243,Same GCF collateral-tier stress gauge as GM-243
+GM-317,claude,drop,,A two-state allocator over many indices; not testable with a small sample
+GK-409,claude,keep,GK-408,Liquidity-ratio gate that tells when GK-408 should work; free data
+GK-417,claude,keep,,A useful negative rule: no long-horizon bond momentum; protects the multi-day book from a known failure
+GM-182,claude,maybe,,Specialness rises in tightening cycles; transfer from gilts is plausible
+GK-413,claude,keep,,Sizes the LETF close flow against depth before trading CL-001; a cheap sanity gate
+GK-403,claude,maybe,GK-402,TGA rebuild gate for the stablecoin bill trade; few observations
+GK-414,claude,keep,,Right expression rule for the stablecoin effect: bills vs SOFR only
+GK-416,claude,maybe,,Mortgage lock-in switch for convexity signals; slow data
+CX-094,claude,maybe,,"Adjudicated: a better hedge ratio for execution, not alpha on its own"
+CX-092,claude,maybe,,Adjudicated: intraday it is close to the USDJPY lead-lag; the hedged-demand channel is multi-day
+CX-251,claude,drop,,Adjudicated: tariff contracts cannot be mapped cleanly and the evidence is one episode
+GM-102,claude,maybe,,Adjudicated: overlaps absorption but is testable now on 1-second data
+CX-254,claude,keep,,Adjudicated: eligibility discontinuity at the purchase cutoff is a clean natural experiment
+GK-009,claude,drop,CL-018,Adjudicated: the 8am SOFR print is the previous day's rate so the stated trigger uses unavailable data; covered by CL-018
+GM-183,claude,drop,,Adjudicated: the Japanese CTD kink does not transfer to the US 7-year
+CX-116,claude,maybe,,Adjudicated: N-MFP data lag two months; usable only for slow seasonal patterns
+GM-058,claude,maybe,,Adjudicated: a modelling method; missingness flags are worth an ablation later

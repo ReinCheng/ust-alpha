@@ -1,4 +1,4 @@
-# C_overnight_1_2d: Overnight to 2 days (60 verified ideas)
+# C_overnight_1_2d: Overnight to 2 days (71 verified ideas)
 
 
 ## alternative_data (1)
@@ -7,18 +7,19 @@
 |---|---|---|---|---|---|---|---|
 | CX-217 | Stablecoin headline without matching issuance | C | transfer | 1-2 sessions | paid_other | no | [Stablecoin Shocks](https://www.imf.org/en/publications/wp/issues/2026/03/06/stablecoin-shocks-574528) |
 
-## auction_supply (6)
+## auction_supply (7)
 
 | id | idea | grade | rel | horizon | data | test now | source |
 |---|---|---|---|---|---|---|---|
 | GK-264 | Bill issuance pushes repo less than coupon issuance | A | transfer | 1 session | free | yes | [Repo Rate Sensitivity to Treasury Issuance and Quantitative ](https://www.federalreserve.gov/econres/notes/feds-notes/repo-rate-sensitivity-to-treasury-issuance-and-quantitative-tightening-20250212.html) |
 | GK-280 | Post-QT SOMA reinvestment buys Treasury bills | A | speculative | 1-3 days | free | no | [Money Market Conditions and the Federal Reserve's Balance Sh](https://www.newyorkfed.org/newsevents/speeches/2025/per251112) |
 | GM-241 | Buyback-Adjusted Net Issuance Relief on Dealer Risk-Limit Usage | A | transfer | 1-3 days | free | yes | [Treasury Issuance and Dealer Balance Sheets](https://www.federalreserve.gov/econres/notes/feds-notes/treasury-issuance-and-dealer-balance-sheets-20261030.html) |
+| GK-017 | Heavy settlement-day SOFR spike fades the next session | C | direct | 1 session | free | ? | [Remarks by PDO Assistant Secretary McMaster Before the 2025 ](https://home.treasury.gov/news/press-releases/sb0267) |
 | GK-194 | JGB deliverable file updates when the next bond is issued | C | transfer | auction day | free | no | [受渡適格銘柄・交換比率](https://www.jpx.co.jp/derivatives/products/jgb/jgb-futures/02.html) |
 | GK-199 | A new ultra bond was added to the China futures basket immediately | C | transfer | announcement day | free | no | [2024年我国国债期货市场运行报告](https://finance.sina.com.cn/money/bond/2025-04-18/doc-inetqqsv2432211.shtml) |
 | CX-312 | Customer absorption after a Treasury reopening | D | speculative | 1 session | paid_other | no | [FINRA Adopts Amendments to Enhance Post-Trade Transparency i](https://www.finra.org/sites/default/files/2024-03/Regulatory_Notice_24-06.pdf) |
 
-## basis_repo (17)
+## basis_repo (18)
 
 | id | idea | grade | rel | horizon | data | test now | source |
 |---|---|---|---|---|---|---|---|
@@ -32,6 +33,7 @@
 | CX-137 | Canadian EFP activity outside the delivery basket | B | transfer | 1-2 sessions | paid_other | no | [How big is cash-futures basis trading in Canada’s government](https://www.bankofcanada.ca/2024/06/staff-analytical-note-2024-16/) |
 | CX-246 | Overnight versus tomorrow-next collateral specialness | B | transfer | 1-2 sessions | paid_other | no | [Penningmarknaden i svenska kronor 2022-2023](https://www.riksbank.se/globalassets/media/rapporter/staff-memo/svenska/2024/penningmarknaden-i-svenska-kronor-20222023.pdf) |
 | CX-129 | First-position-day delivery survivor filter | C | transfer | 1-2 sessions | paid_other | no | [The Treasury Cash-Futures Basis Trade and Effective Risk Man](https://www.cftc.gov/media/11671/mrac121024_TreasuryCashFuturesBasisTradeReport/download) |
+| GK-024 | Dealers absorbed basis risk from hedge funds after eSLR | C | transfer | 1 session | free | ? | [Modernizing Financial Regulation: Initial Observations from ](https://www.federalreserve.gov/newsevents/speech/bowman20261001a.htm) |
 | CX-125 | Frozen invoice after long-contract last trade | D | speculative | 1-2 sessions | paid_other | no | [The Treasury Futures Delivery Process, 8th Edition](https://www.cmegroup.com/trading/interest-rates/files/us-treasury-futures-delivery-process.pdf) |
 | CX-141 | New bond blocked from the near delivery basket | D | transfer | 1-2 sessions | paid_other | no | [Euro-Fixed Income Futures-Kontrakte: Einführung einer Mindes](https://www.eurex.com/ex-de/ressourcen/rundschreiben/rundschreiben-3311074) |
 | CX-142 | Issuer-owned stock as an effective float release | D | transfer | 1-2 sessions | paid_other | no | [Repo-Markt](https://www.deutsche-finanzagentur.de/bundeswertpapiere/handel/repo-markt) |
@@ -40,11 +42,13 @@
 | GM-177 | QuantLib-Python Treasury Futures CTD & Implied-Repo Valuation Pipeline | D | transfer | intraday/daily pricing engine | bloomberg | no | [Valuing Treasury Futures Using QuantLib Python](http://gouthamanbalaraman.com/blog/value-treasury-futures-quantlib-python.html) |
 | GK-302 | Max implied repo picks the China CTD, and a funding gap is the arb | E | transfer | 1 session | paid_other | no | [期货交易品种介绍——国债期货](https://zhuanlan.zhihu.com/p/414521686) |
 
-## calendar_seasonality (3)
+## calendar_seasonality (5)
 
 | id | idea | grade | rel | horizon | data | test now | source |
 |---|---|---|---|---|---|---|---|
 | CL-014 | Month-end off-the-run volume doubling: index rebalancing reaches seasoned issues | A | transfer | 1-3 days | paid_other | no | [End-of-Month Activity Across the Treasury Market](https://libertystreeteconomics.newyorkfed.org/2025/10/end-of-month-activity-across-the-treasury-market) |
+| GK-009 | Quarter-end SOFR spike up to 25bp | A | direct | 1 session, quarter-end turn | free | ? | [What Happens on Quarter-Ends in the Repo Market](https://www.federalreserve.gov/econres/notes/feds-notes/what-happens-on-quarter-ends-in-the-repo-market-20250606.html) |
+| GK-012 | Month-end repo gap is smaller than quarter-end but same sign | A | direct | 1 session, non-quarter month-end | free | ? | [What Happens on Quarter-Ends in the Repo Market](https://www.federalreserve.gov/econres/notes/feds-notes/what-happens-on-quarter-ends-in-the-repo-market-20250606.html) |
 | GK-192 | JGB delivery option dies five business days before the 20th | B | transfer | known clock | free | no | [国債（JGB）先物 制度概要](https://www.jpx.co.jp/derivatives/products/jgb/jgb-futures/01.html) |
 | GK-303 | China tax-day repo premium around the 15th | E | transfer | 1-2 sessions | free | yes | [国债逆回购全解](https://zhuanlan.zhihu.com/p/1986533008514244956) |
 
@@ -66,11 +70,12 @@
 |---|---|---|---|---|---|---|---|
 | GM-261 | Option-Implied Equity Left-Tail Jump Risk Predicting Treasury Bond Excess Returns | C | transfer | 1-5 days | free | yes | [Equity Tail Risk in the Treasury Bond Market](https://arxiv.org/abs/2007.05933) |
 
-## curve_rv (2)
+## curve_rv (3)
 
 | id | idea | grade | rel | horizon | data | test now | source |
 |---|---|---|---|---|---|---|---|
 | CX-140 | Supply guidance credibility in futures curves | C | transfer | 1-2 sessions | paid_other | no | [Bond Supply Expectations and the Term Structure of Interest ](https://www.efmaefm.org/0EFMAMEETINGS/EFMA%20ANNUAL%20MEETINGS/2020-Dublin/papers/EFMA%202020_stage-1301_question-Full%20Paper_id-190.pdf) |
+| GK-007 | TIPS liquidity-premium jump versus nominals | C | transfer | 1 session | bloomberg | ? | [Recent Developments in Treasury Market Liquidity and Funding](https://www.newyorkfed.org/newsevents/speeches/2025/per250509) |
 | GK-200 | The 10y China future tracked the 7y because that was the CTD | C | transfer | while the CTD regime lasts | paid_other | no | [期货｜国债期货入门指南](https://finance.sina.com.cn/money/bond/market/2025-04-25/doc-ineuivsc2205550.shtml) |
 
 ## event_macro (1)
@@ -79,11 +84,12 @@
 |---|---|---|---|---|---|---|---|
 | GM-256 | Fiscal Expansion Shock Amplified by Leveraged LDI/Pension Forced Long-End Selling | B | transfer | 1-4 days | have_databento | yes | [What caused the LDI crisis?](https://bankunderground.co.uk/2024/07/26/what-caused-the-ldi-crisis/) |
 
-## microstructure (1)
+## microstructure (2)
 
 | id | idea | grade | rel | horizon | data | test now | source |
 |---|---|---|---|---|---|---|---|
 | CL-025 | Overnight return = closing imbalance x variance / dealer capacity, applied to Treasury futures | B | transfer | overnight | have_databento | yes | [The Disappearing Overnight Drift](https://libertystreeteconomics.newyorkfed.org/2026/07/the-disappearing-overnight-drift/) |
+| GM-309 | Overnight Closing-Imbalance Reversal Transferred to DV01-Neutral Curve Spreads (TUT/NOB) Under Depleted Depth | B | direct | overnight | have_databento | yes | [The Disappearing Overnight Drift](https://libertystreeteconomics.newyorkfed.org/2026/07/the-disappearing-overnight-drift/) |
 
 ## positioning_flows (4)
 
@@ -100,7 +106,7 @@
 |---|---|---|---|---|---|---|---|
 | GK-313 | WSJ topic attention as a slow rates-regime input | B | transfer | 1-5 days | paid_other | no | [Business News and Business Cycles](https://onlinelibrary.wiley.com/doi/full/10.1111/jofi.13377) |
 
-## stir_policy (13)
+## stir_policy (18)
 
 | id | idea | grade | rel | horizon | data | test now | source |
 |---|---|---|---|---|---|---|---|
@@ -113,9 +119,14 @@
 | CX-232 | Weight the dollar turn by vulnerable foreign G-SIB capacity | B | transfer | 1-2 sessions | paid_other | no | [Window dressing of regulatory metrics: evidence from repo ma](https://www.ecb.europa.eu/pub/pdf/scpwps/ecb.wp2771~fc55bab0d6.en.pdf) |
 | CX-240 | CCP margin shock in the SR1–ZQ basis | B | transfer | 1-2 sessions around implementation | paid_other | no | [N. 1028 - L'impatto delle politiche di fissazione dei margin](https://www.bancaditalia.it/pubblicazioni/temi-discussione/2015/2015-1028/index.html) |
 | CX-244 | Funding relief shifted across days within one reserve cycle | B | transfer | 1-2 sessions | databento_buy | no | [Денежно-кредитные условия и трансмиссия ДКП](https://www.cbr.ru/Collection/Collection/File/64511/DKU_2610.pdf) |
+| GK-404 | Fade only the sponsored-mix slice of the quarter-end SOFR jump | B | transfer | 1-2 sessions | free | no | [What Happens on Quarter-Ends in the Repo Market](https://www.federalreserve.gov/econres/notes/feds-notes/what-happens-on-quarter-ends-in-the-repo-market-20250606.html) |
+| GK-405 | Split the quarter-end EFFR sign by FHLB lending versus FBO borrowing | B | transfer | 1-3 sessions | free | yes | [What Happens on Quarter-Ends in the Repo Market](https://www.federalreserve.gov/econres/notes/feds-notes/what-happens-on-quarter-ends-in-the-repo-market-20250606.html) |
+| GK-408 | Coupon issuance moves repo three times as much as bill issuance | B | transfer | 1-2 sessions | free | yes | [Repo Markets and the Fed’s Balance Sheet: Implications for M](https://www.federalreserve.gov/econres/notes/feds-notes/repo-markets-and-the-feds-balance-sheet-implications-for-monetary-policy-implementation-20260826.html) |
+| GK-410 | Repo demand arrives on the coupon issue day, not at the auction | B | transfer | 1 session | free | yes | [Repo Markets and the Fed’s Balance Sheet: Implications for M](https://www.federalreserve.gov/econres/notes/feds-notes/repo-markets-and-the-feds-balance-sheet-implications-for-monetary-policy-implementation-20260826.html) |
 | GK-272 | Do not put quarter-end SOFR spikes into the SR3 curve model | C | transfer | 1 session | free | no | [Dynamic Term Structure Models for SOFR Futures](https://arxiv.org/html/2103.11180v1) |
 | GK-273 | A 282bp SOFR spike barely reaches compounded SR3 | C | transfer | 1-2 sessions | databento_buy | no | [Dynamic Term Structure Models for SOFR Futures](https://arxiv.org/html/2103.11180v1) |
 | GK-306 | GSE cash around the 18th leans against settlement SOFR | D | transfer | 1 session | free | yes | [US TSYS/OVERNIGHT REPO: Secured Rates Dip Slightly On GSE Ca](https://www.mnimarkets.com/articles/secured-rates-dip-slightly-on-gse-cash-inflow-1787160786953) |
+| GK-411 | Afternoon SRF take-up forecasts the next session’s SOFR, not today’s fix | D | speculative | 1-2 sessions | free | yes | [FAQs: Standing Repurchase Agreement Operations](https://www.newyorkfed.org/markets/repo-agreement-ops-faq) |
 | GK-301 | Korean CD up while KTB yields fall is a local funding split | E | speculative | 1 session | free | yes | [국고채 금리, 국내 증시 급락과 입찰 수요 호조에 일제히 하락 마감](https://www.specialtimes.co.kr/news/articleView.html?idxno=486149) |
 
 ## swaps_spreads (2)

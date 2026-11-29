@@ -1,4 +1,4 @@
-# E_weeks_plus: Weeks or longer (36 verified ideas)
+# E_weeks_plus: Weeks or longer (42 verified ideas)
 
 
 ## auction_supply (2)
@@ -19,7 +19,7 @@
 | GK-198 | When China yields sit below the 3% notional, the short bond is CTD | C | transfer | while the yield gap persists | paid_other | no | [2024年我国国债期货市场运行报告](https://finance.sina.com.cn/money/bond/2025-04-18/doc-inetqqsv2432211.shtml) |
 | GK-285 | Official ownership of the incoming CTD widens calendar-spread vol | D | transfer | 20-40 sessions | free | no | [市中残が少ない10年366回債がチーペスト銘柄になる問題についてのメモ](https://note.com/hattori0819/n/n8c690f5f6c4c) |
 
-## cash_rv (7)
+## cash_rv (8)
 
 | id | idea | grade | rel | horizon | data | test now | source |
 |---|---|---|---|---|---|---|---|
@@ -30,6 +30,7 @@
 | GM-134 | TIPS-Treasury Inflation Basis (ILS Minus Breakeven) Arbitrage | A | transfer | 1-6 weeks | bloomberg | no | [Exploring the TIPS-Treasury Valuation Puzzle](https://libertystreeteconomics.newyorkfed.org/2024/07/exploring-the-tips-treasury-valuation-puzzle/) |
 | GM-140 | Three-Component TIPS Real-Yield Liquidity Discount Mean Reversion | A | transfer | 2-8 weeks | bloomberg | no | [Tips from TIPS: The Informational Content of Treasury Inflat](https://www.federalreserve.gov/pubs/feds/2010/201019/201019pap.pdf) |
 | GM-163 | Old-OTR vs New-OTR 30-Year Auction-Cycle Roll Convergence Trade | A | transfer | 4-12 weeks | paid_other | no | [The bond/old-bond spread](https://www.sciencedirect.com/science/article/pii/S0304405X02002076) |
+| GK-305 | Long-maturity convenience is more negative than the bill's | B | speculative | weeks | bloomberg | no | [Treasury Buybacks and the Convenience Yield](https://www.stlouisfed.org/on-the-economy/2026/nov/treasury-buybacks-convenience-yield) |
 
 ## cross_asset (1)
 
@@ -46,11 +47,12 @@
 | GM-160 | ACM Term-Premium Regime-Timed Curve & Duration Factor Strategy | C | transfer | 1-4 weeks | free | yes | [Trading the Term Premium](https://ssrn.com/abstract=4324696) |
 | GM-166 | Curve-Inversion Sign Flip of Roll-Down Carry Cushion in Butterfly & Curve Selection | D | transfer | 1-4 weeks | free | yes | [Not All Carry Is Created Equal](https://bondvigilantes.com/blog/2026/11/not-all-carry-is-created-equal/) |
 
-## positioning_flows (2)
+## positioning_flows (3)
 
 | id | idea | grade | rel | horizon | data | test now | source |
 |---|---|---|---|---|---|---|---|
 | GK-171 | Asset-manager longs minus hedge-fund shorts as unfilled hedge demand | A | transfer | 1-4 weeks | free | no | [Recent Developments in Hedge Funds' Treasury Futures and Rep](https://www.federalreserve.gov/econres/notes/feds-notes/recent-developments-in-hedge-funds-treasury-futures-and-repo-positions-20230830.html) |
+| GM-316 | Official-Only Foreign Demand (Ex-Cayman Basis) Conditioning Long-End Curve & Refunding Supply | A | transfer | 1-4 weeks | free | yes | [The Cross-Border Trail of the Treasury Basis Trade](https://www.federalreserve.gov/econres/notes/feds-notes/the-cross-border-trail-of-the-treasury-basis-trade-20251015.html) |
 | GK-269 | Tether bill-share level richens 1-month bills | C | transfer | 2-4 weeks | free | no | [The Stablecoin Discount: Evidence of Tether's U.S. Treasury ](https://arxiv.org/abs/2505.12413) |
 
 ## stir_policy (5)
@@ -63,7 +65,7 @@
 | GM-264 | Opinionated-Market Disagreement Inducing Partial Fed Policy Accommodation Drift | B | speculative | 2-6 weeks | databento_buy | no | [Monetary Policy with Opinionated Markets](https://www.nber.org/papers/w27313) |
 | GM-271 | Inertial FOMC Policy-Cycle Momentum in Front-End 2-Year Treasury Notes (ZT) | C | transfer | 1-6 weeks | have_databento | yes | [2-Year Notes Momentum: Extracting Term Structure Anomalies f](https://quantpedia.com/2-year-notes-momentum-extracting-term-structure-anomalies-from-fomc-cycles/) |
 
-## swaps_spreads (7)
+## swaps_spreads (10)
 
 | id | idea | grade | rel | horizon | data | test now | source |
 |---|---|---|---|---|---|---|---|
@@ -74,10 +76,14 @@
 | GM-135 | Signed Dealer-Inventory Regime Switching for Negative Swap Spreads | A | transfer | 1-4 weeks | bloomberg | no | [Understanding the “Inconvenience” of U.S. Treasury Bonds](https://libertystreeteconomics.newyorkfed.org/2023/02/understanding-the-inconvenience-of-u-s-treasury-bonds/) |
 | GM-154 | USD FX Basis vs US Treasury Convenience Decoupling Driven by Relative Debt Supply | A | transfer | multi-week | bloomberg | no | [Decoupling Dollar and Treasury Privilege](https://www.nber.org/papers/w35000) |
 | GM-263 | Balance-Sheet Friction Pricing of Negative Long-End Treasury Swap Spreads | A | transfer | 1-4 weeks | paid_other | no | [Negative Swap Spreads and Limited Arbitrage](https://www.nber.org/papers/w25422) |
+| GK-407 | Dealer Treasury inventory is a swap-spread expected return, not just next week’s change | B | transfer | 2-8 weeks | bloomberg | no | [Demand-and-Supply Imbalance Risk and Long-Term Swap Spreads](https://www.hbs.edu/faculty/Pages/item.aspx?num=65944) |
+| GK-415 | Pension funding improvement is the pay-fixed side of the 30y swap spread | B | transfer | 4-8 weeks | free | no | [An Explanation of Negative Swap Spreads: Demand for Duration](https://doi.org/10.1111/jofi.12750) |
+| GK-418 | Fade a swap-spread blowout only when it is a dealer supply shock | B | transfer | 2-8 weeks | bloomberg | no | [Demand-and-Supply Imbalance Risk and Long-Term Swap Spreads](https://www.hbs.edu/faculty/Pages/item.aspx?num=65944) |
 
-## vol_options (2)
+## vol_options (3)
 
 | id | idea | grade | rel | horizon | data | test now | source |
 |---|---|---|---|---|---|---|---|
 | GM-265 | Asymmetric FOMC SEP Loss Function Skewing Front-End Rate Options | B | transfer | 2-8 weeks | paid_other | no | [Asymmetries in Federal Reserve Objectives](https://www.nber.org/papers/w31003) |
 | GM-262 | Semi-Static Replication of Bermudan/Callable Swaptions via Discount-Bond Options Basket | C | speculative | 1-4 weeks | bloomberg | no | [A semi-static replication approach to efficient hedging and ](https://arxiv.org/abs/2202.01027) |
+| GK-088 | Sell rates convexity when MOVE is rich | D | transfer | about 1 month | paid_other | ? | [Harley Bassman: Convexity Spells Opportunity](https://www.macrovoices.com/podcast-transcripts/1238-harley-bassman-convexity-spells-opportunity) |

@@ -1,4 +1,4 @@
-# A_intraday_5_60m: Intraday 5-60 min (core 5-30 min book) (262 verified ideas)
+# A_intraday_5_60m: Intraday 5-60 min (core 5-30 min book) (268 verified ideas)
 
 
 ## alternative_data (12)
@@ -81,12 +81,13 @@
 | GK-067 | Higher yields lift gross basis | E | speculative | 15-60 | bloomberg | ? | [Bond price conventions](https://www.trade2win.com/threads/bond-price-conventions.53592/) |
 | GK-107 | Basis unwind hits cash harder than futures | E | speculative | 15-60 | bloomberg | ? | [Hedge funds long cash, short futures](https://x.com/ConvexityMaven/status/2110102791721206179) |
 
-## calendar_seasonality (13)
+## calendar_seasonality (14)
 
 | id | idea | grade | rel | horizon | data | test now | source |
 |---|---|---|---|---|---|---|---|
 | CL-003 | Month-end 15:55-16:00 volume share as live strike-flow gauge | A | direct | 15 | have_databento | ? | [Treasury Trading at the Close](https://libertystreeteconomics.newyorkfed.org/2026/09/treasury-trading-at-the-close/) |
 | GM-018 | Overnight-to-Intraday (CO-OC) Gap Reversal in Futures | B | transfer | 15-60 | have_databento | ? | [A tug of war: Overnight versus intraday expected returns](https://ideas.repec.org/a/eee/jfinec/v134y2019i1p192-213.html) |
+| GK-013 | September 2024 quarter-end was the largest SOFR gap since 2019 | C | direct | about 15 business days into the next quarter-end | free | ? | [Monitoring Money Market Dynamics Around Year-end](https://tellerwindow.newyorkfed.org/2025/01/16/monitoring-money-market-dynamics-around-year-end/) |
 | GK-015 | Fade the year-end SOFR spike on the first January print | C | direct | 60 | free | ? | [Monitoring Money Market Dynamics Around Year-end](https://tellerwindow.newyorkfed.org/2025/01/16/monitoring-money-market-dynamics-around-year-end/) |
 | CX-078 | JGB day-to-night liquidity handoff | D | speculative | 15 | paid_other | no | [立会時間](https://www.jpx.co.jp/derivatives/rules/trading-hours/index.html) |
 | CX-099 | KTB night auction gap through the Korea close | D | speculative | 5-15 | paid_other | no | [[국내선물] 한국거래소(KRX) 파생상품 야간시장 오픈 안내](https://www.ssfutures.com/ssf/customer/notice/CUS_01102.cmd?_PATH=Ad202_4342(1).shtm) |
@@ -134,12 +135,13 @@
 | GK-102 | Do not trade bonds off crude alone | E | speculative | 15-30 | have_databento | ? | [The bond market is NOT about crude prices](https://x.com/biancoresearch/status/2120140578042310945) |
 | GK-149 | A quiet Bund drift can still be a risk-off reflex | E | speculative | 30-60 | have_databento | yes | [Bund-Future: Ruhiges Hoch – aber kein neuer Trend](https://www.wallstreet-online.de/nachricht/20527710-carsten-stork-bund-future-ruhiges-trend) |
 
-## curve_rv (11)
+## curve_rv (12)
 
 | id | idea | grade | rel | horizon | data | test now | source |
 |---|---|---|---|---|---|---|---|
 | CX-094 | Error-correction hedge at the intraday horizon | A | direct | 30-60 | paid_other | no | [3년 국채선물의 일중 시간별 헤지성과 및 가격발견 연구](https://www.kci.go.kr/kciportal/ci/sereArticleSearch/ciSereArtiView.kci?sereArticleSearchBean.artiId=ART002444790) |
 | GK-210 | KRX lists a 3-to-1 pack of the 3y versus the 10y future | B | transfer | intraday to several sessions | paid_other | no | [국채선물 상품간스프레드](https://open.krx.co.kr/contents/OPN/01/01040504/OPN01040504.jsp) |
+| GM-017 | Intraday Realized Skewness & Realized Kurtosis Across Curve Tenors | B | transfer | 30-60 | have_databento | ? | [Does realized skewness predict the cross-section of equity r](https://ideas.repec.org/a/eee/jfinec/v118y2015i1p135-167.html) |
 | CX-067 | Curve entries require both legs to confirm | C | speculative | 5-20 | have_databento | yes | [国债期货高频：8%—10%年化目标的成本门槛](https://www.qingxuange.com/static/research/china-treasury-futures-high-frequency-strategy-2026.html) |
 | GM-014 | Neural-Augmented Kalman Filter Dynamic Hedge Ratio for Curve/Pairs | C | transfer | 5-60 | have_databento | ? | [Neural Augmented Kalman Filtering with Bollinger Bands for P](https://arxiv.org/abs/2210.15448) |
 | CX-149 | DI1 simultaneous settlement fly as a control | D | speculative | 5-20 min after publication | have_databento | yes | [Futuro de Taxa Média de Depósitos Interfinanceiros de Um Dia](https://www.b3.com.br/pt_br/produtos-e-servicos/negociacao/juros/futuro-de-taxa-media-de-depositos-interfinanceiros-de-um-dia.htm) |
@@ -150,7 +152,7 @@
 | GK-101 | Term premium can keep steepening | E | speculative | 15-30 | bloomberg | ? | [Long bonds are not offering big juice](https://x.com/MacroAlf/status/1953336391875580368) |
 | GM-173 | Globex Intraday Spread Triad (NOB / FIT / TUT) Relative-Slope Reversion | E | direct | 10-30 | have_databento | yes | [Treasury Futures (ZB/ZN): The Complete Trading Guide](https://nexusfi.com/a/instruments/treasury-futures-zb-zn) |
 
-## event_macro (25)
+## event_macro (27)
 
 | id | idea | grade | rel | horizon | data | test now | source |
 |---|---|---|---|---|---|---|---|
@@ -163,9 +165,11 @@
 | GK-309 | Chair speeches double the policy-announcement set | A | direct | 5-30 | have_databento | yes | [A Reassessment of Monetary Policy Surprises and High-Frequen](https://www.nber.org/papers/w29939) |
 | GM-120 | HFT News-Reaction Transient-Noise Overshoot Fade Post-Macro Release (Bund Microsecond Study) | A | direct | 5-20 | have_databento | yes | [High-frequency trading in the Bund futures market](https://ideas.repec.org/p/zbw/bubdps/152016.html) |
 | GM-123 | Non-Chair Central-Bank Inter-Meeting Communication (IMC) Long-End Yield Shocks | A | direct | 5-30 | free | no | [ECB communication and its impact on financial markets](https://www.bde.es/f/webbe/SES/Secciones/Publicaciones/PublicacionesSeriadas/DocumentosTrabajo/24/Files/dt2431e.pdf) |
+| GM-304 | Kalshi Variance-Compression & Spread-Recovery Gate for Post-CPI/NFP Intraday Continuation | A | direct | 5-30 | paid_other | no | [Kalshi and the Rise of Macro Markets](https://www.federalreserve.gov/econres/feds/files/2026010pap.pdf) |
 | CX-030 | Statement–presser policy-path reversal | B | transfer | 10-30 | databento_buy | ? | [Financial Market Effects of FOMC Communication: Evidence fro](https://www.frbsf.org/wp-content/uploads/wp2025-30.pdf) |
 | CX-031 | Breakeven response as a policy-shock classifier | B | transfer | 5-15 | bloomberg | ? | [Fed Communications and Inflation Expectations](https://www.frbsf.org/research-and-insights/publications/economic-letter/2026/03/fed-communications-and-inflation-expectations/) |
 | CX-053 | Fed Chair speech intensity by term structure | B | transfer | 5-30 | databento_buy | ? | [The Importance of Fed Chair Speeches as a Monetary Policy To](https://www.aeaweb.org/articles?id=10.1257%2Fpandp.20231073) |
+| GM-308 | Breakeven- and Target/Path-Gated FOMC Press-Conference Reversal vs Continuation | B | direct | 15-45 | bloomberg | no | [Fed Communications and Inflation Expectations](https://www.frbsf.org/research-and-insights/publications/economic-letter/2026/03/fed-communications-and-inflation-expectations/) |
 | CX-231 | Conflicting target and path shocks as a long-end filter | C | direct | 5-25 | databento_buy | no | [When does Monetary Policy Matter? Policy Stance vs. Term Pre](https://www.banque-france.fr/system/files/2025-10/WP1017.pdf) |
 | CX-242 | Stale-at-collection forecast surveys as fresh market news | C | transfer | 5-30 | paid_other | no | [Impacto da Divulgação de Pesquisas de Expectativas de Variáv](https://www.bcb.gov.br/content/publicacoes/WorkingPaperSeries/WP604.pdf) |
 | GK-002 | Flight-to-quality then multi-day duration give-back | C | direct | 60 | have_databento | ? | [Recent Developments in Treasury Market Liquidity and Funding](https://www.newyorkfed.org/newsevents/speeches/2025/per250509) |
@@ -180,7 +184,7 @@
 | GK-085 | ISM prices-paid, not the headline | E | speculative | 5-30 | have_databento | ? | [Two numbers that matter more than headlines this week: ISM p](https://www.elitetrader.com/et/threads/two-numbers-that-matter-more-than-headlines-this-week-ism-prices-paid-auction-tails.391564/) |
 | GK-104 | Small surprises still move the ten-year | E | speculative | 5-15 | have_databento | ? | [The 10-year Treasury yield has been super sensitive](https://x.com/NickTimiraos/status/1879558051537236092) |
 
-## microstructure (21)
+## microstructure (22)
 
 | id | idea | grade | rel | horizon | data | test now | source |
 |---|---|---|---|---|---|---|---|
@@ -194,6 +198,7 @@
 | GM-098 | Top-of-Book HFT Presence (>90%) & L1-Depth Cliff Fragility Indicator | A | transfer | 1-10 | have_databento | yes | [Comportement des traders à haute fréquence sur Euronext Pari](https://www.amf-france.org/fr/actualites-publications/publications/rapports-etudes-et-analyses/comportement-des-traders-haute-frequence-sur-euronext-paris) |
 | GM-114 | Intraday Price-Pressure Herding Detector (Lag-1 Return Autocorrelation Above -0.5 Bounce Floor) | A | transfer | 5-15 | have_databento | yes | [Há Efeito Manada em Ações com Alta Liquidez do Mercado Brasi](https://www.bcb.gov.br/pec/wps/port/TD386.pdf) |
 | GM-118 | Electronic Order-Book Benchmark Concentration & On-the-Run Volume-Share Skew | A | transfer | 15-60 | have_databento | yes | [Trading Activity in the Indian Government Bond Market](https://www.newyorkfed.org/research/staff_reports/sr785.html) |
+| GM-310 | Intra-Sector Classic-vs-Ultra (ZN/TN and ZB/UB) Transient Queue-Depletion Box Reversion | A | direct | 1-10 | have_databento | yes | [The Relationship between Market Depth and Liquidity Fragilit](https://www.federalreserve.gov/econres/feds/the-relationship-between-market-depth-and-liquidity-fragility-in-the-treasury-market.htm) |
 | GK-147 | Displayed size on FOAT of hundreds versus a five-lot average was a spoof | B | transfer | 1-5 | have_databento | yes | [L'AMF sanctionne lourdement un trader pour manipulation de c](https://www.lesechos.fr/finance-marches/marches-financiers/lamf-sanctionne-un-trader-pour-manipulation-de-cours-de-contrats-a-terme-sur-la-dette-francaise-1319898) |
 | GM-053 | Optiver Closing-Auction Winning Features: Relative Imbalance & Far/Near Reference Divergence | B | direct | 1-10 | have_databento | ? | [Optiver - Trading at the Close (Solution Feature Set)](https://github.com/liyiyan128/optiver-trading-at-the-close) |
 | GK-005 | Off-the-run bid-ask doubles before on-the-run | C | direct | 15-60 | bloomberg | ? | [Recent Developments in Treasury Market Liquidity and Funding](https://www.newyorkfed.org/newsevents/speeches/2025/per250509) |
@@ -240,11 +245,12 @@
 | GK-073 | CTA bond shorts live in futures | E | speculative | 15-60 | have_databento | ? | [Leverage and Deleverage in Treasuries](https://mispricedhq.substack.com/p/leverage-and-deleverage-in-treasuries) |
 | GK-111 | SOFR mid-curve call buildup | E | speculative | 15-60 | paid_other | ? | [ICYMI overnight macro notes](https://x.com/ZackEiseman/status/2125554491671871698) |
 
-## regime_filter (2)
+## regime_filter (3)
 
 | id | idea | grade | rel | horizon | data | test now | source |
 |---|---|---|---|---|---|---|---|
 | GK-115 | Depth drops about 10 percent per basis point | A | transfer | 5-15 | have_databento | yes | [RDP 2025-07: Back to the Futures: Liquidity in Australian Bo](https://www.rba.gov.au/publications/rdp/2025/2025-07/data-and-some-descriptive-statistics.html) |
+| GM-311 | Liquidity-Shock Half-Life Switch: Unifying Intraday OFI Continuation vs Mean Reversion | A | direct | 5-20 | have_databento | yes | [わが国の国債先物の日中市場流動性](https://www.boj.or.jp/research/wps_rev/lab/lab16j08.htm) |
 | GK-105 | Yields up and the dollar down is a rare US state | E | speculative | 15-60 | have_databento | ? | [Yields higher, currency lower](https://x.com/NickTimiraos/status/1910422833643028649) |
 
 ## risk_execution (11)
