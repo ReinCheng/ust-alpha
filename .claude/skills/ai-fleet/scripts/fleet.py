@@ -23,8 +23,10 @@ from __future__ import annotations
 import argparse
 import concurrent.futures as cf
 import datetime as dt
+import hashlib
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -70,7 +72,9 @@ def check_policy(agent: str, model: str, effort: str | None) -> str | None:
 
 def agy_has_model(binp: str, model: str) -> bool:
     try:
-        out = subprocess.run([binp, "models"], capture_output=True, text=True, timeout=60).stdout
+        out = subprocess.run(
+            [binp, "models"], capture_output=True, text=True, timeout=60, env=worker_env()
+        ).stdout
     except Exception:
         return False
     return any(line.split("\t")[0].strip() == model for line in out.splitlines())
@@ -91,6 +95,46 @@ def find_bin(agent: str) -> str | None:
 
 
 SECRET_GLOBS = (".env", "**/.env", ".env.*", "**/.env.*")
+# environment variables never passed to a worker (workers authenticate from their own config files)
+SECRET_ENV = re.compile(r"KEY|TOKEN|SECRET|PASSW|CREDENTIAL|SESSION|COOKIE|AUTH", re.IGNORECASE)
+
+
+def worker_env() -> dict:
+    """The parent environment minus anything that looks like a secret."""
+    return {k: v for k, v in os.environ.items() if not SECRET_ENV.search(k)}
+
+
+def secret_files(cwd: Path) -> list[str]:
+    """Secret-looking files inside the workspace (workers may read the whole tree)."""
+    hits = []
+    for pat in (".env", ".env.*", "*.pem", "*.key", "secrets.*"):
+        hits += [str(f.relative_to(cwd)) for f in cwd.glob(pat) if f.is_file()]
+    return sorted(set(hits) - {".env.example"})
+
+
+def glob_match(path: str, pattern: str) -> bool:
+    """Path glob where `*` stays inside one directory and `**` spans directories."""
+    rx = ""
+    i = 0
+    while i < len(pattern):
+        if pattern.startswith("**/", i):
+            rx += "(?:.*/)?"
+            i += 3
+        elif pattern.startswith("**", i):
+            rx += ".*"
+            i += 2
+        elif pattern[i] == "*":
+            rx += "[^/]*"
+            i += 1
+        elif pattern[i] == "?":
+            rx += "[^/]"
+            i += 1
+        else:
+            rx += re.escape(pattern[i])
+            i += 1
+    return re.fullmatch(rx, path) is not None
+
+
 READ_PREAMBLE = (
     "HEADLESS RUN: answer fully in your final message. Do not run shell/terminal "
     "commands (they are auto-denied and end the run), do not write files, do not create plans or "
@@ -230,31 +274,49 @@ CONTRIBUTION CONTRACT (binding; your work is rejected otherwise):
 """
 
 
-def git_dirty(cwd: Path) -> set[str]:
+def git_dirty(cwd: Path) -> dict[str, str]:
+    """{dirty path: content hash} so a change to an already-dirty file is still detected."""
     out = subprocess.run(
         ["git", "status", "--porcelain", "--untracked-files=all"],
         capture_output=True,
         text=True,
         cwd=str(cwd),
     ).stdout
-    return {line[3:].strip().split(" -> ")[-1] for line in out.splitlines() if line.strip()}
+    snap = {}
+    for line in out.splitlines():
+        if not line.strip():
+            continue
+        path = line[3:].strip().split(" -> ")[-1]
+        f = cwd / path
+        snap[path] = hashlib.sha256(f.read_bytes()).hexdigest() if f.is_file() else "deleted"
+    return snap
 
 
-def run_gate(cwd: Path, run_dir: Path, before: set[str], allow: list[str]) -> dict:
-    """After an edit run: find changed files, check scope, run `make check`."""
-    import fnmatch
+def run_gate(cwd: Path, run_dir: Path, before: dict[str, str], allow: list[str]) -> dict:
+    """After an edit run: find changed files, refuse out-of-scope changes, then run `make check`.
 
-    changed = sorted(git_dirty(cwd) - before)
-    out_of_scope = [f for f in changed if not any(fnmatch.fnmatch(f, g) for g in allow)]
-    p = subprocess.run(
-        ["make", "check"], capture_output=True, text=True, cwd=str(cwd), timeout=1800
-    )
-    (run_dir / "gate.log").write_text(p.stdout + "\n" + p.stderr)
+    `make check` executes worker code, so it only runs when every change is inside --allow.
+    Out-of-scope changes are left in place for Claude to inspect (never auto-reverted).
+    """
+    after = git_dirty(cwd)
+    changed = sorted(p for p, h in after.items() if before.get(p) != h)
+    changed += sorted(p for p in before if p not in after)  # reverted or committed by the worker
+    out_of_scope = [f for f in changed if not any(glob_match(f, g) for g in allow)]
+    rc: int | None = None
+    if out_of_scope:
+        (run_dir / "gate.log").write_text("make check NOT run: out-of-scope changes\n")
+    else:
+        p = subprocess.run(
+            ["make", "check"], capture_output=True, text=True, cwd=str(cwd), timeout=1800,
+            env=worker_env(),
+        )  # fmt: skip
+        rc = p.returncode
+        (run_dir / "gate.log").write_text(p.stdout + "\n" + p.stderr)
     gate = {
         "changed": changed,
         "out_of_scope": out_of_scope,
-        "make_check_rc": p.returncode,
-        "passed": p.returncode == 0 and not out_of_scope,
+        "make_check_rc": rc,
+        "passed": rc == 0 and not out_of_scope,
     }
     (run_dir / "gate.json").write_text(json.dumps(gate, indent=2))
     return gate
@@ -288,7 +350,13 @@ def run_one(agent: str, a, prompt: str, run_dir: Path) -> dict:
     t0 = time.time()
     try:
         p = subprocess.run(
-            cmd, input=stdin, capture_output=True, text=True, cwd=str(a.cwd), timeout=a.timeout + 30
+            cmd,
+            input=stdin,
+            capture_output=True,
+            text=True,
+            cwd=str(a.cwd),
+            timeout=a.timeout + 30,
+            env=worker_env(),
         )
         log.write_text(f"$ {' '.join(cmd[:3])} ...\n--- stdout\n{p.stdout}\n--- stderr\n{p.stderr}")
         if agent != "codex":  # codex writes -o itself
@@ -369,10 +437,20 @@ def main() -> int:
         prompt = sys.stdin.read()
     else:
         ap.error("no prompt")
-    for c in a.context:
-        prompt += f'\n\n<file path="{c}">\n{c.read_text()}\n</file>'
     a.cwd = a.cwd.resolve()
-    before: set[str] = set()
+    for c in a.context:
+        rc_ = c.resolve()
+        rel = rc_.relative_to(a.cwd) if rc_.is_relative_to(a.cwd) else None
+        if rel is None or any(glob_match(str(rel), g) for g in SECRET_GLOBS):
+            ap.error(f"--context {c}: only non-secret files inside {a.cwd} may be attached")
+        prompt += f'\n\n<file path="{c}">\n{c.read_text()}\n</file>'
+    leaks = secret_files(a.cwd)
+    if leaks:
+        ap.error(
+            f"secret-looking files inside the workspace {leaks}: workers can read the whole tree. "
+            "Keep secrets outside the repo (e.g. ~/.config/ust-alpha/secrets.env)."
+        )
+    before: dict[str, str] = {}
     if a.mode == "edit":
         if len(agents) != 1:
             ap.error("edit mode takes exactly one agent (parallel writers would collide)")
@@ -381,16 +459,16 @@ def main() -> int:
         prompt += EDIT_CONTRACT.format(allow=", ".join(a.allow))
         before = git_dirty(a.cwd)
 
-    stamp = dt.datetime.now().strftime("%Y%m%d-%H%M%S")
+    stamp = dt.datetime.now().strftime("%Y%m%d-%H%M%S") + f"-{os.getpid()}"
     run_dir = a.runs_dir / f"{stamp}_{a.tag}"
     run_dir.mkdir(parents=True, exist_ok=True)
     (run_dir / "prompt.md").write_text(prompt)
 
     with cf.ThreadPoolExecutor(len(agents)) as ex:
         results = list(ex.map(lambda ag: run_one(ag, a, prompt, run_dir), agents))
-    if a.mode == "edit" and results[0]["ok"]:
+    if a.mode == "edit":  # inspect the tree even when the worker failed or timed out
         results[0]["gate"] = run_gate(a.cwd, run_dir, before, a.allow)
-        results[0]["ok"] = results[0]["gate"]["passed"]
+        results[0]["ok"] = results[0]["ok"] and results[0]["gate"]["passed"]
         if not results[0]["ok"]:
             results[0]["error"] = (
                 f"GATE FAILED: make check rc={results[0]['gate']['make_check_rc']}, "

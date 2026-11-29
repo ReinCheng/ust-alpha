@@ -3,11 +3,10 @@
 
 Uses only metadata.get_cost / get_billable_size / get_record_count (no data is
 downloaded, no credit is spent). The API key is read from the environment
-(DATABENTO_API_KEY) or from ~/Desktop/ust-alpha/.env and is never printed.
+(DATABENTO_API_KEY) or from ~/.config/ust-alpha/secrets.env, which lives OUTSIDE the repo so that
+AI workers (who can read the whole repo) never see it. It is never printed or written.
 
-Run (with the Signal_research env, which has `databento` installed):
-  ~/.local/bin/uv run --project ~/Desktop/Signal_research --locked \
-      python scripts/databento_quote.py
+Run:  uv run --locked python scripts/databento_quote.py
 Writes research/data_quotes/<stamp>.csv and prints a summary table.
 """
 
@@ -107,21 +106,25 @@ SCENARIOS = [
 ]
 
 
+SECRETS = Path.home() / ".config" / "ust-alpha" / "secrets.env"  # outside the repo on purpose
+
+
 def load_key() -> str:
     key = os.environ.get("DATABENTO_API_KEY")
+    if not key and SECRETS.is_file():
+        for line in SECRETS.read_text().splitlines():
+            if line.strip().startswith("DATABENTO_API_KEY="):
+                key = line.split("=", 1)[1].strip().strip('"').strip("'")
     if not key:
-        env = ROOT / ".env"
-        if env.exists():
-            for line in env.read_text().splitlines():
-                if line.strip().startswith("DATABENTO_API_KEY="):
-                    key = line.split("=", 1)[1].strip().strip('"').strip("'")
-    if not key:
-        sys.exit("No DATABENTO_API_KEY in environment or ~/Desktop/ust-alpha/.env")
+        sys.exit(f"No DATABENTO_API_KEY in the environment or {SECRETS}")
+    if (ROOT / ".env").exists():
+        sys.exit(f"{ROOT / '.env'} exists: move it to {SECRETS} (AI workers can read the repo)")
     return key
 
 
 def main() -> int:
-    client = db.Historical(load_key())
+    key = load_key()
+    client = db.Historical(key)
     rows = []
     for sid, desc, syms, stype, schemas, (start, end) in SCENARIOS:
         for schema in schemas:
@@ -150,7 +153,7 @@ def main() -> int:
                 row["size_gb"] = round(client.metadata.get_billable_size(**kw) / 1e9, 3)
                 row["records"] = client.metadata.get_record_count(**kw)
             except Exception as e:  # report, keep going
-                row["error"] = f"{type(e).__name__}: {str(e)[:160]}"
+                row["error"] = f"{type(e).__name__}: {str(e).replace(key, '<key>')[:160]}"
             rows.append(row)
             print(
                 f"{sid:3s} {schema:10s} ${row['cost_usd']!s:>10}  {row['size_gb']!s:>8} GB  {desc}  {row['error']}"
