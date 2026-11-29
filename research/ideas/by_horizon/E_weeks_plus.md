@@ -1,15 +1,55 @@
-# E_weeks_plus: Weeks or longer (3 verified ideas)
+# E_weeks_plus: Weeks or longer (18 verified ideas)
 
 
-## stir_policy (1)
+## auction_supply (1)
+
+| id | idea | grade | rel | horizon | data | test now | source |
+|---|---|---|---|---|---|---|---|
+| GK-183 | Bond-supply shocks did not predict Treasury returns in this decomposition | B | transfer | weekly | free | no | [Return Predictability in the Treasury Market: Real Rates, In](https://www.nber.org/papers/w16892) |
+
+## basis_repo (4)
+
+| id | idea | grade | rel | horizon | data | test now | source |
+|---|---|---|---|---|---|---|---|
+| GK-176 | Do not fade a wide basis while the book is still growing | A | transfer | 1-4 weeks | paid_other | no | [Hedge funds and the Treasury cash-futures basis trade](https://econpapers.repec.org/RePEc:eee:moneco:v:155:y:2025:i:c:s0304393225000947) |
+| GK-193 | Japanese linkers and climate bonds are not deliverable | B | transfer | standing rule | free | no | [受渡適格銘柄・交換比率](https://www.jpx.co.jp/derivatives/products/jgb/jgb-futures/02.html) |
+| GK-198 | When China yields sit below the 3% notional, the short bond is CTD | C | transfer | while the yield gap persists | paid_other | no | [2024年我国国债期货市场运行报告](https://finance.sina.com.cn/money/bond/2025-04-18/doc-inetqqsv2432211.shtml) |
+| GK-285 | Official ownership of the incoming CTD widens calendar-spread vol | D | transfer | 20-40 sessions | free | no | [市中残が少ない10年366回債がチーペスト銘柄になる問題についてのメモ](https://note.com/hattori0819/n/n8c690f5f6c4c) |
+
+## cash_rv (4)
+
+| id | idea | grade | rel | horizon | data | test now | source |
+|---|---|---|---|---|---|---|---|
+| GK-163 | New long bond stays whole; old longs are the strip float | A | transfer | monthly | free | no | [Stripping STRIPs Trading Activity](https://libertystreeteconomics.newyorkfed.org/2026/08/stripping-strips-trading-activity/) |
+| GK-180 | Asset-swapped TIPS versus nominals can gap by more than $20 | A | transfer | weeks to months | bloomberg | no | [The TIPS-Treasury Bond Puzzle](https://www.gsb.stanford.edu/faculty-research/publications/tips-treasury-bond-puzzle) |
+| GK-181 | Nominals stayed rich to asset-swapped TIPS almost all the time | A | transfer | weeks | bloomberg | no | [The TIPS-Treasury Bond Puzzle](https://www.gsb.stanford.edu/faculty-research/publications/tips-treasury-bond-puzzle) |
+| GK-188 | TIPS interest strips cannot reconstitute a nominal | A | speculative | package | free | no | [31 CFR 356.31 How does the STRIPS program work?](https://www.law.cornell.edu/cfr/text/31/356.31) |
+
+## cross_asset (1)
+
+| id | idea | grade | rel | horizon | data | test now | source |
+|---|---|---|---|---|---|---|---|
+| GK-207 | Ultra-long futures existed in only six countries before Korea's 30y | D | speculative | first year | paid_other | no | [한국거래소 30년 국채선물 상장…단기·장기·초장기 현선물 라인업 완성](https://news.einfomax.co.kr/news/articleView.html?idxno=4300043) |
+
+## positioning_flows (2)
+
+| id | idea | grade | rel | horizon | data | test now | source |
+|---|---|---|---|---|---|---|---|
+| GK-171 | Asset-manager longs minus hedge-fund shorts as unfilled hedge demand | A | transfer | 1-4 weeks | free | no | [Recent Developments in Hedge Funds' Treasury Futures and Rep](https://www.federalreserve.gov/econres/notes/feds-notes/recent-developments-in-hedge-funds-treasury-futures-and-repo-positions-20230830.html) |
+| GK-269 | Tether bill-share level richens 1-month bills | C | transfer | 2-4 weeks | free | no | [The Stablecoin Discount: Evidence of Tether's U.S. Treasury ](https://arxiv.org/abs/2505.12413) |
+
+## stir_policy (2)
 
 | id | idea | grade | rel | horizon | data | test now | source |
 |---|---|---|---|---|---|---|---|
 | CL-023 | Fed Funds futures carry a predictable, countercyclical risk premium | A | transfer | 1-3 months | databento_buy | no | [Futures Prices as Risk-Adjusted Forecasts of Monetary Policy](https://www.frbsf.org/research-and-insights/publications/working-papers/2006/09/futures-prices-as-risk-adjusted-forecasts-of-monetary-policy/) |
+| CX-207 | Stress-dependent correction to Fed funds futures forecasts | B | transfer | 2-6 weeks | databento_buy | no | [Monetary policy expectation errors](https://www.bis.org/publications/working-paper-996-monetary-policy-expectation-errors) |
 
-## swaps_spreads (2)
+## swaps_spreads (4)
 
 | id | idea | grade | rel | horizon | data | test now | source |
 |---|---|---|---|---|---|---|---|
 | CL-015 | Swap-spread arbitrage unwind and recovery: fade the dislocation after a deleveraging shock | A | speculative | 2-8 weeks | paid_other | no | [Decomposing Hedge Funds' U.S. Treasury Exposures](https://www.federalreserve.gov/econres/notes/feds-notes/decomposing-hedge-funds-u-s-treasury-exposures-20260622.html) |
 | CL-027 | Primary-dealer net Treasury positions drive swap spreads in the net-long regime | A | speculative | 1-4 weeks | paid_other | no | [Intermediary Balance Sheets and the Treasury Yield Curve](https://nber.org/papers/w30222) |
+| GK-174 | April 2025 swap-trade unwind was about 11 percent | A | transfer | 1-4 weeks | free | no | [Sizing up hedge funds' relative value trades in US Treasurie](https://www.bis.org/publications/sizing-hedge-funds-relative-value-trades-us-treasuries-and-interest-rate-swaps) |
+| GK-177 | Treasury minus OIS as an inconvenience yield, not a credit spread | A | transfer | 1-8 weeks | bloomberg | no | [Treasury Inconvenience Yields during the COVID-19 Crisis](https://www.nber.org/papers/w27416) |
