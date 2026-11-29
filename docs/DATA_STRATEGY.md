@@ -13,6 +13,27 @@ Inputs: the user's proposal (1-minute is enough; broad multi-asset; maybe Yahoo)
 5. **Yahoo has a defined role and no more:** daily cross-asset features (decades of history), hourly (2 years) for quick prototypes, and an optional daily forward-archive of 1m/5m bars. It is never the source of intraday history or labels: intraday history is capped at 30–60 days, FX/index series have no volume, and futures carry no roll or bid/ask information.
 6. **Treasury ETFs are a separate flow channel, not duplicate duration.** Keep TLT/IEF/IEI/SHY/GOVZ for 16:00 close flows, shares outstanding (creations and redemptions), and leveraged-ETF rebalancing (TMF/TBT). Credit and sector ETFs (HYG, LQD, TIP, XLF, KRE) are genuine new information. Labels always use futures.
 
+## Plan chosen (2026-11-29): Databento Standard, personal research
+
+The user subscribes to Databento **Standard ($199/month, CME dataset)** for personal research.
+Terms as shown on https://databento.com/pricing on 2026-11-29 (re-check before relying on them):
+16+ years of L0 history (OHLCV-1s/1m/1h/1d, definitions, statistics, status), the last 12 months of
+L1 (trades, BBO, TBBO, MBP-1), the last month of L2/L3, live data, pay-as-you-go beyond that.
+Licence: **personal use, up to 2 devices; no commercial use or redistribution.** This repo stays
+personal research; nothing here goes into firm systems. Open question for Databento support: may
+data downloaded during the subscription be kept and used after cancelling?
+
+| need | in the plan | action |
+|---|---|---|
+| 8 UST futures, 1m bars 2018 -> today, full session | yes (L0) | first download |
+| definitions, statistics (settle, OI) 2018 -> | yes (L0) | first download |
+| SR1, SR3, ZQ 1m 2018 -> | yes (L0) | first download (books C/D/E) |
+| cross-asset 1m (ES, NQ, CL, GC, 6E, 6J, ...) | yes (L0) | first download, small set |
+| UST futures trades + BBO, last 12 months | yes (L1) | first download; trades -> 1m signed volume |
+| ZN trades before the last 12 months | no, pay as you go | free quote first (`scripts/databento_quote.py`), user approves |
+| MBP-10 depth beyond 1 month | no | later, only if a hypothesis needs it |
+| cash Treasuries, CTD/DV01, consensus, Bund history | not on Databento | other sources (see the table above) |
+
 ## Source per data family
 
 | Family | Source | Status |
