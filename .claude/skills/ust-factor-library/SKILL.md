@@ -6,7 +6,7 @@ description: Catalog of candidate intraday (5-30 minute) alpha factors for US Tr
 # UST intraday factor library
 
 Seed catalog. Each entry is a hypothesis, not a result; status lives in
-`research/factors.yaml` and `research/trials.csv`. Detailed formulas from the
+`research/ideas/final/` (ranked ideas by holding-period book) and `research/trials.csv`. Detailed formulas from the
 research workers are merged into `references/factors_detailed.md`.
 Test with the `ust-alpha-research` protocol.
 
@@ -88,6 +88,6 @@ RV (Neon-ranked): depth-conditioned cross-tenor multi-level OFI on CME ICS (TUT,
 Deprioritized by evidence: cash-leads-futures and ES/USDJPY leads at 5-30m (milliseconds today); first-half-hour momentum; directional trades in the first 15m post-release without a flow signal. Keep as cheap conditioner tests.
 
 ## Implementation notes
-- Implement each factor as a pure function `f(data_until_t) -> value_t` in `src/factors/<family>.py` with a unit test that shifts data and verifies no lookahead.
+- Implement each factor as a pure function `f(data_until_t) -> value_t` in `src/ustalpha/factors/<family>.py` with a test that calls `ustalpha.eval.lookahead.assert_causal`.
 - Every factor outputs a robust z-score; raw value saved alongside.
-- Register in `research/factors.yaml`: name, family, inputs, params, target, status.
+- Pre-register each test in `research/signals/<idea-id>/README.md` (template in the ust-alpha-research skill) and log every run in `research/trials.csv`.

@@ -1,28 +1,53 @@
 # ust-alpha
 
-Multi-asset alpha research for **US Treasuries at 5–30 minute horizons**: CME futures (TU, 3Y, FV, TY, TN, TWE, US, WN) and cash OTRs (2y–30y), traded as outright duration, curves, flies and basis. Features come from everything that moves rates: rates, STIR, equities, commodities, FX, credit, volatility, events.
+Alpha research for a **US Treasury desk**: CME Treasury futures (TU/ZT, 3Y, FV/ZF, TY/ZN, TN, TWE,
+US/ZB, WN/UB), cash Treasuries (on- and off-the-run, bills, TIPS), SOFR futures and options (SR1, SR3)
+and Fed Funds futures (ZQ). Trades: outright duration, curves, flies, futures basis, cash RV, swap and
+invoice spreads, STIR. Ideas are filed by **holding period** into books, researched one book at a time:
 
-Results are delivered as **runnable Jupyter notebooks** in [`notebooks/`](notebooks/). Every notebook runs top to bottom from a clean checkout.
+| book | holding period |
+|---|---|
+| A | intraday 5-60 min (the core 5-30 minute book) |
+| B | intraday, 1 hour to the close |
+| C / D / E | overnight to 2 days / 3-10 days / 2 weeks or longer (cash RV, basis, swap spreads, STIR) |
+| F / G | conditioners that gate other trades / methods and tools |
 
-## Quick start
+## Start here
+
+| If you want... | open |
+|---|---|
+| the ranked list of ideas per book | [`notebooks/03_final_idea_list.ipynb`](notebooks/03_final_idea_list.ipynb), [`research/ideas/final/README.md`](research/ideas/final/README.md) |
+| what has been tested and what is next | [`research/trials.csv`](research/trials.csv), [`docs/ROADMAP.md`](docs/ROADMAP.md) |
+| the data we have and the purchase plan | [`docs/DATA.md`](docs/DATA.md), [`docs/DATA_STRATEGY.md`](docs/DATA_STRATEGY.md) |
+| everything under `research/` | [`research/README.md`](research/README.md) |
+
+## Commands
 
 ```bash
-uv sync --locked          # Python 3.13 environment from uv.lock
-make check                # ruff lint + format check, mypy (strict), pytest
-make notebooks            # execute every notebook end to end
-uv run jupyter lab        # explore
+uv sync --locked      # Python 3.13 environment from uv.lock
+make check            # ruff lint + format check, mypy (strict), pytest
+make ideas            # rebuild every generated file in research/ideas/ from raw answers and reviews
+make notebooks        # execute every notebook (ones needing absent data or network are skipped, loudly)
+make usage            # tokens and 5-hour / weekly limits for Codex, Grok, Gemini, Claude
 ```
+
+CI runs `make check`, `make ideas-check` (committed idea outputs must match a rebuild) and
+`make notebooks-ci` (notebooks that need no network or vendor data).
 
 ## Layout
 
 | Path | What |
 |---|---|
-| `src/ustalpha/` | Library: `config`, `units`, `data/` (vendor-agnostic loaders), `eval/` (IC, validation), `factors/` |
-| `tests/` | Unit tests, including mandatory no-lookahead tests for every factor |
-| `notebooks/` | Deliverables, numbered (`NN_topic.ipynb`) |
-| `configs/` | Data sources, universes, horizons (TOML) |
-| `research/` | Briefs, literature (verified), signal write-ups, `trials.csv` |
-| `docs/` | Roadmap, data inventory, design notes |
-| `.claude/skills/` | Research protocol, factor library, optimizer, AI-fleet orchestration |
+| `src/ustalpha/` | library: `config`, `units`, `data/` (loaders, audits), `eval/` (IC, causality checks, quick tests), `ideas/` (idea schema, citation checks, books, ranking), `factors/` (next phase) |
+| `tests/` | unit tests; every factor needs an `assert_causal` test |
+| `notebooks/` | deliverables (`NN_topic.ipynb`); each declares in metadata whether it needs local data or the network |
+| `scripts/` | thin command-line entry points over the library |
+| `configs/` | data sources, consumed holdout windows, event calendar |
+| `research/` | idea catalog, trials ledger, briefs, literature, quick tests ([index](research/README.md)) |
+| `docs/` | roadmap, data inventory and strategy |
+| `.claude/skills/` | research protocol, factor library, optimizer, AI-fleet orchestration |
+| `.agents/memory/` | standing memory for each AI worker (written by Claude) |
 
-Standards for every contributor (human or AI): [`CONTRIBUTING.md`](CONTRIBUTING.md). Agent rules: [`AGENTS.md`](AGENTS.md).
+Standards for every contributor (human or AI): [`CONTRIBUTING.md`](CONTRIBUTING.md). Agent rules:
+[`AGENTS.md`](AGENTS.md). Secrets (e.g. `DATABENTO_API_KEY`) live outside the repo in
+`~/.config/ust-alpha/secrets.env` or the environment; never in this folder.

@@ -14,7 +14,7 @@ with no chat history and return one answer. Claude reads, verifies, and merges.
 F=.claude/skills/ai-fleet/scripts/fleet.py
 python3 $F --doctor                                  # resolve binaries
 python3 $F --agent grok --tag lit-x --prompt-file research/briefs/x.md
-python3 $F --all --tag review-ofi --prompt-file brief.md --context src/features/ofi.py
+python3 $F --all --tag review-ofi --prompt-file brief.md --context src/ustalpha/eval/ic.py
 python3 $F --agent codex --mode edit --tag impl-ofi --prompt-file brief.md   # then: git diff
 python3 $F --all --tag rev --prompt-file b.md --skill ust-alpha-research  # inline a skill for every worker
 ```

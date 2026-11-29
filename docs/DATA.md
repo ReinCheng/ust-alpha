@@ -16,7 +16,7 @@ Pulled by the earlier Gemini project from Databento `GLBX.MDP3` ($119.81 of the 
 | Quality | 0 duplicate keys, 100% two-sided quotes; one exchange incident 2025-11-28 (bad-book flags, exclude), 32 rows of clock skew 2025-09-24 (immaterial) |
 
 ### Limits that matter for 5–30m research (found in this audit)
-1. **Signed flow is a weak proxy**: per-second last-trade size covers only **9.6–15.6% of volume** (Sep 2026: ZN 9.6%, ZF 11.2%, ZT 11.7%, ZB 12.9%, UB 15.5%, TN 15.6%). True aggressor flow (our #2 literature signal) needs the `trades` or `tbbo` schema.
+1. **Signed flow is a weak proxy**: per-second last-trade size covers only **9.6–15.6% of volume** (Sep 2026: ZN 9.6%, ZF 11.2%, ZT 11.7%, ZB 12.9%, UB 15.5%, TN 15.6%). Recomputed 2026-11-29 with every traded second in the denominator (`audit.signed_flow_coverage`, the earlier figure dropped seconds without a quote): 2026-10-01..03 ZN 8.6%, ZF 11.1%, ZT 11.2%, ZB 12.2%, TN 15.6%, UB 16.3%, and about 99% of that has a known side. True aggressor flow (our #2 literature signal) needs the `trades` or `tbbo` schema.
 2. **No depth beyond L1** → depth-conditioned OFI and "flow × thin book" signals need `mbp-10` (or `mbo`).
 3. **Returns are in bps of price**, not bp of yield. Converting to DV01-normalized yield bp needs CTD / conversion factor / futures DV01 per dated contract (not in this data).
 4. **Only 16 months, and the historical holdout (2026-10-01 → 11-20) is already consumed** by the earlier pod. Genuinely untouched data = anything after 2026-11-20, or older history we buy.
@@ -31,7 +31,7 @@ Pulled by the earlier Gemini project from Databento `GLBX.MDP3` ($119.81 of the 
 
 | # | Need | Why | Source |
 |---|---|---|---|
-| 1 | `trades` (or `tbbo`) for the 6 contracts, same window | real signed aggressor flow (fixes the 10–16% coverage) | Databento GLBX.MDP3 |
+| 1 | `trades` (or `tbbo`) for the 6 contracts, same window | real signed aggressor flow (fixes the ~9–16% coverage) | Databento GLBX.MDP3 |
 | 2 | `mbp-10` for ZT/ZF/ZN/TN/ZB/UB (start with 3-6 months) | depth, depth-conditioned OFI, realistic impact | Databento |
 | 3 | History back to ≥2019 (`ohlcv-1s`, `bbo-1s`, `trades`) | 16 months is too short for event signals (≈16 auctions per tenor, ≈16 CPIs) and regime coverage | Databento |
 | 4 | Z3N, TWE, SR3, ES, CME ICS spreads | curve points, policy-path lead, cross-asset, single-ticket curve trades | Databento |

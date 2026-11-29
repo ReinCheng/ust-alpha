@@ -1,4 +1,4 @@
-.PHONY: sync lint format typecheck test check notebooks usage clean
+.PHONY: sync lint format typecheck test check notebooks notebooks-ci ideas ideas-check usage clean
 
 UV ?= $(shell command -v uv 2>/dev/null || echo $(HOME)/.local/bin/uv)
 NB := $(sort $(wildcard notebooks/[0-9]*.ipynb))
@@ -24,10 +24,26 @@ test:
 check: lint typecheck test
 
 ## Execute every numbered notebook in place, top to bottom (fails on any error).
+## Notebooks declare needs (local data, network) in metadata; unmet needs are skipped loudly.
 notebooks:
 	$(UV) run --locked python scripts/run_notebooks.py $(NB)
 
-## Token use and 5-hour / weekly limits for Codex, Grok, Gemini and Claude (local files only).
+## CI: execute the notebooks that need neither the network nor local vendor data; write nothing.
+notebooks-ci:
+	$(UV) run --locked python scripts/run_notebooks.py --offline --check $(NB)
+
+## Rebuild every generated file in research/ideas/ from the committed raw answers and reviews.
+ideas:
+	$(UV) run --locked python scripts/build_idea_catalog.py
+	$(UV) run --locked python scripts/idea_review.py tally
+	$(UV) run --locked python scripts/build_final_list.py
+
+## CI: fail if the committed research/ideas/ outputs differ from a fresh rebuild.
+ideas-check: ideas
+	git diff --exit-code -- research/ideas/
+
+## Token use and 5-hour / weekly limits for Codex, Grok, Gemini and Claude (local files; starts grok
+## for ~1s to refresh its weekly reading when older than 30 min).
 usage:
 	@python3 .claude/skills/ai-fleet/scripts/usage.py
 

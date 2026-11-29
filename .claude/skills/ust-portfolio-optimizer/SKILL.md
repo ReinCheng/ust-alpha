@@ -11,7 +11,7 @@ cost-aware optimizer → target positions (DV01 per instrument) → contracts / 
 ## 1. Forecast layer (signals → expected bp move)
 
 - Work in **yield space, bp**, per tradable "point": TU, 3Y, FV, TY, TN, TWE, US, WN and cash 2/3/5/7/10/20/30.
-- For each target instrument i and horizon h: `alpha_i = Σ_k b_ik * z_k` where z are causal z-scored factors.
+- For each target instrument i and horizon h: `alpha_i = Σ_k b_ik * z_k` where z are causal z-scored factors. **Sign: `alpha_i` is the expected yield change in bp (positive = yields up).**
 - Fit with purged walk-forward: start with ridge / elastic net on factors; alternatives: IC-weighted combination `w ∝ Σ_IC⁻¹ · IC` (Grinold-Kahn, shrink Σ_IC), online recursive least squares with forgetting factor (half-life 5-20 days) for drift, gradient boosting (LightGBM) only once linear baselines are solid.
 - Regime conditioning: interact factors with conditioners (vol tercile, session, event flag) or fit separate weights per regime with shrinkage to the pooled fit.
 - Calibrate: forecast should be unbiased (slope of realized on forecast ≈ 1 OOS). Shrink toward zero otherwise.
@@ -32,12 +32,13 @@ cost-aware optimizer → target positions (DV01 per instrument) → contracts / 
 ## 4. Optimizer (each bar)
 
 ```
-maximize   α'x − (γ/2) x'Σx − Σ_i [ c_i |x_i − x0_i| + κ_i (x_i − x0_i)² ]
+maximize   −α'x − (γ/2) x'Σx − Σ_i [ c_i |x_i − x0_i| + κ_i (x_i − x0_i)² ]
 subject to |1'x| ≤ L_dv01           (net duration limit; 0 for RV books)
            |B'x| ≤ L_pca             (PC1/PC2/PC3 exposure limits)
            |x_i| ≤ cap_i             (size vs liquidity, e.g. ≤ k × top-of-book DV01)
            Σ|x_i − x0_i| ≤ T_max     (turnover)
 ```
+- Expected P&L is −α'x because P&L = −x·Δy: a positive yield forecast (α > 0) favours a short (x < 0). Unit test: one instrument, α = +2bp, costs 0.5bp → optimum x < 0.
 - c_i = half-spread + fees in $/DV01 traded; κ_i = impact from depth. Solve with cvxpy + OSQP/Clarabel (QP, sub-millisecond for ~15 instruments).
 - **Multi-period (Gârleanu-Pedersen)**: trade toward an aim portfolio at rate a = f(γ, κ, τ); fast-decaying alpha gets less weight in the aim. Practical form: x_new = x0 + a·(x* − x0), a tuned by OOS net Sharpe.
 - No-trade band: skip trades whose expected alpha over h < 1.5 × cost.

@@ -3,8 +3,10 @@
 
 Run:  make usage            (or: python3 .claude/skills/ai-fleet/scripts/usage.py [--json])
 
-Reads only local files the CLIs already write; sends nothing anywhere. Standard library only, so it
-runs with any python3 >= 3.9.
+Reads the local files the CLIs already write and sends nothing itself. One exception: when Grok's
+weekly reading is older than 30 minutes it starts the `grok` TUI for about a second, and grok then
+contacts its own server to refresh the reading (skip with --no-refresh). Standard library only, so
+it runs with any python3 >= 3.9.
 
 | tool   | tokens                                   | 5-hour / weekly limit                          |
 |--------|------------------------------------------|------------------------------------------------|
@@ -233,6 +235,8 @@ def refresh_grok(home: Path = HOME / ".grok", wait: float = 20.0) -> bool:
     import signal
 
     binp = shutil.which("grok") or str(home / "bin" / "grok")
+    if not Path(binp).is_file():
+        return False
     log = home / "logs" / "unified.jsonl"
     before = log.stat().st_size if log.is_file() else 0
     pid, fd = pty.fork()

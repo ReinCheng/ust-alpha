@@ -6,7 +6,7 @@ Inputs: the user's proposal (1-minute is enough; broad multi-asset; maybe Yahoo)
 
 1. **1-minute is the research clock** for all features and screening labels. The three reviewers agree with the user here.
 2. **The Treasury futures we trade get two extras, and only these two:**
-   - 1-minute **signed volume** (buy/sell aggressor volume, VWAP, trade count), built by aggregating the `trades` tape in the download job and then discarding the tape. This fixes the 10–16% aggressor coverage of the existing `bbo-1s` data. Order flow is the main 5–30m mechanism in the literature.
+   - 1-minute **signed volume** (buy/sell aggressor volume, VWAP, trade count), built by aggregating the `trades` tape in the download job and then discarding the tape. This fixes the ~9–16% aggressor coverage of the existing `bbo-1s` data. Order flow is the main 5–30m mechanism in the literature.
    - **Quotes for cost and latency**: 1-minute BBO for history, plus the existing 1-second BBO (2025-08 → 2026-11) to build a spread/latency table by contract × minute of day, with separate rows for 08:30, 10:00, 13:00 and 14:00 event minutes.
 3. **History depth comes before breadth**: 2018 → today, full Globex session (not just 07:00–17:00 ET). 16 months cannot validate event strategies (only ~16 CPIs, ~16 auctions per tenor), and Europe trades before 07:00 ET.
 4. **Breadth is staged.** The catalog is built to hold 60+ series, but research starts with Treasury flow, events and a small set of cross-asset conditioners (ES, oil, USDJPY, SOFR strip, VIX). Each added series raises the effective number of trials, and the earlier 101-alpha pod failed for exactly this reason.

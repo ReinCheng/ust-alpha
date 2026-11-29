@@ -60,7 +60,7 @@ Report the decision as one of: `reject` · `watch` (promising, blocked by data/s
 ## 5. Validation scheme
 
 - Walk-forward by month: train on trailing window, test next month; or purged K-fold with embargo ≥ h + feature lookback.
-- Final holdout: the most recent 6 months, untouched until a signal reaches `combinable`.
+- Final holdout: a window declared in `configs/` BEFORE any test touches it, untouched until a signal reaches `combinable`. Never the most recent months of a panel we have already studied: `consumed_holdout` in `configs/data_sources.toml` lists windows that are already used up, and any result whose sample intersects them is exploratory only.
 - Placebos: time-shuffle within day, sign-flip, and random-signal baseline must show IC ≈ 0.
 - Details and formulas: `references/validation.md`.
 
