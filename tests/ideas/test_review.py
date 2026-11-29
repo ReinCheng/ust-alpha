@@ -1,4 +1,4 @@
-from ustalpha.ideas.review import parse_review_lines
+from ustalpha.ideas.review import parse_retag_lines, parse_review_lines
 
 
 def test_parse_review_lines() -> None:
@@ -27,3 +27,21 @@ CL-001|K|-|outside the fence is ignored
 def test_parse_without_fence_and_dup() -> None:
     rows = parse_review_lines("GM-140|D|GK-170|duplicate\n")
     assert rows == [{"id": "GM-140", "vote": "drop", "dup_of": "GK-170", "reason": "duplicate"}]
+
+
+def test_parse_retag_lines() -> None:
+    text = (
+        '```retag\nGK-010|multiday|"2-5 days"|turn trade\n'
+        "GK-011|conditioner|-|gate only\nGK-012|bogus|-|x\n```"
+    )
+    rows = {r["id"]: r for r in parse_retag_lines(text)}
+    assert rows["GK-010"] == {
+        "id": "GK-010",
+        "horizon_class": "multiday",
+        "horizon_min": "2-5 days",
+        "note": "turn trade",
+    }
+    assert rows["GK-011"]["horizon_class"] == ""
+    assert rows["GK-011"]["horizon_min"] == ""
+    assert "GK-012" not in rows
+    assert parse_retag_lines("no fence") == []

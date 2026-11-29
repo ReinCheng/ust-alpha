@@ -1,6 +1,6 @@
 # Rules for every agent (Claude, Codex, Gemini/Antigravity, Grok)
 
-Goal: a broad multi-asset alpha research library whose primary target is US Treasuries at 5-30 minute horizons (CME futures TU, 3Y, FV, TY, TN, TWE, US, WN; cash OTR 2y-30y): outright duration, curves, flies, basis. Features may come from any asset class (rates, STIR, equities, commodities, FX, credit, vol, events).
+Goal: a broad multi-asset alpha research library for a US Treasury desk. Tradable: CME Treasury futures (TU, 3Y, FV, TY, TN, TWE, US, WN), cash Treasuries (on- and off-the-run, bills, TIPS), SOFR futures and options (SR1, SR3), Fed Funds futures (ZQ). Trades: outright duration, curves, flies, futures basis, cash RV, swap and invoice spreads, STIR. Two kinds of books: the core intraday book (5-30 minutes, up to 60) and slower books (overnight to weeks) for cash RV, basis, swap spreads and STIR. Every idea is filed by holding period in `research/ideas/by_horizon/` and each book is researched on its own; validation gates for the slower books are set when the first one starts. Features may come from any asset class (rates, STIR, equities, commodities, FX, credit, vol, events).
 
 Ownership: Claude owns this repo and is the only one who commits. Contributions from other agents are accepted only after `make check` passes and Claude reviews the diff.
 

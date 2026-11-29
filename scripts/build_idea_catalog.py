@@ -22,6 +22,7 @@ from ustalpha.ideas.catalog import (
     parse_retractions,
     scorecard,
 )
+from ustalpha.ideas.horizon import BOOKS, classify
 from ustalpha.ideas.schema import AGENT_PREFIX, Idea
 from ustalpha.ideas.verify import title_similarity
 
@@ -86,6 +87,59 @@ def md_cell(s: object) -> str:
     return str(s).replace("|", "\\|").replace("\n", " ")
 
 
+def assign_books(cat: pd.DataFrame) -> None:
+    """Apply horizon re-tags (``horizon_overrides.csv``) and set the holding-period ``book``."""
+    ov_path = IDEAS / "horizon_overrides.csv"
+    cat["horizon_retagged_by"] = ""
+    if ov_path.is_file():
+        ov = pd.read_csv(ov_path, dtype=str, keep_default_na=False).set_index("id")
+        hit = cat["id"].isin(ov.index)
+        for col in ("horizon_class", "horizon_min"):
+            new = cat.loc[hit, "id"].map(ov[col])
+            cat.loc[hit, col] = new.where(new != "", cat.loc[hit, col])
+        cat.loc[hit, "horizon_retagged_by"] = cat.loc[hit, "id"].map(ov["by"])
+    cat["book"] = [
+        classify(h, hc, tt, c, st)
+        for h, hc, tt, c, st in zip(
+            cat["horizon_min"], cat["horizon_class"], cat["trade_type"], cat["category"],
+            cat["source_type"], strict=True,
+        )
+    ]  # fmt: skip
+
+
+def write_books(ok: pd.DataFrame) -> None:
+    """One Markdown list per holding-period book, plus BOOKS.md with the counts."""
+    out = IDEAS / "by_horizon"
+    out.mkdir(exist_ok=True)
+    idx = [
+        "# Verified ideas by holding period\n",
+        "Each book is researched on its own. Rules: `src/ustalpha/ideas/horizon.py` (holding period "
+        "of the trade, from the agent's `horizon_min` / `horizon_class`).\n",
+        "| book | what | ideas | testable now |",
+        "|---|---|---|---|",
+    ]
+    for code, name in BOOKS.items():
+        sub = ok[ok["book"] == code].sort_values(["category", "evidence_grade", "id"])
+        testable = int((sub["testable_now"].astype(str) == "True").sum())
+        idx.append(f"| [{code}]({code}.md) | {name} | {len(sub)} | {testable} |")
+        lines = [f"# {code}: {name} ({len(sub)} verified ideas)\n"]
+        for c, g in sub.groupby("category", sort=False):
+            lines += [f"\n## {c} ({len(g)})\n", "| id | idea | grade | rel | horizon | data | test now | source |",
+                      "|---|---|---|---|---|---|---|---|"]  # fmt: skip
+            for _, r in g.iterrows():
+                src = f"[{md_cell(r['source_title'])[:60]}]({r['url']})"
+                tn = {"True": "yes", "False": "no"}.get(str(r["testable_now"]), "?")
+                lines.append(
+                    f"| {r['id']} | {md_cell(r['title'])} | {r['evidence_grade']} | "
+                    f"{r['intraday_relevance']} | {md_cell(r['horizon_min'])} | {r['data_access']} | "
+                    f"{tn} | {src} |"
+                )
+        (out / f"{code}.md").write_text("\n".join(lines) + "\n")
+    ct = pd.crosstab(ok["category"], ok["book"]).reindex(columns=list(BOOKS), fill_value=0)
+    idx += ["", "## Category x book", "", ct.to_markdown(), ""]
+    (out / "BOOKS.md").write_text("\n".join(idx) + "\n")
+
+
 def main() -> int:
     rounds = [load(a) for a in AGENTS if (IDEAS / "raw" / f"{a}_r1.jsonl").is_file()]
     cat = pd.concat([final_entries(r) for r in rounds], ignore_index=True)
@@ -111,7 +165,8 @@ def main() -> int:
         for q, t in zip(cat["evidence_quote"], cat["source_title"], strict=True)
     ]
     cat["source_round"] = cat["id"].map(source_round)
-    cols = ["id", "agent", "verdict", "pass", "quote_is_title", "round", "source_round", "theme", "theme_name", "cluster", "cluster_size",
+    assign_books(cat)
+    cols = ["id", "agent", "verdict", "pass", "quote_is_title", "round", "source_round", "book", "horizon_retagged_by", "theme", "theme_name", "cluster", "cluster_size",
             "agents_in_cluster", "category", "title", "evidence_grade", "intraday_relevance",
             "horizon_min", "horizon_class", "trade_type", "instruments", "data_access", "novel", "source_type",
             "source_title", "authors", "year", "url", "doi_or_arxiv", "read_level",
@@ -168,6 +223,7 @@ def main() -> int:
         for _, r in bad.iterrows()
     ]
     (IDEAS / "CATALOG.md").write_text("\n".join(lines) + "\n")
+    write_books(ok)
     print(sc.to_string(index=False))
     print(f"catalog: {len(cat)} entries, {len(ok)} verified, {ok['cluster'].nunique()} clusters")
     return 0

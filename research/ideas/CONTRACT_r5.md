@@ -3,6 +3,17 @@
 You are one of four researchers (Codex, Grok, Gemini, Claude). The attached packet lists every
 verified idea from the OTHER three. Your job has two parts.
 
+## Part 0: re-tag your own earlier entries by holding period
+Rounds 1-3 asked for 5-30 minute signals only, so slower trades were often written as "daily
+conditioner". The desk now also runs slower books (overnight to weeks: cash RV, basis, swap spreads,
+STIR). The brief lists your own entries that are currently filed as conditioners. For each, one line
+inside a fenced block tagged `retag`:
+```
+<id>|<conditioner|intraday|daily|multiday|weekly_plus>|<new horizon_min, e.g. "2-5 days", or ->|<why>
+```
+Keep `conditioner` when the idea really only gates or sizes other trades. Re-tag when the idea is a
+trade in its own right with a longer holding period.
+
 ## Part 1: review every idea in the packet
 For each id, one line inside a fenced block tagged `review`:
 ```
@@ -24,5 +35,5 @@ and numbering (stated in the brief), following CONTRACT.md + CONTRACT_r3.md + CO
 verified citations as always (Claude checks every one). In `self_reasoning`, name the ids it builds on.
 
 ## Output
-1. ```review block (Part 1); 2. ```jsonl block (Part 2); 3. `## Best 15 overall` - your ranking of the 15
+1. ```retag block (Part 0); 2. ```review block (Part 1); 3. ```jsonl block (Part 2); 4. `## Best 15 overall` - your ranking of the 15
 most promising ideas from ALL researchers including yourself, one line each.

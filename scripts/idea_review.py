@@ -6,6 +6,8 @@ Usage:
         -> research/ideas/reviews/packet_<agent>.md (the other researchers' verified ideas)
     uv run --locked python scripts/idea_review.py parse --agent codex --answer runs/<run>/codex.md
         -> research/ideas/reviews/<agent>.csv (one row per reviewed id)
+    uv run --locked python scripts/idea_review.py retag --agent codex --answer runs/<run>/codex.md
+        -> research/ideas/horizon_overrides.csv (the agent's re-tags of its own conditioner entries)
     uv run --locked python scripts/idea_review.py tally
         -> research/ideas/reviews/tally.csv (votes per idea across reviewers)
 
@@ -23,7 +25,7 @@ from pathlib import Path
 import pandas as pd
 
 from ustalpha.config import REPO_ROOT
-from ustalpha.ideas.review import parse_review_lines
+from ustalpha.ideas.review import parse_retag_lines, parse_review_lines
 from ustalpha.ideas.schema import AGENT_PREFIX
 
 IDEAS = REPO_ROOT / "research" / "ideas"
@@ -38,7 +40,13 @@ def catalog() -> pd.DataFrame:
 def packet(agent: str) -> Path:
     cat = catalog()
     others = cat[~cat["id"].str.startswith(AGENT_PREFIX[agent])].sort_values(["category", "id"])
-    lines = [f"# {len(others)} verified ideas from the other researchers, by category", ""]
+    lines = [
+        "# Part 0: your own entries now filed as conditioners (re-tag each)",
+        conditioner_list(agent) or "(none)",
+        "",
+        f"# {len(others)} verified ideas from the other researchers, by category",
+        "",
+    ]
     for c, sub in others.groupby("category", sort=False):
         lines.append(f"## {c} ({len(sub)})")
         for _, r in sub.iterrows():
@@ -66,6 +74,34 @@ def parse(agent: str, answer: Path) -> pd.DataFrame:
     got = set(df["id"]) if len(df) else set()
     print(f"{agent}: {len(df)} reviews, {len(expected - got)} of {len(expected)} ids not reviewed")
     return df
+
+
+def retag(agent: str, answer: Path) -> None:
+    """Merge the agent's ```retag lines for its own ids into horizon_overrides.csv."""
+    path = IDEAS / "horizon_overrides.csv"
+    cols = ["id", "horizon_class", "horizon_min", "by", "note"]
+    old = (
+        pd.read_csv(path, dtype=str, keep_default_na=False)
+        if path.is_file()
+        else pd.DataFrame(columns=cols)
+    )
+    own = [
+        r for r in parse_retag_lines(answer.read_text()) if r["id"].startswith(AGENT_PREFIX[agent])
+    ]
+    new = pd.DataFrame([{**r, "by": agent} for r in own], columns=cols)
+    merged = pd.concat([old[~old["id"].isin(new["id"])], new], ignore_index=True).sort_values("id")
+    merged[cols].to_csv(path, index=False)
+    moved = int((new["horizon_class"] != "").sum())
+    print(f"{agent}: {len(new)} re-tag lines, {moved} moved out of the conditioner book")
+
+
+def conditioner_list(agent: str) -> str:
+    """The agent's own entries currently filed as conditioners (for Part 0 of the brief)."""
+    cat = catalog()
+    own = cat[cat["id"].str.startswith(AGENT_PREFIX[agent]) & (cat["book"] == "F_conditioner")]
+    return "\n".join(
+        f"- {r.id} [{r.category}; now: {r.horizon_min}] {r.title}" for r in own.itertuples()
+    )
 
 
 def tally() -> pd.DataFrame:
@@ -97,7 +133,7 @@ def tally() -> pd.DataFrame:
 
 def main() -> int:
     ap = argparse.ArgumentParser()
-    ap.add_argument("cmd", choices=["packet", "parse", "tally"])
+    ap.add_argument("cmd", choices=["packet", "parse", "retag", "tally"])
     ap.add_argument("--agent", choices=sorted(AGENT_PREFIX))
     ap.add_argument("--answer", type=Path)
     a = ap.parse_args()
@@ -105,6 +141,8 @@ def main() -> int:
         packet(a.agent)
     elif a.cmd == "parse" and a.agent and a.answer:
         parse(a.agent, a.answer)
+    elif a.cmd == "retag" and a.agent and a.answer:
+        retag(a.agent, a.answer)
     elif a.cmd == "tally":
         tally()
     else:

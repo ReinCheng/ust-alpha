@@ -30,3 +30,33 @@ def parse_review_lines(text: str) -> list[dict[str, str]]:
             "reason": why.strip(),
         }
     return list(rows.values())
+
+
+_RETAG = re.compile(
+    rf"^\s*-?\s*({_ID})\s*\|\s*(conditioner|intraday|daily|multiday|weekly_plus)\s*\|\s*([^|]*)\|\s*(.*)$"
+)
+
+
+def parse_retag_lines(text: str) -> list[dict[str, str]]:
+    """Rows ``{id, horizon_class, horizon_min, note}`` from the ```retag fence (empty if absent).
+
+    ``conditioner`` keeps the entry a conditioner (horizon_class "");
+    ``-`` keeps the old horizon_min.
+    """
+    m = re.search(r"```retag\s*\n(.*?)```", text, re.DOTALL)
+    if m is None:
+        return []
+    rows: dict[str, dict[str, str]] = {}
+    for ln in m.group(1).splitlines():
+        hit = _RETAG.match(ln)
+        if not hit:
+            continue
+        idea_id, hc, hmin, why = hit.groups()
+        hmin = hmin.strip().strip('"')
+        rows[idea_id] = {
+            "id": idea_id,
+            "horizon_class": "" if hc == "conditioner" else hc,
+            "horizon_min": "" if hmin in {"-", ""} else hmin,
+            "note": why.strip(),
+        }
+    return list(rows.values())
