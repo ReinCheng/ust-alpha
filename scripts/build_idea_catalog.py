@@ -22,7 +22,7 @@ from ustalpha.ideas.catalog import (
     parse_retractions,
     scorecard,
 )
-from ustalpha.ideas.schema import AGENT_PREFIX
+from ustalpha.ideas.schema import AGENT_PREFIX, Idea
 from ustalpha.ideas.verify import title_similarity
 
 QUOTE_TITLE_SIM = 0.8
@@ -31,31 +31,55 @@ AGENTS = {"codex": "Codex (GPT-6.2-Sol xhigh)", "grok": "Grok 4.7 high",
           "agy": "Gemini 4 Neon High", "claude": "Claude"}  # fmt: skip
 CATEGORY_ORDER = [
     "order_flow", "microstructure", "event_macro", "auction_supply", "calendar_seasonality",
-    "cross_asset", "curve_rv", "basis_repo", "vol_options", "positioning_flows",
+    "cross_asset", "curve_rv", "cash_rv", "basis_repo", "stir_policy", "swaps_spreads",
+    "vol_options", "positioning_flows",
     "technical_indicator", "sentiment_text", "alternative_data", "ml_method", "regime_filter",
     "risk_execution", "other",
 ]  # fmt: skip
 
 
+ORIGINAL_ROUNDS = ("1", "1b", "3", "4a", "4b", "5")  # first submissions
+FIX_ROUNDS = ("2", "3fix", "4fix", "5fix")  # fix-or-retract answers to the failures
+
+
 def load(agent: str) -> AgentRounds:
     raw, ver = IDEAS / "raw", IDEAS / "verification"
-    r2_text = (raw / f"{agent}_r2.md").read_text() if (raw / f"{agent}_r2.md").is_file() else ""
+
+    def ideas(rounds: tuple[str, ...]) -> list[Idea]:
+        return [i for r in rounds for i in load_jsonl(raw / f"{agent}_r{r}.jsonl")]
+
+    def checks(rounds: tuple[str, ...]) -> pd.DataFrame:
+        return pd.concat(
+            [load_checks(ver / f"{agent}_r{r}.csv") for r in rounds], ignore_index=True
+        )
+
+    retracted: set[str] = set()
+    for r in FIX_ROUNDS:
+        md = raw / f"{agent}_r{r}.md"
+        if md.is_file():
+            retracted |= parse_retractions(md.read_text())
     return AgentRounds(
         agent=agent,
-        r1=load_jsonl(raw / f"{agent}_r1.jsonl") + load_jsonl(raw / f"{agent}_r1b.jsonl"),
-        r1_checks=pd.concat(
-            [load_checks(ver / f"{agent}_r1.csv"), load_checks(ver / f"{agent}_r1b.csv")],
-            ignore_index=True,
-        ),
-        r2=load_jsonl(raw / f"{agent}_r2.jsonl"),
-        r2_checks=load_checks(ver / f"{agent}_r2.csv"),
-        retracted=parse_retractions(r2_text),
+        r1=ideas(ORIGINAL_ROUNDS),
+        r1_checks=checks(ORIGINAL_ROUNDS),
+        r2=ideas(FIX_ROUNDS),
+        r2_checks=checks(FIX_ROUNDS),
+        retracted=retracted,
         manual={
             k: v
             for k, v in load_manual(ver / "manual.csv").items()
             if k.startswith(AGENT_PREFIX[agent])
         },
     )
+
+
+def source_round(idea_id: str) -> str:
+    """Which original round an id was first submitted in (from the raw jsonl files)."""
+    agent = {v: k for k, v in AGENT_PREFIX.items()}[idea_id[:2]]
+    for r in ORIGINAL_ROUNDS:
+        if any(i.id == idea_id for i in load_jsonl(IDEAS / "raw" / f"{agent}_r{r}.jsonl")):
+            return r
+    return "?"
 
 
 def md_cell(s: object) -> str:
@@ -86,12 +110,14 @@ def main() -> int:
         title_similarity(q, t) >= QUOTE_TITLE_SIM or len(q.split()) <= 6
         for q, t in zip(cat["evidence_quote"], cat["source_title"], strict=True)
     ]
-    cols = ["id", "agent", "verdict", "pass", "quote_is_title", "round", "theme", "theme_name", "cluster", "cluster_size",
+    cat["source_round"] = cat["id"].map(source_round)
+    cols = ["id", "agent", "verdict", "pass", "quote_is_title", "round", "source_round", "theme", "theme_name", "cluster", "cluster_size",
             "agents_in_cluster", "category", "title", "evidence_grade", "intraday_relevance",
-            "horizon_min", "trade_type", "instruments", "data_access", "novel", "source_type",
+            "horizon_min", "horizon_class", "trade_type", "instruments", "data_access", "novel", "source_type",
             "source_title", "authors", "year", "url", "doi_or_arxiv", "read_level",
             "reported_effect", "mechanism", "signal_definition", "data_needed", "costs_risks",
-            "evidence_quote"]  # fmt: skip
+            "evidence_quote", "source_language", "quote_en", "self_plausibility", "self_novelty",
+            "self_verdict", "self_reasoning", "testable_now", "quick_test"]  # fmt: skip
     for c in ("instruments", "data_needed"):
         cat[c] = cat[c].map("; ".join)
     cat = cat[cols].sort_values(["category", "evidence_grade", "id"])
