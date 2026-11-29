@@ -10,8 +10,9 @@ runs with any python3 >= 3.9.
 |--------|------------------------------------------|------------------------------------------------|
 | codex  | ~/.codex/sessions/**/rollout-*.jsonl     | `rate_limits` in the newest token_count event  |
 | grok   | ~/.grok/sessions/*/*/usage.json          | weekly %: last "billing: fetched credits config"|
-|        |                                          | in ~/.grok/logs/unified.jsonl (written only    |
-|        |                                          | when the interactive grok refreshes it)        |
+|        |                                          | in ~/.grok/logs/unified.jsonl; the interactive |
+|        |                                          | grok writes it on start-up, so a reading older |
+|        |                                          | than 30 min is refreshed by starting it briefly|
 | gemini | not stored locally (runs are counted)    | only in the Antigravity app (Settings > Models)|
 | claude | ~/.claude/projects/**/*.jsonl            | only on claude.ai (Settings > Usage)           |
 
@@ -22,9 +23,14 @@ provider's own, as last recorded.
 from __future__ import annotations
 
 import argparse
+import contextlib
 import json
+import os
 import re
+import select
+import shutil
 import sys
+import time
 from collections import Counter
 from dataclasses import asdict, dataclass, field
 from datetime import datetime, timedelta, timezone
@@ -192,12 +198,70 @@ def grok_weekly(log: Path, now: datetime) -> Limit:
     lim.as_of = parse_ts(ev["ts"])
     tier = ev.get("ctx", {}).get("subscriptionTier", "")
     lim.note = (
-        f"{tier}; recorded only when the interactive grok refreshes it "
-        "(headless runs do not), so it can be stale"
+        f"{tier}; refreshed by starting grok briefly when older than 30 min "
+        "(use --no-refresh to skip)"
     )
     if lim.resets_at and lim.resets_at <= now:
         lim.note = "week has reset since this reading; usage restarts from 0%"
     return lim
+
+
+GROK_STALE = timedelta(minutes=30)
+
+
+def _reaped(pid: int, wait: float) -> bool:
+    """Reap ``pid`` if it exits within ``wait`` seconds (never blocks longer)."""
+    end = time.time() + wait
+    while time.time() < end:
+        try:
+            done, _ = os.waitpid(pid, os.WNOHANG)
+        except ChildProcessError:
+            return True
+        if done:
+            return True
+        time.sleep(0.1)
+    return False
+
+
+def refresh_grok(home: Path = HOME / ".grok", wait: float = 20.0) -> bool:
+    """Start the interactive grok for a few seconds so it logs a fresh weekly-credit reading.
+
+    The TUI fetches the billing config on start-up; headless runs never do. It is started in a
+    pseudo-terminal, sent nothing but Ctrl-C, and killed. Returns True if a new reading appeared.
+    """
+    import pty
+    import signal
+
+    binp = shutil.which("grok") or str(home / "bin" / "grok")
+    log = home / "logs" / "unified.jsonl"
+    before = log.stat().st_size if log.is_file() else 0
+    pid, fd = pty.fork()
+    if pid == 0:  # child: become the TUI
+        os.environ.setdefault("TERM", "xterm-256color")
+        os.execv(binp, [binp])
+    found = False
+    end = time.time() + wait
+    try:
+        while time.time() < end and not found:
+            r, _, _ = select.select([fd], [], [], 0.5)
+            if r:
+                try:
+                    os.read(fd, 65536)
+                except OSError:
+                    break
+            if log.is_file() and log.stat().st_size > before:
+                with log.open(errors="replace") as fh:
+                    fh.seek(before)
+                    found = "billing: fetched credits config" in fh.read()
+    finally:
+        # close our end first: on macOS a dying process can wait for unread terminal output
+        os.close(fd)
+        for sig in (signal.SIGINT, signal.SIGTERM, signal.SIGKILL):
+            with contextlib.suppress(ProcessLookupError):
+                os.kill(pid, sig)
+            if _reaped(pid, 1.5):
+                break
+    return found
 
 
 # -------------------------------------------------------------------------------------- gemini
@@ -335,8 +399,19 @@ def collect(now: datetime) -> list[Report]:
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--json", action="store_true", help="machine-readable output")
+    ap.add_argument("--no-refresh", action="store_true",
+                    help="never start grok to refresh a stale weekly reading")  # fmt: skip
+    ap.add_argument("--refresh", action="store_true", help="refresh Grok's weekly reading now")
     a = ap.parse_args()
     now = datetime.now(timezone.utc)
+    week = grok_weekly(HOME / ".grok" / "logs" / "unified.jsonl", now)
+    stale = week.as_of is None or now - week.as_of > GROK_STALE
+    if a.refresh or (stale and not a.no_refresh):
+        print(
+            "refreshing Grok's weekly reading (starts grok for a few seconds)...", file=sys.stderr
+        )
+        refresh_grok()
+        now = datetime.now(timezone.utc)
     reports = collect(now)
     if a.json:
         print(json.dumps([asdict(r) for r in reports], default=str, indent=2))
