@@ -17,6 +17,7 @@ invoice spreads, STIR. Ideas are filed by **holding period** into books, researc
 | If you want... | open |
 |---|---|
 | the ranked list of ideas per book | [`notebooks/03_final_idea_list.ipynb`](notebooks/03_final_idea_list.ipynb), [`research/ideas/final/README.md`](research/ideas/final/README.md) |
+| what hedge-fund pods trade in rates (public evidence) | [`research/pods/README.md`](research/pods/README.md), [`notebooks/04_pod_strategies.ipynb`](notebooks/04_pod_strategies.ipynb) |
 | what has been tested and what is next | [`research/trials.csv`](research/trials.csv), [`docs/ROADMAP.md`](docs/ROADMAP.md) |
 | the data we have and the purchase plan | [`docs/DATA.md`](docs/DATA.md), [`docs/DATA_STRATEGY.md`](docs/DATA_STRATEGY.md) |
 | everything under `research/` | [`research/README.md`](research/README.md) |

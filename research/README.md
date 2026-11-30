@@ -3,6 +3,7 @@
 | Path | What | Hand-written or generated |
 |---|---|---|
 | `ideas/final/` | **the ranked idea list per book** (start here) | generated (`make ideas`) |
+| `pods/README.md` | what hedge-fund pods trade in US rates: round-6 synthesis, firm map, episodes, footprints | hand-written |
 | `ideas/README.md` | how the idea hunt worked: rounds, contracts, citation checks | hand-written |
 | `ideas/CONTRACT*.md`, `ideas/KNOWN_r*.md` | what each round's researchers were told | hand-written / `scripts/make_known.py` |
 | `ideas/raw/`, `ideas/verification/` | every answer as returned and its citation check | raw answers + generated checks |

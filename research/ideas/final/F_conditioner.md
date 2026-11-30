@@ -2,7 +2,7 @@
 
 # F_conditioner: Conditioners and regime filters (gate or size other trades)
 
-106 ranked ideas (152 verified entries incl. duplicates), 18 rejected by peers. Rule: `src/ustalpha/ideas/ranking.py`.
+166 ranked ideas (212 verified entries incl. duplicates), 18 rejected by peers. Rule: `src/ustalpha/ideas/ranking.py`.
 
 
 ## Tier 1 (35)
@@ -45,49 +45,83 @@
 | 34 | GM-115 | Pre-Policy-Meeting T-2 Adverse-Selection & PIN Peak Conditioned by Forecast Dispersion | 0/2/0 | 0.70 | A | 5-30 | yes | have_databento |  |  |  |
 | 35 | GM-125 | Time-Varying Extreme Tail-Index (Hill Estimator) Risk-Regime Indicator in Bond Futures | 0/2/0 | 0.70 | A | daily conditioner | yes | have_databento |  |  |  |
 
-## Tier 2 (37)
+## Tier 2 (71)
 
 | # | id | idea | votes K/M/D | quality | grade | horizon | test now | data | our test | also covers | related (other books) |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| 1 | CX-307 | Shared implied liquidity in Treasury spread execution | 1/0/0 | 0.66 | D | 5-30 min | no | databento_buy |  |  |  |
-| 2 | GK-275 | EFR keeps SOFR futures and swaps from diverging | 1/1/0 | 0.66 | D | execution filter | no | bloomberg |  |  | GK-276 |
-| 3 | GK-014 | Year-end turn is pre-funded in late November | 1/1/0 | 0.65 | C | daily conditioner | ? | bloomberg |  |  |  |
-| 4 | GK-282 | Low reserves delay the Fedwire Funds median payment by about an hour | 0/2/0 | 0.62 | A | daily conditioner | yes | free |  | GK-053, CX-019 |  |
-| 5 | GM-092 | Lower-Bound Forward-Guidance Tenor-Sensitivity Reweighting Regime | 0/2/0 | 0.62 | A | daily conditioner | no | free |  |  | CX-234 |
-| 6 | GM-093 | Bank Reserve-Buffer & Duration-Gap Net-Worth Transmission Conditioner | 0/2/0 | 0.62 | A | 30-60 | no | free |  | CX-249 |  |
-| 7 | GM-097 | Incomplete Money-Market Hike Pass-Through Under Excess Liquidity & Collateral Scarcity | 0/2/0 | 0.62 | A | daily conditioner | no | free |  |  |  |
-| 8 | GM-239 | Inflation- vs Growth-Uncertainty Decomposition of Short-Rate Implied Volatility | 0/2/0 | 0.62 | A | 2-10 days | yes | paid_other |  |  |  |
-| 9 | GM-243 | Collateral-Eligibility Segmentation in Repo Intermediation (MMF vs Dealer Flexibility) | 0/1/0 | 0.62 | A | 3-10 days | no | free |  |  | GM-249 |
-| 10 | CL-034 | TIC understates hedge-fund Treasury demand: Cayman basis funds hide in custodial data | 1/2/0 | 0.59 | B | monthly | yes | free |  | CX-049 | GM-316 |
-| 11 | GK-095 | Stock-bond hedge breakdown as a regime | 1/1/0 | 0.59 | D | daily conditioner | ? | have_databento |  |  |  |
-| 12 | GK-023 | eSLR headroom cut auction-day intraday volatility | 0/2/0 | 0.57 | C | daily conditioner | ? | have_databento |  | CX-013 |  |
-| 13 | CX-133 | Term-premium disagreement gate for curve trades | 0/2/0 | 0.56 | B | 10-30 min with daily conditioner | no | unknown |  | GK-168 | GK-101, GM-160 |
-| 14 | CX-235 | Inflation-premium wedge between two- and ten-year OIS | 0/2/0 | 0.56 | B | daily conditioner | no | bloomberg |  |  |  |
-| 15 | GK-182 | TIPS-nominal liquidity premium of 30bp, and above 150bp in 2008-09 | 0/2/0 | 0.56 | B | weekly conditioner | no | bloomberg |  |  | GM-140 |
-| 16 | GK-312 | G-SIB scores cut year-end derivatives by 3 to 5 percent | 0/2/0 | 0.56 | B | 10-15 days | no | paid_other |  |  |  |
-| 17 | GM-079 | Three-Dimensional Intraday Liquidity Decomposition (Costs, Activity, Elasticity) | 0/2/0 | 0.56 | B | 5-30 | yes | have_databento |  | GM-099 |  |
-| 18 | GM-182 | Short-Dated Collateral Repo Specialness Peak During Tightening Cycles (BoE Gilt Transfer) | 0/1/0 | 0.56 | B | regime conditioner | no | paid_other |  |  |  |
-| 19 | CX-097 | Liquidity divergence around options-market participation shifts | 0/1/1 | 0.55 | A | daily conditioner | no | free |  |  |  |
-| 20 | GM-027 | VPIN (Volume-Synchronized Probability of Informed Trading) | 0/1/1 | 0.55 | A | 5-30 | ? | have_databento |  |  |  |
-| 21 | GM-030 | Roll Implicit Effective Bid-Ask Spread & Serial Covariance Regime | 0/1/1 | 0.55 | A | 5-30 | ? | have_databento |  |  | GK-119 |
-| 22 | GK-031 | Fed blackout: no new speaker impulse after the second Saturday | 0/2/0 | 0.51 | D | daily conditioner | ? | free |  |  |  |
-| 23 | GK-046 | CTD switch breaks the futures-price gamma map | 0/2/0 | 0.51 | D | daily conditioner | ? | bloomberg |  |  | CL-029 |
-| 24 | GK-122 | Roll flow hides in TAS calendar spreads | 0/2/0 | 0.51 | D | daily conditioner | no | databento_buy |  |  |  |
-| 25 | GK-153 | Spot DV01 tails and forward DV01 tails disagree | 0/2/0 | 0.51 | D | daily conditioner | no | bloomberg |  |  |  |
-| 26 | GK-154 | Roll tails are a front-end problem | 0/2/0 | 0.51 | D | daily conditioner | yes | have_databento |  | GK-152 |  |
-| 27 | GK-020 | Bill-supply surge did not cheapen bills versus SOFR | 0/2/0 | 0.50 | C | daily conditioner | ? | free |  |  |  |
-| 28 | GK-125 | Low Treasury convenience dampens supply spillovers | 0/2/0 | 0.50 | C | daily conditioner | no | paid_other |  |  | GK-124 |
-| 29 | GK-126 | April 2025: Treasury yields up, Bund yields down | 0/2/0 | 0.50 | C | daily conditioner | no | paid_other |  | CX-224 |  |
-| 30 | GK-139 | China 10y basis mean-reversion won; the 5y lost | 0/2/0 | 0.50 | C | daily conditioner | no | bloomberg |  | GK-140 |  |
-| 31 | GK-205 | A new ultra future's first-year fee holiday is a liquidity subsidy | 0/2/0 | 0.50 | C | first year after listing | no | free |  |  |  |
-| 32 | GK-292 | China calendar-spread beta to price flipped sign after 2023 | 0/2/0 | 0.50 | C | regime filter | no | databento_buy |  |  |  |
-| 33 | GK-403 | Take the stablecoin bill trade only when the TGA is rebuilding | 0/1/0 | 0.50 | C | daily conditioner | no | free |  |  | GK-402 |
-| 34 | GK-416 | Turn MBS convexity signals off while borrowers are locked in | 0/1/0 | 0.50 | C | daily conditioner | no | free |  |  |  |
-| 35 | GM-194 | Transaction-Based vs Indicative-Quote Yield Curve Residual Filter (Bank Indonesia 2026 Transfer) | 0/2/0 | 0.50 | C | daily data-hygiene filter | no | paid_other |  |  |  |
-| 36 | GM-236 | SOMA Market-Function Purchase Regime Switch (Liquidity Stress vs Macro QE) | 0/2/0 | 0.50 | C | 1-5 days | no | free |  |  |  |
-| 37 | GM-252 | Treasury Central-Clearing Mandate Margin & Liquidity Migration (Swaps Precedent) | 0/2/0 | 0.50 | C | 3-20 days | no | free |  |  | CX-126 |
+| 1 | CX-460 | Month-end 16:00 liquidity regime and exit timing | 0/0/0 | 0.70 | A | 5–30 | yes | have_databento |  |  |  |
+| 2 | GM-410 | Margin-Spiral Forced Treasury Liquidation Detector | 0/0/0 | 0.70 | A | 5-60 min | yes | have_databento |  |  |  |
+| 3 | CX-307 | Shared implied liquidity in Treasury spread execution | 1/0/0 | 0.66 | D | 5-30 min | no | databento_buy |  |  |  |
+| 4 | GK-275 | EFR keeps SOFR futures and swaps from diverging | 1/1/0 | 0.66 | D | execution filter | no | bloomberg |  |  | GK-276 |
+| 5 | GK-014 | Year-end turn is pre-funded in late November | 1/1/0 | 0.65 | C | daily conditioner | ? | bloomberg |  |  |  |
+| 6 | GK-282 | Low reserves delay the Fedwire Funds median payment by about an hour | 0/2/0 | 0.62 | A | daily conditioner | yes | free |  | GK-053, CX-019 |  |
+| 7 | GK-559 | Hedge-fund repo book is basis, swap-spread and curve, not just basis | 0/0/0 | 0.62 | A | one Form PF quarter | no | free |  |  |  |
+| 8 | GK-560 | Year-end de-gross: 19 of the top 20 repo borrowers cut at once | 0/0/0 | 0.62 | A | 15 sessions after the release | no | free |  |  |  |
+| 9 | GM-092 | Lower-Bound Forward-Guidance Tenor-Sensitivity Reweighting Regime | 0/2/0 | 0.62 | A | daily conditioner | no | free |  |  | CX-234 |
+| 10 | GM-093 | Bank Reserve-Buffer & Duration-Gap Net-Worth Transmission Conditioner | 0/2/0 | 0.62 | A | 30-60 | no | free |  | CX-249 |  |
+| 11 | GM-097 | Incomplete Money-Market Hike Pass-Through Under Excess Liquidity & Collateral Scarcity | 0/2/0 | 0.62 | A | daily conditioner | no | free |  |  |  |
+| 12 | GM-239 | Inflation- vs Growth-Uncertainty Decomposition of Short-Rate Implied Volatility | 0/2/0 | 0.62 | A | 2-10 days | yes | paid_other |  |  |  |
+| 13 | GM-243 | Collateral-Eligibility Segmentation in Repo Intermediation (MMF vs Dealer Flexibility) | 0/1/0 | 0.62 | A | 3-10 days | no | free |  |  | GM-249 |
+| 14 | GM-414 | Bilateral Repo Cost-Efficiency Wedge & Cleared-vs-Uncleared Migration Signal | 0/0/0 | 0.62 | A | 1-5 days | no | free |  |  |  |
+| 15 | GM-419 | FSB Global Sovereign Repo Leverage & Swap-Spread Contagion Filter | 0/0/0 | 0.62 | A | 1-5 days | no | bloomberg |  |  |  |
+| 16 | CL-034 | TIC understates hedge-fund Treasury demand: Cayman basis funds hide in custodial data | 1/2/0 | 0.59 | B | monthly | yes | free |  | CX-049 | GM-316 |
+| 17 | GK-095 | Stock-bond hedge breakdown as a regime | 1/1/0 | 0.59 | D | daily conditioner | ? | have_databento |  |  |  |
+| 18 | GK-023 | eSLR headroom cut auction-day intraday volatility | 0/2/0 | 0.57 | C | daily conditioner | ? | have_databento |  | CX-013 |  |
+| 19 | CL-102 | Basis-trade size from Form PF as a fragility gate ($830bn, 2x the 2020 peak) | 0/0/0 | 0.56 | B | quarterly conditioner | no | free |  |  |  |
+| 20 | CL-104 | Swap-trade size tracks the 10y swap spread: use the spread as the crowding gauge | 0/0/0 | 0.56 | B | weekly conditioner | no | paid_other |  |  |  |
+| 21 | CL-117 | TIC misses Cayman basis funds: do not read TIC 'foreign demand' as real-money buying | 0/0/0 | 0.56 | B | monthly conditioner | no | free |  |  |  |
+| 22 | CL-125 | Short-futures totals overstate the basis: use repo and TRACE futures-leg trades | 0/0/0 | 0.56 | B | weekly conditioner | no | free |  |  |  |
+| 23 | CX-133 | Term-premium disagreement gate for curve trades | 0/2/0 | 0.56 | B | 10-30 min with daily conditioner | no | unknown |  | GK-168 | GK-101, GM-160 |
+| 24 | CX-235 | Inflation-premium wedge between two- and ten-year OIS | 0/2/0 | 0.56 | B | daily conditioner | no | bloomberg |  |  |  |
+| 25 | CX-420 | LTCM swap-spread DV01 as a liquidation stress unit | 0/0/0 | 0.56 | B | 3 sessions | no | bloomberg |  |  |  |
+| 26 | CX-421 | Basis size from matching repo funding to both market legs | 0/0/0 | 0.56 | B | daily conditioner for 5–30 minute trades | no | paid_other |  |  |  |
+| 27 | CX-427 | Stable repo haircuts versus changing futures margin | 0/0/0 | 0.56 | B | 1–2 sessions | no | paid_other |  |  |  |
+| 28 | CX-428 | A 200 bp haircut floor changes the funded return hurdle | 0/0/0 | 0.56 | B | weekly conditioner | no | paid_other |  |  |  |
+| 29 | CX-431 | Internal VaR constraints can bind with stable repo | 0/0/0 | 0.56 | B | 1 next session | no | paid_other |  |  |  |
+| 30 | CX-432 | Gilt LDI collateral pressure as a long-end U.S. risk gate | 0/0/0 | 0.56 | B | 30 | no | paid_other |  |  |  |
+| 31 | GK-182 | TIPS-nominal liquidity premium of 30bp, and above 150bp in 2008-09 | 0/2/0 | 0.56 | B | weekly conditioner | no | bloomberg |  |  | GM-140 |
+| 32 | GK-312 | G-SIB scores cut year-end derivatives by 3 to 5 percent | 0/2/0 | 0.56 | B | 10-15 days | no | paid_other |  |  |  |
+| 33 | GK-504 | Cayman basis holdings and a $1.4tn TIC blind spot | 0/0/0 | 0.56 | B | quarterly conditioner | no | free |  |  |  |
+| 34 | GK-506 | Hedge-fund sponsored-repo haircuts fell to about zero | 0/0/0 | 0.56 | B | daily conditioner | no | free |  |  |  |
+| 35 | GK-507 | Basis size estimates span $350bn to $1.5tn against $1.4tn of short futures | 0/0/0 | 0.56 | B | quarterly conditioner | no | free |  |  |  |
+| 36 | GK-510 | Q4 2024 repo book fell 9% to $2.5tn as 19 of the top 20 borrowers cut | 0/0/0 | 0.56 | B | 2-3 weeks around year-end | no | free |  |  |  |
+| 37 | GK-561 | Overnight-repo share as the rollover fuse on pod rates books | 0/0/0 | 0.56 | B | same session after a SOFR jump | no | free |  |  |  |
+| 38 | GK-562 | Multi-strategy FX-derivative cut as a yen-carry unwind spillover | 0/0/0 | 0.56 | B | 20 sessions | no | free |  |  |  |
+| 39 | GK-574 | Gilt-futures depth took until February 2023 to heal | 0/0/0 | 0.56 | B | weeks | yes | have_databento |  |  |  |
+| 40 | GM-079 | Three-Dimensional Intraday Liquidity Decomposition (Costs, Activity, Elasticity) | 0/2/0 | 0.56 | B | 5-30 | yes | have_databento |  | GM-099 |  |
+| 41 | GM-182 | Short-Dated Collateral Repo Specialness Peak During Tightening Cycles (BoE Gilt Transfer) | 0/1/0 | 0.56 | B | regime conditioner | no | paid_other |  |  |  |
+| 42 | CX-097 | Liquidity divergence around options-market participation shifts | 0/1/1 | 0.55 | A | daily conditioner | no | free |  |  |  |
+| 43 | GK-563 | Top-ten hedge funds hold 61 percent of sovereign exposure | 0/0/0 | 0.55 | A | conditioner on 5-30 minute signals | no | free |  |  |  |
+| 44 | GM-027 | VPIN (Volume-Synchronized Probability of Informed Trading) | 0/1/1 | 0.55 | A | 5-30 | ? | have_databento |  |  |  |
+| 45 | GM-030 | Roll Implicit Effective Bid-Ask Spread & Serial Covariance Regime | 0/1/1 | 0.55 | A | 5-30 | ? | have_databento |  |  | GK-119 |
+| 46 | GM-403 | Cayman-Domiciled Basis-Trade Footprint Conditioning Foreign UST Demand Signals | 0/0/0 | 0.55 | A | monthly conditioner | no | free |  |  |  |
+| 47 | GM-407 | Zero-Haircut Bilateral Repo Leverage Regime Conditioner | 0/0/0 | 0.55 | A | monthly regime conditioner | no | free |  |  |  |
+| 48 | GK-031 | Fed blackout: no new speaker impulse after the second Saturday | 0/2/0 | 0.51 | D | daily conditioner | ? | free |  |  |  |
+| 49 | GK-046 | CTD switch breaks the futures-price gamma map | 0/2/0 | 0.51 | D | daily conditioner | ? | bloomberg |  |  | CL-029 |
+| 50 | GK-122 | Roll flow hides in TAS calendar spreads | 0/2/0 | 0.51 | D | daily conditioner | no | databento_buy |  |  |  |
+| 51 | GK-153 | Spot DV01 tails and forward DV01 tails disagree | 0/2/0 | 0.51 | D | daily conditioner | no | bloomberg |  |  |  |
+| 52 | GK-154 | Roll tails are a front-end problem | 0/2/0 | 0.51 | D | daily conditioner | yes | have_databento |  | GK-152 |  |
+| 53 | CL-110 | Regulator view: pods deleverage fast in stress, so liquidity jumps are procyclical | 0/0/0 | 0.50 | C | hours to 1 day | yes | have_databento |  |  |  |
+| 54 | CX-418 | Element's February 2021 bear-steepening stress case | 0/0/0 | 0.50 | C | 1 session | no | paid_other |  |  |  |
+| 55 | CX-426 | Cash shorts inside the large basis-pool sample | 0/0/0 | 0.50 | C | weekly conditioner | no | paid_other |  |  |  |
+| 56 | CX-430 | March 2020 basis sales followed a Treasury liquidity shock | 0/0/0 | 0.50 | C | 5–30 | no | paid_other |  |  |  |
+| 57 | CX-449 | Marshall Wace fund holdings show short 5y and 10y futures | 0/0/0 | 0.50 | C | 1–3 months | no | free |  |  |  |
+| 58 | CX-453 | Prime-broker lending concentration as a funding stress control | 0/0/0 | 0.50 | C | 3–5 sessions | no | paid_other |  |  |  |
+| 59 | GK-020 | Bill-supply surge did not cheapen bills versus SOFR | 0/2/0 | 0.50 | C | daily conditioner | ? | free |  |  |  |
+| 60 | GK-125 | Low Treasury convenience dampens supply spillovers | 0/2/0 | 0.50 | C | daily conditioner | no | paid_other |  |  | GK-124 |
+| 61 | GK-126 | April 2025: Treasury yields up, Bund yields down | 0/2/0 | 0.50 | C | daily conditioner | no | paid_other |  | CX-224 |  |
+| 62 | GK-139 | China 10y basis mean-reversion won; the 5y lost | 0/2/0 | 0.50 | C | daily conditioner | no | bloomberg |  | GK-140 |  |
+| 63 | GK-205 | A new ultra future's first-year fee holiday is a liquidity subsidy | 0/2/0 | 0.50 | C | first year after listing | no | free |  |  |  |
+| 64 | GK-292 | China calendar-spread beta to price flipped sign after 2023 | 0/2/0 | 0.50 | C | regime filter | no | databento_buy |  |  |  |
+| 65 | GK-403 | Take the stablecoin bill trade only when the TGA is rebuilding | 0/1/0 | 0.50 | C | daily conditioner | no | free |  |  | GK-402 |
+| 66 | GK-416 | Turn MBS convexity signals off while borrowers are locked in | 0/1/0 | 0.50 | C | daily conditioner | no | free |  |  |  |
+| 67 | GM-194 | Transaction-Based vs Indicative-Quote Yield Curve Residual Filter (Bank Indonesia 2026 Transfer) | 0/2/0 | 0.50 | C | daily data-hygiene filter | no | paid_other |  |  |  |
+| 68 | GM-236 | SOMA Market-Function Purchase Regime Switch (Liquidity Stress vs Macro QE) | 0/2/0 | 0.50 | C | 1-5 days | no | free |  |  |  |
+| 69 | GM-252 | Treasury Central-Clearing Mandate Margin & Liquidity Migration (Swaps Precedent) | 0/2/0 | 0.50 | C | 3-20 days | no | free |  |  | CX-126 |
+| 70 | GM-420 | Multi-Manager Pod-Shop Scale & Infrastructure Concentration (Citadel, Millennium) | 0/0/0 | 0.50 | C | 15-120 min | yes | have_databento |  |  |  |
+| 71 | GM-430 | Graham Capital G10 1-Year Swap-Rate Dispersion Conditioning Rates Carry | 0/0/0 | 0.50 | C | 5-20 days | no | bloomberg |  |  |  |
 
-## Tier 3 (34)
+## Tier 3 (60)
 
 | # | id | idea | votes K/M/D | quality | grade | horizon | test now | data | our test | also covers | related (other books) |
 |---|---|---|---|---|---|---|---|---|---|---|---|
@@ -97,34 +131,60 @@
 | 4 | CL-026 | Treasuries cheapen after crises: aggregate richness as a slow regime for spread trades | 0/3/0 | 0.49 | B | 1-3 months | no | paid_other |  |  | GK-177 |
 | 5 | GM-052 | Optiver Realized-Vol Winning Features: Multi-Subwindow WAP RV & Cross-Instrument kNN Aggregation | 0/1/1 | 0.49 | B | 5-30 | ? | have_databento |  |  |  |
 | 6 | CL-005 | Insurer-driven end-of-month return pattern (coupon Treasuries, futures, swaps) | 0/2/1 | 0.46 | B | daily conditioner | ? | have_databento |  |  |  |
-| 7 | GK-034 | Primary-dealer statistics hit at Thursday 4:15pm | 0/2/0 | 0.44 | D | daily conditioner | ? | free |  |  | CL-027 |
-| 8 | CX-118 | Asymmetric cash RV hurdle from special repo | 0/2/0 | 0.42 | C | 15-60 min | no | paid_other |  |  | CX-108, GK-204, GK-289, GK-290 |
-| 9 | GK-016 | Year-end ON RRP jump means private cash is full | 0/1/1 | 0.42 | C | daily conditioner | ? | free |  |  |  |
-| 10 | CX-018 | QT-conditioned repo sensitivity | 0/1/1 | 0.41 | B | daily conditioner | ? | free |  |  | GK-263 |
-| 11 | CX-045 | Beige Book wages versus demand divergence | 0/1/1 | 0.41 | B | daily conditioner | ? | free |  |  |  |
-| 12 | CX-047 | Satellite shipping supply disruption | 0/1/1 | 0.41 | B | weekly conditioner | ? | free |  |  |  |
-| 13 | CX-120 | Fail-chain exposure at collateral return dates | 0/1/1 | 0.41 | B | 1-2 sessions | no | paid_other |  |  | GK-166 |
-| 14 | CX-147 | Small quote deterioration versus large-order capacity | 0/1/1 | 0.41 | B | 5-30 min | no | paid_other |  |  |  |
-| 15 | GM-004 | OHLCV Intraday Momentum & Breakout Falsification Gate | 0/1/1 | 0.41 | B | 5-75 | ? | have_databento |  |  |  |
-| 16 | GM-031 | SADF / GSADF Structural Break (Explosive Trend) Detector | 0/1/1 | 0.41 | B | 15-60 | ? | have_databento |  |  |  |
-| 17 | GM-073 | Google Trends Macro Search-Volume Nowcasting (Unemployment & Inflation) | 0/1/1 | 0.41 | B | daily conditioner | ? | free |  | CX-046 |  |
-| 18 | CX-068 | Stress a one-leg fill before entering curve trades | 0/2/0 | 0.36 | D | 5-30 | yes | have_databento |  |  | GM-086 |
-| 19 | CX-084 | Roll crossover can change the source of venue-wide risk | 0/2/0 | 0.36 | D | 5-20 | no | databento_buy |  |  |  |
-| 20 | CX-090 | Low-float CTD on the incoming contract | 0/2/0 | 0.36 | D | daily conditioner | no | paid_other |  |  | GK-285 |
-| 21 | CX-056 | Directional semivariance as a signal gate | 0/1/1 | 0.35 | C | 5-30 | yes | have_databento | passed quick test |  | GM-017 |
-| 22 | GK-081 | Do not sell rates vol on a random day | 0/1/1 | 0.35 | C | daily conditioner | ? | databento_buy |  |  | GK-080 |
-| 23 | GK-120 | Conversion factor assumes a flat curve | 0/1/1 | 0.35 | C | daily conditioner | no | paid_other |  |  | CL-029 |
-| 24 | GM-015 | Rolling Hurst Exponent & LOB Imbalance Relaxation Regime Filter | 0/1/1 | 0.35 | C | 5-30 | ? | have_databento |  |  |  |
-| 25 | GM-317 | Segmented-Arbitrage Dual-State Allocator: Routing Specialist Cash-RV vs Funding-Arbitrage Risk Gates | 0/0/1 | 0.33 | A | 1-10 days | no | bloomberg |  |  |  |
-| 26 | CX-064 | Equal-return paths with different travel distances | 0/1/1 | 0.29 | D | 5-20 | yes | have_databento |  |  | GK-150 |
-| 27 | CX-065 | Volume concentration during a completed signal window | 0/1/1 | 0.29 | D | 5-20 | yes | have_databento |  |  |  |
-| 28 | GK-082 | Event fear sits in the Treasury leg | 0/1/1 | 0.29 | D | daily conditioner | ? | paid_other |  |  | GK-080 |
-| 29 | GK-270 | Tether bill impact steepens above about 1% share | 0/1/1 | 0.28 | C | weekly conditioner | no | free |  |  | GK-269 |
-| 30 | GK-148 | Bund 128.5 to 130 as a repeated sell zone | 0/1/1 | 0.23 | E | daily conditioner | no | paid_other |  |  |  |
-| 31 | GK-319 | China funding-rate identity is DR007, not the policy rate | 0/1/1 | 0.23 | E | daily conditioner | yes | free |  |  | CL-033 |
-| 32 | CX-083 | Negotiated-block activity versus screen participation | 0/1/1 | 0.21 | D | 5-30 | no | databento_buy |  |  |  |
-| 33 | GK-075 | Futures embed a short delivery option | 0/1/1 | 0.21 | D | daily conditioner | ? | bloomberg |  |  | CL-029 |
-| 34 | GK-076 | Cheap implied repo can be option value | 0/1/1 | 0.21 | D | daily conditioner | ? | bloomberg |  |  | CL-029 |
+| 7 | CL-108 | Pod drawdown rules (5% cut, 7.5% out) create stop cascades on crowded rates trades | 0/0/0 | 0.44 | D | 1-3 days | yes | have_databento |  |  |  |
+| 8 | CL-113 | CFTC concentration ratios: top-8 traders hold half the 2y futures, a direct crowding footprint | 0/0/0 | 0.44 | D | weekly conditioner; 1-5 days in the roll | yes | have_databento |  |  |  |
+| 9 | CX-414 | Brevan Howard's rates vol and swap-spread offset | 0/0/0 | 0.44 | D | 1 session | no | bloomberg |  |  |  |
+| 10 | CX-452 | September 2026 basis contraction with thinner carry | 0/0/0 | 0.44 | D | 1–4 weeks | no | paid_other |  |  |  |
+| 11 | GK-034 | Primary-dealer statistics hit at Thursday 4:15pm | 0/2/0 | 0.44 | D | daily conditioner | ? | free |  |  | CL-027 |
+| 12 | GM-411 | Multi-Manager Pod Synchronized Stop-Out Cascade Risk Filter | 0/0/0 | 0.44 | D | 5-60 min | yes | have_databento |  |  |  |
+| 13 | CX-118 | Asymmetric cash RV hurdle from special repo | 0/2/0 | 0.42 | C | 15-60 min | no | paid_other |  |  | CX-108, GK-204, GK-289, GK-290 |
+| 14 | CX-443 | Eisler stop-out and the April 2025 Tudor loss | 0/0/0 | 0.42 | C | 20 | yes | have_databento |  |  |  |
+| 15 | GK-016 | Year-end ON RRP jump means private cash is full | 0/1/1 | 0.42 | C | daily conditioner | ? | free |  |  |  |
+| 16 | GK-522 | BIS flags the rotation from basis to a $630bn-plus swap book | 0/0/0 | 0.42 | C | 1-3 months | no | free |  |  |  |
+| 17 | GK-553 | Quarter-end repo above the SRF rate as a hedge-fund funding-stress print | 0/0/0 | 0.42 | C | 5 sessions after the turn | no | free |  |  |  |
+| 18 | GK-582 | Citadel 5.7x and Millennium 6.7x gross leverage, and repo on top | 0/0/0 | 0.42 | C | capacity conditioner | no | have_databento |  |  |  |
+| 19 | CX-018 | QT-conditioned repo sensitivity | 0/1/1 | 0.41 | B | daily conditioner | ? | free |  |  | GK-263 |
+| 20 | CX-045 | Beige Book wages versus demand divergence | 0/1/1 | 0.41 | B | daily conditioner | ? | free |  |  |  |
+| 21 | CX-047 | Satellite shipping supply disruption | 0/1/1 | 0.41 | B | weekly conditioner | ? | free |  |  |  |
+| 22 | CX-120 | Fail-chain exposure at collateral return dates | 0/1/1 | 0.41 | B | 1-2 sessions | no | paid_other |  |  | GK-166 |
+| 23 | CX-147 | Small quote deterioration versus large-order capacity | 0/1/1 | 0.41 | B | 5-30 min | no | paid_other |  |  |  |
+| 24 | GM-004 | OHLCV Intraday Momentum & Breakout Falsification Gate | 0/1/1 | 0.41 | B | 5-75 | ? | have_databento |  |  |  |
+| 25 | GM-031 | SADF / GSADF Structural Break (Explosive Trend) Detector | 0/1/1 | 0.41 | B | 15-60 | ? | have_databento |  |  |  |
+| 26 | GM-073 | Google Trends Macro Search-Volume Nowcasting (Unemployment & Inflation) | 0/1/1 | 0.41 | B | daily conditioner | ? | free |  | CX-046 |  |
+| 27 | CL-109 | Cross-pod de-grossing: a loss in one crowded rates trade spreads to the others | 0/0/0 | 0.38 | E | 1-5 days | yes | have_databento |  |  |  |
+| 28 | CL-120 | Millennium cub Symmetry: macro plus levered FI RV including the UST basis | 0/0/0 | 0.38 | E | calendar conditioner | no | free |  |  |  |
+| 29 | CL-121 | Rates RV unwinds in a flight to quality: on-the-runs richen, swap spreads widen, haircuts rise | 0/0/0 | 0.38 | E | conditioner | no | paid_other |  |  |  |
+| 30 | CX-417 | Alphadyne's 2021 rising-rate bet during the bond squeeze | 0/0/0 | 0.38 | E | 30 | no | databento_buy |  |  |  |
+| 31 | CX-068 | Stress a one-leg fill before entering curve trades | 0/2/0 | 0.36 | D | 5-30 | yes | have_databento |  |  | GM-086 |
+| 32 | CX-084 | Roll crossover can change the source of venue-wide risk | 0/2/0 | 0.36 | D | 5-20 | no | databento_buy |  |  |  |
+| 33 | CX-090 | Low-float CTD on the incoming contract | 0/2/0 | 0.36 | D | daily conditioner | no | paid_other |  |  | GK-285 |
+| 34 | CX-409 | Joint rates shocks can exhaust pod drawdown capacity | 0/0/0 | 0.36 | D | 20 | yes | have_databento |  |  |  |
+| 35 | CX-429 | Cash and repo clearing deadlines as distinct events | 0/0/0 | 0.36 | D | 3–10 sessions around migration | no | paid_other |  |  |  |
+| 36 | CX-444 | Balyasny's strategy-level and firm-level risk aggregation | 0/0/0 | 0.36 | D | 1 session | no | paid_other |  |  |  |
+| 37 | CX-451 | April 2025 Treasury selling with competing causal explanations | 0/0/0 | 0.36 | D | 30 | no | bloomberg |  |  |  |
+| 38 | CX-458 | Squarepoint's systematic macro fund and futures crowding proxy | 0/0/0 | 0.36 | D | 1 session | yes | have_databento |  |  |  |
+| 39 | CX-459 | Laurion's volatility-arbitrage mandate and capacity question | 0/0/0 | 0.36 | D | 1–2 sessions | no | databento_buy |  |  |  |
+| 40 | CX-461 | Bracebridge developed-market fixed-income arbitrage and position sizing | 0/0/0 | 0.36 | D | 2–6 weeks | no | paid_other |  |  |  |
+| 41 | GK-565 | Hedge-fund rates-option volume as a short-vol crowding gauge | 0/0/0 | 0.36 | D | weekly_plus | no | paid_other |  |  |  |
+| 42 | GK-577 | Brevan Howard shut a $379 million long rates-vol fund that was up 15.5 percent | 0/0/0 | 0.36 | D | weekly_plus | no | paid_other |  |  |  |
+| 43 | GK-583 | Citadel says it left the storage business, including the 2007 basis trade | 0/0/0 | 0.36 | D | under 20 sessions for pod-style carry | no | free |  |  |  |
+| 44 | GM-441 | Multi-Manager Pass-Through Cost & Sharpe-Compression Failure Mode (Eisler Capital) | 0/0/0 | 0.36 | D | weekly risk-budget conditioner | yes | have_databento |  |  |  |
+| 45 | CX-056 | Directional semivariance as a signal gate | 0/1/1 | 0.35 | C | 5-30 | yes | have_databento | passed quick test |  | GM-017 |
+| 46 | GK-081 | Do not sell rates vol on a random day | 0/1/1 | 0.35 | C | daily conditioner | ? | databento_buy |  |  | GK-080 |
+| 47 | GK-120 | Conversion factor assumes a flat curve | 0/1/1 | 0.35 | C | daily conditioner | no | paid_other |  |  | CL-029 |
+| 48 | GM-015 | Rolling Hurst Exponent & LOB Imbalance Relaxation Regime Filter | 0/1/1 | 0.35 | C | 5-30 | ? | have_databento |  |  |  |
+| 49 | GM-317 | Segmented-Arbitrage Dual-State Allocator: Routing Specialist Cash-RV vs Funding-Arbitrage Risk Gates | 0/0/1 | 0.33 | A | 1-10 days | no | bloomberg |  |  |  |
+| 50 | CX-402 | Basis concentration across specialist shops and pods | 0/0/0 | 0.30 | E | 1–2 sessions after a stress trigger | no | paid_other |  |  |  |
+| 51 | CX-442 | Millennium's purported 5% and 10% pod thresholds | 0/0/0 | 0.30 | E | daily scenario conditioner | no | paid_other |  |  |  |
+| 52 | CX-064 | Equal-return paths with different travel distances | 0/1/1 | 0.29 | D | 5-20 | yes | have_databento |  |  | GK-150 |
+| 53 | CX-065 | Volume concentration during a completed signal window | 0/1/1 | 0.29 | D | 5-20 | yes | have_databento |  |  |  |
+| 54 | GK-082 | Event fear sits in the Treasury leg | 0/1/1 | 0.29 | D | daily conditioner | ? | paid_other |  |  | GK-080 |
+| 55 | GK-270 | Tether bill impact steepens above about 1% share | 0/1/1 | 0.28 | C | weekly conditioner | no | free |  |  | GK-269 |
+| 56 | GK-148 | Bund 128.5 to 130 as a repeated sell zone | 0/1/1 | 0.23 | E | daily conditioner | no | paid_other |  |  |  |
+| 57 | GK-319 | China funding-rate identity is DR007, not the policy rate | 0/1/1 | 0.23 | E | daily conditioner | yes | free |  |  | CL-033 |
+| 58 | CX-083 | Negotiated-block activity versus screen participation | 0/1/1 | 0.21 | D | 5-30 | no | databento_buy |  |  |  |
+| 59 | GK-075 | Futures embed a short delivery option | 0/1/1 | 0.21 | D | daily conditioner | ? | bloomberg |  |  | CL-029 |
+| 60 | GK-076 | Cheap implied repo can be option value | 0/1/1 | 0.21 | D | daily conditioner | ? | bloomberg |  |  | CL-029 |
 
 ## Rejected by peers (18)
 

@@ -1,6 +1,8 @@
+import io
 import json
 
 import pytest
+from pypdf import PdfReader, PdfWriter
 
 from ustalpha.ideas.schema import Idea, extract_jsonl, parse_ideas
 from ustalpha.ideas.verify import (
@@ -10,6 +12,7 @@ from ustalpha.ideas.verify import (
     decode_html,
     is_bad_url,
     normalize,
+    page_text,
     quote_match,
     resolve_fetch_url,
     title_similarity,
@@ -229,3 +232,14 @@ def test_bad_url_matches_host_not_substring() -> None:
     assert is_bad_url("")
     assert not is_bad_url("https://www.netinterest.co/p/peak-pod")
     assert not is_bad_url("https://www.google.com/search/about")
+
+
+def test_aes_encrypted_pdf_is_opened() -> None:
+    w = PdfWriter()
+    w.add_blank_page(width=72, height=72)
+    w.encrypt(user_password="", owner_password="owner", algorithm="AES-256")
+    buf = io.BytesIO()
+    w.write(buf)
+    body = buf.getvalue()
+    assert PdfReader(io.BytesIO(body)).is_encrypted
+    assert page_text(Page("https://x.org/a.pdf", 200, "application/pdf", body)) == ""

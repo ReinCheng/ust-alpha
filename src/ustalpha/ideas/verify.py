@@ -61,6 +61,7 @@ def is_bad_url(url: str) -> bool:
 
 
 DEAD_CODES = {404, 410}
+PDF_MAX_PAGES = 400  # annual reports put holdings tables past page 100
 NEAR_THRESHOLD = 0.85
 TITLE_THRESHOLD = 0.6
 _UA = (
@@ -194,7 +195,9 @@ def page_text(page: Page) -> str:
 
         try:
             reader = PdfReader(io.BytesIO(body))
-            return "\n".join((p.extract_text() or "") for p in reader.pages[:80])
+            if reader.is_encrypted:  # owner-password PDFs open with an empty user password
+                reader.decrypt("")
+            return "\n".join((p.extract_text() or "") for p in reader.pages[:PDF_MAX_PAGES])
         except Exception:
             return ""
     raw = decode_html(body, page.content_type)

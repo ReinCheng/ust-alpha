@@ -2,7 +2,7 @@
 
 # A_intraday_5_60m: Intraday 5-60 min (core 5-30 min book)
 
-159 ranked ideas (271 verified entries incl. duplicates), 57 rejected by peers. Rule: `src/ustalpha/ideas/ranking.py`.
+179 ranked ideas (291 verified entries incl. duplicates), 57 rejected by peers. Rule: `src/ustalpha/ideas/ranking.py`.
 
 
 ## Tier 1 (41)
@@ -51,61 +51,68 @@
 | 40 | GM-240 | Kalshi Meeting-Specific FOMC Rate Distribution Skew vs STIR Options Gap | 0/2/0 | 0.70 | A | 5-60 | no | free |  |  |  |
 | 41 | GM-311 | Liquidity-Shock Half-Life Switch: Unifying Intraday OFI Continuation vs Mean Reversion | 0/1/0 | 0.70 | A | 5-20 | yes | have_databento |  |  |  |
 
-## Tier 2 (49)
+## Tier 2 (56)
 
 | # | id | idea | votes K/M/D | quality | grade | horizon | test now | data | our test | also covers | related (other books) |
 |---|---|---|---|---|---|---|---|---|---|---|---|
 | 1 | CX-094 | Error-correction hedge at the intraday horizon | 1/1/1 | 0.70 | A | 30-60 | no | paid_other |  |  |  |
-| 2 | CL-001 | Treasury leveraged-ETF closing rebalance flow | 1/2/0 | 0.66 | B | 15-35 | ? | free |  | GK-056, CL-002 |  |
-| 3 | CX-304 | SOFR-to-EFFR release gap in remaining SR1-ZQ accrual | 1/0/0 | 0.66 | D | 10-30 min | no | databento_buy |  | CX-201 |  |
-| 4 | CX-103 | Tenor divergence separates curve flow from duration flow | 1/1/0 | 0.65 | C | 5-20 | yes | have_databento | needs data |  |  |
-| 5 | GM-053 | Optiver Closing-Auction Winning Features: Relative Imbalance & Far/Near Reference Divergence | 0/2/0 | 0.64 | B | 1-10 | ? | have_databento |  |  |  |
-| 6 | GK-281 | Fedwire Securities open transfers about $1.05tn of reserves | 0/2/0 | 0.62 | A | 30-60 | yes | free |  |  | CX-213 |
-| 7 | GM-114 | Intraday Price-Pressure Herding Detector (Lag-1 Return Autocorrelation Above -0.5 Bounce Floor) | 0/2/0 | 0.62 | A | 5-15 | yes | have_databento |  |  |  |
-| 8 | GM-118 | Electronic Order-Book Benchmark Concentration & On-the-Run Volume-Share Skew | 0/2/0 | 0.62 | A | 15-60 | yes | have_databento |  |  |  |
-| 9 | CX-243 | Remove synthetic leg prints before scoring SOFR calendar demand | 1/1/0 | 0.59 | D | 5-15 | no | databento_buy |  |  |  |
-| 10 | GK-132 | A large JGB tail is not automatically a weak auction | 1/1/0 | 0.59 | D | 15-60 | yes | free |  | GK-287 |  |
-| 11 | CX-067 | Curve entries require both legs to confirm | 1/1/0 | 0.57 | C | 5-20 | yes | have_databento |  |  |  |
-| 12 | CX-223 | Dividend futures confirm the growth component of Fed news | 0/2/0 | 0.57 | C | 5-30 | no | paid_other |  |  |  |
-| 13 | GK-001 | Swap-spread unwind sells long Treasuries | 0/2/0 | 0.57 | C | 30-60 | ? | bloomberg |  |  | GM-136 |
-| 14 | GK-005 | Off-the-run bid-ask doubles before on-the-run | 0/2/0 | 0.57 | C | 15-60 | ? | bloomberg |  |  |  |
-| 15 | GK-054 | Dutch pension headlines steepen euro 10s30s within the session | 0/2/0 | 0.57 | C | 15-60 | ? | bloomberg |  |  | GK-055 |
-| 16 | GM-259 | Delta-Consistent LLM Scoring (DCS) of Inter-Meeting FOMC Statement Shifts | 0/2/0 | 0.57 | C | 1-25 | yes | free |  | GK-058, GK-059 |  |
-| 17 | CX-009 | Session-dependent swaps versus futures leadership | 0/2/0 | 0.56 | B | 5-15 | ? | bloomberg |  |  |  |
-| 18 | CX-022 | Fed repo take-up and basis stress relief | 0/2/0 | 0.56 | B | 5-30 | ? | paid_other |  |  |  |
-| 19 | CX-028 | Serial Treasury option strike attraction | 0/2/0 | 0.56 | B | 5-15 | ? | databento_buy |  | GK-040 |  |
-| 20 | CX-033 | Policy-relevant question-and-answer trigger | 0/2/0 | 0.56 | B | 5-15 | ? | paid_other |  |  |  |
-| 21 | CX-044 | Cleveland inflation-nowcast consensus wedge | 0/2/0 | 0.56 | B | 5-15 | ? | free |  |  |  |
-| 22 | CX-048 | Treasury ETF basket-specific DV01 pressure | 0/2/0 | 0.56 | B | 15-30 | ? | paid_other |  |  |  |
-| 23 | CX-051 | Payroll surprise using a second measurement | 0/2/0 | 0.56 | B | 5-15 | ? | free |  |  |  |
-| 24 | CX-053 | Fed Chair speech intensity by term structure | 0/2/0 | 0.56 | B | 5-30 | ? | databento_buy |  |  |  |
-| 25 | CX-092 | FX hedge-cost shock separates cash and futures demand | 1/1/1 | 0.56 | B | 15-60 | no | bloomberg |  |  |  |
-| 26 | CX-131 | Repo-adjusted SOFR asset-swap wing | 0/2/0 | 0.56 | B | 15-60 min | no | paid_other |  |  |  |
-| 27 | CX-146 | OTR premium unexplained by measured impact | 0/2/0 | 0.56 | B | 20-60 min | no | paid_other |  |  | CL-013 |
-| 28 | CX-226 | Tenor-specific swap demand after compression cycles | 0/2/0 | 0.56 | B | 15-60 | no | paid_other |  |  |  |
-| 29 | CX-233 | Oil-war policy repricing that leaves the modal path flat | 0/2/0 | 0.56 | B | 15-60 | no | paid_other |  |  |  |
-| 30 | CX-234 | Lower-bound policy shocks migrate beyond the first contracts | 0/2/0 | 0.56 | B | 5-30 | no | paid_other |  |  | GM-092 |
-| 31 | CX-238 | End-investor replacement of central-bank demand in calm auctions | 0/2/0 | 0.56 | B | 5-30 | yes | free |  |  |  |
-| 32 | CX-241 | Expected hikes versus settlement-date pressure in term repo | 0/2/0 | 0.56 | B | 10-60 | no | paid_other |  |  |  |
-| 33 | CX-245 | Medium-horizon policy guidance with a pinned front end | 0/2/0 | 0.56 | B | 5-30 | no | paid_other |  |  |  |
-| 34 | CX-256 | Issuer fixed-to-floating preference after bond pricing | 0/2/0 | 0.56 | B | 5-30 after pricing | no | paid_other |  | CX-025 |  |
-| 35 | GM-017 | Intraday Realized Skewness & Realized Kurtosis Across Curve Tenors | 0/2/0 | 0.56 | B | 30-60 | ? | have_databento |  |  | CX-056 |
-| 36 | CX-004 | Participant role and trade permanence | 0/1/1 | 0.55 | A | 5-10 | ? | unknown |  |  |  |
-| 37 | CL-020 | Fed reserve-management purchase announcement (around the 9th business day) as a front-end event | 1/2/0 | 0.53 | C | 5-30 | yes | have_databento |  |  |  |
-| 38 | GK-134 | Foreign funds mark Treasuries off quotes, not a fix | 0/2/0 | 0.51 | D | 5-15 | no | free |  |  |  |
-| 39 | GK-276 | Pack-average quoting changes the convexity hedge price | 0/2/0 | 0.51 | D | execution | no | have_databento |  |  | GK-275 |
-| 40 | CX-032 | Streaming LLM presser surprise | 0/2/0 | 0.50 | C | 5-15 | ? | paid_other |  |  |  |
-| 41 | CX-059 | Use different cash bonds for opposite basis directions | 0/2/0 | 0.50 | C | 15-60 | no | paid_other |  |  |  |
-| 42 | CX-111 | Auction demand residual across tenors | 0/2/0 | 0.50 | C | 5-20 min | yes | have_databento |  |  |  |
-| 43 | CX-220 | FOMC versus payroll variance premium across Treasury tenors | 0/2/0 | 0.50 | C | one event session | no | databento_buy |  |  |  |
-| 44 | CX-222 | Sell the expensive FOMC wing only after tail calibration | 0/2/0 | 0.50 | C | one event session | no | databento_buy |  |  |  |
-| 45 | GK-080 | Sell the TLT straddle over FOMC | 0/2/0 | 0.50 | C | 30-60 | ? | databento_buy |  | GK-106 | GK-081, GK-082 |
-| 46 | GK-119 | No sampled-return autocorrelation in German bond futures | 0/2/0 | 0.50 | C | 5-30 | yes | have_databento |  | GK-118 | GM-030 |
-| 47 | GK-291 | China futures calendar spreads have short-horizon momentum | 0/2/0 | 0.50 | C | 30 | no | have_databento |  |  |  |
-| 48 | GM-084 | Electronic Market-Maker Inventory-Skew Quote-Shading Proxy | 0/2/0 | 0.50 | C | 1-15 | yes | have_databento |  |  |  |
-| 49 | GM-087 | No-Arbitrage Band Width Gate Around Futures Fair Value | 0/2/0 | 0.50 | C | 15-60 | yes | have_databento |  |  | GK-142, GM-167 |
+| 2 | CX-440 | Auction reversal scaled by dealer intermediation | 0/0/0 | 0.70 | A | 15–30 | yes | have_databento |  |  |  |
+| 3 | GM-406 | Basis-Trade Financing & Illiquidity Risk Premium (March 2020 Template) | 0/0/0 | 0.70 | A | 30 min - 5 days | yes | have_databento |  |  |  |
+| 4 | GM-408 | Cash-Futures Basis Disconnect & Variation-Margin Spiral Trigger | 0/0/0 | 0.70 | A | 15-60 min | yes | have_databento |  |  |  |
+| 5 | CL-001 | Treasury leveraged-ETF closing rebalance flow | 1/2/0 | 0.66 | B | 15-35 | ? | free |  | GK-056, CL-002 |  |
+| 6 | CX-304 | SOFR-to-EFFR release gap in remaining SR1-ZQ accrual | 1/0/0 | 0.66 | D | 10-30 min | no | databento_buy |  | CX-201 |  |
+| 7 | CX-103 | Tenor divergence separates curve flow from duration flow | 1/1/0 | 0.65 | C | 5-20 | yes | have_databento | needs data |  |  |
+| 8 | GM-053 | Optiver Closing-Auction Winning Features: Relative Imbalance & Far/Near Reference Divergence | 0/2/0 | 0.64 | B | 1-10 | ? | have_databento |  |  |  |
+| 9 | GK-281 | Fedwire Securities open transfers about $1.05tn of reserves | 0/2/0 | 0.62 | A | 30-60 | yes | free |  |  | CX-213 |
+| 10 | GM-114 | Intraday Price-Pressure Herding Detector (Lag-1 Return Autocorrelation Above -0.5 Bounce Floor) | 0/2/0 | 0.62 | A | 5-15 | yes | have_databento |  |  |  |
+| 11 | GM-118 | Electronic Order-Book Benchmark Concentration & On-the-Run Volume-Share Skew | 0/2/0 | 0.62 | A | 15-60 | yes | have_databento |  |  |  |
+| 12 | CX-243 | Remove synthetic leg prints before scoring SOFR calendar demand | 1/1/0 | 0.59 | D | 5-15 | no | databento_buy |  |  |  |
+| 13 | GK-132 | A large JGB tail is not automatically a weak auction | 1/1/0 | 0.59 | D | 15-60 | yes | free |  | GK-287 |  |
+| 14 | CX-067 | Curve entries require both legs to confirm | 1/1/0 | 0.57 | C | 5-20 | yes | have_databento |  |  |  |
+| 15 | CX-223 | Dividend futures confirm the growth component of Fed news | 0/2/0 | 0.57 | C | 5-30 | no | paid_other |  |  |  |
+| 16 | GK-001 | Swap-spread unwind sells long Treasuries | 0/2/0 | 0.57 | C | 30-60 | ? | bloomberg |  |  | GM-136 |
+| 17 | GK-005 | Off-the-run bid-ask doubles before on-the-run | 0/2/0 | 0.57 | C | 15-60 | ? | bloomberg |  |  |  |
+| 18 | GK-054 | Dutch pension headlines steepen euro 10s30s within the session | 0/2/0 | 0.57 | C | 15-60 | ? | bloomberg |  |  | GK-055 |
+| 19 | GM-259 | Delta-Consistent LLM Scoring (DCS) of Inter-Meeting FOMC Statement Shifts | 0/2/0 | 0.57 | C | 1-25 | yes | free |  | GK-058, GK-059 |  |
+| 20 | CX-009 | Session-dependent swaps versus futures leadership | 0/2/0 | 0.56 | B | 5-15 | ? | bloomberg |  |  |  |
+| 21 | CX-022 | Fed repo take-up and basis stress relief | 0/2/0 | 0.56 | B | 5-30 | ? | paid_other |  |  |  |
+| 22 | CX-028 | Serial Treasury option strike attraction | 0/2/0 | 0.56 | B | 5-15 | ? | databento_buy |  | GK-040 |  |
+| 23 | CX-033 | Policy-relevant question-and-answer trigger | 0/2/0 | 0.56 | B | 5-15 | ? | paid_other |  |  |  |
+| 24 | CX-044 | Cleveland inflation-nowcast consensus wedge | 0/2/0 | 0.56 | B | 5-15 | ? | free |  |  |  |
+| 25 | CX-048 | Treasury ETF basket-specific DV01 pressure | 0/2/0 | 0.56 | B | 15-30 | ? | paid_other |  |  |  |
+| 26 | CX-051 | Payroll surprise using a second measurement | 0/2/0 | 0.56 | B | 5-15 | ? | free |  |  |  |
+| 27 | CX-053 | Fed Chair speech intensity by term structure | 0/2/0 | 0.56 | B | 5-30 | ? | databento_buy |  |  |  |
+| 28 | CX-092 | FX hedge-cost shock separates cash and futures demand | 1/1/1 | 0.56 | B | 15-60 | no | bloomberg |  |  |  |
+| 29 | CX-131 | Repo-adjusted SOFR asset-swap wing | 0/2/0 | 0.56 | B | 15-60 min | no | paid_other |  |  |  |
+| 30 | CX-146 | OTR premium unexplained by measured impact | 0/2/0 | 0.56 | B | 20-60 min | no | paid_other |  |  | CL-013 |
+| 31 | CX-226 | Tenor-specific swap demand after compression cycles | 0/2/0 | 0.56 | B | 15-60 | no | paid_other |  |  |  |
+| 32 | CX-233 | Oil-war policy repricing that leaves the modal path flat | 0/2/0 | 0.56 | B | 15-60 | no | paid_other |  |  |  |
+| 33 | CX-234 | Lower-bound policy shocks migrate beyond the first contracts | 0/2/0 | 0.56 | B | 5-30 | no | paid_other |  |  | GM-092 |
+| 34 | CX-238 | End-investor replacement of central-bank demand in calm auctions | 0/2/0 | 0.56 | B | 5-30 | yes | free |  |  |  |
+| 35 | CX-241 | Expected hikes versus settlement-date pressure in term repo | 0/2/0 | 0.56 | B | 10-60 | no | paid_other |  |  |  |
+| 36 | CX-245 | Medium-horizon policy guidance with a pinned front end | 0/2/0 | 0.56 | B | 5-30 | no | paid_other |  |  |  |
+| 37 | CX-256 | Issuer fixed-to-floating preference after bond pricing | 0/2/0 | 0.56 | B | 5-30 after pricing | no | paid_other |  | CX-025 |  |
+| 38 | CX-423 | Residual steepener and maturity-matched inventory | 0/0/0 | 0.56 | B | 20 | no | paid_other |  |  |  |
+| 39 | CX-424 | BIS upper-bound swap positioning and eSLR expectations | 0/0/0 | 0.56 | B | 20–30 | no | bloomberg |  |  |  |
+| 40 | GM-017 | Intraday Realized Skewness & Realized Kurtosis Across Curve Tenors | 0/2/0 | 0.56 | B | 30-60 | ? | have_databento |  |  | CX-056 |
+| 41 | CX-004 | Participant role and trade permanence | 0/1/1 | 0.55 | A | 5-10 | ? | unknown |  |  |  |
+| 42 | CL-020 | Fed reserve-management purchase announcement (around the 9th business day) as a front-end event | 1/2/0 | 0.53 | C | 5-30 | yes | have_databento |  |  |  |
+| 43 | GK-134 | Foreign funds mark Treasuries off quotes, not a fix | 0/2/0 | 0.51 | D | 5-15 | no | free |  |  |  |
+| 44 | GK-276 | Pack-average quoting changes the convexity hedge price | 0/2/0 | 0.51 | D | execution | no | have_databento |  |  | GK-275 |
+| 45 | GM-435 | ExodusPoint Liquid-Instrument Fixed-Income Active Risk-Management Constraint | 0/0/0 | 0.51 | D | 5-60 min | yes | have_databento |  |  |  |
+| 46 | CX-032 | Streaming LLM presser surprise | 0/2/0 | 0.50 | C | 5-15 | ? | paid_other |  |  |  |
+| 47 | CX-059 | Use different cash bonds for opposite basis directions | 0/2/0 | 0.50 | C | 15-60 | no | paid_other |  |  |  |
+| 48 | CX-111 | Auction demand residual across tenors | 0/2/0 | 0.50 | C | 5-20 min | yes | have_databento |  |  |  |
+| 49 | CX-220 | FOMC versus payroll variance premium across Treasury tenors | 0/2/0 | 0.50 | C | one event session | no | databento_buy |  |  |  |
+| 50 | CX-222 | Sell the expensive FOMC wing only after tail calibration | 0/2/0 | 0.50 | C | one event session | no | databento_buy |  |  |  |
+| 51 | GK-080 | Sell the TLT straddle over FOMC | 0/2/0 | 0.50 | C | 30-60 | ? | databento_buy |  | GK-106 | GK-081, GK-082 |
+| 52 | GK-119 | No sampled-return autocorrelation in German bond futures | 0/2/0 | 0.50 | C | 5-30 | yes | have_databento |  | GK-118 | GM-030 |
+| 53 | GK-291 | China futures calendar spreads have short-horizon momentum | 0/2/0 | 0.50 | C | 30 | no | have_databento |  |  |  |
+| 54 | GK-508 | 2025 basis carry was in TY and US; tight contracts use more leverage | 0/0/0 | 0.50 | C | quarterly roll, about 10 trading days | no | paid_other |  |  |  |
+| 55 | GM-084 | Electronic Market-Maker Inventory-Skew Quote-Shading Proxy | 0/2/0 | 0.50 | C | 1-15 | yes | have_databento |  |  |  |
+| 56 | GM-087 | No-Arbitrage Band Width Gate Around Futures Fair Value | 0/2/0 | 0.50 | C | 15-60 | yes | have_databento |  |  | GK-142, GM-167 |
 
-## Tier 3 (69)
+## Tier 3 (82)
 
 | # | id | idea | votes K/M/D | quality | grade | horizon | test now | data | our test | also covers | related (other books) |
 |---|---|---|---|---|---|---|---|---|---|---|---|
@@ -117,67 +124,80 @@
 | 6 | GM-056 | G-Research Cross-Asset Market-Beta Residualization & Multi-Scale Lead-Lag | 0/1/1 | 0.49 | B | 5-30 | ? | have_databento |  |  | GM-060 |
 | 7 | GM-098 | Top-of-Book HFT Presence (>90%) & L1-Depth Cliff Fragility Indicator | 0/1/1 | 0.47 | A | 1-10 | yes | have_databento |  |  | CX-074 |
 | 8 | CX-254 | Reserve-management purchase eligibility at four weeks | 2/0/1 | 0.46 | D | 15-60 around schedule or operation | no | paid_other |  |  |  |
-| 9 | GK-144 | DI protective tunnel pauses the market every 15 seconds | 0/2/0 | 0.44 | D | 5-15 | no | have_databento |  |  |  |
-| 10 | CX-108 | Size-dependent hurdle for off-the-run residuals | 0/2/0 | 0.42 | C | 15-60 min | no | paid_other |  |  | CX-118, GK-160 |
-| 11 | CX-214 | Split repo shocks by whether stress crosses venues | 0/1/1 | 0.42 | C | 10-60 | no | paid_other |  |  |  |
-| 12 | GK-002 | Flight-to-quality then multi-day duration give-back | 0/1/1 | 0.42 | C | 60 | ? | have_databento |  |  |  |
-| 13 | GK-006 | On-the-run depth collapse as a stop-widening filter | 0/1/1 | 0.42 | C | 5-30 | ? | bloomberg |  |  | CL-032 |
-| 14 | GK-013 | September 2024 quarter-end was the largest SOFR gap since 2019 | 0/1/1 | 0.42 | C | about 15 business days into the next quarter-end | ? | free |  |  | CL-018 |
-| 15 | GK-021 | Buybacks print about a quarter-tick cheap, and partial fills mean the sector is liquid | 0/1/1 | 0.42 | C | 15-30 | ? | free |  | GK-070, GK-092 |  |
-| 16 | GK-036 | CTA 10y sensitivity of about $300 million per basis point | 0/1/1 | 0.42 | C | 5-30 | ? | paid_other |  | GK-037 |  |
-| 17 | GK-047 | MBS negative convexity peaks as price approaches par | 0/2/0 | 0.42 | C | 30-60 | ? | bloomberg |  |  | CL-008 |
-| 18 | GK-048 | Convexity rebalancing extends the intraday range | 0/2/0 | 0.42 | C | 30-60 | ? | bloomberg |  |  | CL-008 |
-| 19 | CX-023 | Swap-spread reversion gated by balance-sheet regime | 0/1/1 | 0.41 | B | 15-30 | ? | bloomberg |  |  | GM-135 |
-| 20 | CX-143 | BTP–Bund delivery pressure after removing sovereign spread | 0/1/1 | 0.41 | B | 10-60 min | no | paid_other |  |  |  |
-| 21 | CX-154 | Central-bank lending reprices residuals by ownership | 0/1/1 | 0.41 | B | 10-60 min | no | paid_other |  |  | CX-087, GK-164 |
-| 22 | GK-147 | Displayed size on FOAT of hundreds versus a five-lot average was a spoof | 0/1/1 | 0.41 | B | 1-5 | yes | have_databento |  |  |  |
-| 23 | GK-209 | Korea 30y tick is 0.02 and the daily limit is 3.9 percent | 0/1/1 | 0.41 | B | intraday to daily | no | free |  | GK-210 |  |
-| 24 | GM-018 | Overnight-to-Intraday (CO-OC) Gap Reversal in Futures | 0/1/1 | 0.41 | B | 15-60 | ? | have_databento |  |  |  |
-| 25 | GM-078 | OFZ Auction T-5 to Close Relative Yield Concession Benchmark | 0/1/1 | 0.41 | B | 60 (auction day 09:00-14:00 ET) | yes | have_databento |  |  | GK-184, GM-132 |
-| 26 | CX-251 | Tariff probability shocks in Treasury convenience spreads | 1/0/2 | 0.40 | C | 5-30 | no | paid_other |  |  |  |
-| 27 | GK-098 | Flat before the 08:30 print unless that is the plan | 0/2/0 | 0.38 | E | 5-15 | ? | free |  |  | CX-010 |
-| 28 | CX-128 | Roll imbalance per remaining open interest | 0/2/0 | 0.36 | D | 5-30 min | no | databento_buy |  |  | CL-030 |
-| 29 | CX-229 | Separate SOMA auction add-ons from private supply | 0/2/0 | 0.36 | D | 5-30 | yes | free |  |  |  |
-| 30 | GK-018 | Large coupon-interest dates add reserves | 0/2/0 | 0.36 | D | 30-60 | ? | free |  |  |  |
-| 31 | GK-042 | Event-dated ZN strikes evaporate after the number | 0/2/0 | 0.36 | D | 5-15 | ? | databento_buy |  |  |  |
-| 32 | GK-121 | TAS premium as indexer demand into the 15:00 settle | 0/2/0 | 0.36 | D | 5-30 | no | databento_buy |  |  |  |
-| 33 | GM-063 | Treasury Fiscal Data API: Daily Treasury Statement (TGA) & Auction Micro-Details | 0/1/1 | 0.36 | D | 5-60 | ? | free |  | GK-086, GK-108 | GM-132 |
-| 34 | GM-066 | RavenPack Edge Real-Time Macro & Central-Bank News Sentiment | 0/1/1 | 0.36 | D | 5-30 | ? | paid_other |  | GM-068, GM-057 |  |
-| 35 | GM-287 | Transaction-Based Overnight Benchmark (SWESTR) Volume-Weighted Drift Transfer to SOFR | 0/1/1 | 0.36 | D | 5-60 | no | free |  |  |  |
-| 36 | CX-034 | Financial-press sentiment by policy tool | 0/1/1 | 0.35 | C | 5-20 | ? | paid_other |  |  |  |
-| 37 | CX-042 | CPI tail odds before the print | 0/1/1 | 0.35 | C | 5-30 | ? | paid_other |  |  |  |
-| 38 | CX-057 | Prior-session late impulse at the next observed open | 0/1/1 | 0.35 | C | 15 | yes | have_databento | needs data |  | CL-024 |
-| 39 | CX-070 | Delayed continuation after the early impulse recovers | 0/1/1 | 0.35 | C | 15 | yes | have_databento |  |  |  |
-| 40 | CX-126 | Variation-margin cash drain before basis liquidation | 0/1/1 | 0.35 | C | 10-60 min | no | paid_other |  | GK-107 | CL-017, GK-003, GM-252 |
-| 41 | CX-242 | Stale-at-collection forecast surveys as fresh market news | 0/1/1 | 0.35 | C | 5-30 | no | paid_other |  |  |  |
-| 42 | GK-158 | Unconditional liquidity-sweep fades won 36.67 percent of the time | 0/1/1 | 0.35 | C | 5-60 | yes | have_databento | failed quick test | GM-102, GK-155, GK-157, GK-156 |  |
-| 43 | GM-005 | Limit Order Book Volume Profile Heavy-Tail Skewness & POC | 0/1/1 | 0.35 | C | 5-30 | ? | have_databento |  | GM-006 | GM-130 |
-| 44 | GM-013 | State-Space Kalman Filter Level-Velocity Trend | 0/1/1 | 0.35 | C | 5-30 | ? | have_databento |  | GM-012, GM-129 |  |
-| 45 | GM-014 | Neural-Augmented Kalman Filter Dynamic Hedge Ratio for Curve/Pairs | 0/1/1 | 0.35 | C | 5-60 | ? | have_databento |  |  |  |
-| 46 | GK-100 | QRA and buybacks can hit a steepener | 0/2/0 | 0.30 | E | 15-30 | ? | free |  |  |  |
-| 47 | GK-105 | Yields up and the dollar down is a rare US state | 0/2/0 | 0.30 | E | 15-60 | ? | have_databento |  |  | CX-224 |
-| 48 | GK-129 | ZB day-trade edge is only five to eight ticks | 0/1/1 | 0.30 | E | 5-60 | yes | have_databento |  |  |  |
-| 49 | GK-131 | JGB bids are set off the 11:00 morning close | 0/1/1 | 0.29 | D | 15-30 | no | paid_other |  |  |  |
-| 50 | GK-145 | DI rejection tunnel throws away prints beyond 17bp | 0/1/1 | 0.29 | D | 1-5 | yes | have_databento |  |  |  |
-| 51 | GM-075 | Cboe LiveVol DataShop & ORATS Intraday Options Surface / TLT-SPY Skew Feeds | 0/1/1 | 0.29 | D | 5-30 | ? | paid_other |  |  | GM-261 |
-| 52 | GM-086 | Executable Bid-Ask Triangular Arbitrage Parity Across Three Curve Tenors | 0/1/1 | 0.29 | D | 5-30 | yes | have_databento |  |  | CX-068 |
-| 53 | GK-078 | CTD extension forces the wrong-way hedge | 0/1/1 | 0.28 | C | 15-60 | ? | bloomberg |  |  | CL-029 |
-| 54 | CX-072 | Signed maturity mix of central-bank bond operations | 0/1/1 | 0.21 | D | 5-30 | no | free |  |  |  |
-| 55 | CX-077 | Tokyo lunch reopen surprise versus Globex | 0/1/1 | 0.21 | D | 15 | no | paid_other |  |  |  |
-| 56 | CX-085 | Deliverable-bond share of a reopening basket | 0/1/1 | 0.21 | D | 10-60 | no | paid_other |  |  |  |
-| 57 | CX-204 | Time-staggered repricing of red and green SOFR packs | 0/1/1 | 0.21 | D | 5-20 | no | databento_buy |  |  |  |
-| 58 | CX-205 | Price a policy timing hump with an SR3 condor | 0/1/1 | 0.21 | D | 5-30 | no | databento_buy |  |  |  |
-| 59 | CX-253 | Tax-day repo upper tail versus matched unsecured dispersion | 0/1/1 | 0.21 | D | 5-30 min | yes | free |  |  | GK-316, GM-242 |
-| 60 | CX-255 | Strip benchmark rolls out of buyback demand | 0/1/1 | 0.21 | D | 5-30 | no | paid_other |  |  |  |
-| 61 | GK-039 | Eighty-three SOFR option expiries, including two weekly mid-curves | 0/1/1 | 0.21 | D | 30-60 | ? | databento_buy |  |  |  |
-| 62 | GK-074 | Delivery-month late-day wildcard residual | 0/1/1 | 0.21 | D | 15-60 | ? | bloomberg |  |  |  |
-| 63 | GK-094 | Overnight yield spike when the haven bid fails | 0/1/1 | 0.21 | D | 30-60 | ? | have_databento |  |  |  |
-| 64 | GM-286 | Survey vs Market-Implied Rate-Expectation Wedge as Front-End Repricing Signal | 0/0/1 | 0.20 | C | 5-60 | no | free |  |  |  |
-| 65 | GK-064 | European data already in the Bund | 0/1/1 | 0.15 | E | 5-30 | ? | databento_buy |  |  |  |
-| 66 | GK-067 | Higher yields lift gross basis | 0/1/1 | 0.15 | E | 15-60 | ? | bloomberg |  |  | CL-029 |
-| 67 | GK-084 | Stale minutes after a payrolls shock | 0/1/1 | 0.15 | E | 5-20 | ? | have_databento |  |  |  |
-| 68 | GK-085 | ISM prices-paid, not the headline | 0/1/1 | 0.15 | E | 5-30 | ? | have_databento |  |  |  |
-| 69 | GK-109 | Columbus Day: futures open, cash shut | 0/1/1 | 0.15 | E | 15-30 | ? | free |  |  |  |
+| 9 | CX-446 | BlueCrest auction inventory and staged reversion | 0/0/0 | 0.44 | D | 30 | yes | have_databento |  |  |  |
+| 10 | CX-450 | D. E. Shaw discretionary macro across rates and other markets | 0/0/0 | 0.44 | D | 15–30 | no | databento_buy |  |  |  |
+| 11 | GK-144 | DI protective tunnel pauses the market every 15 seconds | 0/2/0 | 0.44 | D | 5-15 | no | have_databento |  |  |  |
+| 12 | GM-433 | Jain Global Central-Bank Policy & Macro Rates Trade Structuring | 0/0/0 | 0.44 | D | 15-60 min | no | have_databento |  |  |  |
+| 13 | CX-108 | Size-dependent hurdle for off-the-run residuals | 0/2/0 | 0.42 | C | 15-60 min | no | paid_other |  |  | CX-118, GK-160 |
+| 14 | CX-214 | Split repo shocks by whether stress crosses venues | 0/1/1 | 0.42 | C | 10-60 | no | paid_other |  |  |  |
+| 15 | CX-413 | Brevan Howard's documented U.S. inflation and curve sleeves | 0/0/0 | 0.42 | C | 30 | no | paid_other |  |  |  |
+| 16 | CX-415 | Rokos de-risking and the front-end duration squeeze | 0/0/0 | 0.42 | C | 20 | no | paid_other |  |  |  |
+| 17 | CX-439 | Long-end buyback supply relative to the operation maximum | 0/0/0 | 0.42 | C | 30–60 | no | paid_other |  |  |  |
+| 18 | GK-002 | Flight-to-quality then multi-day duration give-back | 0/1/1 | 0.42 | C | 60 | ? | have_databento |  |  |  |
+| 19 | GK-006 | On-the-run depth collapse as a stop-widening filter | 0/1/1 | 0.42 | C | 5-30 | ? | bloomberg |  |  | CL-032 |
+| 20 | GK-013 | September 2024 quarter-end was the largest SOFR gap since 2019 | 0/1/1 | 0.42 | C | about 15 business days into the next quarter-end | ? | free |  |  | CL-018 |
+| 21 | GK-021 | Buybacks print about a quarter-tick cheap, and partial fills mean the sector is liquid | 0/1/1 | 0.42 | C | 15-30 | ? | free |  | GK-070, GK-092 |  |
+| 22 | GK-036 | CTA 10y sensitivity of about $300 million per basis point | 0/1/1 | 0.42 | C | 5-30 | ? | paid_other |  | GK-037 |  |
+| 23 | GK-047 | MBS negative convexity peaks as price approaches par | 0/2/0 | 0.42 | C | 30-60 | ? | bloomberg |  |  | CL-008 |
+| 24 | GK-048 | Convexity rebalancing extends the intraday range | 0/2/0 | 0.42 | C | 30-60 | ? | bloomberg |  |  | CL-008 |
+| 25 | CX-023 | Swap-spread reversion gated by balance-sheet regime | 0/1/1 | 0.41 | B | 15-30 | ? | bloomberg |  |  | GM-135 |
+| 26 | CX-143 | BTP–Bund delivery pressure after removing sovereign spread | 0/1/1 | 0.41 | B | 10-60 min | no | paid_other |  |  |  |
+| 27 | CX-154 | Central-bank lending reprices residuals by ownership | 0/1/1 | 0.41 | B | 10-60 min | no | paid_other |  |  | CX-087, GK-164 |
+| 28 | GK-147 | Displayed size on FOAT of hundreds versus a five-lot average was a spoof | 0/1/1 | 0.41 | B | 1-5 | yes | have_databento |  |  |  |
+| 29 | GK-209 | Korea 30y tick is 0.02 and the daily limit is 3.9 percent | 0/1/1 | 0.41 | B | intraday to daily | no | free |  | GK-210 |  |
+| 30 | GM-018 | Overnight-to-Intraday (CO-OC) Gap Reversal in Futures | 0/1/1 | 0.41 | B | 15-60 | ? | have_databento |  |  |  |
+| 31 | GM-078 | OFZ Auction T-5 to Close Relative Yield Concession Benchmark | 0/1/1 | 0.41 | B | 60 (auction day 09:00-14:00 ET) | yes | have_databento |  |  | GK-184, GM-132 |
+| 32 | CX-251 | Tariff probability shocks in Treasury convenience spreads | 1/0/2 | 0.40 | C | 5-30 | no | paid_other |  |  |  |
+| 33 | GK-098 | Flat before the 08:30 print unless that is the plan | 0/2/0 | 0.38 | E | 5-15 | ? | free |  |  | CX-010 |
+| 34 | CX-128 | Roll imbalance per remaining open interest | 0/2/0 | 0.36 | D | 5-30 min | no | databento_buy |  |  | CL-030 |
+| 35 | CX-229 | Separate SOMA auction add-ons from private supply | 0/2/0 | 0.36 | D | 5-30 | yes | free |  |  |  |
+| 36 | CX-406 | Point72 policy-driven rates trades with cross-market confirmation | 0/0/0 | 0.36 | D | 20 | no | paid_other |  |  |  |
+| 37 | CX-407 | Balyasny policy specialization and the adjacent-meeting hedge | 0/0/0 | 0.36 | D | 15–30 | no | databento_buy |  |  |  |
+| 38 | CX-408 | Walleye rates volatility and market making | 0/0/0 | 0.36 | D | 30 | no | databento_buy |  |  |  |
+| 39 | CX-411 | Jain Global's central-bank divergence mandate | 0/0/0 | 0.36 | D | 30 | no | paid_other |  |  |  |
+| 40 | CX-448 | Capula GRV's cash, swaps and futures flow distortions | 0/0/0 | 0.36 | D | 30–60 | no | paid_other |  |  |  |
+| 41 | CX-454 | Astignes as an Asian macro and relative-value comparator | 0/0/0 | 0.36 | D | 30 | no | paid_other |  |  |  |
+| 42 | GK-018 | Large coupon-interest dates add reserves | 0/2/0 | 0.36 | D | 30-60 | ? | free |  |  |  |
+| 43 | GK-042 | Event-dated ZN strikes evaporate after the number | 0/2/0 | 0.36 | D | 5-15 | ? | databento_buy |  |  |  |
+| 44 | GK-121 | TAS premium as indexer demand into the 15:00 settle | 0/2/0 | 0.36 | D | 5-30 | no | databento_buy |  |  |  |
+| 45 | GM-063 | Treasury Fiscal Data API: Daily Treasury Statement (TGA) & Auction Micro-Details | 0/1/1 | 0.36 | D | 5-60 | ? | free |  | GK-086, GK-108 | GM-132 |
+| 46 | GM-066 | RavenPack Edge Real-Time Macro & Central-Bank News Sentiment | 0/1/1 | 0.36 | D | 5-30 | ? | paid_other |  | GM-068, GM-057 |  |
+| 47 | GM-287 | Transaction-Based Overnight Benchmark (SWESTR) Volume-Weighted Drift Transfer to SOFR | 0/1/1 | 0.36 | D | 5-60 | no | free |  |  |  |
+| 48 | CX-034 | Financial-press sentiment by policy tool | 0/1/1 | 0.35 | C | 5-20 | ? | paid_other |  |  |  |
+| 49 | CX-042 | CPI tail odds before the print | 0/1/1 | 0.35 | C | 5-30 | ? | paid_other |  |  |  |
+| 50 | CX-057 | Prior-session late impulse at the next observed open | 0/1/1 | 0.35 | C | 15 | yes | have_databento | needs data |  | CL-024 |
+| 51 | CX-070 | Delayed continuation after the early impulse recovers | 0/1/1 | 0.35 | C | 15 | yes | have_databento |  |  |  |
+| 52 | CX-126 | Variation-margin cash drain before basis liquidation | 0/1/1 | 0.35 | C | 10-60 min | no | paid_other |  | GK-107 | CL-017, GK-003, GM-252 |
+| 53 | CX-242 | Stale-at-collection forecast surveys as fresh market news | 0/1/1 | 0.35 | C | 5-30 | no | paid_other |  |  |  |
+| 54 | GK-158 | Unconditional liquidity-sweep fades won 36.67 percent of the time | 0/1/1 | 0.35 | C | 5-60 | yes | have_databento | failed quick test | GM-102, GK-155, GK-157, GK-156 |  |
+| 55 | GM-005 | Limit Order Book Volume Profile Heavy-Tail Skewness & POC | 0/1/1 | 0.35 | C | 5-30 | ? | have_databento |  | GM-006 | GM-130 |
+| 56 | GM-013 | State-Space Kalman Filter Level-Velocity Trend | 0/1/1 | 0.35 | C | 5-30 | ? | have_databento |  | GM-012, GM-129 |  |
+| 57 | GM-014 | Neural-Augmented Kalman Filter Dynamic Hedge Ratio for Curve/Pairs | 0/1/1 | 0.35 | C | 5-60 | ? | have_databento |  |  |  |
+| 58 | CX-457 | Pharo's EM rates mandate and a Treasury hedge transfer | 0/0/0 | 0.30 | E | 30–60 | no | paid_other |  |  |  |
+| 59 | GK-100 | QRA and buybacks can hit a steepener | 0/2/0 | 0.30 | E | 15-30 | ? | free |  |  |  |
+| 60 | GK-105 | Yields up and the dollar down is a rare US state | 0/2/0 | 0.30 | E | 15-60 | ? | have_databento |  |  | CX-224 |
+| 61 | GK-129 | ZB day-trade edge is only five to eight ticks | 0/1/1 | 0.30 | E | 5-60 | yes | have_databento |  |  |  |
+| 62 | GK-131 | JGB bids are set off the 11:00 morning close | 0/1/1 | 0.29 | D | 15-30 | no | paid_other |  |  |  |
+| 63 | GK-145 | DI rejection tunnel throws away prints beyond 17bp | 0/1/1 | 0.29 | D | 1-5 | yes | have_databento |  |  |  |
+| 64 | GM-075 | Cboe LiveVol DataShop & ORATS Intraday Options Surface / TLT-SPY Skew Feeds | 0/1/1 | 0.29 | D | 5-30 | ? | paid_other |  |  | GM-261 |
+| 65 | GM-086 | Executable Bid-Ask Triangular Arbitrage Parity Across Three Curve Tenors | 0/1/1 | 0.29 | D | 5-30 | yes | have_databento |  |  | CX-068 |
+| 66 | GK-078 | CTD extension forces the wrong-way hedge | 0/1/1 | 0.28 | C | 15-60 | ? | bloomberg |  |  | CL-029 |
+| 67 | CX-072 | Signed maturity mix of central-bank bond operations | 0/1/1 | 0.21 | D | 5-30 | no | free |  |  |  |
+| 68 | CX-077 | Tokyo lunch reopen surprise versus Globex | 0/1/1 | 0.21 | D | 15 | no | paid_other |  |  |  |
+| 69 | CX-085 | Deliverable-bond share of a reopening basket | 0/1/1 | 0.21 | D | 10-60 | no | paid_other |  |  |  |
+| 70 | CX-204 | Time-staggered repricing of red and green SOFR packs | 0/1/1 | 0.21 | D | 5-20 | no | databento_buy |  |  |  |
+| 71 | CX-205 | Price a policy timing hump with an SR3 condor | 0/1/1 | 0.21 | D | 5-30 | no | databento_buy |  |  |  |
+| 72 | CX-253 | Tax-day repo upper tail versus matched unsecured dispersion | 0/1/1 | 0.21 | D | 5-30 min | yes | free |  |  | GK-316, GM-242 |
+| 73 | CX-255 | Strip benchmark rolls out of buyback demand | 0/1/1 | 0.21 | D | 5-30 | no | paid_other |  |  |  |
+| 74 | GK-039 | Eighty-three SOFR option expiries, including two weekly mid-curves | 0/1/1 | 0.21 | D | 30-60 | ? | databento_buy |  |  |  |
+| 75 | GK-074 | Delivery-month late-day wildcard residual | 0/1/1 | 0.21 | D | 15-60 | ? | bloomberg |  |  |  |
+| 76 | GK-094 | Overnight yield spike when the haven bid fails | 0/1/1 | 0.21 | D | 30-60 | ? | have_databento |  |  |  |
+| 77 | GM-286 | Survey vs Market-Implied Rate-Expectation Wedge as Front-End Repricing Signal | 0/0/1 | 0.20 | C | 5-60 | no | free |  |  |  |
+| 78 | GK-064 | European data already in the Bund | 0/1/1 | 0.15 | E | 5-30 | ? | databento_buy |  |  |  |
+| 79 | GK-067 | Higher yields lift gross basis | 0/1/1 | 0.15 | E | 15-60 | ? | bloomberg |  |  | CL-029 |
+| 80 | GK-084 | Stale minutes after a payrolls shock | 0/1/1 | 0.15 | E | 5-20 | ? | have_databento |  |  |  |
+| 81 | GK-085 | ISM prices-paid, not the headline | 0/1/1 | 0.15 | E | 5-30 | ? | have_databento |  |  |  |
+| 82 | GK-109 | Columbus Day: futures open, cash shut | 0/1/1 | 0.15 | E | 15-30 | ? | free |  |  |  |
 
 ## Rejected by peers (57)
 

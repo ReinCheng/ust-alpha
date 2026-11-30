@@ -140,7 +140,8 @@ def window_volume_share(
     """
     s = src or source()
     for name, (a, b) in windows.items():
-        if not re.fullmatch(r"[A-Za-z0-9_:\-]{1,32}", name) or not (0 <= int(a) <= int(b) < 1440):
+        ok_name = re.fullmatch(r"[A-Za-z0-9_:() .\-]{1,48}", name)
+        if not ok_name or not (0 <= int(a) <= int(b) < 1440):
             msg = f"bad window {name!r}: {(a, b)}"
             raise ValueError(msg)
     sums = ",\n".join(

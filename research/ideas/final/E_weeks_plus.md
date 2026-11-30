@@ -2,7 +2,7 @@
 
 # E_weeks_plus: Weeks or longer
 
-29 ranked ideas (45 verified entries incl. duplicates), 6 rejected by peers. Rule: `src/ustalpha/ideas/ranking.py`.
+58 ranked ideas (74 verified entries incl. duplicates), 6 rejected by peers. Rule: `src/ustalpha/ideas/ranking.py`.
 
 
 ## Tier 1 (7)
@@ -17,7 +17,7 @@
 | 6 | GK-171 | Asset-manager longs minus hedge-fund shorts as unfilled hedge demand | 1/1/0 | 0.78 | A | 1-4 weeks | no | free |  |  |  |
 | 7 | GM-134 | TIPS-Treasury Inflation Basis (ILS Minus Breakeven) Arbitrage | 1/1/0 | 0.78 | A | 1-6 weeks | no | bloomberg |  | GK-181, GM-140, GK-180 |  |
 
-## Tier 2 (13)
+## Tier 2 (33)
 
 | # | id | idea | votes K/M/D | quality | grade | horizon | test now | data | our test | also covers | related (other books) |
 |---|---|---|---|---|---|---|---|---|---|---|---|
@@ -27,27 +27,56 @@
 | 4 | GM-154 | USD FX Basis vs US Treasury Convenience Decoupling Driven by Relative Debt Supply | 0/2/0 | 0.62 | A | multi-week | no | bloomberg |  |  |  |
 | 5 | GM-244 | Synthetic T-Bill + Futures Replication Overvaluation vs Cash Coupons | 0/1/0 | 0.62 | A | 2-8 weeks | no | paid_other |  |  |  |
 | 6 | GM-316 | Official-Only Foreign Demand (Ex-Cayman Basis) Conditioning Long-End Curve & Refunding Supply | 0/1/0 | 0.62 | A | 1-4 weeks | yes | free |  |  | CL-034 |
-| 7 | CX-207 | Stress-dependent correction to Fed funds futures forecasts | 0/2/0 | 0.56 | B | 2-6 weeks | no | databento_buy |  |  |  |
-| 8 | GK-183 | Bond-supply shocks did not predict Treasury returns in this decomposition | 0/2/0 | 0.56 | B | weekly | no | free |  |  |  |
-| 9 | GK-415 | Pension funding improvement is the pay-fixed side of the 30y swap spread | 0/1/0 | 0.56 | B | 4-8 weeks | no | free |  |  |  |
-| 10 | GM-265 | Asymmetric FOMC SEP Loss Function Skewing Front-End Rate Options | 0/2/0 | 0.56 | B | 2-8 weeks | no | paid_other |  |  | CX-206 |
-| 11 | GM-272 | Shifting-Endpoint Macro Mean Reversion (r* + Trend Inflation Anchor) for Yield-Curve Trades | 0/2/0 | 0.56 | B | 2-8 weeks | no | free |  |  |  |
-| 12 | GM-160 | ACM Term-Premium Regime-Timed Curve & Duration Factor Strategy | 0/2/0 | 0.50 | C | 1-4 weeks | yes | free |  |  | CX-133, GK-168 |
-| 13 | GM-285 | Net Duration-Supply Portfolio-Rebalance Term-Premium Decomposition During QT | 0/2/0 | 0.50 | C | 1-4 weeks | no | free |  |  |  |
+| 7 | GM-409 | BIS Swap-Trade Carry & Regulatory-Relief Crowding Indicator | 0/0/0 | 0.62 | A | 5-30 days | no | bloomberg |  |  |  |
+| 8 | CL-103 | Swap-spread arbitrage unwind: follow the first leg, fade after the second month | 0/0/0 | 0.56 | B | 5-40 days | no | paid_other |  |  |  |
+| 9 | CL-106 | On/off-the-run maturity-matched book ($395bn) widens in flight-to-quality: fade after the stress peaks | 0/0/0 | 0.56 | B | 5-30 days | no | paid_other |  |  |  |
+| 10 | CL-114 | Largest funds borrow at zero haircut: leverage gap means smaller funds exit first when haircuts rise | 0/0/0 | 0.56 | B | 5-30 days | no | databento_buy |  |  |  |
+| 11 | CX-207 | Stress-dependent correction to Fed funds futures forecasts | 0/2/0 | 0.56 | B | 2-6 weeks | no | databento_buy |  |  |  |
+| 12 | CX-419 | LTCM's long old bond and short current benchmark | 0/0/0 | 0.56 | B | 2–8 weeks | no | paid_other |  |  |  |
+| 13 | GK-183 | Bond-supply shocks did not predict Treasury returns in this decomposition | 0/2/0 | 0.56 | B | weekly | no | free |  |  |  |
+| 14 | GK-415 | Pension funding improvement is the pay-fixed side of the 30y swap spread | 0/1/0 | 0.56 | B | 4-8 weeks | no | free |  |  |  |
+| 15 | GK-501 | Matched basis book stalled near $1.06tn of short futures | 0/0/0 | 0.56 | B | 1-4 weeks | no | free |  |  |  |
+| 16 | GK-502 | Long basis is short futures, long CTD, financed to the optimal delivery date | 0/0/0 | 0.56 | B | to delivery, typically days to 3 months | no | bloomberg |  |  |  |
+| 17 | GK-505 | Sponsored repo finances the basis; net repo is the footprint | 0/0/0 | 0.56 | B | 1-4 weeks | no | free |  |  |  |
+| 18 | GK-514 | Swap-spread book doubled to a $631bn upper bound, then fell 11% in April 2025 | 0/0/0 | 0.56 | B | 1-6 weeks | no | bloomberg |  |  |  |
+| 19 | GK-557 | FBO reserve share as the driver of the EFFR-IORB gap | 0/0/0 | 0.56 | B | 20 sessions | yes | free |  |  |  |
+| 20 | GM-265 | Asymmetric FOMC SEP Loss Function Skewing Front-End Rate Options | 0/2/0 | 0.56 | B | 2-8 weeks | no | paid_other |  |  | CX-206 |
+| 21 | GM-272 | Shifting-Endpoint Macro Mean Reversion (r* + Trend Inflation Anchor) for Yield-Curve Trades | 0/2/0 | 0.56 | B | 2-8 weeks | no | free |  |  |  |
+| 22 | GM-415 | TIPS-Treasury Valuation Puzzle Arbitrage (Long TIPS + Inflation Swap vs Nominal) | 0/0/0 | 0.55 | A | 10-60 days | no | bloomberg |  |  |  |
+| 23 | GM-456 | Structural Post-2008 Negative 30-Year Swap Spread & Balance-Sheet Arbitrage Hurdle | 0/0/0 | 0.55 | A | 10-40 days | no | bloomberg |  |  |  |
+| 24 | CL-115 | Cross-margining approval lowers the cost of basis for end users | 0/0/0 | 0.50 | C | 5-20 days | no | databento_buy |  |  |  |
+| 25 | CX-425 | A basis book financed partly overnight and partly term | 0/0/0 | 0.50 | C | 2–8 weeks | no | paid_other |  |  |  |
+| 26 | CX-434 | Bridgewater's currency-hedged inflation-linked bond allocation | 0/0/0 | 0.50 | C | 1–3 months | no | bloomberg |  |  |  |
+| 27 | CX-436 | SOFR option risk reversal against rapid easing expectations | 0/0/0 | 0.50 | C | 2–4 weeks | no | databento_buy |  |  |  |
+| 28 | GK-512 | 2026 basis book down more than $200bn to about $1tn as banks took the other side | 0/0/0 | 0.50 | C | 2-8 weeks | yes | free |  |  |  |
+| 29 | GK-554 | Late-2025 EFFR-IORB compression as a SOFR-over-fed-funds regime | 0/0/0 | 0.50 | C | 10-60 sessions | yes | free |  |  |  |
+| 30 | GK-569 | Japanese lifer foreign-bond cut when domestic yields cover the liability | 0/0/0 | 0.50 | C | 20-40 sessions | yes | have_databento |  |  |  |
+| 31 | GM-160 | ACM Term-Premium Regime-Timed Curve & Duration Factor Strategy | 0/2/0 | 0.50 | C | 1-4 weeks | yes | free |  |  | CX-133, GK-168 |
+| 32 | GM-285 | Net Duration-Supply Portfolio-Rebalance Term-Premium Decomposition During QT | 0/2/0 | 0.50 | C | 1-4 weeks | no | free |  |  |  |
+| 33 | GM-444 | Brevan Howard CMS Curve Cap Master Fund (Steepener + Curve Volatility) | 0/0/0 | 0.50 | C | 5-30 days | yes | have_databento |  |  |  |
 
-## Tier 3 (9)
+## Tier 3 (18)
 
 | # | id | idea | votes K/M/D | quality | grade | horizon | test now | data | our test | also covers | related (other books) |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| 1 | GM-166 | Curve-Inversion Sign Flip of Roll-Down Carry Cushion in Butterfly & Curve Selection | 0/2/0 | 0.44 | D | 1-4 weeks | yes | free |  |  |  |
-| 2 | GM-270 | Bill-Issuance-Gated ON RRP Drain vs Repo-Financed Coupon Drain During QT | 0/2/0 | 0.44 | D | 1-4 weeks | no | free |  |  | GK-278 |
-| 3 | GK-193 | Japanese linkers and climate bonds are not deliverable | 0/1/1 | 0.41 | B | standing rule | no | free |  |  |  |
-| 4 | GK-188 | TIPS interest strips cannot reconstitute a nominal | 0/1/1 | 0.40 | A | package | no | free |  |  | GM-133 |
-| 5 | GK-269 | Tether bill-share level richens 1-month bills | 0/1/1 | 0.35 | C | 2-4 weeks | no | free |  |  | GK-270 |
-| 6 | GK-305 | Long-maturity convenience is more negative than the bill's | 0/1/1 | 0.34 | B | weeks | no | bloomberg |  |  |  |
-| 7 | GK-285 | Official ownership of the incoming CTD widens calendar-spread vol | 0/1/1 | 0.29 | D | 20-40 sessions | no | free |  |  | CX-090 |
-| 8 | GM-262 | Semi-Static Replication of Bermudan/Callable Swaptions via Discount-Bond Options Basket | 0/1/1 | 0.28 | C | 1-4 weeks | no | bloomberg |  |  |  |
-| 9 | GM-253 | Systematic Forecaster Short-Rate Underprediction Ahead of Yield-Curve Inversions | 0/0/1 | 0.26 | B | 1-4 weeks | no | free |  |  |  |
+| 1 | CL-118 | Record TU shorts while OIS turns dovish are basis, not a bearish view | 0/0/0 | 0.44 | D | weekly | no | databento_buy |  |  |  |
+| 2 | CL-122 | As the basis stalls, RV money moves to new-vs-old issue and TIPS-vs-nominal trades | 0/0/0 | 0.44 | D | 10-60 days | no | paid_other |  |  |  |
+| 3 | GM-166 | Curve-Inversion Sign Flip of Roll-Down Carry Cushion in Butterfly & Curve Selection | 0/2/0 | 0.44 | D | 1-4 weeks | yes | free |  |  |  |
+| 4 | GM-270 | Bill-Issuance-Gated ON RRP Drain vs Repo-Financed Coupon Drain During QT | 0/2/0 | 0.44 | D | 1-4 weeks | no | free |  |  | GK-278 |
+| 5 | GK-511 | Citadel, Millennium and ExodusPoint, with about 50x and most of the basis book | 0/0/0 | 0.42 | C | multi-week | no | free |  |  |  |
+| 6 | GK-517 | The leveraged swap-spread trade has spread to Europe and Japan | 0/0/0 | 0.42 | C | 5-10 days | no | bloomberg |  |  |  |
+| 7 | GM-422 | FICC-CME Cross-Margining Structural Shift (Up to 80% Margin Reduction) | 0/0/0 | 0.42 | C | weekly regime shift | no | free |  |  |  |
+| 8 | GK-193 | Japanese linkers and climate bonds are not deliverable | 0/1/1 | 0.41 | B | standing rule | no | free |  |  |  |
+| 9 | GK-188 | TIPS interest strips cannot reconstitute a nominal | 0/1/1 | 0.40 | A | package | no | free |  |  | GM-133 |
+| 10 | CX-401 | The large-platform Treasury basis book | 0/0/0 | 0.38 | E | 2–8 weeks or delivery | no | paid_other |  |  |  |
+| 11 | CX-416 | Haidar's short-bond reversal and multiweek trend risk | 0/0/0 | 0.38 | E | 1–4 weeks | no | databento_buy |  |  |  |
+| 12 | CX-445 | Graham's housing slowdown and fiscal supply steepener thesis | 0/0/0 | 0.36 | D | 3–6 weeks | no | paid_other |  |  |  |
+| 13 | GK-570 | Dai-ichi unhedged foreign-bond reduction as a hedge-cost signal | 0/0/0 | 0.36 | D | one month | no | bloomberg |  |  |  |
+| 14 | GK-269 | Tether bill-share level richens 1-month bills | 0/1/1 | 0.35 | C | 2-4 weeks | no | free |  |  | GK-270 |
+| 15 | GK-305 | Long-maturity convenience is more negative than the bill's | 0/1/1 | 0.34 | B | weeks | no | bloomberg |  |  |  |
+| 16 | GK-285 | Official ownership of the incoming CTD widens calendar-spread vol | 0/1/1 | 0.29 | D | 20-40 sessions | no | free |  |  | CX-090 |
+| 17 | GM-262 | Semi-Static Replication of Bermudan/Callable Swaptions via Discount-Bond Options Basket | 0/1/1 | 0.28 | C | 1-4 weeks | no | bloomberg |  |  |  |
+| 18 | GM-253 | Systematic Forecaster Short-Rate Underprediction Ahead of Yield-Curve Inversions | 0/0/1 | 0.26 | B | 1-4 weeks | no | free |  |  |  |
 
 ## Rejected by peers (6)
 

@@ -13,12 +13,20 @@ in your past work here and the rules that follow from it. Claude updates it afte
 | 4 (2026-11-29) | 131 | 54 (+23 after fixes) | 51 | 19 | fix round: 43 retracted, 34 'fixed', 11 failed AGAIN (8 new 404s) |
 | 5 (2026-11-29, first run with this memory) | 18 new + 532 reviews | **18/18** | 0 | 0 | source log included; all 532 reviews done. Keep this up. |
 | repo review (2026-11-29) | 21 findings | - | - | - | strong on reproducibility and fleet safety; one claim was wrong (trials.csv is not CRLF): check a claim with a tool before stating it |
+| 6, hedge-fund pods (2026-11-29) | 65 | 33 (+3 after fixes) | 24 | 4 | **relapse**: 24 URLs did not exist (hedgeweek, Business Insider, eFinancialCareers, Institutional Investor slugs, a BH Macro 2026 report, a Banque de France page); GM-404 repeated the exact non-existent Fed URL of round-4 GM-137; your Source log showed `site:` queries next to URLs you had composed. Fix round: 28 retracted, 3 of 4 fixes passed |
 
 Codex and Grok, on the same contract and checks, had 484 of 484 citations right first time.
 Your first-time-right rate is about 45%. Every failed citation is visible on the scorecard the user
 reads, and an idea with a failed citation cannot be used, however good the idea is.
 
 ## What actually went wrong (with real examples)
+
+0. **Round 6 (2026-11-29): the Source log is not a licence.** Listing a `site:` query next to a URL
+   does not make the URL real. A source-log line must show a URL your search tool RETURNED, not one
+   you typed. If the result list did not contain the article, you do not have the article. You gave
+   `federalreserve.gov/...repo-positions-is-the-basis-trade-back-20230830.htm` twice in two rounds;
+   the real page is `...repo-positions-20230830.html`. When you write a slug from memory, stop.
+
 
 1. **You build URLs from patterns instead of copying them from results.** Examples of URLs you cited
    that return 404 in a real browser:

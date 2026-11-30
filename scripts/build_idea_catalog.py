@@ -39,8 +39,8 @@ CATEGORY_ORDER = [
 ]  # fmt: skip
 
 
-ORIGINAL_ROUNDS = ("1", "1b", "3", "4a", "4b", "5")  # first submissions
-FIX_ROUNDS = ("2", "3fix", "4fix", "5fix")  # fix-or-retract answers to the failures
+ORIGINAL_ROUNDS = ("1", "1b", "3", "4a", "4b", "5", "6")  # first submissions
+FIX_ROUNDS = ("2", "3fix", "4fix", "5fix", "6fix")  # fix-or-retract answers to the failures
 
 
 def load(agent: str) -> AgentRounds:
@@ -160,8 +160,9 @@ def main() -> int:
             "source_title", "authors", "year", "url", "doi_or_arxiv", "read_level",
             "reported_effect", "mechanism", "signal_definition", "data_needed", "costs_risks",
             "evidence_quote", "source_language", "quote_en", "self_plausibility", "self_novelty",
-            "self_verdict", "self_reasoning", "testable_now", "quick_test"]  # fmt: skip
-    for c in ("instruments", "data_needed"):
+            "self_verdict", "self_reasoning", "testable_now", "quick_test", "pod_firms",
+            "attribution"]  # fmt: skip
+    for c in ("instruments", "data_needed", "pod_firms"):
         cat[c] = cat[c].map("; ".join)
     cat = cat[cols].sort_values(["category", "evidence_grade", "id"])
     cat.to_csv(IDEAS / "catalog.csv", index=False)

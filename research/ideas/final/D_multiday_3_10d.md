@@ -2,7 +2,7 @@
 
 # D_multiday_3_10d: Multi-day, 3-10 days
 
-79 ranked ideas (121 verified entries incl. duplicates), 6 rejected by peers. Rule: `src/ustalpha/ideas/ranking.py`.
+120 ranked ideas (162 verified entries incl. duplicates), 6 rejected by peers. Rule: `src/ustalpha/ideas/ranking.py`.
 
 
 ## Tier 1 (18)
@@ -28,7 +28,7 @@
 | 17 | CX-134 | Coupon-calendar carry in futures flies | 1/1/0 | 0.71 | B | 3-10 sessions | no | paid_other |  |  |  |
 | 18 | CX-203 | Volatility-conditioned SR3–OIS convexity wedge | 1/1/0 | 0.71 | B | 3-10 sessions | no | paid_other |  | GK-277, GK-271, GM-258, GK-274 |  |
 
-## Tier 2 (35)
+## Tier 2 (59)
 
 | # | id | idea | votes K/M/D | quality | grade | horizon | test now | data | our test | also covers | related (other books) |
 |---|---|---|---|---|---|---|---|---|---|---|---|
@@ -36,68 +36,109 @@
 | 2 | GK-315 | Split funding stress into credit versus rollover | 1/1/0 | 0.65 | C | 2-5 days | no | databento_buy |  |  |  |
 | 3 | GK-027 | Post-auction inventory is gone in three to five days | 0/2/0 | 0.62 | A | 3-5 sessions | ? | free |  |  |  |
 | 4 | GK-162 | Principal STRIPS trade richer and in larger size than coupon STRIPS | 0/2/0 | 0.62 | A | 5-20 sessions | no | bloomberg |  | GM-161, GK-187 |  |
-| 5 | GM-133 | STRIPS Reconstitution & Zero-Coupon Principal vs Coupon-Bond Convexity Arbitrage | 0/2/0 | 0.62 | A | 3-10 days | no | paid_other |  | GK-189 | CX-113, GK-188 |
-| 6 | GM-152 | BIS Hedge-Fund Swap-Spread RV Trade Sizing & De-Leveraging Cascade Indicator | 0/2/0 | 0.62 | A | 1-5 days | no | bloomberg |  |  | CL-015, GK-172, GK-173 |
-| 7 | GM-179 | Canadian CGB Basis-Trade Crowding ($51B/Month) as Cross-Market Global Basis Spillover Signal | 0/1/0 | 0.62 | A | 1-5 days | no | bloomberg |  |  |  |
-| 8 | GM-246 | Sponsored Cleared Repo MMF-to-Hedge-Fund Link as Funding-Tightness Accelerator | 0/1/0 | 0.62 | A | 2-10 days | no | free |  |  |  |
-| 9 | GM-248 | GSE Mid-Month Mortgage Cash-Cycle Repo Dip and Month-End Rebound | 0/2/0 | 0.62 | A | 5-10 days | yes | free |  |  | GK-306 |
-| 10 | GM-302 | Cash OTR Swap Spread vs CME Invoice Spread Balance-Sheet Migration Box | 0/1/0 | 0.62 | A | 3-10 days | no | bloomberg |  |  |  |
-| 11 | GM-306 | Buyback-Eligible & Index-Extension Double-Bid in Month-End Off-the-Run Treasuries | 0/1/0 | 0.62 | A | 1-4 days | no | paid_other |  |  | CL-014 |
-| 12 | GM-315 | Leading Unsecured-Tail-Breadth Trigger for FHLB Repo-to-Fed-Funds (SR1–ZQ) Compression | 0/1/0 | 0.62 | A | 3-10 days | yes | free |  |  |  |
-| 13 | CX-112 | Principal STRIPS demand and parent-bond float | 0/2/0 | 0.56 | B | 3-10 sessions | no | paid_other |  |  |  |
-| 14 | CX-114 | Age-matched TIPS residual against nominals | 0/2/0 | 0.56 | B | 3-10 sessions | no | paid_other |  |  |  |
-| 15 | CX-115 | Sovereign-risk gate for the inflation basis | 0/2/0 | 0.56 | B | 3-10 sessions | no | paid_other |  |  |  |
-| 16 | CX-116 | MMF reinvestment by bill maturity bucket | 1/1/1 | 0.56 | B | 3-10 sessions | no | paid_other |  | CX-215 |  |
-| 17 | CX-136 | Two-week repo cliff versus overnight gilt carry | 0/2/0 | 0.56 | B | 3-10 sessions | no | paid_other |  |  | CX-122 |
-| 18 | CX-139 | When-issued financing residue after auction concession | 0/2/0 | 0.56 | B | 3-5 sessions | no | paid_other |  |  |  |
-| 19 | CX-301 | Funding pressure after auction inventory clears | 0/1/0 | 0.56 | B | 3 sessions | no | databento_buy |  |  |  |
-| 20 | CX-311 | Long TIPS fire-sale discount versus a real-rate hedge | 0/1/0 | 0.56 | B | 3-5 sessions | no | paid_other |  |  |  |
-| 21 | GK-191 | JGB notional coupons differ, and a new bond can miss the issue cutoff | 0/2/0 | 0.56 | B | at auction and listing | no | free |  |  | GK-192, GK-194, GK-199 |
-| 22 | GK-400 | MBS contraction bid is the rally side of extension hedging | 0/1/0 | 0.56 | B | 1-5 days | no | bloomberg |  |  |  |
-| 23 | GK-406 | Hedge-fund repo financing doubled, so the basis breaks with the funding | 0/1/0 | 0.56 | B | 3-10 days | no | free |  |  |  |
-| 24 | GK-412 | Exit the basis in the contract with the crowded futures short when repo and margin both jump | 0/1/0 | 0.56 | B | 3-10 days | no | bloomberg |  |  |  |
-| 25 | GM-280 | Composite Money-Market Rate Deviation Index (O/N Repo + 1W FX Swap vs Policy Rate) | 0/2/0 | 0.56 | B | 1-5 days | no | paid_other |  |  |  |
-| 26 | GM-284 | Pension Inflation-Indexation Cap Driving Asymmetric Long-End Rate-Hedge Reduction | 0/2/0 | 0.56 | B | 2-10 days | yes | have_databento |  |  |  |
-| 27 | CL-017 | Basis trade at $830bn: futures roll and margin events as fragility triggers | 0/3/0 | 0.55 | A | 1-5 days | no | databento_buy |  |  | CX-126, GM-137 |
-| 28 | GM-183 | JGB 7-Year CTD Curve Kink Transfer to UST 7-Year / TY Deliverable Sector | 1/0/2 | 0.53 | A | 3-10 days | yes | free |  |  |  |
-| 29 | CX-109 | Relative free-float growth in 7s and 20s | 0/2/0 | 0.50 | C | 3-10 sessions | no | paid_other |  |  |  |
-| 30 | CX-121 | Funding-adjusted term-premium fly | 0/2/0 | 0.50 | C | 3-10 sessions | no | paid_other |  |  |  |
-| 31 | CX-124 | Cross-margin eligibility as a basis hurdle shock | 0/2/0 | 0.50 | C | 3-10 sessions | no | paid_other |  |  |  |
-| 32 | CX-208 | Fade stale dot anchoring between SEP releases | 0/2/0 | 0.50 | C | 3-10 sessions | no | paid_other |  |  | GM-264 |
-| 33 | GK-124 | Unexpected Treasury supply lifts Bund yields for about 10 days | 0/2/0 | 0.50 | C | about 10 days | no | paid_other |  |  | GK-125 |
-| 34 | GM-156 | eSLR Bank-Regulation Reform Catalyst for SOFR Swap-Spread Widening | 0/1/0 | 0.50 | C | 2-20 days | no | bloomberg |  |  |  |
-| 35 | GM-314 | Convenience-Yield-Regime Switch for US Treasury Supply Spillovers into Bunds and Long-End Divergence | 0/1/0 | 0.50 | C | 1-10 days | no | paid_other |  |  |  |
+| 5 | GK-571 | LDI forced selling priced about a 10 percent gilt discount | 0/0/0 | 0.62 | A | 2-10 sessions | no | have_databento |  |  |  |
+| 6 | GK-572 | Hedge funds waited for the bottom of the LDI fire sale | 0/0/0 | 0.62 | A | 3-10 sessions | yes | have_databento |  |  |  |
+| 7 | GM-133 | STRIPS Reconstitution & Zero-Coupon Principal vs Coupon-Bond Convexity Arbitrage | 0/2/0 | 0.62 | A | 3-10 days | no | paid_other |  | GK-189 | CX-113, GK-188 |
+| 8 | GM-152 | BIS Hedge-Fund Swap-Spread RV Trade Sizing & De-Leveraging Cascade Indicator | 0/2/0 | 0.62 | A | 1-5 days | no | bloomberg |  |  | CL-015, GK-172, GK-173 |
+| 9 | GM-179 | Canadian CGB Basis-Trade Crowding ($51B/Month) as Cross-Market Global Basis Spillover Signal | 0/1/0 | 0.62 | A | 1-5 days | no | bloomberg |  |  |  |
+| 10 | GM-246 | Sponsored Cleared Repo MMF-to-Hedge-Fund Link as Funding-Tightness Accelerator | 0/1/0 | 0.62 | A | 2-10 days | no | free |  |  |  |
+| 11 | GM-248 | GSE Mid-Month Mortgage Cash-Cycle Repo Dip and Month-End Rebound | 0/2/0 | 0.62 | A | 5-10 days | yes | free |  |  | GK-306 |
+| 12 | GM-302 | Cash OTR Swap Spread vs CME Invoice Spread Balance-Sheet Migration Box | 0/1/0 | 0.62 | A | 3-10 days | no | bloomberg |  |  |  |
+| 13 | GM-306 | Buyback-Eligible & Index-Extension Double-Bid in Month-End Off-the-Run Treasuries | 0/1/0 | 0.62 | A | 1-4 days | no | paid_other |  |  | CL-014 |
+| 14 | GM-315 | Leading Unsecured-Tail-Breadth Trigger for FHLB Repo-to-Fed-Funds (SR1–ZQ) Compression | 0/1/0 | 0.62 | A | 3-10 days | yes | free |  |  |  |
+| 15 | GM-401 | Hedge-Fund Treasury Cash-Futures Basis Trade at $830B Crowding Conditioner | 0/0/0 | 0.62 | A | 1-10 days (intraday unwind filter) | no | free |  |  |  |
+| 16 | GM-402 | Hedge-Fund Long Swap-Spread Arbitrage ($305B) & April 2025 Tariff Unwind Signal | 0/0/0 | 0.62 | A | 30-300 min (intraday unwind) to 5-15 days (mean reversion) | no | bloomberg |  |  |  |
+| 17 | GM-404 | Matched-Book Bilateral Repo Funding Advantage for OTR/OFR Cash RV Pods | 0/0/0 | 0.62 | A | 3-20 days | no | bloomberg |  |  |  |
+| 18 | GM-405 | Quarter-End SOFR Spike Driven by Hedge-Fund NCCB and Sponsored Repo Borrowing | 0/0/0 | 0.62 | A | 1-5 days | no | databento_buy |  |  |  |
+| 19 | GM-413 | Off-the-Run CTD Liquidity Kink vs Seasoned Non-Deliverable CUSIP Spread | 0/0/0 | 0.62 | A | 5-20 days | no | bloomberg |  |  |  |
+| 20 | GM-417 | Hedge-Fund Repo Leverage Distorting Fed Administered-Rate Pass-Through | 0/0/0 | 0.62 | A | 1-10 days | no | databento_buy |  |  |  |
+| 21 | GM-418 | Basis-Trade Fragility & Fed Intervention Backstop Asymmetry (Kashyap-Stein) | 0/0/0 | 0.62 | A | 1-5 days | no | free |  |  |  |
+| 22 | CL-101 | Basis cheapens for the incoming contract during the asset-manager roll | 0/0/0 | 0.56 | B | 2-10 days (roll window) | no | databento_buy |  |  |  |
+| 23 | CL-112 | Investment-fund share of auction allotments (10% -> 50%) as a hedge-fund absorption gauge | 0/0/0 | 0.56 | B | 1-10 days | yes | free |  |  |  |
+| 24 | CL-116 | Quarter-end: hedge funds shift into cleared repo, so basis financing jumps on reporting dates | 0/0/0 | 0.56 | B | 2-7 days | no | databento_buy |  |  |  |
+| 25 | CL-124 | Invoice spreads: the futures version of the swap-spread trade | 0/0/0 | 0.56 | B | 1-20 days | no | paid_other |  |  |  |
+| 26 | CX-112 | Principal STRIPS demand and parent-bond float | 0/2/0 | 0.56 | B | 3-10 sessions | no | paid_other |  |  |  |
+| 27 | CX-114 | Age-matched TIPS residual against nominals | 0/2/0 | 0.56 | B | 3-10 sessions | no | paid_other |  |  |  |
+| 28 | CX-115 | Sovereign-risk gate for the inflation basis | 0/2/0 | 0.56 | B | 3-10 sessions | no | paid_other |  |  |  |
+| 29 | CX-116 | MMF reinvestment by bill maturity bucket | 1/1/1 | 0.56 | B | 3-10 sessions | no | paid_other |  | CX-215 |  |
+| 30 | CX-136 | Two-week repo cliff versus overnight gilt carry | 0/2/0 | 0.56 | B | 3-10 sessions | no | paid_other |  |  | CX-122 |
+| 31 | CX-139 | When-issued financing residue after auction concession | 0/2/0 | 0.56 | B | 3-5 sessions | no | paid_other |  |  |  |
+| 32 | CX-301 | Funding pressure after auction inventory clears | 0/1/0 | 0.56 | B | 3 sessions | no | databento_buy |  |  |  |
+| 33 | CX-311 | Long TIPS fire-sale discount versus a real-rate hedge | 0/1/0 | 0.56 | B | 3-5 sessions | no | paid_other |  |  |  |
+| 34 | CX-435 | STRIPS client concentration as a reconstitution hurdle | 0/0/0 | 0.56 | B | 3–10 sessions | no | paid_other |  |  |  |
+| 35 | CX-455 | 20-year cash RV conditioned on estimated tradable float | 0/0/0 | 0.56 | B | 3–10 sessions | no | paid_other |  |  |  |
+| 36 | GK-191 | JGB notional coupons differ, and a new bond can miss the issue cutoff | 0/2/0 | 0.56 | B | at auction and listing | no | free |  |  | GK-192, GK-194, GK-199 |
+| 37 | GK-400 | MBS contraction bid is the rally side of extension hedging | 0/1/0 | 0.56 | B | 1-5 days | no | bloomberg |  |  |  |
+| 38 | GK-406 | Hedge-fund repo financing doubled, so the basis breaks with the funding | 0/1/0 | 0.56 | B | 3-10 days | no | free |  |  |  |
+| 39 | GK-412 | Exit the basis in the contract with the crowded futures short when repo and margin both jump | 0/1/0 | 0.56 | B | 3-10 days | no | bloomberg |  |  |  |
+| 40 | GK-503 | March 2020 basis traders sold about $173bn of cash Treasuries | 0/0/0 | 0.56 | B | 5-10 days in stress | no | paid_other |  |  |  |
+| 41 | GK-513 | April 2025 did not unwind the basis; March 2020 moved it about 100bp | 0/0/0 | 0.56 | B | 1-5 days | yes | free |  |  |  |
+| 42 | GK-515 | April 2025 swap-spread unwind added about 30bp to long yields | 0/0/0 | 0.56 | B | 3-10 days | no | bloomberg |  |  |  |
+| 43 | GK-520 | April 2025 off-the-run and TIPS liquidity broke harder than on-the-runs | 0/0/0 | 0.56 | B | 2-10 days | no | bloomberg |  |  |  |
+| 44 | GM-280 | Composite Money-Market Rate Deviation Index (O/N Repo + 1W FX Swap vs Policy Rate) | 0/2/0 | 0.56 | B | 1-5 days | no | paid_other |  |  |  |
+| 45 | GM-284 | Pension Inflation-Indexation Cap Driving Asymmetric Long-End Rate-Hedge Reduction | 0/2/0 | 0.56 | B | 2-10 days | yes | have_databento |  |  |  |
+| 46 | GM-457 | SOFR & Fed Funds Futures FOMC Meeting-Date Jump Residual Trade | 0/0/0 | 0.56 | B | 1-10 days | no | databento_buy |  |  |  |
+| 47 | CL-017 | Basis trade at $830bn: futures roll and margin events as fragility triggers | 0/3/0 | 0.55 | A | 1-5 days | no | databento_buy |  |  | CX-126, GM-137 |
+| 48 | GM-183 | JGB 7-Year CTD Curve Kink Transfer to UST 7-Year / TY Deliverable Sector | 1/0/2 | 0.53 | A | 3-10 days | yes | free |  |  |  |
+| 49 | CX-109 | Relative free-float growth in 7s and 20s | 0/2/0 | 0.50 | C | 3-10 sessions | no | paid_other |  |  |  |
+| 50 | CX-121 | Funding-adjusted term-premium fly | 0/2/0 | 0.50 | C | 3-10 sessions | no | paid_other |  |  |  |
+| 51 | CX-124 | Cross-margin eligibility as a basis hurdle shock | 0/2/0 | 0.50 | C | 3-10 sessions | no | paid_other |  |  |  |
+| 52 | CX-208 | Fade stale dot anchoring between SEP releases | 0/2/0 | 0.50 | C | 3-10 sessions | no | paid_other |  |  | GM-264 |
+| 53 | GK-124 | Unexpected Treasury supply lifts Bund yields for about 10 days | 0/2/0 | 0.50 | C | about 10 days | no | paid_other |  |  | GK-125 |
+| 54 | GK-509 | Overnight repo plus the 10-day pre-notice roll is the basis stress path | 0/0/0 | 0.50 | C | 1-10 days | yes | free |  |  |  |
+| 55 | GK-516 | 30-year swap spread at a record low as futures shorts jumped 375,000 TY equivalents | 0/0/0 | 0.50 | C | 1-3 weeks | no | bloomberg |  |  |  |
+| 56 | GK-566 | Euro 10s30s steepener clips show how fast hedge-fund curve risk is stopped | 0/0/0 | 0.50 | C | 5-20 sessions | yes | have_databento |  |  |  |
+| 57 | GK-576 | Medium-term trend CTAs lost 9.3 percent through April 2025 | 0/0/0 | 0.50 | C | 5 sessions | yes | have_databento |  |  |  |
+| 58 | GM-156 | eSLR Bank-Regulation Reform Catalyst for SOFR Swap-Spread Widening | 0/1/0 | 0.50 | C | 2-20 days | no | bloomberg |  |  |  |
+| 59 | GM-314 | Convenience-Yield-Regime Switch for US Treasury Supply Spillovers into Bunds and Long-End Divergence | 0/1/0 | 0.50 | C | 1-10 days | no | paid_other |  |  |  |
 
-## Tier 3 (26)
+## Tier 3 (43)
 
 | # | id | idea | votes K/M/D | quality | grade | horizon | test now | data | our test | also covers | related (other books) |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| 1 | GK-184 | Pre-auction cheapening costs Treasury 9 to 18bp of size | 0/1/1 | 0.47 | A | 2-5 sessions | no | bloomberg |  |  | CL-022, GM-078 |
-| 2 | GM-159 | Kernel Ridge Regression (KR) Nonparametric Discount-Curve CUSIP Residuals | 0/1/1 | 0.47 | A | 2-10 days | no | paid_other |  |  | GM-175 |
-| 3 | GK-203 | Foreign buying kept the 3y KTB future 5 ticks rich | 0/2/0 | 0.44 | D | several sessions to expiry | no | paid_other |  |  | GK-176 |
-| 4 | GK-284 | Lengthening official securities-lending of the CTD rebuilds the basis | 0/2/0 | 0.44 | D | 3-10 days | no | free |  |  | CX-087 |
-| 5 | GK-295 | Curve percentile fades fail when the center shifts | 0/2/0 | 0.44 | D | 2-10 days | yes | have_databento |  |  |  |
-| 6 | GM-269 | Tenor-Differentiated TGA Cash Drain (Bills vs Coupons Liquidity Absorption) | 0/1/0 | 0.44 | D | 2-5 days | yes | free |  |  | GK-408 |
-| 7 | CL-028 | Quarter-end balance-sheet cost pushes swap spreads more negative into reporting dates | 0/3/0 | 0.42 | C | 5-15 days | no | paid_other |  |  |  |
-| 8 | CX-247 | Hedge build before pension conversion and release afterward | 0/1/1 | 0.41 | B | 3-10 sessions | no | paid_other |  |  |  |
-| 9 | GK-208 | Korea 30y futures are cash-settled on two named bonds | 0/1/1 | 0.41 | B | until the next bond designation | no | free |  |  |  |
-| 10 | GM-257 | Overnight Benchmark Flatlining Regime as Front-End Basis Vol Collapse Indicator | 0/1/1 | 0.41 | B | 2-10 days | no | free |  |  |  |
-| 11 | GM-274 | Fast Time-Series Momentum in Bond Futures as Synthetic Long-Straddle Crisis Alpha | 0/1/1 | 0.41 | B | 2-10 days | yes | have_databento |  |  |  |
-| 12 | CX-303 | Deflation-floor repricing across seasoned TIPS | 0/1/0 | 0.36 | D | 3-5 sessions | no | paid_other |  |  |  |
-| 13 | CX-305 | Term-to-overnight refinancing migration before turns | 0/1/0 | 0.36 | D | 3 sessions | no | databento_buy |  |  |  |
-| 14 | CX-313 | Holiday calendar mismatch in SOFR versus Fed Funds futures | 0/1/0 | 0.36 | D | 3-7 sessions | no | paid_other |  |  |  |
-| 15 | CX-219 | Mutual-fund benchmark duration demand after cash allocation changes | 0/1/1 | 0.35 | C | 3-10 sessions | no | paid_other |  |  |  |
-| 16 | GK-201 | China basis books leave before delivery month; little of the open interest delivers | 0/1/1 | 0.35 | C | into the roll | no | paid_other |  |  | GK-192 |
-| 17 | GM-312 | Inflation-Vol & Swap-Spread-Jump Gated Swaption vs Treasury-Option Variance Premium Rotation | 0/0/1 | 0.33 | A | 5-21 days | no | paid_other |  |  |  |
-| 18 | CX-151 | Reopening path to target issue size | 0/1/1 | 0.29 | D | 3-10 sessions | no | paid_other |  |  |  |
-| 19 | CX-156 | China TL and UB basket aging threshold | 0/1/1 | 0.29 | D | 3-10 sessions | no | paid_other |  |  |  |
-| 20 | CX-239 | Funding wedge when a client cohort gains clearing access | 0/1/1 | 0.29 | D | 3-10 sessions | no | paid_other |  |  |  |
-| 21 | GK-090 | Inverted forwards are a crash option, not a path | 0/1/1 | 0.29 | D | 1-5 sessions | ? | bloomberg |  |  |  |
-| 22 | GK-202 | Trade the expected basis change separately from the static basis level | 0/1/1 | 0.29 | D | to the planned exit | no | paid_other |  | GK-288 | GK-302 |
-| 23 | GK-204 | Negative carry can eat a 5-tick Korea basis before expiry | 0/1/1 | 0.29 | D | to expiry or planned exit | no | paid_other |  |  | CX-118 |
-| 24 | GK-283 | BOJ fixed-rate purchase of the CTD breaks the basis | 0/1/1 | 0.29 | D | 1-5 days | no | free |  |  | CX-087 |
-| 25 | GK-289 | Reverse basis arb is slower because the short bond is hard | 0/1/1 | 0.29 | D | 2-10 days | no | bloomberg |  | GK-290 | CX-118 |
-| 26 | GM-276 | Swaption Forward-Rate Correlation Pricing RV (Bermudan / Mid-Curve Vol vs Realized Curve Correlation) | 0/0/1 | 0.20 | C | 3-15 days | no | paid_other |  |  |  |
+| 1 | GK-519 | About $688bn of short Treasuries is on-the-run, auction-cycle and curve RV | 0/0/0 | 0.49 | B | 1-3 days | no | paid_other |  |  |  |
+| 2 | GK-184 | Pre-auction cheapening costs Treasury 9 to 18bp of size | 0/1/1 | 0.47 | A | 2-5 sessions | no | bloomberg |  |  | CL-022, GM-078 |
+| 3 | GM-159 | Kernel Ridge Regression (KR) Nonparametric Discount-Curve CUSIP Residuals | 0/1/1 | 0.47 | A | 2-10 days | no | paid_other |  |  | GM-175 |
+| 4 | GK-203 | Foreign buying kept the 3y KTB future 5 ticks rich | 0/2/0 | 0.44 | D | several sessions to expiry | no | paid_other |  |  | GK-176 |
+| 5 | GK-284 | Lengthening official securities-lending of the CTD rebuilds the basis | 0/2/0 | 0.44 | D | 3-10 days | no | free |  |  | CX-087 |
+| 6 | GK-295 | Curve percentile fades fail when the center shifts | 0/2/0 | 0.44 | D | 2-10 days | yes | have_databento |  |  |  |
+| 7 | GK-575 | Short-horizon CTA Treasury trades hold under ten days and often one to three | 0/0/0 | 0.44 | D | 1-3 sessions | yes | have_databento |  |  |  |
+| 8 | GM-269 | Tenor-Differentiated TGA Cash Drain (Bills vs Coupons Liquidity Absorption) | 0/1/0 | 0.44 | D | 2-5 days | yes | free |  |  | GK-408 |
+| 9 | GM-427 | Capula Fixed-Income RV Paired with Crisis-Alpha Tail Protection | 0/0/0 | 0.44 | D | 1-10 days | yes | have_databento |  |  |  |
+| 10 | GM-459 | Ardea Pure-Play Developed-Market Swaps vs Sovereign Cash RV | 0/0/0 | 0.44 | D | 5-20 days | no | bloomberg |  |  |  |
+| 11 | CL-028 | Quarter-end balance-sheet cost pushes swap spreads more negative into reporting dates | 0/3/0 | 0.42 | C | 5-15 days | no | paid_other |  |  |  |
+| 12 | GK-521 | Repo-financed steepeners and flatteners sit beside the basis and the swap book | 0/0/0 | 0.42 | C | 3-15 days | yes | free |  |  |  |
+| 13 | GK-555 | Reserve-management purchase calendar as a front-end liquidity event | 0/0/0 | 0.42 | C | 1-3 sessions | yes | free |  |  |  |
+| 14 | CX-247 | Hedge build before pension conversion and release afterward | 0/1/1 | 0.41 | B | 3-10 sessions | no | paid_other |  |  |  |
+| 15 | GK-208 | Korea 30y futures are cash-settled on two named bonds | 0/1/1 | 0.41 | B | until the next bond designation | no | free |  |  |  |
+| 16 | GM-257 | Overnight Benchmark Flatlining Regime as Front-End Basis Vol Collapse Indicator | 0/1/1 | 0.41 | B | 2-10 days | no | free |  |  |  |
+| 17 | GM-274 | Fast Time-Series Momentum in Bond Futures as Synthetic Long-Straddle Crisis Alpha | 0/1/1 | 0.41 | B | 2-10 days | yes | have_databento |  |  |  |
+| 18 | CX-441 | Caxton's reported U.S. Treasury steepening trade | 0/0/0 | 0.38 | E | 3–10 sessions | no | databento_buy |  |  |  |
+| 19 | CX-303 | Deflation-floor repricing across seasoned TIPS | 0/1/0 | 0.36 | D | 3-5 sessions | no | paid_other |  |  |  |
+| 20 | CX-305 | Term-to-overnight refinancing migration before turns | 0/1/0 | 0.36 | D | 3 sessions | no | databento_buy |  |  |  |
+| 21 | CX-313 | Holiday calendar mismatch in SOFR versus Fed Funds futures | 0/1/0 | 0.36 | D | 3-7 sessions | no | paid_other |  |  |  |
+| 22 | CX-404 | Garda's segmented sovereign-market relative value | 0/0/0 | 0.36 | D | 3–5 sessions | no | paid_other |  |  |  |
+| 23 | CX-405 | Citadel fixed-income cash, swap and inflation relative value | 0/0/0 | 0.36 | D | 5–10 sessions | no | bloomberg |  |  |  |
+| 24 | CX-410 | LMR's disclosed G10 and U.S. mortgage relative-value universe | 0/0/0 | 0.36 | D | 3–7 sessions | no | paid_other |  |  |  |
+| 25 | CX-412 | Verition's U.S. swap and Treasury curve book | 0/0/0 | 0.36 | D | 3–5 sessions | no | bloomberg |  |  |  |
+| 26 | CX-433 | Hudson Bay's cross-currency rates strategy family | 0/0/0 | 0.36 | D | 3–5 sessions | no | bloomberg |  |  |  |
+| 27 | CX-437 | Full-allotment standing repo and the priced turn | 0/0/0 | 0.36 | D | 3–10 sessions | no | databento_buy |  |  |  |
+| 28 | CX-438 | Invoice swap spread with the hedge date aligned to delivery | 0/0/0 | 0.36 | D | 3–10 sessions | no | bloomberg |  |  |  |
+| 29 | CX-462 | Bills versus matched SOFR after a local supply shock | 0/0/0 | 0.36 | D | 3–10 sessions | no | bloomberg |  |  |  |
+| 30 | GK-518 | Invoice spread replaces the cash leg with the Treasury future | 0/0/0 | 0.36 | D | 2-10 days | no | bloomberg |  |  |  |
+| 31 | GK-581 | Millennium 5 percent drawdown halves risk; 7.5 percent winds the pod down | 0/0/0 | 0.36 | D | 3 sessions | yes | have_databento |  |  |  |
+| 32 | CX-219 | Mutual-fund benchmark duration demand after cash allocation changes | 0/1/1 | 0.35 | C | 3-10 sessions | no | paid_other |  |  |  |
+| 33 | GK-201 | China basis books leave before delivery month; little of the open interest delivers | 0/1/1 | 0.35 | C | into the roll | no | paid_other |  |  | GK-192 |
+| 34 | GM-312 | Inflation-Vol & Swap-Spread-Jump Gated Swaption vs Treasury-Option Variance Premium Rotation | 0/0/1 | 0.33 | A | 5-21 days | no | paid_other |  |  |  |
+| 35 | CX-151 | Reopening path to target issue size | 0/1/1 | 0.29 | D | 3-10 sessions | no | paid_other |  |  |  |
+| 36 | CX-156 | China TL and UB basket aging threshold | 0/1/1 | 0.29 | D | 3-10 sessions | no | paid_other |  |  |  |
+| 37 | CX-239 | Funding wedge when a client cohort gains clearing access | 0/1/1 | 0.29 | D | 3-10 sessions | no | paid_other |  |  |  |
+| 38 | GK-090 | Inverted forwards are a crash option, not a path | 0/1/1 | 0.29 | D | 1-5 sessions | ? | bloomberg |  |  |  |
+| 39 | GK-202 | Trade the expected basis change separately from the static basis level | 0/1/1 | 0.29 | D | to the planned exit | no | paid_other |  | GK-288 | GK-302 |
+| 40 | GK-204 | Negative carry can eat a 5-tick Korea basis before expiry | 0/1/1 | 0.29 | D | to expiry or planned exit | no | paid_other |  |  | CX-118 |
+| 41 | GK-283 | BOJ fixed-rate purchase of the CTD breaks the basis | 0/1/1 | 0.29 | D | 1-5 days | no | free |  |  | CX-087 |
+| 42 | GK-289 | Reverse basis arb is slower because the short bond is hard | 0/1/1 | 0.29 | D | 2-10 days | no | bloomberg |  | GK-290 | CX-118 |
+| 43 | GM-276 | Swaption Forward-Rate Correlation Pricing RV (Bermudan / Mid-Curve Vol vs Realized Curve Correlation) | 0/0/1 | 0.20 | C | 3-15 days | no | paid_other |  |  |  |
 
 ## Rejected by peers (6)
 

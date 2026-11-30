@@ -10,6 +10,7 @@ Injected at the top of every brief. Claude updates it after each round.
 | 4 (2026-11-29) | 112 | 112/112 (13 confirmed by hand or archive.org) | papers + European languages |
 | 5 (2026-11-29) | 15 new + 448 reviews + 57 re-tags | 14/15 (CX-308: CME PDF, text not checkable) | strict, specific reviews; 58 of your ideas are tier 1 in the final list |
 | repo review (2026-11-29) | 23 findings | most precise review: found the optimizer sign error, the conditioner re-tag bug and the gate ordering; most findings fixed |
+| 6, hedge-fund pods (2026-11-29) | 62 | 61/62 first time (8 by hand or archive), 62/62 after fixes | best firm map (35 firms, dated episodes, shareholder reports, pension filings); found two verifier bugs (PDFs cut at page 80, AES-encrypted PDFs unreadable), both fixed |
 
 ## Keep doing
 - Citations exactly as found; DOIs that resolve; quotes copied from the page.

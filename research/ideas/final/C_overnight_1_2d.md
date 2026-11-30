@@ -2,7 +2,7 @@
 
 # C_overnight_1_2d: Overnight to 2 days
 
-62 ranked ideas (78 verified entries incl. duplicates), 5 rejected by peers. Rule: `src/ustalpha/ideas/ranking.py`.
+81 ranked ideas (97 verified entries incl. duplicates), 5 rejected by peers. Rule: `src/ustalpha/ideas/ranking.py`.
 
 
 ## Tier 1 (18)
@@ -28,7 +28,7 @@
 | 17 | GK-166 | A SOMA fail replaces the lending fee with GC plus the fails charge | 0/2/0 | 0.70 | A | overnight | no | free |  |  | CX-120 |
 | 18 | GM-136 | Hedge Fund Swap-Spread Arbitrage Footprint ($305B) Unwind Fragility Signal | 0/2/0 | 0.70 | A | 1-3 days | no | bloomberg |  |  | CL-015, GK-001, GK-173 |
 
-## Tier 2 (29)
+## Tier 2 (39)
 
 | # | id | idea | votes K/M/D | quality | grade | horizon | test now | data | our test | also covers | related (other books) |
 |---|---|---|---|---|---|---|---|---|---|---|---|
@@ -38,49 +38,68 @@
 | 4 | GM-242 | FICC DVP vs GCF Repo Percentile Dispersion (10th-90th Tail) Collateral Scarcity Signal | 0/1/0 | 0.62 | A | 1-5 days | yes | free |  |  | CX-253 |
 | 5 | GM-249 | FICC GCF Repo (Treasury vs Agency MBS Collateral Spread) Interdealer Stress Signal | 0/1/0 | 0.62 | A | 1-3 days | no | free |  |  | GM-243 |
 | 6 | GK-009 | Quarter-end SOFR spike up to 25bp | 1/0/2 | 0.60 | A | 1 session, quarter-end turn | ? | free |  |  | CL-018, GK-015 |
-| 7 | CX-119 | Hedging demand by eligible bond per free float | 0/2/0 | 0.56 | B | 1-2 sessions | no | paid_other |  |  |  |
-| 8 | CX-218 | Repo liquidity premium after an IORB change | 0/2/0 | 0.56 | B | 1-2 sessions | no | paid_other |  |  |  |
-| 9 | CX-232 | Weight the dollar turn by vulnerable foreign G-SIB capacity | 0/2/0 | 0.56 | B | 1-2 sessions | no | paid_other |  |  | GK-010 |
-| 10 | CX-236 | Effective-date cliff in private paper versus Treasury bills | 0/2/0 | 0.56 | B | 1-2 sessions | no | paid_other |  |  |  |
-| 11 | CX-240 | CCP margin shock in the SR1–ZQ basis | 0/2/0 | 0.56 | B | 1-2 sessions around implementation | no | paid_other |  |  |  |
-| 12 | CX-244 | Funding relief shifted across days within one reserve cycle | 0/2/0 | 0.56 | B | 1-2 sessions | no | databento_buy |  |  |  |
-| 13 | CX-246 | Overnight versus tomorrow-next collateral specialness | 0/2/0 | 0.56 | B | 1-2 sessions | no | paid_other |  |  |  |
-| 14 | CX-252 | Mortgage spread residual after stripping refinancing option value | 0/2/0 | 0.56 | B | 1-2 sessions | no | bloomberg |  |  |  |
-| 15 | GK-192 | JGB delivery option dies five business days before the 20th | 0/2/0 | 0.56 | B | known clock | no | free |  |  | GK-191, GK-201 |
-| 16 | GK-313 | WSJ topic attention as a slow rates-regime input | 0/2/0 | 0.56 | B | 1-5 days | no | paid_other |  |  |  |
-| 17 | GK-404 | Fade only the sponsored-mix slice of the quarter-end SOFR jump | 0/1/0 | 0.56 | B | 1-2 sessions | no | free |  |  | CL-018 |
-| 18 | GK-405 | Split the quarter-end EFFR sign by FHLB lending versus FBO borrowing | 0/1/0 | 0.56 | B | 1-3 sessions | yes | free |  |  |  |
-| 19 | GM-256 | Fiscal Expansion Shock Amplified by Leveraged LDI/Pension Forced Long-End Selling | 0/2/0 | 0.56 | B | 1-4 days | yes | have_databento |  |  |  |
-| 20 | GM-164 | Cross-Contract CTD Split Turning the Bond Futures Roll Into an ASW Curve RV Trade | 0/1/0 | 0.51 | D | 1-5 days | no | bloomberg |  |  | CL-030 |
-| 21 | CX-129 | First-position-day delivery survivor filter | 0/2/0 | 0.50 | C | 1-2 sessions | no | paid_other |  |  |  |
-| 22 | CX-140 | Supply guidance credibility in futures curves | 0/2/0 | 0.50 | C | 1-2 sessions | no | paid_other |  |  |  |
-| 23 | CX-217 | Stablecoin headline without matching issuance | 0/2/0 | 0.50 | C | 1-2 sessions | no | paid_other |  |  |  |
-| 24 | GK-007 | TIPS liquidity-premium jump versus nominals | 0/2/0 | 0.50 | C | 1 session | ? | bloomberg |  |  | GM-140 |
-| 25 | GK-024 | Dealers absorbed basis risk from hedge funds after eSLR | 0/2/0 | 0.50 | C | 1 session | ? | free |  |  |  |
-| 26 | GK-194 | JGB deliverable file updates when the next bond is issued | 0/2/0 | 0.50 | C | auction day | no | free |  | GK-199 | GK-191 |
-| 27 | GK-272 | Do not put quarter-end SOFR spikes into the SR3 curve model | 1/0/1 | 0.50 | C | 1 session | no | free |  |  | CL-019 |
-| 28 | GK-273 | A 282bp SOFR spike barely reaches compounded SR3 | 0/2/0 | 0.50 | C | 1-2 sessions | no | databento_buy |  |  | CL-019 |
-| 29 | GM-261 | Option-Implied Equity Left-Tail Jump Risk Predicting Treasury Bond Excess Returns | 0/2/0 | 0.50 | C | 1-5 days | yes | free |  |  | GM-075 |
+| 7 | CL-123 | Basis trade's three kill switches: basis widening, futures margin hikes, repo disruptions | 0/0/0 | 0.56 | B | 1-5 days | yes | have_databento |  |  |  |
+| 8 | CX-119 | Hedging demand by eligible bond per free float | 0/2/0 | 0.56 | B | 1-2 sessions | no | paid_other |  |  |  |
+| 9 | CX-218 | Repo liquidity premium after an IORB change | 0/2/0 | 0.56 | B | 1-2 sessions | no | paid_other |  |  |  |
+| 10 | CX-232 | Weight the dollar turn by vulnerable foreign G-SIB capacity | 0/2/0 | 0.56 | B | 1-2 sessions | no | paid_other |  |  | GK-010 |
+| 11 | CX-236 | Effective-date cliff in private paper versus Treasury bills | 0/2/0 | 0.56 | B | 1-2 sessions | no | paid_other |  |  |  |
+| 12 | CX-240 | CCP margin shock in the SR1–ZQ basis | 0/2/0 | 0.56 | B | 1-2 sessions around implementation | no | paid_other |  |  |  |
+| 13 | CX-244 | Funding relief shifted across days within one reserve cycle | 0/2/0 | 0.56 | B | 1-2 sessions | no | databento_buy |  |  |  |
+| 14 | CX-246 | Overnight versus tomorrow-next collateral specialness | 0/2/0 | 0.56 | B | 1-2 sessions | no | paid_other |  |  |  |
+| 15 | CX-252 | Mortgage spread residual after stripping refinancing option value | 0/2/0 | 0.56 | B | 1-2 sessions | no | bloomberg |  |  |  |
+| 16 | CX-422 | Long swap-spread inventory after the April 2025 unwind | 0/0/0 | 0.56 | B | 1–2 sessions | no | bloomberg |  |  |  |
+| 17 | GK-192 | JGB delivery option dies five business days before the 20th | 0/2/0 | 0.56 | B | known clock | no | free |  |  | GK-191, GK-201 |
+| 18 | GK-313 | WSJ topic attention as a slow rates-regime input | 0/2/0 | 0.56 | B | 1-5 days | no | paid_other |  |  |  |
+| 19 | GK-404 | Fade only the sponsored-mix slice of the quarter-end SOFR jump | 0/1/0 | 0.56 | B | 1-2 sessions | no | free |  |  | CL-018 |
+| 20 | GK-405 | Split the quarter-end EFFR sign by FHLB lending versus FBO borrowing | 0/1/0 | 0.56 | B | 1-3 sessions | yes | free |  |  |  |
+| 21 | GK-558 | September 2019 FBO reserve floor as the template for a SOFR spike | 0/0/0 | 0.56 | B | 1-5 sessions | yes | free |  |  |  |
+| 22 | GM-256 | Fiscal Expansion Shock Amplified by Leveraged LDI/Pension Forced Long-End Selling | 0/2/0 | 0.56 | B | 1-4 days | yes | have_databento |  |  |  |
+| 23 | GK-568 | Monday weekly Treasury straddles for weekend gap risk | 0/0/0 | 0.51 | D | Friday close to Monday expiry | no | databento_buy |  |  |  |
+| 24 | GM-164 | Cross-Contract CTD Split Turning the Bond Futures Roll Into an ASW Curve RV Trade | 0/1/0 | 0.51 | D | 1-5 days | no | bloomberg |  |  | CL-030 |
+| 25 | GM-426 | Garda Capital Partners Developed-Market Sovereign & Interest-Rate Disparity FIRV | 0/0/0 | 0.51 | D | 1-5 days (or 30-180 min intraday) | yes | have_databento |  |  |  |
+| 26 | CL-105 | eSLR / bank-capital headlines move swap spreads because pods pre-position for them | 0/0/0 | 0.50 | C | 1-5 days | no | paid_other |  |  |  |
+| 27 | CX-129 | First-position-day delivery survivor filter | 0/2/0 | 0.50 | C | 1-2 sessions | no | paid_other |  |  |  |
+| 28 | CX-140 | Supply guidance credibility in futures curves | 0/2/0 | 0.50 | C | 1-2 sessions | no | paid_other |  |  |  |
+| 29 | CX-217 | Stablecoin headline without matching issuance | 0/2/0 | 0.50 | C | 1-2 sessions | no | paid_other |  |  |  |
+| 30 | GK-007 | TIPS liquidity-premium jump versus nominals | 0/2/0 | 0.50 | C | 1 session | ? | bloomberg |  |  | GM-140 |
+| 31 | GK-024 | Dealers absorbed basis risk from hedge funds after eSLR | 0/2/0 | 0.50 | C | 1 session | ? | free |  |  |  |
+| 32 | GK-194 | JGB deliverable file updates when the next bond is issued | 0/2/0 | 0.50 | C | auction day | no | free |  | GK-199 | GK-191 |
+| 33 | GK-272 | Do not put quarter-end SOFR spikes into the SR3 curve model | 1/0/1 | 0.50 | C | 1 session | no | free |  |  | CL-019 |
+| 34 | GK-273 | A 282bp SOFR spike barely reaches compounded SR3 | 0/2/0 | 0.50 | C | 1-2 sessions | no | databento_buy |  |  | CL-019 |
+| 35 | GK-551 | Fade the September-style quarter-end SOFR spike after the print | 0/0/0 | 0.50 | C | 1-3 sessions | yes | free |  |  |  |
+| 36 | GK-552 | Do not treat the SRF as a cap on hedge-fund repo | 0/0/0 | 0.50 | C | 1-2 sessions | yes | free |  |  |  |
+| 37 | GK-564 | Do not fade a same-day jump in top-left rates vol | 0/0/0 | 0.50 | C | 1-3 sessions | no | bloomberg |  |  |  |
+| 38 | GK-578 | MBS convexity hedging buys Treasuries, futures, receive-fixed swaps and receivers | 0/0/0 | 0.50 | C | 1 session | yes | have_databento |  |  |  |
+| 39 | GM-261 | Option-Implied Equity Left-Tail Jump Risk Predicting Treasury Bond Excess Returns | 0/2/0 | 0.50 | C | 1-5 days | yes | free |  |  | GM-075 |
 
-## Tier 3 (15)
+## Tier 3 (24)
 
 | # | id | idea | votes K/M/D | quality | grade | horizon | test now | data | our test | also covers | related (other books) |
 |---|---|---|---|---|---|---|---|---|---|---|---|
 | 1 | GK-260 | Stable foreign tri-party pullback, larger quarter-end SOFR jump | 0/1/1 | 0.47 | A | 1-2 sessions | yes | free |  |  | CL-018, GK-010 |
 | 2 | GK-264 | Bill issuance pushes repo less than coupon issuance | 0/1/1 | 0.47 | A | 1 session | yes | free |  |  |  |
-| 3 | CX-141 | New bond blocked from the near delivery basket | 0/2/0 | 0.44 | D | 1-2 sessions | no | paid_other |  |  |  |
-| 4 | GK-019 | Mid-month and month-end cash needs above $800 billion | 0/2/0 | 0.44 | D | 1-3 sessions before the 15th and month-end | ? | free |  |  | CX-213, GK-278 |
-| 5 | GM-177 | QuantLib-Python Treasury Futures CTD & Implied-Repo Valuation Pipeline | 0/1/0 | 0.44 | D | intraday/daily pricing engine | no | bloomberg |  |  |  |
-| 6 | GK-017 | Heavy settlement-day SOFR spike fades the next session | 0/1/1 | 0.42 | C | 1 session | ? | free |  |  |  |
-| 7 | GK-280 | Post-QT SOMA reinvestment buys Treasury bills | 0/1/1 | 0.40 | A | 1-3 days | no | free |  |  | GM-138 |
-| 8 | CX-302 | Cash buybacks that tighten the borrowable float | 0/1/0 | 0.36 | D | 1-2 sessions | no | paid_other |  |  |  |
-| 9 | GK-411 | Afternoon SRF take-up forecasts the next session’s SOFR, not today’s fix | 0/1/0 | 0.36 | D | 1-2 sessions | yes | free |  |  |  |
-| 10 | GK-200 | The 10y China future tracked the 7y because that was the CTD | 0/1/1 | 0.35 | C | while the CTD regime lasts | no | paid_other |  |  | GK-066, GK-210 |
-| 11 | GK-306 | GSE cash around the 18th leans against settlement SOFR | 0/1/1 | 0.29 | D | 1 session | yes | free |  |  | GM-248 |
-| 12 | GK-303 | China tax-day repo premium around the 15th | 0/1/1 | 0.23 | E | 1-2 sessions | yes | free |  |  | CX-213 |
-| 13 | CX-130 | Delivery-date invoice swap box | 0/1/1 | 0.21 | D | 1-2 sessions | no | paid_other |  |  |  |
-| 14 | GK-301 | Korean CD up while KTB yields fall is a local funding split | 0/1/1 | 0.15 | E | 1 session | yes | free |  |  |  |
-| 15 | CX-312 | Customer absorption after a Treasury reopening | 0/0/1 | 0.06 | D | 1 session | no | paid_other |  |  |  |
+| 3 | CL-107 | Crowded steepeners and short-vol get stopped out together: curve-shock continuation | 0/0/0 | 0.44 | D | 1-3 days | yes | have_databento |  |  |  |
+| 4 | CL-119 | Leveraged funds' record SR3 net short against record dealer longs (June 2026) | 0/0/0 | 0.44 | D | 1-5 days | no | databento_buy |  |  |  |
+| 5 | CX-141 | New bond blocked from the near delivery basket | 0/2/0 | 0.44 | D | 1-2 sessions | no | paid_other |  |  |  |
+| 6 | GK-019 | Mid-month and month-end cash needs above $800 billion | 0/2/0 | 0.44 | D | 1-3 sessions before the 15th and month-end | ? | free |  |  | CX-213, GK-278 |
+| 7 | GK-580 | Record meeting-date fed-funds open interest and SOFR call spreads | 0/0/0 | 0.44 | D | 1-3 sessions into the decision | no | databento_buy |  |  |  |
+| 8 | GM-177 | QuantLib-Python Treasury Futures CTD & Implied-Repo Valuation Pipeline | 0/1/0 | 0.44 | D | intraday/daily pricing engine | no | bloomberg |  |  |  |
+| 9 | GM-431 | Balyasny (BAM) 40-Team Fixed Income & Macro Multi-Style Pod Diversification | 0/0/0 | 0.44 | D | intraday to multiday ensemble | yes | have_databento |  |  |  |
+| 10 | GM-432 | Millennium Fixed-Income Multi-Pod Coverage (Rates, Macro, Mortgages, ABS) | 0/0/0 | 0.44 | D | 1-2 days | yes | have_databento |  |  |  |
+| 11 | GK-017 | Heavy settlement-day SOFR spike fades the next session | 0/1/1 | 0.42 | C | 1 session | ? | free |  |  |  |
+| 12 | GK-556 | December 2025 SRF full-allotment change as a turn-volatility break | 0/0/0 | 0.42 | C | 1 session | yes | free |  |  |  |
+| 13 | GK-280 | Post-QT SOMA reinvestment buys Treasury bills | 0/1/1 | 0.40 | A | 1-3 days | no | free |  |  | GM-138 |
+| 14 | CX-403 | Basis re-entry after an observed market-function intervention | 0/0/0 | 0.38 | E | 1–2 sessions | no | paid_other |  |  |  |
+| 15 | CX-302 | Cash buybacks that tighten the borrowable float | 0/1/0 | 0.36 | D | 1-2 sessions | no | paid_other |  |  |  |
+| 16 | CX-447 | BlueCrest's option-based curve construction | 0/0/0 | 0.36 | D | 1–2 sessions | no | databento_buy |  |  |  |
+| 17 | CX-456 | Verition front-end RV with one meeting removed | 0/0/0 | 0.36 | D | 1–2 sessions | no | databento_buy |  |  |  |
+| 18 | GK-411 | Afternoon SRF take-up forecasts the next session’s SOFR, not today’s fix | 0/1/0 | 0.36 | D | 1-2 sessions | yes | free |  |  |  |
+| 19 | GK-200 | The 10y China future tracked the 7y because that was the CTD | 0/1/1 | 0.35 | C | while the CTD regime lasts | no | paid_other |  |  | GK-066, GK-210 |
+| 20 | GK-306 | GSE cash around the 18th leans against settlement SOFR | 0/1/1 | 0.29 | D | 1 session | yes | free |  |  | GM-248 |
+| 21 | GK-303 | China tax-day repo premium around the 15th | 0/1/1 | 0.23 | E | 1-2 sessions | yes | free |  |  | CX-213 |
+| 22 | CX-130 | Delivery-date invoice swap box | 0/1/1 | 0.21 | D | 1-2 sessions | no | paid_other |  |  |  |
+| 23 | GK-301 | Korean CD up while KTB yields fall is a local funding split | 0/1/1 | 0.15 | E | 1 session | yes | free |  |  |  |
+| 24 | CX-312 | Customer absorption after a Treasury reopening | 0/0/1 | 0.06 | D | 1 session | no | paid_other |  |  |  |
 
 ## Rejected by peers (5)
 

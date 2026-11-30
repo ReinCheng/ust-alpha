@@ -13,6 +13,9 @@ fly, basis, cash-RV and STIR books. Any live trading is the user's decision and 
 - Idea hunt, five rounds: 735 verified ideas, every one peer-reviewed, ranked per book
   (`notebooks/03_final_idea_list.ipynb`). Ten exploratory quick tests (`notebooks/02_r3_quicktests.ipynb`).
 - Repository review by all three workers (`research/repo_review/`), fixes applied.
+- Round 6: what hedge-fund pods trade in US rates, same brief for all four researchers; 177 verified
+  objects, synthesis in `research/pods/README.md`, tables in `notebooks/04_pod_strategies.ipynb`.
+  Not yet cross-reviewed, so round-6 objects are not in tier 1.
 
 ## Next phase: from ranked ideas to tested signals
 Order agreed from the three repository reviews. Nothing in steps 3-6 counts as evidence until steps

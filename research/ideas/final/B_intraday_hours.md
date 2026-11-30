@@ -2,7 +2,7 @@
 
 # B_intraday_hours: Intraday, 1 hour to end of session
 
-10 ranked ideas (15 verified entries incl. duplicates), 3 rejected by peers. Rule: `src/ustalpha/ideas/ranking.py`.
+18 ranked ideas (23 verified entries incl. duplicates), 3 rejected by peers. Rule: `src/ustalpha/ideas/ranking.py`.
 
 
 ## Tier 1 (4)
@@ -14,21 +14,29 @@
 | 3 | GK-263 | Coupon-issuance beta of TGCR rises as Fed liquidity falls | 2/0/0 | 0.93 | A | 30-180 | yes | free |  |  | CX-018 |
 | 4 | GM-307 | Intraday 2x2 Unwind Classifier: Separating Leveraged Swap-Spread vs Basis-Trade Liquidations | 0/1/0 | 0.70 | A | 30-180 | no | bloomberg |  |  |  |
 
-## Tier 2 (2)
+## Tier 2 (8)
 
 | # | id | idea | votes K/M/D | quality | grade | horizon | test now | data | our test | also covers | related (other books) |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| 1 | GM-305 | MBS Negative-Convexity Paying Flow in 10Y SOFR Swap Spreads and 2s10s Steepeners | 0/1/0 | 0.62 | A | 30-120 | no | bloomberg |  |  |  |
-| 2 | GM-250 | Eris SOFR Swap Futures vs CME Treasury Futures DV01-Neutral Invoice Spread | 0/1/0 | 0.51 | D | 15-120 | no | databento_buy |  |  |  |
+| 1 | GM-416 | MBS Convexity-Hedging Selloff Amplifier in 10Y Swaps and Treasury Futures | 0/0/0 | 0.70 | A | 30-180 min | yes | have_databento |  |  |  |
+| 2 | GM-305 | MBS Negative-Convexity Paying Flow in 10Y SOFR Swap Spreads and 2s10s Steepeners | 0/1/0 | 0.62 | A | 30-120 | no | bloomberg |  |  |  |
+| 3 | GK-567 | CPI, FOMC and NFP days carry the Treasury weekly-option flow | 0/0/0 | 0.57 | C | event session, about 5-390 minutes | yes | databento_buy |  |  |  |
+| 4 | GM-440 | CTA Structural Short-Treasury Regime & Flight-to-Quality Short-Covering Squeeze | 0/0/0 | 0.57 | C | 30-180 min (up to 3 days) | yes | have_databento |  |  |  |
+| 5 | GK-573 | Mini-budget day: 25bp in thirty minutes and a thinner gilt future | 0/0/0 | 0.56 | B | 30-120 minutes | yes | have_databento |  |  |  |
+| 6 | GM-250 | Eris SOFR Swap Futures vs CME Treasury Futures DV01-Neutral Invoice Spread | 0/1/0 | 0.51 | D | 15-120 | no | databento_buy |  |  |  |
+| 7 | GM-428 | Walleye Capital Interest-Rate Market Making & Rates Volatility Arbitrage | 0/0/0 | 0.51 | D | 15-180 min | no | databento_buy |  |  |  |
+| 8 | GM-461 | Treasury Cheapness vs Swaps Distorting Credit-Spread Hedging Flows | 0/0/0 | 0.50 | C | 60-240 min | no | bloomberg |  |  |  |
 
-## Tier 3 (4)
+## Tier 3 (6)
 
 | # | id | idea | votes K/M/D | quality | grade | horizon | test now | data | our test | also covers | related (other books) |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| 1 | GM-167 | Interdealer Swaps Electronification Narrowing Execution Drag on Packaged Switches & Flies | 0/1/1 | 0.36 | D | 15-120 | no | bloomberg |  |  | GM-087 |
-| 2 | CL-021 | RMP coupon allocation: operation-day pressure in the 0-3y sector | 0/2/1 | 0.26 | D | 60-240 | yes | have_databento |  |  |  |
-| 3 | GK-316 | SOFR 99th percentile through IORB flags same-day stress | 0/1/1 | 0.15 | E | 30-180 | yes | free |  |  | CX-253 |
-| 4 | GM-268 | MBS Convexity Hedging Spillover into the Futures Leg of the Treasury Cash-Futures Basis | 0/0/1 | 0.15 | E | 30-240 | no | paid_other |  |  |  |
+| 1 | CL-111 | Named basis-trade platforms also trade auctions and small price gaps | 0/0/0 | 0.44 | D | 2 hours to 1 day | yes | have_databento |  |  |  |
+| 2 | GM-434 | Point72 Idiosyncratic Global Macro & Rates Pod Expansion | 0/0/0 | 0.44 | D | 30-240 min | yes | have_databento |  |  |  |
+| 3 | GM-167 | Interdealer Swaps Electronification Narrowing Execution Drag on Packaged Switches & Flies | 0/1/1 | 0.36 | D | 15-120 | no | bloomberg |  |  | GM-087 |
+| 4 | CL-021 | RMP coupon allocation: operation-day pressure in the 0-3y sector | 0/2/1 | 0.26 | D | 60-240 | yes | have_databento |  |  |  |
+| 5 | GK-316 | SOFR 99th percentile through IORB flags same-day stress | 0/1/1 | 0.15 | E | 30-180 | yes | free |  |  | CX-253 |
+| 6 | GM-268 | MBS Convexity Hedging Spillover into the Futures Leg of the Treasury Cash-Futures Basis | 0/0/1 | 0.15 | E | 30-240 | no | paid_other |  |  |  |
 
 ## Rejected by peers (3)
 
