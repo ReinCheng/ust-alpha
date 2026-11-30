@@ -138,4 +138,20 @@ triggered), the status is `watch` as a supply-timing conditioner, not `rejected`
 
 ## Amendments
 
-None yet.
+**2026-11-30, after round 1 (review `review_r1.md`).** None of these changes the primary result
+by more than the rounding of the round-1 tables, and none was chosen to move it.
+
+1. Exclude the 2021-12-02 20-year reopening of USD 25 million: a small-value contingency test, not
+   a supply event (SR 1188 excludes the equivalent June 2019 test).
+2. The auction calendar now includes FRN auctions (the round-1 fetch dropped them because their
+   results carry no `high_yield`); control days exclude every note or bond auction day, FRNs
+   included, and also degraded and quality-excluded sessions, and stay inside the auction's window.
+3. The secondary family has 224 distinct cells (the 288 of section 4 counted each pre-only cell
+   three times) plus 4 conditioners: Holm and the deflated Sharpe use N = 228; the deflated Sharpe
+   uses the cross-sectional variance of the trial Sharpes.
+4. Kill criterion 4 moves only the post-leg entry to close + 15 min; the exit stays at close + 185.
+5. A follow-up design (AUC-1b), chosen on development only after this round, may use the holdout
+   only if its development net NW t is at least 2.5 and its validation net is positive.
+6. **2026-11-30, after round 2:** the follow-up design and its holdout kill list are fixed in
+   `AUC-1b.md`, committed before the holdout is read. The auction calendar adds TreasuryDirect
+   rows for auctions newer than FiscalData's last record (2026-10-08).

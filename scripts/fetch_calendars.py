@@ -6,7 +6,9 @@ Usage: uv run --locked python scripts/fetch_calendars.py [--auctions] [--fomc]
 1. ``treasury_auctions_notes_bonds.csv``: every Treasury note and bond auction since 2009 from the
    Treasury FiscalData API (``auctions_query``): dates, tenor, closing time, new issue or reopening,
    TIPS/FRN flags, results (high and median yield, bid-to-cover) and awards by bidder class.
-   Source: https://fiscaldata.treasury.gov/datasets/treasury-securities-auctions-data/
+   Source: https://fiscaldata.treasury.gov/datasets/treasury-securities-auctions-data/ . Auctions
+   newer than FiscalData's last record (it lags by weeks) come from TreasuryDirect's auction query
+   (calendar fields and main results; ``source`` says which).
 2. ``fomc_dates.csv``: FOMC statement days (scheduled meetings: the last meeting day; unscheduled
    actions: the statement release day) and minutes release days, 2010 onward, parsed from the
    Federal Reserve's calendar pages. Times are not recorded: statement times changed over the years
@@ -23,7 +25,10 @@ import datetime as dt
 import html
 import json
 import re
+import ssl
+import subprocess
 import sys
+import urllib.error
 import urllib.request
 from pathlib import Path
 
@@ -85,9 +90,21 @@ MON_RE = "|".join(sorted(MONTHS, key=len, reverse=True))
 
 
 def get(url: str) -> str:
+    """GET ``url`` with certificate verification. Python's CA bundle rejects some .gov chains that
+    the operating system trusts; then fall back to curl, which verifies against the OS store."""
     req = urllib.request.Request(url, headers=UA)
-    with urllib.request.urlopen(req, timeout=120) as r:
-        return str(r.read().decode("utf-8", errors="replace"))
+    try:
+        with urllib.request.urlopen(req, timeout=120) as r:
+            return str(r.read().decode("utf-8", errors="replace"))
+    except urllib.error.URLError as e:
+        if not isinstance(e.reason, ssl.SSLCertVerificationError):
+            raise
+    out = subprocess.run(
+        ["/usr/bin/curl", "-sSf", "-m", "120", "-A", UA["User-Agent"], url],
+        capture_output=True,
+        check=True,
+    )
+    return out.stdout.decode("utf-8", errors="replace")
 
 
 def auctions() -> int:
@@ -98,14 +115,61 @@ def auctions() -> int:
         raise SystemExit(msg)
     # results published: FRNs report a discount margin, not a yield, so test the accepted amount
     rows = [r for r in rows if r.get("total_accepted") not in (None, "", "null")]
+    fd = "https://fiscaldata.treasury.gov/datasets/treasury-securities-auctions-data/"
+    for r in rows:
+        r["source"] = fd
+    rows += treasurydirect_rows(max(r["auction_date"] for r in rows))
     OUT.mkdir(parents=True, exist_ok=True)
     with (OUT / "treasury_auctions_notes_bonds.csv").open("w", newline="") as f:
         w = csv.writer(f)
         w.writerow([*AUCTION_FIELDS, "source"])
         for r in rows:
-            w.writerow([("" if r.get(k) in (None, "null") else r.get(k)) for k in AUCTION_FIELDS]
-                       + ["https://fiscaldata.treasury.gov/datasets/treasury-securities-auctions-data/"])  # fmt: skip
+            w.writerow([("" if r.get(k) in (None, "null") else r.get(k))
+                        for k in [*AUCTION_FIELDS, "source"]])  # fmt: skip
     return len(rows)
+
+
+TD = "https://www.treasurydirect.gov/TA_WS/securities/auctioned?format=json&type="
+TD_FIELDS = {  # FiscalData column -> TreasuryDirect field (calendar fields and main results)
+    "issue_date": "issueDate",
+    "security_type": "securityType",
+    "security_term": "securityTerm",
+    "original_security_term": "originalSecurityTerm",
+    "cusip": "cusip",
+    "reopening": "reopening",
+    "inflation_index_security": "inflationProtected",
+    "floating_rate": "floatingRate",
+    "closing_time_comp": "competitiveAuctionCloseTime",
+    "offering_amt": "offeringAmount",
+    "high_yield": "highYield",
+    "primary_dealer_accepted": "primaryDealerBidsAccepted",
+    "direct_bidder_accepted": "directParticipantBidsAccepted",
+    "indirect_bidder_accepted": "indirectParticipantBidsAccepted",
+    "soma_accepted": "somaBidsAccepted",
+}
+
+
+def treasurydirect_rows(after: str) -> list[dict[str, str]]:
+    """Note and bond auctions after ``after`` (ISO date) from TreasuryDirect, in FiscalData
+    columns. FiscalData publishes results weeks late; TreasuryDirect the same day. Only the
+    columns in ``TD_FIELDS`` are filled; ``total_accepted`` is taken as the offering amount."""
+    out = []
+    for kind in ("Note", "Bond"):
+        for x in json.loads(get(TD + kind)):
+            day = str(x.get("competitiveAuctionCloseDate", ""))[:10]
+            if (
+                not day
+                or day <= after
+                or (not x.get("highYield") and x.get("floatingRate") != "Yes")
+            ):
+                continue  # not yet auctioned
+            row = {k: str(x.get(v, "") or "") for k, v in TD_FIELDS.items()}
+            row["issue_date"] = row["issue_date"][:10]
+            row["auction_date"] = day
+            row["total_accepted"] = row["offering_amt"]
+            row["source"] = "https://www.treasurydirect.gov/auctions/auction-query/"
+            out.append(row)
+    return sorted(out, key=lambda r: (r["auction_date"], r["security_term"]))
 
 
 def _date(text: str) -> dt.date:
