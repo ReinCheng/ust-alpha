@@ -388,7 +388,7 @@ def main() -> int:  # noqa: PLR0915  (one study, one script: steps are numbered 
     pct = (
         allz["sigma_pbps"]
         .expanding()
-        .apply(lambda x: (x[:-1] < x[-1]).mean() if len(x) > 1 else 0.5)
+        .apply(lambda x: (x[:-1] < x[-1]).mean() if len(x) > 1 else 0.5, raw=True)
     )
     terc = pd.cut(pct, [-0.01, 1 / 3, 2 / 3, 1.01], labels=["low", "mid", "high"])
     out["by_vol_tercile"] = {

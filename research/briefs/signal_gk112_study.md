@@ -13,6 +13,8 @@ YOUR WORKSPACE: this directory is your own git worktree. Write ONLY under
 `research/signals/GK-112/<you>/` where <you> is codex, grok or gemini. Do not edit library code,
 configs or anything else (out-of-scope edits are reverted automatically). Never read
 `~/.config/`, `.env` files or anything outside this worktree except the data below. No network.
+INDEPENDENCE: do not read other researchers' folders under `research/signals/GK-112/` or their
+git history (`git log`/`git show` of those paths); your logs are checked for it.
 
 DATA: `USTALPHA_DATA_DIR` points at the study extract (the holdout 2024-01-01..2025-07-31 is
 physically absent; do not try to obtain it). Read it with `ustalpha.studies.gk112`:
@@ -28,7 +30,7 @@ physically absent; do not try to obtain it). Read it with `ustalpha.studies.gk11
   2025-11-28 (for the cost model);
 - `manifest()`: windows and counts. Also in the extract: `instruments.parquet`, `rolls.parquet`,
   `dataset_condition.parquet`, `quality.csv`.
-Run Python with `uv run --locked --offline python <file>` (the environment is already installed).
+Run Python with `.venv/bin/python <file>` (the environment is already installed; no network).
 Tick sizes: ZT 1/256, ZF 1/128, ZN 1/64, TN 1/64, ZB 1/32, UB 1/32 (points); contract face value
 $200,000 for ZT, $100,000 otherwise.
 
