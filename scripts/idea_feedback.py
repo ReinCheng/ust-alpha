@@ -50,7 +50,7 @@ FAILURES
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--agent", required=True)
-    ap.add_argument("--round", default="1", choices=["1", "1b", "3", "4a", "4b"])
+    ap.add_argument("--round", default="1", choices=["1", "1b", "3", "4a", "4b", "6"])
     a = ap.parse_args()
     ideas = {i.id: i for i in load_jsonl(IDEAS / "raw" / f"{a.agent}_r{a.round}.jsonl")}
     chk = load_checks(IDEAS / "verification" / f"{a.agent}_r{a.round}.csv")

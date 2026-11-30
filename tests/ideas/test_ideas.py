@@ -8,6 +8,7 @@ from ustalpha.ideas.verify import (
     cached_fetch,
     check_identifier,
     decode_html,
+    is_bad_url,
     normalize,
     quote_match,
     resolve_fetch_url,
@@ -219,3 +220,12 @@ def test_cache_keeps_only_stable_answers(tmp_path) -> None:
     f("https://a.org/blocked")
     assert calls == ["https://a.org/ok", "https://a.org/blocked", "https://a.org/blocked"]
     assert not list(tmp_path.glob("*.tmp"))
+
+
+def test_bad_url_matches_host_not_substring() -> None:
+    assert is_bad_url("https://t.co/abc")
+    assert is_bad_url("https://www.google.com/url?q=x")
+    assert is_bad_url("https://vertexaisearch.cloud.google.com/grounding-api-redirect/abc")
+    assert is_bad_url("")
+    assert not is_bad_url("https://www.netinterest.co/p/peak-pod")
+    assert not is_bad_url("https://www.google.com/search/about")

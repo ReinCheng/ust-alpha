@@ -26,6 +26,7 @@ from difflib import SequenceMatcher
 from html.parser import HTMLParser
 from pathlib import Path
 from typing import Literal
+from urllib.parse import urlsplit
 
 import truststore
 
@@ -43,7 +44,22 @@ Verdict = Literal[
     "bad_url",  # redirect/search link or missing
 ]
 
-BAD_URL_HOSTS = ("vertexaisearch", "google.com/url", "bing.com/ck", "googleusercontent", "t.co/")
+
+def is_bad_url(url: str) -> bool:
+    """Redirect or search-engine link? Matched on host and path, so ``netinterest.co/`` passes."""
+    if not url:
+        return True
+    parts = urlsplit(url)
+    host, path = parts.hostname or "", parts.path
+    return (
+        "vertexaisearch" in host
+        or host.endswith("googleusercontent.com")
+        or host == "t.co"
+        or (host.endswith("google.com") and path.startswith("/url"))
+        or (host.endswith("bing.com") and path.startswith("/ck"))
+    )
+
+
 DEAD_CODES = {404, 410}
 NEAR_THRESHOLD = 0.85
 TITLE_THRESHOLD = 0.6
@@ -380,7 +396,7 @@ def verify_idea(idea: Idea, fetch: Fetch) -> Check:
             note,
         )
 
-    if not url or any(h in url for h in BAD_URL_HOSTS):
+    if is_bad_url(url):
         return done("bad_url", None, "unchecked", 0, "redirect/search link or empty url")
     page = fetch(resolve_fetch_url(url))
     text = page_text(page) if page.status == 200 else ""
