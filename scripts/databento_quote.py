@@ -14,11 +14,12 @@ from __future__ import annotations
 
 import csv
 import datetime as dt
-import os
 import sys
 from pathlib import Path
 
 import databento as db
+
+from ustalpha.data.databento_ingest import load_key
 
 ROOT = Path(__file__).resolve().parents[1]
 DATASET = "GLBX.MDP3"
@@ -104,22 +105,6 @@ SCENARIOS = [
         NEW,
     ),
 ]
-
-
-SECRETS = Path.home() / ".config" / "ust-alpha" / "secrets.env"  # outside the repo on purpose
-
-
-def load_key() -> str:
-    key = os.environ.get("DATABENTO_API_KEY")
-    if not key and SECRETS.is_file():
-        for line in SECRETS.read_text().splitlines():
-            if line.strip().startswith("DATABENTO_API_KEY="):
-                key = line.split("=", 1)[1].strip().strip('"').strip("'")
-    if not key:
-        sys.exit(f"No DATABENTO_API_KEY in the environment or {SECRETS}")
-    if (ROOT / ".env").exists():
-        sys.exit(f"{ROOT / '.env'} exists: move it to {SECRETS} (AI workers can read the repo)")
-    return key
 
 
 def main() -> int:

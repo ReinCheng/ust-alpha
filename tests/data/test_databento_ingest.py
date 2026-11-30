@@ -1,0 +1,99 @@
+import datetime as dt
+from pathlib import Path
+from typing import Any
+
+import pytest
+
+from ustalpha.data.databento_ingest import (
+    CostGuardError,
+    Manifest,
+    Shard,
+    daily_windows,
+    fetch,
+    load_key,
+    monthly_windows,
+    shards,
+    yearly_windows,
+)
+
+
+class FakeClient:
+    def __init__(self, cost: float = 0.0, payload: bytes = b"DBN\x01data") -> None:
+        self.cost, self.payload = cost, payload
+        self.downloads: list[dict[str, Any]] = []
+        outer = self
+
+        class _M:
+            def get_cost(self, **kw: Any) -> float:
+                return outer.cost
+
+        class _T:
+            def get_range(self, **kw: Any) -> object:
+                outer.downloads.append(kw)
+                Path(kw["path"]).write_bytes(outer.payload)
+                return object()
+
+        self.metadata = _M()
+        self.timeseries = _T()
+
+
+SHARD = Shard("D", "ust", ("ZN.v.0",), "continuous", "mbo", "2026-11-02", "2026-11-03")
+
+
+def test_fetch_downloads_records_and_skips(tmp_path: Path) -> None:
+    c, m = FakeClient(), Manifest(tmp_path / "manifest.jsonl")
+    row = fetch(c, SHARD, m, root=tmp_path)
+    assert (tmp_path / SHARD.relpath).read_bytes() == b"DBN\x01data"
+    assert row["bytes"] == 8
+    assert row["quoted_cost_usd"] == 0.0
+    assert len(row["sha256"]) == 64
+    assert not list(tmp_path.rglob("*.part"))
+    again = fetch(c, SHARD, Manifest(tmp_path / "manifest.jsonl"), root=tmp_path)
+    assert again["skipped"]
+    assert len(c.downloads) == 1
+
+
+def test_cost_guard_refuses_any_charge(tmp_path: Path) -> None:
+    c = FakeClient(cost=0.01)
+    with pytest.raises(CostGuardError, match="only \\$0"):
+        fetch(c, SHARD, Manifest(tmp_path / "m.jsonl"), root=tmp_path)
+    assert c.downloads == []
+    assert not (tmp_path / SHARD.relpath).exists()
+
+
+def test_truncated_file_is_downloaded_again(tmp_path: Path) -> None:
+    c, m = FakeClient(), Manifest(tmp_path / "m.jsonl")
+    fetch(c, SHARD, m, root=tmp_path)
+    (tmp_path / SHARD.relpath).write_bytes(b"x")
+    fetch(c, SHARD, Manifest(tmp_path / "m.jsonl"), root=tmp_path)
+    assert len(c.downloads) == 2
+
+
+def test_windows() -> None:
+    days = list(daily_windows(dt.date(2026, 11, 27), dt.date(2026, 11, 30)))
+    assert days == [("2026-11-27", "2026-11-28"), ("2026-11-29", "2026-11-30")]  # Saturday skipped
+    assert list(yearly_windows(dt.date(2025, 6, 1), dt.date(2026, 3, 1))) == [
+        ("2025-06-01", "2026-01-01"),
+        ("2026-01-01", "2026-03-01"),
+    ]
+    assert list(monthly_windows(dt.date(2025, 12, 15), dt.date(2026, 2, 10))) == [
+        ("2025-12-15", "2026-01-01"),
+        ("2026-01-01", "2026-02-01"),
+        ("2026-02-01", "2026-02-10"),
+    ]
+    sh = shards("A", "g", ["ZN.FUT"], "parent", ["ohlcv-1m", "status"], [("a", "b"), ("c", "d")])
+    assert [(s.schema, s.start) for s in sh] == [
+        ("ohlcv-1m", "a"),
+        ("status", "a"),
+        ("ohlcv-1m", "c"),
+        ("status", "c"),
+    ]
+
+
+def test_load_key_env_file_and_missing(tmp_path: Path) -> None:
+    f = tmp_path / "secrets.env"
+    f.write_text("OTHER=1\nDATABENTO_API_KEY='db-test'\n")
+    assert load_key({}, f) == "db-test"
+    assert load_key({"DATABENTO_API_KEY": "db-env"}, f) == "db-env"
+    with pytest.raises(RuntimeError, match="No DATABENTO_API_KEY"):
+        load_key({}, tmp_path / "absent.env")
