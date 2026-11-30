@@ -52,6 +52,7 @@ AUCTION_FIELDS = [
     "total_accepted",
     "bid_to_cover_ratio",
     "high_yield",
+    "high_discnt_margin",
     "avg_med_yield",
     "low_yield",
     "int_rate",
@@ -95,7 +96,8 @@ def auctions() -> int:
     if len(rows) != int(data["meta"]["total-count"]):
         msg = f"API returned {len(rows)} of {data['meta']['total-count']} rows (paging)"
         raise SystemExit(msg)
-    rows = [r for r in rows if r.get("high_yield") not in (None, "", "null")]  # results published
+    # results published: FRNs report a discount margin, not a yield, so test the accepted amount
+    rows = [r for r in rows if r.get("total_accepted") not in (None, "", "null")]
     OUT.mkdir(parents=True, exist_ok=True)
     with (OUT / "treasury_auctions_notes_bonds.csv").open("w", newline="") as f:
         w = csv.writer(f)

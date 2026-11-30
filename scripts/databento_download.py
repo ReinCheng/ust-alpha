@@ -123,10 +123,12 @@ def apply_splits(todo: list[Shard], wave: str) -> list[Shard]:
     """Replace the shards listed in configs/databento_split.toml by their smaller pieces."""
     cfg = tomllib.loads((CONFIG_DIR / "databento_split.toml").read_text()).get(wave, {})
     out: list[Shard] = []
-    for s in todo:
+    stack = list(reversed(todo))
+    while stack:  # a piece can be split again (group "<group>_split" in the config)
+        s = stack.pop()
         g = cfg.get(s.group, {})
         if s.start[:10] in g.get(s.schema, []):
-            out += split_shard(s, int(g["days"]))
+            stack += reversed(split_shard(s, int(g["days"])))
         else:
             out.append(s)
     return out
