@@ -146,6 +146,31 @@ def monthly_windows(start: dt.date, end: dt.date) -> Iterator[tuple[str, str]]:
         a = b
 
 
+def split_shard(shard: Shard, days: int) -> list[Shard]:
+    """Pieces of at most ``days`` days covering ``shard``'s window, in group ``<group>_split``.
+
+    For requests that Databento's gateway times out on (HTTP 504): the pieces live in their own
+    group folder, so their file names never collide with the whole-window shard.
+    """
+    a, end = dt.date.fromisoformat(shard.start[:10]), dt.date.fromisoformat(shard.end[:10])
+    out = []
+    while a < end:
+        b = min(end, a + dt.timedelta(days=days))
+        out.append(
+            Shard(
+                shard.wave,
+                f"{shard.group}_split",
+                shard.symbols,
+                shard.stype_in,
+                shard.schema,
+                a.isoformat(),
+                b.isoformat(),
+            )
+        )
+        a = b
+    return out
+
+
 def shards(  # noqa: PLR0917  (one call per symbol group reads best positionally)
     wave: str,
     group: str,

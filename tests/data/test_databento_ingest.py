@@ -15,6 +15,7 @@ from ustalpha.data.databento_ingest import (
     load_key,
     monthly_windows,
     shards,
+    split_shard,
     yearly_windows,
 )
 
@@ -90,6 +91,21 @@ def test_windows() -> None:
         ("ohlcv-1m", "c"),
         ("status", "c"),
     ]
+
+
+def test_split_shard_covers_the_window_in_its_own_group() -> None:
+    whole = Shard("C", "options", ("OZN.OPT",), "parent", "definition", "2024-02-01", "2024-03-01")
+    parts = split_shard(whole, 7)
+    assert [(p.start, p.end) for p in parts] == [
+        ("2024-02-01", "2024-02-08"),
+        ("2024-02-08", "2024-02-15"),
+        ("2024-02-15", "2024-02-22"),
+        ("2024-02-22", "2024-02-29"),
+        ("2024-02-29", "2024-03-01"),
+    ]
+    assert {p.group for p in parts} == {"options_split"}
+    assert all(p.schema == "definition" and p.symbols == whole.symbols for p in parts)
+    assert whole.relpath not in {p.relpath for p in parts}
 
 
 def test_load_key_env_file_and_missing(tmp_path: Path) -> None:

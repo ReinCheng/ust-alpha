@@ -14,6 +14,8 @@ Waves (oldest window first inside each wave, because the free L1 and depth windo
        STIR options incl. Eurodollar, Eris/MAC/TAS rates futures, broad futures, cross-asset option
        chains and statistics, status events, 12-month cross-asset trades
 
+Windows listed in configs/databento_split.toml (whole-window requests that time out with HTTP 504)
+are fetched in smaller pieces in the group folder "<group>_split".
 Every request is quoted first and refused unless it costs exactly $0 (ustalpha.data.databento_ingest).
 Files go to data/databento/ (never committed); data/databento/manifest.jsonl records each file.
 """
@@ -43,6 +45,7 @@ from ustalpha.data.databento_ingest import (
     load_key,
     monthly_windows,
     shards,
+    split_shard,
     yearly_windows,
 )
 
@@ -116,6 +119,19 @@ def plan(wave: str) -> list[Shard]:
     raise SystemExit(msg)
 
 
+def apply_splits(todo: list[Shard], wave: str) -> list[Shard]:
+    """Replace the shards listed in configs/databento_split.toml by their smaller pieces."""
+    cfg = tomllib.loads((CONFIG_DIR / "databento_split.toml").read_text()).get(wave, {})
+    out: list[Shard] = []
+    for s in todo:
+        g = cfg.get(s.group, {})
+        if s.start[:10] in g.get(s.schema, []):
+            out += split_shard(s, int(g["days"]))
+        else:
+            out.append(s)
+    return out
+
+
 def main() -> int:  # noqa: PLR0912, PLR0915  (CLI: one branch per option)
     ap = argparse.ArgumentParser()
     ap.add_argument("--wave", required=True, choices=["A", "B", "C", "D", "E"])
@@ -127,7 +143,7 @@ def main() -> int:  # noqa: PLR0912, PLR0915  (CLI: one branch per option)
     ap.add_argument("--newest-first", action="store_true", help="newest windows first")
     a = ap.parse_args()
 
-    todo = plan(a.wave)
+    todo = apply_splits(plan(a.wave), a.wave)
     if a.schema:
         todo = [s for s in todo if s.schema in a.schema]
     if a.group:
