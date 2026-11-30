@@ -34,6 +34,7 @@ from ustalpha.config import CONFIG_DIR
 from ustalpha.data.databento_ingest import (
     DATA_ROOT,
     CostGuardError,
+    DiskGuardError,
     Manifest,
     Shard,
     daily_windows,
@@ -149,6 +150,12 @@ def main() -> int:
                 if n_ok % 25 == 0 or n_ok == len(pending):
                     print(f"  {n_ok}/{len(pending)} done, {n_bytes / 1e9:.2f} GB, {time.time() - t0:.0f}s",
                           flush=True)  # fmt: skip
+            except DiskGuardError as e:  # stop the whole run
+                print(f"  STOPPED {e}", flush=True)
+                for other in futs:
+                    other.cancel()
+                n_fail += 1
+                break
             except CostGuardError as e:  # refuse, never pay
                 n_fail += 1
                 print(f"  REFUSED {e}", flush=True)

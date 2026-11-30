@@ -6,6 +6,7 @@ import pytest
 
 from ustalpha.data.databento_ingest import (
     CostGuardError,
+    DiskGuardError,
     Manifest,
     Shard,
     daily_windows,
@@ -123,3 +124,10 @@ def test_other_quote_errors_are_raised(tmp_path: Path) -> None:
     c.metadata.get_cost = boom  # type: ignore[method-assign]
     with pytest.raises(RuntimeError, match="500"):
         fetch(c, SHARD, Manifest(tmp_path / "m.jsonl"), root=tmp_path)
+
+
+def test_disk_guard_stops_before_downloading(tmp_path: Path) -> None:
+    c = FakeClient()
+    with pytest.raises(DiskGuardError, match="GB free"):
+        fetch(c, SHARD, Manifest(tmp_path / "m.jsonl"), root=tmp_path, min_free_gb=1e12)
+    assert c.downloads == []

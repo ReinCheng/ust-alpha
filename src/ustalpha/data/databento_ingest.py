@@ -18,6 +18,7 @@ import datetime as dt
 import hashlib
 import json
 import os
+import shutil
 import threading
 from collections.abc import Iterable, Iterator, Sequence
 from dataclasses import asdict, dataclass
@@ -32,8 +33,15 @@ DATA_ROOT = REPO_ROOT / "data" / "databento"
 MANIFEST = DATA_ROOT / "manifest.jsonl"
 
 
+MIN_FREE_GB = 100.0  # never start a download with less free disk than this
+
+
 class CostGuardError(RuntimeError):
     """A request would cost money; the plan allows only $0 data."""
+
+
+class DiskGuardError(RuntimeError):
+    """Free disk space is below ``MIN_FREE_GB``; stop before filling the disk."""
 
 
 def load_key(env: dict[str, str] | None = None, secrets: Path = SECRETS) -> str:
@@ -184,15 +192,27 @@ class Manifest:
 
 
 def fetch(
-    client: Client, shard: Shard, manifest: Manifest, root: Path = DATA_ROOT
+    client: Client,
+    shard: Shard,
+    manifest: Manifest,
+    root: Path = DATA_ROOT,
+    min_free_gb: float = MIN_FREE_GB,
 ) -> dict[str, Any]:
     """Quote, refuse if not $0, download to a temp file, rename, record. Returns the manifest row.
 
     Raises:
         CostGuardError: if the quote is above $0 (nothing is downloaded).
+        DiskGuardError: if free disk is below ``min_free_gb``.
     """
     if manifest.has(shard, root):
         return {**manifest.done[shard.relpath], "skipped": True}
+    probe = root if root.exists() else root.parent
+    free_gb = shutil.disk_usage(probe).free / 1e9
+    if free_gb < min_free_gb:
+        msg = (
+            f"only {free_gb:.0f} GB free (< {min_free_gb:.0f} GB): stopping before {shard.relpath}"
+        )
+        raise DiskGuardError(msg)
     req = shard.request()
     note = ""
     try:
