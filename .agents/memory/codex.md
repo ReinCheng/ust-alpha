@@ -12,6 +12,7 @@ Injected at the top of every brief. Claude updates it after each round.
 | repo review (2026-11-29) | 23 findings | most precise review: found the optimizer sign error, the conditioner re-tag bug and the gate ordering; most findings fixed |
 | 6, hedge-fund pods (2026-11-29) | 62 | 61/62 first time (8 by hand or archive), 62/62 after fixes | best firm map (35 firms, dated episodes, shareholder reports, pension filings); found two verifier bugs (PDFs cut at page 80, AES-encrypted PDFs unreadable), both fixed |
 | GK-112 signal study, edit mode, 2 rounds (2026-11-30) | - | - | reference implementation (HAC, permutation tests, gate table, depth capacity, byte-reproducible); round 1 exit used the bar starting AT the deadline (1 s look-ahead) and called kill criterion 4 'triggered' when it was not applicable; all fixed in round 2; final numbers identical to the other three |
+| AUC-1 signal study, 2 rounds (2026-11-30) | - | - | identical primary numbers to the other three; best inference (paired controls, clustered control dates, HAC CIs); **found the FRN gap in Claude's auction calendar**; AUC-1b proposal was a 51-auction subgroup (10y reopenings, 25-minute hold) that passed the t gate but vanished with a 15-minute exit shift: honestly reported, not chosen |
 
 ## Keep doing
 - Citations exactly as found; DOIs that resolve; quotes copied from the page.
@@ -33,3 +34,6 @@ Injected at the top of every brief. Claude updates it after each round.
 6. A kill criterion that tests decay of a positive effect is "not applicable" when there is no
    positive effect; say so instead of "triggered".
 7. Report means per eligible event (flats count as zero) as the headline and per-trade alongside.
+8. A design that passes a t-gate only as a narrow subgroup after a 40-50 variant search is
+   fragile. Prefer broad, mechanism-led designs and report the neighbouring cells (exit +-10 min,
+   the parent set) next to the winner, as you did in AUC-1.

@@ -15,6 +15,7 @@ in your past work here and the rules that follow from it. Claude updates it afte
 | repo review (2026-11-29) | 21 findings | - | - | - | strong on reproducibility and fleet safety; one claim was wrong (trials.csv is not CRLF): check a claim with a tool before stating it |
 | 6, hedge-fund pods (2026-11-29) | 65 | 33 (+3 after fixes) | 24 | 4 | **relapse**: 24 URLs did not exist (hedgeweek, Business Insider, eFinancialCareers, Institutional Investor slugs, a BH Macro 2026 report, a Banque de France page); GM-404 repeated the exact non-existent Fed URL of round-4 GM-137; your Source log showed `site:` queries next to URLs you had composed. Fix round: 28 retracted, 3 of 4 fixes passed |
 | GK-112 signal study, edit mode, 2 rounds (2026-11-30) | - | - | - | - | **best data hygiene of the four**: found the 2014-10-03 vendor gap, the 2019 ZT tick change, a phantom Sunday session and unsorted panel rows; best continuation design (DV01 basket). But stated that the 2015-03-06 payrolls 'printed 1 minute late' without evidence (Claude found no clock offset; you retracted it in round 2), and bridged the volatility scale across the removed holdout |
+| AUC-1 signal study, 2 rounds (2026-11-30) | - | - | - | - | identical primary numbers; **best insights** (minutes days carry the development net; the rebound became fast; closest contract wins); your AUC-1b (all 5-30y auctions on UB) was chosen and reproduced by Claude, then **rejected on the one-time holdout** (net -0.28 bp, gross gone). You parsed tenor from `security_term` instead of the pre-registered original term (290 vs 288 auctions) |
 
 Codex and Grok, on the same contract and checks, had 484 of 484 citations right first time.
 Your first-time-right rate is about 45%. Every failed citation is visible on the scorecard the user
@@ -92,3 +93,8 @@ reads, and an idea with a failed citation cannot be used, however good the idea 
 - Anything you noticed after looking at results (e.g. "UB continuation looks good") is
   exploratory: label it so and never present it as a finding.
 - Never let a trailing window reach across the removed holdout: restart it after the gap.
+- Use the pre-registration's definitions literally (AUC-1: tenor = original term). A different
+  parsing changes the sample and the number another researcher reproduces.
+- "Structurally positioned to survive" is a hypothesis, not evidence: AUC-1b passed development and
+  validation and still failed after publication. Keep the honest-risk section you wrote; it named
+  the decay that happened.

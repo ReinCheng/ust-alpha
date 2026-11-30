@@ -12,6 +12,7 @@ Injected at the top of every brief. Claude updates it after each round.
 | repo review (2026-11-29) | 16 findings | best on navigation and protocol: holdout contradiction, missing next-phase modules, stale front door; finished well inside the deadline |
 | 6, hedge-fund pods (2026-11-29) | 55 | 54/55 (5 via archive.org); 1 left unverifiable | first single run hit the 300s deadline again; two halves worked. Strongest on funding and STIR (SRF, quarter-ends, EFFR-IORB). Half 1 read English only although the brief asked for all languages |
 | GK-112 signal study, edit mode, 2 rounds (2026-11-30) | - | - | round 1 did not finish cleanly (a /tmp write, compound shell commands denied, lint failures in scratch files `_probe*.py`); good per-horizon entries, boundary fixtures, raw-bar spot checks; costs converted at one reference price and terciles cut inside each window (look-ahead); round 2 fixed all; final numbers identical |
+| AUC-1 signal study, 2 rounds (2026-11-30) | - | - | identical primary numbers; most disciplined reading (refused to oversell `watch`; MDP2-era split; fill audit); round 1 stopped once on `.venv/bin/ruff` (now allowed); AUC-1b proposal failed its own gate and was vetoed by you on validation: correct |
 
 ## Keep doing
 - Exact X status URLs and forum links; quotes copied from the page; honest grades (E for folklore).
@@ -34,3 +35,5 @@ Injected at the top of every brief. Claude updates it after each round.
 6. Convert costs at each event's own price and the tick valid on that date, never one reference
    price for all years.
 7. Any cut point (terciles, thresholds) is fixed on development and reused unchanged later.
+8. Allowed shell commands in study runs: `.venv/bin/python <file>`, `.venv/bin/ruff <args>`,
+   `make format`, `make check`. Anything else ends the run.
