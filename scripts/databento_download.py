@@ -116,15 +116,24 @@ def plan(wave: str) -> list[Shard]:
     raise SystemExit(msg)
 
 
-def main() -> int:
+def main() -> int:  # noqa: PLR0912, PLR0915  (CLI: one branch per option)
     ap = argparse.ArgumentParser()
     ap.add_argument("--wave", required=True, choices=["A", "B", "C", "D", "E"])
     ap.add_argument("--workers", type=int, default=4)
     ap.add_argument("--limit", type=int, default=0, help="only the first N shards (pilot)")
     ap.add_argument("--dry-run", action="store_true", help="list shards, download nothing")
+    ap.add_argument("--schema", action="append", help="only these schemas (repeatable)")
+    ap.add_argument("--group", action="append", help="only these symbol groups (repeatable)")
+    ap.add_argument("--newest-first", action="store_true", help="newest windows first")
     a = ap.parse_args()
 
     todo = plan(a.wave)
+    if a.schema:
+        todo = [s for s in todo if s.schema in a.schema]
+    if a.group:
+        todo = [s for s in todo if s.group in a.group]
+    if a.newest_first:
+        todo = sorted(todo, key=lambda s: s.start, reverse=True)
     if a.limit:
         todo = todo[: a.limit]
     manifest = Manifest()
