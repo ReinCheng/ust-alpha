@@ -40,6 +40,10 @@ class CostGuardError(RuntimeError):
     """A request would cost money; the plan allows only $0 data."""
 
 
+class ShardBusyError(RuntimeError):
+    """Another process is downloading this shard right now (lock file present)."""
+
+
 class DiskGuardError(RuntimeError):
     """Free disk space is below ``MIN_FREE_GB``; stop before filling the disk."""
 
@@ -227,13 +231,24 @@ def fetch(
         raise CostGuardError(msg)
     out = root / shard.relpath
     out.parent.mkdir(parents=True, exist_ok=True)
-    tmp = out.with_name(out.name + ".part")
-    tmp.unlink(missing_ok=True)
-    if not note:
-        client.timeseries.get_range(**req, path=str(tmp))
-    if not tmp.is_file():  # no data for the window: record an empty shard so it is not retried
-        tmp.write_bytes(b"")
-    tmp.replace(out)
+    lock = out.with_name(out.name + ".lock")
+    try:
+        fd = os.open(lock, os.O_CREAT | os.O_EXCL | os.O_WRONLY)
+    except FileExistsError as e:
+        msg = f"{shard.relpath} is locked by another run ({lock.name})"
+        raise ShardBusyError(msg) from e
+    try:
+        os.write(fd, str(os.getpid()).encode())
+        os.close(fd)
+        tmp = out.with_name(out.name + ".part")
+        tmp.unlink(missing_ok=True)
+        if not note:
+            client.timeseries.get_range(**req, path=str(tmp))
+        if not tmp.is_file():  # no data for the window: record an empty shard so it is not retried
+            tmp.write_bytes(b"")
+        tmp.replace(out)
+    finally:
+        lock.unlink(missing_ok=True)
     row = {
         **asdict(shard),
         "symbols": list(shard.symbols),

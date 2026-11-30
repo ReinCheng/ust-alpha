@@ -9,6 +9,7 @@ from ustalpha.data.databento_ingest import (
     DiskGuardError,
     Manifest,
     Shard,
+    ShardBusyError,
     daily_windows,
     fetch,
     load_key,
@@ -131,3 +132,14 @@ def test_disk_guard_stops_before_downloading(tmp_path: Path) -> None:
     with pytest.raises(DiskGuardError, match="GB free"):
         fetch(c, SHARD, Manifest(tmp_path / "m.jsonl"), root=tmp_path, min_free_gb=1e12)
     assert c.downloads == []
+
+
+def test_locked_shard_is_left_to_the_other_run(tmp_path: Path) -> None:
+    c = FakeClient()
+    out = tmp_path / SHARD.relpath
+    out.parent.mkdir(parents=True)
+    out.with_name(out.name + ".lock").write_text("123")
+    with pytest.raises(ShardBusyError):
+        fetch(c, SHARD, Manifest(tmp_path / "m.jsonl"), root=tmp_path)
+    assert c.downloads == []
+    assert not out.exists()

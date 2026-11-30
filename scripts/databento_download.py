@@ -37,6 +37,7 @@ from ustalpha.data.databento_ingest import (
     DiskGuardError,
     Manifest,
     Shard,
+    ShardBusyError,
     daily_windows,
     fetch,
     load_key,
@@ -156,6 +157,8 @@ def main() -> int:
                     other.cancel()
                 n_fail += 1
                 break
+            except ShardBusyError as e:  # another run has it; it will be recorded there
+                print(f"  BUSY {e}", flush=True)
             except CostGuardError as e:  # refuse, never pay
                 n_fail += 1
                 print(f"  REFUSED {e}", flush=True)
