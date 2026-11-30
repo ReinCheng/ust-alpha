@@ -23,6 +23,7 @@ interest); ``stat_flags`` bit 0 = final, bit 1 = actual (not theoretical).
 
 from __future__ import annotations
 
+import datetime as dt
 import itertools
 from pathlib import Path
 
@@ -187,12 +188,35 @@ def build_session_volume(norm: Path = NORM, ref: Path = REF) -> int:
     return int(n[0]) if n else 0
 
 
-def choose_fronts(vol: pd.DataFrame, expiry: pd.Series) -> pd.DataFrame:
+def expiry_asof(g: pd.DataFrame, defs: pd.DataFrame, day: dt.date) -> pd.Series:
+    """Expiration of each ``g`` row (instrument_id, symbol) per the definition valid on ``day``.
+
+    CME reuses instrument ids across years, so the id alone is not a key: the definition must
+    match the raw symbol and be published around ``day`` (first_seen - 1 day .. last_seen + 3).
+    """
+    d = pd.Timestamp(day, tz="UTC")
+    m = g[["instrument_id", "symbol"]].merge(
+        defs,
+        left_on=["instrument_id", "symbol"],
+        right_on=["instrument_id", "raw_symbol"],
+        how="left",
+    )
+    ok = (m["first_seen"] <= d + pd.Timedelta(days=1)) & (
+        m["last_seen"] >= d - pd.Timedelta(days=3)
+    )
+    m = m[ok].drop_duplicates(["instrument_id", "symbol"], keep="last")
+    key = pd.MultiIndex.from_frame(g[["instrument_id", "symbol"]])
+    exp = m.set_index(["instrument_id", "symbol"])["expiration"]
+    return pd.Series(exp.reindex(key).to_numpy(), index=g.index)
+
+
+def choose_fronts(vol: pd.DataFrame, defs: pd.DataFrame) -> pd.DataFrame:
     """Front and second outright per session from the previous session's volume.
 
     Args:
         vol: rows (session_date, instrument_id, symbol, volume) for one root.
-        expiry: instrument_id -> expiration timestamp.
+        defs: outright definitions (instrument_id, raw_symbol, expiration, first_seen, last_seen),
+            timestamps tz-aware UTC.
 
     Returns:
         One row per session after the first: session_date, front_id, front_symbol, second_id,
@@ -207,7 +231,7 @@ def choose_fronts(vol: pd.DataFrame, expiry: pd.Series) -> pd.DataFrame:
     by_s = {s: g for s, g in vol.groupby("session_date")}
     for prev, cur in itertools.pairwise(sessions):
         g = by_s[prev].copy()
-        g["exp"] = g["instrument_id"].map(expiry)
+        g["exp"] = expiry_asof(g, defs, prev)
         start = pd.Timestamp(cur, tz="UTC")
         g = g[g["exp"].notna() & (g["exp"] > start)]
         if last_exp is not None:
@@ -236,12 +260,13 @@ def build_rolls(roots: list[str], ref: Path = REF) -> pd.DataFrame:
     """Write ``rolls_volume.parquet`` for ``roots`` and return it."""
     con = _con()
     inst = pd.read_parquet(ref / "instruments.parquet")
-    expiry = inst.drop_duplicates("instrument_id", keep="last").set_index("instrument_id")[
-        "expiration"
-    ]
-    expiry = pd.to_datetime(expiry, utc=True)  # stored UTC; DuckDB may hand it back naive
+    inst = inst[inst["instrument_class"] == "F"]
+    for c in ("expiration", "first_seen", "last_seen"):
+        inst[c] = pd.to_datetime(inst[c], utc=True)  # stored UTC; DuckDB may hand it back naive
     out = []
     for root in roots:
+        if not any((ref / "session_volume" / f"root={root}").glob("*.parquet")):
+            continue  # no outright futures (e.g. spread-only products such as ICS)
         vol = con.execute(
             "SELECT session_date, instrument_id, symbol, volume FROM read_parquet(?) "
             "WHERE root = ?",
@@ -249,7 +274,11 @@ def build_rolls(roots: list[str], ref: Path = REF) -> pd.DataFrame:
         ).df()
         if vol.empty:
             continue
-        f = choose_fronts(vol, expiry)
+        defs = inst.loc[
+            inst["root"] == root,
+            ["instrument_id", "raw_symbol", "expiration", "first_seen", "last_seen"],
+        ]
+        f = choose_fronts(vol, defs)
         f.insert(0, "root", root)
         out.append(f)
     rolls = pd.concat(out, ignore_index=True) if out else pd.DataFrame()

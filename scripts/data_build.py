@@ -109,14 +109,19 @@ def main() -> int:  # noqa: PLR0911, PLR0915  (CLI: one block per subcommand)
         print(f"instruments: {len(inst):,}")
         print(f"daily_stats: {reference.build_daily_stats():,} rows")
         print(f"session_volume: {reference.build_session_volume():,} rows")
-        roots = sorted(p.name.split("=", 1)[1] for p in (NORM / "ohlcv-1m").glob("root=*"))
+        roots = sorted(
+            r
+            for p in (NORM / "ohlcv-1m").glob("root=*")
+            if not (r := p.name.split("=", 1)[1]).startswith("_")
+        )
         rolls = reference.build_rolls(roots)
         print(
             f"rolls: {len(rolls):,} rows for {rolls['root'].nunique() if len(rolls) else 0} roots"
         )
         return 0
     if a.cmd == "flow":
-        for root in sorted(p.name.split("=", 1)[1] for p in (NORM / "tbbo").glob("root=*")):
+        tb = (p.name.split("=", 1)[1] for p in (NORM / "tbbo").glob("root=*"))
+        for root in sorted(r for r in tb if not r.startswith("_")):
             print(f"flow_1m {root}: {features.build_flow_1m(root):,} rows", flush=True)
         return 0
     if a.cmd == "panel":

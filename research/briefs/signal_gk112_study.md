@@ -20,6 +20,8 @@ physically absent; do not try to obtain it). Read it with `ustalpha.studies.gk11
 - `bars_1s(root, start, end)`: front-contract 1-second OHLCV, 07:30-12:30 New York, every weekday
   (release and placebo days), roots ZT ZF ZN TN ZB UB, 2010-06-07..2026-11-20 minus the holdout.
   Bars are trade-only (no row = no trade in that second); `ts` is the second's start (UTC);
+  `bars_1s_windows(root, windows)` returns bars for many [start, end) windows in one range
+  join: use it (one query per event is far too slow);
 - `bars_1m(root)`: front-contract 1-minute panel, full session, with `available_at`,
   `roll_session`, `degraded`, `mdp2_era`;
 - `spreads()`: front-contract best bid/ask per second, 08:25-09:05 on release days from

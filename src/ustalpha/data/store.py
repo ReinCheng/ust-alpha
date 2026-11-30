@@ -21,6 +21,7 @@ import duckdb
 import pandas as pd
 
 from ustalpha.config import CONFIG_DIR, DATA_DIR
+from ustalpha.data.frames import utc_frame
 
 DATA = DATA_DIR
 QUALITY_CSV = CONFIG_DIR / "data_quality.csv"
@@ -95,11 +96,13 @@ def bars(
 ) -> pd.DataFrame:
     """Front-contract 1-minute bars of ``root`` with ``start <= ts < end`` (tz-aware bounds)."""
     c = con or connect()
-    return c.execute(
-        "SELECT * EXCLUDE (root, year) FROM rates_1m "
-        "WHERE root = ? AND ts >= ? AND ts < ? ORDER BY ts",
-        [root, _utc(start), _utc(end)],
-    ).df()
+    return utc_frame(
+        c.execute(
+            "SELECT * EXCLUDE (root, year) FROM rates_1m "
+            "WHERE root = ? AND ts >= ? AND ts < ? ORDER BY ts",
+            [root, _utc(start), _utc(end)],
+        ).df()
+    )
 
 
 def stats_asof(
@@ -114,7 +117,7 @@ def stats_asof(
     """
     c = con or connect()
     a = _utc(asof)
-    return c.execute(
+    out = c.execute(
         """
         SELECT instrument_id, any_value(symbol) AS symbol,
             arg_max(settle_px, trade_date) FILTER (WHERE settle_at < $a) AS settle_px,
@@ -129,3 +132,4 @@ def stats_asof(
         """,
         {"a": a, "r": root},
     ).df()
+    return utc_frame(out)

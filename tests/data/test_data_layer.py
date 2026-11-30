@@ -42,8 +42,15 @@ def test_session_date_rolls_at_17_ct() -> None:
 
 
 def test_choose_fronts_follows_previous_volume_and_never_rolls_back() -> None:
-    exp = pd.Series(
-        pd.to_datetime(["2026-12-19", "2027-03-20"], utc=True), index=[1, 2], name="expiration"
+    seen = pd.Timestamp("2026-01-01", tz=UTC), pd.Timestamp("2026-12-31", tz=UTC)
+    defs = pd.DataFrame(
+        {
+            "instrument_id": [1, 2, 1],  # id 1 reused years later by another contract
+            "raw_symbol": ["ZNZ6", "ZNH7", "ZNM9"],
+            "expiration": pd.to_datetime(["2026-12-19", "2027-03-20", "2029-06-20"], utc=True),
+            "first_seen": [seen[0], seen[0], pd.Timestamp("2029-01-01", tz=UTC)],
+            "last_seen": [seen[1], seen[1], pd.Timestamp("2029-06-20", tz=UTC)],
+        }
     )
     vol = pd.DataFrame(
         {
@@ -56,7 +63,7 @@ def test_choose_fronts_follows_previous_volume_and_never_rolls_back() -> None:
             "volume": [900, 10, 400, 600, 900, 50, 900, 50],  # flips on 11-03, back up on 11-04
         }
     )
-    f = reference.choose_fronts(vol, exp)
+    f = reference.choose_fronts(vol, defs)
     assert list(f["front_symbol"]) == ["ZNZ6", "ZNH7", "ZNH7"]  # sessions 11-03, 11-04, 11-05
     assert list(f["rolled"]) == [False, True, False]
     assert f.iloc[0]["second_symbol"] == "ZNH7"
@@ -211,6 +218,8 @@ def test_reference_flow_panel_and_store_end_to_end(tree: Path) -> None:
     con = store.connect(data=tree)
     b = store.bars("ZN", "2026-11-23T00:00Z", "2026-11-25T00:00Z", con)
     assert set(b["symbol"]) == {"ZNZ6"}
+    assert str(b["ts"].dt.tz) == "UTC"
+    assert isinstance(b["session_date"].iloc[0], dt.date)
     assert (b["available_at"] - b["ts"]).eq(pd.Timedelta(minutes=1)).all()
     before = store.stats_asof("ZN", "2026-11-23T21:15Z", con)
     after = store.stats_asof("ZN", "2026-11-24T13:00Z", con)
