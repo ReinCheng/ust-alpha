@@ -36,7 +36,9 @@ def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--agent", required=True, choices=sorted(AGENT_PREFIX))
     ap.add_argument(
-        "--round", default="1", choices=["1", "1b", "2", "3", "3fix", "4a", "4b", "4fix", "5"]
+        "--round",
+        default="1",
+        choices=["1", "1b", "2", "3", "3fix", "4a", "4b", "4fix", "5", "6", "6fix"],
     )
     ap.add_argument("--answer", type=Path, required=True)
     ap.add_argument("--workers", type=int, default=12)
