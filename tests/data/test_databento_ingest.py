@@ -44,13 +44,13 @@ SHARD = Shard("D", "ust", ("ZN.v.0",), "continuous", "mbo", "2026-11-02", "2026-
 
 def test_fetch_downloads_records_and_skips(tmp_path: Path) -> None:
     c, m = FakeClient(), Manifest(tmp_path / "manifest.jsonl")
-    row = fetch(c, SHARD, m, root=tmp_path)
+    row = fetch(c, SHARD, m, root=tmp_path, min_free_gb=0)
     assert (tmp_path / SHARD.relpath).read_bytes() == b"DBN\x01data"
     assert row["bytes"] == 8
     assert row["quoted_cost_usd"] == 0.0
     assert len(row["sha256"]) == 64
     assert not list(tmp_path.rglob("*.part"))
-    again = fetch(c, SHARD, Manifest(tmp_path / "manifest.jsonl"), root=tmp_path)
+    again = fetch(c, SHARD, Manifest(tmp_path / "manifest.jsonl"), root=tmp_path, min_free_gb=0)
     assert again["skipped"]
     assert len(c.downloads) == 1
 
@@ -58,16 +58,16 @@ def test_fetch_downloads_records_and_skips(tmp_path: Path) -> None:
 def test_cost_guard_refuses_any_charge(tmp_path: Path) -> None:
     c = FakeClient(cost=0.01)
     with pytest.raises(CostGuardError, match="only \\$0"):
-        fetch(c, SHARD, Manifest(tmp_path / "m.jsonl"), root=tmp_path)
+        fetch(c, SHARD, Manifest(tmp_path / "m.jsonl"), root=tmp_path, min_free_gb=0)
     assert c.downloads == []
     assert not (tmp_path / SHARD.relpath).exists()
 
 
 def test_truncated_file_is_downloaded_again(tmp_path: Path) -> None:
     c, m = FakeClient(), Manifest(tmp_path / "m.jsonl")
-    fetch(c, SHARD, m, root=tmp_path)
+    fetch(c, SHARD, m, root=tmp_path, min_free_gb=0)
     (tmp_path / SHARD.relpath).write_bytes(b"x")
-    fetch(c, SHARD, Manifest(tmp_path / "m.jsonl"), root=tmp_path)
+    fetch(c, SHARD, Manifest(tmp_path / "m.jsonl"), root=tmp_path, min_free_gb=0)
     assert len(c.downloads) == 2
 
 
@@ -109,7 +109,7 @@ def test_unlisted_symbols_record_an_empty_shard(tmp_path: Path) -> None:
         raise RuntimeError(msg)
 
     c.metadata.get_cost = boom  # type: ignore[method-assign]
-    row = fetch(c, SHARD, Manifest(tmp_path / "m.jsonl"), root=tmp_path)
+    row = fetch(c, SHARD, Manifest(tmp_path / "m.jsonl"), root=tmp_path, min_free_gb=0)
     assert row["bytes"] == 0
     assert row["note"] == "no symbol resolved in this window"
     assert c.downloads == []
@@ -124,7 +124,7 @@ def test_other_quote_errors_are_raised(tmp_path: Path) -> None:
 
     c.metadata.get_cost = boom  # type: ignore[method-assign]
     with pytest.raises(RuntimeError, match="500"):
-        fetch(c, SHARD, Manifest(tmp_path / "m.jsonl"), root=tmp_path)
+        fetch(c, SHARD, Manifest(tmp_path / "m.jsonl"), root=tmp_path, min_free_gb=0)
 
 
 def test_disk_guard_stops_before_downloading(tmp_path: Path) -> None:
@@ -140,6 +140,6 @@ def test_locked_shard_is_left_to_the_other_run(tmp_path: Path) -> None:
     out.parent.mkdir(parents=True)
     out.with_name(out.name + ".lock").write_text("123")
     with pytest.raises(ShardBusyError):
-        fetch(c, SHARD, Manifest(tmp_path / "m.jsonl"), root=tmp_path)
+        fetch(c, SHARD, Manifest(tmp_path / "m.jsonl"), root=tmp_path, min_free_gb=0)
     assert c.downloads == []
     assert not out.exists()
