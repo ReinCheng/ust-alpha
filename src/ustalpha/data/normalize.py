@@ -115,11 +115,12 @@ class BuildLog:
                     self.done[r["relpath"]] = r
 
     def is_current(self, f: RawFile) -> bool:
-        """True if ``f`` was built from the same bytes and all its parts still exist."""
+        """True if ``f`` was built from the same bytes, with every root known, and parts exist."""
         r = self.done.get(f.relpath)
         return (
             r is not None
             and r["sha256"] == f.sha256
+            and int(r.get("unknown_root_rows", 0)) == 0  # rebuild once definitions arrive
             and all((NORM.parent.parent / p).is_file() for p in r["parts"])
         )
 

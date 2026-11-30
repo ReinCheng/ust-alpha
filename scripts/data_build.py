@@ -7,6 +7,7 @@ Usage:
     uv run --locked python scripts/data_build.py flow       # signed volume per minute from tbbo
     uv run --locked python scripts/data_build.py panel --version v1 [--root ZN ...]
     uv run --locked python scripts/data_build.py condition  # Databento day conditions (free call)
+    uv run --locked python scripts/data_build.py all --version v1  # all of the above, in order
 
 ``norm`` decodes raw DBN files into ``data/norm/v1`` Parquet. Definitions are built first (they map
 symbols to CME roots); every other schema follows. Files already built from the same bytes are
@@ -68,7 +69,7 @@ def run(files: list[RawFile], amap: dict[str, str], workers: int) -> int:
     return n_fail
 
 
-def main() -> int:
+def main() -> int:  # noqa: PLR0911, PLR0915  (CLI: one block per subcommand)
     ap = argparse.ArgumentParser()
     sub = ap.add_subparsers(dest="cmd", required=True)
     n = sub.add_parser("norm")
@@ -81,7 +82,27 @@ def main() -> int:
     pn.add_argument("--version", required=True)
     pn.add_argument("--root", action="append")
     sub.add_parser("condition")
+    al = sub.add_parser("all")
+    al.add_argument("--version", required=True)
+    al.add_argument("--workers", type=int, default=6)
     a = ap.parse_args()
+
+    if a.cmd == "all":
+        steps = [
+            ["condition"],
+            ["norm", "--workers", str(a.workers)],
+            ["ref"],
+            ["flow"],
+            ["panel", "--version", a.version],
+        ]
+        for step in steps:
+            print(f"== {' '.join(step)}", flush=True)
+            sys.argv = [sys.argv[0], *step]
+            rc = main()
+            if rc:
+                print(f"step {step[0]} failed (rc={rc}); stopping")
+                return rc
+        return 0
 
     if a.cmd == "ref":
         inst = reference.build_instruments()
