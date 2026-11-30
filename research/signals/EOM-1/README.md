@@ -118,4 +118,19 @@ have decayed, as AUC-1 did.
 
 ## Amendments
 
-None yet.
+**2026-11-30, after round 1 (`review_r1.md`).** All four studies found that the literal contract
+rule cannot price 19 roll months; the fixes below were applied identically by every study in
+round 2 and were not chosen to move the result (the literal 99-month number is +16.01, t 3.70; the
+amended one is within a few pbps of it).
+
+1. Trading days: a regular session that trades to at least 13:00 New York on its own date (Globex
+   holiday half sessions and Good Friday sessions are not bond-market days and cannot be E).
+2. Contract: the entry session's front, unless its first notice day (last business day of the month
+   before its expiry month) is on or before the exit day; then the entry session's second contract.
+3. A month with no entry or exit price in the chosen contract is excluded and listed.
+4. Holm over 74 tests; deflated Sharpe with N = 74; 1.5-tick stress scales the tick only; placebo
+   compares gross with gross.
+5. H-E1 counts offerings of nominal notes and bonds auctioned on or before E+1 (announced at least
+   four business days earlier, so public at entry); offerings of at least USD 1 billion.
+6. The holdout decision is on the primary under amendments 1-3; a single merged implementation
+   refinement from round 2 is reported on the holdout beside it and never decides the status.
