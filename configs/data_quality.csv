@@ -1,6 +1,6 @@
 date_from,date_to,root,schema,action,reason,source
-2025-11-28,2025-11-28,*,*,exclude,"CME Globex incident: bad book / halted session (seen in the Signal_research audit)",docs/DATA.md
-2010-06-07,2016-01-11,TN,*,separate,"TN code was a different contract before the Ultra 10-year launch (2016-01-12); its last rows run to 2012-04-25; never splice histories",Claude probe 2026-11-30; GK-112 studies (Codex, Gemini, Grok)
-2010-06-07,2011-12-31,Z3N,*,separate,"original 3-year note futures 2009-2011; relaunched 2020-07; never splice histories",Claude probe 2026-11-30 (norm definitions)
-2010-06-07,2015-11-19,*,ohlcv-1m,flag,"MDP 2 era: spread-leg (system-priced) prints can enter OHLCV bars; settlements carry no final flag",Databento GLBX.MDP3 docs; research/design/data_universe/
+2025-11-28,2025-11-28,*,*,exclude,CME Globex incident: bad book / halted session (seen in the Signal_research audit),docs/DATA.md
+2010-06-07,2016-01-11,TN,*,separate,TN code was a different contract before the Ultra 10-year launch (2016-01-12); its last rows run to 2012-04-25; never splice histories,"Claude probe 2026-11-30; GK-112 studies (Codex, Gemini, Grok)"
+2010-06-07,2011-12-31,Z3N,*,separate,original 3-year note futures 2009-2011; relaunched 2020-07; never splice histories,Claude probe 2026-11-30 (norm definitions)
+2010-06-07,2015-11-19,*,ohlcv-1m,flag,MDP 2 era: spread-leg (system-priced) prints can enter OHLCV bars; settlements carry no final flag,Databento GLBX.MDP3 docs; research/design/data_universe/
 2014-10-03,2014-10-03,*,*,exclude,"vendor gap: Databento has 0 records for Treasury and STIR futures on this UTC day (ohlcv-1m/1s, statistics) although dataset_condition = available; payrolls day",Claude metadata.get_record_count 2026-11-30 (flagged by Gemini)

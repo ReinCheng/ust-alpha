@@ -1,5 +1,33 @@
 # GK-112 study: Claude
 
+## Round 2 (after `../review_r1.md`)
+
+Changes, all from the review's conventions: per-root exclusions (old TN contract before 2016-01-12,
+the 2014-10-03 vendor gap); the 24-event scale restarts after the holdout gap (seen keeps 39 events,
+all in 2026); causal half-tick floor when the trailing median is zero; costs use the tick valid on
+each date (ZT's tick halved in 2019, so pre-2019 ZT costs double: 0.79 vs 0.48 bps round trip) and
+each event's own price; headline means are per eligible event (flats count as zero), per-trade means
+alongside; volatility tercile cut points fixed on development.
+
+| window | events | trades | gross | net per event | net per trade | NW t | IC |
+|---|---|---|---|---|---|---|---|
+| development | 465 | 420 | -3.22 | **-5.43** | -6.02 | **-3.86** | -0.098 |
+| validation | 207 | 190 | -0.68 | -3.09 | -3.37 | -1.03 | -0.034 |
+| seen (2026 only) | 39 | 36 | +10.18 | +6.95 | +7.53 | +0.75 | +0.21 |
+
+Verdict unchanged: **reject**. Kill criterion 4 is not applicable (no positive baseline).
+
+**Part B, continuation.** 36 variants searched on development only (roots ZF ZN ZB UB x horizons
+2/3/5 min x {continuous +z1, +sign when |z1| >= 1, >= 2}, 1 s delay). The first-minute direction
+does continue in gross terms (+0.3 to +3.3 bps), but no variant clears one tick plus fees: the best
+development cell is UB, 3 min, |z1| >= 2: +0.22 bps net per event (t 0.50; validation +0.58, t 0.59);
+31 of 36 cells are negative net in development. **My proposal: do not pre-register a stand-alone
+continuation trade.** If the merged proposal (GK-112C) is run, it should be UB/ZB only, big moves only
+(|z1| >= 2), 3-5 minutes, and it needs a passive or better execution model than crossing a full
+spread; at a one-tick round trip it is not tradable on this evidence.
+
+---
+
 Script: `study.py` (reads only the study extract; holdout absent), results `results.json`, per-event
 table `events_zn.csv`, figures `path_zn.png`, `cum_net_zn.png` (`figures.py`).
 

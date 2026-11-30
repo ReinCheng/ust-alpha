@@ -41,6 +41,8 @@ FEES_USD = 2.50  # per contract round trip
 BURN_IN = 24
 CLIP = 5.0
 HORIZONS = (5, 15, 30)
+CONT_H = (2, 3, 5)  # round 2: continuation horizons (minutes)
+GAP_DAYS = 180  # a gap this long between events restarts the 24-event scale
 DELAYS = (1, 5, 60)
 FORMS = ("cont", "k0.5", "k1", "k2")
 WINDOWS = {
@@ -110,10 +112,11 @@ def signal(z1: pd.Series, form: str) -> pd.Series:
     return -np.sign(z1) * (z1.abs() >= k)
 
 
-def cost_pbps(root: str, price: float, spread_ticks: float) -> float:
-    """Round-trip cost in price bps: one full quoted spread (two half-spreads) + fees."""
+def cost_pbps(root: str, price: float, spread_ticks: float, tick: float) -> float:
+    """Round-trip cost in price bps: one full quoted spread (in ticks of that date) + fees."""
     notional = price / 100.0 * FACE[root]
-    return 1e4 * (spread_ticks * TICK[root]) / price + 1e4 * FEES_USD / notional
+    t = tick if tick > 0 else TICK[root]
+    return 1e4 * (spread_ticks * t) / price + 1e4 * FEES_USD / notional
 
 
 def spread_ticks_by_root() -> dict[str, float]:
@@ -131,16 +134,41 @@ def spread_ticks_by_root() -> dict[str, float]:
     return out
 
 
-def excluded_days() -> set[dt.date]:
-    """Degraded days and blacklisted dates (all roots)."""
+def excluded_days(root: str) -> set[dt.date]:
+    """Degraded days, blacklisted dates and dates on which ``root`` is a different contract."""
     d = gk112.study_dir()
     cond = pd.read_parquet(d / "dataset_condition.parquet")
     bad = set(pd.to_datetime(cond.loc[cond["condition"] != "available", "date"]).dt.date)
     qual = pd.read_csv(d / "quality.csv")
-    for _, r in qual[(qual["action"] == "exclude") & (qual["root"] == "*")].iterrows():
+    rows = qual[
+        ((qual["action"] == "exclude") & (qual["root"].isin(["*", root])))
+        | ((qual["action"] == "separate") & (qual["root"] == root))
+    ]
+    for _, r in rows.iterrows():
         for x in pd.date_range(r["date_from"], r["date_to"]):
             bad.add(x.date())
     return bad
+
+
+def tick_table() -> pd.DataFrame:
+    """Outright tick sizes with the dates each definition was published (ZT halved in 2019)."""
+    inst = pd.read_parquet(gk112.study_dir() / "instruments.parquet")
+    inst = inst[inst["instrument_class"] == "F"][
+        ["instrument_id", "raw_symbol", "min_price_increment", "first_seen", "last_seen"]
+    ].copy()
+    for c in ("first_seen", "last_seen"):
+        inst[c] = pd.to_datetime(inst[c], utc=True)
+    return inst
+
+
+def tick_asof(ticks: pd.DataFrame, instrument_id: int, symbol: str, day: dt.date) -> float:
+    """Tick of the contract valid on ``day`` (ids and symbols are reused across years)."""
+    d = pd.Timestamp(day, tz="UTC")
+    m = ticks[(ticks["instrument_id"] == instrument_id) & (ticks["raw_symbol"] == symbol)]
+    m = m[
+        (m["first_seen"] <= d + pd.Timedelta(days=1)) & (m["last_seen"] >= d - pd.Timedelta(days=3))
+    ]
+    return float(m["min_price_increment"].iloc[-1]) if len(m) else math.nan
 
 
 def build_events(root: str, days: pd.DataFrame) -> pd.DataFrame:
@@ -150,7 +178,7 @@ def build_events(root: str, days: pd.DataFrame) -> pd.DataFrame:
         root: futures root.
         days: ``session_date`` plus optional ``hh``/``mm`` (the release clock; default 08:30).
     """
-    bad = excluded_days()
+    bad = excluded_days(root)
     m1 = gk112.bars_1m(root)
     roll_days = set(m1.loc[m1["roll_session"], "session_date"])
     d = days.copy()
@@ -180,22 +208,34 @@ def build_events(root: str, days: pd.DataFrame) -> pd.DataFrame:
         if not (pr.p_pre > 0 and pr.p_first > 0):
             continue
         t_dec = t0 + pd.Timedelta(minutes=1)
+        pre = b[b["ts"] < t0]
         row = {
             "session_date": e["session_date"],
             "t0": t0,
             "p_pre": pr.p_pre,
             "p_first": pr.p_first,
-            "symbol": b["symbol"].iloc[-1],
+            "symbol": pre["symbol"].iloc[-1],
+            "instrument_id": int(pre["instrument_id"].iloc[-1]),
         }
         for dl in DELAYS:
-            for h in HORIZONS:
+            for h in sorted({*HORIZONS, *CONT_H}):
                 row[f"fwd_d{dl}_h{h}"] = fwd_return(b, t_dec, dl, h)
         rows.append(row)
     ev = pd.DataFrame(rows)
     if ev.empty:
         return ev
+    ticks = tick_table()
+    ev["tick"] = [
+        tick_asof(ticks, i, sym, d)
+        for i, sym, d in zip(ev["instrument_id"], ev["symbol"], ev["session_date"], strict=True)
+    ]
     ev["r1_pbps"] = 1e4 * (ev["p_first"] - ev["p_pre"]) / ev["p_pre"]
-    ev["sigma_pbps"] = scale(ev["r1_pbps"])
+    # restart the trailing scale after any gap longer than GAP_DAYS (the removed holdout)
+    gaps = pd.to_datetime(ev["session_date"]).diff().dt.days.fillna(0) > GAP_DAYS
+    ev["segment"] = gaps.cumsum()
+    ev["sigma_pbps"] = ev.groupby("segment")["r1_pbps"].transform(scale)
+    floor = 0.5 * ev["tick"] / ev["p_pre"] * 1e4  # causal floor when the trailing median is 0
+    ev["sigma_pbps"] = ev["sigma_pbps"].where(ev["sigma_pbps"] != 0, floor)
     ev["z1"] = (ev["r1_pbps"] / ev["sigma_pbps"]).clip(-CLIP, CLIP)
     return ev.dropna(subset=["z1"]).reset_index(drop=True)
 
@@ -216,7 +256,7 @@ def nw_t(x: np.ndarray, lags: int = 1) -> float:
 
 
 def summarise(ev: pd.DataFrame, form: str, delay: int, h: int, cost: pd.Series) -> dict[str, float]:
-    """Headline statistics for one specification on one set of events."""
+    """Headline statistics for one specification: means per eligible event (flats count as 0)."""
     fwd = ev[f"fwd_d{delay}_h{h}"]
     ok = fwd.notna()
     e, f, c = ev[ok], fwd[ok], cost[ok]
@@ -225,26 +265,27 @@ def summarise(ev: pd.DataFrame, form: str, delay: int, h: int, cost: pd.Series) 
     net = gross - s.abs() * c
     traded = s != 0
     years = max((pd.Timestamp(e["t0"].max()) - pd.Timestamp(e["t0"].min())).days / 365.25, 1e-9)
-    per_year = traded.sum() / years
-    nn = net[traded]
+    per_year = len(e) / years
     rank_ic = stats.spearmanr(-e["z1"], f).statistic if len(e) > 2 else math.nan
     rk_s = stats.rankdata(-e["z1"]) - (len(e) + 1) / 2
     rk_f = stats.rankdata(f) - (len(e) + 1) / 2
     ic_t = nw_t(rk_s * rk_f / (rk_s.std() * rk_f.std()))
     slope = float(np.polyfit(e["r1_pbps"], f, 1)[0]) if len(e) > 2 else math.nan
-    sd = nn.std(ddof=1)
+    sd = net.std(ddof=1)
     return {
-        "n_events": int(traded.sum()),
-        "mean_net_pbps": float(nn.mean()),
-        "median_net_pbps": float(nn.median()),
-        "nw_t": nw_t(nn.to_numpy()),
-        "hit_rate": float((nn > 0).mean()),
-        "sharpe_ann": float(nn.mean() / sd * math.sqrt(per_year)) if sd > 0 else math.nan,
+        "n_events": len(e),
+        "n_trades": int(traded.sum()),
+        "mean_net_pbps": float(net.mean()),
+        "mean_net_per_trade_pbps": float(net[traded].mean()) if traded.any() else math.nan,
+        "median_net_pbps": float(net.median()),
+        "nw_t": nw_t(net.to_numpy()),
+        "hit_rate": float((net[traded] > 0).mean()) if traded.any() else math.nan,
+        "sharpe_ann": float(net.mean() / sd * math.sqrt(per_year)) if sd > 0 else math.nan,
         "ic_spearman": float(rank_ic),
         "ic_nw_t": ic_t,
         "slope_fwd_on_r1": slope,
-        "mean_gross_pbps": float(gross[traded].mean()),
-        "cost_pbps_roundtrip": float((s.abs() * c)[traded].mean() / s.abs()[traded].mean()),
+        "mean_gross_pbps": float(gross.mean()),
+        "cost_pbps_roundtrip": float(c.mean()),
     }
 
 
@@ -309,7 +350,10 @@ def main() -> int:  # noqa: PLR0915  (one study, one script: steps are numbered 
     per_root: dict[str, pd.DataFrame] = {}
     for root in ROOTS:
         ev = build_events(root, days)
-        ev["cost_pbps"] = [cost_pbps(root, p, spreads[root]) for p in ev["p_pre"]]
+        ev["cost_pbps"] = [
+            cost_pbps(root, p, spreads[root], t)
+            for p, t in zip(ev["p_pre"], ev["tick"], strict=True)
+        ]
         ev = ev.merge(days[["session_date", "kinds"]], on="session_date", how="left")
         per_root[root] = ev
         print(f"{root}: {len(ev)} events", flush=True)
@@ -384,13 +428,13 @@ def main() -> int:  # noqa: PLR0915  (one study, one script: steps are numbered 
         "mdp2": summarise(allz[era], "cont", 1, 30, allz[era]["cost_pbps"]),
         "mdp3": summarise(allz[~era], "cont", 1, 30, allz[~era]["cost_pbps"]),
     }
-    # volatility tercile: trailing |r1| scale relative to its own expanding history (causal)
-    pct = (
-        allz["sigma_pbps"]
-        .expanding()
-        .apply(lambda x: (x[:-1] < x[-1]).mean() if len(x) > 1 else 0.5, raw=True)
+    # volatility tercile: the event's trailing scale, cut points fixed on development (causal)
+    dev_sig = window(zn, "development")["sigma_pbps"]
+    cuts = [float(dev_sig.quantile(1 / 3)), float(dev_sig.quantile(2 / 3))]
+    terc = pd.cut(
+        allz["sigma_pbps"], [-np.inf, cuts[0], cuts[1], np.inf], labels=["low", "mid", "high"]
     )
-    terc = pd.cut(pct, [-0.01, 1 / 3, 2 / 3, 1.01], labels=["low", "mid", "high"])
+    out["vol_tercile_cuts_pbps"] = cuts
     out["by_vol_tercile"] = {
         str(t): summarise(allz[terc == t], "cont", 1, 30, allz[terc == t]["cost_pbps"])
         for t in ["low", "mid", "high"]
@@ -409,16 +453,37 @@ def main() -> int:  # noqa: PLR0915  (one study, one script: steps are numbered 
         }
     )
     pl = build_events(PRIMARY_ROOT, pd.DataFrame({"session_date": cand}))
-    pl["cost_pbps"] = [cost_pbps(PRIMARY_ROOT, p, spreads[PRIMARY_ROOT]) for p in pl["p_pre"]]
+    pl["cost_pbps"] = [
+        cost_pbps(PRIMARY_ROOT, p, spreads[PRIMARY_ROOT], t)
+        for p, t in zip(pl["p_pre"], pl["tick"], strict=True)
+    ]
     out_pl = {"non_release_0830": summarise(pl, "cont", 1, 30, pl["cost_pbps"])}
     # placebo 2: release days, one random clock time in 09:30-10:59 per day (seeded)
     rd = allz[["session_date"]].copy()
     mm = rng.integers(0, 90, size=len(rd))
     rd["hh"], rd["mm"] = 9 + (30 + mm) // 60, (30 + mm) % 60
     p2 = build_events(PRIMARY_ROOT, rd)
-    p2["cost_pbps"] = [cost_pbps(PRIMARY_ROOT, p, spreads[PRIMARY_ROOT]) for p in p2["p_pre"]]
+    p2["cost_pbps"] = [
+        cost_pbps(PRIMARY_ROOT, p, spreads[PRIMARY_ROOT], t)
+        for p, t in zip(p2["p_pre"], p2["tick"], strict=True)
+    ]
     out_pl["release_day_random_minute"] = summarise(p2, "cont", 1, 30, p2["cost_pbps"])
     out["placebos"] = out_pl
+
+    # round 2, part B: continuation search on development only (counted), validation reported
+    cont = []
+    for root in ("ZF", "ZN", "ZB", "UB"):
+        ev = per_root[root]
+        for h in CONT_H:
+            for form in ("cont", "k1", "k2"):
+                row = {"root": root, "h": h, "form": "+" + form, "delay_s": 1}
+                for w in ("development", "validation"):
+                    ew = window(ev, w).copy()
+                    ew["z1"] = -ew["z1"]  # signal() returns -z1: flip to ride the first minute
+                    row[w] = summarise(ew, form, 1, h, ew["cost_pbps"])
+                cont.append(row)
+    out["continuation_search"] = cont
+    out["n_continuation_variants"] = len(cont)
 
     (HERE / "results.json").write_text(json.dumps(out, indent=1, default=float) + "\n")
     print(json.dumps(out["primary"], indent=1, default=float))
