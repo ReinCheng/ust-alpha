@@ -4,7 +4,7 @@
 
 # US Treasury Intraday (5–30 min) Relative Value & Rates Alpha Research Brief
 
-> **Evidence Note:** All external web sources below were inspected via search summaries and grounding snippets (`[Snippet-only / Search-summary]`) rather than full-text PDF downloads. Local desk protocol files ([ust-alpha-research](file:///Users/renjuncheng/Desktop/ust-alpha/.agents/skills/ust-alpha-research/SKILL.md), [ust-factor-library](file:///Users/renjuncheng/Desktop/ust-alpha/.agents/skills/ust-factor-library/SKILL.md), [ust-portfolio-optimizer](file:///Users/renjuncheng/Desktop/ust-alpha/.agents/skills/ust-portfolio-optimizer/SKILL.md)) were `[Read in full]`. Any extrapolated mechanics or design choices are explicitly framed as testable hypotheses rather than observed empirical results.
+> **Evidence Note:** All external web sources below were inspected via search summaries and grounding snippets (`[Snippet-only / Search-summary]`) rather than full-text PDF downloads. Local desk protocol files ([ust-alpha-research](.agents/skills/ust-alpha-research/SKILL.md), [ust-factor-library](.agents/skills/ust-factor-library/SKILL.md), [ust-portfolio-optimizer](.agents/skills/ust-portfolio-optimizer/SKILL.md)) were `[Read in full]`. Any extrapolated mechanics or design choices are explicitly framed as testable hypotheses rather than observed empirical results.
 
 ---
 

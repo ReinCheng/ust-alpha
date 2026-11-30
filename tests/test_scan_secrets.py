@@ -26,3 +26,13 @@ def test_repo_is_clean() -> None:
     files = subprocess.run(["git", "ls-files"], capture_output=True, text=True, check=True).stdout
     hits = [(f, n) for f in files.split() for n in scan_secrets.scan(Path(f))]
     assert hits == []
+
+
+def test_flags_home_paths_in_text_and_notebooks(tmp_path: Path) -> None:
+    home = "/" + "Users/someone/Desktop/x.csv"  # built at runtime so this file stays clean
+    md = tmp_path / "a.md"
+    md.write_text(f"see file://{home}\nok ~/Desktop/x.csv\n")
+    nb = tmp_path / "b.ipynb"
+    nb.write_text('{"outputs": ["' + home + '"]}')
+    assert scan_secrets.scan(md) == [1]
+    assert scan_secrets.scan(nb) == [1]

@@ -1,19 +1,19 @@
 > Worker: agy (gemini-4-neon-high), run runs/20261127-215031_data-design-multiasset. Design opinion, not evidence; vendor facts spot-checked by Claude in docs/DATA_STRATEGY.md.
 
-Here is an architectural and empirical critique of the data strategy for your 5–30 minute US Treasury alpha repository, grounded in your existing audit ([DATA.md](file:///Users/renjuncheng/Desktop/ust-alpha/docs/DATA.md)), research protocol ([SKILL.md](file:///Users/renjuncheng/Desktop/ust-alpha/.agents/skills/ust-alpha-research/SKILL.md)), and verified vendor specifications.
+Here is an architectural and empirical critique of the data strategy for your 5–30 minute US Treasury alpha repository, grounded in your existing audit ([DATA.md](docs/DATA.md)), research protocol ([SKILL.md](.agents/skills/ust-alpha-research/SKILL.md)), and verified vendor specifications.
 
 ---
 
 ## 1. Is 1-Second / Tick Data Needed for 5–30 Minute Research?
 
-**Short answer:** **No for the ~50 cross-asset conditioners; YES (selectively) for the 6–8 traded US Treasury futures.** Treating all instruments at the same resolution is the core mistake. Your own audit in [DATA.md](file:///Users/renjuncheng/Desktop/ust-alpha/docs/DATA.md#L18-L28) already proved why: aggressive crossing costs ~0.57 bps of price, per-second last-trade side captures only **9.6–15.6%** of volume, and the surviving 5–30m mechanisms are **post-news aggressor flow, flow × thin depth, auction inverted-V, and passive/maker execution**.
+**Short answer:** **No for the ~50 cross-asset conditioners; YES (selectively) for the 6–8 traded US Treasury futures.** Treating all instruments at the same resolution is the core mistake. Your own audit in [DATA.md](docs/DATA.md#L18-L28) already proved why: aggressive crossing costs ~0.57 bps of price, per-second last-trade side captures only **9.6–15.6%** of volume, and the surviving 5–30m mechanisms are **post-news aggressor flow, flow × thin depth, auction inverted-V, and passive/maker execution**.
 
 Separating the four uses makes the resolution requirement clear:
 
 | Use Case | Minimum Resolution (Traded UST Futures) | Minimum Resolution (Cross-Asset Conditioners) | What You Lose by Dropping to 1-Minute OHLCV Only |
 |---|---|---|---|
 | **(a) Feature construction** | **1m aggregated from `trades` (signed aggressor flow)** + **1m BBO/depth snapshots** (or `mbp-10` snapshots around events) | **1m OHLCV** (5m adequate for slow regime/vol conditioners; 1d for macro/positioning) | You lose **true aggressor flow (OFI/TFI)**—Lee-Ready/bulk-volume classification from 1m OHLCV has severe classification error in thick-queue Treasury books (`ZT`/`ZF`/`ZN`) where huge volume trades at a static tick without moving close. You also lose spread/depth-thinning state (`flow × thin depth`). |
-| **(b) Labels (`y_fwd`)** | **1s BBO mid** at decision time $t+\delta$ ($\delta \in \{1\text{s}, 2\text{s}, 5\text{s}\}$) and horizon $t+\delta+h$ | N/A (not traded) | Using 1m last-trade close introduces **up to ±0.5–1.0 tick bid-ask bounce** (~0.25–0.5 bps on `ZN`/`UB`) directly into the label and **cannot test Gate G2** ([SKILL.md](file:///Users/renjuncheng/Desktop/ust-alpha/.agents/skills/ust-alpha-research/SKILL.md#L52): IC at +5s delay ≥ 70% of base). You cannot tell whether a 5m signal is genuine slow drift or 3-second latency alpha masquerading as a 1m bar close effect. |
+| **(b) Labels (`y_fwd`)** | **1s BBO mid** at decision time $t+\delta$ ($\delta \in \{1\text{s}, 2\text{s}, 5\text{s}\}$) and horizon $t+\delta+h$ | N/A (not traded) | Using 1m last-trade close introduces **up to ±0.5–1.0 tick bid-ask bounce** (~0.25–0.5 bps on `ZN`/`UB`) directly into the label and **cannot test Gate G2** ([SKILL.md](.agents/skills/ust-alpha-research/SKILL.md#L52): IC at +5s delay ≥ 70% of base). You cannot tell whether a 5m signal is genuine slow drift or 3-second latency alpha masquerading as a 1m bar close effect. |
 | **(c) Execution-cost realism & fills** | **1s BBO + `trades`** (minimum for aggressive spread + passive queue-touch proxy); `mbp-10`/`mbo` on a 3–6m calibration slice for queue-position fills | N/A | 1m OHLCV has **no bid/ask spread**, no top-of-book size (capacity), and cannot simulate passive/maker fills. Because aggressive crossing (~0.57 bps) kills most non-event UST signals, **1m OHLCV forces you into either naive zero-cost backtests or punitive static spread assumptions that blind you to maker alpha**. |
 | **(d) Event-window studies** (08:30 CPI/NFP, 13:00 Auctions, 14:00 FOMC) | **Tick (`trades` / `tbbo`) or 1s BBO** inside `[-5m, +30m]` around events | **1m OHLCV** (1s only for `ES`/`SR3`/`6J` if testing immediate post-release shock regimes) | At 08:30:00 and 14:00:00, **spreads widen 3×–10× and 40–70% of the 5m move occurs in seconds 0–15** `[memory]`. A 08:30–08:31 1m bar blends pre-print calm, the 50ms book vacuum, and the post-sweep mean-reversion into one unusable OHLC candle. For 13:00 auctions, results hit the tape around **13:01:15–13:01:45 ET** `[memory]`—a 1m bar blurs pre-result anticipation with post-tail repricing. |
 
@@ -32,7 +32,7 @@ Yes—**a two-tier resolution architecture**, with one critical technical caveat
 
 ## 2. Yahoo Finance: Is It Usable for This Project?
 
-**Verdict:** **No for intraday research (5–30m); strictly limited to ad-hoc daily prototyping and sanity checks.** Relying on Yahoo Finance for intraday UST research will fail Gates G0, G1, G3, and G5 in [SKILL.md](file:///Users/renjuncheng/Desktop/ust-alpha/.agents/skills/ust-alpha-research/SKILL.md#L48-L56).
+**Verdict:** **No for intraday research (5–30m); strictly limited to ad-hoc daily prototyping and sanity checks.** Relying on Yahoo Finance for intraday UST research will fail Gates G0, G1, G3, and G5 in [SKILL.md](.agents/skills/ust-alpha-research/SKILL.md#L48-L56).
 
 ### History Depth Per Interval (`yfinance`)
 | Interval | Max History Depth | Request Quirks | Source & Verification |
@@ -43,7 +43,7 @@ Yes—**a two-tier resolution architecture**, with one critical technical caveat
 | **`1d` and coarser** | **Full history (decades)** | Subject to corporate action restatements | [github.com/ranaroussi/yfinance](https://github.com/ranaroussi/yfinance) `[verified]` |
 
 ### Data Quality Failure Modes
-1. **No Bid/Ask, No Mid, No Signed Volume:** Last-trade OHLCV only. Violates [SKILL.md §3](file:///Users/renjuncheng/Desktop/ust-alpha/.agents/skills/ust-alpha-research/SKILL.md#L43) (*"Use mid prices, not last trade, for returns"*).
+1. **No Bid/Ask, No Mid, No Signed Volume:** Last-trade OHLCV only. Violates [SKILL.md §3](.agents/skills/ust-alpha-research/SKILL.md#L43) (*"Use mid prices, not last trade, for returns"*).
 2. **Missing Bars, Stale Prints & Pre/Post-Market Gaps:** Thin Treasury ETFs (`GOVZ`, `ZROZ`, `IEI`, `TBT`) frequently have zero-print minutes, silent timestamp omissions, and wide/erratic extended-hours prints (`prepost=True`) that do not represent executable liquidity `[memory]`.
 3. **Adjusted vs. Raw ETF Prices:** Yahoo's adjusted close retroactively back-adjusts prices for dividends/distributions (monthly for Treasury ETFs!). Comparing an adjusted ETF price series against unadjusted futures or using `auto_adjust=True` without storing raw price + distribution factors separately corrupts intraday spread/ratio calculations and restates historical feature values every month `[memory]`.
 4. **Futures (`ZN=F`, `CL=F`, `ES=F`) Are Unusable for Backtesting:**
@@ -87,7 +87,7 @@ Yes—**a two-tier resolution architecture**, with one critical technical caveat
 | **Eurex DataShop / ICE Direct** | **Bund (`FGBL`)**, Bobl, Schatz, **Gilt (`FLG`)**, Euribor, SONIA | Eurex DataShop EOBI/tick back to **Nov 2013**. | Direct Eurex DataShop ~**€1,500–€2,000+/mo** for broad archives; ICE direct is institutional-priced. | **Skip direct feeds.** Use **Databento `IFLL.IMPACT`** (back to Dec 2018) for ICE Gilt/SONIA/Euribor. For pre-2025 Bund (`FGBL`), Databento `XEUR.EOBI` only starts **Mar 10, 2025**, so backfill 2019–2025 Bund 1m via **FirstRate Data / Kibot** (or use daily Bloomberg Bund + 1m `6E`/`EURUSD` as London-session proxy). | [deutsche-boerse.com](https://www.deutsche-boerse.com/) `[verified]`, [databento.com](https://databento.com/datasets) `[verified]` |
 | **FRED / ALFRED** | **Point-in-Time Daily Macro**, Breakevens, Policy/Liquidity | Decades of daily/weekly/monthly series with **exact historical publication vintages** (`realtime_start`, `realtime_end`). | **$0 (Free)** API key. | Essential for zero-lookahead macro levels (CPI/PCE/NFP vintages), `T10YIE`/`T5YIE` breakevens, SOFR, EFFR, ON RRP, TGA, H.4.1 Fed balance sheet. | [api.stlouisfed.org](https://fred.stlouisfed.org/docs/api/fred/series_observations.html) `[verified]` |
 | **Treasury Fiscal Data API** | **US Treasury Auctions** (Bills, Notes, Bonds, TIPS, FRNs) | Multi-decade historical auction results + upcoming schedule (`treasury_securities_auctions_v2`, `upcoming_auctions_v2`). | **$0 (Free)**, no API key required. | Gives CUSIP, offering size, high yield, bid-to-cover, dealer/direct/indirect allotments. Still need a WI (When-Issued) yield snapshot at 13:00 ET (from Bloomberg or cash/futures proxy) to compute exact auction tail! | [fiscaldata.treasury.gov](https://fiscaldata.treasury.gov/datasets/treasury-securities-auctions-data/) `[verified]` |
-| **Bloomberg Terminal** | **Reference, Event & Institutional Fixed Income** (uniquely irreplaceable) | **`IntradayBarRequest` capped at ~140 business days (~6–7 months)**; `HistoricalDataRequest` (EOD) goes back decades. | Already owned (no extra cash cost). | **Windows-only Desktop API** on the Terminal machine (no API via web Anywhere; see [DATA.md](file:///Users/renjuncheng/Desktop/ust-alpha/docs/DATA.md#L49-L51)). Strictly licensed to subscriber—**verify export/storage quotas via `HELP HELP`** and never commit to Git. Uniquely good for: **CTD/conversion factor/futures DV01**, **ECO calendar (timestamp + actual + consensus + prior)**, **MOVE index**, **cash OTR CUSIPs & daily yields**, **ETF daily shares outstanding/flows**, **WI yields**. | [bloomberglp.com](https://www.bloomberg.com/professional/support/api-library/) `[verified]` |
+| **Bloomberg Terminal** | **Reference, Event & Institutional Fixed Income** (uniquely irreplaceable) | **`IntradayBarRequest` capped at ~140 business days (~6–7 months)**; `HistoricalDataRequest` (EOD) goes back decades. | Already owned (no extra cash cost). | **Windows-only Desktop API** on the Terminal machine (no API via web Anywhere; see [DATA.md](docs/DATA.md#L49-L51)). Strictly licensed to subscriber—**verify export/storage quotas via `HELP HELP`** and never commit to Git. Uniquely good for: **CTD/conversion factor/futures DV01**, **ECO calendar (timestamp + actual + consensus + prior)**, **MOVE index**, **cash OTR CUSIPs & daily yields**, **ETF daily shares outstanding/flows**, **WI yields**. | [bloomberglp.com](https://www.bloomberg.com/professional/support/api-library/) `[verified]` |
 
 ### Recommended Stacks
 
@@ -178,7 +178,7 @@ Below is a curated 50-series universe organized by economic mechanism. Every inc
 
 ## 5. Repository & Data Architecture for a General Multi-Asset Alpha Library
 
-To keep this scalable, leak-free, and vendor-agnostic—while staying compatible with your existing layout in [AGENTS.md](file:///Users/renjuncheng/Desktop/ust-alpha/AGENTS.md) and [configs/data_sources.toml](file:///Users/renjuncheng/Desktop/ust-alpha/configs/data_sources.toml)—use a strict **Medallion (Bronze / Silver / Gold) Parquet + DuckDB architecture**.
+To keep this scalable, leak-free, and vendor-agnostic—while staying compatible with your existing layout in [AGENTS.md](AGENTS.md) and [configs/data_sources.toml](configs/data_sources.toml)—use a strict **Medallion (Bronze / Silver / Gold) Parquet + DuckDB architecture**.
 
 ### 1. Storage Layout & Partitioning (Avoid Small-File Explosion)
 ```text
@@ -216,11 +216,11 @@ data/                                     # Never committed to git; external rea
   * Emit three mandatory hygiene columns per cross-asset stream:
     1. `staleness_sec` (`master_ts - matched_src_ts`) — prevents using a 16:00 NYSE ETF close at 08:35 the next morning as if it were fresh!
     2. `is_venue_open` (boolean from `dim_exchange_calendar`) — explicitly separates closed-venue staleness from thin-market no-print bars.
-    3. `is_gap_masked` — masks returns crossing session breaks, exchange incidents (like the `2025-11-28` bad-book day in [DATA.md](file:///Users/renjuncheng/Desktop/ust-alpha/docs/DATA.md#L16)), or data gaps > 2 bars.
+    3. `is_gap_masked` — masks returns crossing session breaks, exchange incidents (like the `2025-11-28` bad-book day in [DATA.md](docs/DATA.md#L16)), or data gaps > 2 bars.
 
 ### 3. Symbol Master, Roll Calendars & Corporate Actions
 * **Never store pre-spliced continuous prices as your only truth.** In Silver, store **dated futures contracts** (`contract_id`, e.g., `ZNZ5`) alongside the canonical root (`ZN`).
-* Build `dim_roll_calendar.parquet` deterministically (front contract switches at **T-1 volume/OI crossover**, typically ~5 sessions before First Notice Day per [instruments.md](file:///Users/renjuncheng/Desktop/ust-alpha/.agents/skills/ust-alpha-research/references/instruments.md#L18)).
+* Build `dim_roll_calendar.parquet` deterministically (front contract switches at **T-1 volume/OI crossover**, typically ~5 sessions before First Notice Day per [instruments.md](.agents/skills/ust-alpha-research/references/instruments.md#L18)).
 * In Gold, compute **intra-contract returns strictly within the same `contract_id`** (masking the roll boundary) and convert price changes to **DV01-normalized yield bp** via `dim_futures_contract.parquet` (`-(P(t+δ+h) - P(t+δ)) / dv01_per_price_unit`).
 * For ETFs/equities, store **raw unadjusted prices** in Silver and keep `cum_split_factor` + `cash_dividend` in `dim_corporate_actions.parquet`. Compute total-return series dynamically over trailing windows so monthly Treasury ETF distributions never retroactively mutate past Silver files.
 
@@ -231,7 +231,7 @@ data/                                     # Never committed to git; external rea
 ### 5. Feature Store Conventions & Vendor-Agnostic Config
 * **Vendor Abstraction:** Drive Bronze→Silver via `configs/data_sources.toml` + a thin provider adapter interface (`src/data/providers/{databento,massive,dukascopy,binance,fred,fiscaldata,yfinance}.py`) that outputs one identical Silver schema:
   `[canonical_id, contract_id, bar_end_ts, open, high, low, close, volume, vwap, trade_count, source, ingest_run_id]`.
-* Switching `HYG` or `TLT` from Yahoo → Massive → Databento becomes a **2-line config edit in `configs/data_sources.toml`** (`provider = "massive"`, `vendor_symbol = "TLT"`) + re-running the Silver builder. Even better, keep two providers on a 10-day overlap to automate **Gate G0 spot-check reconciliation** ([SKILL.md](file:///Users/renjuncheng/Desktop/ust-alpha/.agents/skills/ust-alpha-research/SKILL.md#L50)).
+* Switching `HYG` or `TLT` from Yahoo → Massive → Databento becomes a **2-line config edit in `configs/data_sources.toml`** (`provider = "massive"`, `vendor_symbol = "TLT"`) + re-running the Silver builder. Even better, keep two providers on a 10-day overlap to automate **Gate G0 spot-check reconciliation** ([SKILL.md](.agents/skills/ust-alpha-research/SKILL.md#L50)).
 * **Feature Store Rules:** Every feature function takes only causal Silver/Gold frames, declares its `lookback`, `min_history`, and `valid_regimes` in a registry YAML, uses rolling median/MAD z-scoring (`closed='left'`), and writes versioned Gold partitions tagged with git SHA so every row in `research/trials.csv` is bit-for-bit reproducible.
 
 ---
@@ -248,13 +248,13 @@ data/                                     # Never committed to git; external rea
    * *The risk:* Spending engineering time building a Yahoo intraday downloader or forward-archiver gives you only 30–60 days of broken, last-trade-only, roll-corrupted data under an anti-scraping ToS. It cannot support Gate G1/G3/G5 or a 6-month untouched holdout. Use Yahoo strictly for quick daily prototypes—never as a pillar of your intraday data layer.
 
 3. **Breadth-Before-Depth ("Boil the Ocean" Overfitting Risk)**
-   * *The risk:* Constructing a 60-instrument multi-asset repository *before* fixing the core UST data gaps (only 16 months of history, consumed holdout, 10–16% signed-flow coverage, missing CTD/DV01, missing ECO/auction calendar) inverts research priority. Remember: your earlier multi-alpha pod failed holdout at **net SR −0.62** ([DATA.md](file:///Users/renjuncheng/Desktop/ust-alpha/docs/DATA.md#L26)). Adding 50 cross-asset series onto a 16-month UST sample guarantees false positives and kills deflated Sharpe (Gate G5). **Depth of UST history (≥5–7 years, covering 2019–2026 across zero-rate, hiking, banking-stress, and high-vol regimes) beats cross-asset breadth by an order of magnitude.**
+   * *The risk:* Constructing a 60-instrument multi-asset repository *before* fixing the core UST data gaps (only 16 months of history, consumed holdout, 10–16% signed-flow coverage, missing CTD/DV01, missing ECO/auction calendar) inverts research priority. Remember: your earlier multi-alpha pod failed holdout at **net SR −0.62** ([DATA.md](docs/DATA.md#L26)). Adding 50 cross-asset series onto a 16-month UST sample guarantees false positives and kills deflated Sharpe (Gate G5). **Depth of UST history (≥5–7 years, covering 2019–2026 across zero-rate, hiking, banking-stress, and high-vol regimes) beats cross-asset breadth by an order of magnitude.**
 
 4. **Treating Treasury ETFs (`TLT`, `IEI`, `GOVZ`, `ZROZ`, `TBT`) as Core Features**
    * *The risk:* Treasury ETFs are derivative wrappers around the exact duration risk CME futures price 23 hours a day—except ETFs have narrower hours (missing 08:30 ET macro prints in primary liquidity!), wider spreads, monthly dividend jumps, and AP arbitrage lag. Pulling a zoo of Treasury ETFs adds multicollinearity and noise. Keep only non-redundant ETFs (`HYG`, `LQD`, `TIP`, `XLF`, `KRE`, `XLU`, `XHB`) plus `TLT`/`IEF` strictly for daily flow and 15:00-vs-16:00 close-divergence hypotheses.
 
 5. **Ignoring Execution Geometry (Outright Crossing vs. Passive & CME ICS Spreads)**
-   * *The risk:* Your prior audit already proved that **~0.57 bps-of-price aggressive crossing wipes out continuous microstructure signals** ([DATA.md](file:///Users/renjuncheng/Desktop/ust-alpha/docs/DATA.md#L27-L28)). Throwing 50 cross-asset features into a regression predicting outright `ZN` mid returns will still die at Gate G4 unless your data schema natively supports **(a) event-concentrated signals with >2–5 bps moves**, **(b) passive/maker fill simulation (requiring BBO + `trades`)**, and **(c) native CME ICS curve spreads (`TUT`/`FYT`/`NOB`/`BOB`)** so curve/fly trades pay one tight spread instead of crossing 2–4 outright legs.
+   * *The risk:* Your prior audit already proved that **~0.57 bps-of-price aggressive crossing wipes out continuous microstructure signals** ([DATA.md](docs/DATA.md#L27-L28)). Throwing 50 cross-asset features into a regression predicting outright `ZN` mid returns will still die at Gate G4 unless your data schema natively supports **(a) event-concentrated signals with >2–5 bps moves**, **(b) passive/maker fill simulation (requiring BBO + `trades`)**, and **(c) native CME ICS curve spreads (`TUT`/`FYT`/`NOB`/`BOB`)** so curve/fly trades pay one tight spread instead of crossing 2–4 outright legs.
 
 ---
 

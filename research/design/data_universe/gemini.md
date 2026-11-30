@@ -32,7 +32,7 @@ All parent symbols use `stype_in="parent"` (`<ASSET>.FUT` or `<ASSET>.OPT`, wher
 * **`metadata.get_dataset_condition`**: Query daily for `GLBX.MDP3` (and persist batch `condition.json`). Values: `available`, `degraded` (gaps or correctness issues), `pending`, `missing`.
 * **Pre-2015-11-20 MDP 2 Legacy Era**: Before 2015-11-20, CME published system-priced implied/leg trades as standard Trade messages with prices far outside BBO (switched to volume-only post-2015-11-20). Because the legacy `TradeCondition` flag is not fully stripped, pre-2015-11-20 `ohlcv` bars can contain price spikes. Flag `is_mdp2_era`, run MAD/range outlier filters on pre-2015-11-20 bars, and report 2015-11-20+ vs 2010+ separately in validation.
 * **Settlements & Next-Day Arrival**: Multiple prelim/final `stat_type=3` messages arrive per session; `OPEN_INTEREST` and `CLEARED_VOLUME` publish the **next UTC day**. Join accounting fields by `ts_ref` (CME session date), but enforce `ts_recv` as the causal availability timestamp in intraday backtests to prevent lookahead.
-* **Implieds, Book Flags & Outages**: Separate outrights from calendar/butterfly spreads via `definition.instrument_class`; filter `F_BAD_BOOK` and verify Sunday GTC restatements (known edge case: missing `F_SNAPSHOT` flags on select dates). Explicitly blacklist exchange-outage dates (e.g., `2025-11-28` already flagged in [DATA.md](file:///Users/renjuncheng/Desktop/ust-alpha/docs/DATA.md#L16)).
+* **Implieds, Book Flags & Outages**: Separate outrights from calendar/butterfly spreads via `definition.instrument_class`; filter `F_BAD_BOOK` and verify Sunday GTC restatements (known edge case: missing `F_SNAPSHOT` flags on select dates). Explicitly blacklist exchange-outage dates (e.g., `2025-11-28` already flagged in [DATA.md](docs/DATA.md#L16)).
 * **Recording**: Maintain two small, versioned tables in `data/meta/`:
   1. `dataset_conditions.parquet` (`dataset`, `date`, `condition`, `checked_at_utc`).
   2. `quality_flags.parquet` (`root`, `session_date`, `condition`, `is_mdp2_era`, `bad_book_pct`, `missing_final_settle`, `velocity_logic_count`, `exclude_flag`, `reason`).
@@ -41,7 +41,7 @@ All parent symbols use `stype_in="parent"` (`<ASSET>.FUT` or `<ASSET>.OPT`, wher
 
 ## 3. Local `data/` Architecture & `src/ustalpha/data/` Interface
 
-Never commit `data/`; keep raw immutable, transforms deterministic, and queries DuckDB-native (already in [pyproject.toml](file:///Users/renjuncheng/Desktop/ust-alpha/pyproject.toml#L11)).
+Never commit `data/`; keep raw immutable, transforms deterministic, and queries DuckDB-native (already in [pyproject.toml](pyproject.toml#L11)).
 
 ```text
 data/
@@ -66,7 +66,7 @@ data/
     └── catalog.duckdb                               # thin DB of VIEWS over Parquet globs (rebuilt idempotently; no copied data)
 ```
 
-**`src/ustalpha/data/` API** (strict mypy, UTC tz-aware, no silent fallbacks per [CONTRIBUTING.md](file:///Users/renjuncheng/Desktop/ust-alpha/CONTRIBUTING.md#L18-L35)):
+**`src/ustalpha/data/` API** (strict mypy, UTC tz-aware, no silent fallbacks per [CONTRIBUTING.md](CONTRIBUTING.md#L18-L35)):
 * `ingest.py`: enforces `get_cost == 0.0` pre-flight check, atomic download, SHA-256 verification, and idempotent resume from `ingest_manifest.parquet`.
 * `catalog.py`: `DataCatalog(root)` opening `catalog.duckdb` read-only with typed accessors (`load_bars`, `load_trades`, `load_daily_stats`, `load_panel`) that require explicit `start_utc`, `end_utc`, and `asof_utc` (enforcing `ts_available_utc <= asof_utc` for statistics/definitions).
 * `symbology.py`: `attach_active_contract(df, roll_rule="volume_t1")` keeping dated `contract` and `is_roll_day` so returns/rolling windows never cross rolls or session breaks.
@@ -99,4 +99,4 @@ data/
 ---
 
 ### Citation & Verification Note
-In this headless run, `search_web` only returned `vertexaisearch` grounding redirects (with no URL-fetch or shell tool permitted to resolve canonical links). Per standing rule 1, canonical `cmegroup.com` and `databento.com` URLs are omitted rather than guessed; every product root, `stat_type`, and `GLBX.MDP3` behavior above was checked against CME/Databento search summaries and marked where Claude should confirm via a `$0` `definition` / `get_cost` probe. Local repo facts cite [DATA.md](file:///Users/renjuncheng/Desktop/ust-alpha/docs/DATA.md), [CONTRIBUTING.md](file:///Users/renjuncheng/Desktop/ust-alpha/CONTRIBUTING.md), and [pyproject.toml](file:///Users/renjuncheng/Desktop/ust-alpha/pyproject.toml).
+In this headless run, `search_web` only returned `vertexaisearch` grounding redirects (with no URL-fetch or shell tool permitted to resolve canonical links). Per standing rule 1, canonical `cmegroup.com` and `databento.com` URLs are omitted rather than guessed; every product root, `stat_type`, and `GLBX.MDP3` behavior above was checked against CME/Databento search summaries and marked where Claude should confirm via a `$0` `definition` / `get_cost` probe. Local repo facts cite [DATA.md](docs/DATA.md), [CONTRIBUTING.md](CONTRIBUTING.md), and [pyproject.toml](pyproject.toml).
