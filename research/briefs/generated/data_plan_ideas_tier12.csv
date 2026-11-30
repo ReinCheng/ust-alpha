@@ -1,0 +1,395 @@
+id,book,tier,title,data_needed,instruments
+CL-003,A_intraday_5_60m,1,Month-end 15:55-16:00 volume share as live strike-flow gauge,1m volume,ZN; ZB; UB; ZF
+CX-001,A_intraday_5_60m,1,BrokerTec workup-conditioned basis,BrokerTec workup start and end messages; synchronized cash and futures BBO; dated CTD and DV01,ZN; 10y OTR
+CX-002,A_intraday_5_60m,1,BrokerTec iceberg refill identification,BrokerTec event-level trades and book updates; workup flags; order identifiers where available,2y OTR; 5y OTR; 10y OTR; ZN
+CX-006,A_intraday_5_60m,1,Persistent flow in a thin book,complete aggressor trades; depth history; timestamped news,ZN; 10y OTR
+CX-008,A_intraday_5_60m,1,Tick-regime-weighted cash–futures price discovery,cash and futures BBO; historical tick schedules; conversion factors and DV01,ZT; 2y OTR
+CX-015,A_intraday_5_60m,1,Net coupon settlement burden,auction and buyback CUSIP and settlement files; dated security DV01; cash yield history,5s10s; 10s30s; 5y OTR; 10y OTR; 30y OTR
+CX-016,A_intraday_5_60m,1,Buyback acceptance surprise by maturity,timestamped Treasury buyback lists and results; CUSIP-level off-the-run and OTR quotes; DV01,5y OTR; 10y OTR; 30y OTR; 5s30s
+CX-021,A_intraday_5_60m,1,CUSIP-specific repo scarcity impulse,CUSIP-specific live repo quotes; GC quotes; cash and futures BBO; delivery analytics,2y OTR; 5y OTR; 10y OTR; ZN basis
+CX-026,A_intraday_5_60m,1,Mortgage convexity extension impulse,vintaged MBS duration and convexity scenarios; current coupon or TBA marks; Treasury mids and DV01,ZN; TN; 5s10s; 5s10s30s
+CX-029,A_intraday_5_60m,1,Treasury yield skew before FOMC,point-in-time Treasury yield skew indicator or ZN option chain; FOMC calendar; futures mids,ZN; ZF; 2s10s
+CX-030,A_intraday_5_60m,1,Statement–presser policy-path reversal,synchronized SR3 and Treasury futures; FOMC statement and presser timestamps; prior event windows,ZT; ZF; 2s10s
+CX-031,A_intraday_5_60m,1,Breakeven response as a policy-shock classifier,intraday TIPS and nominal Treasury mids; SR3 curve; release timestamps,ZF; ZN; 5s10s
+CX-035,A_intraday_5_60m,1,Minutes versus statement tone,first-available minutes and statement text; meeting and release mapping; intermeeting macro history; futures BBO,ZF; ZN; 2s10s
+CX-037,A_intraday_5_60m,1,Macro survey disagreement attenuator,individual pre-release forecasts; first-print data; release timestamps; Treasury futures BBO,ZT; ZF; ZN; 2s10s
+CX-038,A_intraday_5_60m,1,Policy uncertainty multiplier for macro releases,point-in-time STIR options; macro release and survey vintages; Treasury futures quotes,ZT; ZF; 2s10s; 5s10s
+CX-040,A_intraday_5_60m,1,Kalshi–OIS meeting expectation gap,timestamped Kalshi order book; contract settlement rules; OIS or fed-funds futures; EFFR release vintages,ZT; ZF; SR3
+CX-106,A_intraday_5_60m,1,Unmatched old-bond customer prints,time-stamped dealer/customer side at CUSIP level; executable cash quotes; dated futures quotes; DV01,off-the-run 10y; old 30y; ZN; UB
+CX-135,A_intraday_5_60m,1,Maturity extension shock versus debt volume shock,timestamped fiscal announcements and prior schedules; front futures quotes; lagged DV01 proxies,ZT; ZF; ZN; UB; TUT; NOB
+CX-158,A_intraday_5_60m,1,Delayed entry into long-end collateral fire sales,cash trades with customer side by CUSIP; executable bids and replenishment; repo availability; UB DV01,long conventional and index-linked gilts; old UST 30y; UB
+CX-200,A_intraday_5_60m,1,Isolate the FOMC meeting that moved,"dated ZQ, SR1 and SR3 BBO history; FOMC effective dates and event timestamps; first-published EFFR and SOFR",ZQ; SR1; SR3; ZT
+CX-202,A_intraday_5_60m,1,Rebuild the IMM stub from the monthly SOFR strip,"synchronized dated SR1 and SR3 BBOs; SOFR vintages; IMM, FOMC and fixing calendars",SR1; SR3
+CX-209,A_intraday_5_60m,1,Strip response to a macro-adjusted dot surprise,timestamped SEP releases and prospectively available survey vintages; intraday STIR or OIS by horizon; macro projection consensus,ZQ; SR3; SOFR OIS
+CX-210,A_intraday_5_60m,1,Next-meeting versus two-year sensitivity after data,dated intraday ZQ and ZT quotes; original release and consensus timestamps; meeting weights and futures DV01,ZT; ZQ; SR3
+CX-211,A_intraday_5_60m,1,Morning repo stress when marginal bank cash arrives late,intraday cleared and tri-party GC quotes or prints; dealer or sector lender mix; dated SR1–ZQ BBOs; settlement calendar,SR1; ZQ; ZT
+CX-231,A_intraday_5_60m,1,Conflicting target and path shocks as a long-end filter,intraday dated ZQ and SR3 quote history; Treasury futures BBO; statement and minutes timestamps,ZQ; SR3; ZT; UB
+CX-300,A_intraday_5_60m,1,Auction rebound at new issues versus reopenings,"front Treasury futures BBO; Treasury auction receipt timestamps, dealer share and CUSIP reopening flag",ZF; ZN; UB
+CX-310,A_intraday_5_60m,1,Futures versus OIS when leveraged cash trades unwind,"synchronized cash, futures and OIS BBO; CTD basket and executable repo; as-published OFR Form PF and CFTC histories; package costs",ZN; UB; matched SOFR OIS
+CX-314,A_intraday_5_60m,1,Separate quote migration from fixed-price flow after macro releases,"one-second futures bid, ask and displayed sizes; scheduled release timestamps; fees and adverse-selection stress",ZN; ZF
+GK-008,A_intraday_5_60m,1,Morning SRF lowers the quarter-end repo hurdle,SRF operation schedule and results; intraday repo prints; SOFR,SR3; SOFR
+GK-025,A_intraday_5_60m,1,Dealer balance sheet grows 21 cents per dollar issued,issuance calendar; QT status; SOFR,ZN; ZF; ZB; SR3
+GK-026,A_intraday_5_60m,1,Dealers short the when-issued before auction day,when-issued yields; futures,ZN; ZF; ZB; ZT
+GK-112,A_intraday_5_60m,1,Announcement price jump with no volume,ZN 1-second trades and top of book; BLS/BEA release clock,ZN; ZF; ZB
+GK-113,A_intraday_5_60m,1,Post-print spread stays wide until volume returns,1-second bid-ask; 1-second volume; release clock,ZN; ZB; ZF
+GK-114,A_intraday_5_60m,1,Volume outlasts announcement volatility,1-minute RV and volume; release calendar,ZN; ZF; ZB
+GK-115,A_intraday_5_60m,1,Depth drops about 10 percent per basis point,1-second top-of-book size; 5-minute mid changes,ZN; ZF; ZB
+GK-308,A_intraday_5_60m,1,Orthogonalize fed-funds surprises to pre-announcement data,intraday ZQ or SR3; pre-FOMC macro surprises,ZQ; SR3; ZN
+GK-309,A_intraday_5_60m,1,Chair speeches double the policy-announcement set,Chair speech calendar and text; ZN ticks,ZN; ZT; ZQ
+GM-064,A_intraday_5_60m,1,BrokerTec Cash UST Tick & Limit-Order Price-Discovery Microstructure,BrokerTec cash UST tick/order-book data; CME MDP 3.0 futures ticks,ZT; ZF; ZN; ZB; OTR_2Y; OTR_5Y; OTR_10Y; OTR_30Y
+GM-120,A_intraday_5_60m,1,HFT News-Reaction Transient-Noise Overshoot Fade Post-Macro Release (Bund Microsecond Study),1-second mid and OFI; BLS/BEA macro calendar,ZT; ZF; ZN; ZB
+GM-240,A_intraday_5_60m,1,Kalshi Meeting-Specific FOMC Rate Distribution Skew vs STIR Options Gap,Kalshi intraday FOMC bracket orderbook/trades; CME ZQ/SR1/ZT intraday quotes,ZQ; SR1; ZT
+GM-311,A_intraday_5_60m,1,Liquidity-Shock Half-Life Switch: Unifying Intraday OFI Continuation vs Mean Reversion,"CME ZT/ZF/ZN/ZB 1-second/1-minute BBO, OFI, volume; Macro release calendar",ZT; ZF; ZN; ZB
+CL-001,A_intraday_5_60m,2,Treasury leveraged-ETF closing rebalance flow,ETF AUM/shares daily; ETF intraday price; UB/ZB 1m,UB; ZB; TN
+CL-020,A_intraday_5_60m,2,Fed reserve-management purchase announcement (around the 9th business day) as a front-end event,NY Fed operation announcements with timestamps; ZT 1s data,ZT; SR3; bills
+CX-004,A_intraday_5_60m,2,Participant role and trade permanence,participant-classified interdealer trades; aggressor attribution; cash BBO,2y OTR; 5y OTR; 10y OTR
+CX-009,A_intraday_5_60m,2,Session-dependent swaps versus futures leadership,fresh executable OIS quotes; SR3 futures; meeting calendar; clock-aligned UST BBO,ZT; ZF; SR3; USD SOFR OIS
+CX-022,A_intraday_5_60m,2,Fed repo take-up and basis stress relief,timestamped Fed repo results; live or last-known GC; dealer filing vintages; cash and futures quotes,ZN basis; ZB basis
+CX-028,A_intraday_5_60m,2,Serial Treasury option strike attraction,dated expiry and underlying mappings; strike-level open interest; underlying quote history,ZN; ZF
+CX-032,A_intraday_5_60m,2,Streaming LLM presser surprise,live caption or audio archive with receipt times; point-in-time statements and SEP; futures mids; versioned scoring model,ZT; ZF; 2s10s
+CX-033,A_intraday_5_60m,2,Policy-relevant question-and-answer trigger,timestamped raw Q&A captions; opening remarks and SEP vintages; front-year SR3 quotes,ZT; ZF
+CX-044,A_intraday_5_60m,2,Cleveland inflation-nowcast consensus wedge,Cleveland nowcast vintages; survey vintages; first-print CPI and event timestamps; UST mids,ZT; ZF; 2s10s
+CX-048,A_intraday_5_60m,2,Treasury ETF basket-specific DV01 pressure,historical issuer creation and redemption baskets; confirmed creation units or shares outstanding vintages; CUSIP DV01; cash BBO,5y OTR; 10y OTR; 30y OTR; 5s10s30s
+CX-051,A_intraday_5_60m,2,Payroll surprise using a second measurement,ADP and CES first-release vintages; survey forecasts; policy calendar and futures quotes,ZT; ZF; 2s10s
+CX-053,A_intraday_5_60m,2,Fed Chair speech intensity by term structure,released speech and testimony timestamps; SR3 and Treasury futures quotes; concurrent macro calendar,ZT; ZF; ZN; 2s10s
+CX-059,A_intraday_5_60m,2,Use different cash bonds for opposite basis directions,CTD and active-bond quotes; borrow rates; futures quotes; DV01,ZN basis; ZF basis
+CX-067,A_intraday_5_60m,2,Curve entries require both legs to confirm,CME best quotes; trailing return hedge,ZF; ZN
+CX-092,A_intraday_5_60m,2,FX hedge-cost shock separates cash and futures demand,USDJPY or USDKRW spot and forward quotes; local short rates; Treasury cash and futures quotes,ZN basis; ZB basis
+CX-094,A_intraday_5_60m,2,Error-correction hedge at the intraday horizon,synchronized Treasury cash and futures mids; DV01; spreads,ZT basis; ZF basis
+CX-103,A_intraday_5_60m,2,Tenor divergence separates curve flow from duration flow,CME minute OFI and tagged-flow proxy; CME mids,ZT; ZN; 2s10s
+CX-111,A_intraday_5_60m,2,Auction demand residual across tenors,Treasury auction releases; front futures quotes; actual contract IDs; lagged yield-risk proxies,ZF; ZN; TN; ZB; UB
+CX-131,A_intraday_5_60m,2,Repo-adjusted SOFR asset-swap wing,SOFR OIS bid/ask; bond quotes and cash flows; CUSIP term repo; hedge DV01,2y/5y/10y USTs; SOFR OIS
+CX-146,A_intraday_5_60m,2,OTR premium unexplained by measured impact,cash bid/ask and trade volume by CUSIP; signed order impact; CUSIP repo; issue age,BTP on/off the run; UST 5y and 10y on/off the run
+CX-220,A_intraday_5_60m,2,FOMC versus payroll variance premium across Treasury tenors,historical Treasury weekly option BBOs and exact expiries; futures BBOs and event times; vol surface and executable hedge prices,ZF options; ZN options; ZB options
+CX-222,A_intraday_5_60m,2,Sell the expensive FOMC wing only after tail calibration,historical Treasury option wing BBOs; same-underlying futures quotes and exercise conventions; FOMC timestamps,ZN weekly options; ZF weekly options
+CX-223,A_intraday_5_60m,2,Dividend futures confirm the growth component of Fed news,intraday dividend futures BBOs by expiry; ZQ and Treasury futures BBOs; timestamped FOMC event segments,ZN; UB; ZQ; S&P 500 dividend futures
+CX-226,A_intraday_5_60m,2,Tenor-specific swap demand after compression cycles,timestamped SDR transactions and lifecycle flags; swap and futures BBOs; CTD and forward DV01,SOFR OIS; ZF invoice spread; ZN invoice spread
+CX-233,A_intraday_5_60m,2,Oil-war policy repricing that leaves the modal path flat,timestamped geopolitical headlines; synchronized STIR and option books; WTI tape; policy survey vintages for validation,SR3 reds; ZQ; SOFR options; WTI
+CX-234,A_intraday_5_60m,2,Lower-bound policy shocks migrate beyond the first contracts,near-floor historical STIR quotes and survey vintages; timestamped guidance releases; historical effective lower-bound policy,ZQ; SR3; ZT; ZF
+CX-238,A_intraday_5_60m,2,End-investor replacement of central-bank demand in calm auctions,Treasury auction results and SOMA schedules; trailing auction participation; point-in-time Treasury futures BBO,ZF; ZN; UB
+CX-241,A_intraday_5_60m,2,Expected hikes versus settlement-date pressure in term repo,"term repo quotes with start/end dates and collateral class; ZQ, SR1 and SR3 BBOs; effective policy dates",term Treasury GC repo; ZQ; SR1; SR3 calendar spreads
+CX-243,A_intraday_5_60m,2,Remove synthetic leg prints before scoring SOFR calendar demand,raw exchange strategy matches and leg messages; security definitions and match identifiers; native and outright BBOs,SR3 calendar spreads; SR3 flies; SR3 outrights
+CX-245,A_intraday_5_60m,2,Medium-horizon policy guidance with a pinned front end,intraday forward STIR/OIS quotes; timestamped policy projections; original target rates and meeting schedules,ZQ; SR3; ZT; SOFR OIS
+CX-256,A_intraday_5_60m,2,Issuer fixed-to-floating preference after bond pricing,timestamped corporate issuance pricing; issuer hedge disclosures by vintage; direction-enriched swap records; invoice-spread BBOs and CTD DV01,SOFR OIS; ZF invoice spread; ZN invoice spread
+CX-304,A_intraday_5_60m,2,SOFR-to-EFFR release gap in remaining SR1-ZQ accrual,SR1-ZQ package and leg quotes; first-publication vintages and timestamps for both fixes; exchange accrual calendars,SR1; ZQ
+CX-423,A_intraday_5_60m,2,Residual steepener and maturity-matched inventory,vintaged curve positioning estimate; Treasury futures and CTD/DV01; cash and swaps for proxy validation,ZT; ZN; Treasury cash 2s10s
+CX-424,A_intraday_5_60m,2,BIS upper-bound swap positioning and eSLR expectations,release archives; cash and swap package quotes; dealer inventory and repo measures,10y/30y Treasury cash; 10y/30y SOFR OIS
+CX-440,A_intraday_5_60m,2,Auction reversal scaled by dealer intermediation,auction announcement and result timestamps; dealer takedown; CME front-contract quotes,ZF; ZN; TN; UB
+GK-001,A_intraday_5_60m,2,Swap-spread unwind sells long Treasuries,intraday SOFR swap rates; on-the-run Treasury yields; ZN trades,ZN; UB; 10s30s
+GK-005,A_intraday_5_60m,2,Off-the-run bid-ask doubles before on-the-run,cash Treasury quotes by CUSIP,ZN; cash 10y
+GK-054,A_intraday_5_60m,2,Dutch pension headlines steepen euro 10s30s within the session,news headlines; euro 10s30s; US 10s30s,UB; ZN; 10s30s
+GK-080,A_intraday_5_60m,2,Sell the TLT straddle over FOMC,TLT or TY option quotes; FOMC clock,TLT; ZN options; TY options
+GK-119,A_intraday_5_60m,2,No sampled-return autocorrelation in German bond futures,1-minute mids,ZN; ZB; UB
+GK-132,A_intraday_5_60m,2,A large JGB tail is not automatically a weak auction,auction tail; bid-to-cover history,UB; US; ZN
+GK-134,A_intraday_5_60m,2,"Foreign funds mark Treasuries off quotes, not a fix",futures settlement methodology; index fixing rules,ZN; ZB; UB
+GK-276,A_intraday_5_60m,2,Pack-average quoting changes the convexity hedge price,pack settlement marker; leg settlements; swap quote,SR3 packs
+GK-281,A_intraday_5_60m,2,Fedwire Securities open transfers about $1.05tn of reserves,Fedwire Securities intraday timing; ZT 1-second bars; SOFR-IORB,ZT; SR1
+GK-291,A_intraday_5_60m,2,China futures calendar spreads have short-horizon momentum,calendar spread prices; volume,ZN calendar; ZF calendar
+GK-508,A_intraday_5_60m,2,2025 basis carry was in TY and US; tight contracts use more leverage,OABnoc by contract; CME open interest; term repo,ZN; ZB; ZT; ZF; TN; UB
+GM-017,A_intraday_5_60m,2,Intraday Realized Skewness & Realized Kurtosis Across Curve Tenors,5m futures price/yield bars across curve,ZT; ZF; ZN; TN; ZB; UB; 2s10s; 5s30s
+GM-053,A_intraday_5_60m,2,Optiver Closing-Auction Winning Features: Relative Imbalance & Far/Near Reference Divergence,10s-1m L2 book snapshots and auction/settle imbalance data,ZT; ZF; ZN; TN; ZB; UB
+GM-084,A_intraday_5_60m,2,Electronic Market-Maker Inventory-Skew Quote-Shading Proxy,"1-second L1 bid/ask size, mid, last trade size/aggressor",ZT; ZF; ZN; ZB
+GM-087,A_intraday_5_60m,2,No-Arbitrage Band Width Gate Around Futures Fair Value,"1-minute L1 bid/ask and mid for ZN, TN, ZB, UB",ZN; TN; ZB; UB
+GM-114,A_intraday_5_60m,2,Intraday Price-Pressure Herding Detector (Lag-1 Return Autocorrelation Above -0.5 Bounce Floor),1-second last-trade price and aggressor side,ZT; ZF; ZN; TN; ZB; UB
+GM-118,A_intraday_5_60m,2,Electronic Order-Book Benchmark Concentration & On-the-Run Volume-Share Skew,"1-minute volume for ZN, TN, ZB, UB",ZN; TN; ZB; UB
+GM-259,A_intraday_5_60m,2,Delta-Consistent LLM Scoring (DCS) of Inter-Meeting FOMC Statement Shifts,Real-time FOMC statement text feed; Pre-trained frozen LLM + causal DCS projection; CME ZT/ZN 1-second bars,ZT; ZF; ZN; SR3
+GM-406,A_intraday_5_60m,2,Basis-Trade Financing & Illiquidity Risk Premium (March 2020 Template),CME Treasury futures 1-min; Cash Treasury yields; NY Fed SOFR/TGCR; CFTC TFF,ZT; ZF; ZN; ZB; UB; UST cash
+GM-408,A_intraday_5_60m,2,Cash-Futures Basis Disconnect & Variation-Margin Spiral Trigger,CME Treasury futures 1-min OHLCV and daily OI; CME margin schedules,ZT; ZF; ZN; ZB; UB
+GM-435,A_intraday_5_60m,2,ExodusPoint Liquid-Instrument Fixed-Income Active Risk-Management Constraint,CME Treasury futures 1-second L1 spread and depth,ZT; ZF; ZN; TN; ZB; UB
+CL-022,B_intraday_hours,1,Auction-day pressure is smaller when non-dealers take more of the auction,Treasury auction results (dealer share); futures 1s data,ZT; ZF; ZN; ZB; UB
+GK-263,B_intraday_hours,1,Coupon-issuance beta of TGCR rises as Fed liquidity falls,Treasury outstanding coupons; NY Fed TGCR; H.4.1 reserves and ON RRP,ZT; ZF; SR1
+GM-254,B_intraday_hours,1,Intraday Multi-Factor OIS Decomposition of Central Bank Statements vs Pressers,Intraday 1-minute CME ZT/ZF/ZN/ZB and SR1/SR3 around FOMC 14:00-15:30 ET,SR1; SR3; ZT; ZN; ZB
+GM-307,B_intraday_hours,1,Intraday 2x2 Unwind Classifier: Separating Leveraged Swap-Spread vs Basis-Trade Liquidations,Synchronized cash OTR/CTD quotes; CME ZN/UB futures; Intraday SOFR OIS / Eris swap futures; Live morning GC repo / NY Fed SOFR,10Y SOFR Swap Spread; 30Y SOFR Swap Spread; ZN; UB; CTD Cash Bonds
+GK-567,B_intraday_hours,2,"CPI, FOMC and NFP days carry the Treasury weekly-option flow",CME weekly Treasury option prices and volume; event calendar; ZN and ZF futures,ZN options; ZF options; ZN; ZF
+GK-573,B_intraday_hours,2,Mini-budget day: 25bp in thirty minutes and a thinner gilt future,1-second top of book; event timestamps,ZN; ZB; long gilt future
+GM-250,B_intraday_hours,2,Eris SOFR Swap Futures vs CME Treasury Futures DV01-Neutral Invoice Spread,CME Eris SOFR Swap Futures intraday quotes; CME Treasury futures intraday quotes; Eris DV01 hedge ratios,Eris_SOFR_2Y; Eris_SOFR_5Y; Eris_SOFR_10Y; ZT; ZF; ZN
+GM-305,B_intraday_hours,2,MBS Negative-Convexity Paying Flow in 10Y SOFR Swap Spreads and 2s10s Steepeners,Current-coupon agency MBS TBA price & duration/convexity; Intraday 10y SOFR swap rates or Eris 10y futures; CME ZT and ZN 1-minute bars,10Y SOFR Swap Spread; ZN; ZT; 2s10s
+GM-416,B_intraday_hours,2,MBS Convexity-Hedging Selloff Amplifier in 10Y Swaps and Treasury Futures,CME ZN/ZB 1-min; FNMA/UMBS current-coupon price or MBB ETF proxy,ZN; TN; ZB; 10Y SOFR swap; 2s10s
+GM-428,B_intraday_hours,2,Walleye Capital Interest-Rate Market Making & Rates Volatility Arbitrage,CME ZN/ZB 1-min; CME Treasury/SOFR option chains (or Yahoo ^MOVE proxy),ZN; ZB; Treasury options; SOFR options
+GM-440,B_intraday_hours,2,CTA Structural Short-Treasury Regime & Flight-to-Quality Short-Covering Squeeze,CME ZT/ZN/ZB 1-min and daily; Yahoo ES=F,ZT; ZF; ZN; ZB; ES
+GM-461,B_intraday_hours,2,Treasury Cheapness vs Swaps Distorting Credit-Spread Hedging Flows,CME ZN/ZB 1-min; Yahoo LQD; Daily IG corporate issuance calendar; 10Y SOFR swap spread,ZN; ZB; LQD; 10Y SOFR swap spread
+CL-014,C_overnight_1_2d,1,Month-end off-the-run volume doubling: index rebalancing reaches seasoned issues,index projected extension by issue; cash prices,off-the-run cash; ZN; ZB
+CX-110,C_overnight_1_2d,1,Bond-pair control for long-end spline cheapness,cash bid/ask by CUSIP; coupon cash flows; repo quotes; historical curve fits,nominal 15-30y CUSIPs; old 30y; 20y Treasury
+CX-113,C_overnight_1_2d,1,Parent-specific STRIPS reconstitution edge,firm STRIPS quotes by CUSIP; reconstitution eligibility and operational fees; parent bid/ask; settlement calendar,nominal coupon bonds; principal STRIPS; coupon STRIPS
+CX-117,C_overnight_1_2d,1,X-date probability-weighted bill fly,bill CUSIP bid/ask; dated Treasury letters; short OIS fixes and quotes,Treasury bills; short SOFR OIS
+CX-122,C_overnight_1_2d,1,Term-lock versus overnight-refinance basis wedge,same-CUSIP term and overnight repo; futures and cash bid/ask; coupon events; delivery dates,ZF; ZN; UB; CTD candidates
+CX-212,C_overnight_1_2d,1,FHLB switching from fed funds to repo,"first-published SOFR, EFFR percentiles and volumes; IORB and GSE cash calendar; dated STIR BBOs",ZQ; SR1
+CX-221,C_overnight_1_2d,1,Swaption versus Treasury futures jump-volatility gap,executable swaption and Treasury option surfaces; swap and Treasury forward rates; dated futures CTD DV01,USD SOFR swaptions; ZN options; TN options
+CX-227,C_overnight_1_2d,1,Pension collateral sales concentrate in the liquid belly,vintage pension receiver exposures and cash buffers; margin deadlines; cash bond and futures BBOs; swap curves,2-7y Treasury cash; ZT; ZF; 2s5s10s
+CX-237,C_overnight_1_2d,1,Japanese bank versus life-insurer Treasury demand divergence,Japanese investor-type release vintages and timestamps; USDJPY hedge quotations; UST futures BBO; Fed policy strip,ZN; UB; USDJPY forwards; JGBs
+GK-012,C_overnight_1_2d,1,Month-end repo gap is smaller than quarter-end but same sign,SOFR; ON RRP rate; calendar,SR3
+GK-160,C_overnight_1_2d,1,Seasoned-spread ladder and March 2020 blowout,TRACE customer buy and sell prices by CUSIP,2y cash; 5y cash; 10y cash
+GK-161,C_overnight_1_2d,1,Do not haircut the CTD like a generic off-the-run,CTD identity; TRACE volume by CUSIP,ZN; ZF; ZT; CTD cash
+GK-164,C_overnight_1_2d,1,"SOMA lending fee is the specialness spread, floored at 5bp",NY Fed SOMA securities lending operation results by CUSIP,deliverable cash; ZN; ZF; ZB; UB
+GK-166,C_overnight_1_2d,1,A SOMA fail replaces the lending fee with GC plus the fails charge,SOMA fail notices or extended loans; TMPG fails charge; GC rate,special cash; deliverable basket
+GK-304,C_overnight_1_2d,1,Upsized buybacks did not restore the convenience yield,buyback announcements; off-the-run versus on-the-run spreads; OIS,off-the-run 10y-30y; ZN
+GK-408,C_overnight_1_2d,1,Coupon issuance moves repo three times as much as bill issuance,Daily Treasury Statement net bill and coupon issuance; NY Fed TGCR and SOFR; SR1,SR1; ZF; ZT
+GM-136,C_overnight_1_2d,1,Hedge Fund Swap-Spread Arbitrage Footprint ($305B) Unwind Fragility Signal,Intraday SOFR swap rates; Cash UST yields / CME futures; Form PF / Fed HF decomposition updates,10Y SOFR Swap Spread; 30Y SOFR Swap Spread; ZN; ZB; UB
+GM-238,C_overnight_1_2d,1,TGA Fluctuation Absorption via Standing Repo Facility (SRF) & FIMA Corridor,Treasury Fiscal Data DTS (daily TGA); NY Fed daily SRF/ON RRP operations; Weekly H.4.1 FIMA repo; CME ZT/SR1,SR1; ZT; SR3
+CL-025,C_overnight_1_2d,2,"Overnight return = closing imbalance x variance / dealer capacity, applied to Treasury futures",futures 1s top of book with aggressor; next-day 07:00 price,ZN; ZB; ZF
+CL-105,C_overnight_1_2d,2,eSLR / bank-capital headlines move swap spreads because pods pre-position for them,timestamped regulatory release calendar; swap rates,30y swap spread; US; WN; TY
+CL-123,C_overnight_1_2d,2,"Basis trade's three kill switches: basis widening, futures margin hikes, repo disruptions",CME clearing advisories (free); futures settles; CTD cash for full test,TU; FV; TY; US
+CX-119,C_overnight_1_2d,2,Hedging demand by eligible bond per free float,dated contract OI; delivery baskets and factors; CUSIP cash and repo; SOMA and float,Bund; Bobl; Schatz; ZN; TN; UB
+CX-129,C_overnight_1_2d,2,First-position-day delivery survivor filter,expiry-level OI release timestamps; delivery notices; deliverable float; cash and specials,ZT; ZF; ZN; ZB; UB; CTD cash
+CX-140,C_overnight_1_2d,2,Supply guidance credibility in futures curves,archived indicative versus actual issue schedules; release timestamps; futures DV01 and carry,Bund; BTP; ZT; ZF; ZN; ZB
+CX-217,C_overnight_1_2d,2,Stablecoin headline without matching issuance,timestamped stablecoin news and confirmed token flows; bill and OIS BBOs; crypto and broad-risk controls,1-3 month bills; SOFR OIS
+CX-218,C_overnight_1_2d,2,Repo liquidity premium after an IORB change,historical dated SR1 and ZQ BBOs; IORB announcement and effective dates; reserve vintages; repo segment pricing,SR1; ZQ; SOFR OIS
+CX-232,C_overnight_1_2d,2,Weight the dollar turn by vulnerable foreign G-SIB capacity,public bank leverage disclosures with vintage dates; dealer-level USD repo shares; dated STIR spread BBOs; turn calendars and SOFR fixes,SR1; ZQ; SR3 calendar spreads
+CX-236,C_overnight_1_2d,2,Effective-date cliff in private paper versus Treasury bills,timestamped tradeable CP and bill quotes by maturity; policy effective dates; SR1 BBOs,Treasury bills; SR1; AA financial commercial paper
+CX-240,C_overnight_1_2d,2,CCP margin shock in the SR1–ZQ basis,versioned repo CCP margin schedules and effective dates; prior cleared repo volume by collateral bucket; STIR BBOs and published fixes,SR1; ZQ; SR3
+CX-244,C_overnight_1_2d,2,Funding relief shifted across days within one reserve cycle,New York Fed operation schedule versions and release times; first-published fixing rates; dated SR1 and SR3 BBOs,SR1 calendar; SR3 calendar; ZQ
+CX-246,C_overnight_1_2d,2,Overnight versus tomorrow-next collateral specialness,executable overnight and tomorrow-next special repo by CUSIP; matched cash BBOs; settlement calendar and GC curve,Treasury CUSIP repo; Treasury bills; off-the-run Treasuries
+CX-252,C_overnight_1_2d,2,Mortgage spread residual after stripping refinancing option value,timestamped TBA quotes and coupon DV01; mortgage refinancing-cost series; swaption vol; Treasury futures BBO,current-coupon TBA; ZN; TN; USD swaptions
+CX-422,C_overnight_1_2d,2,Long swap-spread inventory after the April 2025 unwind,firm cash and OIS quotes; futures CTD mapping; repo and margin; pre-August 2025 data,10y and 30y Treasury cash; SOFR OIS; ZN; UB
+GK-007,C_overnight_1_2d,2,TIPS liquidity-premium jump versus nominals,TIPS yields; nominal yields; TIPS bid-ask,5y TIPS; 5y nominal
+GK-009,C_overnight_1_2d,2,Quarter-end SOFR spike up to 25bp,SOFR; ON RRP rate,SR3; SOFR
+GK-024,C_overnight_1_2d,2,Dealers absorbed basis risk from hedge funds after eSLR,primary dealer net positions; CFTC TFF; net basis,ZN; cash 10y
+GK-192,C_overnight_1_2d,2,JGB delivery option dies five business days before the 20th,exchange last-trade calendar,JGB futures; ZN; ZB; UB
+GK-194,C_overnight_1_2d,2,JGB deliverable file updates when the next bond is issued,exchange deliverable file updates; auction calendar,JGB futures; ZN; ZB; UB
+GK-272,C_overnight_1_2d,2,Do not put quarter-end SOFR spikes into the SR3 curve model,SOFR fix; SR1 and SR3 quotes,SR1; SR3
+GK-273,C_overnight_1_2d,2,A 282bp SOFR spike barely reaches compounded SR3,SOFR fix; SR1; SR3,SR1; SR3
+GK-313,C_overnight_1_2d,2,WSJ topic attention as a slow rates-regime input,full news text; topic model,ZN; ZB; 2s10s
+GK-404,C_overnight_1_2d,2,Fade only the sponsored-mix slice of the quarter-end SOFR jump,SR1 quotes; NY Fed SOFR and ON RRP,SR1; ZQ
+GK-405,C_overnight_1_2d,2,Split the quarter-end EFFR sign by FHLB lending versus FBO borrowing,NY Fed EFFR level and volume; IORB; ON RRP take-up,ZQ; SR1
+GK-551,C_overnight_1_2d,2,Fade the September-style quarter-end SOFR spike after the print,NY Fed SOFR; quarter-end calendar,SR1; SOFR fixing
+GK-552,C_overnight_1_2d,2,Do not treat the SRF as a cap on hedge-fund repo,NY Fed SOFR; EFFR; SRF operation results; SRF rate,SR1; ZQ; SOFR fixing; EFFR
+GK-558,C_overnight_1_2d,2,September 2019 FBO reserve floor as the template for a SOFR spike,H.8; TGA; SOFR; GCF or SOFR history from 2019,SR1; ZT; SOFR
+GK-564,C_overnight_1_2d,2,Do not fade a same-day jump in top-left rates vol,Swaption or SOFR option implied vol by expiry and tail,SOFR options; swaptions; ZN options
+GK-568,C_overnight_1_2d,2,Monday weekly Treasury straddles for weekend gap risk,Monday weekly option prices; weekend event calendar; ZN futures,ZN options; ZB options; ZN
+GK-578,C_overnight_1_2d,2,"MBS convexity hedging buys Treasuries, futures, receive-fixed swaps and receivers",ZN futures; ideally MBS current coupon or OAS,ZN; ZF; swap spreads
+GM-164,C_overnight_1_2d,2,Cross-Contract CTD Split Turning the Bond Futures Roll Into an ASW Curve RV Trade,Front and back month futures prices; Deliverable basket cash prices & CFs; ASW spreads of front and back CTDs; Term repo,ZN; TN; ZB; UB; FGBL (Bund); FGBX (Buxl)
+GM-235,C_overnight_1_2d,2,Foreign Bank (FBO) Fed Funds Borrowing Dominance & Quarter-End EFFR-IORB Dip,NY Fed daily EFFR volume and rate; NY Fed IORB and SOFR; CME SR1 and ZQ,SR1; ZQ
+GM-241,C_overnight_1_2d,2,Buyback-Adjusted Net Issuance Relief on Dealer Risk-Limit Usage,Treasury auction sizes and results; Treasury Fiscal Data buyback accepted amounts by bucket; CME ZN/ZB/UB,ZN; TN; ZB; UB
+GM-242,C_overnight_1_2d,2,FICC DVP vs GCF Repo Percentile Dispersion (10th-90th Tail) Collateral Scarcity Signal,OFR Short-Term Funding Monitor (DVP/GCF percentiles); NY Fed SOFR 1st/25th/75th/99th percentiles; Treasury futures,ZN; ZB; ZT; cash_OTR
+GM-249,C_overnight_1_2d,2,FICC GCF Repo (Treasury vs Agency MBS Collateral Spread) Interdealer Stress Signal,DTCC GCF Repo Index (UST and MBS); NY Fed TGCR/SOFR; CME ZT/SR1,SR1; ZT; ZN
+GM-256,C_overnight_1_2d,2,Fiscal Expansion Shock Amplified by Leveraged LDI/Pension Forced Long-End Selling,Fiscal/budget legislative calendar and news timestamps; CME ZN/ZB/UB 1-minute bars,ZB; UB; 10s30s
+GM-261,C_overnight_1_2d,2,Option-Implied Equity Left-Tail Jump Risk Predicting Treasury Bond Excess Returns,SPX/SPY option surface or CBOE SKEW + VIX; CME ZN/ZB/UB,ZN; ZB; UB
+GM-426,C_overnight_1_2d,2,Garda Capital Partners Developed-Market Sovereign & Interest-Rate Disparity FIRV,"CME ZT, ZF, ZN, ZB 1-min prices; Empirical yield-beta hedge ratios",ZT; ZF; ZN; ZB; 2s5s10s; 5s10s30s
+CL-018,D_multiday_3_10d,1,Quarter-end SOFR spike forecast from a fixed foreign-bank withdrawal and shrinking reserves,"NY Fed SOFR, RRP, reserves; SR1 prices",SR1; ZQ
+CL-033,D_multiday_3_10d,1,Tri-party repo pressure leads EFFR even with reserves above the minimum,"NY Fed TGCR, EFFR; ZQ prices",ZQ; SR1
+CX-123,D_multiday_3_10d,1,Delivery-option compression versus true basis demand,cash and futures quotes; conversion factors; CUSIP-specific term repo; dated curve-vol history,ZB; UB; TN; TWE; deliverable baskets
+CX-132,D_multiday_3_10d,1,Swap-versus-futures basis substitution,cash and swap quotes; net basis; term repo; instrument margin and cross-margin terms; OFR exposures,10y Treasury; TN/ZN; 10y SOFR OIS; invoice spread
+CX-134,D_multiday_3_10d,1,Coupon-calendar carry in futures flies,dated futures curve; deliverable cash flows; repo; DV01 and dated delivery baskets,ZT; ZF; ZN; UB; TUT; FYT; NOB
+CX-203,D_multiday_3_10d,1,Volatility-conditioned SR3–OIS convexity wedge,executable dated OIS quotes; SR3 BBOs; point-in-time SOFR option surfaces; collateral and discounting conventions,SR3; SOFR OIS; SOFR options
+CX-306,D_multiday_3_10d,1,Unsecured tail breadth before the EFFR median moves,first-publication EFFR and OBFR percentiles and volumes; SOFR and IORB; SR1 and ZQ BBO,ZQ; SR1
+CX-309,D_multiday_3_10d,1,Stablecoin redemptions that outrun cash reserves,"historical issuer-specific net redemptions with confirmation times; as-published reserve and maturity disclosures; executable bill, repo and OIS quotes",3m Treasury bills; matched maturity SOFR OIS
+GK-159,D_multiday_3_10d,1,2y on/off volume cliff as a capacity gate,TRACE CUSIP daily volume by on-the-run rank,2y cash; UST 2y OTR; first off-the-run 2y
+GK-186,D_multiday_3_10d,1,Split funding shocks from specialist balance-sheet shocks,spread tags; repo; dealer inventory,swap spread; futures basis; invoice spread
+GK-267,D_multiday_3_10d,1,Swaption model-free implied vol beats GARCH for swap realized vol,swaption quote grid; swap rate realized vol,ZN; 10y swaption
+GK-278,D_multiday_3_10d,1,TGA rebuild after RRP is empty tightens repo,H.4.1 TGA and ON RRP; NY Fed SOFR and SRF,SR1; ZT; ZQ
+GK-293,D_multiday_3_10d,1,Duration-neutral curve P&L is mostly net basis,CTD net basis; DV01; futures prices,ZT; ZF; ZN; UB
+GK-401,D_multiday_3_10d,1,Fade the temporary long-rate overreaction after a short-rate impulse,2y yield or ZT; ZN mid,ZN; ZT
+GK-402,D_multiday_3_10d,1,Stablecoin redemptions cheapen bills by more than creations richen them,Daily token-level stablecoin supply; 3-month bill yield; SR3,3M bill; SR3; SR1
+GM-131,D_multiday_3_10d,1,First-Off-the-Run Seasoning Spread & Bid-Ask Jump Gate,CUSIP-level cash UST quotes (BrokerTec/Tradeweb); CUSIP special repo rates,OTR 5Y; 1st-OFTR 5Y; OTR 10Y; 1st-OFTR 10Y
+GM-138,D_multiday_3_10d,1,Fed Reserve-Management T-Bill Purchases Compressing Bill-vs-SOFR Spread,NY Fed SOMA purchase schedule/results; T-bill yields; SOFR OIS / SR1 futures,1M-3M T-Bills; SOFR OIS; SR1; SR3
+GM-155,D_multiday_3_10d,1,Arbitrage-Free SOFR Swap-Spread Fair-Value Residual (Repo Cost & Basel III Decomposition),SOFR OIS swap curve; Cash UST curve; Term GC/special repo rates; Bank SLR shadow cost proxy,2Y-30Y SOFR Swap Spreads; Cash UST; SOFR OIS Swaps
+CL-017,D_multiday_3_10d,2,Basis trade at $830bn: futures roll and margin events as fragility triggers,CME margin notices; calendar spread prices; SOFR,TU; FV; TY; US; calendar spreads
+CL-101,D_multiday_3_10d,2,Basis cheapens for the incoming contract during the asset-manager roll,Treasury futures settles both months; CTD cash prices; term SOFR / GC repo,TY; US; TU; FV; CTD cash
+CL-112,D_multiday_3_10d,2,Investment-fund share of auction allotments (10% -> 50%) as a hedge-fund absorption gauge,"Treasury investor class auction allotments (free, monthly); futures daily",ZT; ZF; ZN; ZB; UB
+CL-116,D_multiday_3_10d,2,"Quarter-end: hedge funds shift into cleared repo, so basis financing jumps on reporting dates",OFR cleared repo data (free); SOFR; futures; CTD cash,TU; FV; TY; SOFR
+CL-124,D_multiday_3_10d,2,Invoice spreads: the futures version of the swap-spread trade,futures; CTD and conversion factors; SOFR swaps,TY; US; WN; SOFR swaps
+CX-109,D_multiday_3_10d,2,Relative free-float growth in 7s and 20s,auction size vintages; CUSIP float and SOMA holdings; cash curve; dated futures DV01,5s7s10s; 10s20s30s; TWE; TN; UB
+CX-112,D_multiday_3_10d,2,Principal STRIPS demand and parent-bond float,vintaged Treasury stripped holdings; STRIPS bid/ask; parent CUSIP quotes and repo,25-30y principal STRIPS; coupon STRIPS; old 30y coupon bonds
+CX-114,D_multiday_3_10d,2,Age-matched TIPS residual against nominals,TIPS and nominal quotes; index ratios and floor values; inflation swap curves; repo,seasoned 5y TIPS; seasoned 10y TIPS; nominal Treasuries; USD inflation swaps
+CX-115,D_multiday_3_10d,2,Sovereign-risk gate for the inflation basis,inflation swap curves; TIPS and matched nominal cash quotes; US CDS; repo,nominal Treasury; TIPS; USD inflation swaps
+CX-116,D_multiday_3_10d,2,MMF reinvestment by bill maturity bucket,SEC N-MFP vintages; bill auction schedules; live bill prices; matched OIS,4w and 8w bills; 13w and 26w bills; SOFR OIS
+CX-121,D_multiday_3_10d,2,Funding-adjusted term-premium fly,historical vintages of term premia; FRN prices; asset-swap curves; futures key-rate DV01,ZF; ZN; UB; Treasury FRNs; SOFR swaps
+CX-124,D_multiday_3_10d,2,Cross-margin eligibility as a basis hurdle shock,customer clearing eligibility and effective dates; actual FCM/CCP margin schedules; dated basis quotes; funding rates,ZN and UB basis; cleared Treasury repo
+CX-136,D_multiday_3_10d,2,Two-week repo cliff versus overnight gilt carry,repo maturity buckets and firm rates; gilt and UST cash-futures basis; deduplicated OI,Long Gilt futures; cash gilts; ZN; UB
+CX-139,D_multiday_3_10d,2,When-issued financing residue after auction concession,WI and cash quotes; security-level financing and repo; new versus reopened flags; issue settlement dates,new 5y/7y/10y; outgoing benchmark; double-old coupon
+CX-208,D_multiday_3_10d,2,Fade stale dot anchoring between SEP releases,historical dated STIR quotes; original SEP vintages; real-time macro and survey releases,SR3 reds; ZQ; ZT
+CX-301,D_multiday_3_10d,2,Funding pressure after auction inventory clears,coupon schedules and settlement dates; vintage TGCR and IORB; matched SR1 and ZQ BBO and fixing calendars,SR1; ZQ
+CX-311,D_multiday_3_10d,2,Long TIPS fire-sale discount versus a real-rate hedge,two-sided TIPS quotes and available size; CUSIP inflation ratios and real key-rate DV01; executable TIPS borrow,long off-the-run TIPS; duration-matched TIPS hedge
+CX-435,D_multiday_3_10d,2,STRIPS client concentration as a reconstitution hurdle,STRIPS and parent quotes; CUSIP component mapping; Treasury stripped stocks and flows; borrow and fees,principal STRIPS; coupon STRIPS; parent Treasury CUSIPs
+CX-455,D_multiday_3_10d,2,20-year cash RV conditioned on estimated tradable float,CUSIP executable quotes; Treasury and SOMA holdings; stripped balances; key-rate DV01,20y Treasury cash; 10y Treasury cash; 30y Treasury cash
+GK-027,D_multiday_3_10d,2,Post-auction inventory is gone in three to five days,auction results; curve spreads,ZN; UB; 10s30s
+GK-124,D_multiday_3_10d,2,Unexpected Treasury supply lifts Bund yields for about 10 days,refunding timestamps; ZN trades; Bund yields,ZN; UB; 5s30s
+GK-162,D_multiday_3_10d,2,Principal STRIPS trade richer and in larger size than coupon STRIPS,STRIPS prices by CUSIP and type; TRACE STRIPS prints,principal STRIPS; coupon STRIPS
+GK-191,D_multiday_3_10d,2,"JGB notional coupons differ, and a new bond can miss the issue cutoff",issue dates; contract eligibility rules; yield versus notional coupon,JGB futures; ZN; ZB; UB; China T
+GK-195,D_multiday_3_10d,2,"China calendar spread splits into price gap, carry gap, and net-basis gap","both contract prices; CTD, CF, carry, net basis",China T; TF; TS; TL; ZN calendar; ZB calendar
+GK-315,D_multiday_3_10d,2,Split funding stress into credit versus rollover,SR1; ZQ; bank CDS or KBE,SR1; ZQ
+GK-400,D_multiday_3_10d,2,MBS contraction bid is the rally side of extension hedging,ZN and ZF mids; lagged agency MBS duration-versus-yield curve; 10y yield,ZN; ZF; UB
+GK-406,D_multiday_3_10d,2,"Hedge-fund repo financing doubled, so the basis breaks with the funding",Primary dealer statistics; sponsored reverse repo volumes; SOFR; CFTC TFF by contract,ZN; UB; ZB; invoice spread
+GK-412,D_multiday_3_10d,2,Exit the basis in the contract with the crowded futures short when repo and margin both jump,CFTC TFF by contract; MOVE; SOFR and IORB; net basis,ZN; UB; ZB; invoice spread
+GK-503,D_multiday_3_10d,2,March 2020 basis traders sold about $173bn of cash Treasuries,Form PF or TRACE hedge-fund Treasury flows; CFTC TFF; CME futures margin; cash-futures basis,ZN; ZF; ZT; cash Treasuries
+GK-509,D_multiday_3_10d,2,Overnight repo plus the 10-day pre-notice roll is the basis stress path,SOFR; CME margin announcements; CME first notice calendar; open interest,ZT; ZF; ZN; TN; ZB; UB
+GK-513,D_multiday_3_10d,2,April 2025 did not unwind the basis; March 2020 moved it about 100bp,SOFR; TGCR; cash-futures basis; CFTC leveraged shorts; ZN prices,ZN; ZF; ZT; cash 2y-10y
+GK-515,D_multiday_3_10d,2,April 2025 swap-spread unwind added about 30bp to long yields,swap spreads; Treasury yields; SOFR; ZB and UB futures,ZB; UB; ZT; 30y cash; 30y swap
+GK-516,D_multiday_3_10d,2,"30-year swap spread at a record low as futures shorts jumped 375,000 TY equivalents",30y swap spread; CFTC TFF in 10y equivalents; ZN ZF TN ZT prices,30y swap spread; ZN; ZF; TN; ZT
+GK-520,D_multiday_3_10d,2,April 2025 off-the-run and TIPS liquidity broke harder than on-the-runs,on-the-run and off-the-run bid-ask; interdealer depth; TIPS liquidity premium,off-the-run 10y; TIPS; ZN
+GK-566,D_multiday_3_10d,2,Euro 10s30s steepener clips show how fast hedge-fund curve risk is stopped,ZN and ZB futures; CFTC TFF; optional euro swap curve for the original episode,ZN; ZB; 10s30s
+GK-571,D_multiday_3_10d,2,LDI forced selling priced about a 10 percent gilt discount,Long-end yields; timestamped pension or LDI headlines,UB; ZB; long gilt future
+GK-572,D_multiday_3_10d,2,Hedge funds waited for the bottom of the LDI fire sale,UB and ZB daily ranges and closes,UB; ZB
+GK-576,D_multiday_3_10d,2,Medium-term trend CTAs lost 9.3 percent through April 2025,"ZN, ZB, ZT futures; optional SG Trend index",ZN; ZB; ZT
+GM-133,D_multiday_3_10d,2,STRIPS Reconstitution & Zero-Coupon Principal vs Coupon-Bond Convexity Arbitrage,CUSIP whole-bond prices; P-STRIPS and C-STRIPS prices; FINRA TRACE STRIPS volume,UST 20Y-30Y Coupon Bonds; Principal STRIPS; Coupon STRIPS
+GM-152,D_multiday_3_10d,2,BIS Hedge-Fund Swap-Spread RV Trade Sizing & De-Leveraging Cascade Indicator,BIS Quarterly Review / CFTC / OFR positioning proxies; Daily SOFR swap spreads; CME futures realized vol,10Y SOFR Swap Spread; 30Y SOFR Swap Spread; ZN; ZB; UB
+GM-156,D_multiday_3_10d,2,eSLR Bank-Regulation Reform Catalyst for SOFR Swap-Spread Widening,SOFR swap spreads; Regulatory calendar / Fed-FDIC announcements,10Y SOFR Swap Spread; 30Y SOFR Swap Spread; ZN; ZB; UB
+GM-179,D_multiday_3_10d,2,Canadian CGB Basis-Trade Crowding ($51B/Month) as Cross-Market Global Basis Spillover Signal,TMX CGB futures and CTD cash Canada bonds; CORRA repo rate; CME ZN/TN futures,CGB (Canada 10Y); ZN; TN; ZB
+GM-183,D_multiday_3_10d,2,JGB 7-Year CTD Curve Kink Transfer to UST 7-Year / TY Deliverable Sector,"5Y, 7Y, 10Y cash UST yields; ZN CTD identity and net basis",5Y-7Y-10Y Cash UST; ZF; ZN; TN; JGB 7Y CTD
+GM-246,D_multiday_3_10d,2,Sponsored Cleared Repo MMF-to-Hedge-Fund Link as Funding-Tightness Accelerator,OFR Cleared Repo / Sponsored Repo volumes; Weekly MMF asset flows; CME SR1/ZQ,SR1; ZQ; ZT
+GM-248,D_multiday_3_10d,2,GSE Mid-Month Mortgage Cash-Cycle Repo Dip and Month-End Rebound,"NY Fed daily SOFR, TGCR, BGCR; CME SR1 and ZQ; MBA/Agency MBS paydown calendar",SR1; ZQ; ZT
+GM-280,D_multiday_3_10d,2,Composite Money-Market Rate Deviation Index (O/N Repo + 1W FX Swap vs Policy Rate),NY Fed SOFR and IORB; 1W EURUSD/USDJPY FX forward points + OIS; CME SR1/ZT/ZN,SR1; ZQ; ZT; ZN
+GM-284,D_multiday_3_10d,2,Pension Inflation-Indexation Cap Driving Asymmetric Long-End Rate-Hedge Reduction,FRED 5Y5Y breakevens; CME ZN/ZB/UB daily and intraday bars,ZN; ZB; UB; 10s30s
+GM-302,D_multiday_3_10d,2,Cash OTR Swap Spread vs CME Invoice Spread Balance-Sheet Migration Box,Cash OTR yields and CTD yields; Spot and forward-starting CME SOFR swap quotes; NY Fed Primary Dealer net positions; OFR DVP and tri-party repo,10Y SOFR Swap Spread; 30Y SOFR Swap Spread; ZN Invoice Spread; UB Invoice Spread
+GM-306,D_multiday_3_10d,2,Buyback-Eligible & Index-Extension Double-Bid in Month-End Off-the-Run Treasuries,CUSIP-level off-the-run and OTR cash quotes; Projected Bloomberg/ICE index duration extension by CUSIP; Treasury buyback eligible schedules; CME 1m volume,Off-the-run Cash UST; OTR Cash UST; ZN; ZB
+GM-314,D_multiday_3_10d,2,Convenience-Yield-Regime Switch for US Treasury Supply Spillovers into Bunds and Long-End Divergence,CME ZN/UB; Eurex FGBL / 10y Bund yields; 10y SOFR OIS and EUR ESTR; DXY; QRA/tariff timestamps,ZN; UB; FGBL; DXY
+GM-315,D_multiday_3_10d,2,Leading Unsecured-Tail-Breadth Trigger for FHLB Repo-to-Fed-Funds (SR1–ZQ) Compression,"NY Fed daily SOFR, TGCR, EFFR, OBFR percentiles & volumes; CME SR1 and ZQ quotes; Bank equity / financial CDS proxy",SR1; ZQ
+GM-401,D_multiday_3_10d,2,Hedge-Fund Treasury Cash-Futures Basis Trade at $830B Crowding Conditioner,CFTC TFF weekly leveraged shorts; CME Treasury futures 1-min; FICC sponsored repo / OFR repo; Form PF quarterly aggregates,ZT; ZF; ZN; TN; ZB; UB; UST cash CTD
+GM-402,D_multiday_3_10d,2,Hedge-Fund Long Swap-Spread Arbitrage ($305B) & April 2025 Tariff Unwind Signal,Intraday SOFR OIS swap rates; Cash OTR 10y/30y yields; CME ZN/ZB/UB; NY Fed SOFR/IORB,10Y SOFR swap spread; 30Y SOFR swap spread; ZN; ZB; UB
+GM-404,D_multiday_3_10d,2,Matched-Book Bilateral Repo Funding Advantage for OTR/OFR Cash RV Pods,CUSIP-level cash UST yields; CUSIP-level repo specialness rates; OFR NCCBR aggregate stats,2Y OTR/OFR; 5Y OTR/OFR; 10Y OTR/OFR; 30Y OTR/OFR
+GM-405,D_multiday_3_10d,2,Quarter-End SOFR Spike Driven by Hedge-Fund NCCB and Sponsored Repo Borrowing,NY Fed SOFR/EFFR/ON RRP; OFR sponsored & NCCBR repo volumes; CME SR1 and ZQ futures,SR1; ZQ; SOFR; ZT
+GM-413,D_multiday_3_10d,2,Off-the-Run CTD Liquidity Kink vs Seasoned Non-Deliverable CUSIP Spread,CUSIP-level cash UST prices and TRACE volumes; CME delivery basket & conversion factors,UST off-the-run cash CUSIPs; ZF; ZN; ZB
+GM-417,D_multiday_3_10d,2,Hedge-Fund Repo Leverage Distorting Fed Administered-Rate Pass-Through,"NY Fed SOFR, IORB, ON RRP; Treasury coupon settlement calendar; CME SR1/ZQ futures",SR1; ZQ; SOFR; ZT
+GM-418,D_multiday_3_10d,2,Basis-Trade Fragility & Fed Intervention Backstop Asymmetry (Kashyap-Stein),NY Fed daily SRF operations; CME ZN/ZB/UB; Treasury cash-futures basis,ZN; ZB; UB; UST cash
+GM-457,D_multiday_3_10d,2,SOFR & Fed Funds Futures FOMC Meeting-Date Jump Residual Trade,"CME SR1, SR3, ZQ futures prices; FOMC meeting schedule; NY Fed SOFR/EFFR",SR1; SR3; ZQ
+CL-027,E_weeks_plus,1,Primary-dealer net Treasury positions drive swap spreads in the net-long regime,NY Fed primary dealer statistics; swap rates; cross-currency basis,10y swap spread; 30y swap spread
+GK-171,E_weeks_plus,1,Asset-manager longs minus hedge-fund shorts as unfilled hedge demand,CFTC TFF asset-manager and leveraged-fund futures positions,ZT; ZF; ZN
+GK-176,E_weeks_plus,1,Do not fade a wide basis while the book is still growing,net basis; hedge-fund basis size,ZN; ZF; cash basis
+GK-418,E_weeks_plus,1,Fade a swap-spread blowout only when it is a dealer supply shock,Swap spreads; primary dealer net Treasuries; a lagged receiving proxy,10y swap spread; 30y swap spread
+GM-134,E_weeks_plus,1,TIPS-Treasury Inflation Basis (ILS Minus Breakeven) Arbitrage,TIPS and nominal CUSIP yields; Zero-coupon USD CPI inflation swap quotes; TIPS vs nominal repo rates,5Y TIPS; 10Y TIPS; 5Y-10Y Nominal UST; USD ZC Inflation Swaps
+GM-163,E_weeks_plus,1,Old-OTR vs New-OTR 30-Year Auction-Cycle Roll Convergence Trade,OTR and old 30Y cash prices; OTR 30Y daily special repo rates; 30Y auction schedule,Old 30Y UST; New OTR 30Y UST
+GM-237,E_weeks_plus,1,Macro-Finance Risk-Premium Bias in Deferred Fed Funds Futures (ZQ),CME ZQ monthly contracts 1-12 months out; Real-time macro vintage data (ALFRED); NY Fed EFFR,ZQ; SR1; SR3
+CL-103,E_weeks_plus,2,"Swap-spread arbitrage unwind: follow the first leg, fade after the second month",daily SOFR swap rates; Treasury yields; MOVE,10y SOFR swap spread; 30y SOFR swap spread; TY; US; invoice spreads
+CL-106,E_weeks_plus,2,On/off-the-run maturity-matched book ($395bn) widens in flight-to-quality: fade after the stress peaks,CUSIP-level cash prices; fitted curve; MOVE,cash OTR; cash first off-the-run
+CL-114,E_weeks_plus,2,Largest funds borrow at zero haircut: leverage gap means smaller funds exit first when haircuts rise,futures settles; CTD cash prices; SOFR; clearing timetable,TU; FV; TY; CTD cash
+CL-115,E_weeks_plus,2,Cross-margining approval lowers the cost of basis for end users,futures settles; CTD prices; repo; CME/DTCC program statistics,TY; US; CTD cash
+CX-207,E_weeks_plus,2,Stress-dependent correction to Fed funds futures forecasts,dated ZQ or SR3 prices; real-time policy forecast dispersion and EFFR vintages; equity returns,ZQ; SR3; ZT
+CX-419,E_weeks_plus,2,LTCM's long old bond and short current benchmark,bond quotes; auction schedules; term special repo; cash flows and key-rate DV01,29–30y Treasury cash; CUSIP repo
+CX-425,E_weeks_plus,2,A basis book financed partly overnight and partly term,overnight cleared and term uncleared CUSIP repo quotes; futures and cash quotes; OIS; haircuts,ZT; ZF; ZN; TN; Treasury CTD; repo
+CX-434,E_weeks_plus,2,Bridgewater's currency-hedged inflation-linked bond allocation,historical linker curves and bid/ask; FX forwards; inflation definitions; real DV01 and funding,U.S. TIPS; UK index-linked gilts; Australian linkers; FX forwards
+CX-436,E_weeks_plus,2,SOFR option risk reversal against rapid easing expectations,SR3 options surface and quotes; ZQ strip; vintaged survey releases; meeting calendar,SR3 options; SR3; ZQ
+GK-163,E_weeks_plus,2,New long bond stays whole; old longs are the strip float,Monthly Statement of the Public Debt stripped amounts by CUSIP,30y bond; 20y bond; STRIPS
+GK-183,E_weeks_plus,2,Bond-supply shocks did not predict Treasury returns in this decomposition,bond supply; excess returns,nominal curve
+GK-268,E_weeks_plus,2,Swaption variance premium persists across market states,swaption model-free implied vol; swap realized vol,ZN; swaptions
+GK-415,E_weeks_plus,2,Pension funding improvement is the pay-fixed side of the 30y swap spread,Aggregate DB funded-status release with its publication timestamp; 30y swap spread; primary dealer positions,30y swap spread; UB
+GK-501,E_weeks_plus,2,Matched basis book stalled near $1.06tn of short futures,CFTC TFF leveraged shorts; CTD implied repo; SOFR,ZT; ZF; ZN; TN; ZB; UB; CTD cash
+GK-502,E_weeks_plus,2,"Long basis is short futures, long CTD, financed to the optimal delivery date",CTD dirty price; bond-specific term repo; conversion factor; delivery-option value; futures price,ZT; ZF; ZN; TN; ZB; UB
+GK-505,E_weeks_plus,2,Sponsored repo finances the basis; net repo is the footprint,FICC sponsored DVP volumes; Form PF net repo; CFTC TFF; basis,cash Treasuries; ZN; ZF; ZT
+GK-512,E_weeks_plus,2,2026 basis book down more than $200bn to about $1tn as banks took the other side,NY Fed primary dealer positions; CFTC TFF asset-manager and leveraged funds; eSLR headline calendar,ZT; ZF; ZN
+GK-514,E_weeks_plus,2,"Swap-spread book doubled to a $631bn upper bound, then fell 11% in April 2025",SOFR swap rates; on-the-run yields; OFR long and short Treasury exposures; SOFR; IORB,10y cash; 10y SOFR swap; ZN; ZB
+GK-554,E_weeks_plus,2,Late-2025 EFFR-IORB compression as a SOFR-over-fed-funds regime,EFFR; IORB; SOFR; fed funds volume,ZQ; SR1; EFFR; SOFR
+GK-557,E_weeks_plus,2,FBO reserve share as the driver of the EFFR-IORB gap,H.8 reserve balances by bank type; EFFR; IORB; SOFR,ZQ; SR1; EFFR
+GK-569,E_weeks_plus,2,Japanese lifer foreign-bond cut when domestic yields cover the liability,Insurer plan headlines with timestamps; ZB and UB futures; JPY hedge cost,ZB; UB; ZN; USDJPY
+GM-139,E_weeks_plus,2,SOMA Ownership Share & Fed Collateral-Scarcity Specialness Predictor,NY Fed weekly SOMA CUSIP holdings; NY Fed daily SLP auction results; CUSIP repo specialness and cash yields,Off-the-run UST CUSIPs; CTD Cash Bonds
+GM-154,E_weeks_plus,2,USD FX Basis vs US Treasury Convenience Decoupling Driven by Relative Debt Supply,G10 sovereign yields and OIS curves; Cross-currency basis swaps; US/G10 fiscal issuance schedules,5Y-10Y UST Swap Spreads; ZN; FGBL (Bund); EUR/USD XCCY Basis
+GM-160,E_weeks_plus,2,ACM Term-Premium Regime-Timed Curve & Duration Factor Strategy,NY Fed daily ACM term premia (free); CME Treasury futures daily/intraday returns,ZT; ZF; ZN; ZB
+GM-244,E_weeks_plus,2,Synthetic T-Bill + Futures Replication Overvaluation vs Cash Coupons,Cash CTD bond prices; CME Treasury futures; Term SOFR / term repo; CFTC TFF positioning,ZT; ZF; ZN; ZB; cash_CTD
+GM-265,E_weeks_plus,2,Asymmetric FOMC SEP Loss Function Skewing Front-End Rate Options,CME SOFR option skew surface; FOMC SEP unemployment projections; Monthly BLS unemployment rate,SR3_options; ZT_options
+GM-272,E_weeks_plus,2,Shifting-Endpoint Macro Mean Reversion (r* + Trend Inflation Anchor) for Yield-Curve Trades,NY Fed Laubach-Williams r*; Survey long-run inflation expectations (SPF/PTR); CME ZN/ZB,ZN; ZB; ZF
+GM-285,E_weeks_plus,2,Net Duration-Supply Portfolio-Rebalance Term-Premium Decomposition During QT,Treasury Fiscal Data coupon issuance/maturities/buybacks; NY Fed SOMA redemption caps; CME ZT/ZN/ZB/UB,ZT; ZN; ZB; UB; 2s10s; 2s30s
+GM-316,E_weeks_plus,2,Official-Only Foreign Demand (Ex-Cayman Basis) Conditioning Long-End Curve & Refunding Supply,NY Fed H.4.1 Foreign Custody Holdings; Treasury CSLT / TIC official-only; Japanese MOF investor-type flows; CME ZF/ZN/ZB/UB,ZF; ZN; ZB; UB; 5s30s
+GM-409,E_weeks_plus,2,BIS Swap-Trade Carry & Regulatory-Relief Crowding Indicator,SOFR swap rates; Cash UST yields; Primary dealer net positions (NY Fed); OFR repo data,10Y SOFR swap spread; 30Y SOFR swap spread; ZN; ZB; UB
+GM-415,E_weeks_plus,2,TIPS-Treasury Valuation Puzzle Arbitrage (Long TIPS + Inflation Swap vs Nominal),CUSIP-level TIPS and nominal UST yields; USD zero-coupon inflation swap curve; TIPS repo rates,5Y/10Y/30Y TIPS; Nominal USTs; USD CPI inflation swaps
+GM-444,E_weeks_plus,2,Brevan Howard CMS Curve Cap Master Fund (Steepener + Curve Volatility),"CME ZT, ZN, ZB daily/1-min; Optional: OTC CMS curve cap quotes",2s10s; 2s30s; ZT; ZN; ZB; CMS curve caps
+GM-456,E_weeks_plus,2,Structural Post-2008 Negative 30-Year Swap Spread & Balance-Sheet Arbitrage Hurdle,30Y SOFR swap rate; 30Y OTR UST yield; NY Fed primary dealer net UST positions,30Y SOFR swap spread; 30Y UST; ZB; UB
+CL-004,F_conditioner,1,End-of-month volume concentration (liquidity conditioner),calendar,ZT; ZF; ZN; ZB; UB
+CL-008,F_conditioner,1,MBS convexity amplification conditioner,MBS refi incentive / coupon stack; primary mortgage rate (FRED),ZF; ZN; TN
+CL-024,F_conditioner,1,The equity overnight drift died after 2021: re-test any rates overnight-drift idea before using it,futures close and next-open prices; closing imbalance,ZN; ZB; ES
+CL-032,F_conditioner,1,Liquidity residual: depth relative to what volatility predicts,futures 1s top of book,ZT; ZF; ZN; ZB; UB
+CX-005,F_conditioner,1,Queue recovery failure,message-level depth; sweep timestamps; trade direction,ZN; ZF; 10y OTR
+CX-010,F_conditioner,1,Pre-release jump hazard,scheduled release timestamps; BBO and depth; prior return history,ZT; ZF; ZN; 10y OTR
+CX-011,F_conditioner,1,Discount flow after a detected jump,one-minute mid returns; complete signed trades; release timestamps,ZF; ZN; 10y OTR
+CX-012,F_conditioner,1,Dealer-capacity stress beyond volatility,primary-dealer positions by vintage; Treasury outstanding amounts; repo financing proxy; observed execution costs,ZN; ZB; UB; 10y OTR; 30y OTR
+CX-014,F_conditioner,1,Cross-segment repo balance-sheet premium,matched DVP and tri-party repo observations or public proxy; publication timestamps; executable cash and futures quotes,ZN basis; ZB basis
+CX-020,F_conditioner,1,Money-fund lending above IORB,money-fund repo by rate and size; IORB history; source release vintages; basis execution history,ZT basis; ZN basis; SR3
+CX-024,F_conditioner,1,Pension-funded-status receiver regime,funded-status vintages; timestamped long-swap trades with direction or firm BBO; cash quotes and DV01,30y SOFR OIS; 30y OTR; UB
+CX-036,F_conditioner,1,Minutes-specific execution risk,release timestamps; futures mid and spread; archived minutes events,ZF; ZN
+CX-041,F_conditioner,1,Kalshi policy-distribution compression,Kalshi meeting probability order books; macro release timestamps; synchronized Treasury and SR3 quote depth,ZT; ZF; SR3
+CX-074,F_conditioner,1,Seconds spent with a depleted trading side,CME one-second best bid and ask size,ZN; ZF; UB
+CX-076,F_conditioner,1,Rolling liquidity-shock half-life,CME best quotes and sizes,ZN; ZF; UB
+CX-095,F_conditioner,1,Use futures to flag stale Treasury option marks,timestamped CME Treasury option best quotes; CME futures quotes; expiry map,ZN; ZB
+CX-096,F_conditioner,1,Executable parity gaps as a liquidity alarm,matched Treasury options BBO and terms; futures BBO,ZN; ZB
+CX-138,F_conditioner,1,Known flow events that improve hedge execution,futures top of book; auction and buyback events; dated contracts,ASX 3y/10y Treasury futures; ZT; ZF; ZN; ZB
+CX-206,F_conditioner,1,Policy skew as a next-session front-end asymmetry,vintage policy skew series and update timestamps; matched underlying futures and ATM vol; ZT BBOs,ZT; SR3 reds; SOFR options
+GK-003,F_conditioner,1,Do not assume a basis-trade unwind when repo is stable,SOFR; IORB; net basis or implied repo,ZN; cash 10y
+GK-010,F_conditioner,1,Foreign-dealer tri-party withdrawal on the turn,primary dealer repo by entity group if available; SOFR,SR3
+GK-011,F_conditioner,1,Sponsored-repo mix adds about 2bp to quarter-end SOFR,SOFR; sponsored repo volumes if available,SR3; ZN
+GK-169,F_conditioner,1,Sponsored-repo growth flags the basis because OTR/OFR arb is matched,"OFR cleared sponsored repo by hedge funds, borrow and lend",ZN; ZF; ZT; cash basis
+GK-173,F_conditioner,1,Since 2024 the basis book stalled and the swap trade grew the repo,OFR basis-trade and swap-trade estimates; hedge-fund repo,swap spread; ZN basis; repo
+GK-178,F_conditioner,1,The same balance-sheet model flipped sign in 2008 versus 2020,dealer Treasury holdings; OIS-Treasury spread,swap spread; OTR; OIS
+GK-185,F_conditioner,1,Arbitrage spreads co-move only about 22 percent,panel of arbitrage spreads,swap spreads; futures basis; TIPS-nominal
+GK-262,F_conditioner,1,Repo net supply-demand as a SOFR spread state,"H.4.1 reserves, TGA, ON RRP; NY Fed SOFR",ZT; ZN; SR1
+GK-409,F_conditioner,1,Coupon-settlement repo beta is about 10 bp only when Fed liquidity is scarce,H.4.1 reserves and ON RRP; nominal GDP vintage; Daily Treasury Statement issuance,SR1; ZT
+GK-413,F_conditioner,1,"Geared Treasury ETF rebalance is a small swap with dealers, not a UB print",ProShares and peer geared-Treasury AUM and holdings; UB depth,UB; ZB
+GK-414,F_conditioner,1,Do not express stablecoin bill demand in the coupon curve,Stablecoin flow events; bill yields by tenor; coupon yields as a negative control,3M bill; SR3
+GK-417,F_conditioner,1,Do not run bond momentum at the six- to twelve-month horizon,Futures returns; the momentum rules already in the catalog,ZN; ZT; UB
+GM-028,F_conditioner,1,Rolling Intraday Kyle's Lambda (Price Impact Slope),aggressor-signed trade ticks and 1m midprice changes,ZT; ZF; ZN; TN; ZB; UB
+GM-115,F_conditioner,1,Pre-Policy-Meeting T-2 Adverse-Selection & PIN Peak Conditioned by Forecast Dispersion,FOMC calendar; 1-second/1-minute ZT/ZF OFI and spread; MOVE (dispersion proxy),ZT; ZF; ZN
+GM-125,F_conditioner,1,Time-Varying Extreme Tail-Index (Hill Estimator) Risk-Regime Indicator in Bond Futures,5-minute UST futures returns,ZT; ZF; ZN; ZB; UB
+GM-162,F_conditioner,1,Hu-Pan-Wang Fitted-Curve Noise Dispersion as Intermediary Capital Stress Gate,Daily cross-sectional off-the-run UST CUSIP yields,UST Cash Curve; ZN; ZB; UB
+CL-034,F_conditioner,2,TIC understates hedge-fund Treasury demand: Cayman basis funds hide in custodial data,TIC; Fed custody holdings; CFTC TFF,cash Treasuries; auctions
+CL-102,F_conditioner,2,"Basis-trade size from Form PF as a fragility gate ($830bn, 2x the 2020 peak)",Fed/OFR Form PF aggregates with release dates,TY; US; TU; FV; cash Treasuries
+CL-104,F_conditioner,2,Swap-trade size tracks the 10y swap spread: use the spread as the crowding gauge,SOFR swap rates; Treasury yields,10y swap spread; TY; UXY
+CL-110,F_conditioner,2,"Regulator view: pods deleverage fast in stress, so liquidity jumps are procyclical",futures 1s top of book; event calendar,TY; US; TU; FV
+CL-117,F_conditioner,2,TIC misses Cayman basis funds: do not read TIC 'foreign demand' as real-money buying,TIC; Form PF aggregates,cash Treasuries; futures
+CL-125,F_conditioner,2,Short-futures totals overstate the basis: use repo and TRACE futures-leg trades,FINRA TRACE Treasury aggregates; CFTC TFF,TU; FV; TY; US
+CX-097,F_conditioner,2,Liquidity divergence around options-market participation shifts,historical options listing and session changes; futures BBO and volume,ZN; ZF; UB
+CX-133,F_conditioner,2,Term-premium disagreement gate for curve trades,historical release-time ACM and KW vintages; futures quotes; dated DV01 and carry,ZT; ZF; ZN; TUT; FYT
+CX-235,F_conditioner,2,Inflation-premium wedge between two- and ten-year OIS,point-in-time OIS curves; professional inflation and policy survey vintages; Treasury futures BBO,2y and 10y SOFR OIS; ZT; ZN; 2s10s
+CX-307,F_conditioner,2,Shared implied liquidity in Treasury spread execution,"native Treasury spread and outright MDP messages with implied quantity, sequence and book state; actual contract ratios and lagged DV01; order acknowledgments or replay",ZN; TN; ZB; NON; NOB
+CX-418,F_conditioner,2,Element's February 2021 bear-steepening stress case,Treasury futures and historical CTD/DV01; historical spreads and OI,ZT; ZB
+CX-420,F_conditioner,2,LTCM swap-spread DV01 as a liquidation stress unit,historical executable swap spreads; package DV01; margin models; CUSIP repo,Treasury cash; USD interest-rate swaps; repo
+CX-421,F_conditioner,2,Basis size from matching repo funding to both market legs,released Form PF estimates; real-time cash/futures basis; CUSIP repo; margin notices,ZT; ZF; ZN; TN; Treasury CTD
+CX-426,F_conditioner,2,Cash shorts inside the large basis-pool sample,CFTC TFF; cash long/short proxies; futures conversion to cash equivalents; repo; basis marks,Treasury deliverables; ZT; ZF; ZN; TN; ZB; UB
+CX-427,F_conditioner,2,Stable repo haircuts versus changing futures margin,CME initial and variation margins; sponsored and bilateral repo terms; basis prices; modeled liquidity buffers,ZT; ZF; ZN; TN; Treasury CTD; repo
+CX-428,F_conditioner,2,A 200 bp haircut floor changes the funded return hurdle,repo capital schedules; market-value trades; executable package carry; margin offsets and rates,Treasury CTD; Treasury futures; repo
+CX-430,F_conditioner,2,March 2020 basis sales followed a Treasury liquidity shock,pre-2025 intraday cash/futures; funding measures; CME OI and TFF vintages,Treasury CTD; ZN; TN
+CX-431,F_conditioner,2,Internal VaR constraints can bind with stable repo,daily cash/futures/swaps; repo and margin observations; fund leverage or VaR proxies,Treasury curve; Treasury basis; SOFR swap spreads
+CX-432,F_conditioner,2,Gilt LDI collateral pressure as a long-end U.S. risk gate,joint-hours gilt and Treasury data; FX forwards; DV01; BoE intervention timestamps,long gilt futures; UB; 30y gilts; 30y Treasuries
+CX-449,F_conditioner,2,Marshall Wace fund holdings show short 5y and 10y futures,multiple report vintages and release dates; CME futures history; contract DV01; fund equity beta,ZF; ZN; SR3
+CX-453,F_conditioner,2,Prime-broker lending concentration as a funding stress control,dated prime-broker surveys; aggregate funding series; term/overnight repo quotes; cash and derivatives marks,Treasury basis; SOFR swap spreads; term Treasury repo
+CX-460,F_conditioner,2,Month-end 16:00 liquidity regime and exit timing,CME L1 quotes and sizes; month-end calendar; simulated or actual order-size buckets,ZN; UB
+GK-014,F_conditioner,2,Year-end turn is pre-funded in late November,forward GC repo; SOFR,SR3
+GK-020,F_conditioner,2,Bill-supply surge did not cheapen bills versus SOFR,bill auction stop-outs; SOFR OIS,bills; SR3
+GK-023,F_conditioner,2,eSLR headroom cut auction-day intraday volatility,auction calendar; intraday futures ranges,ZN; ZB; ZF
+GK-031,F_conditioner,2,Fed blackout: no new speaker impulse after the second Saturday,FOMC calendar,ZT; ZN
+GK-046,F_conditioner,2,CTD switch breaks the futures-price gamma map,CTD identity; conversion factors; option gamma,ZN; ZB
+GK-095,F_conditioner,2,Stock-bond hedge breakdown as a regime,Daily ES and ZN returns,ZN; ES
+GK-122,F_conditioner,2,Roll flow hides in TAS calendar spreads,TAS calendar-spread volume; outright calendar volume,ZN; ZF; ZB; UB; TN; ZT
+GK-125,F_conditioner,2,Low Treasury convenience dampens supply spillovers,UST and Bund 10y yields; policy rates,ZN; UB
+GK-126,F_conditioner,2,"April 2025: Treasury yields up, Bund yields down",ZN; Bund or FGBL; DXY,ZN; UB
+GK-139,F_conditioner,2,China 10y basis mean-reversion won; the 5y lost,tenor-level net basis,ZN; ZF; ZB
+GK-153,F_conditioner,2,Spot DV01 tails and forward DV01 tails disagree,spot DV01; forward DV01; traded calendar,ZT; ZF; ZN
+GK-154,F_conditioner,2,Roll tails are a front-end problem,roll calendar; front versus back prices,ZT; ZF; ZN
+GK-182,F_conditioner,2,"TIPS-nominal liquidity premium of 30bp, and above 150bp in 2008-09",TIPS and nominal yields,TIPS breakeven; nominals
+GK-205,F_conditioner,2,A new ultra future's first-year fee holiday is a liquidity subsidy,listing date; fee schedule; bid-ask,30y KTB future; UB
+GK-275,F_conditioner,2,EFR keeps SOFR futures and swaps from diverging,EFR quotes; SR3; swap,SR3; SOFR OIS
+GK-282,F_conditioner,2,Low reserves delay the Fedwire Funds median payment by about an hour,SOFR; IORB; ZN intraday vol by hour,ZN; ZT
+GK-292,F_conditioner,2,China calendar-spread beta to price flipped sign after 2023,calendar spread; outright price,ZN calendar; T calendar
+GK-312,F_conditioner,2,G-SIB scores cut year-end derivatives by 3 to 5 percent,swap volumes; G-SIB calendar,SOFR swaps; ZN
+GK-403,F_conditioner,2,Take the stablecoin bill trade only when the TGA is rebuilding,TGA from Daily Treasury Statement; stablecoin supply,3M bill; SR3
+GK-416,F_conditioner,2,Turn MBS convexity signals off while borrowers are locked in,Freddie or FHFA average mortgage lock-in by publication date; CX-026 and CL-008 signals,ZN; UB; ZF
+GK-504,F_conditioner,2,Cayman basis holdings and a $1.4tn TIC blind spot,Form PF Cayman Treasury holdings; TIC SLT Cayman holdings; CFTC TFF,cash Treasuries; ZT; ZF; ZN; ZB
+GK-506,F_conditioner,2,Hedge-fund sponsored-repo haircuts fell to about zero,sponsored repo haircuts by counterparty; CME margin; SOFR; tri-party repo,ZN; ZF; cash Treasuries
+GK-507,F_conditioner,2,Basis size estimates span $350bn to $1.5tn against $1.4tn of short futures,OFR Hedge Fund Monitor; Form PF; CFTC TFF; sell-side basis-size estimates,ZT; ZF; ZN; TN; ZB; UB
+GK-510,F_conditioner,2,Q4 2024 repo book fell 9% to $2.5tn as 19 of the top 20 borrowers cut,OFR Hedge Fund Monitor repo borrowing; top-borrower counts,cash Treasuries; ZN; ZB
+GK-559,F_conditioner,2,"Hedge-fund repo book is basis, swap-spread and curve, not just basis",OFR Hedge Fund Monitor repo borrowing; curve residuals,ZN; ZT; ZB; repo
+GK-560,F_conditioner,2,Year-end de-gross: 19 of the top 20 repo borrowers cut at once,OFR repo by largest borrowers; swap-spread and curve residuals,ZN; ZB; swap spreads
+GK-561,F_conditioner,2,Overnight-repo share as the rollover fuse on pod rates books,OFR overnight financing; SOFR,ZN; US; SOFR
+GK-562,F_conditioner,2,Multi-strategy FX-derivative cut as a yen-carry unwind spillover,OFR FX derivative exposures by strategy; USDJPY; ZT,ZT; SR3; USDJPY
+GK-563,F_conditioner,2,Top-ten hedge funds hold 61 percent of sovereign exposure,OFR concentration by asset class,ZN; ZB; UB
+GK-574,F_conditioner,2,Gilt-futures depth took until February 2023 to heal,ZB top of book and yields,ZB; UB; ZN
+GM-027,F_conditioner,2,VPIN (Volume-Synchronized Probability of Informed Trading),MDP 3.0 trade prints with aggressor side,ZT; ZF; ZN; ZB; UB
+GM-030,F_conditioner,2,Roll Implicit Effective Bid-Ask Spread & Serial Covariance Regime,tick or 1m close prices,ZT; ZF; ZN; ZB; UB
+GM-079,F_conditioner,2,"Three-Dimensional Intraday Liquidity Decomposition (Costs, Activity, Elasticity)",1-second/1-minute OHLCV and L1 bid/ask,ZT; ZF; ZN; TN; ZB; UB
+GM-092,F_conditioner,2,Lower-Bound Forward-Guidance Tenor-Sensitivity Reweighting Regime,"Daily policy rate; Intraday ZT, ZF, ZN",ZT; ZF; ZN; 2s5s; 2s10s
+GM-093,F_conditioner,2,Bank Reserve-Buffer & Duration-Gap Net-Worth Transmission Conditioner,Weekly Fed H.8 bank reserves; Intraday KRE or XLF; Intraday UST futures,ZT; ZN; ZB; 2s10s
+GM-097,F_conditioner,2,Incomplete Money-Market Hike Pass-Through Under Excess Liquidity & Collateral Scarcity,Daily SOFR and IORB (free FRED/NY Fed); Intraday ZT/ZF,ZT; ZF
+GM-182,F_conditioner,2,Short-Dated Collateral Repo Specialness Peak During Tightening Cycles (BoE Gilt Transfer),2Y/3Y CUSIP special repo rates; Fed funds / SOFR policy cycle indicator; ZT basis,2Y-3Y UST OTRs; ZT; UK Short Gilts
+GM-194,F_conditioner,2,Transaction-Based vs Indicative-Quote Yield Curve Residual Filter (Bank Indonesia 2026 Transfer),FINRA TRACE executed UST trade yields; Dealer composite indicative quotes (Tradeweb/Bloomberg),Off-the-Run UST CUSIPs; Indonesian SBN/Money-Market Curve
+GM-236,F_conditioner,2,SOMA Market-Function Purchase Regime Switch (Liquidity Stress vs Macro QE),NY Fed SOMA operation schedules and results; CME Treasury futures,ZN; ZB; UB; cash_OTR; cash_OFTR
+GM-239,F_conditioner,2,Inflation- vs Growth-Uncertainty Decomposition of Short-Rate Implied Volatility,SOFR/Treasury option implied vol; TIPS breakevens or inflation swaps; CME ZT/ZF; SPX/ES,ZT; ZF; SR3
+GM-243,F_conditioner,2,Collateral-Eligibility Segmentation in Repo Intermediation (MMF vs Dealer Flexibility),OFR Repo Market Intermediation / MMF Monitor data; DTCC GCF Treasury and MBS repo indices; CME SR1,SR1; SR3; ZN
+GM-252,F_conditioner,2,Treasury Central-Clearing Mandate Margin & Liquidity Migration (Swaps Precedent),FICC GSD clearing volume and margin notices; CME Treasury futures; Cash UST spreads,ZN; ZB; ZT; cash_OTR; cash_OFTR
+GM-403,F_conditioner,2,Cayman-Domiciled Basis-Trade Footprint Conditioning Foreign UST Demand Signals,Treasury TIC monthly country holdings; CFTC TFF leveraged shorts; Form PF Cayman aggregates,ZN; TN; ZB; UB
+GM-407,F_conditioner,2,Zero-Haircut Bilateral Repo Leverage Regime Conditioner,OFR U.S. Repo Markets Data Release (NCCBR haircuts),ZN; ZB; UB; UST cash
+GM-410,F_conditioner,2,Margin-Spiral Forced Treasury Liquidation Detector,CME Treasury futures 1-second L1 quotes and trades,ZT; ZF; ZN; TN; ZB; UB
+GM-414,F_conditioner,2,Bilateral Repo Cost-Efficiency Wedge & Cleared-vs-Uncleared Migration Signal,NY Fed SOFR/TGCR/BGCR; OFR FICC DVP sponsored repo rates,SOFR; TGCR; ZT; ZN; ZB
+GM-419,F_conditioner,2,FSB Global Sovereign Repo Leverage & Swap-Spread Contagion Filter,"US, EUR, and GBP swap-spread series; Sovereign repo rates",10Y SOFR swap spread; 30Y SOFR swap spread; Bund ASW; Gilt ASW
+GM-420,F_conditioner,2,"Multi-Manager Pod-Shop Scale & Infrastructure Concentration (Citadel, Millennium)","CME ZN/ZB 1-min; Yahoo ES=F, ^VIX, ^MOVE",ZN; ZB; ES; VIX; MOVE
+GM-430,F_conditioner,2,Graham Capital G10 1-Year Swap-Rate Dispersion Conditioning Rates Carry,G10 1Y OIS/swap rates (or 2Y sovereign yields from FRED/Yahoo); CME ZT/ZF/ZN,ZT; ZF; ZN; SR3; G10 1Y swaps
+CX-050,G_method_tool,1,Cost-gated shrinkage across weak UST signals,point-in-time signal panel; forward labels with latency; bid and ask execution snapshots; fees and impact estimates,ZT; ZF; ZN; TN; ZB; UB; 2s10s
+GK-117,G_method_tool,1,Do not fit Kyle lambda across the print,signed trades; midpoint changes; macro clock,ZN; ZF; ZB
+CX-058,G_method_tool,2,Prediction averaging across sparse basis models,timestamped CTD quotes; repo; delivery basket; futures quotes,ZN basis; ZF basis
+CX-060,G_method_tool,2,Penalize tail-driven factor selection,CME minute features; matured forward returns,ZN; ZF; UB
+GM-058,G_method_tool,2,Two Sigma Regime-Weighted Linear + GBDT Ensembling & Missingness Signals,intraday feature matrix,ZT; ZF; ZN; ZB; UB
