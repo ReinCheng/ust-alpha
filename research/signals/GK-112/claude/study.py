@@ -51,6 +51,7 @@ WINDOWS = {
     "seen": ("2025-08-01", "2026-11-20"),
 }
 SEED = 20261130
+PRICE_COLUMNS = ("p_pre", "p_first", "instrument_id")  # not published (vendor price levels)
 
 
 @dataclass(frozen=True)
@@ -358,7 +359,10 @@ def main() -> int:  # noqa: PLR0915  (one study, one script: steps are numbered 
         per_root[root] = ev
         print(f"{root}: {len(ev)} events", flush=True)
     zn = per_root[PRIMARY_ROOT]
-    zn.to_csv(HERE / "events_zn.csv", index=False)
+    # full table (with trade prices) stays in the local, unpublished study folder; the repo copy
+    # keeps only derived quantities (returns, scale, signal, cost), never vendor price levels
+    zn.to_csv(gk112.study_dir() / "events_zn_full.csv", index=False)
+    zn.drop(columns=list(PRICE_COLUMNS)).to_csv(HERE / "events_zn.csv", index=False)
 
     prim = {w: summarise(window(zn, w), "cont", 1, 30, window(zn, w)["cost_pbps"]) for w in WINDOWS}
     out["primary"] = prim

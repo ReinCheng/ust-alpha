@@ -6,6 +6,8 @@ Usage: uv run --locked python scripts/build_site.py && uv run --locked mkdocs bu
 Hand-written pages live in ``website/``; they include generated snippets with
 ``--8<-- "_gen/<name>.md"``. This script:
 - copies the executed notebooks (outputs included) to ``website/notebooks/``;
+- copies each signal study's figures (``research/signals/<ID>/**/*.png``) to
+  ``website/figures/<id>/`` for the signal pages;
 - imports research documents (data plan, layout, roadmap, pod synthesis, idea list, scorecard,
   research process), demoting their headings one level and pointing relative links at GitHub;
 - writes the signal table and home-page cards from ``research/signals/registry.toml``;
@@ -42,7 +44,15 @@ IMPORTS = {
     "scorecard.md": "research/ideas/SCORECARD.md",
     "process.md": "research/signals/PROCESS.md",
 }
-STATUS_ORDER = ["paper-trading", "validated", "researching", "pre-registered", "idea", "rejected"]
+STATUS_ORDER = [
+    "paper-trading",
+    "validated",
+    "researching",
+    "pre-registered",
+    "watch",
+    "idea",
+    "rejected",
+]
 
 _LINK = re.compile(r"(!?\[[^\]]*\])\(([^)\s]+)\)")
 
@@ -98,6 +108,21 @@ def copy_notebooks() -> list[str]:
     return names
 
 
+def copy_figures() -> int:
+    """Copy study figures (PNG charts only) so signal pages can embed them."""
+    dst = WEB / "figures"
+    if dst.exists():
+        shutil.rmtree(dst)
+    n = 0
+    for png in sorted((REPO / "research" / "signals").glob("*/**/*.png")):
+        rel = png.relative_to(REPO / "research" / "signals")
+        out = dst / rel.parts[0].lower() / Path(*rel.parts[1:])
+        out.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(png, out)
+        n += 1
+    return n
+
+
 def badge(status: str) -> str:
     return f'<span class="badge {html.escape(status)}">{html.escape(status)}</span>'
 
@@ -112,11 +137,11 @@ def signals() -> list[dict[str, str]]:
 def signal_table(rows: list[dict[str, str]], prefix: str = "") -> str:
     """Markdown table of signals; ``prefix`` makes links relative to the including page."""
     lines = [
-        "| Signal | Book | Status | Net bp / trade | t | Events | Holdout | Updated |",
+        "| Signal | Book | Status | Net price bps per event | t | Events | Holdout | Updated |",
         "|---|---|---|---|---|---|---|---|",
     ]
     for r in rows:
-        page = prefix + r["page"].removeprefix("signals/")
+        page = prefix + r["page"].removeprefix("signals/")  # may carry a #section anchor
         link = f"[**{r['id']}** {r['title']}]({page})"
         lines.append(
             f"| {link} | {r.get('book', '')} | {badge(r.get('status', 'idea'))} | "
@@ -192,6 +217,7 @@ def main() -> int:
         shutil.rmtree(GEN)
     GEN.mkdir(parents=True)
     nbs = copy_notebooks()
+    figs = copy_figures()
     import_docs()
     rows = signals()
     (GEN / "signals_table.md").write_text(signal_table(rows))
@@ -201,7 +227,10 @@ def main() -> int:
     (GEN / "updates.md").write_text(changelog())
     stamp = dt.datetime.now(dt.UTC).strftime("%Y-%m-%d %H:%M UTC")
     (GEN / "built.md").write_text(f"*Site built {stamp}.*\n")
-    print(f"site sources: {len(nbs)} notebooks, {len(IMPORTS)} imported docs, {len(rows)} signals")
+    print(
+        f"site sources: {len(nbs)} notebooks, {figs} figures, {len(IMPORTS)} imported docs,"
+        f" {len(rows)} signals"
+    )
     return 0
 
 

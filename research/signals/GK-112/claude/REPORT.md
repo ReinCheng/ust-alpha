@@ -29,7 +29,7 @@ spread; at a one-tick round trip it is not tradable on this evidence.
 ---
 
 Script: `study.py` (reads only the study extract; holdout absent), results `results.json`, per-event
-table `events_zn.csv`, figures `path_zn.png`, `cum_net_zn.png` (`figures.py`).
+table `events_zn.csv` (returns, scale, signal and cost; trade-price columns are kept only in the local study folder), figures `path_zn.png`, `cum_net_zn.png` (`figures.py`).
 
 ## (a) What I did
 

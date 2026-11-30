@@ -51,7 +51,8 @@ def paths(ev: pd.DataFrame) -> pd.DataFrame:
 
 def main() -> int:
     """Draw both figures."""
-    ev = pd.read_csv(HERE / "events_zn.csv", parse_dates=["t0"])
+    # needs P_- (a trade price), so it reads the full table from the local study folder
+    ev = pd.read_csv(gk112.study_dir() / "events_zn_full.csv", parse_dates=["t0"])
     ev["session_date"] = pd.to_datetime(ev["session_date"])
     fig, axes = plt.subplots(1, 2, figsize=(11, 4), sharey=True)
     for ax, (name, (a, b)) in zip(axes, WINDOWS.items(), strict=True):

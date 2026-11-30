@@ -29,6 +29,7 @@ Status: <span class="badge idea">idea</span> catalogued only ·
 <span class="badge researching">researching</span> studies running ·
 <span class="badge validated">validated</span> passed all gates ·
 <span class="badge rejected">rejected</span> failed a gate (kept, with the reason) ·
+<span class="badge watch">watch</span> real effect, not tradable yet (reopen conditions stated) ·
 <span class="badge paper-trading">paper-trading</span> live without capital.
 
 ## How to read this site

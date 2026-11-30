@@ -1,18 +1,33 @@
 # Every signal researched in this repo. The website (Home, Signals) is generated from this file by
-# scripts/build_site.py. Status: idea -> pre-registered -> researching -> validated | rejected
-# -> paper-trading. Metrics are filled in only from logged trials (research/trials.csv).
+# scripts/build_site.py. Status: idea -> pre-registered -> researching -> validated | rejected | watch
+# -> paper-trading. Metrics come only from logged trials (research/trials.csv).
 
 [[signal]]
 id = "GK-112"
 title = "Post-release first-minute reversal"
 page = "signals/gk-112.md"
 book = "A (intraday 5-60 min)"
-instruments = "ZN first; then ZT, ZF, TN, ZB, UB"
-status = "pre-registered"
-summary = "After a scheduled 08:30 ET release, the first minute's price move in Treasury futures tends to partly reverse over the next 5-30 minutes."
+instruments = "ZN; ZT, ZF, TN, ZB, UB"
+status = "rejected"
+summary = "Fade the first-minute move after 08:30 ET releases for 30 minutes. Four independent studies agree: the market keeps the first-minute move, so the fade loses after costs."
 updated = "2026-11-30"
-notebook = ""
-net_bp_per_trade = ""
-t_stat = ""
-events = ""
-holdout = "not run"
+notebook = "notebooks/06_gk112_release_reversal.ipynb"
+net_bp_per_trade = "-5.43"
+t_stat = "-3.86"
+events = "465 dev / 207 val"
+holdout = "not run (rejected)"
+
+[[signal]]
+id = "GK-112C"
+title = "Post-release continuation (follow-up)"
+page = "signals/gk-112.md#continuation-gk-112c"
+book = "A (intraday 5-60 min)"
+instruments = "ZF, ZN, ZB, UB"
+status = "watch"
+summary = "Ride the first-minute move for 3-30 minutes. Gross continuation is real but one tick plus fees consumes it; reopen with passive execution or a surprise filter."
+updated = "2026-11-30"
+notebook = "notebooks/06_gk112_release_reversal.ipynb"
+net_bp_per_trade = "+0.47 (best)"
+t_stat = "1.43"
+events = "461 dev"
+holdout = "not run (below bar)"

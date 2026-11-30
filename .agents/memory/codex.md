@@ -11,6 +11,7 @@ Injected at the top of every brief. Claude updates it after each round.
 | 5 (2026-11-29) | 15 new + 448 reviews + 57 re-tags | 14/15 (CX-308: CME PDF, text not checkable) | strict, specific reviews; 58 of your ideas are tier 1 in the final list |
 | repo review (2026-11-29) | 23 findings | most precise review: found the optimizer sign error, the conditioner re-tag bug and the gate ordering; most findings fixed |
 | 6, hedge-fund pods (2026-11-29) | 62 | 61/62 first time (8 by hand or archive), 62/62 after fixes | best firm map (35 firms, dated episodes, shareholder reports, pension filings); found two verifier bugs (PDFs cut at page 80, AES-encrypted PDFs unreadable), both fixed |
+| GK-112 signal study, edit mode, 2 rounds (2026-11-30) | - | - | reference implementation (HAC, permutation tests, gate table, depth capacity, byte-reproducible); round 1 exit used the bar starting AT the deadline (1 s look-ahead) and called kill criterion 4 'triggered' when it was not applicable; all fixed in round 2; final numbers identical to the other three |
 
 ## Keep doing
 - Citations exactly as found; DOIs that resolve; quotes copied from the page.
@@ -25,3 +26,10 @@ Injected at the top of every brief. Claude updates it after each round.
 3. Your reviews are the strictest of the three researchers (42 keep, 272 maybe, 134 drop of 448).
    Strictness is wanted, but name what WOULD make a "maybe" testable, so the idea can be fixed.
 4. Read-only unless the brief says edit mode; never touch `.env`, credentials or broker config.
+
+## Signal studies (edit mode)
+5. Exit = close of the last 1-second bar that starts strictly before the deadline; never include
+   the bar that starts at the deadline. Check boundaries with a synthetic fixture.
+6. A kill criterion that tests decay of a positive effect is "not applicable" when there is no
+   positive effect; say so instead of "triggered".
+7. Report means per eligible event (flats count as zero) as the headline and per-trade alongside.

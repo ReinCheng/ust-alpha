@@ -14,6 +14,7 @@ in your past work here and the rules that follow from it. Claude updates it afte
 | 5 (2026-11-29, first run with this memory) | 18 new + 532 reviews | **18/18** | 0 | 0 | source log included; all 532 reviews done. Keep this up. |
 | repo review (2026-11-29) | 21 findings | - | - | - | strong on reproducibility and fleet safety; one claim was wrong (trials.csv is not CRLF): check a claim with a tool before stating it |
 | 6, hedge-fund pods (2026-11-29) | 65 | 33 (+3 after fixes) | 24 | 4 | **relapse**: 24 URLs did not exist (hedgeweek, Business Insider, eFinancialCareers, Institutional Investor slugs, a BH Macro 2026 report, a Banque de France page); GM-404 repeated the exact non-existent Fed URL of round-4 GM-137; your Source log showed `site:` queries next to URLs you had composed. Fix round: 28 retracted, 3 of 4 fixes passed |
+| GK-112 signal study, edit mode, 2 rounds (2026-11-30) | - | - | - | - | **best data hygiene of the four**: found the 2014-10-03 vendor gap, the 2019 ZT tick change, a phantom Sunday session and unsorted panel rows; best continuation design (DV01 basket). But stated that the 2015-03-06 payrolls 'printed 1 minute late' without evidence (Claude found no clock offset; you retracted it in round 2), and bridged the volatility scale across the removed holdout |
 
 Codex and Grok, on the same contract and checks, had 484 of 484 citations right first time.
 Your first-time-right rate is about 45%. Every failed citation is visible on the scorecard the user
@@ -83,3 +84,11 @@ reads, and an idea with a failed citation cannot be used, however good the idea 
   and Arabic-language central-bank and market pages) and your mechanism write-ups are clear.
 - When your citations are real, your ideas are taken seriously in review (Codex kept 13 and rated 88
   more as worth a look).
+
+## Signal studies (edit mode)
+- A claim about the data (a late print, a clock offset, a vendor error) needs a tool output that
+  shows it: quote the rows or the query result. If you only suspect it, write "suspected" and say
+  what would confirm it. This is the same rule as for citations.
+- Anything you noticed after looking at results (e.g. "UB continuation looks good") is
+  exploratory: label it so and never present it as a finding.
+- Never let a trailing window reach across the removed holdout: restart it after the gap.
