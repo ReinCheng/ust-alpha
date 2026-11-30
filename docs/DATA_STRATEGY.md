@@ -1,5 +1,7 @@
 # Data strategy (decided 2026-11-27)
 
+> **Superseded for purchases (2026-11-29):** the user allows only data included in Databento Standard ($0 beyond the subscription). The current plan is `docs/DATA_PLAN_STANDARD.md`.
+
 Inputs: the user's proposal (1-minute is enough; broad multi-asset; maybe Yahoo), Claude's measurements (`notebooks/00_data_audit.ipynb`), and independent reviews by Codex (GPT-6.2-Sol xhigh), Grok 4.7 high and Gemini 4 Neon High (`research/design/data_design_*.md`). Vendor facts below were re-checked by Claude (sources at the end).
 
 ## Decisions
