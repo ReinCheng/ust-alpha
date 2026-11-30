@@ -1,0 +1,43 @@
+name: pages
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: true
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0  # the Updates page is built from git log
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+      - run: uv sync --locked --only-group site
+      - run: uv run --no-sync python scripts/build_site.py
+      - run: uv run --no-sync mkdocs build --strict
+        env:
+          NO_MKDOCS_2_WARNING: "1"
+      - name: refuse to publish vendor data or local paths
+        run: |
+          if find site -type f \( -name '*.parquet' -o -name '*.dbn*' -o -name '*.zst' \) | grep -q .; then echo "vendor data in site/"; exit 1; fi
+          if grep -rIlE '/(Users|home)/[A-Za-z0-9._-]+/' site --exclude-dir=assets | grep -v '/home/runner/' | grep -q .; then echo "local path in site/"; exit 1; fi
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

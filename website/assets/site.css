@@ -1,0 +1,71 @@
+/* UST Alpha Lab - site theme */
+:root {
+  --md-primary-fg-color: #0f2a4a;
+  --md-primary-fg-color--light: #1e4976;
+  --md-primary-fg-color--dark: #0a1d33;
+  --md-accent-fg-color: #0ea5e9;
+  --lab-gold: #f59e0b;
+  --lab-green: #16a34a;
+  --lab-red: #dc2626;
+  --lab-grey: #64748b;
+  --lab-blue: #2563eb;
+  --lab-purple: #7c3aed;
+}
+[data-md-color-scheme="slate"] {
+  --md-primary-fg-color: #0b1e36;
+  --md-accent-fg-color: #38bdf8;
+  --md-default-bg-color: #0d1117;
+}
+
+.md-typeset h1 { font-weight: 700; letter-spacing: -0.02em; }
+.md-typeset h2 { font-weight: 650; letter-spacing: -0.01em; margin-top: 2em; }
+.md-typeset table:not([class]) { font-size: 0.72rem; }
+.md-typeset table:not([class]) th { background: color-mix(in srgb, var(--md-primary-fg-color) 8%, transparent); }
+
+/* hero on the home page */
+.lab-hero {
+  padding: 2.2rem 2rem 1.8rem;
+  margin: 0 0 1.5rem;
+  border-radius: 14px;
+  color: #e2e8f0;
+  background:
+    radial-gradient(1200px 300px at 85% -10%, rgba(56, 189, 248, 0.35), transparent 60%),
+    linear-gradient(135deg, #0a1d33 0%, #0f2a4a 55%, #1e4976 100%);
+}
+.lab-hero h1 { color: #fff; margin: 0 0 0.4rem; font-size: 2rem; }
+.lab-hero p { margin: 0.3rem 0; color: #cbd5e1; max-width: 46rem; }
+.lab-hero .md-button { color: #fff; border-color: rgba(255,255,255,0.6); margin: 0.8rem 0.4rem 0 0; }
+.lab-hero .md-button--primary { background: var(--md-accent-fg-color); border-color: var(--md-accent-fg-color); color: #0a1d33; }
+
+/* status badges */
+.badge {
+  display: inline-block; padding: 0.05rem 0.5rem; border-radius: 999px;
+  font-size: 0.68rem; font-weight: 600; line-height: 1.5; color: #fff; white-space: nowrap;
+  background: var(--lab-grey);
+}
+.badge.idea { background: var(--lab-grey); }
+.badge.pre-registered { background: var(--lab-blue); }
+.badge.researching { background: var(--lab-gold); color: #1f2937; }
+.badge.validated { background: var(--lab-green); }
+.badge.rejected { background: var(--lab-red); }
+.badge.paper-trading { background: var(--lab-purple); }
+
+/* stat cards */
+.lab-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 0.8rem; margin: 1rem 0 1.4rem; }
+.lab-stat {
+  border: 1px solid var(--md-default-fg-color--lightest); border-radius: 12px; padding: 0.8rem 1rem;
+  background: color-mix(in srgb, var(--md-primary-fg-color) 4%, transparent);
+}
+.lab-stat .v { font-size: 1.5rem; font-weight: 700; color: var(--md-primary-fg-color); line-height: 1.2; }
+[data-md-color-scheme="slate"] .lab-stat .v { color: var(--md-accent-fg-color); }
+.lab-stat .k { font-size: 0.68rem; color: var(--md-default-fg-color--light); text-transform: uppercase; letter-spacing: 0.04em; }
+
+/* step boxes for the textbook pages */
+.md-typeset .step { counter-increment: step; }
+.md-typeset .admonition.recipe { border-color: var(--md-accent-fg-color); }
+.md-typeset .recipe > .admonition-title { background: color-mix(in srgb, var(--md-accent-fg-color) 12%, transparent); }
+.md-typeset .recipe > .admonition-title::before { background-color: var(--md-accent-fg-color); }
+
+/* notebooks rendered by mkdocs-jupyter: keep wide outputs scrollable */
+.jupyter-wrapper .jp-OutputArea-output pre { font-size: 0.7rem; }
+.jupyter-wrapper table { font-size: 0.68rem; }

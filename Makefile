@@ -1,4 +1,4 @@
-.PHONY: sync lint format typecheck test check notebooks notebooks-ci ideas ideas-check usage clean
+.PHONY: sync lint format typecheck test check notebooks notebooks-ci ideas ideas-check usage site site-serve clean
 
 UV ?= $(shell command -v uv 2>/dev/null || echo $(HOME)/.local/bin/uv)
 NB := $(sort $(wildcard notebooks/[0-9]*.ipynb))
@@ -49,3 +49,12 @@ usage:
 
 clean:
 	rm -rf .pytest_cache .mypy_cache .ruff_cache .coverage htmlcov
+
+## Website (published by .github/workflows/pages.yml on every push to main)
+site:
+	$(UV) run --locked python scripts/build_site.py
+	NO_MKDOCS_2_WARNING=1 $(UV) run --locked mkdocs build --strict
+
+site-serve:
+	$(UV) run --locked python scripts/build_site.py
+	NO_MKDOCS_2_WARNING=1 $(UV) run --locked mkdocs serve -a 127.0.0.1:8765

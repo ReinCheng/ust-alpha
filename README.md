@@ -12,6 +12,9 @@ invoice spreads, STIR. Ideas are filed by **holding period** into books, researc
 | C / D / E | overnight to 2 days / 3-10 days / 2 weeks or longer (cash RV, basis, swap spreads, STIR) |
 | F / G | conditioners that gate other trades / methods and tools |
 
+**Website: <https://reincheng.github.io/ust-alpha/>** (every signal explained step by step, the data
+pipeline, the portfolio method and all results; rebuilt on every push).
+
 ## Start here
 
 | If you want... | open |
@@ -30,6 +33,7 @@ make check            # ruff lint + format check, mypy (strict), pytest
 make ideas            # rebuild every generated file in research/ideas/ from raw answers and reviews
 make notebooks        # execute every notebook (ones needing absent data or network are skipped, loudly)
 make usage            # tokens and 5-hour / weekly limits for Codex, Grok, Gemini, Claude
+make site             # build the website locally (make site-serve to preview at 127.0.0.1:8765)
 ```
 
 CI runs `make check`, `make ideas-check` (committed idea outputs must match a rebuild) and
