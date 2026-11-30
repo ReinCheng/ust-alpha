@@ -55,6 +55,15 @@ ALLOWED_MODELS = {
     "agy": {"gemini-4-neon-high", "gemini-4-neon-xhigh"},
 }
 EFFORT_FLOOR = ["high", "xhigh", "max", "ultra"]
+# --preset research: the highest effort each CLI accepts (probed 2026-11-30). The user requires it
+# for every signal study. Codex "ultra" adds automatic sub-delegation; "max" is its deepest single
+# reasoning level. Grok tops out at xhigh. Gemini's effort is the model id.
+PRESETS = {
+    "research": {
+        "effort": {"codex": "max", "grok": "xhigh", "agy": None},
+        "model": {"agy": "gemini-4-neon-xhigh"},
+    }
+}
 
 
 def check_policy(agent: str, model: str, effort: str | None) -> str | None:
@@ -330,8 +339,9 @@ def run_one(agent: str, a, prompt: str, run_dir: Path) -> dict:
         return res
     out = run_dir / f"{agent}.md"
     log = run_dir / f"{agent}.log"
-    model = getattr(a, f"{agent}_model") or DEFAULT_MODEL[agent]
-    effort = a.effort or DEFAULT_EFFORT[agent]
+    pre = PRESETS.get(a.preset or "", {})
+    model = getattr(a, f"{agent}_model") or pre.get("model", {}).get(agent) or DEFAULT_MODEL[agent]
+    effort = a.effort or pre.get("effort", {}).get(agent) or DEFAULT_EFFORT[agent]
     if agent == "agy":
         effort = None
     res["model"], res["effort"] = model, effort
@@ -400,6 +410,11 @@ def main() -> int:
     ap.add_argument(
         "--effort", help="reasoning effort passed to every agent (low|medium|high|xhigh)"
     )
+    ap.add_argument(
+        "--preset",
+        choices=sorted(PRESETS),
+        help="research = highest effort per agent (codex max, grok xhigh, gemini neon-xhigh)",
+    )
     for ag in AGENTS:
         ap.add_argument(f"--{ag}-model")
     ap.add_argument("--runs-dir", type=Path, default=PROJECT_ROOT / "runs")
@@ -416,8 +431,13 @@ def main() -> int:
     if a.doctor:
         for ag in AGENTS:
             b = find_bin(ag)
-            m = getattr(a, f"{ag}_model") or DEFAULT_MODEL[ag]
-            e = None if ag == "agy" else (a.effort or DEFAULT_EFFORT[ag])
+            pre = PRESETS.get(a.preset or "", {})
+            m = getattr(a, f"{ag}_model") or pre.get("model", {}).get(ag) or DEFAULT_MODEL[ag]
+            e = (
+                None
+                if ag == "agy"
+                else (a.effort or pre.get("effort", {}).get(ag) or DEFAULT_EFFORT[ag])
+            )
             pol = check_policy(ag, m, e) or "ok"
             if pol == "ok" and ag == "agy" and b:
                 pol = "ok" if agy_has_model(b, m) else "NOT AVAILABLE to current sign-in"

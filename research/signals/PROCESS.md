@@ -5,8 +5,9 @@
    development / validation / holdout windows, cost model, kill criteria.
 2. **Independent studies**: Codex, Grok and Gemini each research the signal on their own, in an
    isolated workspace, from the same brief and the same data (`ustalpha.data.store`); Claude does
-   its own study in parallel. Effort never below high; xhigh where the work needs it (Gemini runs at
-   Neon High, set by model).
+   its own study in parallel. Signal studies always run at the
+   highest effort each tool accepts: `fleet.py --preset research` = Codex `max`, Grok `xhigh`,
+   Gemini `gemini-4-neon-xhigh`.
 3. **Critique** (Claude): what each study did well and badly (causality, costs, overfitting, code
    quality, statistics), written to `research/signals/<idea-id>/review_r1.md` and sent to each worker.
 4. **Improve**: every worker revises at least once on that critique.
