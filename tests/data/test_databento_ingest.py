@@ -97,3 +97,29 @@ def test_load_key_env_file_and_missing(tmp_path: Path) -> None:
     assert load_key({"DATABENTO_API_KEY": "db-env"}, f) == "db-env"
     with pytest.raises(RuntimeError, match="No DATABENTO_API_KEY"):
         load_key({}, tmp_path / "absent.env")
+
+
+def test_unlisted_symbols_record_an_empty_shard(tmp_path: Path) -> None:
+    c = FakeClient()
+
+    def boom(**kw: Any) -> float:
+        msg = "422 symbology_invalid_request\nNone of the symbols could be resolved"
+        raise RuntimeError(msg)
+
+    c.metadata.get_cost = boom  # type: ignore[method-assign]
+    row = fetch(c, SHARD, Manifest(tmp_path / "m.jsonl"), root=tmp_path)
+    assert row["bytes"] == 0
+    assert row["note"] == "no symbol resolved in this window"
+    assert c.downloads == []
+
+
+def test_other_quote_errors_are_raised(tmp_path: Path) -> None:
+    c = FakeClient()
+
+    def boom(**kw: Any) -> float:
+        msg = "500 server error"
+        raise RuntimeError(msg)
+
+    c.metadata.get_cost = boom  # type: ignore[method-assign]
+    with pytest.raises(RuntimeError, match="500"):
+        fetch(c, SHARD, Manifest(tmp_path / "m.jsonl"), root=tmp_path)

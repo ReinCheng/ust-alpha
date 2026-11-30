@@ -39,6 +39,12 @@ Eurex, ICE, OPRA, equities), OTC swaps, repo, L1 before 2025-11-28, depth before
 | C | Treasury options (OZN OZB OZF OZT OUB OTN, plus weekly roots once resolved) and SOFR/FF options (SR3 S0 S2 S3 OZQ): `ohlcv-1m`, `ohlcv-1d`, `statistics`, `definition` | 2010 → now, by year | ~127 raw, <5 GB after filtering | stream and reduce: keep outright calls/puts, final settlements, OI |
 | total | | | **~230 GB billable**, about 60-80 GB on disk before reduction | 715 GB free |
 
+| E | everything else the three workers found and Claude verified at $0 (`configs/databento_wave_e.toml`, probe `research/data_quotes/root_probe_20261130.csv`): 108 weekly Treasury option roots, 27 more STIR option roots incl. Eurodollar (GE, GE0, GE2-GE5) and SOFR mid-curves, Eris/MAC/ESTR/TIIE/micro-Treasury/TAS futures, 72 broad futures (grains, livestock, FX majors and EM, sectors, energy, metals, micros, crypto, VOLQ, BTIC/TACO), statistics for the 15 cross-asset roots, status events, main cross-asset option chains (ES NQ LO OG EUU JPU 6E 6J BTC), 12-month trades for ES NQ CL GC 6E 6J | L1 12 m first, then L0 2010+ | ~800 billable (option statistics dominate) | L1 part urgent |
+
+Checked and left out: cross-asset weekly option chains (about 1 TB of statistics and definitions),
+micro-future and remaining cross-asset tapes, every non-CME dataset (all 30 quote > $0 on
+2026-11-30). Local layout: `docs/DATA_LAYOUT.md`.
+
 Then, every week: new `mbo` days (front and second contract). Every trade date or month: append L0
 and L1. Daily: upsert `statistics` (OI and cleared volume print the next UTC day). Raw `mbo` is
 reduced to 1-second and 1-minute depth features and kept 90 days; event windows (08:30 data, FOMC,

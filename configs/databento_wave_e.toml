@@ -1,0 +1,89 @@
+# Wave E of the free Databento Standard download (docs/DATA_PLAN_STANDARD.md).
+# Roots suggested by Codex, Grok and Gemini (research/design/data_universe/), each verified by Claude
+# on 2026-11-30: definition records exist and the quote is $0. Parent symbols, stype_in = "parent".
+# l0 = schemas pulled per year since 2010-06-07; l1 = schemas pulled per day for the last 12 months.
+
+[ust_weekly_opt]
+desc = "Treasury weekly options, Monday-Friday expiries (108 roots)"
+symbols = [
+  "VT2.OPT", "VT3.OPT", "VT4.OPT", "VT5.OPT", "GT1.OPT", "GT2.OPT", "GT3.OPT", "GT4.OPT",
+  "WT1.OPT", "WT2.OPT", "WT3.OPT", "WT4.OPT", "HT1.OPT", "HT2.OPT", "HT3.OPT", "ZT1.OPT",
+  "ZT2.OPT", "ZT4.OPT", "VF2.OPT", "VF3.OPT", "VF4.OPT", "VF5.OPT", "GF1.OPT", "GF2.OPT",
+  "GF3.OPT", "GF4.OPT", "WF1.OPT", "WF2.OPT", "WF3.OPT", "WF4.OPT", "HF1.OPT", "HF2.OPT",
+  "HF3.OPT", "ZF1.OPT", "ZF2.OPT", "ZF4.OPT", "VY2.OPT", "VY3.OPT", "VY4.OPT", "VY5.OPT",
+  "GY1.OPT", "GY2.OPT", "GY3.OPT", "GY4.OPT", "WY1.OPT", "WY2.OPT", "WY3.OPT", "WY4.OPT",
+  "HY1.OPT", "HY2.OPT", "HY3.OPT", "ZN1.OPT", "ZN2.OPT", "ZN4.OPT", "VX2.OPT", "VX3.OPT",
+  "VX4.OPT", "VX5.OPT", "GX1.OPT", "GX2.OPT", "GX3.OPT", "GX4.OPT", "WX1.OPT", "WX2.OPT",
+  "WX3.OPT", "WX4.OPT", "HX1.OPT", "HX2.OPT", "HX3.OPT", "TN1.OPT", "TN2.OPT", "TN4.OPT",
+  "VB2.OPT", "VB3.OPT", "VB4.OPT", "VB5.OPT", "GB1.OPT", "GB2.OPT", "GB3.OPT", "GB4.OPT",
+  "WB1.OPT", "WB2.OPT", "WB3.OPT", "WB4.OPT", "HB1.OPT", "HB2.OPT", "HB3.OPT", "ZB1.OPT",
+  "ZB2.OPT", "ZB4.OPT", "VU2.OPT", "VU3.OPT", "VU4.OPT", "VU5.OPT", "GU1.OPT", "GU2.OPT",
+  "GU3.OPT", "GU4.OPT", "WU1.OPT", "WU2.OPT", "WU3.OPT", "WU4.OPT", "HU1.OPT", "HU2.OPT",
+  "HU3.OPT", "UB1.OPT", "UB2.OPT", "UB4.OPT"
+]
+l0 = ["definition", "statistics", "ohlcv-1d"]
+l1 = ["trades"]
+
+[stir_opt_extra]
+desc = "SOFR 4y/5y and weekly mid-curves, monthly SOFR, SR1, Eurodollar (GE, GE0, GE2-GE5, retired 2023), Fed Funds legacy"
+symbols = [
+  "S4.OPT", "S5.OPT", "1YH.OPT", "2YH.OPT", "1YM.OPT", "2YM.OPT", "1YU.OPT", "2YU.OPT",
+  "1YZ.OPT", "2YZ.OPT", "SR1.OPT", "GE.OPT", "GE0.OPT", "GE2.OPT", "GE3.OPT", "GE4.OPT",
+  "GE5.OPT", "ZQ1.OPT", "ZQ6.OPT", "TS2.OPT", "TS3.OPT", "S03.OPT", "S04.OPT", "S23.OPT",
+  "S24.OPT", "S33.OPT", "S34.OPT"
+]
+l0 = ["definition", "statistics", "ohlcv-1d"]
+l1 = ["trades"]
+
+[rates_fut_extra]
+desc = "Eris 2y-30y, MAC SOFR swap futures, ESTR, TIIE, invoice-spread assets, micro Ultra 10/Ultra bond, Treasury TAS"
+symbols = [
+  "YIC.FUT", "YIE.FUT", "T1S.FUT", "F1S.FUT", "S1S.FUT", "N1S.FUT", "E1S.FUT", "B1S.FUT",
+  "ESR.FUT", "EUS.FUT", "TIE.FUT", "TI3.FUT", "TVA.FUT", "FYA.FUT", "TYA.FUT", "TNA.FUT",
+  "MTN.FUT", "MWN.FUT", "ZTT.FUT", "ZFT.FUT", "ZNS.FUT", "TNT.FUT", "ZBT.FUT", "UBT.FUT"
+]
+l0 = ["definition", "statistics", "ohlcv-1m"]
+l1 = ["trades"]
+
+[broad_fut]
+desc = "grains, livestock, lumber, FX majors and EM, equity sectors, refined energy, PGMs, micros, crypto, VOLQ, TAS/BTIC/TACO"
+symbols = [
+  "ZC.FUT", "ZW.FUT", "KE.FUT", "ZS.FUT", "ZM.FUT", "ZL.FUT", "ZO.FUT", "ZR.FUT", "LE.FUT",
+  "HE.FUT", "GF.FUT", "LBR.FUT", "KT.FUT", "CJ.FUT", "YO.FUT", "6S.FUT", "6N.FUT", "RP.FUT",
+  "6M.FUT", "6L.FUT", "6Z.FUT", "6H.FUT", "KRW.FUT", "SIR.FUT", "CNH.FUT", "6R.FUT", "XAF.FUT",
+  "XAU.FUT", "XAK.FUT", "XAE.FUT", "XAV.FUT", "XAI.FUT", "XAP.FUT", "XAY.FUT", "XAB.FUT",
+  "XAR.FUT", "XAZ.FUT", "RB.FUT", "HO.FUT", "BZ.FUT", "PL.FUT", "PA.FUT", "EWF.FUT", "MES.FUT",
+  "MNQ.FUT", "M2K.FUT", "MYM.FUT", "MCL.FUT", "MGC.FUT", "M6E.FUT", "ETH.FUT", "MBT.FUT",
+  "MET.FUT", "BFF.FUT", "VLQ.FUT", "BTCV.FUT", "CLT.FUT", "NGT.FUT", "GCT.FUT", "SIT.FUT",
+  "EST.FUT", "NQT.FUT", "RLT.FUT", "YMT.FUT", "ES1.FUT", "ES2.FUT", "BTB.FUT", "BNB.FUT",
+  "ESQ.FUT", "NQQ.FUT", "RTQ.FUT", "EQ1.FUT"
+]
+l0 = ["definition", "statistics", "ohlcv-1m"]
+l1 = []
+
+[cross15_stats]
+desc = "statistics and definitions for the 15 cross-asset futures already pulled as 1-minute bars"
+symbols = [
+  "ES.FUT", "NQ.FUT", "RTY.FUT", "YM.FUT", "CL.FUT", "NG.FUT", "GC.FUT", "SI.FUT", "HG.FUT",
+  "6E.FUT", "6J.FUT", "6B.FUT", "6A.FUT", "6C.FUT", "BTC.FUT"
+]
+l0 = ["definition", "statistics"]
+l1 = []
+
+[status_extra]
+desc = "trading-status events (halts, velocity logic) for STIR, equity, energy, FX and gold"
+symbols = ["ZQ.FUT", "SR3.FUT", "ES.FUT", "NQ.FUT", "CL.FUT", "6J.FUT", "GC.FUT"]
+l0 = ["status"]
+l1 = []
+
+[cross_opt_main]
+desc = "main monthly/quarterly option chains for implied-vol and skew conditioners (weeklies excluded: ~1 TB)"
+symbols = ["ES.OPT", "NQ.OPT", "LO.OPT", "OG.OPT", "EUU.OPT", "JPU.OPT", "6E.OPT", "6J.OPT", "BTC.OPT"]
+l0 = ["definition", "statistics", "ohlcv-1d"]
+l1 = []
+
+[cross_l1]
+desc = "12-month trade tape for the main cross-asset futures (rolling window: pull now or lose it)"
+symbols = ["ES.FUT", "NQ.FUT", "CL.FUT", "GC.FUT", "6E.FUT", "6J.FUT"]
+l0 = []
+l1 = ["trades"]

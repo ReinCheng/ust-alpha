@@ -21,6 +21,6 @@ Hard rules
 
 Commands: `uv sync --locked` · `make check` (ruff + mypy strict + pytest) · `make notebooks` (execute deliverables).
 
-Data: `docs/DATA.md`, `configs/data_sources.toml` (existing Databento data is read-only in `~/Desktop/Signal_research/data`).
+Data: `docs/DATA.md`, `docs/DATA_PLAN_STANDARD.md`, `docs/DATA_LAYOUT.md` (local `data/` tree, read through `ustalpha.data.store`), `configs/data_sources.toml` (existing Databento data is read-only in `~/Desktop/Signal_research/data`).
 
 Layout: `src/ustalpha/` (library) · `tests/` · `notebooks/` (deliverables) · `configs/` · `scripts/` · `research/` (briefs, lit, signals, trials) · `docs/` · `runs/` (fleet outputs, not committed) · `data/` (local, not committed).

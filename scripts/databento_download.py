@@ -10,6 +10,9 @@ Waves (oldest window first inside each wave, because the free L1 and depth windo
     A  L0 history since 2010: Treasury, STIR (incl. Eurodollar), Eris/yield/UMBS/bill/ICS roots,
        cross-asset 1-minute bars, all-CME daily bars, per year
     C  options L0 since 2010 (bars, statistics, definitions), per month
+    E  everything else verified at $0 (configs/databento_wave_e.toml): weekly Treasury options, more
+       STIR options incl. Eurodollar, Eris/MAC/TAS rates futures, broad futures, cross-asset option
+       chains and statistics, status events, 12-month cross-asset trades
 
 Every request is quoted first and refused unless it costs exactly $0 (ustalpha.data.databento_ingest).
 Files go to data/databento/ (never committed); data/databento/manifest.jsonl records each file.
@@ -22,10 +25,12 @@ import datetime as dt
 import json
 import sys
 import time
+import tomllib
 from concurrent.futures import ThreadPoolExecutor, as_completed
 
 import databento as db
 
+from ustalpha.config import CONFIG_DIR
 from ustalpha.data.databento_ingest import (
     DATA_ROOT,
     CostGuardError,
@@ -95,13 +100,23 @@ def plan(wave: str) -> list[Shard]:
         months = list(monthly_windows(L0_START, END))
         return shards("C", "options", UST_OPT + STIR_OPT, "parent",
                       ["ohlcv-1d", "ohlcv-1m", "statistics", "definition"], months)  # fmt: skip
+    if wave == "E":
+        cfg = tomllib.loads((CONFIG_DIR / "databento_wave_e.toml").read_text())
+        yrs = list(yearly_windows(L0_START, END))
+        days = list(daily_windows(L1_START, END))
+        out: list[Shard] = []
+        for group, g in cfg.items():  # L1 first inside the wave: its window rolls daily
+            out += shards("E", group, g["symbols"], "parent", g["l1"], days)
+        for group, g in cfg.items():
+            out += shards("E", group, g["symbols"], "parent", g["l0"], yrs)
+        return out
     msg = f"unknown wave {wave!r}"
     raise SystemExit(msg)
 
 
 def main() -> int:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--wave", required=True, choices=["A", "B", "C", "D"])
+    ap.add_argument("--wave", required=True, choices=["A", "B", "C", "D", "E"])
     ap.add_argument("--workers", type=int, default=4)
     ap.add_argument("--limit", type=int, default=0, help="only the first N shards (pilot)")
     ap.add_argument("--dry-run", action="store_true", help="list shards, download nothing")

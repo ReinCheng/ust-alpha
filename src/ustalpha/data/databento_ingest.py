@@ -194,7 +194,14 @@ def fetch(
     if manifest.has(shard, root):
         return {**manifest.done[shard.relpath], "skipped": True}
     req = shard.request()
-    cost = float(client.metadata.get_cost(**req))
+    note = ""
+    try:
+        cost = float(client.metadata.get_cost(**req))
+    except Exception as e:
+        if "symbology_invalid_request" not in str(e):
+            raise
+        # none of the symbols was listed in this window (product not yet listed or delisted)
+        cost, note = 0.0, "no symbol resolved in this window"
     if cost != 0.0:
         msg = f"{shard.relpath}: quoted ${cost:.4f}, plan allows only $0"
         raise CostGuardError(msg)
@@ -202,7 +209,8 @@ def fetch(
     out.parent.mkdir(parents=True, exist_ok=True)
     tmp = out.with_name(out.name + ".part")
     tmp.unlink(missing_ok=True)
-    client.timeseries.get_range(**req, path=str(tmp))
+    if not note:
+        client.timeseries.get_range(**req, path=str(tmp))
     if not tmp.is_file():  # no data for the window: record an empty shard so it is not retried
         tmp.write_bytes(b"")
     tmp.replace(out)
@@ -213,6 +221,7 @@ def fetch(
         "bytes": out.stat().st_size,
         "sha256": _sha256(out),
         "quoted_cost_usd": cost,
+        "note": note,
         "downloaded_at": dt.datetime.now(dt.UTC).isoformat(timespec="seconds"),
     }
     manifest.add(row)
