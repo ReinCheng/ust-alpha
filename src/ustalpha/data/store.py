@@ -20,9 +20,9 @@ from pathlib import Path
 import duckdb
 import pandas as pd
 
-from ustalpha.config import CONFIG_DIR, REPO_ROOT
+from ustalpha.config import CONFIG_DIR, DATA_DIR
 
-DATA = REPO_ROOT / "data"
+DATA = DATA_DIR
 QUALITY_CSV = CONFIG_DIR / "data_quality.csv"
 
 

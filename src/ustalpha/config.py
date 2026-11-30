@@ -6,6 +6,7 @@ hard-codes a user directory.
 
 from __future__ import annotations
 
+import os
 import tomllib
 from datetime import date
 from pathlib import Path
@@ -14,6 +15,9 @@ from pydantic import BaseModel, ConfigDict
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 CONFIG_DIR = REPO_ROOT / "configs"
+# Local data tree (docs/DATA_LAYOUT.md). USTALPHA_DATA_DIR points a worker's isolated workspace at a
+# study extract (holdout removed) instead of the full tree.
+DATA_DIR = Path(os.environ.get("USTALPHA_DATA_DIR") or REPO_ROOT / "data")
 
 
 class DatabentoLocal(BaseModel):

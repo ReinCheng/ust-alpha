@@ -21,9 +21,9 @@ from pathlib import Path
 
 import duckdb
 
-from ustalpha.config import REPO_ROOT
+from ustalpha.config import DATA_DIR
 
-DATA = REPO_ROOT / "data"
+DATA = DATA_DIR
 NORM = DATA / "norm" / "v1"
 REF = DATA / "ref" / "v1"
 FEATURES = DATA / "features" / "v1"

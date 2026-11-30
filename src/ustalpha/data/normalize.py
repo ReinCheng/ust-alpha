@@ -30,10 +30,10 @@ import pandas as pd
 import pyarrow as pa  # type: ignore[import-untyped]
 import pyarrow.parquet as pq  # type: ignore[import-untyped]
 
-from ustalpha.config import REPO_ROOT
+from ustalpha.config import DATA_DIR, REPO_ROOT
 from ustalpha.data.sessions import session_date
 
-DATA = REPO_ROOT / "data"
+DATA = DATA_DIR
 RAW_ROOT = DATA / "databento"  # moves to data/raw/databento/glbx-mdp3 after the migration
 NORM = DATA / "norm" / "v1"
 BUILD_LOG = DATA / "meta" / "builds" / "norm_v1.jsonl"

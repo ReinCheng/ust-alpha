@@ -1,0 +1,9 @@
+# Holdout windows declared before any test touches them (ust-alpha-research skill, section 5).
+# A holdout is run once, by Claude, after the aggregation; workers never receive holdout data.
+
+[gk112]
+declared = "2026-11-30"
+development = ["2010-06-07", "2019-12-31"]
+validation = ["2020-01-01", "2023-12-31"]
+holdout = ["2024-01-01", "2025-07-31"]
+seen = ["2025-08-01", "2026-11-20"]   # round-3 quick test + Signal_research consumed window

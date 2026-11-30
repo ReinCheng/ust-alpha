@@ -32,6 +32,7 @@ import subprocess
 import sys
 import time
 from pathlib import Path
+from typing import Any
 
 BIN_CANDIDATES = {
     "codex": ["codex", "/Applications/ChatGPT.app/Contents/Resources/codex-cli/bin/codex"],
@@ -206,6 +207,11 @@ def project_context(cwd: Path, with_rules: bool, skills: list[str]) -> str:
     return "\n\n".join(parts) + ("\n\n" if parts else "")
 
 
+# edit-mode extras for study workspaces (set from --grok-sandbox/--grok-allow/--agy-allow/--add-dir)
+GROK_EDIT: dict[str, Any] = {"sandbox": "", "allow": []}
+AGY_EDIT: dict[str, Any] = {"allow": [], "dirs": []}
+
+
 def build_cmd(
     agent: str,
     binp: str,
@@ -254,6 +260,13 @@ def build_cmd(
             # never read secrets; read mode may fetch web pages without a (headless-fatal) prompt
             *[f"--deny=Read({g})" for g in SECRET_GLOBS],
             *(["--allow", "Fetch"] if mode == "read" else []),
+            # edit mode only: OS sandbox profile + narrowly allowed commands (study workspaces)
+            *(
+                ["--sandbox", GROK_EDIT["sandbox"]]
+                if mode == "edit" and GROK_EDIT["sandbox"]
+                else []
+            ),
+            *[f"--allow={r}" for r in (GROK_EDIT["allow"] if mode == "edit" else [])],
         ]
         if model:
             cmd += ["-m", model]
@@ -265,6 +278,12 @@ def build_cmd(
             prompt = READ_PREAMBLE + prompt
         cmd = [binp, "-p", prompt, "--add-dir", str(cwd), "--print-timeout", f"{timeout}s"]
         cmd += ["--mode", "plan", "--sandbox"] if mode == "read" else ["--mode", "accept-edits"]
+        if mode == "edit":
+            for d in AGY_EDIT["dirs"]:
+                cmd += ["--add-dir", str(d)]
+            if AGY_EDIT["allow"]:  # agy matches the executable name: command(uv), command(make)
+                rules = [f"command({c})" for c in AGY_EDIT["allow"]]
+                cmd += ["--sandbox", "--settings", json.dumps({"permissions": {"allow": rules}})]
         if model:
             cmd += ["--model", model]
         if effort:
@@ -411,6 +430,30 @@ def main() -> int:
         "--effort", help="reasoning effort passed to every agent (low|medium|high|xhigh)"
     )
     ap.add_argument(
+        "--grok-sandbox",
+        default="",
+        help="edit mode: Grok OS sandbox profile (e.g. a profile in <cwd>/.grok/sandbox.toml)",
+    )
+    ap.add_argument(
+        "--grok-allow",
+        action="append",
+        default=[],
+        help='edit mode: Grok permission allow rule, e.g. "Bash(uv run --locked --offline python*)"',
+    )
+    ap.add_argument(
+        "--agy-allow",
+        action="append",
+        default=[],
+        help="edit mode: executable Gemini may run headless (e.g. uv, make); implies --sandbox",
+    )
+    ap.add_argument(
+        "--add-dir",
+        action="append",
+        default=[],
+        type=Path,
+        help="edit mode: extra directory Gemini may read (e.g. a study data extract)",
+    )
+    ap.add_argument(
         "--preset",
         choices=sorted(PRESETS),
         help="research = highest effort per agent (codex max, grok xhigh, gemini neon-xhigh)",
@@ -427,6 +470,12 @@ def main() -> int:
     ap.add_argument("--json", action="store_true")
     ap.add_argument("--doctor", action="store_true", help="show resolved binaries and exit")
     a = ap.parse_args()
+    if any(r.strip() in {"Bash", "Bash(*)", "Bash(**)"} for r in a.grok_allow):
+        ap.error("--grok-allow must name specific commands, never all of Bash")
+    GROK_EDIT["sandbox"], GROK_EDIT["allow"] = a.grok_sandbox, list(a.grok_allow)
+    if any(c in {"bash", "sh", "zsh", "python", "python3", "env", "sudo"} for c in a.agy_allow):
+        ap.error("--agy-allow names a shell or interpreter; allow specific tools (uv, make)")
+    AGY_EDIT["allow"], AGY_EDIT["dirs"] = list(a.agy_allow), list(a.add_dir)
 
     if a.doctor:
         for ag in AGENTS:
