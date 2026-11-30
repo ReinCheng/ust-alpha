@@ -7,3 +7,11 @@ development = ["2010-06-07", "2019-12-31"]
 validation = ["2020-01-01", "2023-12-31"]
 holdout = ["2024-01-01", "2025-07-31"]
 seen = ["2025-08-01", "2026-11-20"]   # round-3 quick test + Signal_research consumed window
+
+[auc1]
+declared = "2026-11-30"
+development = ["2010-06-07", "2018-12-31"]
+validation = ["2019-01-01", "2024-07-31"]   # ends with the sample of FRBNY SR 1188
+holdout = ["2024-08-01", "2026-11-20"]      # after the paper's sample; removed from the extract
+# The AUC-1 extract keeps only 09:45-16:30 New York on weekdays, so it never contains the GK-112
+# holdout's 08:25-09:05 release windows (2024-01-01..2025-07-31).
