@@ -85,6 +85,15 @@ def test_schema_rejects_unknown_field_and_bad_url() -> None:
         idea(url="ftp://x")
 
 
+def test_round6_pod_fields_default_and_validate() -> None:
+    assert idea().pod_firms == []
+    assert idea().attribution == ""
+    pod = idea(pod_firms=["Citadel", "Millennium"], attribution="reported")
+    assert pod.pod_firms == ["Citadel", "Millennium"]
+    with pytest.raises(ValueError, match="attribution"):
+        idea(attribution="rumoured")
+
+
 def test_normalize_and_quote_match() -> None:
     assert normalize("Order-flow “predicts”\nbond") == "order flow predicts bond"
     text = "lorem ipsum order flow predicts bond returns at short horizons dolor"

@@ -58,6 +58,7 @@ Grade = Literal["A", "B", "C", "D", "E"]
 Relevance = Literal["direct", "transfer", "speculative"]
 SelfVerdict = Literal["keep", "maybe", "drop", ""]
 HorizonClass = Literal["intraday", "daily", "multiday", "weekly_plus", ""]
+Attribution = Literal["documented", "reported", "hearsay", "inferred", ""]
 
 AGENT_PREFIX = {"codex": "CX", "grok": "GK", "agy": "GM", "claude": "CL"}
 MAX_QUOTE_WORDS = 25  # contract says 20; allow small overrun, flag above this
@@ -102,6 +103,9 @@ class Idea(BaseModel):
     quick_test: str = ""
     # Round 4 (whole UST desk: cash RV, basis, STIR); optional so earlier rounds still parse.
     horizon_class: HorizonClass = ""
+    # Round 6 (hedge-fund pod strategies): who the source says runs it, and how firmly.
+    pod_firms: list[str] = Field(default_factory=list)
+    attribution: Attribution = ""
 
     @field_validator("year", mode="before")
     @classmethod
