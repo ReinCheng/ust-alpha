@@ -1,5 +1,6 @@
-# EOM-1 · Month-end duration bid
+# Month-end duration bid `EOM-1`
 
+Calendar and flows › Month end &nbsp;·&nbsp;
 <span class="badge watch">watch</span> &nbsp; Book C (overnight to days) &nbsp;·&nbsp; ZN; ZF
 refinement &nbsp;·&nbsp; updated 2026-11-30
 

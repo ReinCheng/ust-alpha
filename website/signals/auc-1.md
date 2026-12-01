@@ -1,5 +1,6 @@
-# AUC-1 · Treasury auction price pressure
+# Treasury auction price pressure `AUC-1`
 
+Macro events › Treasury supply (auctions) &nbsp;·&nbsp;
 <span class="badge watch">watch</span> AUC-1 &nbsp; <span class="badge rejected">rejected</span> AUC-1b
 &nbsp;·&nbsp; Book B (intraday, hours) &nbsp;·&nbsp; ZF, ZN, ZB, UB &nbsp;·&nbsp; updated 2026-11-30
 

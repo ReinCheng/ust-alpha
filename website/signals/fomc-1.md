@@ -1,5 +1,6 @@
-# FOMC-1 · The FOMC-window drift
+# Treasury drift around FOMC meetings `FOMC-1`
 
+Macro events › Central bank (FOMC) &nbsp;·&nbsp;
 <span class="badge validated">validated</span> &nbsp; Book C (overnight to days) &nbsp;·&nbsp; ZN
 &nbsp;·&nbsp; updated 2026-11-30
 

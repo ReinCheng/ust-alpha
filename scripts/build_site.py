@@ -135,21 +135,53 @@ def signals() -> list[dict[str, str]]:
     return sorted(rows, key=lambda r: (rank.get(r.get("status", "idea"), 99), r["id"]))
 
 
+# Signal taxonomy: big categories by the direction research starts from, then subcategories.
+# Categories without a studied signal yet are listed so the map of the research stays visible.
+CATEGORIES: dict[str, list[str]] = {
+    "Macro events": [
+        "Economic data releases (08:30)",
+        "Central bank (FOMC)",
+        "Treasury supply (auctions)",
+    ],
+    "Calendar and flows": ["Month end", "Intraday seasonality", "Futures roll"],
+    "Order flow and microstructure": ["Order-book imbalance", "Trade flow"],
+    "Curve and relative value": ["Curve and butterfly", "Futures basis"],
+    "Cross-asset": ["Lead-lag"],
+    "Rate risk premia": ["Fed funds and SOFR futures"],
+}
+
+
+def _row(r: dict[str, str], prefix: str) -> str:
+    page = prefix + r["page"].removeprefix("signals/")  # may carry a #section anchor
+    link = f"[{r['title']}]({page}) `{r['id']}`"
+    return (
+        f"| {link} | {r.get('book', '')} | {badge(r.get('status', 'idea'))} | "
+        f"{r.get('net_bp_per_trade') or '-'} | {r.get('t_stat') or '-'} | "
+        f"{r.get('events') or '-'} | {r.get('holdout') or '-'} | {r.get('updated', '')} |"
+    )
+
+
 def signal_table(rows: list[dict[str, str]], prefix: str = "") -> str:
-    """Markdown table of signals; ``prefix`` makes links relative to the including page."""
-    lines = [
-        "| Signal | Book | Status | Net price bps per event | t | Events | Holdout | Updated |",
-        "|---|---|---|---|---|---|---|---|",
-    ]
-    for r in rows:
-        page = prefix + r["page"].removeprefix("signals/")  # may carry a #section anchor
-        link = f"[**{r['id']}** {r['title']}]({page})"
-        lines.append(
-            f"| {link} | {r.get('book', '')} | {badge(r.get('status', 'idea'))} | "
-            f"{r.get('net_bp_per_trade') or '-'} | {r.get('t_stat') or '-'} | "
-            f"{r.get('events') or '-'} | {r.get('holdout') or '-'} | {r.get('updated', '')} |"
-        )
-    return "\n".join(lines) + "\n"
+    """Signals grouped by category and subcategory; ``prefix`` makes links relative."""
+    head = (
+        "| Signal | Book | Status | Net per event | t | Events | Holdout | Updated |\n"
+        "|---|---|---|---|---|---|---|---|"
+    )
+    out = []
+    for cat, subs in CATEGORIES.items():
+        in_cat = [r for r in rows if r.get("category") == cat]
+        out.append(f"### {cat}\n")
+        if not in_cat:
+            out.append(f"*Not studied yet ({', '.join(subs)}).*\n")
+            continue
+        for sub in [*subs, *sorted({r.get("subcategory", "") for r in in_cat} - set(subs))]:
+            in_sub = [r for r in in_cat if r.get("subcategory") == sub]
+            if not in_sub:
+                continue
+            out.append(f"**{sub}**\n\n{head}")
+            out.extend(_row(r, prefix) for r in in_sub)
+            out.append("")
+    return "\n".join(out) + "\n"
 
 
 def count_csv(path: Path, pred: str | None = None) -> int:

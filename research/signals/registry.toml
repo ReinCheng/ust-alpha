@@ -1,9 +1,12 @@
 # Every signal researched in this repo. The website (Home, Signals) is generated from this file by
-# scripts/build_site.py. Status: idea -> pre-registered -> researching -> validated | rejected | watch
+# scripts/build_site.py. `category` and `subcategory` place each signal in the taxonomy listed in
+# scripts/build_site.py (CATEGORIES), from the direction the research starts from. Status: idea -> pre-registered -> researching -> validated | rejected | watch
 # -> paper-trading. Metrics come only from logged trials (research/trials.csv).
 
 [[signal]]
 id = "GK-112"
+category = "Macro events"
+subcategory = "Economic data releases (08:30)"
 title = "Post-release first-minute reversal"
 page = "signals/gk-112.md"
 book = "A (intraday 5-60 min)"
@@ -19,6 +22,8 @@ holdout = "not run (rejected)"
 
 [[signal]]
 id = "GK-112C"
+category = "Macro events"
+subcategory = "Economic data releases (08:30)"
 title = "Post-release continuation (follow-up)"
 page = "signals/gk-112.md#continuation-gk-112c"
 book = "A (intraday 5-60 min)"
@@ -34,6 +39,8 @@ holdout = "not run (below bar)"
 
 [[signal]]
 id = "AUC-1"
+category = "Macro events"
+subcategory = "Treasury supply (auctions)"
 title = "Treasury auction price pressure"
 page = "signals/auc-1.md"
 book = "B (intraday hours)"
@@ -49,6 +56,8 @@ holdout = "used by AUC-1b"
 
 [[signal]]
 id = "AUC-1b"
+category = "Macro events"
+subcategory = "Treasury supply (auctions)"
 title = "Long-end auction pressure on UB (follow-up)"
 page = "signals/auc-1.md#auc-1b-the-improved-design-and-the-holdout"
 book = "B (intraday hours)"
@@ -64,6 +73,8 @@ holdout = "run once: rejected"
 
 [[signal]]
 id = "EOM-1"
+category = "Calendar and flows"
+subcategory = "Month end"
 title = "Month-end duration bid"
 page = "signals/eom-1.md"
 book = "C (overnight to days)"
@@ -79,6 +90,8 @@ holdout = "run once: positive, t 0.88 (watch)"
 
 [[signal]]
 id = "FOMC-1"
+category = "Macro events"
+subcategory = "Central bank (FOMC)"
 title = "FOMC-window drift"
 page = "signals/fomc-1.md"
 book = "C (overnight to days)"
@@ -94,6 +107,8 @@ holdout = "run once: validated (t 1.22), one meeting carries much of it"
 
 [[signal]]
 id = "FOMC-1 H2"
+category = "Macro events"
+subcategory = "Central bank (FOMC)"
 title = "Statement vs press-conference regime"
 page = "signals/fomc-1.md#h2-statement-versus-press-conference"
 book = "A (intraday)"
@@ -105,3 +120,20 @@ net_bp_per_trade = "+4.4 dev / -2.4 val"
 t_stat = "1.16 / -0.74"
 events = "26 dev / 31 val trades"
 holdout = "not run (validation failed)"
+
+[[signal]]
+id = "ZQ-1"
+category = "Rate risk premia"
+subcategory = "Fed funds and SOFR futures"
+title = "Risk premium in Fed funds futures"
+page = "signals/zq-1.md"
+book = "E (weeks to months), STIR"
+instruments = "ZQ; SR3"
+status = "rejected"
+summary = "Buy Fed funds futures six months ahead and hold to settlement (Piazzesi and Swanson 2008). In 2010-2022 the premium was zero: small gains at the zero lower bound, losses in hiking cycles; the published forecast rule failed in validation."
+updated = "2026-12-01"
+notebook = "notebooks/10_zq1_fed_funds_premium.ipynb"
+net_bp_per_trade = "-0.50 dev / +1.54 val (bp of rate)"
+t_stat = "-0.25 / 0.09"
+events = "97 dev / 48 val trades"
+holdout = "not run (rejected); clean"

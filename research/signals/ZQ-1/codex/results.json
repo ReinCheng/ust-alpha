@@ -1,0 +1,5208 @@
+{
+  "study": "ZQ-1",
+  "decision": "reject",
+  "windows_by_contract_month": {
+    "development": [
+      "2010-12",
+      "2018-12"
+    ],
+    "validation": [
+      "2019-01",
+      "2022-12"
+    ]
+  },
+  "manifest": {
+    "study": "ZQ-1",
+    "windows": {
+      "declared": "2026-12-01",
+      "development": [
+        "2010-06-01",
+        "2018-12-31"
+      ],
+      "validation": [
+        "2019-01-01",
+        "2022-12-31"
+      ],
+      "holdout": [
+        "2023-01-01",
+        "2026-10-31"
+      ]
+    },
+    "last_trade_date": "2022-12-30",
+    "excluded": "daily settlements after 2022-12-30 and final settlements of contracts expiring after 2022-12-31; macro after 2022-12-30 (payrolls after reference month 2022-11)",
+    "counts": {
+      "settle/ZQ": 126904,
+      "settle/SR3": 39968,
+      "final/ZQ": 68,
+      "final/SR3": 16,
+      "macro/effr": 5650,
+      "macro/sofr": 1187,
+      "macro/payems": 1007
+    }
+  },
+  "holdout": {
+    "status": "not_run",
+    "reason": "sealed_for_owner"
+  },
+  "data_quality": {
+    "ZQ": {
+      "duplicate_symbols_across_expirations": 31,
+      "missing_scheduled_benchmark_dates": [],
+      "unscheduled_effective_dates_in_extract": [],
+      "exchange_final_check": {
+        "n_finals_checked": 68,
+        "first_contract_month": "2010-06",
+        "last_contract_month": "2022-11",
+        "n_eligible_expiry_months_without_final": 83,
+        "largest_absolute_difference_bp": 0.04838709677414954,
+        "largest_difference_contract_month": "2012-12",
+        "n_differences_above_0_05_bp": 0
+      }
+    },
+    "SR3": {
+      "duplicate_symbols_across_expirations": 0,
+      "missing_scheduled_benchmark_dates": [],
+      "unscheduled_effective_dates_in_extract": [],
+      "exchange_final_check": {
+        "n_finals_checked": 16,
+        "first_contract_month": "2019-12",
+        "last_contract_month": "2022-12",
+        "n_eligible_expiry_months_without_final": 5,
+        "largest_absolute_difference_bp": 0.004892744314588526,
+        "largest_difference_contract_month": "2019-12",
+        "n_differences_above_0_05_bp": 0
+      }
+    },
+    "ZQ_primary_entries": {
+      "n_without_volume_observation": 0,
+      "n_with_zero_reported_volume": 0,
+      "n_at_half_bp_tick": 0
+    },
+    "june_2020_zq": {
+      "observed_entry_session": "2020-06-29",
+      "recorded_front_expiration": "2020-06-30",
+      "n_zq_rows_on_front_expiration": 0
+    },
+    "h2_same_month_unavailable_labels": {
+      "n_decisions_with_an_unreleased_same_month_label": 139,
+      "first_entry_date": "2010-12-31",
+      "first_label_available_date": "2011-01-03"
+    }
+  },
+  "causality_check": {
+    "status": "passed",
+    "n_entry_cuts": 145,
+    "n_nonflat_h2_positions_checked": 103,
+    "n_future_settlement_perturbations": 10487735,
+    "checked": [
+      "dated entry settlement",
+      "gross return changes under shock as a positive control",
+      "H2 training boundary, coefficients, forecast and position",
+      "H-Z1 to H-Z5"
+    ]
+  },
+  "h1": {
+    "primary": {
+      "development": {
+        "n_trades": 97,
+        "mean_net_bp": -0.49945004657489367,
+        "median_net_bp": 1.3566714662826027,
+        "nw_t": -0.24949710499072836,
+        "nw_lag": 5,
+        "nw_se_bp": 2.0018270215738747,
+        "nw_ci_95_bp": [
+          -4.422958912138774,
+          3.4240588189889865
+        ],
+        "hit_rate": 0.5979381443298969,
+        "mean_gross_bp": -0.18945484619092434,
+        "mean_cost_bp": 0.30999520038396927,
+        "annualized_net_bp": -0.9989000931497873,
+        "per_trade_sharpe": -0.05074253825213446,
+        "concentration": {
+          "median_net_bp": 1.3566714662826027,
+          "winsorized_5pct_mean_net_bp": -0.513129239569039,
+          "winsor_cut_points_bp": [
+            -20.0450489638249,
+            11.54161770284128
+          ],
+          "largest_absolute_net_trade": {
+            "contract_month": "2017-04",
+            "entry_date": "2016-10-31",
+            "gross_bp": -27.10000000000008,
+            "cost_bp": 0.30999520038396927,
+            "net_bp": -27.40999520038405
+          },
+          "mean_without_largest_absolute_net_bp": -0.21913186788938166,
+          "largest_net_gain": {
+            "contract_month": "2016-06",
+            "entry_date": "2015-12-31",
+            "gross_bp": 20.233333333332837,
+            "cost_bp": 0.30999520038396927,
+            "net_bp": 19.923338132948867
+          },
+          "mean_without_largest_net_gain_bp": -0.7121874234449331,
+          "leave_one_out_nw_t_range": [
+            -0.36011277766664895,
+            -0.11570015952319578
+          ],
+          "leave_one_out_endpoint_dropped_months": [
+            "2016-06",
+            "2017-07"
+          ]
+        }
+      },
+      "validation": {
+        "n_trades": 48,
+        "mean_net_bp": 1.535097782118548,
+        "median_net_bp": -0.5728984261903238,
+        "nw_t": 0.08733172312067082,
+        "nw_lag": 5,
+        "nw_se_bp": 17.577779611624354,
+        "nw_ci_95_bp": [
+          -32.91671718484765,
+          35.986912749084745
+        ],
+        "hit_rate": 0.4375,
+        "mean_gross_bp": 1.8450929825025202,
+        "mean_cost_bp": 0.30999520038396927,
+        "annualized_net_bp": 3.070195564237096,
+        "per_trade_sharpe": 0.025685775559395326,
+        "concentration": {
+          "median_net_bp": -0.5728984261903238,
+          "winsorized_5pct_mean_net_bp": 2.8036204075665387,
+          "winsor_cut_points_bp": [
+            -89.86241455522273,
+            130.2896822189699
+          ],
+          "largest_absolute_net_trade": {
+            "contract_month": "2020-06",
+            "entry_date": "2019-12-31",
+            "gross_bp": 144.23333333333233,
+            "cost_bp": 0.30999520038396927,
+            "net_bp": 143.92333813294834
+          },
+          "mean_without_largest_absolute_net_bp": -1.4944392466225112,
+          "largest_net_gain": {
+            "contract_month": "2020-06",
+            "entry_date": "2019-12-31",
+            "gross_bp": 144.23333333333233,
+            "cost_bp": 0.30999520038396927,
+            "net_bp": 143.92333813294834
+          },
+          "mean_without_largest_net_gain_bp": -1.4944392466225112,
+          "leave_one_out_nw_t_range": [
+            -0.09221217860547412,
+            0.2734808330247627
+          ],
+          "leave_one_out_endpoint_dropped_months": [
+            "2020-06",
+            "2022-08"
+          ]
+        }
+      }
+    },
+    "by_year": {
+      "2010": {
+        "n_trades": 1,
+        "mean_net_bp": 5.36742415445384,
+        "median_net_bp": 5.36742415445384,
+        "nw_t": null,
+        "nw_lag": 5,
+        "nw_se_bp": null,
+        "nw_ci_95_bp": null,
+        "hit_rate": 1.0,
+        "mean_gross_bp": 5.677419354837809,
+        "mean_cost_bp": 0.30999520038396927,
+        "annualized_net_bp": 10.73484830890768,
+        "per_trade_sharpe": null
+      },
+      "2011": {
+        "n_trades": 12,
+        "mean_net_bp": 7.341790513901384,
+        "median_net_bp": 7.601295122196586,
+        "nw_t": 6.200701773673424,
+        "nw_lag": 5,
+        "nw_se_bp": 1.1840257412592763,
+        "nw_ci_95_bp": [
+          5.021142704264862,
+          9.662438323537906
+        ],
+        "hit_rate": 1.0,
+        "mean_gross_bp": 7.651785714285353,
+        "mean_cost_bp": 0.30999520038396927,
+        "annualized_net_bp": 14.683581027802768,
+        "per_trade_sharpe": 2.4602100089559427
+      },
+      "2012": {
+        "n_trades": 12,
+        "mean_net_bp": -0.9843463312702964,
+        "median_net_bp": -1.3180597165127952,
+        "nw_t": -0.9598711711240464,
+        "nw_lag": 5,
+        "nw_se_bp": 1.025498380285334,
+        "nw_ci_95_bp": [
+          -2.9942862228337113,
+          1.0255935602931183
+        ],
+        "hit_rate": 0.3333333333333333,
+        "mean_gross_bp": -0.6743511308863267,
+        "mean_cost_bp": 0.30999520038396927,
+        "annualized_net_bp": -1.9686926625405927,
+        "per_trade_sharpe": -0.27919808368658927
+      },
+      "2013": {
+        "n_trades": 12,
+        "mean_net_bp": 2.4324779178959246,
+        "median_net_bp": 3.6518327566053697,
+        "nw_t": 1.552889414511849,
+        "nw_lag": 5,
+        "nw_se_bp": 1.5664205674687883,
+        "nw_ci_95_bp": [
+          -0.6376499789856944,
+          5.502605814777544
+        ],
+        "hit_rate": 0.6666666666666666,
+        "mean_gross_bp": 2.7424731182798943,
+        "mean_cost_bp": 0.30999520038396927,
+        "annualized_net_bp": 4.864955835791849,
+        "per_trade_sharpe": 0.7435564036947863
+      },
+      "2014": {
+        "n_trades": 12,
+        "mean_net_bp": 2.146827636277281,
+        "median_net_bp": 1.5566714662821366,
+        "nw_t": 2.535082023116787,
+        "nw_lag": 5,
+        "nw_se_bp": 0.8468474063958841,
+        "nw_ci_95_bp": [
+          0.4870372193401937,
+          3.8066180532143683
+        ],
+        "hit_rate": 0.9166666666666666,
+        "mean_gross_bp": 2.456822836661251,
+        "mean_cost_bp": 0.30999520038396927,
+        "annualized_net_bp": 4.293655272554562,
+        "per_trade_sharpe": 1.026179058717669
+      },
+      "2015": {
+        "n_trades": 12,
+        "mean_net_bp": 6.010038081746342,
+        "median_net_bp": 5.891617702842591,
+        "nw_t": 2.261167729037986,
+        "nw_lag": 5,
+        "nw_se_bp": 2.6579355456763545,
+        "nw_ci_95_bp": [
+          0.8005801389918714,
+          11.219496024500813
+        ],
+        "hit_rate": 0.9166666666666666,
+        "mean_gross_bp": 6.320033282130311,
+        "mean_cost_bp": 0.30999520038396927,
+        "annualized_net_bp": 12.020076163492684,
+        "per_trade_sharpe": 1.0595918137619185
+      },
+      "2016": {
+        "n_trades": 12,
+        "mean_net_bp": 4.720557265318493,
+        "median_net_bp": 7.020649960906081,
+        "nw_t": 1.819852583740309,
+        "nw_lag": 5,
+        "nw_se_bp": 2.59392288556495,
+        "nw_ci_95_bp": [
+          -0.36343816906302084,
+          9.804552699700007
+        ],
+        "hit_rate": 0.75,
+        "mean_gross_bp": 5.030552465702461,
+        "mean_cost_bp": 0.30999520038396927,
+        "annualized_net_bp": 9.441114530636986,
+        "per_trade_sharpe": 0.45508949484807065
+      },
+      "2017": {
+        "n_trades": 12,
+        "mean_net_bp": -13.806417371403017,
+        "median_net_bp": -18.6487048778037,
+        "nw_t": -2.981555022889905,
+        "nw_lag": 5,
+        "nw_se_bp": 4.630609619949591,
+        "nw_ci_95_bp": [
+          -22.882245452968924,
+          -4.730589289837111
+        ],
+        "hit_rate": 0.16666666666666666,
+        "mean_gross_bp": -13.496422171019043,
+        "mean_cost_bp": 0.30999520038396927,
+        "annualized_net_bp": -27.612834742806033,
+        "per_trade_sharpe": -1.2082248438352579
+      },
+      "2018": {
+        "n_trades": 12,
+        "mean_net_bp": -12.345434268484325,
+        "median_net_bp": -13.19332853371795,
+        "nw_t": -5.564730744186487,
+        "nw_lag": 5,
+        "nw_se_bp": 2.218514216771708,
+        "nw_ci_95_bp": [
+          -16.69364223254696,
+          -7.997226304421692
+        ],
+        "hit_rate": 0.0,
+        "mean_gross_bp": -12.035439068100354,
+        "mean_cost_bp": 0.30999520038396927,
+        "annualized_net_bp": -24.69086853696865,
+        "per_trade_sharpe": -2.2899373090692494
+      },
+      "2019": {
+        "n_trades": 12,
+        "mean_net_bp": 14.70541698599599,
+        "median_net_bp": 14.458284369508714,
+        "nw_t": 2.030946368809937,
+        "nw_lag": 5,
+        "nw_se_bp": 7.240672236270251,
+        "nw_ci_95_bp": [
+          0.5139601790472046,
+          28.896873792944774
+        ],
+        "hit_rate": 0.75,
+        "mean_gross_bp": 15.015412186379962,
+        "mean_cost_bp": 0.30999520038396927,
+        "annualized_net_bp": 29.41083397199198,
+        "per_trade_sharpe": 0.821381045383918
+      },
+      "2020": {
+        "n_trades": 12,
+        "mean_net_bp": 57.092099719897654,
+        "median_net_bp": 46.89968221897128,
+        "nw_t": 2.287579700982384,
+        "nw_lag": 5,
+        "nw_se_bp": 24.957425393913,
+        "nw_ci_95_bp": [
+          8.176444800982807,
+          106.0077546388125
+        ],
+        "hit_rate": 0.5833333333333334,
+        "mean_gross_bp": 57.40209492028162,
+        "mean_cost_bp": 0.30999520038396927,
+        "annualized_net_bp": 114.18419943979531,
+        "per_trade_sharpe": 0.8652670863592661
+      },
+      "2021": {
+        "n_trades": 12,
+        "mean_net_bp": -0.9237432802611291,
+        "median_net_bp": -0.5728984261903238,
+        "nw_t": -1.5070992803869687,
+        "nw_lag": 5,
+        "nw_se_bp": 0.6129279552332777,
+        "nw_ci_95_bp": [
+          -2.1250599976361317,
+          0.2775734371138737
+        ],
+        "hit_rate": 0.3333333333333333,
+        "mean_gross_bp": -0.6137480798771596,
+        "mean_cost_bp": 0.30999520038396927,
+        "annualized_net_bp": -1.8474865605222581,
+        "per_trade_sharpe": -0.46627536323028484
+      },
+      "2022": {
+        "n_trades": 12,
+        "mean_net_bp": -64.7333822971583,
+        "median_net_bp": -78.80999520038363,
+        "nw_t": -2.963841242288086,
+        "nw_lag": 5,
+        "nw_se_bp": 21.841042419392256,
+        "nw_ci_95_bp": [
+          -107.54103882397868,
+          -21.925725770337912
+        ],
+        "hit_rate": 0.08333333333333333,
+        "mean_gross_bp": -64.42338709677433,
+        "mean_cost_bp": 0.30999520038396927,
+        "annualized_net_bp": -129.4667645943166,
+        "per_trade_sharpe": -1.370962712638642
+      }
+    },
+    "zlb": {
+      "development": {
+        "below_25_bp": {
+          "n_trades": 66,
+          "mean_net_bp": 3.2514555939088154,
+          "median_net_bp": 2.0771015738095397,
+          "nw_t": 3.057879611960967,
+          "nw_lag": 5,
+          "nw_se_bp": 1.0633039905137773,
+          "nw_ci_95_bp": [
+            1.1674180678840926,
+            5.335493119933538
+          ],
+          "hit_rate": 0.7575757575757576,
+          "mean_gross_bp": 3.5614507942927855,
+          "mean_cost_bp": 0.30999520038396927,
+          "annualized_net_bp": 6.502911187817631,
+          "per_trade_sharpe": 0.6782766860832473
+        },
+        "at_or_above_25_bp": {
+          "n_trades": 31,
+          "mean_net_bp": -8.48524915212086,
+          "median_net_bp": -11.229350039093664,
+          "nw_t": -2.2305084454117443,
+          "nw_lag": 5,
+          "nw_se_bp": 3.804177101223442,
+          "nw_ci_95_bp": [
+            -15.94129926133079,
+            -1.0291990429109292
+          ],
+          "hit_rate": 0.25806451612903225,
+          "mean_gross_bp": -8.175253951736886,
+          "mean_cost_bp": 0.30999520038396927,
+          "annualized_net_bp": -16.97049830424172,
+          "per_trade_sharpe": -0.6638431799855763
+        },
+        "n_untagged": 0,
+        "difference_net_bp": 11.736704746029675
+      },
+      "validation": {
+        "below_25_bp": {
+          "n_trades": 24,
+          "mean_net_bp": -17.754145225985692,
+          "median_net_bp": -2.845709486098588,
+          "nw_t": -1.4126075896815993,
+          "nw_lag": 5,
+          "nw_se_bp": 12.56834902748007,
+          "nw_ci_95_bp": [
+            -42.38765666497564,
+            6.879366213004257
+          ],
+          "hit_rate": 0.20833333333333334,
+          "mean_gross_bp": -17.44415002560172,
+          "mean_cost_bp": 0.30999520038396927,
+          "annualized_net_bp": -35.508290451971384,
+          "per_trade_sharpe": -0.4982758187007923
+        },
+        "at_or_above_25_bp": {
+          "n_trades": 24,
+          "mean_net_bp": 20.82434079022279,
+          "median_net_bp": 15.093230606067845,
+          "nw_t": 0.7878952702069462,
+          "nw_lag": 5,
+          "nw_se_bp": 26.43034116038435,
+          "nw_ci_95_bp": [
+            -30.978175983237115,
+            72.6268575636827
+          ],
+          "hit_rate": 0.6666666666666666,
+          "mean_gross_bp": 21.13433599060676,
+          "mean_cost_bp": 0.30999520038396927,
+          "annualized_net_bp": 41.64868158044558,
+          "per_trade_sharpe": 0.28732645850258853
+        },
+        "n_untagged": 0,
+        "difference_net_bp": -38.57848601620849
+      }
+    },
+    "secondary": [
+      {
+        "id": "ZQ_n01",
+        "horizon_months": 1,
+        "n_trades": 97,
+        "mean_net_bp": -0.13862530430684353,
+        "median_net_bp": -0.2132210068356702,
+        "nw_t": -0.8204898415266837,
+        "nw_lag": 3,
+        "nw_se_bp": 0.1689543212977552,
+        "nw_ci_95_bp": [
+          -0.4697696890828523,
+          0.19251908046916524
+        ],
+        "hit_rate": 0.41237113402061853,
+        "mean_gross_bp": 0.1713698960771257,
+        "mean_cost_bp": 0.30999520038396927,
+        "annualized_net_bp": -1.6635036516821224,
+        "per_trade_sharpe": -0.10132491323428337,
+        "p": 0.7940315410162442,
+        "holm_p": 1.0
+      },
+      {
+        "id": "ZQ_n02",
+        "horizon_months": 2,
+        "n_trades": 97,
+        "mean_net_bp": -0.11800674760587544,
+        "median_net_bp": -0.06805971651322157,
+        "nw_t": -0.2783209090663655,
+        "nw_lag": 3,
+        "nw_se_bp": 0.4239952650403882,
+        "nw_ci_95_bp": [
+          -0.949022196700551,
+          0.7130087014888
+        ],
+        "hit_rate": 0.4845360824742268,
+        "mean_gross_bp": 0.19198845277809393,
+        "mean_cost_bp": 0.30999520038396927,
+        "annualized_net_bp": -0.7080404856352527,
+        "per_trade_sharpe": -0.039064708778693176,
+        "p": 0.6096169865749331,
+        "holm_p": 1.0
+      },
+      {
+        "id": "ZQ_n03",
+        "horizon_months": 3,
+        "n_trades": 97,
+        "mean_net_bp": -0.13347066513157615,
+        "median_net_bp": 0.49000479961700844,
+        "nw_t": -0.190311557498589,
+        "nw_lag": 3,
+        "nw_se_bp": 0.7013271652330706,
+        "nw_ci_95_bp": [
+          -1.5080466503679661,
+          1.2411053201048137
+        ],
+        "hit_rate": 0.5360824742268041,
+        "mean_gross_bp": 0.1765245352523934,
+        "mean_cost_bp": 0.30999520038396927,
+        "annualized_net_bp": -0.5338826605263046,
+        "per_trade_sharpe": -0.028262518746911585,
+        "p": 0.5754675012081798,
+        "holm_p": 1.0
+      },
+      {
+        "id": "ZQ_n04",
+        "horizon_months": 4,
+        "n_trades": 97,
+        "mean_net_bp": -0.36027478884294456,
+        "median_net_bp": 0.8835531867131405,
+        "nw_t": -0.3584347956299377,
+        "nw_lag": 3,
+        "nw_se_bp": 1.0051334112520325,
+        "nw_ci_95_bp": [
+          -2.330300074554815,
+          1.6097504968689258
+        ],
+        "hit_rate": 0.5360824742268041,
+        "mean_gross_bp": -0.05027958845897494,
+        "mean_cost_bp": 0.30999520038396927,
+        "annualized_net_bp": -1.0808243665288337,
+        "per_trade_sharpe": -0.05905894235027725,
+        "p": 0.6399910220270659,
+        "holm_p": 1.0
+      },
+      {
+        "id": "ZQ_n05",
+        "horizon_months": 5,
+        "n_trades": 97,
+        "mean_net_bp": -0.49945004657485,
+        "median_net_bp": 0.8512951221970408,
+        "nw_t": -0.3409935897702035,
+        "nw_lag": 4,
+        "nw_se_bp": 1.4646904269122203,
+        "nw_ci_95_bp": [
+          -3.3701905318233982,
+          2.371290438673698
+        ],
+        "hit_rate": 0.5360824742268041,
+        "mean_gross_bp": -0.18945484619088038,
+        "mean_cost_bp": 0.30999520038396927,
+        "annualized_net_bp": -1.19868011177964,
+        "per_trade_sharpe": -0.06370509572707711,
+        "p": 0.6334457962604076,
+        "holm_p": 1.0
+      },
+      {
+        "id": "ZQ_n06",
+        "horizon_months": 6,
+        "n_trades": 97,
+        "mean_net_bp": -0.49945004657489367,
+        "median_net_bp": 1.3566714662826027,
+        "nw_t": -0.24949710499072836,
+        "nw_lag": 5,
+        "nw_se_bp": 2.0018270215738747,
+        "nw_ci_95_bp": [
+          -4.422958912138774,
+          3.4240588189889865
+        ],
+        "hit_rate": 0.5979381443298969,
+        "mean_gross_bp": -0.18945484619092434,
+        "mean_cost_bp": 0.30999520038396927,
+        "annualized_net_bp": -0.9989000931497873,
+        "per_trade_sharpe": -0.05074253825213446,
+        "p": 0.5985118600007142,
+        "holm_p": 1.0
+      },
+      {
+        "id": "ZQ_n07",
+        "horizon_months": 7,
+        "n_trades": 96,
+        "mean_net_bp": -0.5501466528355451,
+        "median_net_bp": 2.851295122196643,
+        "nw_t": -0.20770467293338124,
+        "nw_lag": 6,
+        "nw_se_bp": 2.6486965606787183,
+        "nw_ci_95_bp": [
+          -5.741496517740943,
+          4.641203212069852
+        ],
+        "hit_rate": 0.59375,
+        "mean_gross_bp": -0.24015145245157576,
+        "mean_cost_bp": 0.30999520038396927,
+        "annualized_net_bp": -0.9431085477180774,
+        "per_trade_sharpe": -0.046048527236281965,
+        "p": 0.5822702156104937,
+        "holm_p": 1.0
+      },
+      {
+        "id": "ZQ_n08",
+        "horizon_months": 8,
+        "n_trades": 95,
+        "mean_net_bp": -0.40174077678335973,
+        "median_net_bp": 3.190004799617111,
+        "nw_t": -0.11680608176698597,
+        "nw_lag": 7,
+        "nw_se_bp": 3.439382356689131,
+        "nw_ci_95_bp": [
+          -7.14280632495655,
+          6.339324771389831
+        ],
+        "hit_rate": 0.6421052631578947,
+        "mean_gross_bp": -0.09174557639939071,
+        "mean_cost_bp": 0.30999520038396927,
+        "annualized_net_bp": -0.6026111651750397,
+        "per_trade_sharpe": -0.02812030059163613,
+        "p": 0.5464931379033005,
+        "holm_p": 1.0
+      },
+      {
+        "id": "ZQ_n09",
+        "horizon_months": 9,
+        "n_trades": 94,
+        "mean_net_bp": -0.2944341187814716,
+        "median_net_bp": 4.003964755122194,
+        "nw_t": -0.06777997134916916,
+        "nw_lag": 8,
+        "nw_se_bp": 4.343969360280382,
+        "nw_ci_95_bp": [
+          -8.808457614876518,
+          8.219589377313577
+        ],
+        "hit_rate": 0.6595744680851063,
+        "mean_gross_bp": 0.015561081602496498,
+        "mean_cost_bp": 0.30999520038396927,
+        "annualized_net_bp": -0.39257882504196207,
+        "per_trade_sharpe": -0.017314405716339847,
+        "p": 0.5270196061808607,
+        "holm_p": 1.0
+      },
+      {
+        "id": "ZQ_n10",
+        "horizon_months": 10,
+        "n_trades": 93,
+        "mean_net_bp": 0.11832425566514994,
+        "median_net_bp": 5.028714477034793,
+        "nw_t": 0.02217794330164942,
+        "nw_lag": 9,
+        "nw_se_bp": 5.335222209552092,
+        "nw_ci_95_bp": [
+          -10.338519124575159,
+          10.57516763590546
+        ],
+        "hit_rate": 0.6451612903225806,
+        "mean_gross_bp": 0.42831945604911764,
+        "mean_cost_bp": 0.30999520038396927,
+        "annualized_net_bp": 0.14198910679817994,
+        "per_trade_sharpe": 0.0059655815609143716,
+        "p": 0.49115300597937456,
+        "holm_p": 1.0
+      },
+      {
+        "id": "ZQ_n11",
+        "horizon_months": 11,
+        "n_trades": 92,
+        "mean_net_bp": 0.533849467143945,
+        "median_net_bp": 5.620112326498042,
+        "nw_t": 0.08291806106767033,
+        "nw_lag": 10,
+        "nw_se_bp": 6.438277261551806,
+        "nw_ci_95_bp": [
+          -12.08494208798076,
+          13.15264102226865
+        ],
+        "hit_rate": 0.6739130434782609,
+        "mean_gross_bp": 0.8438446675279125,
+        "mean_cost_bp": 0.30999520038396927,
+        "annualized_net_bp": 0.5823812368843037,
+        "per_trade_sharpe": 0.023318103034167304,
+        "p": 0.46695834641960215,
+        "holm_p": 1.0
+      },
+      {
+        "id": "ZQ_n12",
+        "horizon_months": 12,
+        "n_trades": 91,
+        "mean_net_bp": 1.1297938785914152,
+        "median_net_bp": 7.044843509293866,
+        "nw_t": 0.14853970069529993,
+        "nw_lag": 11,
+        "nw_se_bp": 7.606006160662492,
+        "nw_ci_95_bp": [
+          -13.77770426249684,
+          16.037292019679672
+        ],
+        "hit_rate": 0.6703296703296703,
+        "mean_gross_bp": 1.4397890789753829,
+        "mean_cost_bp": 0.30999520038396927,
+        "annualized_net_bp": 1.1297938785914152,
+        "per_trade_sharpe": 0.04375669017106596,
+        "p": 0.4409584284135065,
+        "holm_p": 1.0
+      }
+    ],
+    "conditioners": {
+      "H-Z1": {
+        "rule": "payroll growth below the median of earlier settled trades",
+        "true": {
+          "n_trades": 18,
+          "mean_net_bp": -12.6314707081499,
+          "median_net_bp": -14.366446813287201,
+          "nw_t": -5.99268249183449,
+          "nw_lag": 5,
+          "nw_se_bp": 2.107815777885995,
+          "nw_ci_95_bp": [
+            -16.762713718851728,
+            -8.500227697448071
+          ],
+          "hit_rate": 0.1111111111111111,
+          "mean_gross_bp": -12.32147550776593,
+          "mean_cost_bp": 0.30999520038396927,
+          "annualized_net_bp": -25.2629414162998,
+          "per_trade_sharpe": -1.456294552123856
+        },
+        "false": {
+          "n_trades": 72,
+          "mean_net_bp": 1.9192737624847898,
+          "median_net_bp": 1.5566714662821366,
+          "nw_t": 1.174744252556434,
+          "nw_lag": 5,
+          "nw_se_bp": 1.6337800830335096,
+          "nw_ci_95_bp": [
+            -1.2828763589197483,
+            5.121423883889328
+          ],
+          "hit_rate": 0.6805555555555556,
+          "mean_gross_bp": 2.229268962868759,
+          "mean_cost_bp": 0.30999520038396927,
+          "annualized_net_bp": 3.8385475249695795,
+          "per_trade_sharpe": 0.23815963687024122
+        },
+        "n_untagged": 7,
+        "difference_net_bp": -14.55074447063469,
+        "nw_t": -6.436867490593131,
+        "nw_se_bp": 2.2605319267328747,
+        "nw_lag": 5,
+        "p": 1.21964319376777e-10,
+        "true_contract_year_counts": {
+          "2016": 1,
+          "2017": 5,
+          "2018": 12
+        },
+        "holm_p": 2.073393429405209e-09
+      },
+      "H-Z2": {
+        "rule": "f(6) above the median of earlier settled trades",
+        "true": {
+          "n_trades": 45,
+          "mean_net_bp": -4.094764756210291,
+          "median_net_bp": -4.471285522963672,
+          "nw_t": -1.109268554370389,
+          "nw_lag": 5,
+          "nw_se_bp": 3.6914097493139915,
+          "nw_ci_95_bp": [
+            -11.329794917045744,
+            3.1402654046251612
+          ],
+          "hit_rate": 0.4444444444444444,
+          "mean_gross_bp": -3.7847695558263204,
+          "mean_cost_bp": 0.30999520038396927,
+          "annualized_net_bp": -8.189529512420583,
+          "per_trade_sharpe": -0.3167113051273036
+        },
+        "false": {
+          "n_trades": 45,
+          "mean_net_bp": 2.1130144929259935,
+          "median_net_bp": 1.4319402834868353,
+          "nw_t": 1.8431036769635325,
+          "nw_lag": 5,
+          "nw_se_bp": 1.1464436425015074,
+          "nw_ci_95_bp": [
+            -0.13397375668187417,
+            4.360002742533862
+          ],
+          "hit_rate": 0.6888888888888889,
+          "mean_gross_bp": 2.4230096933099627,
+          "mean_cost_bp": 0.30999520038396927,
+          "annualized_net_bp": 4.226028985851987,
+          "per_trade_sharpe": 0.5235468632552641
+        },
+        "n_untagged": 7,
+        "difference_net_bp": -6.207779249136285,
+        "nw_t": -1.594747950286867,
+        "nw_se_bp": 3.8926397416090817,
+        "nw_lag": 5,
+        "p": 0.11076861065526013,
+        "true_contract_year_counts": {
+          "2012": 1,
+          "2015": 8,
+          "2016": 12,
+          "2017": 12,
+          "2018": 12
+        },
+        "holm_p": 1.0
+      },
+      "H-Z3": {
+        "rule": "f(6) above f(1)",
+        "true": {
+          "n_trades": 82,
+          "mean_net_bp": -0.7632720378560607,
+          "median_net_bp": 0.9975316813364086,
+          "nw_t": -0.3368445771246048,
+          "nw_lag": 5,
+          "nw_se_bp": 2.265947234096965,
+          "nw_ci_95_bp": [
+            -5.204447007554263,
+            3.6779029318421412
+          ],
+          "hit_rate": 0.5975609756097561,
+          "mean_gross_bp": -0.45327683747209085,
+          "mean_cost_bp": 0.30999520038396927,
+          "annualized_net_bp": -1.5265440757121214,
+          "per_trade_sharpe": -0.0735577845560228
+        },
+        "false": {
+          "n_trades": 15,
+          "mean_net_bp": 0.9427768390954834,
+          "median_net_bp": 2.5114333710444723,
+          "nw_t": 0.5098540656947587,
+          "nw_lag": 5,
+          "nw_se_bp": 1.8491111526408979,
+          "nw_ci_95_bp": [
+            -2.681414423492023,
+            4.566968101682989
+          ],
+          "hit_rate": 0.6,
+          "mean_gross_bp": 1.2527720394794528,
+          "mean_cost_bp": 0.30999520038396927,
+          "annualized_net_bp": 1.885553678190967,
+          "per_trade_sharpe": 0.15148095397658592
+        },
+        "n_untagged": 0,
+        "difference_net_bp": -1.706048876951544,
+        "nw_t": -0.6335041601367768,
+        "nw_se_bp": 2.6930350016694495,
+        "nw_lag": 5,
+        "p": 0.526404465033329,
+        "true_contract_year_counts": {
+          "2010": 1,
+          "2011": 8,
+          "2012": 11,
+          "2013": 3,
+          "2014": 12,
+          "2015": 12,
+          "2016": 11,
+          "2017": 12,
+          "2018": 12
+        },
+        "holm_p": 1.0
+      },
+      "H-Z4": {
+        "rule": "f(1) below its level six month ends earlier",
+        "true": {
+          "n_trades": 28,
+          "mean_net_bp": 3.346432765685365,
+          "median_net_bp": 3.8534456598317033,
+          "nw_t": 2.0518887277855575,
+          "nw_lag": 5,
+          "nw_se_bp": 1.6309036257033818,
+          "nw_ci_95_bp": [
+            0.14992039705094395,
+            6.542945134319786
+          ],
+          "hit_rate": 0.75,
+          "mean_gross_bp": 3.656427966069334,
+          "mean_cost_bp": 0.30999520038396927,
+          "annualized_net_bp": 6.692865531370731,
+          "per_trade_sharpe": 0.7012600876192675
+        },
+        "false": {
+          "n_trades": 63,
+          "mean_net_bp": -2.744267849005843,
+          "median_net_bp": -0.03580165199570079,
+          "nw_t": -1.0088813483015069,
+          "nw_lag": 5,
+          "nw_se_bp": 2.7201096081575193,
+          "nw_ci_95_bp": [
+            -8.07558471499594,
+            2.5870490169842535
+          ],
+          "hit_rate": 0.49206349206349204,
+          "mean_gross_bp": -2.434272648621873,
+          "mean_cost_bp": 0.30999520038396927,
+          "annualized_net_bp": -5.4885356980116855,
+          "per_trade_sharpe": -0.24586595748516257
+        },
+        "n_untagged": 6,
+        "difference_net_bp": 6.090700614691208,
+        "nw_t": 1.9071175130025155,
+        "nw_se_bp": 3.1936682313310456,
+        "nw_lag": 5,
+        "p": 0.05650537189442103,
+        "true_contract_year_counts": {
+          "2011": 7,
+          "2012": 7,
+          "2013": 5,
+          "2014": 9
+        },
+        "holm_p": 0.8475805784163154
+      },
+      "H-Z5": {
+        "rule": "f(1) below 25 bp at entry",
+        "true": {
+          "n_trades": 66,
+          "mean_net_bp": 3.2514555939088154,
+          "median_net_bp": 2.0771015738095397,
+          "nw_t": 3.057879611960967,
+          "nw_lag": 5,
+          "nw_se_bp": 1.0633039905137773,
+          "nw_ci_95_bp": [
+            1.1674180678840926,
+            5.335493119933538
+          ],
+          "hit_rate": 0.7575757575757576,
+          "mean_gross_bp": 3.5614507942927855,
+          "mean_cost_bp": 0.30999520038396927,
+          "annualized_net_bp": 6.502911187817631,
+          "per_trade_sharpe": 0.6782766860832473
+        },
+        "false": {
+          "n_trades": 31,
+          "mean_net_bp": -8.48524915212086,
+          "median_net_bp": -11.229350039093664,
+          "nw_t": -2.2305084454117443,
+          "nw_lag": 5,
+          "nw_se_bp": 3.804177101223442,
+          "nw_ci_95_bp": [
+            -15.94129926133079,
+            -1.0291990429109292
+          ],
+          "hit_rate": 0.25806451612903225,
+          "mean_gross_bp": -8.175253951736886,
+          "mean_cost_bp": 0.30999520038396927,
+          "annualized_net_bp": -16.97049830424172,
+          "per_trade_sharpe": -0.6638431799855763
+        },
+        "n_untagged": 0,
+        "difference_net_bp": 11.736704746029675,
+        "nw_t": 2.977661909670365,
+        "nw_se_bp": 3.9415840690016277,
+        "nw_lag": 5,
+        "p": 0.002904561871133581,
+        "true_contract_year_counts": {
+          "2010": 1,
+          "2011": 12,
+          "2012": 12,
+          "2013": 12,
+          "2014": 12,
+          "2015": 12,
+          "2016": 5
+        },
+        "holm_p": 0.046472989938137296
+      }
+    },
+    "robustness": {
+      "H1_cost_1_5_ticks": {
+        "development": {
+          "n_trades": 97,
+          "mean_net_bp": -0.6244500465748937,
+          "median_net_bp": 1.2316714662826027,
+          "nw_t": -0.31194006267531527,
+          "nw_lag": 5,
+          "nw_se_bp": 2.0018270215738747,
+          "nw_ci_95_bp": [
+            -4.547958912138774,
+            3.2990588189889865
+          ],
+          "hit_rate": 0.5876288659793815,
+          "mean_gross_bp": -0.18945484619092434,
+          "mean_cost_bp": 0.43499520038396927,
+          "annualized_net_bp": -1.2489000931497873,
+          "per_trade_sharpe": -0.0634421411954404
+        },
+        "validation": {
+          "n_trades": 48,
+          "mean_net_bp": 1.410097782118548,
+          "median_net_bp": -0.6978984261903238,
+          "nw_t": 0.08022047228229215,
+          "nw_lag": 5,
+          "nw_se_bp": 17.577779611624354,
+          "nw_ci_95_bp": [
+            -33.04171718484765,
+            35.861912749084745
+          ],
+          "hit_rate": 0.4375,
+          "mean_gross_bp": 1.8450929825025202,
+          "mean_cost_bp": 0.43499520038396927,
+          "annualized_net_bp": 2.820195564237096,
+          "per_trade_sharpe": 0.023594233260055032
+        }
+      },
+      "H1_2016_2018_vs_2010_2015": {
+        "true": {
+          "n_trades": 36,
+          "mean_net_bp": -7.14376479152295,
+          "median_net_bp": -7.536377688863258,
+          "nw_t": -1.9025265318810658,
+          "nw_lag": 5,
+          "nw_se_bp": 3.7548831366150597,
+          "nw_ci_95_bp": [
+            -14.503200505445259,
+            0.21567092239935803
+          ],
+          "hit_rate": 0.3055555555555556,
+          "mean_gross_bp": -6.833769591138979,
+          "mean_cost_bp": 0.30999520038396927,
+          "annualized_net_bp": -14.2875295830459,
+          "per_trade_sharpe": -0.570595191969103
+        },
+        "false": {
+          "n_trades": 61,
+          "mean_net_bp": 3.421784884869859,
+          "median_net_bp": 2.5114333710444723,
+          "nw_t": 2.9314065209808176,
+          "nw_lag": 5,
+          "nw_se_bp": 1.1672843259299863,
+          "nw_ci_95_bp": [
+            1.1339496463289715,
+            5.709620123410746
+          ],
+          "hit_rate": 0.7704918032786885,
+          "mean_gross_bp": 3.7317800852538294,
+          "mean_cost_bp": 0.30999520038396927,
+          "annualized_net_bp": 6.843569769739719,
+          "per_trade_sharpe": 0.7387519263589943
+        },
+        "n_untagged": 0,
+        "difference_net_bp": -10.56554967639281,
+        "nw_t": -2.706808260584134,
+        "nw_se_bp": 3.9033240108823772,
+        "nw_lag": 5,
+        "p": 0.00679334804876195
+      },
+      "H1_midmonth": {
+        "development": {
+          "n_trades": 97,
+          "mean_net_bp": -0.4221304589460101,
+          "median_net_bp": 1.2867789931643867,
+          "nw_t": -0.19417128172213804,
+          "nw_lag": 5,
+          "nw_se_bp": 2.174010776475613,
+          "nw_ci_95_bp": [
+            -4.68311328284017,
+            3.838852364948149
+          ],
+          "hit_rate": 0.5979381443298969,
+          "mean_gross_bp": -0.11213525856204076,
+          "mean_cost_bp": 0.30999520038396927,
+          "annualized_net_bp": -0.8442609178920201,
+          "per_trade_sharpe": -0.04121024374526379
+        },
+        "validation": {
+          "n_trades": 48,
+          "mean_net_bp": 2.9100977821185707,
+          "median_net_bp": -0.25999520038444107,
+          "nw_t": 0.1522634602418071,
+          "nw_lag": 5,
+          "nw_se_bp": 19.11225304808583,
+          "nw_ci_95_bp": [
+            -34.549229855545526,
+            40.369425419782665
+          ],
+          "hit_rate": 0.4791666666666667,
+          "mean_gross_bp": 3.2200929825025426,
+          "mean_cost_bp": 0.30999520038396927,
+          "annualized_net_bp": 5.8201955642371415,
+          "per_trade_sharpe": 0.04492585290491054
+        }
+      },
+      "H-Z1_payroll_t_minus_2": {
+        "true": {
+          "n_trades": 16,
+          "mean_net_bp": -11.556399770276357,
+          "median_net_bp": -12.153005953072313,
+          "nw_t": -6.242526792642285,
+          "nw_lag": 5,
+          "nw_se_bp": 1.8512375123319038,
+          "nw_ci_95_bp": [
+            -15.184758621276412,
+            -7.9280409192763015
+          ],
+          "hit_rate": 0.0625,
+          "mean_gross_bp": -11.246404569892388,
+          "mean_cost_bp": 0.30999520038396927,
+          "annualized_net_bp": -23.112799540552714,
+          "per_trade_sharpe": -1.4474613876040643
+        },
+        "false": {
+          "n_trades": 74,
+          "mean_net_bp": 1.2935626280625458,
+          "median_net_bp": 1.5566714662821366,
+          "nw_t": 0.7034145397736358,
+          "nw_lag": 5,
+          "nw_se_bp": 1.8389762436227508,
+          "nw_ci_95_bp": [
+            -2.310764577862802,
+            4.897889833987894
+          ],
+          "hit_rate": 0.6756756756756757,
+          "mean_gross_bp": 1.6035578284465153,
+          "mean_cost_bp": 0.30999520038396927,
+          "annualized_net_bp": 2.5871252561250917,
+          "per_trade_sharpe": 0.14499270589671337
+        },
+        "n_untagged": 7,
+        "difference_net_bp": -12.849962398338903,
+        "nw_t": -5.6658764710172065,
+        "nw_se_bp": 2.2679566813838288,
+        "nw_lag": 5,
+        "p": 1.4627488094038854e-08
+      }
+    },
+    "kill_criteria": {
+      "development": {
+        "result": "reject",
+        "n_trades": 97,
+        "mean_net_bp": -0.49945004657489367,
+        "nw_t": -0.24949710499072836
+      },
+      "validation": {
+        "result": "pass",
+        "n_trades": 48,
+        "mean_net_bp": 1.535097782118548,
+        "nw_t": 0.08733172312067082
+      },
+      "2016_2018": {
+        "result": "reject",
+        "n_trades": 36,
+        "mean_net_bp": -7.14376479152295,
+        "nw_t": -1.9025265318810658
+      },
+      "holdout": {
+        "result": "not_run",
+        "reason": "prerequisite_gate_failed"
+      },
+      "decision": "reject"
+    },
+    "deflated_sharpe_best": {
+      "id": "ZQ_n12",
+      "per_trade_sharpe": 0.04375669017106596,
+      "n_trials": 17,
+      "n_strategy_sharpes": 12,
+      "strategy_sharpes": {
+        "ZQ_n01": -0.10132491323428337,
+        "ZQ_n02": -0.039064708778693176,
+        "ZQ_n03": -0.028262518746911585,
+        "ZQ_n04": -0.05905894235027725,
+        "ZQ_n05": -0.06370509572707711,
+        "ZQ_n06": -0.05074253825213446,
+        "ZQ_n07": -0.046048527236281965,
+        "ZQ_n08": -0.02812030059163613,
+        "ZQ_n09": -0.017314405716339847,
+        "ZQ_n10": 0.0059655815609143716,
+        "ZQ_n11": 0.023318103034167304,
+        "ZQ_n12": 0.04375669017106596
+      },
+      "cross_sectional_sharpe_variance": 0.0015983195172616128,
+      "expected_max_null_sharpe": 0.0730853391644463,
+      "skew": -0.9395637169709087,
+      "pearson_kurtosis": 3.0952721820038662,
+      "n_trades": 91,
+      "probability": 0.39259733781156203,
+      "holm_p": 1.0
+    },
+    "trades": [
+      {
+        "contract_month": "2010-12",
+        "entry_date": "2010-06-30",
+        "gross_bp": 5.677419354837809,
+        "cost_bp": 0.30999520038396927,
+        "net_bp": 5.36742415445384
+      },
+      {
+        "contract_month": "2011-01",
+        "entry_date": "2010-07-30",
+        "gross_bp": 3.161290322580612,
+        "cost_bp": 0.30999520038396927,
+        "net_bp": 2.851295122196643
+      },
+      {
+        "contract_month": "2011-02",
+        "entry_date": "2010-08-31",
+        "gross_bp": 2.8214285714284415,
+        "cost_bp": 0.30999520038396927,
+        "net_bp": 2.5114333710444723
+      },
+      {
+        "contract_month": "2011-03",
+        "entry_date": "2010-09-30",
+        "gross_bp": 3.6290322580640577,
+        "cost_bp": 0.30999520038396927,
+        "net_bp": 3.3190370576800885
+      },
+      {
+        "contract_month": "2011-04",
+        "entry_date": "2010-10-29",
+        "gross_bp": 7.200000000000273,
+        "cost_bp": 0.30999520038396927,
+        "net_bp": 6.890004799616303
+      },
+      {
+        "contract_month": "2011-05",
+        "entry_date": "2010-11-30",
+        "gross_bp": 10.11290322580578,
+        "cost_bp": 0.30999520038396927,
+        "net_bp": 9.80290802542181
+      },
+      {
+        "contract_month": "2011-06",
+        "entry_date": "2010-12-31",
+        "gross_bp": 10.299999999999443,
+        "cost_bp": 0.30999520038396927,
+        "net_bp": 9.990004799615473
+      },
+      {
+        "contract_month": "2011-07",
+        "entry_date": "2011-01-31",
+        "gross_bp": 8.403225806451076,
+        "cost_bp": 0.30999520038396927,
+        "net_bp": 8.093230606067106
+      },
+      {
+        "contract_month": "2011-08",
+        "entry_date": "2011-02-28",
+        "gross_bp": 7.419354838710035,
+        "cost_bp": 0.30999520038396927,
+        "net_bp": 7.109359638326065
+      },
+      {
+        "contract_month": "2011-09",
+        "entry_date": "2011-03-31",
+        "gross_bp": 11.099999999999,
+        "cost_bp": 0.30999520038396927,
+        "net_bp": 10.79000479961503
+      },
+      {
+        "contract_month": "2011-10",
+        "entry_date": "2011-04-29",
+        "gross_bp": 9.935483870967232,
+        "cost_bp": 0.30999520038396927,
+        "net_bp": 9.625488670583263
+      },
+      {
+        "contract_month": "2011-11",
+        "entry_date": "2011-05-31",
+        "gross_bp": 7.399999999999807,
+        "cost_bp": 0.30999520038396927,
+        "net_bp": 7.090004799615837
+      },
+      {
+        "contract_month": "2011-12",
+        "entry_date": "2011-06-30",
+        "gross_bp": 10.338709677418478,
+        "cost_bp": 0.30999520038396927,
+        "net_bp": 10.028714477034509
+      },
+      {
+        "contract_month": "2012-01",
+        "entry_date": "2011-07-29",
+        "gross_bp": 7.806451612903231,
+        "cost_bp": 0.30999520038396927,
+        "net_bp": 7.496456412519262
+      },
+      {
+        "contract_month": "2012-02",
+        "entry_date": "2011-08-31",
+        "gross_bp": -1.8793103448288662,
+        "cost_bp": 0.30999520038396927,
+        "net_bp": -2.1893055452128354
+      },
+      {
+        "contract_month": "2012-03",
+        "entry_date": "2011-09-30",
+        "gross_bp": -1.17741935483906,
+        "cost_bp": 0.30999520038396927,
+        "net_bp": -1.4874145552230291
+      },
+      {
+        "contract_month": "2012-04",
+        "entry_date": "2011-10-31",
+        "gross_bp": -2.433333333334531,
+        "cost_bp": 0.30999520038396927,
+        "net_bp": -2.7433285337185
+      },
+      {
+        "contract_month": "2012-05",
+        "entry_date": "2011-11-30",
+        "gross_bp": -2.5806451612908177,
+        "cost_bp": 0.30999520038396927,
+        "net_bp": -2.890640361674787
+      },
+      {
+        "contract_month": "2012-06",
+        "entry_date": "2011-12-30",
+        "gross_bp": -5.166666666666231,
+        "cost_bp": 0.30999520038396927,
+        "net_bp": -5.4766618670502005
+      },
+      {
+        "contract_month": "2012-07",
+        "entry_date": "2012-01-31",
+        "gross_bp": -5.645161290323131,
+        "cost_bp": 0.30999520038396927,
+        "net_bp": -5.9551564907071
+      },
+      {
+        "contract_month": "2012-08",
+        "entry_date": "2012-02-29",
+        "gross_bp": 0.2741935483882685,
+        "cost_bp": 0.30999520038396927,
+        "net_bp": -0.03580165199570079
+      },
+      {
+        "contract_month": "2012-09",
+        "entry_date": "2012-03-30",
+        "gross_bp": 1.0666666666665492,
+        "cost_bp": 0.30999520038396927,
+        "net_bp": 0.75667146628258
+      },
+      {
+        "contract_month": "2012-10",
+        "entry_date": "2012-04-30",
+        "gross_bp": -0.838709677418592,
+        "cost_bp": 0.30999520038396927,
+        "net_bp": -1.1487048778025613
+      },
+      {
+        "contract_month": "2012-11",
+        "entry_date": "2012-05-31",
+        "gross_bp": 0.9333333333330529,
+        "cost_bp": 0.30999520038396927,
+        "net_bp": 0.6233381329490837
+      },
+      {
+        "contract_month": "2012-12",
+        "entry_date": "2012-06-29",
+        "gross_bp": 1.5483870967742064,
+        "cost_bp": 0.30999520038396927,
+        "net_bp": 1.2383918963902372
+      },
+      {
+        "contract_month": "2013-01",
+        "entry_date": "2012-07-31",
+        "gross_bp": -1.2580645161293091,
+        "cost_bp": 0.30999520038396927,
+        "net_bp": -1.5680597165132784
+      },
+      {
+        "contract_month": "2013-02",
+        "entry_date": "2012-08-31",
+        "gross_bp": -1.999999999999602,
+        "cost_bp": 0.30999520038396927,
+        "net_bp": -2.3099952003835713
+      },
+      {
+        "contract_month": "2013-03",
+        "entry_date": "2012-09-28",
+        "gross_bp": -2.3548387096766987,
+        "cost_bp": 0.30999520038396927,
+        "net_bp": -2.664833910060668
+      },
+      {
+        "contract_month": "2013-04",
+        "entry_date": "2012-10-31",
+        "gross_bp": 0.0,
+        "cost_bp": 0.30999520038396927,
+        "net_bp": -0.30999520038396927
+      },
+      {
+        "contract_month": "2013-05",
+        "entry_date": "2012-11-30",
+        "gross_bp": 2.5967741935488675,
+        "cost_bp": 0.30999520038396927,
+        "net_bp": 2.2867789931648983
+      },
+      {
+        "contract_month": "2013-06",
+        "entry_date": "2012-12-31",
+        "gross_bp": 4.133333333334122,
+        "cost_bp": 0.30999520038396927,
+        "net_bp": 3.8233381329501523
+      },
+      {
+        "contract_month": "2013-07",
+        "entry_date": "2013-01-31",
+        "gross_bp": 4.741935483870918,
+        "cost_bp": 0.30999520038396927,
+        "net_bp": 4.431940283486949
+      },
+      {
+        "contract_month": "2013-08",
+        "entry_date": "2013-02-28",
+        "gross_bp": 5.209677419355785,
+        "cost_bp": 0.30999520038396927,
+        "net_bp": 4.899682218971815
+      },
+      {
+        "contract_month": "2013-09",
+        "entry_date": "2013-03-29",
+        "gross_bp": 6.000000000000227,
+        "cost_bp": 0.30999520038396927,
+        "net_bp": 5.690004799616258
+      },
+      {
+        "contract_month": "2013-10",
+        "entry_date": "2013-04-30",
+        "gross_bp": 3.790322580644556,
+        "cost_bp": 0.30999520038396927,
+        "net_bp": 3.480327380260587
+      },
+      {
+        "contract_month": "2013-11",
+        "entry_date": "2013-05-31",
+        "gross_bp": 5.56666666666672,
+        "cost_bp": 0.30999520038396927,
+        "net_bp": 5.25667146628275
+      },
+      {
+        "contract_month": "2013-12",
+        "entry_date": "2013-06-28",
+        "gross_bp": 6.483870967743144,
+        "cost_bp": 0.30999520038396927,
+        "net_bp": 6.173875767359174
+      },
+      {
+        "contract_month": "2014-01",
+        "entry_date": "2013-07-31",
+        "gross_bp": 5.838709677418308,
+        "cost_bp": 0.30999520038396927,
+        "net_bp": 5.528714477034338
+      },
+      {
+        "contract_month": "2014-02",
+        "entry_date": "2013-08-30",
+        "gross_bp": 6.857142857143117,
+        "cost_bp": 0.30999520038396927,
+        "net_bp": 6.547147656759147
+      },
+      {
+        "contract_month": "2014-03",
+        "entry_date": "2013-09-30",
+        "gross_bp": 4.193548387097223,
+        "cost_bp": 0.30999520038396927,
+        "net_bp": 3.8835531867132542
+      },
+      {
+        "contract_month": "2014-04",
+        "entry_date": "2013-10-31",
+        "gross_bp": 1.9666666666665833,
+        "cost_bp": 0.30999520038396927,
+        "net_bp": 1.656671466282614
+      },
+      {
+        "contract_month": "2014-05",
+        "entry_date": "2013-11-29",
+        "gross_bp": 0.7903225806444425,
+        "cost_bp": 0.30999520038396927,
+        "net_bp": 0.4803273802604732
+      },
+      {
+        "contract_month": "2014-06",
+        "entry_date": "2013-12-31",
+        "gross_bp": 1.9333333333321434,
+        "cost_bp": 0.30999520038396927,
+        "net_bp": 1.6233381329481742
+      },
+      {
+        "contract_month": "2014-07",
+        "entry_date": "2014-01-31",
+        "gross_bp": 0.40322580645124617,
+        "cost_bp": 0.30999520038396927,
+        "net_bp": 0.0932306060672769
+      },
+      {
+        "contract_month": "2014-08",
+        "entry_date": "2014-02-28",
+        "gross_bp": 0.19354838709659816,
+        "cost_bp": 0.30999520038396927,
+        "net_bp": -0.11644681328737111
+      },
+      {
+        "contract_month": "2014-09",
+        "entry_date": "2014-03-31",
+        "gross_bp": 1.666666666666572,
+        "cost_bp": 0.30999520038396927,
+        "net_bp": 1.3566714662826027
+      },
+      {
+        "contract_month": "2014-10",
+        "entry_date": "2014-04-30",
+        "gross_bp": 2.096774193547901,
+        "cost_bp": 0.30999520038396927,
+        "net_bp": 1.786778993163932
+      },
+      {
+        "contract_month": "2014-11",
+        "entry_date": "2014-05-30",
+        "gross_bp": 1.8000000000000682,
+        "cost_bp": 0.30999520038396927,
+        "net_bp": 1.490004799616099
+      },
+      {
+        "contract_month": "2014-12",
+        "entry_date": "2014-06-30",
+        "gross_bp": 1.7419354838708045,
+        "cost_bp": 0.30999520038396927,
+        "net_bp": 1.4319402834868353
+      },
+      {
+        "contract_month": "2015-01",
+        "entry_date": "2014-07-31",
+        "gross_bp": 1.0161290322585614,
+        "cost_bp": 0.30999520038396927,
+        "net_bp": 0.7061338318745922
+      },
+      {
+        "contract_month": "2015-02",
+        "entry_date": "2014-08-29",
+        "gross_bp": 0.9285714285724112,
+        "cost_bp": 0.30999520038396927,
+        "net_bp": 0.6185762281884419
+      },
+      {
+        "contract_month": "2015-03",
+        "entry_date": "2014-09-30",
+        "gross_bp": 0.7096774193556143,
+        "cost_bp": 0.30999520038396927,
+        "net_bp": 0.3996822189716451
+      },
+      {
+        "contract_month": "2015-04",
+        "entry_date": "2014-10-31",
+        "gross_bp": -0.9666666666674928,
+        "cost_bp": 0.30999520038396927,
+        "net_bp": -1.276661867051462
+      },
+      {
+        "contract_month": "2015-05",
+        "entry_date": "2014-11-28",
+        "gross_bp": 2.1774193548381504,
+        "cost_bp": 0.30999520038396927,
+        "net_bp": 1.8674241544541812
+      },
+      {
+        "contract_month": "2015-06",
+        "entry_date": "2014-12-31",
+        "gross_bp": 7.599999999999341,
+        "cost_bp": 0.30999520038396927,
+        "net_bp": 7.290004799615371
+      },
+      {
+        "contract_month": "2015-07",
+        "entry_date": "2015-01-30",
+        "gross_bp": 6.967741935484639,
+        "cost_bp": 0.30999520038396927,
+        "net_bp": 6.65774673510067
+      },
+      {
+        "contract_month": "2015-08",
+        "entry_date": "2015-02-27",
+        "gross_bp": 11.693548387096087,
+        "cost_bp": 0.30999520038396927,
+        "net_bp": 11.383553186712117
+      },
+      {
+        "contract_month": "2015-09",
+        "entry_date": "2015-03-31",
+        "gross_bp": 10.900000000000887,
+        "cost_bp": 0.30999520038396927,
+        "net_bp": 10.590004799616917
+      },
+      {
+        "contract_month": "2015-10",
+        "entry_date": "2015-04-30",
+        "gross_bp": 13.64516129032296,
+        "cost_bp": 0.30999520038396927,
+        "net_bp": 13.33516608993899
+      },
+      {
+        "contract_month": "2015-11",
+        "entry_date": "2015-05-29",
+        "gross_bp": 15.733333333334087,
+        "cost_bp": 0.30999520038396927,
+        "net_bp": 15.423338132950118
+      },
+      {
+        "contract_month": "2015-12",
+        "entry_date": "2015-06-30",
+        "gross_bp": 5.435483870968483,
+        "cost_bp": 0.30999520038396927,
+        "net_bp": 5.125488670584513
+      },
+      {
+        "contract_month": "2016-01",
+        "entry_date": "2015-07-31",
+        "gross_bp": 1.7096774193547049,
+        "cost_bp": 0.30999520038396927,
+        "net_bp": 1.3996822189707356
+      },
+      {
+        "contract_month": "2016-02",
+        "entry_date": "2015-08-31",
+        "gross_bp": -1.517241379310974,
+        "cost_bp": 0.30999520038396927,
+        "net_bp": -1.8272365796949432
+      },
+      {
+        "contract_month": "2016-03",
+        "entry_date": "2015-09-30",
+        "gross_bp": -5.725806451611959,
+        "cost_bp": 0.30999520038396927,
+        "net_bp": -6.0358016519959286
+      },
+      {
+        "contract_month": "2016-04",
+        "entry_date": "2015-10-30",
+        "gross_bp": 0.46666666666652645,
+        "cost_bp": 0.30999520038396927,
+        "net_bp": 0.15667146628255718
+      },
+      {
+        "contract_month": "2016-05",
+        "entry_date": "2015-11-30",
+        "gross_bp": 12.48387096774195,
+        "cost_bp": 0.30999520038396927,
+        "net_bp": 12.17387576735798
+      },
+      {
+        "contract_month": "2016-06",
+        "entry_date": "2015-12-31",
+        "gross_bp": 20.233333333332837,
+        "cost_bp": 0.30999520038396927,
+        "net_bp": 19.923338132948867
+      },
+      {
+        "contract_month": "2016-07",
+        "entry_date": "2016-01-29",
+        "gross_bp": 6.838709677418819,
+        "cost_bp": 0.30999520038396927,
+        "net_bp": 6.52871447703485
+      },
+      {
+        "contract_month": "2016-08",
+        "entry_date": "2016-02-29",
+        "gross_bp": 7.822580645161281,
+        "cost_bp": 0.30999520038396927,
+        "net_bp": 7.5125854447773115
+      },
+      {
+        "contract_month": "2016-09",
+        "entry_date": "2016-03-31",
+        "gross_bp": 7.866666666666333,
+        "cost_bp": 0.30999520038396927,
+        "net_bp": 7.5566714662823635
+      },
+      {
+        "contract_month": "2016-10",
+        "entry_date": "2016-04-29",
+        "gross_bp": 10.35483870967795,
+        "cost_bp": 0.30999520038396927,
+        "net_bp": 10.04484350929398
+      },
+      {
+        "contract_month": "2016-11",
+        "entry_date": "2016-05-31",
+        "gross_bp": 17.3333333333332,
+        "cost_bp": 0.30999520038396927,
+        "net_bp": 17.02333813294923
+      },
+      {
+        "contract_month": "2016-12",
+        "entry_date": "2016-06-30",
+        "gross_bp": -17.500000000001137,
+        "cost_bp": 0.30999520038396927,
+        "net_bp": -17.809995200385107
+      },
+      {
+        "contract_month": "2017-01",
+        "entry_date": "2016-07-29",
+        "gross_bp": -17.467741935485037,
+        "cost_bp": 0.30999520038396927,
+        "net_bp": -17.777737135869007
+      },
+      {
+        "contract_month": "2017-02",
+        "entry_date": "2016-08-31",
+        "gross_bp": -7.678571428571956,
+        "cost_bp": 0.30999520038396927,
+        "net_bp": -7.988566628955926
+      },
+      {
+        "contract_month": "2017-03",
+        "entry_date": "2016-09-30",
+        "gross_bp": -21.112903225805724,
+        "cost_bp": 0.30999520038396927,
+        "net_bp": -21.422898426189693
+      },
+      {
+        "contract_month": "2017-04",
+        "entry_date": "2016-10-31",
+        "gross_bp": -27.10000000000008,
+        "cost_bp": 0.30999520038396927,
+        "net_bp": -27.40999520038405
+      },
+      {
+        "contract_month": "2017-05",
+        "entry_date": "2016-11-30",
+        "gross_bp": -19.741935483871487,
+        "cost_bp": 0.30999520038396927,
+        "net_bp": -20.051930684255456
+      },
+      {
+        "contract_month": "2017-06",
+        "entry_date": "2016-12-30",
+        "gross_bp": -22.500000000000853,
+        "cost_bp": 0.30999520038396927,
+        "net_bp": -22.809995200384822
+      },
+      {
+        "contract_month": "2017-07",
+        "entry_date": "2017-01-31",
+        "gross_bp": -27.064516129033223,
+        "cost_bp": 0.30999520038396927,
+        "net_bp": -27.374511329417192
+      },
+      {
+        "contract_month": "2017-08",
+        "entry_date": "2017-02-28",
+        "gross_bp": -19.20967741935442,
+        "cost_bp": 0.30999520038396927,
+        "net_bp": -19.51967261973839
+      },
+      {
+        "contract_month": "2017-09",
+        "entry_date": "2017-03-31",
+        "gross_bp": -4.833333333333201,
+        "cost_bp": 0.30999520038396927,
+        "net_bp": -5.14332853371717
+      },
+      {
+        "contract_month": "2017-10",
+        "entry_date": "2017-04-28",
+        "gross_bp": 4.6129032258065195,
+        "cost_bp": 0.30999520038396927,
+        "net_bp": 4.30290802542255
+      },
+      {
+        "contract_month": "2017-11",
+        "entry_date": "2017-05-31",
+        "gross_bp": 4.300000000000637,
+        "cost_bp": 0.30999520038396927,
+        "net_bp": 3.9900047996166674
+      },
+      {
+        "contract_month": "2017-12",
+        "entry_date": "2017-06-30",
+        "gross_bp": -4.161290322579703,
+        "cost_bp": 0.30999520038396927,
+        "net_bp": -4.471285522963672
+      },
+      {
+        "contract_month": "2018-01",
+        "entry_date": "2017-07-31",
+        "gross_bp": -15.451612903225964,
+        "cost_bp": 0.30999520038396927,
+        "net_bp": -15.761608103609934
+      },
+      {
+        "contract_month": "2018-02",
+        "entry_date": "2017-08-31",
+        "gross_bp": -18.250000000000455,
+        "cost_bp": 0.30999520038396927,
+        "net_bp": -18.559995200384424
+      },
+      {
+        "contract_month": "2018-03",
+        "entry_date": "2017-09-29",
+        "gross_bp": -15.112903225805496,
+        "cost_bp": 0.30999520038396927,
+        "net_bp": -15.422898426189466
+      },
+      {
+        "contract_month": "2018-04",
+        "entry_date": "2017-10-31",
+        "gross_bp": -19.73333333333329,
+        "cost_bp": 0.30999520038396927,
+        "net_bp": -20.04332853371726
+      },
+      {
+        "contract_month": "2018-05",
+        "entry_date": "2017-11-30",
+        "gross_bp": -13.000000000000966,
+        "cost_bp": 0.30999520038396927,
+        "net_bp": -13.309995200384936
+      },
+      {
+        "contract_month": "2018-06",
+        "entry_date": "2017-12-29",
+        "gross_bp": -15.96666666666664,
+        "cost_bp": 0.30999520038396927,
+        "net_bp": -16.27666186705061
+      },
+      {
+        "contract_month": "2018-07",
+        "entry_date": "2018-01-31",
+        "gross_bp": -8.499999999999375,
+        "cost_bp": 0.30999520038396927,
+        "net_bp": -8.809995200383344
+      },
+      {
+        "contract_month": "2018-08",
+        "entry_date": "2018-02-28",
+        "gross_bp": -1.483870967742007,
+        "cost_bp": 0.30999520038396927,
+        "net_bp": -1.7938661681259762
+      },
+      {
+        "contract_month": "2018-09",
+        "entry_date": "2018-03-29",
+        "gross_bp": -6.466666666666754,
+        "cost_bp": 0.30999520038396927,
+        "net_bp": -6.7766618670507235
+      },
+      {
+        "contract_month": "2018-10",
+        "entry_date": "2018-04-30",
+        "gross_bp": -6.77419354838662,
+        "cost_bp": 0.30999520038396927,
+        "net_bp": -7.08418874877059
+      },
+      {
+        "contract_month": "2018-11",
+        "entry_date": "2018-05-31",
+        "gross_bp": -12.766666666666993,
+        "cost_bp": 0.30999520038396927,
+        "net_bp": -13.076661867050962
+      },
+      {
+        "contract_month": "2018-12",
+        "entry_date": "2018-06-29",
+        "gross_bp": -10.919354838709694,
+        "cost_bp": 0.30999520038396927,
+        "net_bp": -11.229350039093664
+      },
+      {
+        "contract_month": "2019-01",
+        "entry_date": "2018-07-31",
+        "gross_bp": -6.500000000001194,
+        "cost_bp": 0.30999520038396927,
+        "net_bp": -6.809995200385163
+      },
+      {
+        "contract_month": "2019-02",
+        "entry_date": "2018-08-31",
+        "gross_bp": -6.000000000000227,
+        "cost_bp": 0.30999520038396927,
+        "net_bp": -6.309995200384197
+      },
+      {
+        "contract_month": "2019-03",
+        "entry_date": "2018-09-28",
+        "gross_bp": 2.4838709677425186,
+        "cost_bp": 0.30999520038396927,
+        "net_bp": 2.1738757673585494
+      },
+      {
+        "contract_month": "2019-04",
+        "entry_date": "2018-10-31",
+        "gross_bp": 14.133333333333553,
+        "cost_bp": 0.30999520038396927,
+        "net_bp": 13.823338132949583
+      },
+      {
+        "contract_month": "2019-05",
+        "entry_date": "2018-11-30",
+        "gross_bp": 15.403225806451815,
+        "cost_bp": 0.30999520038396927,
+        "net_bp": 15.093230606067845
+      },
+      {
+        "contract_month": "2019-06",
+        "entry_date": "2018-12-31",
+        "gross_bp": 3.7333333333336327,
+        "cost_bp": 0.30999520038396927,
+        "net_bp": 3.4233381329496635
+      },
+      {
+        "contract_month": "2019-07",
+        "entry_date": "2019-01-31",
+        "gross_bp": -1.2903225806454088,
+        "cost_bp": 0.30999520038396927,
+        "net_bp": -1.600317781029378
+      },
+      {
+        "contract_month": "2019-08",
+        "entry_date": "2019-02-28",
+        "gross_bp": 27.41935483871032,
+        "cost_bp": 0.30999520038396927,
+        "net_bp": 27.10935963832635
+      },
+      {
+        "contract_month": "2019-09",
+        "entry_date": "2019-03-29",
+        "gross_bp": 25.199999999999534,
+        "cost_bp": 0.30999520038396927,
+        "net_bp": 24.890004799615564
+      },
+      {
+        "contract_month": "2019-10",
+        "entry_date": "2019-04-30",
+        "gross_bp": 44.03225806451587,
+        "cost_bp": 0.30999520038396927,
+        "net_bp": 43.722262864131906
+      },
+      {
+        "contract_month": "2019-11",
+        "entry_date": "2019-05-31",
+        "gross_bp": 46.16666666666731,
+        "cost_bp": 0.30999520038396927,
+        "net_bp": 45.856671466283345
+      },
+      {
+        "contract_month": "2019-12",
+        "entry_date": "2019-06-28",
+        "gross_bp": 15.403225806451815,
+        "cost_bp": 0.30999520038396927,
+        "net_bp": 15.093230606067845
+      },
+      {
+        "contract_month": "2020-01",
+        "entry_date": "2019-07-31",
+        "gross_bp": 25.435483870968767,
+        "cost_bp": 0.30999520038396927,
+        "net_bp": 25.125488670584797
+      },
+      {
+        "contract_month": "2020-02",
+        "entry_date": "2019-08-30",
+        "gross_bp": -16.810344827585766,
+        "cost_bp": 0.30999520038396927,
+        "net_bp": -17.120340027969736
+      },
+      {
+        "contract_month": "2020-03",
+        "entry_date": "2019-09-30",
+        "gross_bp": 83.27419354838668,
+        "cost_bp": 0.30999520038396927,
+        "net_bp": 82.96419834800271
+      },
+      {
+        "contract_month": "2020-04",
+        "entry_date": "2019-10-31",
+        "gross_bp": 131.59999999999883,
+        "cost_bp": 0.30999520038396927,
+        "net_bp": 131.29000479961485
+      },
+      {
+        "contract_month": "2020-05",
+        "entry_date": "2019-11-29",
+        "gross_bp": 141.50000000000063,
+        "cost_bp": 0.30999520038396927,
+        "net_bp": 141.19000479961664
+      },
+      {
+        "contract_month": "2020-06",
+        "entry_date": "2019-12-31",
+        "gross_bp": 144.23333333333233,
+        "cost_bp": 0.30999520038396927,
+        "net_bp": 143.92333813294834
+      },
+      {
+        "contract_month": "2020-07",
+        "entry_date": "2020-01-31",
+        "gross_bp": 128.7419354838704,
+        "cost_bp": 0.30999520038396927,
+        "net_bp": 128.43194028348643
+      },
+      {
+        "contract_month": "2020-08",
+        "entry_date": "2020-02-28",
+        "gross_bp": 68.98387096774172,
+        "cost_bp": 0.30999520038396927,
+        "net_bp": 68.67387576735776
+      },
+      {
+        "contract_month": "2020-09",
+        "entry_date": "2020-03-31",
+        "gross_bp": -2.5000000000005684,
+        "cost_bp": 0.30999520038396927,
+        "net_bp": -2.8099952003845377
+      },
+      {
+        "contract_month": "2020-10",
+        "entry_date": "2020-04-30",
+        "gross_bp": -4.5000000000001705,
+        "cost_bp": 0.30999520038396927,
+        "net_bp": -4.80999520038414
+      },
+      {
+        "contract_month": "2020-11",
+        "entry_date": "2020-05-29",
+        "gross_bp": -5.633333333332757,
+        "cost_bp": 0.30999520038396927,
+        "net_bp": -5.943328533716727
+      },
+      {
+        "contract_month": "2020-12",
+        "entry_date": "2020-06-29",
+        "gross_bp": -5.500000000000682,
+        "cost_bp": 0.30999520038396927,
+        "net_bp": -5.809995200384652
+      },
+      {
+        "contract_month": "2021-01",
+        "entry_date": "2020-07-31",
+        "gross_bp": -5.016129032257766,
+        "cost_bp": 0.30999520038396927,
+        "net_bp": -5.326124232641735
+      },
+      {
+        "contract_month": "2021-02",
+        "entry_date": "2020-08-31",
+        "gross_bp": -2.571428571428669,
+        "cost_bp": 0.30999520038396927,
+        "net_bp": -2.881423771812638
+      },
+      {
+        "contract_month": "2021-03",
+        "entry_date": "2020-09-30",
+        "gross_bp": -0.9677419354829908,
+        "cost_bp": 0.30999520038396927,
+        "net_bp": -1.27773713586696
+      },
+      {
+        "contract_month": "2021-04",
+        "entry_date": "2020-10-30",
+        "gross_bp": -0.40000000000048885,
+        "cost_bp": 0.30999520038396927,
+        "net_bp": -0.7099952003844581
+      },
+      {
+        "contract_month": "2021-05",
+        "entry_date": "2020-11-30",
+        "gross_bp": 1.693548387096655,
+        "cost_bp": 0.30999520038396927,
+        "net_bp": 1.3835531867126858
+      },
+      {
+        "contract_month": "2021-06",
+        "entry_date": "2020-12-31",
+        "gross_bp": -0.30000000000001137,
+        "cost_bp": 0.30999520038396927,
+        "net_bp": -0.6099952003839806
+      },
+      {
+        "contract_month": "2021-07",
+        "entry_date": "2021-01-29",
+        "gross_bp": -2.8064516129035155,
+        "cost_bp": 0.30999520038396927,
+        "net_bp": -3.1164468132874847
+      },
+      {
+        "contract_month": "2021-08",
+        "entry_date": "2021-02-26",
+        "gross_bp": -0.22580645161269786,
+        "cost_bp": 0.30999520038396927,
+        "net_bp": -0.5358016519966671
+      },
+      {
+        "contract_month": "2021-09",
+        "entry_date": "2021-03-31",
+        "gross_bp": 0.5666666666655829,
+        "cost_bp": 0.30999520038396927,
+        "net_bp": 0.2566714662816136
+      },
+      {
+        "contract_month": "2021-10",
+        "entry_date": "2021-04-30",
+        "gross_bp": 1.596774193548356,
+        "cost_bp": 0.30999520038396927,
+        "net_bp": 1.2867789931643867
+      },
+      {
+        "contract_month": "2021-11",
+        "entry_date": "2021-05-28",
+        "gross_bp": 0.0333333333330188,
+        "cost_bp": 0.30999520038396927,
+        "net_bp": -0.27666186705095047
+      },
+      {
+        "contract_month": "2021-12",
+        "entry_date": "2021-06-30",
+        "gross_bp": 1.0322580645166113,
+        "cost_bp": 0.30999520038396927,
+        "net_bp": 0.7222628641326421
+      },
+      {
+        "contract_month": "2022-01",
+        "entry_date": "2021-07-30",
+        "gross_bp": 0.5645161290317446,
+        "cost_bp": 0.30999520038396927,
+        "net_bp": 0.25452092864777537
+      },
+      {
+        "contract_month": "2022-02",
+        "entry_date": "2021-08-31",
+        "gross_bp": 0.0,
+        "cost_bp": 0.30999520038396927,
+        "net_bp": -0.30999520038396927
+      },
+      {
+        "contract_month": "2022-03",
+        "entry_date": "2021-09-30",
+        "gross_bp": -12.096774193548754,
+        "cost_bp": 0.30999520038396927,
+        "net_bp": -12.406769393932723
+      },
+      {
+        "contract_month": "2022-04",
+        "entry_date": "2021-10-29",
+        "gross_bp": -20.000000000000284,
+        "cost_bp": 0.30999520038396927,
+        "net_bp": -20.309995200384254
+      },
+      {
+        "contract_month": "2022-05",
+        "entry_date": "2021-11-30",
+        "gross_bp": -56.54838709677392,
+        "cost_bp": 0.30999520038396927,
+        "net_bp": -56.85838229715789
+      },
+      {
+        "contract_month": "2022-06",
+        "entry_date": "2021-12-31",
+        "gross_bp": -81.49999999999977,
+        "cost_bp": 0.30999520038396927,
+        "net_bp": -81.80999520038374
+      },
+      {
+        "contract_month": "2022-07",
+        "entry_date": "2022-01-31",
+        "gross_bp": -89.58064516128985,
+        "cost_bp": 0.30999520038396927,
+        "net_bp": -89.89064036167382
+      },
+      {
+        "contract_month": "2022-08",
+        "entry_date": "2022-02-28",
+        "gross_bp": -134.00000000000034,
+        "cost_bp": 0.30999520038396927,
+        "net_bp": -134.30999520038432
+      },
+      {
+        "contract_month": "2022-09",
+        "entry_date": "2022-03-31",
+        "gross_bp": -89.50000000000102,
+        "cost_bp": 0.30999520038396927,
+        "net_bp": -89.80999520038499
+      },
+      {
+        "contract_month": "2022-10",
+        "entry_date": "2022-04-29",
+        "gross_bp": -75.49999999999955,
+        "cost_bp": 0.30999520038396927,
+        "net_bp": -75.80999520038351
+      },
+      {
+        "contract_month": "2022-11",
+        "entry_date": "2022-05-31",
+        "gross_bp": -131.49999999999977,
+        "cost_bp": 0.30999520038396927,
+        "net_bp": -131.80999520038375
+      },
+      {
+        "contract_month": "2022-12",
+        "entry_date": "2022-06-30",
+        "gross_bp": -83.41935483871055,
+        "cost_bp": 0.30999520038396927,
+        "net_bp": -83.72935003909451
+      }
+    ]
+  },
+  "h2": {
+    "primary": {
+      "development": {
+        "n_trades": 55,
+        "mean_net_bp": 1.792662971996095,
+        "median_net_bp": 1.8674241544541812,
+        "nw_t": 0.5651367598544776,
+        "nw_lag": 5,
+        "nw_se_bp": 3.172087005024596,
+        "nw_ci_95_bp": [
+          -4.424513313679639,
+          8.009839257671828
+        ],
+        "hit_rate": 0.6545454545454545,
+        "mean_gross_bp": 2.1026581723800644,
+        "mean_cost_bp": 0.30999520038396927,
+        "annualized_net_bp": 3.58532594399219,
+        "per_trade_sharpe": 0.1494003765317001,
+        "concentration": {
+          "median_net_bp": 1.8674241544541812,
+          "winsorized_5pct_mean_net_bp": 1.9142221117810931,
+          "winsor_cut_points_bp": [
+            -21.839027458448232,
+            17.298338132949404
+          ],
+          "largest_absolute_net_trade": {
+            "contract_month": "2017-04",
+            "entry_date": "2016-10-31",
+            "gross_bp": -27.10000000000008,
+            "cost_bp": 0.30999520038396927,
+            "net_bp": -27.40999520038405
+          },
+          "mean_without_largest_absolute_net_bp": 2.3334529381512827,
+          "largest_net_gain": {
+            "contract_month": "2016-06",
+            "entry_date": "2015-12-31",
+            "gross_bp": 20.233333333332837,
+            "cost_bp": 0.30999520038396927,
+            "net_bp": 19.923338132948867
+          },
+          "mean_without_largest_net_gain_bp": 1.4569097282747474,
+          "leave_one_out_nw_t_range": [
+            0.45901553929962374,
+            0.8178243682166272
+          ],
+          "leave_one_out_endpoint_dropped_months": [
+            "2016-06",
+            "2017-04"
+          ]
+        },
+        "n_long": 36,
+        "n_short": 19
+      },
+      "validation": {
+        "n_trades": 48,
+        "mean_net_bp": -15.285080502395118,
+        "median_net_bp": -4.426661867050871,
+        "nw_t": -1.114680530894741,
+        "nw_lag": 5,
+        "nw_se_bp": 13.712521281883312,
+        "nw_ci_95_bp": [
+          -42.161128352125424,
+          11.590967347335187
+        ],
+        "hit_rate": 0.2708333333333333,
+        "mean_gross_bp": -14.975085302011147,
+        "mean_cost_bp": 0.30999520038396927,
+        "annualized_net_bp": -30.570161004790236,
+        "per_trade_sharpe": -0.26423394571784153,
+        "concentration": {
+          "median_net_bp": -4.426661867050871,
+          "winsorized_5pct_mean_net_bp": -16.209666075871834,
+          "winsor_cut_points_bp": [
+            -117.13822100683527,
+            107.5166177028413
+          ],
+          "largest_absolute_net_trade": {
+            "contract_month": "2020-06",
+            "entry_date": "2019-12-31",
+            "gross_bp": 144.23333333333233,
+            "cost_bp": 0.30999520038396927,
+            "net_bp": 143.92333813294834
+          },
+          "mean_without_largest_absolute_net_bp": -18.672493664849235,
+          "largest_net_gain": {
+            "contract_month": "2020-06",
+            "entry_date": "2019-12-31",
+            "gross_bp": 144.23333333333233,
+            "cost_bp": 0.30999520038396927,
+            "net_bp": 143.92333813294834
+          },
+          "mean_without_largest_net_gain_bp": -18.672493664849235,
+          "leave_one_out_nw_t_range": [
+            -1.5110358505716142,
+            -0.8636591733964188
+          ],
+          "leave_one_out_endpoint_dropped_months": [
+            "2020-06",
+            "2020-04"
+          ]
+        },
+        "n_long": 32,
+        "n_short": 16
+      }
+    },
+    "end_coefficients": {
+      "development": {
+        "last_traded_contract_month": "2018-12",
+        "last_deployed_fit": {
+          "asof_date": "2018-06-29",
+          "first_training_contract_month": "2010-12",
+          "last_training_contract_month": "2018-05",
+          "latest_label_available_date": "2018-06-01",
+          "n_train": 90,
+          "intercept_bp": 6.600490152531529,
+          "futures_rate_slope": -0.13383945601405955,
+          "payroll_growth_slope": -0.00878685580620806
+        },
+        "window_end_fit": {
+          "asof_date": "2018-12-31",
+          "first_training_contract_month": "2010-12",
+          "last_training_contract_month": "2018-11",
+          "latest_label_available_date": "2018-12-03",
+          "n_train": 96,
+          "intercept_bp": 6.062874857782947,
+          "futures_rate_slope": -0.09309152475887891,
+          "payroll_growth_slope": -0.01254628329844593
+        }
+      },
+      "validation": {
+        "last_traded_contract_month": "2022-12",
+        "last_deployed_fit": {
+          "asof_date": "2022-06-30",
+          "first_training_contract_month": "2010-12",
+          "last_training_contract_month": "2022-05",
+          "latest_label_available_date": "2022-06-01",
+          "n_train": 138,
+          "intercept_bp": 0.4730603956711831,
+          "futures_rate_slope": 0.08150408709428818,
+          "payroll_growth_slope": -0.0009268919407044582
+        },
+        "window_end_fit": {
+          "asof_date": "2022-12-30",
+          "first_training_contract_month": "2010-12",
+          "last_training_contract_month": "2022-11",
+          "latest_label_available_date": "2022-12-01",
+          "n_train": 144,
+          "intercept_bp": 1.1661289068787015,
+          "futures_rate_slope": 0.026162803175806038,
+          "payroll_growth_slope": -0.01654355066470363
+        }
+      }
+    },
+    "robustness": {
+      "H2_cost_1_5_ticks": {
+        "development": {
+          "n_trades": 55,
+          "mean_net_bp": 1.667662971996095,
+          "median_net_bp": 1.7424241544541812,
+          "nw_t": 0.5257305267335073,
+          "nw_lag": 5,
+          "nw_se_bp": 3.172087005024596,
+          "nw_ci_95_bp": [
+            -4.549513313679639,
+            7.884839257671829
+          ],
+          "hit_rate": 0.6545454545454545,
+          "mean_gross_bp": 2.1026581723800644,
+          "mean_cost_bp": 0.43499520038396927,
+          "annualized_net_bp": 3.33532594399219,
+          "per_trade_sharpe": 0.1389828873783049,
+          "n_long": 36,
+          "n_short": 19
+        },
+        "validation": {
+          "n_trades": 48,
+          "mean_net_bp": -15.410080502395118,
+          "median_net_bp": -4.551661867050871,
+          "nw_t": -1.123796287029621,
+          "nw_lag": 5,
+          "nw_se_bp": 13.712521281883312,
+          "nw_ci_95_bp": [
+            -42.286128352125424,
+            11.465967347335187
+          ],
+          "hit_rate": 0.2708333333333333,
+          "mean_gross_bp": -14.975085302011147,
+          "mean_cost_bp": 0.43499520038396927,
+          "annualized_net_bp": -30.820161004790236,
+          "per_trade_sharpe": -0.26639482692547106,
+          "n_long": 32,
+          "n_short": 16
+        }
+      },
+      "H2_midmonth": {
+        "development": {
+          "n_trades": 55,
+          "mean_net_bp": 2.0744811538143564,
+          "median_net_bp": 3.399682218971759,
+          "nw_t": 0.6069844609201245,
+          "nw_lag": 5,
+          "nw_se_bp": 3.417684121055852,
+          "nw_ci_95_bp": [
+            -4.624056633989544,
+            8.773018941618258
+          ],
+          "hit_rate": 0.6181818181818182,
+          "mean_gross_bp": 2.3844763541983256,
+          "mean_cost_bp": 0.30999520038396927,
+          "annualized_net_bp": 4.148962307628713,
+          "per_trade_sharpe": 0.16780465958219112,
+          "n_long": 36,
+          "n_short": 19
+        },
+        "validation": {
+          "n_trades": 48,
+          "mean_net_bp": -15.68091383572836,
+          "median_net_bp": -4.164833910060725,
+          "nw_t": -1.027800828840372,
+          "nw_lag": 5,
+          "nw_se_bp": 15.256763174068006,
+          "nw_ci_95_bp": [
+            -45.58362017755865,
+            14.221792506101933
+          ],
+          "hit_rate": 0.2708333333333333,
+          "mean_gross_bp": -15.370918635344388,
+          "mean_cost_bp": 0.30999520038396927,
+          "annualized_net_bp": -31.36182767145672,
+          "per_trade_sharpe": -0.24902350602196446,
+          "n_long": 32,
+          "n_short": 16
+        }
+      },
+      "H2_payroll_t_minus_2": {
+        "development": {
+          "n_trades": 55,
+          "mean_net_bp": 1.727208426541547,
+          "median_net_bp": 1.8674241544541812,
+          "nw_t": 0.5436889245732103,
+          "nw_lag": 5,
+          "nw_se_bp": 3.176832097319963,
+          "nw_ci_95_bp": [
+            -4.499268069136424,
+            7.9536849222195185
+          ],
+          "hit_rate": 0.6363636363636364,
+          "mean_gross_bp": 2.0372036269255163,
+          "mean_cost_bp": 0.30999520038396927,
+          "annualized_net_bp": 3.454416853083094,
+          "per_trade_sharpe": 0.14380763357114384,
+          "n_long": 35,
+          "n_short": 20
+        },
+        "validation": {
+          "n_trades": 48,
+          "mean_net_bp": -15.285080502395118,
+          "median_net_bp": -4.426661867050871,
+          "nw_t": -1.114680530894741,
+          "nw_lag": 5,
+          "nw_se_bp": 13.712521281883312,
+          "nw_ci_95_bp": [
+            -42.161128352125424,
+            11.590967347335187
+          ],
+          "hit_rate": 0.2708333333333333,
+          "mean_gross_bp": -14.975085302011147,
+          "mean_cost_bp": 0.30999520038396927,
+          "annualized_net_bp": -30.570161004790236,
+          "per_trade_sharpe": -0.26423394571784153,
+          "n_long": 32,
+          "n_short": 16
+        }
+      }
+    },
+    "kill_criteria": {
+      "development": {
+        "result": "pass",
+        "n_trades": 55,
+        "mean_net_bp": 1.792662971996095,
+        "nw_t": 0.5651367598544776
+      },
+      "validation": {
+        "result": "reject",
+        "n_trades": 48,
+        "mean_net_bp": -15.285080502395118,
+        "nw_t": -1.114680530894741
+      },
+      "holdout": {
+        "result": "not_run",
+        "reason": "prerequisite_gate_failed"
+      },
+      "decision": "reject"
+    },
+    "trades": [
+      {
+        "contract_month": "2014-06",
+        "entry_date": "2013-12-31",
+        "gross_bp": -1.9333333333321434,
+        "cost_bp": 0.30999520038396927,
+        "net_bp": -2.2433285337161126
+      },
+      {
+        "contract_month": "2014-07",
+        "entry_date": "2014-01-31",
+        "gross_bp": -0.40322580645124617,
+        "cost_bp": 0.30999520038396927,
+        "net_bp": -0.7132210068352154
+      },
+      {
+        "contract_month": "2014-08",
+        "entry_date": "2014-02-28",
+        "gross_bp": -0.19354838709659816,
+        "cost_bp": 0.30999520038396927,
+        "net_bp": -0.5035435874805674
+      },
+      {
+        "contract_month": "2014-09",
+        "entry_date": "2014-03-31",
+        "gross_bp": -1.666666666666572,
+        "cost_bp": 0.30999520038396927,
+        "net_bp": -1.9766618670505411
+      },
+      {
+        "contract_month": "2014-10",
+        "entry_date": "2014-04-30",
+        "gross_bp": -2.096774193547901,
+        "cost_bp": 0.30999520038396927,
+        "net_bp": -2.4067693939318704
+      },
+      {
+        "contract_month": "2014-11",
+        "entry_date": "2014-05-30",
+        "gross_bp": 1.8000000000000682,
+        "cost_bp": 0.30999520038396927,
+        "net_bp": 1.490004799616099
+      },
+      {
+        "contract_month": "2014-12",
+        "entry_date": "2014-06-30",
+        "gross_bp": 1.7419354838708045,
+        "cost_bp": 0.30999520038396927,
+        "net_bp": 1.4319402834868353
+      },
+      {
+        "contract_month": "2015-01",
+        "entry_date": "2014-07-31",
+        "gross_bp": 1.0161290322585614,
+        "cost_bp": 0.30999520038396927,
+        "net_bp": 0.7061338318745922
+      },
+      {
+        "contract_month": "2015-02",
+        "entry_date": "2014-08-29",
+        "gross_bp": 0.9285714285724112,
+        "cost_bp": 0.30999520038396927,
+        "net_bp": 0.6185762281884419
+      },
+      {
+        "contract_month": "2015-03",
+        "entry_date": "2014-09-30",
+        "gross_bp": 0.7096774193556143,
+        "cost_bp": 0.30999520038396927,
+        "net_bp": 0.3996822189716451
+      },
+      {
+        "contract_month": "2015-04",
+        "entry_date": "2014-10-31",
+        "gross_bp": -0.9666666666674928,
+        "cost_bp": 0.30999520038396927,
+        "net_bp": -1.276661867051462
+      },
+      {
+        "contract_month": "2015-05",
+        "entry_date": "2014-11-28",
+        "gross_bp": 2.1774193548381504,
+        "cost_bp": 0.30999520038396927,
+        "net_bp": 1.8674241544541812
+      },
+      {
+        "contract_month": "2015-06",
+        "entry_date": "2014-12-31",
+        "gross_bp": 7.599999999999341,
+        "cost_bp": 0.30999520038396927,
+        "net_bp": 7.290004799615371
+      },
+      {
+        "contract_month": "2015-07",
+        "entry_date": "2015-01-30",
+        "gross_bp": 6.967741935484639,
+        "cost_bp": 0.30999520038396927,
+        "net_bp": 6.65774673510067
+      },
+      {
+        "contract_month": "2015-08",
+        "entry_date": "2015-02-27",
+        "gross_bp": 11.693548387096087,
+        "cost_bp": 0.30999520038396927,
+        "net_bp": 11.383553186712117
+      },
+      {
+        "contract_month": "2015-09",
+        "entry_date": "2015-03-31",
+        "gross_bp": 10.900000000000887,
+        "cost_bp": 0.30999520038396927,
+        "net_bp": 10.590004799616917
+      },
+      {
+        "contract_month": "2015-10",
+        "entry_date": "2015-04-30",
+        "gross_bp": 13.64516129032296,
+        "cost_bp": 0.30999520038396927,
+        "net_bp": 13.33516608993899
+      },
+      {
+        "contract_month": "2015-11",
+        "entry_date": "2015-05-29",
+        "gross_bp": 15.733333333334087,
+        "cost_bp": 0.30999520038396927,
+        "net_bp": 15.423338132950118
+      },
+      {
+        "contract_month": "2015-12",
+        "entry_date": "2015-06-30",
+        "gross_bp": 5.435483870968483,
+        "cost_bp": 0.30999520038396927,
+        "net_bp": 5.125488670584513
+      },
+      {
+        "contract_month": "2016-01",
+        "entry_date": "2015-07-31",
+        "gross_bp": 1.7096774193547049,
+        "cost_bp": 0.30999520038396927,
+        "net_bp": 1.3996822189707356
+      },
+      {
+        "contract_month": "2016-02",
+        "entry_date": "2015-08-31",
+        "gross_bp": -1.517241379310974,
+        "cost_bp": 0.30999520038396927,
+        "net_bp": -1.8272365796949432
+      },
+      {
+        "contract_month": "2016-03",
+        "entry_date": "2015-09-30",
+        "gross_bp": -5.725806451611959,
+        "cost_bp": 0.30999520038396927,
+        "net_bp": -6.0358016519959286
+      },
+      {
+        "contract_month": "2016-04",
+        "entry_date": "2015-10-30",
+        "gross_bp": 0.46666666666652645,
+        "cost_bp": 0.30999520038396927,
+        "net_bp": 0.15667146628255718
+      },
+      {
+        "contract_month": "2016-05",
+        "entry_date": "2015-11-30",
+        "gross_bp": 12.48387096774195,
+        "cost_bp": 0.30999520038396927,
+        "net_bp": 12.17387576735798
+      },
+      {
+        "contract_month": "2016-06",
+        "entry_date": "2015-12-31",
+        "gross_bp": 20.233333333332837,
+        "cost_bp": 0.30999520038396927,
+        "net_bp": 19.923338132948867
+      },
+      {
+        "contract_month": "2016-07",
+        "entry_date": "2016-01-29",
+        "gross_bp": 6.838709677418819,
+        "cost_bp": 0.30999520038396927,
+        "net_bp": 6.52871447703485
+      },
+      {
+        "contract_month": "2016-08",
+        "entry_date": "2016-02-29",
+        "gross_bp": 7.822580645161281,
+        "cost_bp": 0.30999520038396927,
+        "net_bp": 7.5125854447773115
+      },
+      {
+        "contract_month": "2016-09",
+        "entry_date": "2016-03-31",
+        "gross_bp": 7.866666666666333,
+        "cost_bp": 0.30999520038396927,
+        "net_bp": 7.5566714662823635
+      },
+      {
+        "contract_month": "2016-10",
+        "entry_date": "2016-04-29",
+        "gross_bp": 10.35483870967795,
+        "cost_bp": 0.30999520038396927,
+        "net_bp": 10.04484350929398
+      },
+      {
+        "contract_month": "2016-11",
+        "entry_date": "2016-05-31",
+        "gross_bp": 17.3333333333332,
+        "cost_bp": 0.30999520038396927,
+        "net_bp": 17.02333813294923
+      },
+      {
+        "contract_month": "2016-12",
+        "entry_date": "2016-06-30",
+        "gross_bp": -17.500000000001137,
+        "cost_bp": 0.30999520038396927,
+        "net_bp": -17.809995200385107
+      },
+      {
+        "contract_month": "2017-01",
+        "entry_date": "2016-07-29",
+        "gross_bp": -17.467741935485037,
+        "cost_bp": 0.30999520038396927,
+        "net_bp": -17.777737135869007
+      },
+      {
+        "contract_month": "2017-02",
+        "entry_date": "2016-08-31",
+        "gross_bp": -7.678571428571956,
+        "cost_bp": 0.30999520038396927,
+        "net_bp": -7.988566628955926
+      },
+      {
+        "contract_month": "2017-03",
+        "entry_date": "2016-09-30",
+        "gross_bp": -21.112903225805724,
+        "cost_bp": 0.30999520038396927,
+        "net_bp": -21.422898426189693
+      },
+      {
+        "contract_month": "2017-04",
+        "entry_date": "2016-10-31",
+        "gross_bp": -27.10000000000008,
+        "cost_bp": 0.30999520038396927,
+        "net_bp": -27.40999520038405
+      },
+      {
+        "contract_month": "2017-05",
+        "entry_date": "2016-11-30",
+        "gross_bp": -19.741935483871487,
+        "cost_bp": 0.30999520038396927,
+        "net_bp": -20.051930684255456
+      },
+      {
+        "contract_month": "2017-06",
+        "entry_date": "2016-12-30",
+        "gross_bp": -22.500000000000853,
+        "cost_bp": 0.30999520038396927,
+        "net_bp": -22.809995200384822
+      },
+      {
+        "contract_month": "2017-07",
+        "entry_date": "2017-01-31",
+        "gross_bp": -27.064516129033223,
+        "cost_bp": 0.30999520038396927,
+        "net_bp": -27.374511329417192
+      },
+      {
+        "contract_month": "2017-08",
+        "entry_date": "2017-02-28",
+        "gross_bp": -19.20967741935442,
+        "cost_bp": 0.30999520038396927,
+        "net_bp": -19.51967261973839
+      },
+      {
+        "contract_month": "2017-09",
+        "entry_date": "2017-03-31",
+        "gross_bp": -4.833333333333201,
+        "cost_bp": 0.30999520038396927,
+        "net_bp": -5.14332853371717
+      },
+      {
+        "contract_month": "2017-10",
+        "entry_date": "2017-04-28",
+        "gross_bp": 4.6129032258065195,
+        "cost_bp": 0.30999520038396927,
+        "net_bp": 4.30290802542255
+      },
+      {
+        "contract_month": "2017-11",
+        "entry_date": "2017-05-31",
+        "gross_bp": -4.300000000000637,
+        "cost_bp": 0.30999520038396927,
+        "net_bp": -4.609995200384606
+      },
+      {
+        "contract_month": "2017-12",
+        "entry_date": "2017-06-30",
+        "gross_bp": 4.161290322579703,
+        "cost_bp": 0.30999520038396927,
+        "net_bp": 3.8512951221957334
+      },
+      {
+        "contract_month": "2018-01",
+        "entry_date": "2017-07-31",
+        "gross_bp": 15.451612903225964,
+        "cost_bp": 0.30999520038396927,
+        "net_bp": 15.141617702841994
+      },
+      {
+        "contract_month": "2018-02",
+        "entry_date": "2017-08-31",
+        "gross_bp": 18.250000000000455,
+        "cost_bp": 0.30999520038396927,
+        "net_bp": 17.940004799616485
+      },
+      {
+        "contract_month": "2018-03",
+        "entry_date": "2017-09-29",
+        "gross_bp": 15.112903225805496,
+        "cost_bp": 0.30999520038396927,
+        "net_bp": 14.802908025421527
+      },
+      {
+        "contract_month": "2018-04",
+        "entry_date": "2017-10-31",
+        "gross_bp": 19.73333333333329,
+        "cost_bp": 0.30999520038396927,
+        "net_bp": 19.423338132949322
+      },
+      {
+        "contract_month": "2018-05",
+        "entry_date": "2017-11-30",
+        "gross_bp": 13.000000000000966,
+        "cost_bp": 0.30999520038396927,
+        "net_bp": 12.690004799616997
+      },
+      {
+        "contract_month": "2018-06",
+        "entry_date": "2017-12-29",
+        "gross_bp": 15.96666666666664,
+        "cost_bp": 0.30999520038396927,
+        "net_bp": 15.65667146628267
+      },
+      {
+        "contract_month": "2018-07",
+        "entry_date": "2018-01-31",
+        "gross_bp": 8.499999999999375,
+        "cost_bp": 0.30999520038396927,
+        "net_bp": 8.190004799615405
+      },
+      {
+        "contract_month": "2018-08",
+        "entry_date": "2018-02-28",
+        "gross_bp": 1.483870967742007,
+        "cost_bp": 0.30999520038396927,
+        "net_bp": 1.1738757673580378
+      },
+      {
+        "contract_month": "2018-09",
+        "entry_date": "2018-03-29",
+        "gross_bp": 6.466666666666754,
+        "cost_bp": 0.30999520038396927,
+        "net_bp": 6.156671466282784
+      },
+      {
+        "contract_month": "2018-10",
+        "entry_date": "2018-04-30",
+        "gross_bp": 6.77419354838662,
+        "cost_bp": 0.30999520038396927,
+        "net_bp": 6.46419834800265
+      },
+      {
+        "contract_month": "2018-11",
+        "entry_date": "2018-05-31",
+        "gross_bp": 12.766666666666993,
+        "cost_bp": 0.30999520038396927,
+        "net_bp": 12.456671466283023
+      },
+      {
+        "contract_month": "2018-12",
+        "entry_date": "2018-06-29",
+        "gross_bp": 10.919354838709694,
+        "cost_bp": 0.30999520038396927,
+        "net_bp": 10.609359638325724
+      },
+      {
+        "contract_month": "2019-01",
+        "entry_date": "2018-07-31",
+        "gross_bp": 6.500000000001194,
+        "cost_bp": 0.30999520038396927,
+        "net_bp": 6.190004799617224
+      },
+      {
+        "contract_month": "2019-02",
+        "entry_date": "2018-08-31",
+        "gross_bp": 6.000000000000227,
+        "cost_bp": 0.30999520038396927,
+        "net_bp": 5.690004799616258
+      },
+      {
+        "contract_month": "2019-03",
+        "entry_date": "2018-09-28",
+        "gross_bp": -2.4838709677425186,
+        "cost_bp": 0.30999520038396927,
+        "net_bp": -2.793866168126488
+      },
+      {
+        "contract_month": "2019-04",
+        "entry_date": "2018-10-31",
+        "gross_bp": -14.133333333333553,
+        "cost_bp": 0.30999520038396927,
+        "net_bp": -14.443328533717523
+      },
+      {
+        "contract_month": "2019-05",
+        "entry_date": "2018-11-30",
+        "gross_bp": -15.403225806451815,
+        "cost_bp": 0.30999520038396927,
+        "net_bp": -15.713221006835784
+      },
+      {
+        "contract_month": "2019-06",
+        "entry_date": "2018-12-31",
+        "gross_bp": -3.7333333333336327,
+        "cost_bp": 0.30999520038396927,
+        "net_bp": -4.043328533717602
+      },
+      {
+        "contract_month": "2019-07",
+        "entry_date": "2019-01-31",
+        "gross_bp": 1.2903225806454088,
+        "cost_bp": 0.30999520038396927,
+        "net_bp": 0.9803273802614396
+      },
+      {
+        "contract_month": "2019-08",
+        "entry_date": "2019-02-28",
+        "gross_bp": -27.41935483871032,
+        "cost_bp": 0.30999520038396927,
+        "net_bp": -27.72935003909429
+      },
+      {
+        "contract_month": "2019-09",
+        "entry_date": "2019-03-29",
+        "gross_bp": -25.199999999999534,
+        "cost_bp": 0.30999520038396927,
+        "net_bp": -25.509995200383504
+      },
+      {
+        "contract_month": "2019-10",
+        "entry_date": "2019-04-30",
+        "gross_bp": -44.03225806451587,
+        "cost_bp": 0.30999520038396927,
+        "net_bp": -44.34225326489984
+      },
+      {
+        "contract_month": "2019-11",
+        "entry_date": "2019-05-31",
+        "gross_bp": -46.16666666666731,
+        "cost_bp": 0.30999520038396927,
+        "net_bp": -46.47666186705128
+      },
+      {
+        "contract_month": "2019-12",
+        "entry_date": "2019-06-28",
+        "gross_bp": -15.403225806451815,
+        "cost_bp": 0.30999520038396927,
+        "net_bp": -15.713221006835784
+      },
+      {
+        "contract_month": "2020-01",
+        "entry_date": "2019-07-31",
+        "gross_bp": -25.435483870968767,
+        "cost_bp": 0.30999520038396927,
+        "net_bp": -25.745479071352737
+      },
+      {
+        "contract_month": "2020-02",
+        "entry_date": "2019-08-30",
+        "gross_bp": 16.810344827585766,
+        "cost_bp": 0.30999520038396927,
+        "net_bp": 16.500349627201796
+      },
+      {
+        "contract_month": "2020-03",
+        "entry_date": "2019-09-30",
+        "gross_bp": -83.27419354838668,
+        "cost_bp": 0.30999520038396927,
+        "net_bp": -83.58418874877064
+      },
+      {
+        "contract_month": "2020-04",
+        "entry_date": "2019-10-31",
+        "gross_bp": -131.59999999999883,
+        "cost_bp": 0.30999520038396927,
+        "net_bp": -131.9099952003828
+      },
+      {
+        "contract_month": "2020-05",
+        "entry_date": "2019-11-29",
+        "gross_bp": 141.50000000000063,
+        "cost_bp": 0.30999520038396927,
+        "net_bp": 141.19000479961664
+      },
+      {
+        "contract_month": "2020-06",
+        "entry_date": "2019-12-31",
+        "gross_bp": 144.23333333333233,
+        "cost_bp": 0.30999520038396927,
+        "net_bp": 143.92333813294834
+      },
+      {
+        "contract_month": "2020-07",
+        "entry_date": "2020-01-31",
+        "gross_bp": 128.7419354838704,
+        "cost_bp": 0.30999520038396927,
+        "net_bp": 128.43194028348643
+      },
+      {
+        "contract_month": "2020-08",
+        "entry_date": "2020-02-28",
+        "gross_bp": 68.98387096774172,
+        "cost_bp": 0.30999520038396927,
+        "net_bp": 68.67387576735776
+      },
+      {
+        "contract_month": "2020-09",
+        "entry_date": "2020-03-31",
+        "gross_bp": -2.5000000000005684,
+        "cost_bp": 0.30999520038396927,
+        "net_bp": -2.8099952003845377
+      },
+      {
+        "contract_month": "2020-10",
+        "entry_date": "2020-04-30",
+        "gross_bp": -4.5000000000001705,
+        "cost_bp": 0.30999520038396927,
+        "net_bp": -4.80999520038414
+      },
+      {
+        "contract_month": "2020-11",
+        "entry_date": "2020-05-29",
+        "gross_bp": -5.633333333332757,
+        "cost_bp": 0.30999520038396927,
+        "net_bp": -5.943328533716727
+      },
+      {
+        "contract_month": "2020-12",
+        "entry_date": "2020-06-29",
+        "gross_bp": -5.500000000000682,
+        "cost_bp": 0.30999520038396927,
+        "net_bp": -5.809995200384652
+      },
+      {
+        "contract_month": "2021-01",
+        "entry_date": "2020-07-31",
+        "gross_bp": -5.016129032257766,
+        "cost_bp": 0.30999520038396927,
+        "net_bp": -5.326124232641735
+      },
+      {
+        "contract_month": "2021-02",
+        "entry_date": "2020-08-31",
+        "gross_bp": -2.571428571428669,
+        "cost_bp": 0.30999520038396927,
+        "net_bp": -2.881423771812638
+      },
+      {
+        "contract_month": "2021-03",
+        "entry_date": "2020-09-30",
+        "gross_bp": -0.9677419354829908,
+        "cost_bp": 0.30999520038396927,
+        "net_bp": -1.27773713586696
+      },
+      {
+        "contract_month": "2021-04",
+        "entry_date": "2020-10-30",
+        "gross_bp": -0.40000000000048885,
+        "cost_bp": 0.30999520038396927,
+        "net_bp": -0.7099952003844581
+      },
+      {
+        "contract_month": "2021-05",
+        "entry_date": "2020-11-30",
+        "gross_bp": 1.693548387096655,
+        "cost_bp": 0.30999520038396927,
+        "net_bp": 1.3835531867126858
+      },
+      {
+        "contract_month": "2021-06",
+        "entry_date": "2020-12-31",
+        "gross_bp": -0.30000000000001137,
+        "cost_bp": 0.30999520038396927,
+        "net_bp": -0.6099952003839806
+      },
+      {
+        "contract_month": "2021-07",
+        "entry_date": "2021-01-29",
+        "gross_bp": -2.8064516129035155,
+        "cost_bp": 0.30999520038396927,
+        "net_bp": -3.1164468132874847
+      },
+      {
+        "contract_month": "2021-08",
+        "entry_date": "2021-02-26",
+        "gross_bp": -0.22580645161269786,
+        "cost_bp": 0.30999520038396927,
+        "net_bp": -0.5358016519966671
+      },
+      {
+        "contract_month": "2021-09",
+        "entry_date": "2021-03-31",
+        "gross_bp": 0.5666666666655829,
+        "cost_bp": 0.30999520038396927,
+        "net_bp": 0.2566714662816136
+      },
+      {
+        "contract_month": "2021-10",
+        "entry_date": "2021-04-30",
+        "gross_bp": 1.596774193548356,
+        "cost_bp": 0.30999520038396927,
+        "net_bp": 1.2867789931643867
+      },
+      {
+        "contract_month": "2021-11",
+        "entry_date": "2021-05-28",
+        "gross_bp": 0.0333333333330188,
+        "cost_bp": 0.30999520038396927,
+        "net_bp": -0.27666186705095047
+      },
+      {
+        "contract_month": "2021-12",
+        "entry_date": "2021-06-30",
+        "gross_bp": 1.0322580645166113,
+        "cost_bp": 0.30999520038396927,
+        "net_bp": 0.7222628641326421
+      },
+      {
+        "contract_month": "2022-01",
+        "entry_date": "2021-07-30",
+        "gross_bp": 0.5645161290317446,
+        "cost_bp": 0.30999520038396927,
+        "net_bp": 0.25452092864777537
+      },
+      {
+        "contract_month": "2022-02",
+        "entry_date": "2021-08-31",
+        "gross_bp": 0.0,
+        "cost_bp": 0.30999520038396927,
+        "net_bp": -0.30999520038396927
+      },
+      {
+        "contract_month": "2022-03",
+        "entry_date": "2021-09-30",
+        "gross_bp": -12.096774193548754,
+        "cost_bp": 0.30999520038396927,
+        "net_bp": -12.406769393932723
+      },
+      {
+        "contract_month": "2022-04",
+        "entry_date": "2021-10-29",
+        "gross_bp": -20.000000000000284,
+        "cost_bp": 0.30999520038396927,
+        "net_bp": -20.309995200384254
+      },
+      {
+        "contract_month": "2022-05",
+        "entry_date": "2021-11-30",
+        "gross_bp": -56.54838709677392,
+        "cost_bp": 0.30999520038396927,
+        "net_bp": -56.85838229715789
+      },
+      {
+        "contract_month": "2022-06",
+        "entry_date": "2021-12-31",
+        "gross_bp": -81.49999999999977,
+        "cost_bp": 0.30999520038396927,
+        "net_bp": -81.80999520038374
+      },
+      {
+        "contract_month": "2022-07",
+        "entry_date": "2022-01-31",
+        "gross_bp": -89.58064516128985,
+        "cost_bp": 0.30999520038396927,
+        "net_bp": -89.89064036167382
+      },
+      {
+        "contract_month": "2022-08",
+        "entry_date": "2022-02-28",
+        "gross_bp": -134.00000000000034,
+        "cost_bp": 0.30999520038396927,
+        "net_bp": -134.30999520038432
+      },
+      {
+        "contract_month": "2022-09",
+        "entry_date": "2022-03-31",
+        "gross_bp": -89.50000000000102,
+        "cost_bp": 0.30999520038396927,
+        "net_bp": -89.80999520038499
+      },
+      {
+        "contract_month": "2022-10",
+        "entry_date": "2022-04-29",
+        "gross_bp": -75.49999999999955,
+        "cost_bp": 0.30999520038396927,
+        "net_bp": -75.80999520038351
+      },
+      {
+        "contract_month": "2022-11",
+        "entry_date": "2022-05-31",
+        "gross_bp": -131.49999999999977,
+        "cost_bp": 0.30999520038396927,
+        "net_bp": -131.80999520038375
+      },
+      {
+        "contract_month": "2022-12",
+        "entry_date": "2022-06-30",
+        "gross_bp": -83.41935483871055,
+        "cost_bp": 0.30999520038396927,
+        "net_bp": -83.72935003909451
+      }
+    ]
+  },
+  "sr3_validation": [
+    {
+      "id": "SR3_q1",
+      "horizon_quarters": 1,
+      "nw_lag_unit": "quarters",
+      "n_trades": 16,
+      "mean_net_bp": 1.8041867466672747,
+      "median_net_bp": -0.10206125666815635,
+      "nw_t": 0.9101167878760293,
+      "nw_lag": 2,
+      "nw_se_bp": 1.9823683846968336,
+      "nw_ci_95_bp": [
+        -2.081183891429362,
+        5.689557384763912
+      ],
+      "hit_rate": 0.4375,
+      "mean_gross_bp": 2.154186746667275,
+      "mean_cost_bp": 0.35,
+      "annualized_net_bp": 7.216746986669098,
+      "per_trade_sharpe": 0.2628986286380031
+    },
+    {
+      "id": "SR3_q2",
+      "horizon_quarters": 2,
+      "nw_lag_unit": "quarters",
+      "n_trades": 16,
+      "mean_net_bp": 3.3510617466672907,
+      "median_net_bp": 0.4241276313304013,
+      "nw_t": 0.2477229738087085,
+      "nw_lag": 2,
+      "nw_se_bp": 13.527456477472205,
+      "nw_ci_95_bp": [
+        -23.162265751611294,
+        29.864389244945876
+      ],
+      "hit_rate": 0.625,
+      "mean_gross_bp": 3.701061746667289,
+      "mean_cost_bp": 0.35,
+      "annualized_net_bp": 6.7021234933345815,
+      "per_trade_sharpe": 0.07207657288867941
+    },
+    {
+      "id": "SR3_q3",
+      "horizon_quarters": 3,
+      "nw_lag_unit": "quarters",
+      "n_trades": 16,
+      "mean_net_bp": 0.9135617466673782,
+      "median_net_bp": 2.438305560247295,
+      "nw_t": 0.03148861549303444,
+      "nw_lag": 2,
+      "nw_se_bp": 29.01244568436053,
+      "nw_ci_95_bp": [
+        -55.94978689810378,
+        57.776910391438534
+      ],
+      "hit_rate": 0.625,
+      "mean_gross_bp": 1.2635617466673743,
+      "mean_cost_bp": 0.35,
+      "annualized_net_bp": 1.2180823288898377,
+      "per_trade_sharpe": 0.010635290517296938
+    },
+    {
+      "id": "SR3_q4",
+      "horizon_quarters": 4,
+      "nw_lag_unit": "quarters",
+      "n_trades": 15,
+      "mean_net_bp": 8.727040230425166,
+      "median_net_bp": 3.6499876372633024,
+      "nw_t": 0.19408651376691355,
+      "nw_lag": 3,
+      "nw_se_bp": 44.96469157514899,
+      "nw_ci_95_bp": [
+        -79.40213583281846,
+        96.85621629366878
+      ],
+      "hit_rate": 0.7333333333333333,
+      "mean_gross_bp": 9.077040230425174,
+      "mean_cost_bp": 0.35,
+      "annualized_net_bp": 8.727040230425166,
+      "per_trade_sharpe": 0.07350170238547396
+    }
+  ],
+  "n_variants_evaluated": 29,
+  "trial_registry": {
+    "count_rule": "One row per unique strategy or contrast across windows. H1 n=6 and H-Z5 each count once. Year and window slices, coefficients and audit checks are descriptive.",
+    "n_exploratory": 0,
+    "cells": [
+      {
+        "id": "ZQ_n01",
+        "result_key": "h1.secondary[0]",
+        "family": "development_holm"
+      },
+      {
+        "id": "ZQ_n02",
+        "result_key": "h1.secondary[1]",
+        "family": "development_holm"
+      },
+      {
+        "id": "ZQ_n03",
+        "result_key": "h1.secondary[2]",
+        "family": "development_holm"
+      },
+      {
+        "id": "ZQ_n04",
+        "result_key": "h1.secondary[3]",
+        "family": "development_holm"
+      },
+      {
+        "id": "ZQ_n05",
+        "result_key": "h1.secondary[4]",
+        "family": "development_holm"
+      },
+      {
+        "id": "ZQ_n06",
+        "result_key": "h1.secondary[5]",
+        "family": "development_holm"
+      },
+      {
+        "id": "ZQ_n07",
+        "result_key": "h1.secondary[6]",
+        "family": "development_holm"
+      },
+      {
+        "id": "ZQ_n08",
+        "result_key": "h1.secondary[7]",
+        "family": "development_holm"
+      },
+      {
+        "id": "ZQ_n09",
+        "result_key": "h1.secondary[8]",
+        "family": "development_holm"
+      },
+      {
+        "id": "ZQ_n10",
+        "result_key": "h1.secondary[9]",
+        "family": "development_holm"
+      },
+      {
+        "id": "ZQ_n11",
+        "result_key": "h1.secondary[10]",
+        "family": "development_holm"
+      },
+      {
+        "id": "ZQ_n12",
+        "result_key": "h1.secondary[11]",
+        "family": "development_holm"
+      },
+      {
+        "id": "H-Z1",
+        "result_key": "h1.conditioners.H-Z1",
+        "family": "development_holm"
+      },
+      {
+        "id": "H-Z2",
+        "result_key": "h1.conditioners.H-Z2",
+        "family": "development_holm"
+      },
+      {
+        "id": "H-Z3",
+        "result_key": "h1.conditioners.H-Z3",
+        "family": "development_holm"
+      },
+      {
+        "id": "H-Z4",
+        "result_key": "h1.conditioners.H-Z4",
+        "family": "development_holm"
+      },
+      {
+        "id": "H-Z5",
+        "result_key": "h1.conditioners.H-Z5",
+        "family": "development_holm"
+      },
+      {
+        "id": "ZQ_H2",
+        "result_key": "h2.primary",
+        "family": "primary"
+      },
+      {
+        "id": "H1_cost_1_5_ticks",
+        "result_key": "h1.robustness.H1_cost_1_5_ticks",
+        "family": "robustness"
+      },
+      {
+        "id": "H1_2016_2018_vs_2010_2015",
+        "result_key": "h1.robustness.H1_2016_2018_vs_2010_2015",
+        "family": "robustness"
+      },
+      {
+        "id": "H1_midmonth",
+        "result_key": "h1.robustness.H1_midmonth",
+        "family": "robustness"
+      },
+      {
+        "id": "H-Z1_payroll_t_minus_2",
+        "result_key": "h1.robustness.H-Z1_payroll_t_minus_2",
+        "family": "robustness"
+      },
+      {
+        "id": "H2_cost_1_5_ticks",
+        "result_key": "h2.robustness.H2_cost_1_5_ticks",
+        "family": "robustness"
+      },
+      {
+        "id": "H2_midmonth",
+        "result_key": "h2.robustness.H2_midmonth",
+        "family": "robustness"
+      },
+      {
+        "id": "H2_payroll_t_minus_2",
+        "result_key": "h2.robustness.H2_payroll_t_minus_2",
+        "family": "robustness"
+      },
+      {
+        "id": "SR3_q1",
+        "result_key": "sr3_validation[0]",
+        "family": "validation_sr3"
+      },
+      {
+        "id": "SR3_q2",
+        "result_key": "sr3_validation[1]",
+        "family": "validation_sr3"
+      },
+      {
+        "id": "SR3_q3",
+        "result_key": "sr3_validation[2]",
+        "family": "validation_sr3"
+      },
+      {
+        "id": "SR3_q4",
+        "result_key": "sr3_validation[3]",
+        "family": "validation_sr3"
+      }
+    ]
+  },
+  "excluded_trades": [
+    {
+      "id": "ZQ_H2",
+      "window": "development",
+      "contract_month": "2010-12",
+      "entry_date": "2010-06-30",
+      "reason": "fewer_than_36_settled_trades",
+      "n_train": 0
+    },
+    {
+      "id": "ZQ_H2",
+      "window": "development",
+      "contract_month": "2011-01",
+      "entry_date": "2010-07-30",
+      "reason": "fewer_than_36_settled_trades",
+      "n_train": 0
+    },
+    {
+      "id": "ZQ_H2",
+      "window": "development",
+      "contract_month": "2011-02",
+      "entry_date": "2010-08-31",
+      "reason": "fewer_than_36_settled_trades",
+      "n_train": 0
+    },
+    {
+      "id": "ZQ_H2",
+      "window": "development",
+      "contract_month": "2011-03",
+      "entry_date": "2010-09-30",
+      "reason": "fewer_than_36_settled_trades",
+      "n_train": 0
+    },
+    {
+      "id": "ZQ_H2",
+      "window": "development",
+      "contract_month": "2011-04",
+      "entry_date": "2010-10-29",
+      "reason": "fewer_than_36_settled_trades",
+      "n_train": 0
+    },
+    {
+      "id": "ZQ_H2",
+      "window": "development",
+      "contract_month": "2011-05",
+      "entry_date": "2010-11-30",
+      "reason": "fewer_than_36_settled_trades",
+      "n_train": 0
+    },
+    {
+      "id": "ZQ_H2",
+      "window": "development",
+      "contract_month": "2011-06",
+      "entry_date": "2010-12-31",
+      "reason": "fewer_than_36_settled_trades",
+      "n_train": 0
+    },
+    {
+      "id": "ZQ_H2",
+      "window": "development",
+      "contract_month": "2011-07",
+      "entry_date": "2011-01-31",
+      "reason": "fewer_than_36_settled_trades",
+      "n_train": 1
+    },
+    {
+      "id": "ZQ_H2",
+      "window": "development",
+      "contract_month": "2011-08",
+      "entry_date": "2011-02-28",
+      "reason": "fewer_than_36_settled_trades",
+      "n_train": 2
+    },
+    {
+      "id": "ZQ_H2",
+      "window": "development",
+      "contract_month": "2011-09",
+      "entry_date": "2011-03-31",
+      "reason": "fewer_than_36_settled_trades",
+      "n_train": 3
+    },
+    {
+      "id": "ZQ_H2",
+      "window": "development",
+      "contract_month": "2011-10",
+      "entry_date": "2011-04-29",
+      "reason": "fewer_than_36_settled_trades",
+      "n_train": 4
+    },
+    {
+      "id": "ZQ_H2",
+      "window": "development",
+      "contract_month": "2011-11",
+      "entry_date": "2011-05-31",
+      "reason": "fewer_than_36_settled_trades",
+      "n_train": 5
+    },
+    {
+      "id": "ZQ_H2",
+      "window": "development",
+      "contract_month": "2011-12",
+      "entry_date": "2011-06-30",
+      "reason": "fewer_than_36_settled_trades",
+      "n_train": 6
+    },
+    {
+      "id": "ZQ_H2",
+      "window": "development",
+      "contract_month": "2012-01",
+      "entry_date": "2011-07-29",
+      "reason": "fewer_than_36_settled_trades",
+      "n_train": 7
+    },
+    {
+      "id": "ZQ_H2",
+      "window": "development",
+      "contract_month": "2012-02",
+      "entry_date": "2011-08-31",
+      "reason": "fewer_than_36_settled_trades",
+      "n_train": 8
+    },
+    {
+      "id": "ZQ_H2",
+      "window": "development",
+      "contract_month": "2012-03",
+      "entry_date": "2011-09-30",
+      "reason": "fewer_than_36_settled_trades",
+      "n_train": 9
+    },
+    {
+      "id": "ZQ_H2",
+      "window": "development",
+      "contract_month": "2012-04",
+      "entry_date": "2011-10-31",
+      "reason": "fewer_than_36_settled_trades",
+      "n_train": 10
+    },
+    {
+      "id": "ZQ_H2",
+      "window": "development",
+      "contract_month": "2012-05",
+      "entry_date": "2011-11-30",
+      "reason": "fewer_than_36_settled_trades",
+      "n_train": 11
+    },
+    {
+      "id": "ZQ_H2",
+      "window": "development",
+      "contract_month": "2012-06",
+      "entry_date": "2011-12-30",
+      "reason": "fewer_than_36_settled_trades",
+      "n_train": 12
+    },
+    {
+      "id": "ZQ_H2",
+      "window": "development",
+      "contract_month": "2012-07",
+      "entry_date": "2012-01-31",
+      "reason": "fewer_than_36_settled_trades",
+      "n_train": 13
+    },
+    {
+      "id": "ZQ_H2",
+      "window": "development",
+      "contract_month": "2012-08",
+      "entry_date": "2012-02-29",
+      "reason": "fewer_than_36_settled_trades",
+      "n_train": 14
+    },
+    {
+      "id": "ZQ_H2",
+      "window": "development",
+      "contract_month": "2012-09",
+      "entry_date": "2012-03-30",
+      "reason": "fewer_than_36_settled_trades",
+      "n_train": 15
+    },
+    {
+      "id": "ZQ_H2",
+      "window": "development",
+      "contract_month": "2012-10",
+      "entry_date": "2012-04-30",
+      "reason": "fewer_than_36_settled_trades",
+      "n_train": 16
+    },
+    {
+      "id": "ZQ_H2",
+      "window": "development",
+      "contract_month": "2012-11",
+      "entry_date": "2012-05-31",
+      "reason": "fewer_than_36_settled_trades",
+      "n_train": 17
+    },
+    {
+      "id": "ZQ_H2",
+      "window": "development",
+      "contract_month": "2012-12",
+      "entry_date": "2012-06-29",
+      "reason": "fewer_than_36_settled_trades",
+      "n_train": 18
+    },
+    {
+      "id": "ZQ_H2",
+      "window": "development",
+      "contract_month": "2013-01",
+      "entry_date": "2012-07-31",
+      "reason": "fewer_than_36_settled_trades",
+      "n_train": 19
+    },
+    {
+      "id": "ZQ_H2",
+      "window": "development",
+      "contract_month": "2013-02",
+      "entry_date": "2012-08-31",
+      "reason": "fewer_than_36_settled_trades",
+      "n_train": 20
+    },
+    {
+      "id": "ZQ_H2",
+      "window": "development",
+      "contract_month": "2013-03",
+      "entry_date": "2012-09-28",
+      "reason": "fewer_than_36_settled_trades",
+      "n_train": 21
+    },
+    {
+      "id": "ZQ_H2",
+      "window": "development",
+      "contract_month": "2013-04",
+      "entry_date": "2012-10-31",
+      "reason": "fewer_than_36_settled_trades",
+      "n_train": 22
+    },
+    {
+      "id": "ZQ_H2",
+      "window": "development",
+      "contract_month": "2013-05",
+      "entry_date": "2012-11-30",
+      "reason": "fewer_than_36_settled_trades",
+      "n_train": 23
+    },
+    {
+      "id": "ZQ_H2",
+      "window": "development",
+      "contract_month": "2013-06",
+      "entry_date": "2012-12-31",
+      "reason": "fewer_than_36_settled_trades",
+      "n_train": 24
+    },
+    {
+      "id": "ZQ_H2",
+      "window": "development",
+      "contract_month": "2013-07",
+      "entry_date": "2013-01-31",
+      "reason": "fewer_than_36_settled_trades",
+      "n_train": 25
+    },
+    {
+      "id": "ZQ_H2",
+      "window": "development",
+      "contract_month": "2013-08",
+      "entry_date": "2013-02-28",
+      "reason": "fewer_than_36_settled_trades",
+      "n_train": 26
+    },
+    {
+      "id": "ZQ_H2",
+      "window": "development",
+      "contract_month": "2013-09",
+      "entry_date": "2013-03-29",
+      "reason": "fewer_than_36_settled_trades",
+      "n_train": 27
+    },
+    {
+      "id": "ZQ_H2",
+      "window": "development",
+      "contract_month": "2013-10",
+      "entry_date": "2013-04-30",
+      "reason": "fewer_than_36_settled_trades",
+      "n_train": 28
+    },
+    {
+      "id": "ZQ_H2",
+      "window": "development",
+      "contract_month": "2013-11",
+      "entry_date": "2013-05-31",
+      "reason": "fewer_than_36_settled_trades",
+      "n_train": 29
+    },
+    {
+      "id": "ZQ_H2",
+      "window": "development",
+      "contract_month": "2013-12",
+      "entry_date": "2013-06-28",
+      "reason": "fewer_than_36_settled_trades",
+      "n_train": 30
+    },
+    {
+      "id": "ZQ_H2",
+      "window": "development",
+      "contract_month": "2014-01",
+      "entry_date": "2013-07-31",
+      "reason": "fewer_than_36_settled_trades",
+      "n_train": 31
+    },
+    {
+      "id": "ZQ_H2",
+      "window": "development",
+      "contract_month": "2014-02",
+      "entry_date": "2013-08-30",
+      "reason": "fewer_than_36_settled_trades",
+      "n_train": 32
+    },
+    {
+      "id": "ZQ_H2",
+      "window": "development",
+      "contract_month": "2014-03",
+      "entry_date": "2013-09-30",
+      "reason": "fewer_than_36_settled_trades",
+      "n_train": 33
+    },
+    {
+      "id": "ZQ_H2",
+      "window": "development",
+      "contract_month": "2014-04",
+      "entry_date": "2013-10-31",
+      "reason": "fewer_than_36_settled_trades",
+      "n_train": 34
+    },
+    {
+      "id": "ZQ_H2",
+      "window": "development",
+      "contract_month": "2014-05",
+      "entry_date": "2013-11-29",
+      "reason": "fewer_than_36_settled_trades",
+      "n_train": 35
+    },
+    {
+      "id": "ZQ_n07",
+      "window": "development",
+      "contract_month": "2010-12",
+      "entry_date": null,
+      "reason": "no_product_session_in_entry_month",
+      "entry_month": "2010-05"
+    },
+    {
+      "id": "ZQ_n08",
+      "window": "development",
+      "contract_month": "2010-12",
+      "entry_date": null,
+      "reason": "no_product_session_in_entry_month",
+      "entry_month": "2010-04"
+    },
+    {
+      "id": "ZQ_n08",
+      "window": "development",
+      "contract_month": "2011-01",
+      "entry_date": null,
+      "reason": "no_product_session_in_entry_month",
+      "entry_month": "2010-05"
+    },
+    {
+      "id": "ZQ_n09",
+      "window": "development",
+      "contract_month": "2010-12",
+      "entry_date": null,
+      "reason": "no_product_session_in_entry_month",
+      "entry_month": "2010-03"
+    },
+    {
+      "id": "ZQ_n09",
+      "window": "development",
+      "contract_month": "2011-01",
+      "entry_date": null,
+      "reason": "no_product_session_in_entry_month",
+      "entry_month": "2010-04"
+    },
+    {
+      "id": "ZQ_n09",
+      "window": "development",
+      "contract_month": "2011-02",
+      "entry_date": null,
+      "reason": "no_product_session_in_entry_month",
+      "entry_month": "2010-05"
+    },
+    {
+      "id": "ZQ_n10",
+      "window": "development",
+      "contract_month": "2010-12",
+      "entry_date": null,
+      "reason": "no_product_session_in_entry_month",
+      "entry_month": "2010-02"
+    },
+    {
+      "id": "ZQ_n10",
+      "window": "development",
+      "contract_month": "2011-01",
+      "entry_date": null,
+      "reason": "no_product_session_in_entry_month",
+      "entry_month": "2010-03"
+    },
+    {
+      "id": "ZQ_n10",
+      "window": "development",
+      "contract_month": "2011-02",
+      "entry_date": null,
+      "reason": "no_product_session_in_entry_month",
+      "entry_month": "2010-04"
+    },
+    {
+      "id": "ZQ_n10",
+      "window": "development",
+      "contract_month": "2011-03",
+      "entry_date": null,
+      "reason": "no_product_session_in_entry_month",
+      "entry_month": "2010-05"
+    },
+    {
+      "id": "ZQ_n11",
+      "window": "development",
+      "contract_month": "2010-12",
+      "entry_date": null,
+      "reason": "no_product_session_in_entry_month",
+      "entry_month": "2010-01"
+    },
+    {
+      "id": "ZQ_n11",
+      "window": "development",
+      "contract_month": "2011-01",
+      "entry_date": null,
+      "reason": "no_product_session_in_entry_month",
+      "entry_month": "2010-02"
+    },
+    {
+      "id": "ZQ_n11",
+      "window": "development",
+      "contract_month": "2011-02",
+      "entry_date": null,
+      "reason": "no_product_session_in_entry_month",
+      "entry_month": "2010-03"
+    },
+    {
+      "id": "ZQ_n11",
+      "window": "development",
+      "contract_month": "2011-03",
+      "entry_date": null,
+      "reason": "no_product_session_in_entry_month",
+      "entry_month": "2010-04"
+    },
+    {
+      "id": "ZQ_n11",
+      "window": "development",
+      "contract_month": "2011-04",
+      "entry_date": null,
+      "reason": "no_product_session_in_entry_month",
+      "entry_month": "2010-05"
+    },
+    {
+      "id": "ZQ_n12",
+      "window": "development",
+      "contract_month": "2010-12",
+      "entry_date": null,
+      "reason": "no_product_session_in_entry_month",
+      "entry_month": "2009-12"
+    },
+    {
+      "id": "ZQ_n12",
+      "window": "development",
+      "contract_month": "2011-01",
+      "entry_date": null,
+      "reason": "no_product_session_in_entry_month",
+      "entry_month": "2010-01"
+    },
+    {
+      "id": "ZQ_n12",
+      "window": "development",
+      "contract_month": "2011-02",
+      "entry_date": null,
+      "reason": "no_product_session_in_entry_month",
+      "entry_month": "2010-02"
+    },
+    {
+      "id": "ZQ_n12",
+      "window": "development",
+      "contract_month": "2011-03",
+      "entry_date": null,
+      "reason": "no_product_session_in_entry_month",
+      "entry_month": "2010-03"
+    },
+    {
+      "id": "ZQ_n12",
+      "window": "development",
+      "contract_month": "2011-04",
+      "entry_date": null,
+      "reason": "no_product_session_in_entry_month",
+      "entry_month": "2010-04"
+    },
+    {
+      "id": "ZQ_n12",
+      "window": "development",
+      "contract_month": "2011-05",
+      "entry_date": null,
+      "reason": "no_product_session_in_entry_month",
+      "entry_month": "2010-05"
+    },
+    {
+      "id": "H-Z1",
+      "window": "development",
+      "contract_month": "2010-12",
+      "entry_date": "2010-06-30",
+      "reason": "unavailable_payroll_or_no_earlier_settled_history"
+    },
+    {
+      "id": "H-Z1",
+      "window": "development",
+      "contract_month": "2011-01",
+      "entry_date": "2010-07-30",
+      "reason": "unavailable_payroll_or_no_earlier_settled_history"
+    },
+    {
+      "id": "H-Z1",
+      "window": "development",
+      "contract_month": "2011-02",
+      "entry_date": "2010-08-31",
+      "reason": "unavailable_payroll_or_no_earlier_settled_history"
+    },
+    {
+      "id": "H-Z1",
+      "window": "development",
+      "contract_month": "2011-03",
+      "entry_date": "2010-09-30",
+      "reason": "unavailable_payroll_or_no_earlier_settled_history"
+    },
+    {
+      "id": "H-Z1",
+      "window": "development",
+      "contract_month": "2011-04",
+      "entry_date": "2010-10-29",
+      "reason": "unavailable_payroll_or_no_earlier_settled_history"
+    },
+    {
+      "id": "H-Z1",
+      "window": "development",
+      "contract_month": "2011-05",
+      "entry_date": "2010-11-30",
+      "reason": "unavailable_payroll_or_no_earlier_settled_history"
+    },
+    {
+      "id": "H-Z1",
+      "window": "development",
+      "contract_month": "2011-06",
+      "entry_date": "2010-12-31",
+      "reason": "unavailable_payroll_or_no_earlier_settled_history"
+    },
+    {
+      "id": "H-Z2",
+      "window": "development",
+      "contract_month": "2010-12",
+      "entry_date": "2010-06-30",
+      "reason": "no_earlier_settled_history"
+    },
+    {
+      "id": "H-Z2",
+      "window": "development",
+      "contract_month": "2011-01",
+      "entry_date": "2010-07-30",
+      "reason": "no_earlier_settled_history"
+    },
+    {
+      "id": "H-Z2",
+      "window": "development",
+      "contract_month": "2011-02",
+      "entry_date": "2010-08-31",
+      "reason": "no_earlier_settled_history"
+    },
+    {
+      "id": "H-Z2",
+      "window": "development",
+      "contract_month": "2011-03",
+      "entry_date": "2010-09-30",
+      "reason": "no_earlier_settled_history"
+    },
+    {
+      "id": "H-Z2",
+      "window": "development",
+      "contract_month": "2011-04",
+      "entry_date": "2010-10-29",
+      "reason": "no_earlier_settled_history"
+    },
+    {
+      "id": "H-Z2",
+      "window": "development",
+      "contract_month": "2011-05",
+      "entry_date": "2010-11-30",
+      "reason": "no_earlier_settled_history"
+    },
+    {
+      "id": "H-Z2",
+      "window": "development",
+      "contract_month": "2011-06",
+      "entry_date": "2010-12-31",
+      "reason": "no_earlier_settled_history"
+    },
+    {
+      "id": "H-Z4",
+      "window": "development",
+      "contract_month": "2010-12",
+      "entry_date": "2010-06-30",
+      "reason": "missing_f1_entry_or_six_month_prior_settlement"
+    },
+    {
+      "id": "H-Z4",
+      "window": "development",
+      "contract_month": "2011-01",
+      "entry_date": "2010-07-30",
+      "reason": "missing_f1_entry_or_six_month_prior_settlement"
+    },
+    {
+      "id": "H-Z4",
+      "window": "development",
+      "contract_month": "2011-02",
+      "entry_date": "2010-08-31",
+      "reason": "missing_f1_entry_or_six_month_prior_settlement"
+    },
+    {
+      "id": "H-Z4",
+      "window": "development",
+      "contract_month": "2011-03",
+      "entry_date": "2010-09-30",
+      "reason": "missing_f1_entry_or_six_month_prior_settlement"
+    },
+    {
+      "id": "H-Z4",
+      "window": "development",
+      "contract_month": "2011-04",
+      "entry_date": "2010-10-29",
+      "reason": "missing_f1_entry_or_six_month_prior_settlement"
+    },
+    {
+      "id": "H-Z4",
+      "window": "development",
+      "contract_month": "2011-05",
+      "entry_date": "2010-11-30",
+      "reason": "missing_f1_entry_or_six_month_prior_settlement"
+    },
+    {
+      "id": "H2_cost_1_5_ticks",
+      "window": "development",
+      "contract_month": "2010-12",
+      "entry_date": "2010-06-30",
+      "reason": "fewer_than_36_settled_trades",
+      "n_train": 0
+    },
+    {
+      "id": "H2_cost_1_5_ticks",
+      "window": "development",
+      "contract_month": "2011-01",
+      "entry_date": "2010-07-30",
+      "reason": "fewer_than_36_settled_trades",
+      "n_train": 0
+    },
+    {
+      "id": "H2_cost_1_5_ticks",
+      "window": "development",
+      "contract_month": "2011-02",
+      "entry_date": "2010-08-31",
+      "reason": "fewer_than_36_settled_trades",
+      "n_train": 0
+    },
+    {
+      "id": "H2_cost_1_5_ticks",
+      "window": "development",
+      "contract_month": "2011-03",
+      "entry_date": "2010-09-30",
+      "reason": "fewer_than_36_settled_trades",
+      "n_train": 0
+    },
+    {
+      "id": "H2_cost_1_5_ticks",
+      "window": "development",
+      "contract_month": "2011-04",
+      "entry_date": "2010-10-29",
+      "reason": "fewer_than_36_settled_trades",
+      "n_train": 0
+    },
+    {
+      "id": "H2_cost_1_5_ticks",
+      "window": "development",
+      "contract_month": "2011-05",
+      "entry_date": "2010-11-30",
+      "reason": "fewer_than_36_settled_trades",
+      "n_train": 0
+    },
+    {
+      "id": "H2_cost_1_5_ticks",
+      "window": "development",
+      "contract_month": "2011-06",
+      "entry_date": "2010-12-31",
+      "reason": "fewer_than_36_settled_trades",
+      "n_train": 0
+    },
+    {
+      "id": "H2_cost_1_5_ticks",
+      "window": "development",
+      "contract_month": "2011-07",
+      "entry_date": "2011-01-31",
+      "reason": "fewer_than_36_settled_trades",
+      "n_train": 1
+    },
+    {
+      "id": "H2_cost_1_5_ticks",
+      "window": "development",
+      "contract_month": "2011-08",
+      "entry_date": "2011-02-28",
+      "reason": "fewer_than_36_settled_trades",
+      "n_train": 2
+    },
+    {
+      "id": "H2_cost_1_5_ticks",
+      "window": "development",
+      "contract_month": "2011-09",
+      "entry_date": "2011-03-31",
+      "reason": "fewer_than_36_settled_trades",
+      "n_train": 3
+    },
+    {
+      "id": "H2_cost_1_5_ticks",
+      "window": "development",
+      "contract_month": "2011-10",
+      "entry_date": "2011-04-29",
+      "reason": "fewer_than_36_settled_trades",
+      "n_train": 4
+    },
+    {
+      "id": "H2_cost_1_5_ticks",
+      "window": "development",
+      "contract_month": "2011-11",
+      "entry_date": "2011-05-31",
+      "reason": "fewer_than_36_settled_trades",
+      "n_train": 5
+    },
+    {
+      "id": "H2_cost_1_5_ticks",
+      "window": "development",
+      "contract_month": "2011-12",
+      "entry_date": "2011-06-30",
+      "reason": "fewer_than_36_settled_trades",
+      "n_train": 6
+    },
+    {
+      "id": "H2_cost_1_5_ticks",
+      "window": "development",
+      "contract_month": "2012-01",
+      "entry_date": "2011-07-29",
+      "reason": "fewer_than_36_settled_trades",
+      "n_train": 7
+    },
+    {
+      "id": "H2_cost_1_5_ticks",
+      "window": "development",
+      "contract_month": "2012-02",
+      "entry_date": "2011-08-31",
+      "reason": "fewer_than_36_settled_trades",
+      "n_train": 8
+    },
+    {
+      "id": "H2_cost_1_5_ticks",
+      "window": "development",
+      "contract_month": "2012-03",
+      "entry_date": "2011-09-30",
+      "reason": "fewer_than_36_settled_trades",
+      "n_train": 9
+    },
+    {
+      "id": "H2_cost_1_5_ticks",
+      "window": "development",
+      "contract_month": "2012-04",
+      "entry_date": "2011-10-31",
+      "reason": "fewer_than_36_settled_trades",
+      "n_train": 10
+    },
+    {
+      "id": "H2_cost_1_5_ticks",
+      "window": "development",
+      "contract_month": "2012-05",
+      "entry_date": "2011-11-30",
+      "reason": "fewer_than_36_settled_trades",
+      "n_train": 11
+    },
+    {
+      "id": "H2_cost_1_5_ticks",
+      "window": "development",
+      "contract_month": "2012-06",
+      "entry_date": "2011-12-30",
+      "reason": "fewer_than_36_settled_trades",
+      "n_train": 12
+    },
+    {
+      "id": "H2_cost_1_5_ticks",
+      "window": "development",
+      "contract_month": "2012-07",
+      "entry_date": "2012-01-31",
+      "reason": "fewer_than_36_settled_trades",
+      "n_train": 13
+    },
+    {
+      "id": "H2_cost_1_5_ticks",
+      "window": "development",
+      "contract_month": "2012-08",
+      "entry_date": "2012-02-29",
+      "reason": "fewer_than_36_settled_trades",
+      "n_train": 14
+    },
+    {
+      "id": "H2_cost_1_5_ticks",
+      "window": "development",
+      "contract_month": "2012-09",
+      "entry_date": "2012-03-30",
+      "reason": "fewer_than_36_settled_trades",
+      "n_train": 15
+    },
+    {
+      "id": "H2_cost_1_5_ticks",
+      "window": "development",
+      "contract_month": "2012-10",
+      "entry_date": "2012-04-30",
+      "reason": "fewer_than_36_settled_trades",
+      "n_train": 16
+    },
+    {
+      "id": "H2_cost_1_5_ticks",
+      "window": "development",
+      "contract_month": "2012-11",
+      "entry_date": "2012-05-31",
+      "reason": "fewer_than_36_settled_trades",
+      "n_train": 17
+    },
+    {
+      "id": "H2_cost_1_5_ticks",
+      "window": "development",
+      "contract_month": "2012-12",
+      "entry_date": "2012-06-29",
+      "reason": "fewer_than_36_settled_trades",
+      "n_train": 18
+    },
+    {
+      "id": "H2_cost_1_5_ticks",
+      "window": "development",
+      "contract_month": "2013-01",
+      "entry_date": "2012-07-31",
+      "reason": "fewer_than_36_settled_trades",
+      "n_train": 19
+    },
+    {
+      "id": "H2_cost_1_5_ticks",
+      "window": "development",
+      "contract_month": "2013-02",
+      "entry_date": "2012-08-31",
+      "reason": "fewer_than_36_settled_trades",
+      "n_train": 20
+    },
+    {
+      "id": "H2_cost_1_5_ticks",
+      "window": "development",
+      "contract_month": "2013-03",
+      "entry_date": "2012-09-28",
+      "reason": "fewer_than_36_settled_trades",
+      "n_train": 21
+    },
+    {
+      "id": "H2_cost_1_5_ticks",
+      "window": "development",
+      "contract_month": "2013-04",
+      "entry_date": "2012-10-31",
+      "reason": "fewer_than_36_settled_trades",
+      "n_train": 22
+    },
+    {
+      "id": "H2_cost_1_5_ticks",
+      "window": "development",
+      "contract_month": "2013-05",
+      "entry_date": "2012-11-30",
+      "reason": "fewer_than_36_settled_trades",
+      "n_train": 23
+    },
+    {
+      "id": "H2_cost_1_5_ticks",
+      "window": "development",
+      "contract_month": "2013-06",
+      "entry_date": "2012-12-31",
+      "reason": "fewer_than_36_settled_trades",
+      "n_train": 24
+    },
+    {
+      "id": "H2_cost_1_5_ticks",
+      "window": "development",
+      "contract_month": "2013-07",
+      "entry_date": "2013-01-31",
+      "reason": "fewer_than_36_settled_trades",
+      "n_train": 25
+    },
+    {
+      "id": "H2_cost_1_5_ticks",
+      "window": "development",
+      "contract_month": "2013-08",
+      "entry_date": "2013-02-28",
+      "reason": "fewer_than_36_settled_trades",
+      "n_train": 26
+    },
+    {
+      "id": "H2_cost_1_5_ticks",
+      "window": "development",
+      "contract_month": "2013-09",
+      "entry_date": "2013-03-29",
+      "reason": "fewer_than_36_settled_trades",
+      "n_train": 27
+    },
+    {
+      "id": "H2_cost_1_5_ticks",
+      "window": "development",
+      "contract_month": "2013-10",
+      "entry_date": "2013-04-30",
+      "reason": "fewer_than_36_settled_trades",
+      "n_train": 28
+    },
+    {
+      "id": "H2_cost_1_5_ticks",
+      "window": "development",
+      "contract_month": "2013-11",
+      "entry_date": "2013-05-31",
+      "reason": "fewer_than_36_settled_trades",
+      "n_train": 29
+    },
+    {
+      "id": "H2_cost_1_5_ticks",
+      "window": "development",
+      "contract_month": "2013-12",
+      "entry_date": "2013-06-28",
+      "reason": "fewer_than_36_settled_trades",
+      "n_train": 30
+    },
+    {
+      "id": "H2_cost_1_5_ticks",
+      "window": "development",
+      "contract_month": "2014-01",
+      "entry_date": "2013-07-31",
+      "reason": "fewer_than_36_settled_trades",
+      "n_train": 31
+    },
+    {
+      "id": "H2_cost_1_5_ticks",
+      "window": "development",
+      "contract_month": "2014-02",
+      "entry_date": "2013-08-30",
+      "reason": "fewer_than_36_settled_trades",
+      "n_train": 32
+    },
+    {
+      "id": "H2_cost_1_5_ticks",
+      "window": "development",
+      "contract_month": "2014-03",
+      "entry_date": "2013-09-30",
+      "reason": "fewer_than_36_settled_trades",
+      "n_train": 33
+    },
+    {
+      "id": "H2_cost_1_5_ticks",
+      "window": "development",
+      "contract_month": "2014-04",
+      "entry_date": "2013-10-31",
+      "reason": "fewer_than_36_settled_trades",
+      "n_train": 34
+    },
+    {
+      "id": "H2_cost_1_5_ticks",
+      "window": "development",
+      "contract_month": "2014-05",
+      "entry_date": "2013-11-29",
+      "reason": "fewer_than_36_settled_trades",
+      "n_train": 35
+    },
+    {
+      "id": "H2_midmonth",
+      "window": "development",
+      "contract_month": "2010-12",
+      "entry_date": "2010-06-15",
+      "reason": "fewer_than_36_settled_trades",
+      "n_train": 0
+    },
+    {
+      "id": "H2_midmonth",
+      "window": "development",
+      "contract_month": "2011-01",
+      "entry_date": "2010-07-15",
+      "reason": "fewer_than_36_settled_trades",
+      "n_train": 0
+    },
+    {
+      "id": "H2_midmonth",
+      "window": "development",
+      "contract_month": "2011-02",
+      "entry_date": "2010-08-13",
+      "reason": "fewer_than_36_settled_trades",
+      "n_train": 0
+    },
+    {
+      "id": "H2_midmonth",
+      "window": "development",
+      "contract_month": "2011-03",
+      "entry_date": "2010-09-15",
+      "reason": "fewer_than_36_settled_trades",
+      "n_train": 0
+    },
+    {
+      "id": "H2_midmonth",
+      "window": "development",
+      "contract_month": "2011-04",
+      "entry_date": "2010-10-15",
+      "reason": "fewer_than_36_settled_trades",
+      "n_train": 0
+    },
+    {
+      "id": "H2_midmonth",
+      "window": "development",
+      "contract_month": "2011-05",
+      "entry_date": "2010-11-15",
+      "reason": "fewer_than_36_settled_trades",
+      "n_train": 0
+    },
+    {
+      "id": "H2_midmonth",
+      "window": "development",
+      "contract_month": "2011-06",
+      "entry_date": "2010-12-15",
+      "reason": "fewer_than_36_settled_trades",
+      "n_train": 0
+    },
+    {
+      "id": "H2_midmonth",
+      "window": "development",
+      "contract_month": "2011-07",
+      "entry_date": "2011-01-14",
+      "reason": "fewer_than_36_settled_trades",
+      "n_train": 1
+    },
+    {
+      "id": "H2_midmonth",
+      "window": "development",
+      "contract_month": "2011-08",
+      "entry_date": "2011-02-15",
+      "reason": "fewer_than_36_settled_trades",
+      "n_train": 2
+    },
+    {
+      "id": "H2_midmonth",
+      "window": "development",
+      "contract_month": "2011-09",
+      "entry_date": "2011-03-15",
+      "reason": "fewer_than_36_settled_trades",
+      "n_train": 3
+    },
+    {
+      "id": "H2_midmonth",
+      "window": "development",
+      "contract_month": "2011-10",
+      "entry_date": "2011-04-15",
+      "reason": "fewer_than_36_settled_trades",
+      "n_train": 4
+    },
+    {
+      "id": "H2_midmonth",
+      "window": "development",
+      "contract_month": "2011-11",
+      "entry_date": "2011-05-13",
+      "reason": "fewer_than_36_settled_trades",
+      "n_train": 5
+    },
+    {
+      "id": "H2_midmonth",
+      "window": "development",
+      "contract_month": "2011-12",
+      "entry_date": "2011-06-15",
+      "reason": "fewer_than_36_settled_trades",
+      "n_train": 6
+    },
+    {
+      "id": "H2_midmonth",
+      "window": "development",
+      "contract_month": "2012-01",
+      "entry_date": "2011-07-15",
+      "reason": "fewer_than_36_settled_trades",
+      "n_train": 7
+    },
+    {
+      "id": "H2_midmonth",
+      "window": "development",
+      "contract_month": "2012-02",
+      "entry_date": "2011-08-15",
+      "reason": "fewer_than_36_settled_trades",
+      "n_train": 8
+    },
+    {
+      "id": "H2_midmonth",
+      "window": "development",
+      "contract_month": "2012-03",
+      "entry_date": "2011-09-15",
+      "reason": "fewer_than_36_settled_trades",
+      "n_train": 9
+    },
+    {
+      "id": "H2_midmonth",
+      "window": "development",
+      "contract_month": "2012-04",
+      "entry_date": "2011-10-14",
+      "reason": "fewer_than_36_settled_trades",
+      "n_train": 10
+    },
+    {
+      "id": "H2_midmonth",
+      "window": "development",
+      "contract_month": "2012-05",
+      "entry_date": "2011-11-15",
+      "reason": "fewer_than_36_settled_trades",
+      "n_train": 11
+    },
+    {
+      "id": "H2_midmonth",
+      "window": "development",
+      "contract_month": "2012-06",
+      "entry_date": "2011-12-15",
+      "reason": "fewer_than_36_settled_trades",
+      "n_train": 12
+    },
+    {
+      "id": "H2_midmonth",
+      "window": "development",
+      "contract_month": "2012-07",
+      "entry_date": "2012-01-13",
+      "reason": "fewer_than_36_settled_trades",
+      "n_train": 13
+    },
+    {
+      "id": "H2_midmonth",
+      "window": "development",
+      "contract_month": "2012-08",
+      "entry_date": "2012-02-15",
+      "reason": "fewer_than_36_settled_trades",
+      "n_train": 14
+    },
+    {
+      "id": "H2_midmonth",
+      "window": "development",
+      "contract_month": "2012-09",
+      "entry_date": "2012-03-15",
+      "reason": "fewer_than_36_settled_trades",
+      "n_train": 15
+    },
+    {
+      "id": "H2_midmonth",
+      "window": "development",
+      "contract_month": "2012-10",
+      "entry_date": "2012-04-13",
+      "reason": "fewer_than_36_settled_trades",
+      "n_train": 16
+    },
+    {
+      "id": "H2_midmonth",
+      "window": "development",
+      "contract_month": "2012-11",
+      "entry_date": "2012-05-15",
+      "reason": "fewer_than_36_settled_trades",
+      "n_train": 17
+    },
+    {
+      "id": "H2_midmonth",
+      "window": "development",
+      "contract_month": "2012-12",
+      "entry_date": "2012-06-15",
+      "reason": "fewer_than_36_settled_trades",
+      "n_train": 18
+    },
+    {
+      "id": "H2_midmonth",
+      "window": "development",
+      "contract_month": "2013-01",
+      "entry_date": "2012-07-13",
+      "reason": "fewer_than_36_settled_trades",
+      "n_train": 19
+    },
+    {
+      "id": "H2_midmonth",
+      "window": "development",
+      "contract_month": "2013-02",
+      "entry_date": "2012-08-15",
+      "reason": "fewer_than_36_settled_trades",
+      "n_train": 20
+    },
+    {
+      "id": "H2_midmonth",
+      "window": "development",
+      "contract_month": "2013-03",
+      "entry_date": "2012-09-14",
+      "reason": "fewer_than_36_settled_trades",
+      "n_train": 21
+    },
+    {
+      "id": "H2_midmonth",
+      "window": "development",
+      "contract_month": "2013-04",
+      "entry_date": "2012-10-15",
+      "reason": "fewer_than_36_settled_trades",
+      "n_train": 22
+    },
+    {
+      "id": "H2_midmonth",
+      "window": "development",
+      "contract_month": "2013-05",
+      "entry_date": "2012-11-15",
+      "reason": "fewer_than_36_settled_trades",
+      "n_train": 23
+    },
+    {
+      "id": "H2_midmonth",
+      "window": "development",
+      "contract_month": "2013-06",
+      "entry_date": "2012-12-14",
+      "reason": "fewer_than_36_settled_trades",
+      "n_train": 24
+    },
+    {
+      "id": "H2_midmonth",
+      "window": "development",
+      "contract_month": "2013-07",
+      "entry_date": "2013-01-15",
+      "reason": "fewer_than_36_settled_trades",
+      "n_train": 25
+    },
+    {
+      "id": "H2_midmonth",
+      "window": "development",
+      "contract_month": "2013-08",
+      "entry_date": "2013-02-15",
+      "reason": "fewer_than_36_settled_trades",
+      "n_train": 26
+    },
+    {
+      "id": "H2_midmonth",
+      "window": "development",
+      "contract_month": "2013-09",
+      "entry_date": "2013-03-15",
+      "reason": "fewer_than_36_settled_trades",
+      "n_train": 27
+    },
+    {
+      "id": "H2_midmonth",
+      "window": "development",
+      "contract_month": "2013-10",
+      "entry_date": "2013-04-15",
+      "reason": "fewer_than_36_settled_trades",
+      "n_train": 28
+    },
+    {
+      "id": "H2_midmonth",
+      "window": "development",
+      "contract_month": "2013-11",
+      "entry_date": "2013-05-15",
+      "reason": "fewer_than_36_settled_trades",
+      "n_train": 29
+    },
+    {
+      "id": "H2_midmonth",
+      "window": "development",
+      "contract_month": "2013-12",
+      "entry_date": "2013-06-14",
+      "reason": "fewer_than_36_settled_trades",
+      "n_train": 30
+    },
+    {
+      "id": "H2_midmonth",
+      "window": "development",
+      "contract_month": "2014-01",
+      "entry_date": "2013-07-15",
+      "reason": "fewer_than_36_settled_trades",
+      "n_train": 31
+    },
+    {
+      "id": "H2_midmonth",
+      "window": "development",
+      "contract_month": "2014-02",
+      "entry_date": "2013-08-15",
+      "reason": "fewer_than_36_settled_trades",
+      "n_train": 32
+    },
+    {
+      "id": "H2_midmonth",
+      "window": "development",
+      "contract_month": "2014-03",
+      "entry_date": "2013-09-13",
+      "reason": "fewer_than_36_settled_trades",
+      "n_train": 33
+    },
+    {
+      "id": "H2_midmonth",
+      "window": "development",
+      "contract_month": "2014-04",
+      "entry_date": "2013-10-15",
+      "reason": "payroll_reference_not_yet_released",
+      "payroll_release_date": "2013-10-22"
+    },
+    {
+      "id": "H2_midmonth",
+      "window": "development",
+      "contract_month": "2014-05",
+      "entry_date": "2013-11-15",
+      "reason": "fewer_than_36_settled_trades",
+      "n_train": 35
+    },
+    {
+      "id": "H2_payroll_t_minus_2",
+      "window": "development",
+      "contract_month": "2010-12",
+      "entry_date": "2010-06-30",
+      "reason": "fewer_than_36_settled_trades",
+      "n_train": 0
+    },
+    {
+      "id": "H2_payroll_t_minus_2",
+      "window": "development",
+      "contract_month": "2011-01",
+      "entry_date": "2010-07-30",
+      "reason": "fewer_than_36_settled_trades",
+      "n_train": 0
+    },
+    {
+      "id": "H2_payroll_t_minus_2",
+      "window": "development",
+      "contract_month": "2011-02",
+      "entry_date": "2010-08-31",
+      "reason": "fewer_than_36_settled_trades",
+      "n_train": 0
+    },
+    {
+      "id": "H2_payroll_t_minus_2",
+      "window": "development",
+      "contract_month": "2011-03",
+      "entry_date": "2010-09-30",
+      "reason": "fewer_than_36_settled_trades",
+      "n_train": 0
+    },
+    {
+      "id": "H2_payroll_t_minus_2",
+      "window": "development",
+      "contract_month": "2011-04",
+      "entry_date": "2010-10-29",
+      "reason": "fewer_than_36_settled_trades",
+      "n_train": 0
+    },
+    {
+      "id": "H2_payroll_t_minus_2",
+      "window": "development",
+      "contract_month": "2011-05",
+      "entry_date": "2010-11-30",
+      "reason": "fewer_than_36_settled_trades",
+      "n_train": 0
+    },
+    {
+      "id": "H2_payroll_t_minus_2",
+      "window": "development",
+      "contract_month": "2011-06",
+      "entry_date": "2010-12-31",
+      "reason": "fewer_than_36_settled_trades",
+      "n_train": 0
+    },
+    {
+      "id": "H2_payroll_t_minus_2",
+      "window": "development",
+      "contract_month": "2011-07",
+      "entry_date": "2011-01-31",
+      "reason": "fewer_than_36_settled_trades",
+      "n_train": 1
+    },
+    {
+      "id": "H2_payroll_t_minus_2",
+      "window": "development",
+      "contract_month": "2011-08",
+      "entry_date": "2011-02-28",
+      "reason": "fewer_than_36_settled_trades",
+      "n_train": 2
+    },
+    {
+      "id": "H2_payroll_t_minus_2",
+      "window": "development",
+      "contract_month": "2011-09",
+      "entry_date": "2011-03-31",
+      "reason": "fewer_than_36_settled_trades",
+      "n_train": 3
+    },
+    {
+      "id": "H2_payroll_t_minus_2",
+      "window": "development",
+      "contract_month": "2011-10",
+      "entry_date": "2011-04-29",
+      "reason": "fewer_than_36_settled_trades",
+      "n_train": 4
+    },
+    {
+      "id": "H2_payroll_t_minus_2",
+      "window": "development",
+      "contract_month": "2011-11",
+      "entry_date": "2011-05-31",
+      "reason": "fewer_than_36_settled_trades",
+      "n_train": 5
+    },
+    {
+      "id": "H2_payroll_t_minus_2",
+      "window": "development",
+      "contract_month": "2011-12",
+      "entry_date": "2011-06-30",
+      "reason": "fewer_than_36_settled_trades",
+      "n_train": 6
+    },
+    {
+      "id": "H2_payroll_t_minus_2",
+      "window": "development",
+      "contract_month": "2012-01",
+      "entry_date": "2011-07-29",
+      "reason": "fewer_than_36_settled_trades",
+      "n_train": 7
+    },
+    {
+      "id": "H2_payroll_t_minus_2",
+      "window": "development",
+      "contract_month": "2012-02",
+      "entry_date": "2011-08-31",
+      "reason": "fewer_than_36_settled_trades",
+      "n_train": 8
+    },
+    {
+      "id": "H2_payroll_t_minus_2",
+      "window": "development",
+      "contract_month": "2012-03",
+      "entry_date": "2011-09-30",
+      "reason": "fewer_than_36_settled_trades",
+      "n_train": 9
+    },
+    {
+      "id": "H2_payroll_t_minus_2",
+      "window": "development",
+      "contract_month": "2012-04",
+      "entry_date": "2011-10-31",
+      "reason": "fewer_than_36_settled_trades",
+      "n_train": 10
+    },
+    {
+      "id": "H2_payroll_t_minus_2",
+      "window": "development",
+      "contract_month": "2012-05",
+      "entry_date": "2011-11-30",
+      "reason": "fewer_than_36_settled_trades",
+      "n_train": 11
+    },
+    {
+      "id": "H2_payroll_t_minus_2",
+      "window": "development",
+      "contract_month": "2012-06",
+      "entry_date": "2011-12-30",
+      "reason": "fewer_than_36_settled_trades",
+      "n_train": 12
+    },
+    {
+      "id": "H2_payroll_t_minus_2",
+      "window": "development",
+      "contract_month": "2012-07",
+      "entry_date": "2012-01-31",
+      "reason": "fewer_than_36_settled_trades",
+      "n_train": 13
+    },
+    {
+      "id": "H2_payroll_t_minus_2",
+      "window": "development",
+      "contract_month": "2012-08",
+      "entry_date": "2012-02-29",
+      "reason": "fewer_than_36_settled_trades",
+      "n_train": 14
+    },
+    {
+      "id": "H2_payroll_t_minus_2",
+      "window": "development",
+      "contract_month": "2012-09",
+      "entry_date": "2012-03-30",
+      "reason": "fewer_than_36_settled_trades",
+      "n_train": 15
+    },
+    {
+      "id": "H2_payroll_t_minus_2",
+      "window": "development",
+      "contract_month": "2012-10",
+      "entry_date": "2012-04-30",
+      "reason": "fewer_than_36_settled_trades",
+      "n_train": 16
+    },
+    {
+      "id": "H2_payroll_t_minus_2",
+      "window": "development",
+      "contract_month": "2012-11",
+      "entry_date": "2012-05-31",
+      "reason": "fewer_than_36_settled_trades",
+      "n_train": 17
+    },
+    {
+      "id": "H2_payroll_t_minus_2",
+      "window": "development",
+      "contract_month": "2012-12",
+      "entry_date": "2012-06-29",
+      "reason": "fewer_than_36_settled_trades",
+      "n_train": 18
+    },
+    {
+      "id": "H2_payroll_t_minus_2",
+      "window": "development",
+      "contract_month": "2013-01",
+      "entry_date": "2012-07-31",
+      "reason": "fewer_than_36_settled_trades",
+      "n_train": 19
+    },
+    {
+      "id": "H2_payroll_t_minus_2",
+      "window": "development",
+      "contract_month": "2013-02",
+      "entry_date": "2012-08-31",
+      "reason": "fewer_than_36_settled_trades",
+      "n_train": 20
+    },
+    {
+      "id": "H2_payroll_t_minus_2",
+      "window": "development",
+      "contract_month": "2013-03",
+      "entry_date": "2012-09-28",
+      "reason": "fewer_than_36_settled_trades",
+      "n_train": 21
+    },
+    {
+      "id": "H2_payroll_t_minus_2",
+      "window": "development",
+      "contract_month": "2013-04",
+      "entry_date": "2012-10-31",
+      "reason": "fewer_than_36_settled_trades",
+      "n_train": 22
+    },
+    {
+      "id": "H2_payroll_t_minus_2",
+      "window": "development",
+      "contract_month": "2013-05",
+      "entry_date": "2012-11-30",
+      "reason": "fewer_than_36_settled_trades",
+      "n_train": 23
+    },
+    {
+      "id": "H2_payroll_t_minus_2",
+      "window": "development",
+      "contract_month": "2013-06",
+      "entry_date": "2012-12-31",
+      "reason": "fewer_than_36_settled_trades",
+      "n_train": 24
+    },
+    {
+      "id": "H2_payroll_t_minus_2",
+      "window": "development",
+      "contract_month": "2013-07",
+      "entry_date": "2013-01-31",
+      "reason": "fewer_than_36_settled_trades",
+      "n_train": 25
+    },
+    {
+      "id": "H2_payroll_t_minus_2",
+      "window": "development",
+      "contract_month": "2013-08",
+      "entry_date": "2013-02-28",
+      "reason": "fewer_than_36_settled_trades",
+      "n_train": 26
+    },
+    {
+      "id": "H2_payroll_t_minus_2",
+      "window": "development",
+      "contract_month": "2013-09",
+      "entry_date": "2013-03-29",
+      "reason": "fewer_than_36_settled_trades",
+      "n_train": 27
+    },
+    {
+      "id": "H2_payroll_t_minus_2",
+      "window": "development",
+      "contract_month": "2013-10",
+      "entry_date": "2013-04-30",
+      "reason": "fewer_than_36_settled_trades",
+      "n_train": 28
+    },
+    {
+      "id": "H2_payroll_t_minus_2",
+      "window": "development",
+      "contract_month": "2013-11",
+      "entry_date": "2013-05-31",
+      "reason": "fewer_than_36_settled_trades",
+      "n_train": 29
+    },
+    {
+      "id": "H2_payroll_t_minus_2",
+      "window": "development",
+      "contract_month": "2013-12",
+      "entry_date": "2013-06-28",
+      "reason": "fewer_than_36_settled_trades",
+      "n_train": 30
+    },
+    {
+      "id": "H2_payroll_t_minus_2",
+      "window": "development",
+      "contract_month": "2014-01",
+      "entry_date": "2013-07-31",
+      "reason": "fewer_than_36_settled_trades",
+      "n_train": 31
+    },
+    {
+      "id": "H2_payroll_t_minus_2",
+      "window": "development",
+      "contract_month": "2014-02",
+      "entry_date": "2013-08-30",
+      "reason": "fewer_than_36_settled_trades",
+      "n_train": 32
+    },
+    {
+      "id": "H2_payroll_t_minus_2",
+      "window": "development",
+      "contract_month": "2014-03",
+      "entry_date": "2013-09-30",
+      "reason": "fewer_than_36_settled_trades",
+      "n_train": 33
+    },
+    {
+      "id": "H2_payroll_t_minus_2",
+      "window": "development",
+      "contract_month": "2014-04",
+      "entry_date": "2013-10-31",
+      "reason": "fewer_than_36_settled_trades",
+      "n_train": 34
+    },
+    {
+      "id": "H2_payroll_t_minus_2",
+      "window": "development",
+      "contract_month": "2014-05",
+      "entry_date": "2013-11-29",
+      "reason": "fewer_than_36_settled_trades",
+      "n_train": 35
+    },
+    {
+      "id": "H-Z1_payroll_t_minus_2",
+      "window": "development",
+      "contract_month": "2010-12",
+      "entry_date": "2010-06-30",
+      "reason": "untaggable_lagged_payroll"
+    },
+    {
+      "id": "H-Z1_payroll_t_minus_2",
+      "window": "development",
+      "contract_month": "2011-01",
+      "entry_date": "2010-07-30",
+      "reason": "untaggable_lagged_payroll"
+    },
+    {
+      "id": "H-Z1_payroll_t_minus_2",
+      "window": "development",
+      "contract_month": "2011-02",
+      "entry_date": "2010-08-31",
+      "reason": "untaggable_lagged_payroll"
+    },
+    {
+      "id": "H-Z1_payroll_t_minus_2",
+      "window": "development",
+      "contract_month": "2011-03",
+      "entry_date": "2010-09-30",
+      "reason": "untaggable_lagged_payroll"
+    },
+    {
+      "id": "H-Z1_payroll_t_minus_2",
+      "window": "development",
+      "contract_month": "2011-04",
+      "entry_date": "2010-10-29",
+      "reason": "untaggable_lagged_payroll"
+    },
+    {
+      "id": "H-Z1_payroll_t_minus_2",
+      "window": "development",
+      "contract_month": "2011-05",
+      "entry_date": "2010-11-30",
+      "reason": "untaggable_lagged_payroll"
+    },
+    {
+      "id": "H-Z1_payroll_t_minus_2",
+      "window": "development",
+      "contract_month": "2011-06",
+      "entry_date": "2010-12-31",
+      "reason": "untaggable_lagged_payroll"
+    },
+    {
+      "id": "SR3_q4",
+      "window": "validation",
+      "contract_month": "2019-03",
+      "entry_date": null,
+      "reason": "no_product_session_in_entry_month",
+      "entry_month": "2018-03"
+    }
+  ]
+}

@@ -1,6 +1,8 @@
 # Signals
 
-Every signal we research, with its current status and headline numbers. Numbers appear only once a
+Every signal we research, grouped by the direction the research starts from (a big category, then
+a subcategory), with its current status and headline numbers. Each name says what the signal does;
+the code after it (`EOM-1`, `FOMC-1`, ...) is the short ID used in the repository. Numbers appear only once a
 study is logged in the [trials log](../research/trials.md); a signal that fails a gate stays here as
 <span class="badge rejected">rejected</span>, with the reason, so the same idea is not tested twice.
 

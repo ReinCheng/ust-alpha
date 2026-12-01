@@ -27,18 +27,25 @@ the reason for each place. Statuses live in `registry.toml`.
 | 3 | [EOM-1](https://reincheng.github.io/ust-alpha/signals/eom-1/) month-end duration bid | C | Lesson from 1-2: move to holds of days where the effect is many times the cost; shortlist #2 | watch (first positive holdout) |
 | 4 | [FOMC-1](https://reincheng.github.io/ust-alpha/signals/fomc-1/) FOMC-window drift (H1) and statement vs press conference (H2) | C + A | FOMC holdout untouched; moves of several bp against a 1.4 cost; shortlist #1 | H1 validated (holdout +21.2, t 1.22, thin); H2 rejected |
 
-## Next, in order
+## Next, in order (re-planned 2026-12-01)
 
-Every study from 2026-11-30 also gets the desk view (`PROCESS.md` step 6). The FOMC holdout is now used.
+**The owner's target:** a signal or a combination with an annual Sharpe of 2-3 that earns about
+USD 3k a day on USD 3k of DV01 (about 1 bp of yield a day), consistently. The desk-cost review
+(`DESK-1/SUMMARY.md`) showed that trades firing once a month or once a meeting cannot get there
+(EOM-1 and FOMC-1 together: about USD 0.5k a day at USD 3k DV01, Sharpe 0.5-1.3). The target needs
+many independent trades a day with small edges that the desk's low execution cost leaves intact,
+combined across uncorrelated signals. Every study now pushes its signal to its limit (all
+contracts, directions, horizons, filters and sizes, every variant counted) and reports the desk view;
+development, validation and one holdout run keep the search honest.
 
-| # | Signal | Book | Why here |
+| # | Signal | Category › subcategory | Why here |
 |---|---|---|---|
-| 5 | **ZQ-1**: risk premium in deferred Fed funds futures | E / STIR | First STIR signal; strong evidence; tiny cost. Weak sample in the 2010-2015 zero-rate years |
-| 5b | **AUC-1 at the desk cost** (exploratory): the 5-year auction on ZF passes development and validation at the desk cost; the holdout is used, so it needs paper trading, not another backtest | B | From the desk view, 2026-11-30 |
-| 6 | **ROLL-1**: the incoming contract cheapens during the quarterly roll | D | About 66 rolls per contract since 2010; traded as a calendar spread with a small cost |
-| 7 | **GK-401**: fade the long-end overreaction to a short-rate impulse | D | All data in hand; grade-B evidence |
-| 8 | **08:30 releases, second design**: ride the first minute, filtered by the size of the surprise | A | Uses the still-clean 2024-01..2025-07 holdout; needs a free source of surprises. GK-112C's gross continuation (+1.7 price bps on ZN over 3 minutes) is about the research cost but several times the desk cost; the desk's passive-first execution cannot be assumed one second after a release (top-of-book depth falls to about a quarter), so this study must simulate execution from depth data |
-| 9 | Order-flow family (GK-115, CX-056, GK-113, GK-114, CX-314, GM-311) | A | Waits for months of unseen trade and depth data from the weekly top-up (about mid-2027) |
-| later | Repo, cash-futures basis, cash relative value | C-E | Need cash Treasury and repo prices that the Databento Standard plan does not cover |
+| 6 | **XA-1**: equity and cross-asset moves leading Treasury futures (1-minute, 2010 onward) | Cross-asset › Lead-lag | Many trades a day, 16 years of history, clean holdout; equity, oil and FX futures react to news before rates |
+| 7 | **CRV-1**: intraday curve and butterfly mean reversion (DV01-neutral ZF/ZN/ZB/UB) | Curve and relative value › Curve and butterfly | Low-volatility spreads revert within minutes to hours; many trades; uncorrelated with outright duration |
+| 8 | **SEAS-1**: intraday seasonality and intraday momentum (time-of-day returns; first hour predicting the last) | Calendar and flows › Intraday seasonality | Daily trades, 16 years of history; documented in equities, little tested in Treasury futures |
+| 9 | **OFI-1**: order-book imbalance and trade flow (12 months of trades and quotes, 1 month of order book) | Order flow and microstructure › Order-book imbalance | The highest-frequency candidate and the desk's own execution signal; short history, so its holdout is data collected from December 2026 on |
+| 10 | **STIR-1**: SOFR and Fed funds futures leading the 2-year | Cross-asset › Lead-lag | Front-end price discovery; data in hand (SR3 1-minute since 2018) |
+| 11 | **COMBO-1**: an intraday book combining 6-10 | Portfolio | Uncorrelated small edges are how a Sharpe of 2-3 is reached |
+| later | ROLL-1 (futures roll), GK-401 (short-rate impulse), 08:30 second design, AUC-1 5-year pre-leg (paper trading), repo, basis, cash relative value | | Lower frequency or missing data |
 
 The order can change when a study teaches something new; every change is dated here.
