@@ -1,7 +1,7 @@
 import pandas as pd
 import pytest
 
-from ustalpha.studies import auc1
+from ustalpha.studies import auc1, fomc1
 
 
 def test_unknown_root_is_refused() -> None:
@@ -22,3 +22,8 @@ def test_naive_windows_are_refused() -> None:
     )
     with pytest.raises(ValueError, match="tz-aware"):
         auc1.bars_1s_windows("ZN", w)
+
+
+def test_fomc1_unknown_root_is_refused() -> None:
+    with pytest.raises(ValueError, match="unknown root"):
+        fomc1.bars_1m("SR3")

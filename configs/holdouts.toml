@@ -23,3 +23,13 @@ validation = ["2019-01-01", "2022-06-30"]    # after the paper's sample
 holdout = ["2022-07-01", "2026-10-31"]       # removed from the extract; run once by Claude
 # Month-end days 2022-07..2026-10 appear incidentally in the AUC-1 extract (to 2024-07, 09:45-16:30)
 # and in the AUC-1b holdout (UB 10:00-13:55 on auction days); no month-end statistic was computed.
+
+[fomc1]
+declared = "2026-11-30"
+development = ["2010-06-07", "2018-12-31"]   # 69 scheduled meetings, 32 press conferences
+validation = ["2019-01-01", "2022-12-31"]    # 32 meetings, 33 press conferences
+holdout = ["2023-01-01", "2026-10-31"]       # 31 meetings (to 2026-10-28); removed from the extract
+# FOMC days 2023-2026 appear incidentally in earlier extracts and holdout runs (AUC-1 extract to
+# 2024-07 09:45-16:30; AUC-1b holdout on auction days; EOM-1 holdout 15:00 prices on month-end days,
+# which include the meetings ending on a month's last trading days; the 2025-08..2026-11 quick-test
+# panel). None of them computed a statistic on FOMC days.
