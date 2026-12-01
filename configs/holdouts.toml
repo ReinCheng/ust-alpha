@@ -51,3 +51,14 @@ holdout = ["2023-01-01", "2026-11-20"]       # removed from the extract; run onc
 # 15:00 prices of 2023-2026 were read incidentally by the EOM-1 and FOMC-1 holdout runs (month-end and
 # FOMC-window days) and the 2025-08..2026-11 1-second panel by early quick tests; no intraday-momentum
 # statistic was ever computed.
+
+[ofi1]
+declared = "2026-12-01"
+development = ["2010-06-07", "2018-12-31"]   # OFI-1L: tick-rule flow from 1-second bars
+validation = ["2019-01-01", "2022-12-31"]
+holdout = ["2023-01-01", "2025-07-31"]       # OFI-1L holdout; removed from the extract; run once by Claude
+calibration = ["2025-12-01", "2026-11-27"]   # OFI-1F development: true aggressor flow (seen by quick tests)
+holdout_forward = ["2026-12-01", "2027-02-26"]  # OFI-1F holdout: new data from the weekly top-up
+# 2025-08-01..2025-11-30 is a buffer: the 2025-08..2026-11 1-second panel was examined by the round-3
+# quick tests (GK-115: order-flow continuation and reversal). 2023-01..2025-07 order flow was never
+# examined; the SEAS-1 holdout read 14:30-15:00 prices of those days for a different question.
