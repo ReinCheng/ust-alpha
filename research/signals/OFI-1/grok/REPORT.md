@@ -1,5 +1,278 @@
 # OFI-1 · Grok study
 
+## Round 2
+
+C1-C5 are applied to H1. OFI-1b (tick-rule flow) and OFI-1F (true aggressor flow) are
+scored from 20 variants written into `results.json` before any of their returns were
+computed. The desk target is an annual Sharpe of 2 to 3 after its realized cost. This
+round does not reach it. The OFI-1L holdout stays closed.
+
+### Changes
+
+- H1 stays the pre-registered rule: ZN, L = 5, h = 5, continuation, causal 80th
+  percentile of |I_5|, clocks 08:35-14:55. On a scheduled FOMC statement day there is
+  no new entry at or after 13:59. On every other day, 14:31-14:55 stays eligible.
+  The threshold is the round-1 object. It is not refit on the smaller clock set.
+- OFI-1b and OFI-1F use that FOMC blackout and also drop every new entry at or after
+  14:31. A delay that would land inside the window is dropped with it.
+- The headline enters at the open of the decision minute plus the variant's delay.
+  Beside it, a one-minute-later entry keeps the same exit. The gross splits into the
+  first minute and the rest of the hold. Both legs use the headline entry price.
+- Every headline is at the desk cost, USD 3k DV01 per order, and at one tick plus
+  USD 2.50. Each trade uses its own entry price and that day's tick.
+- Holm is one-sided on the 20 design-window t statistics. The deflated Sharpe uses
+  the cross-section of trial Sharpes and the full count: 776 round-1 variants plus
+  these 20 (796) for OFI-1b, and 776 plus both passes (816) for OFI-1F. Restating
+  H1 adds no trial.
+- The book is ZB. Before any round-2 return, ZB had the lowest desk round trip at
+  USD 3k DV01 among ZT, ZF, ZN, ZB and UB. TN is out. The basket is an equal-weight
+  mean of ZF, ZN, ZB and UB. Its USD/day is that mean yield bp times 3,000, per
+  USD 3k DV01 on the average leg.
+- Selection was locked with the list. On the design window only, among variants with
+  at least 100 development trades or 40 calibration trades, take the largest
+  Newey-West t of daily desk-net. Ties go to a higher |z| cut, then a longer hold,
+  then a one-minute delay, then a smaller id. Validation is not an input.
+
+### H1 under C1-C5
+
+| | development | validation |
+|---|---:|---:|
+| scored days | 2,132 | 1,000 |
+| trades | 60,894 | 28,399 |
+| trades / day | 28.56 | 28.40 |
+| mean net / trade, yield bp | −0.0664 | −0.0631 |
+| daily net, yield bp | −1.896 | −1.792 |
+| USD / day at USD 3k DV01 | −5,687 | −5,375 |
+| Newey-West t | −41.31 | −24.91 |
+| hit rate | 34.5% | 33.8% |
+| annual Sharpe | −15.44 | −14.21 |
+| stress daily net, yield bp | −6.843 | −6.617 |
+| stress t | −82.44 | −45.87 |
+
+The FOMC afternoon blackout removes 75 development trades and 24 validation trades
+from the round-1 counts. The daily loss is the same decision.
+
+One minute later, same exit: development daily net −1.722 bp (t −44.03, 60,433
+trades, stress −6.632); validation −1.599 bp (t −23.94, 28,239 trades, stress
+−6.397). Gross split of the headline, yield bp per trade: development −0.0058 in
+the first minute and −0.0063 after it; validation −0.0060 and −0.0028. Both parts
+of the hold lose in both windows.
+
+Concentration, development: median day −1.805 bp, 5% winsorised mean −1.886, largest
+day +5.86, mean without it −1.899, smallest day −10.08, leave-one-out t in
+[−41.85, −41.01]. Validation: median −1.793, winsorised mean −1.804, largest day
++7.71, leave-one-out t in [−25.73, −24.39]. Every year 2010-2022 has a negative
+daily net. Mean gross per trade is negative, so every size loses and no size grid
+is published.
+
+**Kill 1: reject.** Development daily net is below zero and the t is below 2.
+**Kill 2: reject.** Validation daily net is below zero. The holdout is not eligible.
+
+### OFI-1b specification
+
+Fade extreme strip-wide flow. The strip is the equal-weight mean of ZT, ZF, ZN, ZB
+and UB, and it is defined only when all five are finite. `sv` is L-minute signed
+volume divided by its trailing 20-session same-minute RMS. `imb` is the same ratio
+on the L-minute imbalance. The RMS uses earlier sessions in the same segment only,
+and it needs 10 of them. A fade sells the book when z ≥ +cut and buys it when
+z ≤ −cut. One position at a time, flat overnight, hold h minutes from the entry.
+On the tick-rule panel the L = 10 signed-volume z is finite on 99.4% of clocks.
+
+The twenty variants, in the order declared:
+
+| id | norm | L | \|z\| | h | delay | direction | book |
+|---|---|---:|---:|---:|---:|---|---|
+| b01 | sv | 10 | 3.0 | 10 | 1 | fade | ZB |
+| b02 | sv | 10 | 3.0 | 30 | 1 | fade | ZB |
+| b03 | sv | 10 | 4.0 | 10 | 1 | fade | ZB |
+| b04 | sv | 10 | 4.0 | 30 | 1 | fade | ZB |
+| b05 | sv | 10 | 2.5 | 10 | 1 | fade | ZB |
+| b06 | sv | 5 | 3.0 | 10 | 1 | fade | ZB |
+| b07 | sv | 15 | 3.0 | 10 | 1 | fade | ZB |
+| b08 | sv | 10 | 3.0 | 15 | 1 | fade | ZB |
+| b09 | imb | 10 | 3.0 | 10 | 1 | fade | ZB |
+| b10 | imb | 10 | 3.0 | 30 | 1 | fade | ZB |
+| b11 | imb | 10 | 4.0 | 10 | 1 | fade | ZB |
+| b12 | sv | 10 | 3.0 | 10 | 0 | fade | ZB |
+| b13 | sv | 10 | 3.0 | 30 | 0 | fade | ZB |
+| b14 | sv | 10 | 4.0 | 10 | 0 | fade | ZB |
+| b15 | imb | 10 | 3.0 | 10 | 0 | fade | ZB |
+| b16 | sv | 10 | 3.5 | 10 | 1 | fade | ZB |
+| b17 | sv | 10 | 3.0 | 10 | 1 | fade | basket4 |
+| b18 | sv | 10 | 3.0 | 10 | 1 | continuation | ZB |
+| b19 | sv | 10 | 2.5 | 30 | 1 | fade | ZB |
+| b20 | imb | 5 | 3.0 | 10 | 1 | fade | ZB |
+
+Development is 2010-06-07 to 2018-12-31. Validation is 2019-2022 and was scored
+after the choice. Daily net is yield bp. USD is at USD 3k DV01 per order. Stress
+is the daily net at one tick plus USD 2.50.
+
+| id | dev t | dev bp | dev USD | dev n | dev stress | val t | val bp | val USD | val n |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| b01 | 1.07 | 0.0134 | 40 | 1,351 | −0.078 | −0.39 | −0.0068 | −20 | 558 |
+| b02 | −0.35 | −0.0061 | −18 | 1,185 | −0.086 | −0.96 | −0.0227 | −68 | 486 |
+| b03 | 1.11 | 0.0089 | 27 | 454 | −0.022 | −0.61 | −0.0065 | −19 | 175 |
+| b04 | 0.58 | 0.0064 | 19 | 429 | −0.023 | −1.68 | −0.0279 | −84 | 158 |
+| b05 | −0.45 | −0.0083 | −25 | 2,514 | −0.178 | −1.46 | −0.0415 | −125 | 1,090 |
+| b06 | 0.55 | 0.0089 | 27 | 2,457 | −0.157 | −1.34 | −0.0315 | −95 | 918 |
+| b07 | 0.96 | 0.0105 | 32 | 1,012 | −0.058 | −1.03 | −0.0164 | −49 | 445 |
+| b08 | 0.61 | 0.0088 | 26 | 1,288 | −0.078 | −0.83 | −0.0152 | −46 | 531 |
+| b09 | 1.00 | 0.0006 | 2 | 9 | −0.000 | −0.03 | −0.0001 | 0 | 22 |
+| b10 | 1.69 | 0.0011 | 3 | 9 | 0.001 | 0.42 | 0.0019 | 6 | 22 |
+| b11 | | 0 | 0 | 0 | 0 | | 0 | 0 | 0 |
+| b12 | 3.31 | 0.0399 | 120 | 1,351 | −0.051 | −0.57 | −0.0117 | −35 | 560 |
+| b13 | 0.51 | 0.0092 | 28 | 1,186 | −0.071 | −0.76 | −0.0173 | −52 | 487 |
+| b14 | 3.02 | 0.0279 | 84 | 453 | −0.003 | 0.39 | 0.0044 | 13 | 175 |
+| b15 | 1.24 | 0.0008 | 2 | 9 | 0.000 | 0.23 | 0.0007 | 2 | 22 |
+| b16 | 1.37 | 0.0131 | 39 | 762 | −0.038 | 1.02 | 0.0141 | 42 | 315 |
+| b17 | 1.18 | 0.0147 | 44 | 1,344 | −0.073 | −0.26 | −0.0047 | −14 | 557 |
+| b18 | −4.03 | −0.0507 | −152 | 1,351 | −0.142 | −1.49 | −0.0261 | −78 | 558 |
+| b19 | −1.92 | −0.0450 | −135 | 2,122 | −0.188 | −1.76 | −0.0564 | −169 | 902 |
+| b20 | −1.15 | −0.0001 | 0 | 2 | −0.000 | −1.25 | −0.0025 | −7 | 7 |
+
+b11 never fires, so its t is undefined. The imbalance cuts at |z| ≥ 3 or 4 fire
+9 times or fewer in development (b20 fires twice). Those rows sit under the floor
+of 100 trades. The floor was met by the signed-volume rows, and the selector
+returns **b12**: fade, signed volume, L = 10, |z| ≥ 3, h = 10, delay 0, book ZB.
+
+| b12 | development | validation |
+|---|---:|---:|
+| scored days | 2,132 | 1,000 |
+| trades | 1,351 | 560 |
+| trades / day | 0.634 | 0.560 |
+| mean net / trade, yield bp | 0.0630 | −0.0208 |
+| daily net, yield bp | 0.0399 | −0.0117 |
+| USD / day at USD 3k DV01 | 120 | −35 |
+| Newey-West t | 3.31 | −0.57 |
+| hit rate | 49.7% | 47.0% |
+| annual Sharpe | 1.12 | −0.31 |
+| stress daily net, yield bp | −0.0512 | −0.0846 |
+| stress t | −4.08 | −4.15 |
+| stress USD / day | −154 | −254 |
+
+One minute later, same exit: development 1,345 trades, daily net 0.0181 bp
+(t 1.53, Sharpe 0.51, USD 54, stress −0.073); validation 558 trades, daily net
+−0.0099 bp (t −0.55, USD −30, stress −0.083). Gross split, yield bp per trade:
+development 0.033 in the first minute and 0.059 after it; validation −0.0037 and
++0.0124. The development mean is a small edge on about half the trades, and the
+validation first minute is already a loss.
+
+Concentration, development: median day 0 (most days have no trade), 5% winsorised
+mean 0.035 bp, largest day +4.74, mean without it 0.038, smallest day −4.11,
+leave-one-out t in [3.14, 3.52]. Validation: median 0, winsorised mean −0.008,
+largest day +6.16, mean without it −0.018, leave-one-out t in [−0.95, −0.36].
+The development t is not one day. It also does not replicate. Inside development,
+2011 and 2013 have annual Sharpes of 2.08 and 2.36, while 2014 and 2018 lose.
+Three of the four validation years lose (2019 is +0.035 bp/day, t 1.22).
+
+
+**Amendment-1 gate: fail.** Development t is 3.31, which clears 2.5. Validation
+daily net is −0.0117 bp, which does not clear zero. `passes_gate` is false.
+The holdout is not eligible.
+
+Within the 20, the one-sided Holm p of b12 is 0.0094 (raw p 0.00047). b14 is
+0.024. Against 796 trials the deflated Sharpe is 0 (SR0 2.37 per day, z −107,
+2,132 days). The cross-section includes the round-1 Sharpes. The development
+t does not survive that count.
+
+b14 is the same fade at |z| ≥ 4 and delay 0. Its development t is 3.02, so the
+locked rule ranks it second. Its validation daily net is +0.0044 bp (t 0.39,
+USD 13, 175 trades) and its stress is negative in both windows (−0.003 and
+−0.018 bp/day). It was left as a declared variant. b16 is positive in validation
+(+0.014 bp/day, t 1.02, 315 trades) with a development t of 1.37, under 2.5,
+and a negative stress. The continuation control b18 loses in both windows
+(development t −4.03). The basket b17 has development t 1.18 and loses in
+validation. On this history the fade beats continuation, and the edge is about
+one desk round trip: the stress loses in both windows.
+
+A desk would not trade b12. The gate fails, the annual Sharpe is 1.12 in
+development and −0.31 in validation, and the one-tick stress loses in both.
+
+### OFI-1F
+
+The same 20 variants are scored on true aggressor flow in the calibration year
+2025-12-01 to 2026-11-27. The panel has 248 sessions. The RMS segment starts in
+that year and does not use 2010-2022. A gap in aggressor flow makes the window
+NaN. Finite share of clocks: signed volume L = 5 is 48.8%, L = 10 is 30.7%,
+L = 15 is 21.8%; imbalance L = 5 is 48.8% and L = 10 is 30.7%. The rule trades
+only complete windows. The selector uses this year only, with a floor of 40
+trades. The forward window 2026-12-01 to 2027-02-26 is not recorded and was
+not run.
+
+| id | t | daily bp | USD | n | stress bp |
+|---|---:|---:|---:|---:|---:|
+| b01 | −1.25 | −0.0384 | −115 | 77 | −0.103 |
+| b02 | −1.43 | −0.0735 | −221 | 71 | −0.133 |
+| b03 | 1.18 | 0.0151 | 45 | 15 | 0.002 |
+| b04 | −0.00 | −0.0000 | 0 | 14 | −0.012 |
+| b05 | −2.12 | −0.0783 | −235 | 129 | −0.186 |
+| b06 | 0.63 | 0.0260 | 78 | 179 | −0.123 |
+| b07 | −0.23 | −0.0039 | −12 | 42 | −0.040 |
+| b08 | −1.19 | −0.0454 | −136 | 76 | −0.109 |
+| b09 | −1.01 | −0.0045 | −14 | 1 | −0.005 |
+| b10 | −1.01 | −0.0010 | −3 | 1 | −0.002 |
+| b11 | | 0 | 0 | 0 | 0 |
+| b12 | −0.82 | −0.0255 | −77 | 77 | −0.090 |
+| b13 | −0.87 | −0.0470 | −141 | 71 | −0.106 |
+| b14 | 0.03 | 0.0005 | 1 | 15 | −0.012 |
+| b15 | −1.01 | −0.0045 | −14 | 1 | −0.005 |
+| b16 | −1.12 | −0.0270 | −81 | 36 | −0.057 |
+| b17 | −1.35 | −0.0430 | −129 | 77 | −0.102 |
+| b18 | 0.65 | 0.0192 | 58 | 77 | −0.045 |
+| b19 | −1.92 | −0.1281 | −384 | 116 | −0.225 |
+| b20 | −1.45 | −0.0137 | −41 | 4 | −0.017 |
+
+The tick-rule winner, b12, loses on true flow (t −0.82, −0.026 bp/day, 77
+trades). The delay-1 fade b01 loses as well (t −1.25). b03 and b14 are positive
+and have 15 trades, under the floor of 40. b06 clears the floor with t 0.63,
+below b18. The selector returns **b18**: continuation, signed volume, L = 10,
+|z| ≥ 3, h = 10, delay 1, book ZB. The fade prior did not win this grid.
+
+| b18 calibration | |
+|---|---:|
+| scored days | 236 |
+| trades | 77 |
+| trades / day | 0.326 |
+| mean net / trade, yield bp | 0.0589 |
+| daily net, yield bp | 0.0192 |
+| USD / day at USD 3k DV01 | 58 |
+| Newey-West t | 0.65 |
+| hit rate | 45.5% |
+| annual Sharpe | 0.74 |
+| stress daily net, yield bp | −0.0449 |
+| stress t | −1.60 |
+| stress USD / day | −135 |
+
+2025 contributes 9 scored days and no P&L. 2026 is 227 days, +0.020 bp/day,
+t 0.65, Sharpe 0.76. One minute later, same exit: 77 trades, daily net
+0.0230 bp (t 0.88, Sharpe 1.08, USD 69, stress −0.041, hit rate 42.9%).
+Gross split, yield bp per trade: −0.0115 in the first minute and +0.0999
+after it. Concentration: median day 0, 5% winsorised mean 0.0058 bp, largest
+day +1.96, mean without it 0.011, smallest day −1.77, leave-one-out t in
+[0.40, 0.96].
+
+
+The rule is frozen as b18 for the single forward test once 2026-12-01 to
+2027-02-26 has been recorded. A desk would not trade it on the calibration
+evidence. The annual Sharpe is 0.74, the stress loses, and the first minute
+of the hold is a gross loss.
+
+### Where this leaves the signal
+
+Liquidity-provision reversion after extreme strip-wide flow is the only
+development cell with a t above 2.5 and a few tenths of a trade per day. After
+the desk cost its annual Sharpe is 1.12, the validation mean is negative, and
+the one-tick stress is negative in every scored window of the chosen rules.
+Sizing inside the fitted range lowers the Sharpe. The target of 2 to 3 is not
+in these 20 variants. True aggressor flow does not confirm the fade. OFI-1b
+fails the Amendment-1 gate, so the 2023-01 to 2025-07 holdout stays closed.
+OFI-1F is frozen as the continuation b18, and its forward window was not run.
+
+Round 2 is `research/signals/OFI-1/grok/round2.py`. It does not rerun the 776
+round-1 cells. `study.py` still runs round 1 only.
+
+## Round 1
+
 Trade-flow imbalance in Treasury futures. Decision at the desk cost, USD 3k DV01 per order.
 H1 is rejected. It is not eligible for the holdout.
 

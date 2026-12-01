@@ -20,8 +20,11 @@ from pathlib import Path
 
 NUM = r"(\d+(?:\.\d+)?)k"
 SIZE_RE = re.compile(
-    r"(?<![\w.$])" + NUM + r"(?=`?\s*(?:USD\s*)?(?:DV01|per order|per leg|/leg|orders?\b"
+    r"(?<![\w.$])"
+    + NUM
+    + r"(?=`?\s*(?:USD\s*)?(?:DV01|per order|per leg|/leg|/wing|/belly|per wing|per belly|base unit|base DV01|orders?\b"
     r"|:\s*[+\-\u2212$]?\s?\d))"
+    r"|(?<=\|)" + NUM + r"(?=\|)"
     r"|(\d+(?:\.\d+)?) thousand (?:USD )?(?:of )?DV01"
     r"|(?:USD\s?|\$)" + NUM + r"\b`?(?!\s*(?:a\b|an\b|per (?:month|year|day|meeting|auction|trade"
     r"|event|release)|/d\b|/day|/trade|/month|/yr|/year|in |of |profit|loss|gain|USD))"
@@ -42,6 +45,7 @@ DROP_KEY_RE = re.compile(
 )
 SIZE_KEY_RE = re.compile(r"^\d+(\.\d+)?k$")
 SIZE_FIELDS = ("k", "size_k", "k_dv01", "leg_k", "dv01_k", "order_k", "size_dv01")
+SIZE_KEY_SUFFIX = re.compile(r"(^|_)(dv01_k|size_k|unit_k|k_dv01|unit_dv01_k|leg_k|order_k)$")
 
 
 def sizes_of(text: str) -> set[str]:
@@ -54,7 +58,10 @@ def leaky(text: str) -> bool:
     """A block with a result at a non-decision size, a size-by-size list, or a size cap."""
     if CAP_RE.search(text) or len(PAIR_RE.findall(text)) >= 2:
         return True
-    return bool((sizes_of(text) - DECISION) and VALUE_RE.search(text))
+    other = sizes_of(text) - DECISION
+    if other and text.lstrip().startswith("|") and re.search(r"[+\-\u2212]?\d+\.\d", text):
+        return True
+    return bool(other and VALUE_RE.search(text))
 
 
 def blocks(lines: list[str]) -> list[tuple[int, str]]:
@@ -90,7 +97,7 @@ def json_findings(o: object, path: str = "") -> list[str]:
     """Keys about desk views or sizes, and records at a non-decision order size."""
     found: list[str] = []
     if isinstance(o, dict):
-        for k in SIZE_FIELDS:
+        for k in [x for x in o if x in SIZE_FIELDS or SIZE_KEY_SUFFIX.search(str(x))]:
             v = o.get(k)
             if isinstance(v, (int, float)) and not isinstance(v, bool) and float(v) not in (3, 6):
                 found.append(f"{path}: record at order size {k}={v}")

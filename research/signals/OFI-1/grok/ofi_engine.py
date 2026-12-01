@@ -276,6 +276,9 @@ def positions(
     fired, magnitude = _fired_and_size(level, gate_on, thr, scale, float(spec.get("zcut", 1.0)))
     fired = fired & np.isfinite(sign) & (np.abs(sign) == 1.0)
     fired = fired & day_ok[:, None] & clock_mask(str(spec.get("clocks", "all")))[None, :]
+    entry_ok = spec.get("_entry_ok")
+    if entry_ok is not None:
+        fired = fired & np.asarray(entry_ok, dtype=bool)
     fired = _agree_and_side(fired, level, move, sign, spec)
     raw = _sized(fired, sign, magnitude, str(spec.get("size", "sign")))
     tradable = np.isfinite(fwd) & np.isfinite(stress)

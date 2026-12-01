@@ -263,6 +263,18 @@ class Panel:
         self._cache[key] = out
         return out
 
+    def signed_volume(self, root: str, length: int) -> np.ndarray:
+        """Buy minus sell over the L minutes ending at the decision. A gap is NaN."""
+        key = ("signed", root, length)
+        hit = self._cache.get(key)
+        if hit is not None:
+            return hit
+        bad = _window_sum(self.cs_bad[root], length)
+        signed = _window_sum(self.cs_buy[root], length) - _window_sum(self.cs_sell[root], length)
+        out = np.where(bad == 0.0, signed, np.nan)
+        self._cache[key] = out
+        return out
+
     def past_return(self, root: str, length: int) -> np.ndarray:
         """Yield bp from the open of t-L to the close of the bar that ends at t."""
         key = ("past", root, length)

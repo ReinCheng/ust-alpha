@@ -1017,5 +1017,12 @@ def exploratory_rules() -> list[dict[str, Any]]:
     return rules
 
 
+def run_round2() -> None:
+    """C1-C5 on H1, then the declared OFI-1b and OFI-1F grids. Round 1 is not rerun."""
+    from round2 import main as round2_main  # noqa: PLC0415
+
+    round2_main()
+
+
 if __name__ == "__main__":
     main()

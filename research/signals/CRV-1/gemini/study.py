@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""CRV-1 study (Gemini): intraday curve and butterfly mean reversion.
+"""CRV-1 study (Gemini, Round 2): intraday curve and butterfly mean reversion.
 
 Usage: ``.venv/bin/python research/signals/CRV-1/gemini/study.py``
 
@@ -8,18 +8,18 @@ Reads only the SEAS-1/CRV-1 study extract (``ustalpha.studies.crv1``; nothing fr
 
 1. Pre-registered trading days, contract selection (front, or second from the front's
    first notice day), dense 07:00-15:59 New York minute grids, and data-quality audit.
-2. Pre-registered H1 (2s10s, L=60, h=60, |z|>=2, fade) at desk cost (USD 3k DV01/leg),
-   1-tick + USD 2.50 stress, and gross; concentration, by-year, sensitivities, placebo,
-   and causal self-check.
-3. Pre-registered 257-test secondary family (252 strategy cells + 5 H1 conditioners)
-   with joint Holm adjustment (one-sided for cells, two-sided for contrasts), Bailey &
-   Lopez de Prado (2014) deflated Sharpe, delay decay, and desk view (max-P&L size and
-   Sharpe across USD 1k-10k DV01/leg within fitted bounds for positive dev+val cells).
-4. Exploratory search strictly on development (2010-06-08..2018-12-31), counted in full:
-   extended UB/TN curves and flies, longer windows and level signals, horizons to next
-   settlement, beta-hedged and PCA weights, time-of-day normalization and filters,
-   signal-strength sizing, smaller leg sizes, and multi-structure curvature portfolios;
-   reports validation (2019-01-01..2022-12-30) for the development-selected best rules.
+2. Part A (Conventions C1-C4 on H1): 2s10s, L=60, h=60, |z|>=2, fade at desk cost
+   (USD 3k DV01/leg) and 1-tick + USD 2.50 stress, with C1 scheduled-FOMC exclusion
+   sensitivity, C2 +1m delayed-entry bounce check beside every headline, C3 leg-level
+   size-dependent desk cost and stress, C4 joint 257-test Holm and full-trial deflated
+   Sharpe, concentration, by-year, placebo, and causal self-check.
+3. Pre-registered 257-test secondary family (252 strategy cells + 5 H1 conditioners),
+   desk view, and Round 1 counted exploratory search (3,106 variants, dev-selected).
+4. Part B (CRV-1b follow-up): 20 pre-declared variants spanning PCA curvature, OLS-hedged
+   flies, beta-hedged long-end curve, L=180 leads, overnight to_next15 holds, event
+   filters (FOMC, 08:30 BLS, leg-tenor nominal auctions), vol-floor normalization,
+   explicit +1m entry, and diversified curvature portfolios; development-only selection
+   rule, full dev/val/stress/bounce/concentration diagnostics, and Amendment-2 gate check.
 """
 
 from __future__ import annotations
@@ -107,6 +107,41 @@ EXT_STRUCTURES: dict[str, tuple[tuple[str, float], ...]] = {
     "2s5sTN": (("ZF", 2.0), ("ZT", -1.0), ("TN", -1.0)),
     "5sTN30s_UB": (("TN", 2.0), ("ZF", -1.0), ("UB", -1.0)),
 }
+AUCTION_TERMS_BY_ROOT: dict[str, tuple[str, ...]] = {
+    "ZT": ("2-Year",),
+    "ZF": ("5-Year",),
+    "ZN": ("10-Year",),
+    "TN": ("10-Year",),
+    "ZB": ("20-Year", "30-Year"),
+    "UB": ("30-Year",),
+}
+CRV1B_SELECTION_RULE = (
+    "Among declared variants with dev trades_per_day >= 0.15 and "
+    "+1m delayed-entry dev NW t >= 0.75 * base dev NW t (and base dev NW t > 0), "
+    "select the variant with the highest development desk-net daily NW t."
+)
+CRV1B_VARIANTS: tuple[str, ...] = (
+    "V01|PC3_curv|mday|sd20|08:35-14:00|ex_fomc_bls|to_1500|thr=1.5|fade|unit|1.5k|delay0",
+    "V02|PC3_curv|mday|sd_max20_126|08:35-14:00|ex_fomc_bls|to_1500|thr=2.0|fade|unit|1.5k|delay0",
+    "V03|OLS_2s5s10s|mday|sd20|08:35-14:00|ex_fomc_bls|to_1500|thr=2.5|fade|unit|1.25k|delay0",
+    "V04|OLS_5s10s30s_UB|mday|sd20|08:35-14:00|ex_fomc_bls|to_1500|thr=2.5|fade|unit|1.25k|delay0",
+    "V05|BH_ZB_UB|mday|sd20|08:35-13:00|ex_fomc_bls|to_1500|thr=2.0|fade|unit|1.5k|delay0",
+    "V06|2s5s10s|L180|sd20|08:35-14:00|ex_fomc_bls|to_1500|thr=2.5|fade|unit|1.0k|delay0",
+    "V07|5s30s|L180|sd20|08:35-14:00|ex_fomc_bls|h=60|thr=2.5|fade|unit|1.0k|delay0",
+    "V08|2s5s|L180|sd20|08:35-14:00|ex_fomc_bls|h=60|thr=2.5|fade|unit|1.0k|delay0",
+    "V09|PC3_curv|mday|sd20|12:00-14:55|ex_fomc_bls|to_next15|thr=2.0|fade|unit|1.5k|delay0",
+    "V10|Port3_OLS_Curv|mday|sd20|12:00-14:55|ex_fomc_bls|to_next15|thr=2.0|fade|unit|1.0k|delay0",
+    "V11|Port3_OLS_Curv|mday|sd_max20_126|08:35-14:55|ex_fomc_bls_auc|to_next15|thr=2.5|fade|unit|1.0k|delay0",
+    "V12|Port3_OLS_Curv|mday|sd20|08:35-14:00|ex_fomc|to_1500|thr=2.0|fade|unit|1.0k|delay0",
+    "V13|Port3_OLS_Curv|mday|sd20|08:35-14:00|ex_fomc_bls|to_1500|thr=2.0|fade|unit|1.0k|delay0",
+    "V14|Port3_OLS_Curv|mday|sd20|08:35-14:00|ex_fomc_bls|to_1500|thr=2.5|fade|unit|1.0k|delay0",
+    "V15|Port3_OLS_Curv|mday|sd20|08:35-14:00|ex_fomc_bls_auc|to_1500|thr=2.5|fade|unit|1.0k|delay0",
+    "V16|Port3_OLS_Curv|mday|sd_max20_126|08:35-14:00|ex_fomc_bls|to_1500|thr=2.5|fade|scaled_1.5|1.0k|delay0",
+    "V17|Port4_FullCurv|mday|sd_max20_126|08:35-14:00|ex_fomc_bls|to_1500|thr=2.0|fade|unit|1.0k|delay0",
+    "V18|Port3_CurvRV|mday|sd20|08:35-14:00|ex_fomc_bls|to_1500|thr=2.5|fade|unit|1.0k|delay0",
+    "V19|Port3_CurvRV|mday|sd_max20_126|08:35-14:00|ex_fomc_bls|to_1500|thr=2.5|fade|scaled_1.5|1.0k|delay0",
+    "V20|Port3_OLS_Curv|mday|sd20|08:35-14:00|ex_fomc_bls|to_1500|thr=2.5|fade|unit|1.0k|delay1",
+)
 
 FloatArr = npt.NDArray[np.float64]
 BoolArr = npt.NDArray[np.bool_]
@@ -398,6 +433,15 @@ def z_score_pooled(signal: FloatArr, decision_mask: BoolArr) -> tuple[FloatArr, 
     return m_dec / sd[:, None], sd
 
 
+def z_score_pooled_volfloor(signal: FloatArr, decision_mask: BoolArr) -> tuple[FloatArr, FloatArr]:
+    """Divide masked signal by causal max(20d, 126d) pooled decision-clock std."""
+    m_dec = np.where(decision_mask, signal, np.nan)
+    sd20 = rolling_pooled_sd(m_dec, lookback_days=20, min_days=10)
+    sd126 = rolling_pooled_sd(m_dec, lookback_days=126, min_days=20)
+    sd_eff = np.where(np.isfinite(sd126), np.maximum(sd20, sd126), sd20)
+    return m_dec / sd_eff[:, None], sd_eff
+
+
 def z_score_tod(signal: FloatArr, decision_mask: BoolArr) -> FloatArr:
     """Divide masked signal by causal per-clock trailing 20-day std (min 10 days)."""
     m_dec = np.where(decision_mask, signal, np.nan)
@@ -431,6 +475,147 @@ def simulate_positions(pos: FloatArr, horizon: int | str) -> FloatArr:
                 taken[i, kk] = pos[i, kk]
                 nxt = int(kk) + h_int
     return taken
+
+
+def simulate_positions_strict(pos: FloatArr, horizon: int | str) -> FloatArr:
+    """Enforce strict non-overlap including across days for ``to_next15``."""
+    if horizon != "to_next15":
+        return simulate_positions(pos, horizon)
+    taken = np.zeros_like(pos)
+    n_days = pos.shape[0]
+    skip_next = False
+    for i in range(n_days):
+        if skip_next:
+            skip_next = False
+            continue
+        ks = np.flatnonzero(pos[i])
+        if ks.size > 0:
+            k0 = int(ks[0])
+            taken[i, k0] = pos[i, k0]
+            skip_next = True
+    return taken
+
+
+def causal_ols_fly_weights(
+    grids: dict[str, RootGrid],
+    rs: str,
+    rb: str,
+    rl: str,
+    *,
+    lookback: int = 60,
+    min_obs: int = 30,
+) -> FloatArr:
+    """Causal rolling OLS-hedged fly weights ``[-2*b_s, +2.0, -2*b_l]`` using days ``< i``."""
+    ys = grids[rs].daily_ret_bp
+    yb = grids[rb].daily_ret_bp
+    yl = grids[rl].daily_ret_bp
+    n_days = len(yb)
+    w = np.full((n_days, 3), np.nan, dtype=np.float64)
+    for i in range(min_obs, n_days):
+        lo = max(0, i - lookback)
+        xs = ys[lo:i]
+        xl = yl[lo:i]
+        yv = yb[lo:i]
+        ok = np.isfinite(xs) & np.isfinite(xl) & np.isfinite(yv)
+        if int(ok.sum()) < min_obs:
+            continue
+        x_mat = np.column_stack([np.ones(int(ok.sum()), dtype=np.float64), xs[ok], xl[ok]])
+        coef = np.linalg.lstsq(x_mat, yv[ok], rcond=None)[0]
+        b_s = float(np.clip(coef[1], 0.15, 1.20))
+        b_l = float(np.clip(coef[2], 0.15, 1.20))
+        w[i] = (-2.0 * b_s, 2.0, -2.0 * b_l)
+    return w
+
+
+def causal_beta_curve_weights(
+    grids: dict[str, RootGrid],
+    r_short: str,
+    r_long: str,
+    lookback: int = 60,
+    min_obs: int = 30,
+) -> FloatArr:
+    """Causal rolling beta-hedged curve weights ``[-2b/(1+b), +2/(1+b)]`` using days ``< i``."""
+    s1 = pd.Series(grids[r_short].daily_ret_bp)
+    s2 = pd.Series(grids[r_long].daily_ret_bp)
+    beta = (
+        (
+            s2.rolling(lookback, min_periods=min_obs).cov(s1)
+            / s1.rolling(lookback, min_periods=min_obs).var()
+        )
+        .shift(1)
+        .clip(0.35, 2.0)
+        .to_numpy(dtype=np.float64)
+    )
+    w = np.full((len(beta), 2), np.nan, dtype=np.float64)
+    ok = np.isfinite(beta)
+    w[ok, 0] = -2.0 * beta[ok] / (1.0 + beta[ok])
+    w[ok, 1] = 2.0 / (1.0 + beta[ok])
+    return w
+
+
+def causal_pc3_weights(
+    grids: dict[str, RootGrid],
+    lookback: int = 60,
+    min_obs: int = 30,
+) -> FloatArr:
+    """Causal rolling 3rd PC (curvature) across CORE_ROOTS, L1 norm 2.0, using days ``< i``."""
+    r_mat = np.column_stack([grids[r].daily_ret_bp for r in CORE_ROOTS])
+    n_days = len(r_mat)
+    anchor = np.array([-1.0, 0.5, 1.0, 0.5, -1.0], dtype=np.float64)
+    w = np.full((n_days, len(CORE_ROOTS)), np.nan, dtype=np.float64)
+    for i in range(min_obs, n_days):
+        lo = max(0, i - lookback)
+        sub = r_mat[lo:i]
+        ok = np.all(np.isfinite(sub), axis=1)
+        if int(ok.sum()) < min_obs:
+            continue
+        _, vecs = np.linalg.eigh(np.cov(sub[ok].T))
+        vec = vecs[:, 2].copy()
+        if float(np.dot(vec, anchor)) < 0.0:
+            vec = -vec
+        l1 = float(np.sum(np.abs(vec)))
+        if l1 > 0.0:
+            w[i] = vec / l1 * 2.0
+    return w
+
+
+def exact_dynamic_cost_and_stress(  # noqa: PLR0917
+    roots_m: tuple[str, ...],
+    weights_m: FloatArr,
+    taken: FloatArr,
+    size_k: float,
+    costs: dict[str, desk_cost.DeskCost],
+    grids: dict[str, RootGrid],
+    delay: int = 0,
+) -> tuple[FloatArr, FloatArr]:
+    """Exact per-trade desk cost and 1-tick stress (bp per ``size_k`` unit) for dynamic weights."""
+    desk_c = np.zeros_like(taken)
+    stress_c = np.zeros_like(taken)
+    rows, cols = np.nonzero(taken)
+    if rows.size == 0:
+        return desk_c, stress_c
+    ap = np.abs(taken[rows, cols])
+    d_tot = np.zeros(rows.size, dtype=np.float64)
+    s_tot = np.zeros(rows.size, dtype=np.float64)
+    col_e = cols + delay
+    in_b = col_e < N_MIN
+    col_safe = np.where(in_b, col_e, 0)
+    for j, root in enumerate(roots_m):
+        wj = np.abs(weights_m[rows, j])
+        model = costs[root]
+        ord_k = wj * ap * size_k
+        # Validate every non-NaN order strictly against the cost model's fitted range.
+        fin = np.isfinite(ord_k)
+        if fin.any():
+            max_ord = float(np.max(ord_k[fin]))
+            _ = model.order_cost_bp(max_ord, extrapolate=False)
+        c_ord = np.where(fin, np.maximum(model.c1_bp + model.c2_bp_per_k * ord_k, 0.0), np.nan)
+        d_tot += wj * ap * 2.0 * c_ord
+        s_leg = np.where(in_b, grids[root].stress_bp[rows, col_safe], np.nan)
+        s_tot += wj * ap * s_leg
+    desk_c[rows, cols] = d_tot
+    stress_c[rows, cols] = s_tot
+    return desk_c, stress_c
 
 
 def structure_desk_cost_bp(
@@ -656,7 +841,7 @@ def evaluate_rule(
     return day_net, net_tr, stats_by_win
 
 
-def run_causal_selfcheck(
+def run_causal_selfcheck(  # noqa: PLR0915
     grids: dict[str, RootGrid],
     decision_mask: BoolArr,
 ) -> dict[str, bool]:
@@ -667,17 +852,33 @@ def run_causal_selfcheck(
     pos_h1 = np.where(np.isfinite(z60) & (np.abs(z60) >= 2.0), -np.sign(z60), 0.0)
     taken_h1 = simulate_positions(pos_h1, 60)
 
-    # Also test exploratory mday + z_tod on 5s10s30s_UB
+    # Exploratory mday + z_tod on 5s10s30s_UB
     zf, ub = grids["ZF"], grids["UB"]
     mday_fly = 2.0 * leg_day_move_bp(zn) - leg_day_move_bp(zf) - leg_day_move_bp(ub)
     ztod_fly = z_score_tod(mday_fly, decision_mask)
 
+    # CRV-1b dynamic weights (OLS fly, beta curve, PC3), vol-floor z, strict to_next15
+    w_ols_base = causal_ols_fly_weights(grids, "ZT", "ZF", "ZN")
+    w_bh_base = causal_beta_curve_weights(grids, "ZB", "UB")
+    w_pc3_base = causal_pc3_weights(grids)
+    m_ols_base = (
+        w_ols_base[:, 0:1] * leg_day_move_bp(zt)
+        + w_ols_base[:, 1:2] * leg_day_move_bp(zf)
+        + w_ols_base[:, 2:3] * leg_day_move_bp(zn)
+    )
+    z_vf_base, sd_vf_base = z_score_pooled_volfloor(m_ols_base, decision_mask)
+    pos_vf_base = np.where(
+        np.isfinite(z_vf_base) & (np.abs(z_vf_base) >= 2.0), -np.sign(z_vf_base), 0.0
+    )
+    taken_nxt_base = simulate_positions_strict(pos_vf_base, "to_next15")
+
     ok_h1 = True
     ok_exp = True
+    ok_crv1b = True
     for d_idx, k_cut in ((250, 95), (750, 210), (1500, 360), (2500, 470)):
         # Corrupt every bar at >= k_cut on day d_idx AND every bar on all future days > d_idx
         corrupted: dict[str, RootGrid] = {}
-        for r in ("ZT", "ZF", "ZN", "UB"):
+        for r in CORE_ROOTS:
             g = grids[r]
             op2 = g.open.copy()
             cl2 = g.close.copy()
@@ -690,6 +891,8 @@ def run_causal_selfcheck(
             p15_2[d_idx:] = 999.0
             prev15_2 = g.prev15.copy()
             prev15_2[d_idx + 1 :] = 999.0
+            dret2 = g.daily_ret_bp.copy()
+            dret2[d_idx:] = 999.0
             corrupted[r] = RootGrid(
                 root=g.root,
                 days=g.days,
@@ -701,7 +904,7 @@ def run_causal_selfcheck(
                 prev15=prev15_2,
                 next15=g.next15,
                 p15=p15_2,
-                daily_ret_bp=g.daily_ret_bp,
+                daily_ret_bp=dret2,
                 tick=g.tick,
                 stress_bp=g.stress_bp,
                 fnd_switches=g.fnd_switches,
@@ -725,6 +928,24 @@ def run_causal_selfcheck(
         ztod_b = z_score_tod(mday_b, decision_mask)
         ok_exp &= bool(np.isclose(ztod_b[d_idx, k_cut], ztod_fly[d_idx, k_cut], equal_nan=True))
 
+        w_ols_b = causal_ols_fly_weights(corrupted, "ZT", "ZF", "ZN")
+        w_bh_b = causal_beta_curve_weights(corrupted, "ZB", "UB")
+        w_pc3_b = causal_pc3_weights(corrupted)
+        m_ols_b = (
+            w_ols_b[:, 0:1] * leg_day_move_bp(corrupted["ZT"])
+            + w_ols_b[:, 1:2] * leg_day_move_bp(corrupted["ZF"])
+            + w_ols_b[:, 2:3] * leg_day_move_bp(corrupted["ZN"])
+        )
+        z_vf_b, sd_vf_b = z_score_pooled_volfloor(m_ols_b, decision_mask)
+        pos_vf_b = np.where(np.isfinite(z_vf_b) & (np.abs(z_vf_b) >= 2.0), -np.sign(z_vf_b), 0.0)
+        taken_nxt_b = simulate_positions_strict(pos_vf_b, "to_next15")
+        ok_crv1b &= bool(np.allclose(w_ols_b[d_idx], w_ols_base[d_idx], equal_nan=True))
+        ok_crv1b &= bool(np.allclose(w_bh_b[d_idx], w_bh_base[d_idx], equal_nan=True))
+        ok_crv1b &= bool(np.allclose(w_pc3_b[d_idx], w_pc3_base[d_idx], equal_nan=True))
+        ok_crv1b &= bool(np.isclose(sd_vf_b[d_idx], sd_vf_base[d_idx], equal_nan=True))
+        ok_crv1b &= bool(np.isclose(z_vf_b[d_idx, k_cut], z_vf_base[d_idx, k_cut], equal_nan=True))
+        ok_crv1b &= bool(taken_nxt_b[d_idx, k_cut] == taken_nxt_base[d_idx, k_cut])
+
     # Verify vectorized rolling_pooled_sd matches naive np.std(..., ddof=1) on sample days
     m_dec_ref = np.where(decision_mask, m60, np.nan)
     ok_sd_exact = True
@@ -739,6 +960,7 @@ def run_causal_selfcheck(
     return {
         "h1_decision_and_position_unchanged": ok_h1,
         "exploratory_mday_ztod_unchanged": ok_exp,
+        "crv1b_ols_pca_volfloor_strict_unchanged": ok_crv1b,
         "vectorized_sd_matches_exact_loop": ok_sd_exact,
     }
 
@@ -760,6 +982,10 @@ def load_calendars(days: list[dt.date]) -> dict[str, BoolArr]:
         auc_nom.loc[auc_nom["original_security_term"].isin(["2-Year", "10-Year"]), "auction_date"]
     )
     auc_any = set(auc_nom["auction_date"])
+    auc_root_masks: dict[str, BoolArr] = {}
+    for root, terms in AUCTION_TERMS_BY_ROOT.items():
+        r_dates = set(auc_nom.loc[auc_nom["original_security_term"].isin(terms), "auction_date"])
+        auc_root_masks[f"auc_{root}"] = np.array([d in r_dates for d in days], dtype=bool)
 
     month_end_3: set[dt.date] = set()
     s_days = pd.Series(days)
@@ -778,6 +1004,7 @@ def load_calendars(days: list[dt.date]) -> dict[str, BoolArr]:
         "auction_any": np.array([d in auc_any for d in days], dtype=bool),
         "month_end_3": np.array([d in month_end_3 for d in days], dtype=bool),
         "degraded": np.array([d in degraded for d in days], dtype=bool),
+        **auc_root_masks,
     }
 
 
@@ -881,7 +1108,7 @@ def compute_desk_view(
     costs: dict[str, desk_cost.DeskCost],
     window_arr: npt.NDArray[np.object_],
 ) -> dict[str, dict[str, Any]]:
-    """Max-P&L size and annual Sharpe at USD 1k-10k DV01/leg for positive dev+val cells."""
+    """Max-P&L size and annual Sharpe across USD 1k-5k DV01/leg for positive dev+val cells."""
     out: dict[str, dict[str, Any]] = {}
     for cell_rec in positive_cells:
         cid = str(cell_rec["cell"])
@@ -890,17 +1117,13 @@ def compute_desk_view(
         tr_per_day = float(cell_rec["development"]["trades_per_day"])
         k_star, usd_tr = structure_max_pnl_size(legs, costs, g_per_tr)
 
-        sr_dev: dict[str, float | None] = {}
-        sr_val: dict[str, float | None] = {}
-        usd_day_dev: dict[str, float | None] = {}
-        for k_int in range(1, 11):
+        sr_dev: dict[str, float] = {}
+        sr_val: dict[str, float] = {}
+        usd_day_dev: dict[str, float] = {}
+        for k_int in range(1, 6):
             c_bp = structure_desk_cost_bp(legs, costs, float(k_int))
+            assert c_bp is not None
             key = f"{k_int}k"
-            if c_bp is None:
-                sr_dev[key] = None
-                sr_val[key] = None
-                usd_day_dev[key] = None
-                continue
             _, _, st = evaluate_rule(taken, fwd, c_bp, window_arr, size_k=float(k_int))
             sr_dev[key] = float(st["development"]["sharpe_annual"])
             sr_val[key] = float(st["validation"]["sharpe_annual"])
@@ -953,7 +1176,7 @@ def run_exploratory(  # noqa: PLR0912, PLR0915, PLR0917
     window_arr: npt.NDArray[np.object_],
     days: list[dt.date],
     pre_dev_srs: list[float],
-) -> tuple[dict[str, Any], dict[str, FloatArr]]:
+) -> tuple[dict[str, Any], dict[str, FloatArr], list[float]]:
     """Counted exploratory search selected strictly on development, then validated once."""
     n_days = len(days)
     dev_m = window_arr == "development"
@@ -1734,17 +1957,494 @@ def run_exploratory(  # noqa: PLR0912, PLR0915, PLR0917
             ),
         },
         {"best_single_usd": bs_usd, "best_port_usd": bp_usd, "best_port3k_usd": bp3_usd},
+        trial_srs,
     )
 
 
-def make_figure(
+def _crv1b_window_block(  # noqa: PLR0917
+    day_net_bp: FloatArr,
+    day_gross_bp: FloatArr,
+    day_stress_bp: FloatArr,
+    trades_net_bp: FloatArr,
+    trades_gross_bp: FloatArr,
+    size_k: float,
+    delay1_stats: dict[str, float | int] | None = None,
+) -> dict[str, Any]:
+    """Build exact schema required for round2_followup development/validation blocks."""
+    n_days = len(day_net_bp)
+    n_trades = len(trades_net_bp)
+    mean_day = float(np.mean(day_net_bp)) if n_days > 0 else math.nan
+    sd_day = float(np.std(day_net_bp, ddof=1)) if n_days > 1 else math.nan
+    sr_ann = (
+        mean_day / sd_day * math.sqrt(252.0)
+        if (math.isfinite(sd_day) and sd_day > 0.0)
+        else math.nan
+    )
+    mean_tr = float(np.mean(trades_net_bp)) if n_trades > 0 else math.nan
+    hit = float(np.mean(trades_net_bp > 0.0)) if n_trades > 0 else math.nan
+    mean_g = float(np.mean(day_gross_bp)) if n_days > 0 else math.nan
+    sd_g = float(np.std(day_gross_bp, ddof=1)) if n_days > 1 else math.nan
+    sr_g = mean_g / sd_g * math.sqrt(252.0) if (math.isfinite(sd_g) and sd_g > 0.0) else math.nan
+    mean_g_tr = float(np.mean(trades_gross_bp)) if len(trades_gross_bp) > 0 else math.nan
+    mean_s = float(np.mean(day_stress_bp)) if n_days > 0 else math.nan
+    out: dict[str, Any] = {
+        "n_days": n_days,
+        "n_trades": n_trades,
+        "trades_per_day": n_trades / n_days if n_days else math.nan,
+        "mean_net_per_trade_bp": mean_tr,
+        "daily_net_bp": mean_day,
+        "nw_t": nw_t(day_net_bp),
+        "sharpe_annual": sr_ann,
+        "usd_per_day": mean_day * 1000.0 * size_k,
+        "stress_daily_net_bp": mean_s,
+        "stress_nw_t": nw_t(day_stress_bp),
+        "stress_usd_per_day": mean_s * 1000.0 * size_k,
+        "hit_rate": hit,
+        "daily_gross_bp": mean_g,
+        "mean_gross_per_trade_bp": mean_g_tr,
+        "gross_nw_t": nw_t(day_gross_bp),
+        "gross_sharpe_annual": sr_g,
+    }
+    if delay1_stats is not None:
+        out["delay_1m"] = delay1_stats
+    return out
+
+
+def run_crv1b(  # noqa: PLR0915, PLR0917
+    grids: dict[str, RootGrid],
+    costs: dict[str, desk_cost.DeskCost],
+    decision_mask: BoolArr,
+    cal: dict[str, BoolArr],
+    window_arr: npt.NDArray[np.object_],
+    days: list[dt.date],
+    all_prior_dev_srs: list[float],
+) -> tuple[dict[str, Any], dict[str, FloatArr], list[dict[str, Any]]]:
+    """Evaluate the 20 pre-declared CRV-1b variants, select on development only, then validate."""
+    n_days = len(days)
+    dev_m = window_arr == "development"
+    val_m = window_arr == "validation"
+    dev_days = [d for d, f in zip(days, dev_m, strict=True) if f]
+    val_days = [d for d, f in zip(days, val_m, strict=True) if f]
+
+    # Precompute causal leg signals and forward returns for all core roots
+    leg_sig_cache: dict[tuple[str, str], FloatArr] = {}
+    leg_fwd_cache: dict[tuple[str, int | str, int], FloatArr] = {}
+    for r in CORE_ROOTS:
+        leg_sig_cache[(r, "mday")] = leg_day_move_bp(grids[r])
+        leg_sig_cache[(r, "L180")] = leg_past_bp(grids[r], 180)
+        for h in (60, "to_1500", "to_next15"):
+            for dly in (0, 1, 2):
+                leg_fwd_cache[(r, h, dly)] = leg_forward_bp(grids[r], h, delay=dly)
+
+    # Precompute causal rolling weight matrices and fixed weight matrices
+    def fixed_w(legs: tuple[tuple[str, float], ...]) -> tuple[tuple[str, ...], FloatArr]:
+        roots_m = tuple(r for r, _ in legs)
+        w_row = np.array([w for _, w in legs], dtype=np.float64)
+        return roots_m, np.broadcast_to(w_row, (n_days, len(legs))).copy()
+
+    struct_weights: dict[str, tuple[tuple[str, ...], FloatArr]] = {
+        "PC3_curv": (CORE_ROOTS, causal_pc3_weights(grids)),
+        "OLS_2s5s10s": (("ZT", "ZF", "ZN"), causal_ols_fly_weights(grids, "ZT", "ZF", "ZN")),
+        "OLS_5s10s30s_UB": (
+            ("ZF", "ZN", "UB"),
+            causal_ols_fly_weights(grids, "ZF", "ZN", "UB"),
+        ),
+        "OLS_10s20s30s": (("ZN", "ZB", "UB"), causal_ols_fly_weights(grids, "ZN", "ZB", "UB")),
+        "BH_ZB_UB": (("ZB", "UB"), causal_beta_curve_weights(grids, "ZB", "UB")),
+        "2s5s10s": fixed_w(PRE_STRUCTURES["2s5s10s"]),
+        "5s30s": fixed_w(PRE_STRUCTURES["5s30s"]),
+        "2s5s": fixed_w(PRE_STRUCTURES["2s5s"]),
+        "5s10s30s_UB": fixed_w(EXT_STRUCTURES["5s10s30s_UB"]),
+        "ZB_UB": fixed_w(EXT_STRUCTURES["ZB_UB"]),
+    }
+    portfolios: dict[str, tuple[str, ...]] = {
+        "Port3_OLS_Curv": ("OLS_2s5s10s", "OLS_5s10s30s_UB", "BH_ZB_UB"),
+        "Port4_FullCurv": ("OLS_2s5s10s", "OLS_5s10s30s_UB", "OLS_10s20s30s", "PC3_curv"),
+        "Port3_CurvRV": ("2s5s10s", "5s10s30s_UB", "ZB_UB"),
+    }
+    clock_bounds: dict[str, tuple[int, int]] = {
+        "08:35-14:00": (95, 420),
+        "08:35-13:00": (95, 360),
+        "08:35-14:55": (95, 475),
+        "12:00-14:55": (300, 475),
+    }
+
+    z_cache: dict[tuple[str, str, str], FloatArr] = {}
+
+    def get_z(member: str, sig_name: str, z_mode: str) -> FloatArr:
+        key = (member, sig_name, z_mode)
+        if key not in z_cache:
+            roots_m, w_m = struct_weights[member]
+            sig = np.zeros((n_days, N_MIN), dtype=np.float64)
+            for j, r in enumerate(roots_m):
+                sig += w_m[:, j : j + 1] * leg_sig_cache[(r, sig_name)]
+            z_arr, _ = (
+                z_score_pooled(sig, decision_mask)
+                if z_mode == "sd20"
+                else z_score_pooled_volfloor(sig, decision_mask)
+            )
+            z_cache[key] = z_arr
+        return z_cache[key]
+
+    def eval_variant(spec_str: str) -> dict[str, Any]:  # noqa: PLR0915
+        parts = spec_str.split("|")
+        (
+            vid,
+            target,
+            sig_name,
+            z_mode,
+            clk_win,
+            ev_filter,
+            h_tok,
+            thr_tok,
+            direction,
+            sizing,
+            sz_tok,
+            dly_tok,
+        ) = parts
+        horizon: int | str = int(h_tok.split("=")[1]) if h_tok.startswith("h=") else h_tok
+        thr = float(thr_tok.split("=")[1])
+        sgn = -1.0 if direction == "fade" else 1.0
+        size_k = float(sz_tok[:-1])
+        base_delay = int(dly_tok.replace("delay", ""))
+        k_lo, k_hi = clock_bounds[clk_win]
+        members = portfolios.get(target, (target,))
+
+        def run_at_delay(dly: int) -> dict[str, Any]:
+            day_net = np.zeros(n_days, dtype=np.float64)
+            day_gross = np.zeros(n_days, dtype=np.float64)
+            day_stress = np.zeros(n_days, dtype=np.float64)
+            tr_net_dev: list[FloatArr] = []
+            tr_net_val: list[FloatArr] = []
+            tr_gross_dev: list[FloatArr] = []
+            tr_gross_val: list[FloatArr] = []
+            tr_net_by_yr: dict[int, list[FloatArr]] = {y: [] for y in range(2010, 2023)}
+            member_series: dict[str, FloatArr] = {}
+            member_trades_dev: dict[str, int] = {}
+            member_trades_val: dict[str, int] = {}
+            years_arr = np.array([d.year for d in days])
+
+            for m_name in members:
+                roots_m, w_m = struct_weights[m_name]
+                z_base = get_z(m_name, sig_name, z_mode)
+                ev_mask = ~cal["fomc_scheduled"]
+                if ev_filter in ("ex_fomc_bls", "ex_fomc_bls_auc"):
+                    ev_mask = ev_mask & (~cal["release_0830"])
+                if ev_filter == "ex_fomc_bls_auc":
+                    auc_any_leg = np.zeros(n_days, dtype=bool)
+                    for r in roots_m:
+                        auc_any_leg |= cal[f"auc_{r}"]
+                    ev_mask = ev_mask & (~auc_any_leg)
+
+                z_use = np.where(ev_mask[:, None], z_base, np.nan)
+                z_use[:, :k_lo] = np.nan
+                z_use[:, k_hi + 1 :] = np.nan
+
+                if sizing == "unit":
+                    pos = np.where(
+                        np.isfinite(z_use) & (np.abs(z_use) >= thr), sgn * np.sign(z_use), 0.0
+                    )
+                else:
+                    cap = float(sizing.split("_")[1])
+                    pos = np.where(
+                        np.isfinite(z_use) & (np.abs(z_use) >= thr),
+                        sgn * np.sign(z_use) * np.minimum(np.abs(z_use) / thr, cap),
+                        0.0,
+                    )
+
+                taken = simulate_positions_strict(pos, horizon)
+                fwd = np.zeros((n_days, N_MIN), dtype=np.float64)
+                for j, r in enumerate(roots_m):
+                    fwd += w_m[:, j : j + 1] * leg_fwd_cache[(r, horizon, dly)]
+                desk_c, stress_c = exact_dynamic_cost_and_stress(
+                    roots_m, w_m, taken, size_k, costs, grids, delay=dly
+                )
+                net_tr = taken * fwd - desk_c
+                gr_tr = taken * fwd
+                st_tr = taken * fwd - stress_c
+                ok = (taken != 0.0) & np.isfinite(net_tr) & np.isfinite(st_tr)
+
+                m_dn = np.where(ok, net_tr, 0.0).sum(axis=1)
+                member_series[m_name] = m_dn
+                member_trades_dev[m_name] = int(ok[dev_m].sum())
+                member_trades_val[m_name] = int(ok[val_m].sum())
+
+                day_net += m_dn
+                day_gross += np.where(ok, gr_tr, 0.0).sum(axis=1)
+                day_stress += np.where(ok, st_tr, 0.0).sum(axis=1)
+                tr_net_dev.append(net_tr[dev_m][ok[dev_m]])
+                tr_net_val.append(net_tr[val_m][ok[val_m]])
+                tr_gross_dev.append(gr_tr[dev_m][ok[dev_m]])
+                tr_gross_val.append(gr_tr[val_m][ok[val_m]])
+                for yr, yr_list in tr_net_by_yr.items():
+                    ym = years_arr == yr
+                    yr_list.append(net_tr[ym][ok[ym]])
+
+            return {
+                "day_net": day_net,
+                "day_gross": day_gross,
+                "day_stress": day_stress,
+                "tr_net_dev": np.concatenate(tr_net_dev) if tr_net_dev else np.array([]),
+                "tr_net_val": np.concatenate(tr_net_val) if tr_net_val else np.array([]),
+                "tr_gross_dev": np.concatenate(tr_gross_dev) if tr_gross_dev else np.array([]),
+                "tr_gross_val": np.concatenate(tr_gross_val) if tr_gross_val else np.array([]),
+                "tr_net_by_yr": {
+                    yr: np.concatenate(arrs) if arrs else np.array([])
+                    for yr, arrs in tr_net_by_yr.items()
+                },
+                "member_series": member_series,
+                "member_trades_dev": member_trades_dev,
+                "member_trades_val": member_trades_val,
+            }
+
+        base = run_at_delay(base_delay)
+        dly1 = run_at_delay(base_delay + 1)
+        dev_base_blk = _crv1b_window_block(
+            base["day_net"][dev_m],
+            base["day_gross"][dev_m],
+            base["day_stress"][dev_m],
+            base["tr_net_dev"],
+            base["tr_gross_dev"],
+            size_k,
+        )
+        dev_dly1_blk = _crv1b_window_block(
+            dly1["day_net"][dev_m],
+            dly1["day_gross"][dev_m],
+            dly1["day_stress"][dev_m],
+            dly1["tr_net_dev"],
+            dly1["tr_gross_dev"],
+            size_k,
+        )
+        return {
+            "id": vid,
+            "spec": spec_str,
+            "target": target,
+            "members": list(members),
+            "size_k": size_k,
+            "base_delay": base_delay,
+            "base": base,
+            "dly1": dly1,
+            "dev_base": dev_base_blk,
+            "dev_dly1": dev_dly1_blk,
+        }
+
+    evals = [eval_variant(s) for s in CRV1B_VARIANTS]
+
+    # Collect daily Sharpes across the 20 declared variants (dev only) for C4 DSR
+    crv1b_dev_srs: list[float] = []
+    dev_summary_rows: list[dict[str, Any]] = []
+    for ev in evals:
+        v_dev = ev["base"]["day_net"][dev_m]
+        sd_v = float(np.std(v_dev, ddof=1))
+        sr_d = float(np.mean(v_dev)) / sd_v if sd_v > 0.0 else 0.0
+        crv1b_dev_srs.append(sr_d)
+        db = ev["dev_base"]
+        dd1 = ev["dev_dly1"]
+        qualifies = bool(
+            float(db["trades_per_day"]) >= 0.15
+            and float(db["nw_t"]) > 0.0
+            and float(dd1["nw_t"]) >= 0.75 * float(db["nw_t"])
+        )
+        dev_summary_rows.append(
+            {
+                "id": ev["id"],
+                "spec": ev["spec"],
+                "size_k": ev["size_k"],
+                "dev_n_trades": db["n_trades"],
+                "dev_trades_per_day": db["trades_per_day"],
+                "dev_daily_net_bp": db["daily_net_bp"],
+                "dev_usd_per_day": db["usd_per_day"],
+                "dev_nw_t": db["nw_t"],
+                "dev_sharpe_annual": db["sharpe_annual"],
+                "dev_stress_daily_net_bp": db["stress_daily_net_bp"],
+                "dev_delay_1m_nw_t": dd1["nw_t"],
+                "dev_delay_1m_sharpe_annual": dd1["sharpe_annual"],
+                "qualifies_selection_rule": qualifies,
+            }
+        )
+
+    # Select strictly on development using pre-declared rule
+    qualifying = [
+        ev
+        for ev, row in zip(evals, dev_summary_rows, strict=True)
+        if row["qualifies_selection_rule"]
+    ]
+    pool = qualifying if qualifying else evals
+    winner = max(pool, key=lambda ev: float(ev["dev_base"]["nw_t"]))
+
+    # Compute full development + validation diagnostics for the chosen CRV-1b winner
+    w_base = winner["base"]
+    w_dly1 = winner["dly1"]
+    w_sz = float(winner["size_k"])
+
+    dev_dly1_full = _crv1b_window_block(
+        w_dly1["day_net"][dev_m],
+        w_dly1["day_gross"][dev_m],
+        w_dly1["day_stress"][dev_m],
+        w_dly1["tr_net_dev"],
+        w_dly1["tr_gross_dev"],
+        w_sz,
+    )
+    val_dly1_full = _crv1b_window_block(
+        w_dly1["day_net"][val_m],
+        w_dly1["day_gross"][val_m],
+        w_dly1["day_stress"][val_m],
+        w_dly1["tr_net_val"],
+        w_dly1["tr_gross_val"],
+        w_sz,
+    )
+    dev_full = _crv1b_window_block(
+        w_base["day_net"][dev_m],
+        w_base["day_gross"][dev_m],
+        w_base["day_stress"][dev_m],
+        w_base["tr_net_dev"],
+        w_base["tr_gross_dev"],
+        w_sz,
+        delay1_stats=dev_dly1_full,
+    )
+    val_full = _crv1b_window_block(
+        w_base["day_net"][val_m],
+        w_base["day_gross"][val_m],
+        w_base["day_stress"][val_m],
+        w_base["tr_net_val"],
+        w_base["tr_gross_val"],
+        w_sz,
+        delay1_stats=val_dly1_full,
+    )
+
+    # Concentration in both bp and USD
+    dn_w = w_base["day_net"]
+    conc = {
+        "development_bp": concentration_stats(dn_w[dev_m], dev_days, unit="bp"),
+        "validation_bp": concentration_stats(dn_w[val_m], val_days, unit="bp"),
+        "development_usd": concentration_stats(dn_w[dev_m] * 1000.0 * w_sz, dev_days, unit="usd"),
+        "validation_usd": concentration_stats(dn_w[val_m] * 1000.0 * w_sz, val_days, unit="usd"),
+    }
+
+    # By-year breakdown
+    years_arr = np.array([d.year for d in days])
+    by_year: dict[str, dict[str, float | int]] = {}
+    for yr in sorted(set(years_arr.tolist())):
+        ym = years_arr == yr
+        st_y = summarize_window(dn_w[ym], w_base["tr_net_by_yr"][yr], size_k=w_sz)
+        st_y["daily_gross_bp"] = float(np.mean(w_base["day_gross"][ym]))
+        st_y["stress_daily_net_bp"] = float(np.mean(w_base["day_stress"][ym]))
+        by_year[str(yr)] = st_y
+
+    # Member breakdown if portfolio
+    member_breakdown: dict[str, Any] = {}
+    mean_member_corr_dev: float | None = None
+    if len(winner["members"]) > 1:
+        for m_name in winner["members"]:
+            ms = w_base["member_series"][m_name]
+            sd_d = float(np.std(ms[dev_m], ddof=1))
+            sd_v = float(np.std(ms[val_m], ddof=1))
+            member_breakdown[m_name] = {
+                "dev_trades": w_base["member_trades_dev"][m_name],
+                "dev_daily_net_bp": float(np.mean(ms[dev_m])),
+                "dev_usd_per_day": float(np.mean(ms[dev_m])) * 1000.0 * w_sz,
+                "dev_nw_t": nw_t(ms[dev_m]),
+                "dev_sharpe": float(np.mean(ms[dev_m])) / sd_d * math.sqrt(252.0)
+                if sd_d > 0
+                else math.nan,
+                "val_trades": w_base["member_trades_val"][m_name],
+                "val_daily_net_bp": float(np.mean(ms[val_m])),
+                "val_usd_per_day": float(np.mean(ms[val_m])) * 1000.0 * w_sz,
+                "val_nw_t": nw_t(ms[val_m]),
+                "val_sharpe": float(np.mean(ms[val_m])) / sd_v * math.sqrt(252.0)
+                if sd_v > 0
+                else math.nan,
+            }
+        m_df = pd.DataFrame({m: w_base["member_series"][m][dev_m] for m in winner["members"]})
+        cmat = m_df.corr().to_numpy()
+        mean_member_corr_dev = float(cmat[np.triu_indices(len(winner["members"]), 1)].mean())
+
+    # Deflated Sharpe (C4): within 20 declared variants AND across ALL R1+R2 trials searched
+    win_dev_v = dn_w[dev_m]
+    win_sr_obs = float(np.mean(win_dev_v) / np.std(win_dev_v, ddof=1))
+    win_skew = float(stats.skew(win_dev_v))
+    win_kurt = float(stats.kurtosis(win_dev_v, fisher=False))
+    var_20 = float(np.nanvar(np.array(crv1b_dev_srs, dtype=np.float64), ddof=1))
+    dsr_20 = deflated_sharpe(
+        win_sr_obs, len(win_dev_v), len(CRV1B_VARIANTS), win_skew, win_kurt, var_20
+    )
+
+    cum_srs = list(all_prior_dev_srs) + crv1b_dev_srs
+    var_cum = float(np.nanvar(np.array(cum_srs, dtype=np.float64), ddof=1))
+    dsr_cum = deflated_sharpe(win_sr_obs, len(win_dev_v), len(cum_srs), win_skew, win_kurt, var_cum)
+
+    passes_gate = bool(float(dev_full["nw_t"]) >= 2.5 and float(val_full["daily_net_bp"]) > 0.0)
+    zn_ret = np.nan_to_num(grids["ZN"].daily_ret_bp)
+    corr_zn_dev = float(np.corrcoef(dn_w[dev_m], zn_ret[dev_m])[0, 1])
+    corr_zn_val = float(np.corrcoef(dn_w[val_m], zn_ret[val_m])[0, 1])
+
+    why_desk = (
+        f"Selected strictly on development ({winner['id']}: {winner['spec']}). "
+        f"Dev desk-net: {dev_full['daily_net_bp']:+.4f} bp/d (${dev_full['usd_per_day']:+.0f}/d), "
+        f"NW t={dev_full['nw_t']:+.2f}, Sharpe={dev_full['sharpe_annual']:+.2f} "
+        f"(+1m delay Sharpe={dev_dly1_full['sharpe_annual']:+.2f}); "
+        f"Val desk-net: {val_full['daily_net_bp']:+.4f} bp/d (${val_full['usd_per_day']:+.0f}/d), "
+        f"NW t={val_full['nw_t']:+.2f}, Sharpe={val_full['sharpe_annual']:+.2f} "
+        f"(+1m delay Sharpe={val_dly1_full['sharpe_annual']:+.2f}); "
+        f"1-tick stress daily net: {dev_full['stress_daily_net_bp']:+.4f} bp dev / "
+        f"{val_full['stress_daily_net_bp']:+.4f} bp val; ZN daily corr={corr_zn_dev:+.3f} dev / "
+        f"{corr_zn_val:+.3f} val. "
+        "Amendment-2 gate "
+        f"{'PASSED' if passes_gate else 'FAILED'}; "
+        "far below the desk's standalone Sharpe 2-3 and USD 3k/day hurdle under aggressive "
+        "spread-crossing execution—viable only as a low-correlation RV diversifier or via "
+        "passive/CME-ICS execution."
+    )
+
+    followup_out: dict[str, Any] = {
+        "spec": winner["spec"],
+        "selected_variant_id": winner["id"],
+        "target": winner["target"],
+        "members": winner["members"],
+        "base_unit_dv01_k": w_sz,
+        "selection_rule_dev_only": CRV1B_SELECTION_RULE,
+        "variants_declared": list(CRV1B_VARIANTS),
+        "n_variants": len(CRV1B_VARIANTS),
+        "development": dev_full,
+        "validation": val_full,
+        "concentration": conc,
+        "by_year": by_year,
+        "member_breakdown": member_breakdown,
+        "mean_member_corr_dev": mean_member_corr_dev,
+        "corr_with_zn_daily_dev": corr_zn_dev,
+        "corr_with_zn_daily_val": corr_zn_val,
+        "var_daily_sharpe_crv1b_20": var_20,
+        "deflated_sharpe_crv1b_20": dsr_20,
+        "total_cumulative_strategy_trials_r1_r2": len(cum_srs),
+        "var_daily_sharpe_all_r1_r2": var_cum,
+        "deflated_sharpe_all_r1_r2": dsr_cum,
+        "passes_gate": passes_gate,
+        "gate_details": {
+            "dev_nw_t_ge_2_5": bool(float(dev_full["nw_t"]) >= 2.5),
+            "val_daily_net_gt_0": bool(float(val_full["daily_net_bp"]) > 0.0),
+            "delay_1m_dev_nw_t": float(dev_dly1_full["nw_t"]),
+            "delay_1m_val_daily_net_bp": float(val_dly1_full["daily_net_bp"]),
+        },
+        "declared_variants_dev_summary": dev_summary_rows,
+        "why_a_desk_would_trade_it": why_desk,
+    }
+    series_out = {
+        "winner_net_usd": dn_w * 1000.0 * w_sz,
+        "winner_gross_usd": w_base["day_gross"] * 1000.0 * w_sz,
+        "winner_dly1_usd": w_dly1["day_net"] * 1000.0 * w_sz,
+    }
+    return followup_out, series_out, dev_summary_rows
+
+
+def make_figure(  # noqa: PLR0917
     days: list[dt.date],
     dn_h1: FloatArr,
     dg_h1: FloatArr,
-    fam_cells: list[dict[str, Any]],
-    exp_series: dict[str, FloatArr],
+    crv1b_rows: list[dict[str, Any]],
+    crv1b_winner_id: str,
+    crv1b_series: dict[str, FloatArr],
 ) -> None:
-    """Save 3-panel summary figure (H1 costs, 252-cell family, and exploratory regime shift)."""
+    """Save 3-panel summary figure (H1 cost wall, 20 declared CRV-1b variants, CRV-1b P&L)."""
     fig, axes = plt.subplots(1, 3, figsize=(15.5, 4.4), dpi=180)
     dates = pd.to_datetime(days)
     split_dt = pd.Timestamp("2019-01-01")
@@ -1762,52 +2462,75 @@ def make_figure(
     ax.legend(frameon=False, fontsize=8.5)
     ax.grid(alpha=0.25)
 
-    # Panel B: 252 pre-registered family cells — Gross NW t vs Net NW t on development
+    # Panel B: 20 declared CRV-1b variants on development — base NW t vs +1m delay NW t
     ax = axes[1]
-    colors = {15: "#d62728", 60: "#ff7f0e", "to_1500": "#2ca02c"}
-    labels = {15: "h = 15m", 60: "h = 60m", "to_1500": "h = to 15:00"}
-    for h_key in (15, 60, "to_1500"):
-        sub = [c for c in fam_cells if c["h"] == h_key]
-        gx = [float(c["development"]["gross_nw_t"]) for c in sub]
-        ny_v = [float(c["development"]["nw_t"]) for c in sub]
-        ax.scatter(gx, ny_v, s=22, alpha=0.75, color=colors[h_key], label=labels[h_key])
-    ax.axhline(0.0, color="#333333", lw=0.8)
-    ax.axhline(2.0, color="#333333", ls=":", lw=0.9, label="Kill gate t = 2.0")
+    bx = [float(r["dev_nw_t"]) for r in crv1b_rows]
+    by = [float(r["dev_delay_1m_nw_t"]) for r in crv1b_rows]
+    is_win = [r["id"] == crv1b_winner_id for r in crv1b_rows]
+    ax.scatter(
+        [x for x, w in zip(bx, is_win, strict=True) if not w],
+        [y for y, w in zip(by, is_win, strict=True) if not w],
+        s=36,
+        alpha=0.8,
+        color="#1f77b4",
+        label="Declared variants (dev)",
+    )
+    for r in crv1b_rows:
+        if r["id"] == crv1b_winner_id:
+            ax.scatter(
+                [float(r["dev_nw_t"])],
+                [float(r["dev_delay_1m_nw_t"])],
+                s=85,
+                color="#2ca02c",
+                edgecolors="black",
+                zorder=5,
+                label=f"Selected ({crv1b_winner_id})",
+            )
+        ax.annotate(
+            str(r["id"]),
+            (float(r["dev_nw_t"]), float(r["dev_delay_1m_nw_t"])),
+            fontsize=6.5,
+            xytext=(3, 2),
+            textcoords="offset points",
+        )
+    ax.axvline(2.5, color="#d62728", ls=":", lw=1.0, label="Amendment-2 gate t=2.5")
+    ax.axhline(0.0, color="#888888", lw=0.7)
     ax.axvline(0.0, color="#888888", lw=0.7)
-    ax.set_title("B. 252 Family Cells (Dev): Gross vs Net t")
-    ax.set_xlabel("Gross daily NW t-stat")
-    ax.set_ylabel("Net daily NW t-stat (desk cost, 3k/leg)")
-    ax.legend(frameon=False, fontsize=8.0, loc="lower right")
+    ax.set_title("B. CRV-1b Declared 20 Variants (Dev): Base vs +1m")
+    ax.set_xlabel("Base desk-net daily NW t")
+    ax.set_ylabel("+1m entry delay desk-net daily NW t")
+    ax.legend(frameon=False, fontsize=7.8, loc="upper left")
     ax.grid(alpha=0.25)
 
-    # Panel C: Exploratory best cumulative net USD P&L across dev and val
+    # Panel C: Selected CRV-1b cumulative net USD P&L across dev and val
     ax = axes[2]
     ax.plot(
         dates,
-        np.cumsum(exp_series["best_port_usd"]) / 1e3,
-        color="#2ca02c",
-        lw=1.6,
-        label="Port3_CurvRV (1k/leg, scaled)",
-    )
-    ax.plot(
-        dates,
-        np.cumsum(exp_series["best_port3k_usd"]) / 1e3,
-        color="#9467bd",
-        lw=1.4,
-        alpha=0.85,
-        label="Port4_CurvSlope (3k/leg, AM)",
-    )
-    ax.plot(
-        dates,
-        np.cumsum(exp_series["best_single_usd"]) / 1e3,
+        np.cumsum(crv1b_series["winner_gross_usd"]) / 1e3,
         color="#1f77b4",
-        lw=1.4,
-        label="ZB_UB BLS-only (1k/leg)",
+        lw=1.3,
+        alpha=0.85,
+        label="Gross",
+    )
+    ax.plot(
+        dates,
+        np.cumsum(crv1b_series["winner_net_usd"]) / 1e3,
+        color="#2ca02c",
+        lw=1.7,
+        label=f"{crv1b_winner_id} desk-net (base)",
+    )
+    ax.plot(
+        dates,
+        np.cumsum(crv1b_series["winner_dly1_usd"]) / 1e3,
+        color="#ff7f0e",
+        lw=1.3,
+        ls="--",
+        label=f"{crv1b_winner_id} desk-net (+1m)",
     )
     ax.axvline(split_dt, color="#555555", ls="--", lw=1.0, label="Dev | Val split")
     ax.axhline(0.0, color="#888888", lw=0.7)
-    ax.set_title("C. Exploratory Best: Dev vs Val Regime Shift")
-    ax.set_ylabel("Cumulative Net P&L (USD thousands)")
+    ax.set_title(f"C. Selected CRV-1b ({crv1b_winner_id}): Dev vs Val")
+    ax.set_ylabel("Cumulative P&L (USD thousands)")
     ax.legend(frameon=False, fontsize=7.8, loc="upper left")
     ax.grid(alpha=0.25)
 
@@ -1882,6 +2605,28 @@ def main() -> int:  # noqa: PLR0915
     dg_h1, _, st_h1_gross = evaluate_rule(taken_h1, fwd60_h1, 0.0, window_arr, is_gross=True)
     _, _, st_h1_stress = evaluate_rule(taken_h1, fwd60_h1, c_stress_h1, window_arr)
 
+    # C2 headline bounce check: +1m entry delay (open of minute k+1, exit at k+61)
+    fwd60_h1_d1 = leg_forward_bp(grids["ZN"], 60, delay=1) - leg_forward_bp(
+        grids["ZT"], 60, delay=1
+    )
+    c_stress_h1_d1 = np.full_like(c_stress_h1, np.nan)
+    c_stress_h1_d1[:, :-1] = grids["ZN"].stress_bp[:, 1:] + grids["ZT"].stress_bp[:, 1:]
+    _, _, st_h1_d1_desk = evaluate_rule(taken_h1, fwd60_h1_d1, c_desk_h1, window_arr)
+    _, _, st_h1_d1_gross = evaluate_rule(taken_h1, fwd60_h1_d1, 0.0, window_arr, is_gross=True)
+    _, _, st_h1_d1_stress = evaluate_rule(taken_h1, fwd60_h1_d1, c_stress_h1_d1, window_arr)
+
+    # C1 sensitivity: exclude 13:59-14:30 on scheduled FOMC days from entries only (keep in sd_20)
+    mask_all_clocks = np.zeros((n_days, N_MIN), dtype=bool)
+    mask_all_clocks[:, K0 : K1 + 1] = True
+    z60_c1_keep, _ = z_score_pooled(m60_h1, mask_all_clocks)
+    z60_c1_keep = np.where(decision_mask, z60_c1_keep, np.nan)
+    pos_c1_keep = np.where(
+        np.isfinite(z60_c1_keep) & (np.abs(z60_c1_keep) >= 2.0), -np.sign(z60_c1_keep), 0.0
+    )
+    _, _, st_h1_c1_keep = evaluate_rule(
+        simulate_positions(pos_c1_keep, 60), fwd60_h1, c_desk_h1, window_arr
+    )
+
     # H1 sensitivities: non-blocking missing entry, ex-degraded, k0=08:36, MDP2 split, delay decay
     open_ok_h1 = np.isfinite(grids["ZN"].open) & np.isfinite(grids["ZT"].open)
     taken_nb = simulate_positions(np.where(open_ok_h1, pos_h1, 0.0), 60)
@@ -1909,9 +2654,21 @@ def main() -> int:  # noqa: PLR0915
     }
 
     h1_out = {
+        "conventions": {
+            "c1_fomc_scheduled_only": True,
+            "c1_fomc_window_excluded_from_trailing_scaling": True,
+            "c2_entry_open_minute_after_decision": True,
+            "c3_desk_cost_size_dependent_per_leg_and_1tick_stress": True,
+            "c4_holm_one_sided_cells_two_sided_contrasts_and_full_dsr": True,
+        },
         "desk": st_h1_desk,
         "gross": st_h1_gross,
         "stress_1_tick": st_h1_stress,
+        "delay_1m_bounce_check": {
+            "desk": st_h1_d1_desk,
+            "gross": st_h1_d1_gross,
+            "stress_1_tick": st_h1_d1_stress,
+        },
         "dropped_missing_entry_bars": dropped_h1_entries,
         "concentration": {
             "development": concentration_stats(
@@ -1923,6 +2680,7 @@ def main() -> int:  # noqa: PLR0915
         },
         "by_year": by_year_stats(dn_h1, dg_h1, taken_h1, nt_h1, days),
         "sensitivities": {
+            "c1_keep_fomc_in_scaling": st_h1_c1_keep,
             "non_blocking_missing_entry": st_h1_nb,
             "excluding_degraded_days": st_h1_exdeg,
             "start_clock_0836": st_h1_96,
@@ -2102,17 +2860,38 @@ def main() -> int:  # noqa: PLR0915
         "overall_verdict": "reject" if (k1_fires or k2_fires) else "proceed_to_holdout",
     }
 
-    # Exploratory search (strictly selected on development, then validated once)
-    exploratory_out, exp_series = run_exploratory(
-        grids, costs, decision_mask, cal, window_arr, days, pre_dev_srs
+    # Exploratory search (Round 1, strictly selected on development, then validated once)
+    h1_dev_v = dn_h1[dev_m]
+    h1_sr_d = float(np.mean(h1_dev_v) / np.std(h1_dev_v, ddof=1))
+    exploratory_out, _exp_series, r1_trial_srs = run_exploratory(
+        grids, costs, decision_mask, cal, window_arr, days, [h1_sr_d, *pre_dev_srs]
     )
-    make_figure(days, dn_h1, dg_h1, fam_cells, exp_series)
+
+    # Round 2 Part B: CRV-1b follow-up (20 pre-declared variants, dev-only selection)
+    followup_out, crv1b_series, crv1b_rows = run_crv1b(
+        grids, costs, decision_mask, cal, window_arr, days, r1_trial_srs
+    )
+
+    make_figure(
+        days,
+        dn_h1,
+        dg_h1,
+        crv1b_rows,
+        str(followup_out["selected_variant_id"]),
+        crv1b_series,
+    )
 
     n_total_variants = (
-        1 + 1 + len(fam_cells) + len(conds) + int(exploratory_out["n_exploratory_variants"])
+        1
+        + 1
+        + len(fam_cells)
+        + len(conds)
+        + int(exploratory_out["n_exploratory_variants"])
+        + len(CRV1B_VARIANTS)
     )
     results = {
         "study": "CRV-1",
+        "round": 2,
         "researcher": "gemini",
         "size_k_dv01": SIZE_K,
         "data_audit": data_audit,
@@ -2135,6 +2914,7 @@ def main() -> int:  # noqa: PLR0915
         "kill_criteria": kills,
         "desk_view": desk_view_out,
         "exploratory": exploratory_out,
+        "round2_followup": followup_out,
         "n_variants_evaluated": n_total_variants,
     }
 
@@ -2142,55 +2922,34 @@ def main() -> int:  # noqa: PLR0915
         json.dumps(sanitize_json(results), indent=1, allow_nan=False) + "\n"
     )
 
-    # Compact console summary (no cost parameters or raw prices)
+    # Compact console summary (no cost parameters, fitted range bounds, or raw prices)
     summary_print = {
         "causal_selfcheck": selfcheck,
         "h1_desk": st_h1_desk,
+        "h1_delay_1m_desk": st_h1_d1_desk,
+        "h1_delay_1m_gross": st_h1_d1_gross,
+        "h1_c1_keep_fomc_in_scaling": st_h1_c1_keep,
         "h1_gross": st_h1_gross,
         "h1_stress": st_h1_stress,
         "kills": kills,
-        "family_pos_dev": len(pos_dev),
-        "family_pos_dev_val": len(pos_both),
-        "family_best": {
-            "cell": best_cell["cell"],
-            "dev": best_cell["development"],
-            "val": best_cell["validation"],
-            "holm_p": best_cell["holm_p"],
-            "dsr_252": dsr_252,
-        },
-        "exploratory_best_single": {
-            "spec": exploratory_out["best_single_dev"]["spec"],
-            "desk": exploratory_out["best_single_dev"]["desk"],
-            "dsr": exploratory_out["best_single_dev"]["deflated_sharpe_all_trials"],
-        },
-        "exploratory_best_single_3k": {
-            "spec": exploratory_out["best_single_3k_dev"]["spec"],
-            "desk": exploratory_out["best_single_3k_dev"]["desk"],
-            "dsr": exploratory_out["best_single_3k_dev"]["deflated_sharpe_all_trials"],
-        },
-        "exploratory_best_portfolio": {
-            "portfolio": exploratory_out["best_portfolio_dev"]["portfolio"],
-            "z_mode": exploratory_out["best_portfolio_dev"]["z_mode"],
-            "clock_filter": exploratory_out["best_portfolio_dev"]["clock_filter"],
-            "threshold": exploratory_out["best_portfolio_dev"]["threshold"],
-            "sizing": exploratory_out["best_portfolio_dev"]["sizing"],
-            "size_k": exploratory_out["best_portfolio_dev"]["size_k_per_leg"],
-            "desk": exploratory_out["best_portfolio_dev"]["desk"],
-            "dsr": exploratory_out["best_portfolio_dev"]["deflated_sharpe_all_trials"],
-        },
-        "exploratory_best_portfolio_3k": {
-            "portfolio": exploratory_out["best_portfolio_3k_dev"]["portfolio"],
-            "z_mode": exploratory_out["best_portfolio_3k_dev"]["z_mode"],
-            "clock_filter": exploratory_out["best_portfolio_3k_dev"]["clock_filter"],
-            "threshold": exploratory_out["best_portfolio_3k_dev"]["threshold"],
-            "sizing": exploratory_out["best_portfolio_3k_dev"]["sizing"],
-            "size_k": exploratory_out["best_portfolio_3k_dev"]["size_k_per_leg"],
-            "desk": exploratory_out["best_portfolio_3k_dev"]["desk"],
-            "dsr": exploratory_out["best_portfolio_3k_dev"]["deflated_sharpe_all_trials"],
+        "round2_followup": {
+            "selected_variant_id": followup_out["selected_variant_id"],
+            "spec": followup_out["spec"],
+            "n_variants": followup_out["n_variants"],
+            "development": followup_out["development"],
+            "validation": followup_out["validation"],
+            "concentration": followup_out["concentration"],
+            "member_breakdown": followup_out["member_breakdown"],
+            "mean_member_corr_dev": followup_out["mean_member_corr_dev"],
+            "deflated_sharpe_crv1b_20": followup_out["deflated_sharpe_crv1b_20"],
+            "deflated_sharpe_all_r1_r2": followup_out["deflated_sharpe_all_r1_r2"],
+            "passes_gate": followup_out["passes_gate"],
+            "gate_details": followup_out["gate_details"],
+            "declared_variants_dev_summary": followup_out["declared_variants_dev_summary"],
         },
         "n_variants_evaluated": n_total_variants,
     }
-    print(json.dumps(summary_print, indent=1))
+    print(json.dumps(sanitize_json(summary_print), indent=1))
     return 0
 
 
