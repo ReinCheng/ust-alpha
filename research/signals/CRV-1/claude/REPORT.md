@@ -7,7 +7,7 @@ validation; the FOMC-afternoon skip is as registered).
 
 Part B, CRV-1b: 20 fades declared in `round2.py` before scoring (committed 55e00da): long lookbacks
 (L 180) or large moves (|z| ≥ 3), whole news days skipped (scheduled FOMC, 08:30 BLS releases,
-coupon auctions: 1,029 of 2,142 development days), legs of USD 1k-3k DV01 at the desk cost for that
+coupon auctions: 980 of 2,142 development and 470 of 1,001 validation days), legs of USD 1k-3k DV01 at the desk cost for that
 size, exits at 60 minutes, 15:00 or the next day's 15:00 settlement; single structures and a
 four-structure book (2s5s, 5s30s, 2s5s10s, 10s30s).
 
