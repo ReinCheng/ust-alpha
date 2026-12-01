@@ -42,3 +42,12 @@ validation = ["2019-01-01", "2022-12-31"]
 holdout = ["2023-01-01", "2026-10-31"]       # contract months; daily settlements after 2022-12-30 removed
 # The realized policy path of 2023-2026 is public knowledge; what the holdout tests is what the futures
 # priced against it. No earlier study read Fed funds or SOFR futures prices.
+
+[seas1]
+declared = "2026-12-01"
+development = ["2010-06-07", "2018-12-31"]
+validation = ["2019-01-01", "2022-12-31"]    # the paper's sample ends 2020-05
+holdout = ["2023-01-01", "2026-11-20"]       # removed from the extract; run once by Claude
+# 15:00 prices of 2023-2026 were read incidentally by the EOM-1 and FOMC-1 holdout runs (month-end and
+# FOMC-window days) and the 2025-08..2026-11 1-second panel by early quick tests; no intraday-momentum
+# statistic was ever computed.
