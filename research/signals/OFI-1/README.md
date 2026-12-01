@@ -134,4 +134,15 @@ The one-tick stress and the placebo are reported beside every decision.
 
 ## Amendments
 
-(none yet)
+**2026-12-01, after round 1 (`review_r1.md`).** All four studies reject H1 (development NW t about
+−41 at the desk cost; validation and the calibration year on true flow also lose). None of the
+changes below moves an H1 number.
+
+1. Conventions C1-C5 of `review_r1.md` apply to every study.
+2. A follow-up design on tick-rule flow (OFI-1b), chosen in round 2 on development only from at most
+   20 declared variants per researcher and merged by Claude, may use the OFI-1L holdout
+   (2023-01..2025-07) once if, at the desk cost, its development daily net NW t is at least 2.5 and
+   its validation daily net mean is positive. Holdout rule for OFI-1b: daily net ≤ 0 → reject;
+   `validated` if NW t ≥ 1.5, else `watch`. The one-tick stress is reported beside it.
+3. Kill 4 (OFI-1F) is unchanged: one rule per researcher fixed in round 2 from the calibration year,
+   merged by Claude into one rule before 2026-12-01 data is read, tested once on the forward holdout.
