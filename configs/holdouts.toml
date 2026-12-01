@@ -62,3 +62,11 @@ holdout_forward = ["2026-12-01", "2027-02-26"]  # OFI-1F holdout: new data from 
 # 2025-08-01..2025-11-30 is a buffer: the 2025-08..2026-11 1-second panel was examined by the round-3
 # quick tests (GK-115: order-flow continuation and reversal). 2023-01..2025-07 order flow was never
 # examined; the SEAS-1 holdout read 14:30-15:00 prices of those days for a different question.
+
+[crv1]
+declared = "2026-12-01"
+development = ["2010-06-07", "2018-12-31"]
+validation = ["2019-01-01", "2022-12-31"]
+holdout = ["2023-01-01", "2026-11-20"]       # the SEAS-1 extract has no bar from 2023-01-01 on
+# The SEAS-1 holdout run read 2023-2026 single-contract returns in fixed windows (14:30-15:00,
+# 14:55-15:00, 11:00-11:30); no curve or butterfly statistic of 2023-2026 was ever computed.
