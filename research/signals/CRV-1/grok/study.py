@@ -7,6 +7,9 @@ validation are never pooled. Desk-cost parameters are read and applied, never wr
 Run from the repo root::
 
     .venv/bin/python research/signals/CRV-1/grok/study.py
+
+That command recomputes H1 under conventions C1-C4 and the pre-declared CRV-1b
+variants. ``main`` rebuilds the round-1 family as well.
 """
 
 from __future__ import annotations
@@ -1117,6 +1120,63 @@ def structure_forward(
     return weighted(parts, weights, absolute=False)
 
 
+def _fills(  # noqa: PLR0917
+    book: Book,
+    z: np.ndarray,
+    fwd: np.ndarray,
+    stress: np.ndarray,
+    thr: float,
+    side: float,
+    elig: np.ndarray,
+    gate: np.ndarray | None,
+    cost_grid: np.ndarray | None,
+    scale: np.ndarray | None,
+    entry_delay: int,
+) -> tuple[np.ndarray, np.ndarray]:
+    """Entries and signed gross, indexed on the fill clock.
+
+    Delay 0 is the registered fill, the open of the decision minute. A positive
+    delay keeps the sign from the decision and fills that many minutes later.
+    The fill minute must itself be a decision clock, so the FOMC blackout binds
+    on the order. Yield bp uses the entry open and the exit of that fill.
+    """
+    sign = np.sign(z)
+    if entry_delay <= 0:
+        gross = np.full(z.shape, np.nan)
+        known = np.isfinite(z) & (sign != 0.0) & np.isfinite(fwd)
+        if scale is None:
+            gross[known] = side * sign[known] * fwd[known]
+        else:
+            gross[known] = side * sign[known] * scale[known] * fwd[known]
+        take = book.decision & elig[:, None] & np.isfinite(gross) & np.isfinite(stress)
+        take = take & (np.abs(z) >= thr)
+        if gate is not None:
+            take = take & gate
+        if cost_grid is not None:
+            take = take & np.isfinite(cost_grid)
+        return take, gross
+    fired = book.decision & elig[:, None] & np.isfinite(z) & (sign != 0.0)
+    fired = fired & (np.abs(z) >= thr)
+    if gate is not None:
+        fired = fired & gate
+    if cost_grid is not None:
+        fired = fired & np.isfinite(cost_grid)
+    take = np.zeros(z.shape, dtype=bool)
+    sign_e = np.zeros(z.shape, dtype=np.float64)
+    take[:, entry_delay:] = fired[:, :-entry_delay]
+    sign_e[:, entry_delay:] = sign[:, :-entry_delay]
+    take = take & book.decision & elig[:, None]
+    if scale is None:
+        scale_e = np.ones(z.shape)
+    else:
+        scale_e = np.zeros(z.shape, dtype=np.float64)
+        scale_e[:, entry_delay:] = scale[:, :-entry_delay]
+    gross = np.full(z.shape, np.nan)
+    known = take & np.isfinite(fwd) & np.isfinite(stress) & np.isfinite(scale_e)
+    gross[known] = side * sign_e[known] * scale_e[known] * fwd[known]
+    return known, gross
+
+
 def run_rule(  # noqa: PLR0917
     book: Book,
     weights: tuple[tuple[str, float], ...],
@@ -1132,11 +1192,13 @@ def run_rule(  # noqa: PLR0917
     cost_grid: np.ndarray | None = None,
     stress_grid: np.ndarray | None = None,
     scale: np.ndarray | None = None,
+    entry_delay: int = 0,
 ) -> tuple[dict[str, Any], Sim]:
     """Fade (``side`` -1) or follow (``side`` +1) when ``|z|`` clears ``thr``.
 
     ``gate`` is an extra causal mask (time of day or a known-before-the-open day flag).
     ``cost_grid`` overrides the flat desk cost when size varies inside the day.
+    ``entry_delay`` of 0 fills at the decision minute. A positive value fills later.
     """
     cost: float | np.ndarray = (
         desk_cost_bp(weights, book.models, k_unit) if cost_grid is None else cost_grid
@@ -1146,25 +1208,8 @@ def run_rule(  # noqa: PLR0917
         stress = weighted(leg_stress, weights, absolute=True)
     else:
         stress = stress_grid
-    sign = np.sign(z)
-    gross = np.full(z.shape, np.nan)
-    known = np.isfinite(z) & (sign != 0.0) & np.isfinite(fwd)
-    if scale is None:
-        gross[known] = side * sign[known] * fwd[known]
-    else:
-        gross[known] = side * sign[known] * scale[known] * fwd[known]
     elig = eligible_days(weights, book.legs)
-    take = (
-        book.decision
-        & elig[:, None]
-        & np.isfinite(gross)
-        & np.isfinite(stress)
-        & (np.abs(z) >= thr)
-    )
-    if gate is not None:
-        take = take & gate
-    if cost_grid is not None:
-        take = take & np.isfinite(cost_grid)
+    take, gross = _fills(book, z, fwd, stress, thr, side, elig, gate, cost_grid, scale, entry_delay)
     sim = simulate(take, gross, stress, cost, book.windows, hold, stop, k_unit)
     out: dict[str, Any] = {}
     for name, window in (("development", 0), ("validation", 1)):
@@ -2293,5 +2338,751 @@ def main() -> None:  # noqa: PLR0915
     print("wrote", HERE / "results.json", "kill", verdict["decision"], flush=True)
 
 
+CRV1B_SPEC: dict[str, Any] = {
+    "name": "CRV-1b",
+    "idea": (
+        "Fade a large, slow, DV01-neutral dislocation, and skip days with a scheduled "
+        "FOMC statement, an 08:30 release, or an auction of a leg's tenor. Unit size is "
+        "USD 1k DV01, with one fly also at USD 3k. Holds are 60 minutes, the same-day "
+        "15:00 open, or the next session's 15:00. One row is the round-1 2s10s |z|>=3 "
+        "cell with no day filter, so the filter is not free."
+    ),
+    "direction": "fade",
+    "c1": (
+        "No new entry from 13:59 through 14:30 on a scheduled FOMC day. The trailing "
+        "z scale and the PCA window use only decision clocks, so those minutes are "
+        "out of the scale as well as out of the entries."
+    ),
+    "c2": (
+        "The fill is the open of the decision minute. A variant with entry_delay_min 1 "
+        "fills one minute later and keeps the sign from the decision. The chosen row "
+        "is also reported at the other delay. That row is a bounce check."
+    ),
+    "c3": "Every row is at the desk cost, each leg at its own DV01, and at one tick.",
+    "c4": (
+        "Holm is one-sided across the 20 variants. Deflated Sharpe uses their "
+        "per-day Sharpe cross-section and, separately, the full searched count."
+    ),
+    "selection": (
+        "Highest development Newey-West t of daily desk-net P&L among rows with at "
+        "least 100 development trades. Ties break to the higher development Sharpe, "
+        "then to the earlier declaration index. Validation is not an input."
+    ),
+    "min_development_trades": 100,
+    "gate": "development daily-net Newey-West t >= 2.5 and validation daily net > 0",
+}
+
+
+def _crv1b_spec(row: tuple[Any, ...], index: int) -> dict[str, Any]:
+    """One declared variant. Hedge and PCA fields are fixed by the structure name."""
+    name, structure, kind, lookback, horizon, thr, k_unit, delay, filt, close_only = row
+    label = filt if isinstance(filt, str) else "none"
+    spec: dict[str, Any] = {
+        "id": name,
+        "index": index,
+        "name": (f"{name}|{structure}|L{lookback}|h{horizon}|z{thr}|k{k_unit}|d{delay}|{label}"),
+        "structure": structure,
+        "kind": kind,
+        "L": int(lookback),
+        "h": str(horizon),
+        "thr": float(thr),
+        "k": float(k_unit),
+        "delay": int(delay),
+        "filt": filt,
+        "close_only": bool(close_only),
+        "side": -1.0,
+        "std": STD_DAYS,
+        "direction": "fade",
+        "y": "ZN" if kind == "hedge" else None,
+        "x": "ZT" if kind == "hedge" else None,
+        "component": 1 if structure == "pca_curve" else 0,
+    }
+    if bool(close_only):
+        spec["name"] = str(spec["name"]) + "|close"
+    return spec
+
+
+def _declared_row(spec: dict[str, Any]) -> dict[str, Any]:
+    """The variant list as it is written before any P&L."""
+    return {
+        "id": spec["id"],
+        "name": spec["name"],
+        "structure": spec["structure"],
+        "kind": spec["kind"],
+        "L": spec["L"],
+        "h": spec["h"],
+        "threshold": spec["thr"],
+        "direction": "fade",
+        "k_dv01": spec["k"],
+        "entry_delay_min": spec["delay"],
+        "filter": spec["filt"],
+        "close_only": spec["close_only"],
+    }
+
+
+def crv1b_catalog() -> list[dict[str, Any]]:
+    """Twenty CRV-1b variants in tie-break order. Fixed before any of them is run."""
+    rows: tuple[tuple[Any, ...], ...] = (
+        ("v01", "2s10s", "move", 60, "60", 3.0, 1.0, 0, None, False),
+        ("v02", "2s10s", "move", 60, "60", 3.0, 1.0, 0, "skip_events", False),
+        ("v03", "2s10s", "move", 60, "60", 3.0, 1.0, 1, "skip_events", False),
+        ("v04", "2s10s", "move", 180, "to_1500", 2.5, 1.0, 0, "skip_events", False),
+        ("v05", "2s10s", "move", 180, "to_1500", 2.5, 1.0, 1, "skip_events", False),
+        ("v06", "2s5s", "move", 180, "60", 2.5, 1.0, 0, "skip_events", False),
+        ("v07", "2s5s", "move", 180, "60", 2.5, 1.0, 1, "skip_events", False),
+        ("v08", "2s5s", "move", 180, "to_1500", 2.5, 1.0, 0, "skip_events", False),
+        ("v09", "5s30s", "move", 180, "60", 2.5, 1.0, 0, "skip_events", False),
+        ("v10", "5s30s", "move", 180, "to_1500", 2.5, 1.0, 0, "skip_events", False),
+        ("v11", "5s30s", "move", 180, "to_1500", 2.5, 1.0, 1, "skip_events", False),
+        ("v12", "2s5s10s", "move", 180, "to_1500", 2.5, 1.0, 0, "skip_events", False),
+        ("v13", "2s5s10s", "move", 180, "to_1500", 2.5, 1.0, 1, "skip_events", False),
+        ("v14", "2s5s10s", "move", 180, "to_1500", 3.0, 1.0, 0, "skip_events", False),
+        ("v15", "5s10s30s", "move", 180, "to_1500", 2.5, 1.0, 0, "skip_events", False),
+        ("v16", "2s5s10s", "move", 180, "to_1500", 2.5, 3.0, 0, "skip_events", False),
+        ("v17", "2s10s", "move", 180, "next", 2.5, 1.0, 0, "skip_events", True),
+        ("v18", "hedge_ZN_ZT", "hedge", 180, "to_1500", 2.5, 1.0, 0, "skip_events", False),
+        ("v19", "pca_curve", "pca", 180, "to_1500", 2.5, 1.0, 0, "skip_events", False),
+        ("v20", "pca_curvature", "pca", 180, "to_1500", 2.5, 1.0, 0, "skip_events", False),
+    )
+    if len(rows) != 20:
+        msg = "CRV-1b declares 20 variants"
+        raise AssertionError(msg)
+    specs: list[dict[str, Any]] = []
+    seen: set[str] = set()
+    for index, row in enumerate(rows):
+        spec = _crv1b_spec(row, index)
+        if spec["id"] in seen:
+            msg = f"duplicate variant {spec['id']}"
+            raise AssertionError(msg)
+        seen.add(str(spec["id"]))
+        specs.append(spec)
+    return specs
+
+
+def _pca_loadings(moves: list[np.ndarray], decision: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+    """Causal correlation-PCA weights for ZT, ZF, ZN. Today is not in the window.
+
+    The first array is the smallest component (curvature). The second is the middle
+    component (curve). Each row has L1 norm 2, in yield-bp weights. A short window
+    stays missing.
+    """
+    finite = decision.copy()
+    for move in moves:
+        finite &= np.isfinite(move)
+    count = finite.sum(axis=1).astype(np.float64)
+    sums = [np.where(finite, move, 0.0).sum(axis=1) for move in moves]
+    prods = [
+        [np.where(finite, moves[i] * moves[j], 0.0).sum(axis=1) for j in range(3)] for i in range(3)
+    ]
+    total_n = _previous_window(count, STD_DAYS, MIN_DAYS)
+    total_s = [_previous_window(item, STD_DAYS, MIN_DAYS) for item in sums]
+    total_p = [
+        [_previous_window(prods[i][j], STD_DAYS, MIN_DAYS) for j in range(3)] for i in range(3)
+    ]
+    days = _previous_window((count > 0.0).astype(np.float64), STD_DAYS, MIN_DAYS)
+    curve = np.full((moves[0].shape[0], 3), np.nan)
+    fly = np.full_like(curve, np.nan)
+    for day in range(moves[0].shape[0]):
+        if not (np.isfinite(days[day]) and days[day] >= MIN_DAYS and total_n[day] >= 2.0):
+            continue
+        width = float(total_n[day])
+        cov = np.empty((3, 3))
+        for i in range(3):
+            for j in range(3):
+                cov[i, j] = (total_p[i][j][day] - total_s[i][day] * total_s[j][day] / width) / (
+                    width - 1.0
+                )
+        scale = np.sqrt(np.diag(cov))
+        if not np.isfinite(scale).all() or float(scale.min()) <= 1e-8:
+            continue
+        corr = (cov / scale[:, None]) / scale[None, :]
+        corr = 0.5 * (corr + corr.T)
+        values, vectors = np.linalg.eigh(corr)
+        if not np.isfinite(values).all():
+            continue
+        fly[day] = _orient_loading(vectors[:, 0] / scale, belly=True)
+        curve[day] = _orient_loading(vectors[:, 1] / scale, belly=False)
+    return fly, curve
+
+
+def _combine(weights: np.ndarray, parts: list[np.ndarray]) -> np.ndarray:
+    """Weighted sum of leg arrays. A day with a missing weight is missing."""
+    acc = np.zeros(parts[0].shape, dtype=np.float64)
+    ok = np.isfinite(weights).all(axis=1)
+    for index, part in enumerate(parts):
+        acc = acc + np.where(ok[:, None], weights[:, index : index + 1], np.nan) * part
+    acc[~ok] = np.nan
+    return acc
+
+
+def _sized_cost(
+    book: Book, weights: np.ndarray, roots: tuple[str, ...], k_unit: float
+) -> np.ndarray:
+    """Desk round-trip in yield bp. A size outside the fit leaves that day missing."""
+    out = np.full((weights.shape[0], N_MIN), np.nan)
+    for day, row in enumerate(weights):
+        if not np.isfinite(row).all():
+            continue
+        total = 0.0
+        try:
+            for index, root in enumerate(roots):
+                size = abs(float(row[index])) * k_unit
+                total += abs(float(row[index])) * book.models[root].round_trip_bp(size)
+        except ValueError:
+            continue
+        out[day, :] = total
+    return out
+
+
+def _pca_pack(
+    book: Book, spec: dict[str, Any], loadings: np.ndarray
+) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray, tuple[tuple[str, float], ...]]:
+    """Signal, forward, stress and cost for one PCA component. Weights are causal."""
+    roots = ("ZT", "ZF", "ZN")
+    held = tuple((root, 1.0) for root in roots)
+    lookback = int(spec["L"])
+    moves = [yield_move(book.marks[root], lookback, DURATION[root]) for root in roots]
+    signal = zscore(_combine(loadings, moves), book.decision, int(spec["std"]))
+    hold, stop = HORIZONS[str(spec["h"])]
+    forwards: list[np.ndarray] = []
+    stress = np.zeros(book.legs["ZN"].open.shape, dtype=np.float64)
+    for index, root in enumerate(roots):
+        leg = book.legs[root]
+        if stop is None:
+            forwards.append(forward_hold(leg.open, leg.close, hold, DURATION[root]))
+        else:
+            forwards.append(forward_clock(leg.open, leg.close, stop, DURATION[root]))
+        column = np.abs(loadings[:, index : index + 1])
+        stress = stress + column * book.stress[root]
+    missing = ~np.isfinite(loadings).all(axis=1)
+    stress[missing] = np.nan
+    fwd = _combine(loadings, forwards)
+    cost = _sized_cost(book, loadings, roots, float(spec["k"]))
+    return signal, fwd, stress, cost, held
+
+
+def _orient_loading(raw: np.ndarray, *, belly: bool) -> np.ndarray:
+    """L1-norm 2. Curvature is positive on the belly. The curve is positive on ZN vs ZT."""
+    loading = np.asarray(raw, dtype=np.float64).copy()
+    if belly and loading[1] < 0.0:
+        loading = -loading
+    if not belly and (loading[2] - loading[0]) < 0.0:
+        loading = -loading
+    denom = float(np.abs(loading).sum())
+    if denom <= 0.0 or not np.isfinite(denom):
+        return np.full(3, np.nan)
+    return loading * (2.0 / denom)
+
+
+def _assert_pca_causal(moves: list[np.ndarray], decision: np.ndarray, curve: np.ndarray) -> None:
+    """A corrupted day may change later weights and must not change that day's weight."""
+    day = 120
+    corrupted = [item.copy() for item in moves]
+    corrupted[0][day, :] = 25.0
+    _fly2, curve2 = _pca_loadings(corrupted, decision)
+    if not np.allclose(curve[day], curve2[day], equal_nan=True):
+        msg = "PCA weight at t uses the move at t"
+        raise AssertionError(msg)
+    if not np.isfinite(curve[day + 1]).all():
+        msg = "PCA weight missing where a window exists"
+        raise AssertionError(msg)
+    if np.allclose(curve[day + 1], curve2[day + 1], equal_nan=True):
+        msg = "PCA weight ignored a completed day"
+        raise AssertionError(msg)
+
+
+def _crv_gate(
+    book: Book, spec: dict[str, Any], weights: tuple[tuple[str, float], ...]
+) -> np.ndarray | None:
+    """Day filter known before the session, optionally restricted to the 14:55 clock."""
+    filt = spec["filt"]
+    close_only = bool(spec["close_only"])
+    if filt is None and not close_only:
+        return None
+    blank = np.zeros(len(book.days), dtype=bool)
+    if filt is None:
+        gate = np.ones((len(book.days), N_MIN), dtype=bool)
+    else:
+        made = make_gate(book, str(filt), weights, (blank, blank))
+        gate = np.ones((len(book.days), N_MIN), dtype=bool) if made is None else made
+    if close_only:
+        column = gate[:, K_LAST].copy()
+        gate = np.zeros_like(gate)
+        gate[:, K_LAST] = column
+    return gate
+
+
+def _crv_inputs(
+    book: Book,
+    spec: dict[str, Any],
+    cache: dict[Any, Any],
+    fly: np.ndarray,
+    curve: np.ndarray,
+) -> tuple[Any, ...]:
+    """Signal, forward, stress grid, cost grid, weights, hold and stop."""
+    kind = str(spec["kind"])
+    if kind == "pca":
+        loadings = curve if spec["structure"] == "pca_curve" else fly
+        signal, fwd, stress, cost, weights = _pca_pack(book, spec, loadings)
+        hold, stop = HORIZONS[str(spec["h"])]
+        return signal, fwd, stress, cost, weights, hold, stop
+    if kind == "hedge":
+        return _hedge_inputs(book, spec)
+    weights = all_weights()[str(spec["structure"])]
+    signal = _signal_z(book, spec, weights, cache)
+    fwd, hold, stop = _forward_for(book, weights, str(spec["h"]), cache, str(spec["structure"]))
+    return signal, fwd, None, None, weights, hold, stop
+
+
+def _short_window(block: dict[str, Any]) -> dict[str, Any]:
+    """The round-2 headline. Yield bp is per declared unit of DV01."""
+    desk = block["desk"]
+    stress = block["stress"]
+    return {
+        "n_days": desk["n_days"],
+        "n_trades": desk["n_trades"],
+        "trades_per_day": desk["trades_per_day"],
+        "mean_net_per_trade_bp": desk["mean_net_per_trade_bp"],
+        "daily_net_bp": desk["daily_net_bp"],
+        "nw_t": desk["nw_t"],
+        "sharpe_annual": desk["sharpe_annual"],
+        "usd_per_day": desk["usd_per_day"],
+        "stress_daily_net_bp": stress["daily_net_bp"],
+    }
+
+
+def _empty_window() -> dict[str, Any]:
+    """A variant the cost model refused. It stays in the trial count."""
+    return {
+        "n_days": 0,
+        "n_trades": 0,
+        "trades_per_day": None,
+        "mean_net_per_trade_bp": None,
+        "daily_net_bp": None,
+        "nw_t": None,
+        "sharpe_annual": None,
+        "usd_per_day": None,
+        "stress_daily_net_bp": None,
+    }
+
+
+def _eligibility(spec: dict[str, Any]) -> tuple[tuple[str, float], ...]:
+    """Legs that must have a contract. PCA and hedge sizes live in the cost grid."""
+    if spec["kind"] == "hedge":
+        return ((str(spec["y"]), 1.0), (str(spec["x"]), -1.0))
+    if spec["kind"] == "pca":
+        return (("ZT", 1.0), ("ZF", 1.0), ("ZN", 1.0))
+    return all_weights()[str(spec["structure"])]
+
+
+def _refused(spec: dict[str, Any]) -> dict[str, Any]:
+    """A flat size outside the fitted cost range. Counted, never selected."""
+    return {
+        "id": spec["id"],
+        "name": spec["name"],
+        "index": spec["index"],
+        "spec": spec,
+        "infeasible": True,
+        "sr_per_day": None,
+        "skew": None,
+        "kurtosis_pearson": None,
+        "n_obs": 0,
+        "p_one_sided": 1.0,
+        "development": _empty_window(),
+        "validation": _empty_window(),
+        "daily_gross_development_bp": None,
+        "daily_gross_validation_bp": None,
+        "stress_development_nw_t": None,
+        "stress_validation_nw_t": None,
+    }
+
+
+def _run_crv1b(
+    book: Book,
+    spec: dict[str, Any],
+    cache: dict[Any, Any],
+    fly: np.ndarray,
+    curve: np.ndarray,
+    *,
+    conc: bool,
+) -> dict[str, Any]:
+    """One declared variant. An infeasible flat size is counted and not selected."""
+    weights = _eligibility(spec)
+    if spec["kind"] == "move":
+        try:
+            desk_cost_bp(weights, book.models, float(spec["k"]))
+        except ValueError:
+            return _refused(spec)
+    signal, fwd, stress, cost, weights, hold, stop = _crv_inputs(book, spec, cache, fly, curve)
+    result, sim = run_rule(
+        book,
+        weights,
+        signal,
+        fwd,
+        float(spec["thr"]),
+        float(spec["side"]),
+        int(hold),
+        None if stop is None else int(stop),
+        float(spec["k"]),
+        conc,
+        gate=_crv_gate(book, spec, weights),
+        cost_grid=cost,
+        stress_grid=stress,
+        entry_delay=int(spec["delay"]),
+    )
+    elig = eligible_days(weights, book.legs)
+    sharpe, skew, kurt, n_obs = _dev_moments(sim, elig, book.windows)
+    dev = result["development"]
+    val = result["validation"]
+    t_stat = dev["desk"]["nw_t"]
+    row: dict[str, Any] = {
+        "id": spec["id"],
+        "name": spec["name"],
+        "index": spec["index"],
+        "spec": spec,
+        "infeasible": False,
+        "sr_per_day": sharpe,
+        "skew": skew,
+        "kurtosis_pearson": kurt,
+        "n_obs": n_obs,
+        "p_one_sided": one_sided_p(float(t_stat)) if math.isfinite(float(t_stat)) else 1.0,
+        "development": _short_window(dev),
+        "validation": _short_window(val),
+        "daily_gross_development_bp": dev["desk"]["daily_gross_bp"],
+        "daily_gross_validation_bp": val["desk"]["daily_gross_bp"],
+        "stress_development_nw_t": dev["stress"]["nw_t"],
+        "stress_validation_nw_t": val["stress"]["nw_t"],
+    }
+    if conc:
+        row["concentration"] = {
+            "development": dev["desk"].get("concentration"),
+            "validation": val["desk"].get("concentration"),
+        }
+    return row
+
+
+def _attach_holm_rows(rows: list[dict[str, Any]]) -> None:
+    """One-sided Holm across the declared CRV-1b variants."""
+    raw = np.array([float(row["p_one_sided"]) for row in rows], dtype=np.float64)
+    adjusted = holm_adjust(raw)
+    for row, value in zip(rows, adjusted, strict=True):
+        row["holm_p"] = float(value)
+
+
+def _choose_crv1b(rows: list[dict[str, Any]]) -> dict[str, Any]:
+    """Highest development t with enough trades. Validation is not an input."""
+    floor = int(CRV1B_SPEC["min_development_trades"])
+    pool = [
+        row
+        for row in rows
+        if not row["infeasible"] and int(row["development"]["n_trades"]) >= floor
+    ]
+    if not pool:
+        pool = [row for row in rows if not row["infeasible"]]
+    if not pool:
+        msg = "no feasible CRV-1b variant"
+        raise RuntimeError(msg)
+
+    def _rank(row: dict[str, Any]) -> tuple[float, float, int]:
+        dev = row["development"]
+        return (_finite(dev["nw_t"]), _finite(dev["sharpe_annual"]), -int(row["index"]))
+
+    return max(pool, key=_rank)
+
+
+def _design_key(spec: dict[str, Any], delay: int) -> tuple[Any, ...]:
+    """Identity of a variant ignoring its id, so a delay twin can be found."""
+    return (
+        spec["structure"],
+        spec["kind"],
+        spec["L"],
+        spec["h"],
+        spec["thr"],
+        spec["k"],
+        spec["filt"],
+        bool(spec["close_only"]),
+        delay,
+    )
+
+
+def _find_delay(
+    rows: list[dict[str, Any]], spec: dict[str, Any], delay: int
+) -> dict[str, Any] | None:
+    """The declared row with the same design and this entry delay, if it was run."""
+    target = _design_key(spec, delay)
+    for row in rows:
+        if row["infeasible"]:
+            continue
+        if _design_key(row["spec"], int(row["spec"]["delay"])) == target:
+            return row
+    return None
+
+
+def _h1_pair(book: Book) -> tuple[dict[str, Any], dict[str, Any]]:
+    """Registered H1 and the same rule filled one minute later."""
+    weights = FAMILY_WEIGHTS["2s10s"]
+    signal = zscore(structure_move(book, weights, 60), book.decision, STD_DAYS)
+    fwd = structure_forward(book, weights, 60, None)
+    base, _sim = run_rule(book, weights, signal, fwd, 2.0, -1.0, 60, None, K_UNIT, False)
+    late, _late = run_rule(
+        book, weights, signal, fwd, 2.0, -1.0, 60, None, K_UNIT, False, entry_delay=1
+    )
+    return base, late
+
+
+def _write_followup(fragment: dict[str, Any]) -> None:
+    """Insert ``round2_followup`` without rewriting the round-1 document."""
+    path = HERE / "results.json"
+    text = path.read_text()
+    marker = '\n  "round2_followup":'
+    if marker in text:
+        text = text[: text.index(marker)].rstrip()
+        if text.endswith(","):
+            text = text[:-1].rstrip()
+    else:
+        text = text.rstrip()
+        if not text.endswith("}"):
+            msg = "results.json has no root object"
+            raise RuntimeError(msg)
+        text = text[:-1].rstrip()
+    raw = json.dumps(jsonable(fragment), indent=2)
+    lines = raw.split("\n")
+    nested = lines[0] + "\n" + "\n".join("  " + line for line in lines[1:])
+    path.write_text(text + ',\n  "round2_followup": ' + nested + "\n}\n")
+
+
+def _pending_followup(specs: list[dict[str, Any]]) -> dict[str, Any]:
+    """The declaration written before any variant P&L is computed."""
+    return {
+        "spec": CRV1B_SPEC,
+        "variants_declared": [_declared_row(spec) for spec in specs],
+        "n_variants": len(specs),
+        "development": None,
+        "validation": None,
+        "concentration": None,
+        "passes_gate": None,
+        "why_a_desk_would_trade_it": None,
+        "status": "declared_not_run",
+    }
+
+
+def _load_prior() -> dict[str, Any]:
+    """Round-1 Sharpes and the stored H1 headlines. Read before round 2 is inserted."""
+    payload = json.loads((HERE / "results.json").read_text())
+    sharpes: list[float] = []
+    for cell in payload["family"]["cells"]:
+        value = cell.get("sr_per_day")
+        if isinstance(value, int | float) and math.isfinite(float(value)):
+            sharpes.append(float(value))
+    for row in payload["exploratory"]["variants"]:
+        if row.get("infeasible"):
+            continue
+        value = row.get("sr_per_day")
+        if isinstance(value, int | float) and math.isfinite(float(value)):
+            sharpes.append(float(value))
+    desk_dev = payload["h1"]["development"]["desk"]
+    desk_val = payload["h1"]["validation"]["desk"]
+    return {
+        "sharpes": sharpes,
+        "n_family": len(payload["family"]["cells"]),
+        "n_explored": int(payload["exploratory"]["n_variants_evaluated"]),
+        "h1_dev_net": float(desk_dev["daily_net_bp"]),
+        "h1_dev_t": float(desk_dev["nw_t"]),
+        "h1_val_net": float(desk_val["daily_net_bp"]),
+        "h1_val_t": float(desk_val["nw_t"]),
+    }
+
+
+def _why_trade(
+    name: str,
+    passes: bool,
+    dev: dict[str, Any],
+    val: dict[str, Any],
+    *,
+    late_dev: dict[str, Any],
+    late_val: dict[str, Any],
+) -> str:
+    """Whether a desk would trade the chosen row. The stress can veto a passed gate."""
+    dev_stress = float(dev["stress_daily_net_bp"])
+    val_stress = float(val["stress_daily_net_bp"])
+    stress_ok = dev_stress > 0.0 and val_stress > 0.0
+    if passes and stress_ok:
+        stance = "A desk would trade"
+    elif passes:
+        stance = "The amendment-2 gate passes, but a desk would not trade"
+    else:
+        stance = "A desk would not trade"
+    return (
+        f"{stance} {name}. Development daily net is {float(dev['daily_net_bp']):.4f} bp "
+        f"(t {float(dev['nw_t']):.2f}, Sharpe {float(dev['sharpe_annual']):.2f}, "
+        f"{float(dev['usd_per_day']):.0f} USD a day, "
+        f"{float(dev['trades_per_day']):.3f} trades a day). "
+        f"Validation daily net is {float(val['daily_net_bp']):.4f} bp "
+        f"(t {float(val['nw_t']):.2f}, {float(val['usd_per_day']):.0f} USD a day). "
+        f"One-tick stress is {dev_stress:.4f} bp a day in development and "
+        f"{val_stress:.4f} in validation. "
+        f"The one-minute-later fill is {float(late_dev['daily_net_bp']):.4f} bp a day "
+        f"in development (t {float(late_dev['nw_t']):.2f}) and "
+        f"{float(late_val['daily_net_bp']):.4f} in validation. "
+        f"The gate needs development t >= 2.5 and a positive validation mean."
+    )
+
+
+def _late_of(
+    book: Book,
+    rows: list[dict[str, Any]],
+    spec: dict[str, Any],
+    cache: dict[Any, Any],
+    loadings: tuple[np.ndarray, np.ndarray],
+) -> tuple[dict[str, Any], bool]:
+    """Delay-1 row of the chosen design. The boolean is true when it is an extra trial."""
+    fly, curve = loadings
+    found = _find_delay(rows, spec, 1)
+    if found is not None:
+        return found, False
+    other = dict(spec)
+    other["delay"] = 1
+    other["id"] = str(spec["id"]) + "_d1"
+    other["name"] = str(spec["name"]) + "|d1"
+    other["index"] = -1
+    return _run_crv1b(book, other, cache, fly, curve, conc=False), True
+
+
+def _round_dsr(
+    chosen: dict[str, Any],
+    rows: list[dict[str, Any]],
+    prior: dict[str, Any],
+    late: dict[str, Any],
+    extra: bool,
+) -> dict[str, Any]:
+    """Deflated Sharpe inside the 20 and across every variant this question has searched."""
+    scores = [
+        float(row["sr_per_day"])
+        for row in rows
+        if isinstance(row["sr_per_day"], int | float) and math.isfinite(float(row["sr_per_day"]))
+    ]
+    n_round = len(rows)
+    if extra and isinstance(late["sr_per_day"], int | float):
+        if math.isfinite(float(late["sr_per_day"])):
+            scores.append(float(late["sr_per_day"]))
+        n_round += 1
+    variance = float(np.var(np.asarray(scores), ddof=1)) if len(scores) > 1 else math.nan
+    pooled = list(prior["sharpes"]) + scores
+    full_var = float(np.var(np.asarray(pooled), ddof=1)) if len(pooled) > 1 else math.nan
+    n_full = int(prior["n_family"]) + int(prior["n_explored"]) + n_round
+    sharpe = float(chosen["sr_per_day"])
+    n_obs = int(chosen["n_obs"])
+    skew = float(chosen["skew"])
+    kurt = float(chosen["kurtosis_pearson"])
+    return {
+        "declared": deflated_sharpe(sharpe, n_obs, n_round, skew, kurt, variance),
+        "full_search": deflated_sharpe(sharpe, n_obs, n_full, skew, kurt, full_var),
+    }
+
+
+def _h1_block(base: dict[str, Any], late: dict[str, Any], prior: dict[str, Any]) -> dict[str, Any]:
+    """C1-C4 headlines for the pre-registered rule, plus the match to round 1."""
+    dev = _short_window(base["development"])
+    val = _short_window(base["validation"])
+    matched = (
+        abs(float(dev["daily_net_bp"]) - float(prior["h1_dev_net"])) < 1e-8
+        and abs(float(dev["nw_t"]) - float(prior["h1_dev_t"])) < 1e-6
+        and abs(float(val["daily_net_bp"]) - float(prior["h1_val_net"])) < 1e-8
+        and abs(float(val["nw_t"]) - float(prior["h1_val_t"])) < 1e-6
+    )
+    return {
+        "conventions": {
+            "c1": CRV1B_SPEC["c1"],
+            "c2": "Fill is the open of the decision minute. entry_plus_1min is one minute later.",
+            "c3": CRV1B_SPEC["c3"],
+            "c4": "H1 is pre-registered. Holm and deflated Sharpe cover the searched variants.",
+        },
+        "matches_round1": matched,
+        "development": dev,
+        "validation": val,
+        "entry_plus_1min": {
+            "development": _short_window(late["development"]),
+            "validation": _short_window(late["validation"]),
+        },
+        "daily_gross_development_bp": base["development"]["desk"]["daily_gross_bp"],
+        "daily_gross_validation_bp": base["validation"]["desk"]["daily_gross_bp"],
+        "gross_plus_1min_development_bp": late["development"]["desk"]["daily_gross_bp"],
+        "gross_plus_1min_validation_bp": late["validation"]["desk"]["daily_gross_bp"],
+        "kill": kill_verdict(
+            float(dev["daily_net_bp"]), float(dev["nw_t"]), float(val["daily_net_bp"])
+        ),
+    }
+
+
+def main_round2() -> None:
+    """Write the CRV-1b list, then compute H1 under C1-C4 and the twenty variants."""
+    specs = crv1b_catalog()
+    prior = _load_prior()
+    _write_followup(_pending_followup(specs))
+    json.loads((HERE / "results.json").read_text())
+    print("declared", len(specs), flush=True)
+    book = prepare()
+    assert_causal(book.legs["ZN"].close, book.decision)
+    roots = ("ZT", "ZF", "ZN")
+    moves = [yield_move(book.marks[root], 1, DURATION[root]) for root in roots]
+    fly, curve = _pca_loadings(moves, book.decision)
+    _assert_pca_causal(moves, book.decision, curve)
+    print("pca causal pass", flush=True)
+    base, late_h1 = _h1_pair(book)
+    print("H1 dev", _brief(base["development"]), flush=True)
+    print("H1 val", _brief(base["validation"]), flush=True)
+    print("H1+1 dev", _brief(late_h1["development"]), flush=True)
+    print("H1+1 val", _brief(late_h1["validation"]), flush=True)
+    cache: dict[Any, Any] = {}
+    rows: list[dict[str, Any]] = []
+    for spec in specs:
+        row = _run_crv1b(book, spec, cache, fly, curve, conc=False)
+        rows.append(row)
+        dev = row["development"]
+        val = row["validation"]
+        print(
+            f"{row['id']} net {dev['daily_net_bp']} t {dev['nw_t']} "
+            f"val {val['daily_net_bp']} n {dev['n_trades']}",
+            flush=True,
+        )
+    _attach_holm_rows(rows)
+    picked = _choose_crv1b(rows)
+    full = _run_crv1b(book, picked["spec"], cache, fly, curve, conc=True)
+    late, extra = _late_of(book, rows, picked["spec"], cache, (fly, curve))
+    dev_t = float(full["development"]["nw_t"])
+    val_net = float(full["validation"]["daily_net_bp"])
+    passes = dev_t >= 2.5 and val_net > 0.0
+    fragment: dict[str, Any] = {
+        "spec": CRV1B_SPEC,
+        "variants_declared": [_declared_row(spec) for spec in specs],
+        "n_variants": len(specs),
+        "development": full["development"],
+        "validation": full["validation"],
+        "concentration": full.get("concentration"),
+        "passes_gate": passes,
+        "why_a_desk_would_trade_it": _why_trade(
+            str(full["name"]),
+            passes,
+            full["development"],
+            full["validation"],
+            late_dev=late["development"],
+            late_val=late["validation"],
+        ),
+        "chosen_id": full["id"],
+        "entry_plus_1min": {
+            "development": late["development"],
+            "validation": late["validation"],
+            "extra_trial": extra,
+        },
+        "h1": _h1_block(base, late_h1, prior),
+        "variants": rows,
+        "deflated_sharpe": _round_dsr(full, rows, prior, late, extra),
+        "selection_rule": CRV1B_SPEC["selection"],
+        "status": "complete",
+    }
+    _write_followup(fragment)
+    print("gate", passes, full["id"], flush=True)
+
+
 if __name__ == "__main__":
-    main()
+    main_round2()

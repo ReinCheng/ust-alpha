@@ -1,5 +1,124 @@
 # CRV-1 · Grok study
 
+## Round 2
+
+
+### What changed
+
+The round-1 H1 path is the registered fill: a decision at minute-end t trades at the open of that minute. C1 is explicit in the code and did not move the H1 numbers (`matches_round1` is true). On a scheduled FOMC day the clocks 13:59–14:30 take no new entry. The trailing z scale is the standard deviation of the structure move on decision clocks only, so those minutes are out of the scale as well. The same decision-clock window is the PCA sample. An open trade is not flattened by the blackout.
+
+C2 adds the one-minute-later fill beside H1 and beside the chosen CRV-1b row. The sign stays the sign at the decision. The later fill has to land on a decision clock, so the FOMC blackout and the 14:55 cutoff bind on the order. C3 puts the desk cost, each leg at its own DV01, and the one-tick stress on every headline. C4 applies one-sided Holm to the 20 declared variants. Deflated Sharpe uses Bailey and López de Prado (2014), the per-day Sharpe, and the cross-sectional variance of trial Sharpes ([The Deflated Sharpe Ratio](https://doi.org/10.3905/jpm.2014.40.5.094)). It is reported for the declared set and for the full search.
+
+The 20 variants were written into `results.json` by `crv1b_catalog` before `prepare` ran. Selection uses development only: the highest Newey-West t of daily desk-net P&L among rows with at least 100 development trades. Ties would break to the higher development Sharpe, then to the earlier index. Validation is not an input. One row, the 14:55 overnight fade, has 16 development trades. Its t is 0.60, so the floor does not change the winner.
+
+### H1 under C1–C4
+
+Desk cost, USD 3k DV01 per leg. Yield bp is per that leg unit. USD is bp × 1,000 × 3. Kill rule 1 fires because development daily net is below zero and t is below 2. Kill rule 2 fires because validation daily net is below zero. Decision: **reject**.
+
+| | development | validation |
+|---|---|---|
+| days | 2,142 | 999 |
+| trades | 3,402 | 1,401 |
+| trades / day | 1.588 | 1.402 |
+| mean net / trade, bp | −0.0470 | −0.0381 |
+| daily net, bp | −0.0746 | −0.0534 |
+| USD / day | −224 | −160 |
+| Newey-West t | −2.66 | −1.09 |
+| annual Sharpe | −0.90 | −0.57 |
+| daily gross, bp | +0.0687 | +0.0731 |
+| one-tick stress, bp / day | −0.986 | −0.593 |
+| stress t | −25.41 | −10.04 |
+
+One minute later, same rule. Development gross falls from +0.069 bp a day to +0.052. Validation gross rises from +0.073 to +0.087. Both windows stay negative after the desk cost, and the stress stays largely negative.
+
+| one minute later | development | validation |
+|---|---|---|
+| trades | 3,377 | 1,399 |
+| daily net, bp | −0.0904 | −0.0389 |
+| USD / day | −271 | −117 |
+| Newey-West t | −3.36 | −0.80 |
+| annual Sharpe | −1.11 | −0.42 |
+| daily gross, bp | +0.0519 | +0.0875 |
+| one-tick stress, bp / day | −0.995 | −0.577 |
+
+The delay is a pre-committed sensitivity of the one pre-registered test. It is not a second strategy cell. Round-1 concentration, the placebo, the family Holm and the family deflated Sharpe are unchanged, because the registered H1 series is unchanged.
+
+### CRV-1b
+
+**Specification.** Fade a large slow DV01-neutral move. The z scale is the previous 20 decision-clock days, at least 10, and it does not use the decision day. Every row except the control skips a day that is a scheduled FOMC statement, an 08:30 release, or an auction of a leg's original tenor (TIPS included, floating-rate auctions excluded). The control is the round-1 cell that was positive in both windows: 2s10s, L = 60, h = 60, |z| ≥ 3, USD 1k per leg, no day filter. The other rows are long-lookback curves and flies, one regression hedge of ZN on ZT, and a causal correlation PCA of ZT, ZF and ZN. Holds are 60 minutes, the same-day 15:00 open, or the next session's 15:00 of the same contract. Unit size is USD 1k DV01, and one fly is also run at USD 3k. A fly weight of 2 means the belly is twice the unit: at USD 1k the 2s5s10s wings are USD 1k DV01 and the belly is USD 2k. USD a day is the structure's yield bp times 1,000 times the unit. Five rows fill one minute late. The PCA weights use the previous 20 days of 1-minute yield changes on decision clocks, standardised inside that window. The curve is the middle component, signed so ZN minus ZT is positive. The curvature is the smallest component, signed so the belly is positive. Each day's weights have L1 norm 2. A corrupted day leaves that day's weights unchanged and moves the next day's weights. That check passed.
+
+**Declared variants.** All are fades. `skip` means the three day filters. `d1` fills one minute later.
+
+| id | structure | L | hold | \|z\| | unit | fill | filter |
+|---|---|---|---|---|---|---|---|
+| v01 | 2s10s | 60 | 60 min | 3 | 1k | registered | none |
+| v02 | 2s10s | 60 | 60 min | 3 | 1k | registered | skip |
+| v03 | 2s10s | 60 | 60 min | 3 | 1k | +1 min | skip |
+| v04 | 2s10s | 180 | to 15:00 | 2.5 | 1k | registered | skip |
+| v05 | 2s10s | 180 | to 15:00 | 2.5 | 1k | +1 min | skip |
+| v06 | 2s5s | 180 | 60 min | 2.5 | 1k | registered | skip |
+| v07 | 2s5s | 180 | 60 min | 2.5 | 1k | +1 min | skip |
+| v08 | 2s5s | 180 | to 15:00 | 2.5 | 1k | registered | skip |
+| v09 | 5s30s | 180 | 60 min | 2.5 | 1k | registered | skip |
+| v10 | 5s30s | 180 | to 15:00 | 2.5 | 1k | registered | skip |
+| v11 | 5s30s | 180 | to 15:00 | 2.5 | 1k | +1 min | skip |
+| v12 | 2s5s10s | 180 | to 15:00 | 2.5 | 1k | registered | skip |
+| v13 | 2s5s10s | 180 | to 15:00 | 2.5 | 1k | +1 min | skip |
+| v14 | 2s5s10s | 180 | to 15:00 | 3 | 1k | registered | skip |
+| v15 | 5s10s30s | 180 | to 15:00 | 2.5 | 1k | registered | skip |
+| v16 | 2s5s10s | 180 | to 15:00 | 2.5 | 3k | registered | skip |
+| v17 | 2s10s | 180 | next 15:00, 14:55 only | 2.5 | 1k | registered | skip |
+| v18 | ZN hedged on ZT | 180 | to 15:00 | 2.5 | 1k | registered | skip |
+| v19 | PCA curve, ZT ZF ZN | 180 | to 15:00 | 2.5 | 1k | registered | skip |
+| v20 | PCA curvature, ZT ZF ZN | 180 | to 15:00 | 2.5 | 1k | registered | skip |
+
+**Results.** Desk cost. Daily net is in yield bp. USD is at the row's own unit. The one-tick column is daily net in yield bp. Gross is daily, development.
+
+| id | dev n | dev bp | dev t | dev Sharpe | dev USD | dev stress | val n | val bp | val t | val USD | val stress | dev gross |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| v01 | 744 | +0.0247 | +1.22 | +0.45 | +25 | −0.176 | 436 | +0.0415 | +1.21 | +42 | −0.127 | +0.055 |
+| v02 | 410 | +0.0114 | +0.87 | +0.32 | +11 | −0.099 | 260 | +0.0162 | +0.77 | +16 | −0.084 | +0.028 |
+| v03 | 413 | +0.0023 | +0.17 | +0.06 | +2 | −0.109 | 257 | +0.0022 | +0.10 | +2 | −0.097 | +0.019 |
+| v04 | 284 | −0.0069 | −0.51 | −0.19 | −7 | −0.083 | 135 | −0.0306 | −1.99 | −31 | −0.083 | +0.005 |
+| v05 | 281 | −0.0099 | −0.72 | −0.27 | −10 | −0.085 | 135 | −0.0336 | −2.12 | −34 | −0.086 | +0.002 |
+| v06 | 529 | +0.0072 | +0.96 | +0.33 | +7 | −0.135 | 254 | −0.0168 | −1.22 | −17 | −0.116 | +0.025 |
+| v07 | 524 | +0.0006 | +0.08 | +0.03 | +1 | −0.140 | 253 | −0.0206 | −1.45 | −21 | −0.119 | +0.018 |
+| v08 | 320 | +0.0064 | +0.58 | +0.19 | +6 | −0.080 | 142 | −0.0114 | −0.66 | −11 | −0.067 | +0.017 |
+| v09 | 372 | −0.0007 | −0.08 | −0.03 | −1 | −0.048 | 232 | +0.0150 | +0.42 | +15 | −0.043 | +0.010 |
+| v10 | 233 | +0.0054 | +0.49 | +0.16 | +5 | −0.024 | 127 | −0.0285 | −0.98 | −29 | −0.060 | +0.012 |
+| v11 | 232 | +0.0069 | +0.62 | +0.21 | +7 | −0.022 | 126 | −0.0307 | −1.06 | −31 | −0.062 | +0.013 |
+| v12 | 324 | +0.0184 | +1.64 | +0.57 | +18 | −0.122 | 162 | −0.0158 | −0.93 | −16 | −0.135 | +0.042 |
+| v13 | 320 | +0.0121 | +1.14 | +0.39 | +12 | −0.127 | 162 | −0.0182 | −1.12 | −18 | −0.137 | +0.036 |
+| v14 | 159 | +0.0141 | +1.85 | +0.63 | +14 | −0.055 | 90 | −0.0161 | −1.01 | −16 | −0.082 | +0.026 |
+| v15 | 374 | +0.0108 | +1.18 | +0.39 | +11 | −0.109 | 207 | −0.0213 | −1.05 | −21 | −0.158 | +0.038 |
+| v16 | 324 | +0.0124 | +1.12 | +0.39 | +37 | −0.122 | 162 | −0.0221 | −1.30 | −66 | −0.135 | +0.042 |
+| v17 | 16 | +0.0026 | +0.60 | +0.22 | +3 | −0.002 | 11 | −0.0164 | −0.92 | −16 | −0.021 | +0.003 |
+| v18 | 237 | −0.0126 | −0.76 | −0.26 | −13 | −0.042 | 130 | −0.0297 | −1.65 | −30 | −0.066 | −0.006 |
+| v19 | 347 | −0.0179 | −2.17 | −0.77 | −18 | −0.122 | 132 | −0.0154 | −1.22 | −15 | −0.068 | −0.005 |
+| v20 | 288 | −0.0082 | −1.40 | −0.50 | −8 | −0.058 | 168 | −0.0019 | −0.26 | −2 | −0.064 | +0.002 |
+
+The one-tick column is yield bp of the structure, so v12 and v16 share it. The desk-cost yield bp is higher at USD 3k than at USD 1k, which is why v16's development t is 1.12 against v12's 1.64 on the same gross.
+
+The winner is **v14**. Development mean net per trade is +0.191 bp. Validation mean net per trade is −0.178 bp, and validation daily gross is already −0.0019 bp, so the validation loss is in the structure, ahead of the cost. Trades per day are 0.074 in development and 0.090 in validation. At this unit that is USD 14 a day in development and USD −16 a day in validation. The one-minute-later fill of the same design, which was not in the 20 and is counted as a 21st trial, has development daily net +0.0118 bp (t 1.55, Sharpe 0.53, USD 12, 157 trades) and validation −0.0157 bp (t −1.01, USD −16, 90 trades). Its stress is −0.056 and −0.082 bp a day. Most of the development daily net is still there after the delay. Validation stays negative.
+
+Concentration of v14, desk cost. The median day is zero. In development the 5% and 95% quantiles are both zero, because about 7% of days trade, so the 5% winsorised mean is zero. The mean lives in the tails. Leave-one-out t in development stays inside 1.61 to 2.22. It does not reach 2.5.
+
+| | development | validation |
+|---|---|---|
+| median, bp | 0 | 0 |
+| 5% winsor mean, bp | 0 | −0.0077 |
+| best day | 2013-05-22, +5.32 | 2020-03-18, +5.16 |
+| mean without that day, bp | +0.0117 | −0.0213 |
+| t without that day | 1.61 | −1.41 |
+| worst day | 2016-02-11, −4.78 | 2021-02-25, −5.66 |
+| leave-one-out t | 1.61 to 2.22 | −1.41 to −0.69 |
+
+Holm one-sided p is 0.65 for v14 and 0.96 for v12. Every other cell is 1.00. Nothing in the 20 rejects a zero development mean after the multiplicity correction. Deflated Sharpe of v14 inside the declared set (21 trials, including the extra delay) is 0.41 (z −0.22). The per-day Sharpe is 0.040 against a hurdle of 0.044. Skew is 3.66 and Pearson kurtosis is 87.6. Across the whole question, 252 family cells plus 64 round-1 search rows plus these 21, the deflated Sharpe is 0 (z −38.9, 337 trials).
+
+Three rows are positive in both windows: v01, v02 and v03. v01 is the round-1 cell, t 1.22 and 1.21, USD 25 and 42 a day, stress about −0.18 and −0.13 bp a day. Skipping the news days (v02) keeps the sign and cuts the t to 0.87 and 0.77. Delaying that filtered cell (v03) leaves about USD 2 a day. The regression hedge, both PCA components, and the long 2s10s held to 15:00 lose money in development. The same 2s5s10s fly at USD 3k (v16) has development t 1.12 and validation −0.022 bp a day. The overnight row has 16 development trades and a negative validation mean.
+
+**Gate.** Amendment 2 needs development daily-net t of at least 2.5 and a positive validation daily net, at the desk cost. v14 has t 1.85 and validation daily net −0.0161 bp. `passes_gate` is false. A desk would not trade it. The development Sharpe is 0.63 and the validation Sharpe is −0.52, against a desk target of a Sharpe of 2–3 and about USD 3k a day. The one-tick stress loses in both windows (t −6.48 and −4.39). The holdout stays unused.
+
 H1 is rejected. Development daily net is −0.075 bp (Newey-West t −2.66) and validation daily net is −0.053 bp (t −1.09), both at the desk cost and USD 3k DV01 per leg. Kill rules 1 and 2 both fire. The holdout was not run. The gross fade is positive and about the same size in both windows, and the two-leg desk cost is larger than that gross. The one-tick stress is largely negative. The counted exploratory search does not produce a cell that clears the same development t gate, and its deflated Sharpe is about zero.
 
 The cumulative desk-cost path is `h1_cumulative_net.png`. The dashed line is 2019-01-01.
