@@ -107,4 +107,12 @@ The 1-tick stress and the placebo are reported beside every decision.
 
 ## Amendments
 
-(none yet)
+**2026-12-01, after round 1 (`review_r1.md`).** Codex, Grok and Claude reject H1 (development t
+0.42 at the desk cost). None of the changes below moves an H1 number.
+
+1. Conventions C1-C4 of `review_r1.md` apply to every study.
+2. A follow-up design (SEAS-1b), chosen in round 2 on development only from at most 20 declared
+   variants per researcher and merged by Claude, may use the holdout once if, at the desk cost and
+   USD 3k DV01 per order, its development net NW t is at least 2.5 and its validation net mean is
+   positive. Holdout rule for SEAS-1b: mean net ≤ 0 → reject; `validated` if NW t ≥ 1.5, else
+   `watch`. The one-tick stress is reported beside it.
