@@ -10,7 +10,8 @@ the strip score is the mean over the set (at least all but one contract present)
 FADE in the traded unit at the open of the next minute, hold h minutes, one position at a time.
 C1: no entries 13:59-14:55 on scheduled FOMC days. Desk cost at USD 3k DV01 per order (v16: 1k).
 Pick: highest development daily NW t (OFI-1b). OFI-1F = the OFI-1b pick unchanged, on true flow in
-the calibration year (one rule, no second search). Writes round2.json.
+the calibration year (one rule, no second search). Writes round2.json; desk views by size
+(which with the gross reveal the private cost curve) go to data/private/desk_view only.
 """
 
 from __future__ import annotations
@@ -226,6 +227,15 @@ def evaluate(p: Panel, v: tuple, fomc: set[dt.date], cost: dict[str, desk_cost.D
     return out
 
 
+def split_desk_views(d: object, path: str, private: dict[str, object]) -> None:
+    """Move every desk view (USD by size, max-P&L size) out of the public results (private)."""
+    if isinstance(d, dict):
+        if "desk_view" in d:
+            private[path] = d.pop("desk_view")
+        for k, v in d.items():
+            split_desk_views(v, f"{path}/{k}", private)
+
+
 def main() -> int:
     """Score the declared variants, pick on development, gate, OFI-1F on true flow."""
     cost = desk_cost.load(ofi1.study_dir() / "desk_cost.toml")
@@ -270,6 +280,11 @@ def main() -> int:
         "calibration_true_flow": evaluate(pc, pv, fomc, cost, cw),
         "calibration_tick_flow": evaluate(pt, pv, fomc, cost, cw),
     }
+    private: dict[str, object] = {}
+    split_desk_views(out, "", private)
+    priv = root / "data" / "private" / "desk_view" / "ofi1_claude_r2.json"
+    priv.parent.mkdir(parents=True, exist_ok=True)
+    priv.write_text(json.dumps(private, indent=1, default=float) + "\n")
     (HERE / "round2.json").write_text(json.dumps(out, indent=1, default=float) + "\n")
     print("pick", pick, "gate", out["round2_followup"]["passes_gate"])  # type: ignore[index]
     return 0

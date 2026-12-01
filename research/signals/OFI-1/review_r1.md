@@ -53,8 +53,10 @@ desk round trip. It cannot carry a book of many trades a day.
 - **C4** Holm (one-sided for strategy cells, two-sided for contrasts); deflated Sharpe with the
   cross-sectional variance of trial Sharpes and the full count of variants searched, round 1
   included.
-- **C5** Desk view: report USD a day and Sharpe at sizes inside the fitted range, but never a
-  number that equals or reveals a bound of that range; write "the largest fitted size" instead.
+- **C5** Desk view by order size (USD a day and Sharpe at several sizes, the max-P&L size): it
+  reveals the private cost curve when published next to the gross, so write it ONLY to
+  `desk_view_private.json` in your folder (kept out of the public repo by Claude), never into
+  results.json or REPORT.md; the public files report the decision size (USD 3k DV01) only.
 
 ## 4. Round-2 task
 
