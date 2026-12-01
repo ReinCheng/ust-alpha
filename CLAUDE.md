@@ -17,3 +17,28 @@ processing step, the decision rule, costs, results, robustness, kill criteria, h
 reproduce. The repo is public and the site is public (GitHub Pages, `.github/workflows/pages.yml`):
 never commit or publish vendor data, keys or local paths; only methods, aggregate statistics and
 charts. `make site` must pass (strict) before pushing.
+
+## How a signal is studied (current process)
+`research/signals/PROCESS.md` is binding. In short: pre-registration (`research/signals/<ID>/README.md`)
+and holdout declaration (`configs/holdouts.toml`) before any result; a study extract with the holdout
+physically removed (`scripts/study_extract_<id>.py`, reader `ustalpha.studies.<id>`); independent
+studies by Codex, Grok, Gemini (Antigravity) and Claude in git worktrees
+(`~/Desktop/ust-alpha-studies/<id>-<agent>`, briefs in `research/briefs/` and `runs/briefs/`);
+review (`review_r1.md`) with shared conventions and dated amendments; round 2 (each researcher
+improves once); holdout plan and script committed before one holdout run; `FINAL.md`, trials log,
+registry, notebook and website page. From 2026-12-01 decisions use the desk's realized execution cost
+(`ustalpha.eval.desk_cost`; parameters are private and never committed) at USD 3k DV01 per order, with
+one tick + USD 2.50 as the stress.
+
+## Fleet roles
+Claude orchestrates and keeps every AI busy in its lane: Codex codes and manages data; Grok searches
+the web and X for ideas and runs studies; Gemini (Antigravity CLI) reviews and verifies with long
+context; the Gemini desktop app runs Deep Research (always confirm its research plan before it
+starts). Model floors and flags: `.claude/skills/ai-fleet/SKILL.md`.
+
+## Current state (keep updated; context is finite)
+- Research order and why: `research/signals/QUEUE.md`. Status of every signal: `research/signals/registry.toml`.
+- The owner's target: an annual Sharpe of 2-3 earning about USD 3k a day on USD 3k of risk; study
+  five signals, then report. In progress: SEAS-1 (intraday momentum into the 15:00 close), then OFI-1.
+- Claude keeps a fuller checkpoint (running jobs, schedules, pending questions) in its own memory and
+  updates both at every milestone.
