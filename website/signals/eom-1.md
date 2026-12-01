@@ -162,6 +162,10 @@ By year (ZN, net price bps a month): 2022 +15.3 (six months), 2023 −0.7, 2024 
 2026 −8.5 (ten months). The merged round-2 refinement, ZF over the same three days, reported beside
 it and never deciding: +5.79 price bps (+1.41 bp of yield) a month, t 1.22.
 
+## Desk view: P&L at the desk's execution cost
+
+Re-priced at the desk's realized execution cost (parameters private). Results by order size and the P&L-maximising size are kept private, because together with the gross they reveal the private cost curve.
+
 ## 9. How we got here
 
 1. **Pre-registration** and holdout declaration before any result; study extract without the

@@ -34,9 +34,10 @@ Every study from 2026-11-30 also gets the desk view (`PROCESS.md` step 6). The F
 | # | Signal | Book | Why here |
 |---|---|---|---|
 | 5 | **ZQ-1**: risk premium in deferred Fed funds futures | E / STIR | First STIR signal; strong evidence; tiny cost. Weak sample in the 2010-2015 zero-rate years |
+| 5b | **AUC-1 at the desk cost** (exploratory): the 5-year auction on ZF passes development and validation at the desk cost; the holdout is used, so it needs paper trading, not another backtest | B | From the desk view, 2026-11-30 |
 | 6 | **ROLL-1**: the incoming contract cheapens during the quarterly roll | D | About 66 rolls per contract since 2010; traded as a calendar spread with a small cost |
 | 7 | **GK-401**: fade the long-end overreaction to a short-rate impulse | D | All data in hand; grade-B evidence |
-| 8 | **08:30 releases, second design**: ride the first minute, filtered by the size of the surprise | A | Uses the still-clean 2024-01..2025-07 holdout; needs a free source of surprises |
+| 8 | **08:30 releases, second design**: ride the first minute, filtered by the size of the surprise | A | Uses the still-clean 2024-01..2025-07 holdout; needs a free source of surprises. GK-112C's gross continuation (+1.7 price bps on ZN over 3 minutes) is about the research cost but several times the desk cost; the desk's passive-first execution cannot be assumed one second after a release (top-of-book depth falls to about a quarter), so this study must simulate execution from depth data |
 | 9 | Order-flow family (GK-115, CX-056, GK-113, GK-114, CX-314, GM-311) | A | Waits for months of unseen trade and depth data from the weekly top-up (about mid-2027) |
 | later | Repo, cash-futures basis, cash relative value | C-E | Need cash Treasury and repo prices that the Databento Standard plan does not cover |
 

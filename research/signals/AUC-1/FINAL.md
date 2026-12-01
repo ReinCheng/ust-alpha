@@ -90,3 +90,7 @@ is a subgroup and is not evidence. Costs are not the problem: replaying 48 aucti
 Treasury auction calendar (FiscalData, with FRNs, plus TreasuryDirect for auctions FiscalData has
 not yet published), FOMC statement and minutes days, a reusable study-extract reader
 (`ustalpha.studies._extract`), and the downloader's split mode for windows the vendor times out on.
+
+## Desk view (PROCESS.md step 6, added 2026-11-30)
+
+Re-priced at the desk's realized execution cost (parameters private). Results by order size and the P&L-maximising size are kept private, because together with the gross they reveal the private cost curve.

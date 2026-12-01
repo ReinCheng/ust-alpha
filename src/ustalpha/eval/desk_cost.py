@@ -1,8 +1,9 @@
 """Desk-realized execution cost: a per-order linear cost model in bp of yield per unit DV01.
 
 Model (one order): ``cost_bp(k) = c1 + c2 * k``, with ``k`` the order's DV01 in USD thousands and
-costs as positive numbers (the source table stores them negative: paid). The USD cost of one order
-is ``1000 * k * cost_bp(k)``; a round trip is two orders.
+costs as positive numbers (the source table stores them negative: paid). The cost is all-in
+(platform, exchange and clearing fees included). The USD cost of one order is
+``1000 * k * cost_bp(k)``; a round trip is two orders.
 
 The parameters are private to the owner and live outside version control in
 ``data/private/execution_cost_desk.toml`` (``load``); this module holds only the arithmetic. The
@@ -20,6 +21,9 @@ import math
 import tomllib
 from dataclasses import dataclass
 from pathlib import Path
+
+import numpy as np
+import numpy.typing as npt
 
 from ustalpha.config import DATA_DIR
 
@@ -55,25 +59,54 @@ class DeskCost:
         """Entry plus exit in price bps for a contract of the given (fixed) duration."""
         return self.round_trip_bp(dv01_k) * duration
 
-    def trade_pnl_usd(self, gross_bp: float, dv01_k: float) -> float:
-        """Expected USD P&L of one round trip earning ``gross_bp`` of yield before costs."""
-        return 1000.0 * dv01_k * (gross_bp - self.round_trip_bp(dv01_k))
+    def trade_pnl_usd(self, gross_bp: float, dv01_k: float, orders: int = 2) -> float:
+        """Expected USD P&L of one trade of ``orders`` orders earning ``gross_bp`` before costs."""
+        return 1000.0 * dv01_k * (gross_bp - orders * self.order_cost_bp(dv01_k))
 
-    def max_pnl_size(self, gross_bp: float) -> tuple[float, float]:
+    def max_pnl_size(self, gross_bp: float, orders: int = 2) -> tuple[float, float]:
         """Order size (USD k DV01, inside the fitted range) that maximises expected USD P&L.
 
-        With round-trip cost ``2 (c1 + c2 k)`` the P&L ``1000 k (g - 2 c1 - 2 c2 k)`` peaks at
-        ``k* = (g - 2 c1) / (4 c2)`` when the cost rises with size; otherwise at the largest fitted
-        size. Returns ``(k, pnl_usd)``; ``(0, 0)`` when the edge does not cover the fixed cost.
+        With ``n`` orders per trade the P&L ``1000 k (g - n c1 - n c2 k)`` peaks at
+        ``k* = (g - n c1) / (2 n c2)`` when the cost rises with size; otherwise at the largest
+        fitted size. Returns ``(k, pnl_usd)``; ``(0, 0)`` when the edge does not cover the fixed
+        cost.
         """
-        if gross_bp <= 2.0 * self.c1_bp:
+        if gross_bp <= orders * self.c1_bp:
             return 0.0, 0.0
         if self.c2_bp_per_k > 0:
-            k = (gross_bp - 2.0 * self.c1_bp) / (4.0 * self.c2_bp_per_k)
+            k = (gross_bp - orders * self.c1_bp) / (2.0 * orders * self.c2_bp_per_k)
             k = min(max(k, self.dv01_min_k), self.dv01_max_k)
         else:
             k = self.dv01_max_k
-        return k, self.trade_pnl_usd(gross_bp, k)
+        return k, self.trade_pnl_usd(gross_bp, k, orders)
+
+
+def nw_t(x: npt.ArrayLike) -> float:
+    """Newey-West t of the mean, Bartlett weights, lag floor(4 (T/100)^(2/9)); NaN under 10 obs."""
+    v = np.asarray(x, dtype=float)
+    v = v[np.isfinite(v)]
+    n = len(v)
+    if n < 10:
+        return math.nan
+    lag = math.floor(4 * (n / 100) ** (2 / 9))
+    e = v - v.mean()
+    s = float(e @ e) / n
+    for k in range(1, lag + 1):
+        s += 2 * (1 - k / (lag + 1)) * float(e[k:] @ e[:-k]) / n
+    return float(v.mean() / math.sqrt(s / n)) if s > 0 else math.nan
+
+
+def trade_stats(net: npt.ArrayLike, per_year: float) -> dict[str, float]:
+    """n, mean, NW t, hit rate, per-trade and annualised Sharpe of a per-trade net series."""
+    v = np.asarray(net, dtype=float)
+    v = v[np.isfinite(v)]
+    if len(v) == 0:
+        return {"n": 0}
+    sd = float(v.std(ddof=1)) if len(v) > 1 else math.nan
+    sr = float(v.mean()) / sd if sd > 0 else math.nan
+    return {"n": len(v), "mean": float(v.mean()), "nw_t": nw_t(v),
+            "hit_rate": float((v > 0).mean()), "sharpe_trade": sr,
+            "sharpe_annual": sr * math.sqrt(per_year)}  # fmt: skip
 
 
 def sharpe_per_trade(gross_bp_mean: float, gross_bp_sd: float, cost_bp: float) -> float:

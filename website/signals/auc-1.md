@@ -202,6 +202,10 @@ Kills 1 (net ≤ 0), 3 (net without minutes days ≤ 0), 4 (auction minus contro
 right (quoted UB spread 1.01 ticks); what disappeared is the gross effect. That fits SR 1188's own
 finding that non-dealer buyers now absorb more of each auction.
 
+## Desk view: P&L at the desk's execution cost
+
+Re-priced at the desk's realized execution cost (parameters private). Results by order size and the P&L-maximising size are kept private, because together with the gross they reveal the private cost curve.
+
 ## 9. How we got here
 
 1. **Pre-registration** and holdout declaration before any result; study extract with the holdout

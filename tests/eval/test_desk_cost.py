@@ -71,3 +71,20 @@ def test_sharpe_per_trade() -> None:
 def test_load_missing_file(tmp_path: Path) -> None:
     with pytest.raises(FileNotFoundError, match="private"):
         desk_cost.load(tmp_path / "none.toml")
+
+
+def test_max_pnl_size_four_orders() -> None:
+    m = desk_cost.parse(TOML)["ZN"]
+    k, pnl = m.max_pnl_size(0.2, orders=4)  # k* = (0.2 - 0.08) / (2 * 4 * 0.002) = 7.5
+    assert k == pytest.approx(7.5)
+    assert pnl == pytest.approx(1000 * 7.5 * (0.2 - 4 * (0.02 + 0.002 * 7.5)))
+
+
+def test_nw_t_and_trade_stats() -> None:
+    assert math.isnan(desk_cost.nw_t([1.0, 2.0]))
+    x = [1.0, -1.0] * 10 + [3.0]
+    st = desk_cost.trade_stats(x, per_year=4)
+    assert st["n"] == 21
+    assert st["mean"] == pytest.approx(3 / 21)
+    assert st["sharpe_annual"] == pytest.approx(st["sharpe_trade"] * 2)
+    assert math.isfinite(st["nw_t"])

@@ -72,3 +72,7 @@ price bps (+1.41 bp of yield) per month, t 1.22.
 - **Gemini** (round 1): a causal first-notice rule and window isolation; 90.5 million corrupted
   bars in the causal check; results reproduced byte for byte. Round 2 pending (quota).
 - **Claude**: pre-registration, extract, the holiday and first-notice fixes, review, holdout.
+
+## Desk view (PROCESS.md step 6, added 2026-11-30)
+
+Re-priced at the desk's realized execution cost (parameters private). Results by order size and the P&L-maximising size are kept private, because together with the gross they reveal the private cost curve.

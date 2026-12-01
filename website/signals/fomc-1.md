@@ -187,6 +187,10 @@ if they had gone the other way; exit after 60 minutes. +4.4 price bps per trade 
 to 2021 and −0.6 after the March 2022 liftoff (as the San Francisco Fed found), but the rule kept
 following until September 2022.
 
+## Desk view: P&L at the desk's execution cost
+
+Re-priced at the desk's realized execution cost (parameters private). Results by order size and the P&L-maximising size are kept private, because together with the gross they reveal the private cost curve.
+
 ## 9. How we got here
 
 1. **Pre-registration** and holdout declaration before any result; the power calculation and the

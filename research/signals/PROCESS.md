@@ -17,8 +17,9 @@
 Holdout data is touched once, at the end, by Claude only.
 6. **Desk view** (Claude, from 2026-11-30, for every signal that earns money under the research
    cost): re-price it with the desk's realized execution cost (a per-order linear model in bp of
-   yield per unit DV01, `ustalpha.eval.desk_cost`; parameters are private and stay outside the
-   repository and out of worker briefs). Report (a) net P&L at the desk cost, (b) the best Sharpe
+   yield per unit DV01, all-in: platform, exchange and clearing fees included;
+   `ustalpha.eval.desk_cost`). The parameters are private and stay outside the repository and out
+   of worker briefs; the owner allows the resulting P&L on the public pages. Report (a) net P&L at the desk cost, (b) the best Sharpe
    over the development grid at that cost, with its validation and holdout numbers, and (c) the
    order size that maximises expected USD P&L per trade and that P&L, capped at the sizes the cost
    model was fitted on and at the depth available at the trade's time of day. Decisions stay on
