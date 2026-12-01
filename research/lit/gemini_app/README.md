@@ -37,7 +37,17 @@ first-release macro vintages; economic-calendar APIs with consensus; Treasury Fi
 CME volatility indexes; and more). Nothing in it changes our data plan; the consensus-forecast source
 matters for a later surprise-based 08:30 design.
 
-## Running
+## All Deep Research runs (status 2026-12-01 21:00)
 
-- #3 "Treasury Futures Order-Flow Research" (OFI-1 literature, with an added item on order flow in
-  the minutes before the 15:00 settlement).
+| # | Gemini chat / report | Status | Where it is recorded |
+|---|---|---|---|
+| 1 | "Intraday Return Predictability in CME U.S. Treasury Futures" | done | this README (headlines); `alpha_ideas_2026-12-01.md` (ranked rules, some items only partly legible); Grok's check `verified_leads_2026-12-01.md` |
+| 2 | "US Treasury Futures Data Stack" | done | this README (headline) |
+| 3 | "Treasury Futures Order-Flow Research" (OFI-1 literature) | done | `orderflow_rules_2026-12-01.md` (20 rules + Claude's reading) |
+| 4 | "Quantitative US Treasury Futures Strategies" (large per-trade edges: post-release drift, auctions, FOMC/refunding, month-end, weekly, passive execution) | done 12:52 | NOT YET: ranked rule list requested in its chat, answer pending |
+| 5 | "CME Treasury Futures Passive Execution" (queue position, fill probability, adverse selection) | running | - |
+| 6 | "US Treasury Return Predictability Catalogue" (successes and failures, for the textbook) | running | - |
+| 7 | "Treasury Month-End Rebalancing Research" (EOM-2 design) | plan being generated | - |
+
+Only headlines and ranked lists are recorded: the report text is not machine-readable from the app, so
+Claude asks for a numbered list in each chat and transcribes it.
