@@ -15,6 +15,17 @@
    `ust-alpha-research` skill, logged in `research/trials.csv`, delivered as a notebook and shown to
    the user.
 Holdout data is touched once, at the end, by Claude only.
+6. **Desk view** (Claude, from 2026-11-30, for every signal that earns money under the research
+   cost): re-price it with the desk's realized execution cost (a per-order linear model in bp of
+   yield per unit DV01, `ustalpha.eval.desk_cost`; parameters are private and stay outside the
+   repository and out of worker briefs). Report (a) net P&L at the desk cost, (b) the best Sharpe
+   over the development grid at that cost, with its validation and holdout numbers, and (c) the
+   order size that maximises expected USD P&L per trade and that P&L, capped at the sizes the cost
+   model was fitted on and at the depth available at the trade's time of day. Decisions stay on
+   the pre-registered research cost (one tick + USD 2.50 per round trip); the desk view is reported
+   beside it. Event-time trades (08:30 releases, auctions, FOMC) treat the desk cost as a floor,
+   because top-of-book depth falls to about a quarter of normal in the first minutes after a
+   release.
 
 ## First signal: GK-112, post-release first-minute reversal (book A)
 Why first: the most testable idea we hold. 08:30 ET release times are fixed in advance, 1-minute bars
