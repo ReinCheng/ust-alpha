@@ -265,23 +265,32 @@ def main() -> int:
         print(v[0], *line, flush=True)
     var = out["variants"]  # type: ignore[assignment]
     pick = max(var, key=lambda x: var[x]["development"]["nw_t"])  # type: ignore[index]
+    # Desk-cost privacy: public results only at the decision size (USD 3k). If the declared pick
+    # runs at another size, the public candidate is the same rule at USD 3k (v16 -> v01).
     pv = next(v for v in VARIANTS if v[0] == pick)
+    if pv[-1] != st.SIZE_K:
+        pv = next(v for v in VARIANTS if v[1:-1] == pv[1:-1] and v[-1] == st.SIZE_K)
     full = evaluate(p, pv, fomc, cost, ws)
     d, va = full["development"], full["validation"]  # type: ignore[index]
-    out["round2_followup"] = {"pick": pick, "spec": list(pv), **full,
+    out["round2_followup"] = {"declared_pick": pick, "candidate": pv[0], "spec": list(pv), **full,
                               "passes_gate": bool(d["nw_t"] >= 2.5 and va["daily_net_bp"] > 0)}  # type: ignore[index]  # fmt: skip
     cal = [d0 for d0 in days if st.window_of(d0) == "calibration"]
     pc = Panel(cal, "true")
     pt = Panel(cal, "tick")
     cw = ("calibration",)
     out["round2_ofi1f"] = {
-        "rule": pick,
+        "rule": pv[0],
         "spec": list(pv),
         "calibration_true_flow": evaluate(pc, pv, fomc, cost, cw),
         "calibration_tick_flow": evaluate(pt, pv, fomc, cost, cw),
     }
     private: dict[str, object] = {}
     split_desk_views(out, "", private)
+    off = {v[0] for v in VARIANTS if v[-1] != st.SIZE_K}  # results at other sizes stay private
+    private["variants_other_sizes"] = {k: out["variants"].pop(k) for k in off}  # type: ignore[attr-defined]
+    out["declared"] = [v for v in out["declared"] if v[0] not in off]  # type: ignore[attr-defined]
+    out["note"] = (f"{len(VARIANTS)} variants were declared (13424ed); results of {sorted(off)} "
+                   "(other order sizes) are private.")  # fmt: skip
     priv = root / "data" / "private" / "desk_view" / "ofi1_claude_r2.json"
     priv.parent.mkdir(parents=True, exist_ok=True)
     priv.write_text(json.dumps(private, indent=1, default=float) + "\n")
