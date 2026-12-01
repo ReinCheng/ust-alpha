@@ -173,4 +173,19 @@ H2 (decided separately, reported as FOMC-1 H2):
 
 ## Amendments
 
-(none yet)
+**2026-11-30, after round 1 (`review_r1.md`).** Codex, Grok and Claude agree on every primary
+number (H1 development +9.89 pbps, t 1.031; validation +11.12; H2 validation -2.42). None of the
+changes below moves a primary number.
+
+1. Counts: validation has 31 scheduled meetings and 31 press conferences (the comment in
+   `configs/holdouts.toml` said 32 and 33; corrected). The March 2020 scheduled meeting was replaced
+   by unscheduled actions.
+2. The shared conventions C1-C6 of `review_r1.md` apply to every study: placebo blackout anchored to
+   the next trading day for a statement on a non-trading day; H-F3 trend as the sum of 20 one-day ZT
+   returns ending at the entry clock; H2 headline per traded press conference with the P+60 regime
+   for every exit; Holm with one-sided p for strategy cells and two-sided for contrasts, deflated
+   Sharpe with 39 trials; concentration lines (median, winsorised mean, largest event, leave-one-out)
+   beside every H1 headline; month-end overlap on earned days.
+3. H2 is rejected (kill criterion 2 fires in all three studies); its holdout is not run.
+4. The holdout decides on the pre-registered H1 primary. Reported beside it, never deciding: the
+   non-overlapping meetings, the C5 concentration lines and a single merged round-2 refinement.
