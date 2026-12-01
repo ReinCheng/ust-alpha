@@ -78,3 +78,11 @@ validation = ["2019-01-01", "2022-12-31"]
 holdout = ["2023-01-01", "2026-11-20"]       # removed from the extract; run once by Claude
 # No cross-asset statistic of 2023-2026 was ever computed. The SEAS-1 holdout read 2023-2026 rates
 # returns in fixed windows (14:30-15:00, 14:55-15:00, 11:00-11:30) for a different question.
+
+[seas2]
+declared = "2026-12-01"
+development = ["2010-06-07", "2018-12-31"]
+validation = ["2019-01-01", "2022-12-31"]
+holdout = ["2023-01-01", "2026-11-20"]       # removed from the extract; run once by Claude
+# The SEAS-1 holdout run read 2023-2026 returns of 14:30-15:00, 14:55-15:00 and 11:00-11:30; the
+# SEAS-2 holdout is also reported without the 14:00-15:00 and 11:00-12:00 hours.
