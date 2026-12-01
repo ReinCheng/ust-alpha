@@ -33,3 +33,12 @@ holdout = ["2023-01-01", "2026-10-31"]       # 31 meetings (to 2026-10-28); remo
 # 2024-07 09:45-16:30; AUC-1b holdout on auction days; EOM-1 holdout 15:00 prices on month-end days,
 # which include the meetings ending on a month's last trading days; the 2025-08..2026-11 quick-test
 # panel). None of them computed a statistic on FOMC days.
+
+[zq1]
+declared = "2026-12-01"
+# Windows by CONTRACT MONTH (the month whose average rate settles the contract); entries come earlier.
+development = ["2010-06-01", "2018-12-31"]
+validation = ["2019-01-01", "2022-12-31"]
+holdout = ["2023-01-01", "2026-10-31"]       # contract months; daily settlements after 2022-12-30 removed
+# The realized policy path of 2023-2026 is public knowledge; what the holdout tests is what the futures
+# priced against it. No earlier study read Fed funds or SOFR futures prices.

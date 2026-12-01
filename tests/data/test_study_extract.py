@@ -1,7 +1,7 @@
 import pandas as pd
 import pytest
 
-from ustalpha.studies import auc1, fomc1
+from ustalpha.studies import auc1, fomc1, zq1
 
 
 def test_unknown_root_is_refused() -> None:
@@ -27,3 +27,10 @@ def test_naive_windows_are_refused() -> None:
 def test_fomc1_unknown_root_is_refused() -> None:
     with pytest.raises(ValueError, match="unknown root"):
         fomc1.bars_1m("SR3")
+
+
+def test_zq1_unknown_root_and_series_are_refused() -> None:
+    with pytest.raises(ValueError, match="unknown root"):
+        zq1.settle("ZN")
+    with pytest.raises(ValueError, match="unknown series"):
+        zq1.macro("cpi")
