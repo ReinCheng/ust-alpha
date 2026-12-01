@@ -1,0 +1,43 @@
+# Gemini app Deep Research (unverified)
+
+Reports written by Gemini Deep Research (Gemini desktop app, Neon High) at Claude's request. The full
+reports stay in the Gemini app; only headlines are noted here. **Every claim is unverified** until a
+study or a citation check confirms it; Gemini has invented citations before (`research/ideas`).
+
+## 2026-12-01 · "Intraday Return Predictability in CME U.S. Treasury Futures" (report #1)
+
+Headlines (as read from the report's summary):
+- A net Sharpe of 2-3 at a very low execution cost is plausible only as a multi-sleeve intraday book
+  built on high-breadth microstructure signals (5-15 minute holds), plus scheduled-flow sleeves; no
+  single calendar anomaly documented after 2010 delivers it alone. Classic multi-day anomalies (the
+  auction cycle, unconditional close momentum) shrank by more than half after 2010.
+- Crossing a half-spread in an outright Treasury future costs about 0.09-0.13 bp of yield in the
+  late-2026 rate environment, so a very low realized cost requires mostly passive fills.
+- Strongest leads: (1) multi-level order-flow imbalance and cross-tenor book signals at 5-15 minutes;
+  (2) the "dual close": the 14:59:30-15:00:00 futures settlement window versus the 16:00 cash index
+  close (Bloomberg moved its index strikes to 16:00 on 2021-01-14), conditioned on the day's
+  direction and options-dealer gamma; (3) scheduled flows: the auction cycle, month-end index
+  extensions with 60/40 rebalancing, quarterly refunding announcements; (4) cross-asset: overnight
+  Bund/Gilt spillovers, ECB information shocks, the stock-bond correlation regime.
+- Reported dead ends after 2010: naive intraday curve and butterfly mean reversion, London-fix drift,
+  minute-level crude-oil lead-lag.
+- Papers named (to check): Hu, Jin and Pan (2025) stock-bond correlation regimes; Kurov, Sancetta,
+  Strasser and Wolfe (2016/2019) pre-release drift; Jiao and Tse (2018); Harvey, Mazzoleni and Melone
+  (2025) 60/40 rebalancing flows; Kim and Ochoa (2021) foreign yield spillovers; Dobrev and
+  Schaumburg (2015, 2026) cross-market latency.
+
+Our own results so far agree on the first point: once-a-day or once-a-month calendar trades
+(EOM-1, FOMC-1, SEAS-1) are too slow for the target, and SEAS-1 found the close effect concentrated
+in the settlement minutes.
+
+## 2026-12-01 · "US Treasury Futures Data Stack" (report #2)
+
+A ranked table of free and paid sources (Databento CME futures and options since 2010-06; ALFRED
+first-release macro vintages; economic-calendar APIs with consensus; Treasury FiscalData auctions;
+CME volatility indexes; and more). Nothing in it changes our data plan; the consensus-forecast source
+matters for a later surprise-based 08:30 design.
+
+## Running
+
+- #3 "Treasury Futures Order-Flow Research" (OFI-1 literature, with an added item on order flow in
+  the minutes before the 15:00 settlement).

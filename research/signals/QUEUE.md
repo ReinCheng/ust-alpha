@@ -26,6 +26,8 @@ the reason for each place. Statuses live in `registry.toml`.
 | 2 | [AUC-1](https://reincheng.github.io/ust-alpha/signals/auc-1/) Treasury auction price pressure | A/B | Roadmap's next two (GK-115, CX-056) need order flow that exists only for the last 12 months, mostly already seen, so no clean holdout; CX-056 was below cost. Auctions: Fed research, minute-exact times, 1,000+ auctions since 2010 | watch (AUC-1b rejected on the holdout) |
 | 3 | [EOM-1](https://reincheng.github.io/ust-alpha/signals/eom-1/) month-end duration bid | C | Lesson from 1-2: move to holds of days where the effect is many times the cost; shortlist #2 | watch (first positive holdout) |
 | 4 | [FOMC-1](https://reincheng.github.io/ust-alpha/signals/fomc-1/) FOMC-window drift (H1) and statement vs press conference (H2) | C + A | FOMC holdout untouched; moves of several bp against a 1.4 cost; shortlist #1 | H1 validated (holdout +21.2, t 1.22, thin); H2 rejected |
+| 5 | [ZQ-1](https://reincheng.github.io/ust-alpha/signals/zq-1/) risk premium in Fed funds futures | E, STIR | Rotate to the STIR book; a published premium (Piazzesi and Swanson 2008) with settlement data since 2010 | rejected (holdout clean) |
+| 6 | [SEAS-1](https://reincheng.github.io/ust-alpha/signals/seas-1/) intraday momentum into the 15:00 settlement | A/B | First of the five re-planned signals: daily trades, 16 years of history, a published effect, an unused holdout | rejected (SEAS-1b lost in the holdout, −0.037 bp a day, t −1.76) |
 
 ## Next, in order (re-planned 2026-12-01)
 
@@ -40,12 +42,15 @@ development, validation and one holdout run keep the search honest.
 
 | # | Signal | Category › subcategory | Why here |
 |---|---|---|---|
-| 6 | **XA-1**: equity and cross-asset moves leading Treasury futures (1-minute, 2010 onward) | Cross-asset › Lead-lag | Many trades a day, 16 years of history, clean holdout; equity, oil and FX futures react to news before rates |
-| 7 | **CRV-1**: intraday curve and butterfly mean reversion (DV01-neutral ZF/ZN/ZB/UB) | Curve and relative value › Curve and butterfly | Low-volatility spreads revert within minutes to hours; many trades; uncorrelated with outright duration |
-| 8 | **SEAS-1**: intraday seasonality and intraday momentum (time-of-day returns; first hour predicting the last) | Calendar and flows › Intraday seasonality | Daily trades, 16 years of history; documented in equities, little tested in Treasury futures |
-| 9 | **OFI-1**: order-book imbalance and trade flow (12 months of trades and quotes, 1 month of order book) | Order flow and microstructure › Order-book imbalance | The highest-frequency candidate and the desk's own execution signal; short history, so its holdout is data collected from December 2026 on |
+| 7 | **OFI-1**: order-book imbalance and trade flow (12 months of trades and quotes, 1 month of order book) | Order flow and microstructure › Trade flow | The highest-frequency candidate and the desk's own execution signal; its holdout is data collected from December 2026 on |
+| 8 | **CRV-1**: intraday curve and butterfly mean reversion (DV01-neutral ZF/ZN/ZB/UB) | Curve and relative value › Curve and butterfly | Low-volatility spreads revert within minutes to hours; many trades; uncorrelated with outright duration |
+| 9 | **XA-1**: equity and cross-asset moves leading Treasury futures (1-minute, 2010 onward) | Cross-asset › Lead-lag | Many trades a day, 16 years of history; cross-asset 1-minute bars still need their symbol mapping |
 | 10 | **STIR-1**: SOFR and Fed funds futures leading the 2-year | Cross-asset › Lead-lag | Front-end price discovery; data in hand (SR3 1-minute since 2018) |
 | 11 | **COMBO-1**: an intraday book combining 6-10 | Portfolio | Uncorrelated small edges are how a Sharpe of 2-3 is reached |
 | later | ROLL-1 (futures roll), GK-401 (short-rate impulse), 08:30 second design, AUC-1 5-year pre-leg (paper trading), repo, basis, cash relative value | | Lower frequency or missing data |
 
 The order can change when a study teaches something new; every change is dated here.
+
+- 2026-12-01: SEAS-1 moved first (its data and holdout were ready; XA-1 waits for the cross-asset
+  symbol mapping); OFI-1 second, because SEAS-1 showed the money sits in the last minutes before
+  the settlement, where order flow is the natural next question.

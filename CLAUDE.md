@@ -39,6 +39,7 @@ starts). Model floors and flags: `.claude/skills/ai-fleet/SKILL.md`.
 ## Current state (keep updated; context is finite)
 - Research order and why: `research/signals/QUEUE.md`. Status of every signal: `research/signals/registry.toml`.
 - The owner's target: an annual Sharpe of 2-3 earning about USD 3k a day on USD 3k of risk; study
-  five signals, then report. In progress: SEAS-1 (intraday momentum into the 15:00 close), then OFI-1.
+  five signals, then report. Done: SEAS-1 (rejected on its holdout, 2026-12-01). Next: OFI-1 (order
+  flow), CRV-1, XA-1, STIR-1, COMBO-1.
 - Claude keeps a fuller checkpoint (running jobs, schedules, pending questions) in its own memory and
   updates both at every milestone.
