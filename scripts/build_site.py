@@ -43,6 +43,7 @@ IMPORTS = {
     "ideas_final.md": "research/ideas/final/README.md",
     "scorecard.md": "research/ideas/SCORECARD.md",
     "process.md": "research/signals/PROCESS.md",
+    "queue.md": "research/signals/QUEUE.md",
 }
 STATUS_ORDER = [
     "paper-trading",
