@@ -12,7 +12,7 @@ development and lost 15.3 bp in validation. Codex, Grok and Claude agree to the 
    trade for horizons 1-6 months (t 2.7-3.7), countercyclical, predicted by payroll growth and the
    futures rate; Diercks and Carl (FEDS Notes 2019): premium about −1 bp a month since 2000; Cieslak
    (RFS 2018): forecast errors largest in easings.
-2. Pre-registration (`README.md`, d7c8fd1) before any excess return was computed; windows by
+2. Pre-registration (`README.md`, 8949d25) before any excess return was computed; windows by
    contract month; the realized rate (calendar-day EFFR average) checked against the 68 exchange
    final settlements in the data (largest difference 0.05 bp).
 3. Round 1: Codex (`max`), Grok (`xhigh`, second launch after a 300-second step timeout), Claude.

@@ -23,7 +23,7 @@ but small (+USD 34 a day, t 1.38).
 4. Amendment 2 allowed one follow-up design (SEAS-1b) to use the holdout if development desk net
    t ≥ 2.5 and validation mean > 0. Round 2: Claude (16 declared variants), Grok (20) and Codex (16)
    all passed; Claude and Grok picked the same rule. `HOLDOUT.md` and `holdout_seas1.py` were
-   committed (652eda9) and the development check reproduced round 2 exactly before the one run.
+   committed (6984150) and the development check reproduced round 2 exactly before the one run.
 
 ## Results (yield bp per day at USD 3k DV01 per unit, desk cost; one tick + USD 2.50 as stress)
 
