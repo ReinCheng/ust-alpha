@@ -1,0 +1,41 @@
+# SEAS-1 · Holdout plan (fixed before the run)
+
+Written by Claude on 2026-12-01 after round 2 and before any 2023-2026 return of this question was
+computed. Script: `holdout_seas1.py` (committed with this file). It runs once, on
+2023-01-01 .. 2026-11-20, from `data/studies/seas1_full` (`scripts/study_extract_seas1.py
+--holdout-run`; Claude only). `--check-development` must first reproduce the round-2 development
+numbers of the decision rule.
+
+## Decision rule: SEAS-1b (README amendment 2)
+
+Claude and Grok each picked the same rule from their own declared round-2 variants (Claude 16,
+Grok 20), and both pass the gate (development desk net t 3.37 and 3.16; validation mean positive).
+Codex's 16 variants had no volatility sizing; its pick is reported below. The merged rule:
+
+- **Contract:** UB, the session's front, or its second when the front's first notice day is on or
+  before the session (C1). The previous close is the previous trading day's 15:00 price in the same
+  contract.
+- **Signal:** r = P(14:30) / P(previous 15:00) − 1; price at a clock = close of the last 1-minute
+  bar starting before the clock.
+- **Size:** sign(r) × min(|r| / s, 2), s = standard deviation of the previous 60 values of r (at
+  least 40); flat until then. Every trading day, scheduled FOMC days included.
+- **Trade:** enter at 14:30, exit at 15:00. Size 1 = USD 3k DV01.
+- **Cost (decision):** the desk's all-in cost for two orders of USD 3k × size DV01 each
+  (per order c1 + c2 × DV01, so larger days cost more per unit); stress: one tick + USD 2.50 per
+  contract round trip.
+- **Verdict:** mean net ≤ 0 → reject; `validated` if NW t ≥ 1.5, else `watch`.
+
+## Reported beside it, never deciding
+
+1. Codex's pick: UB, sign(r) only, scheduled FOMC days skipped.
+2. One minute of latency: signal from the 14:29 price, fill at the 14:30 price.
+3. Where the money is: the same positions exited at 14:55, and the 14:55 → 15:00 part alone.
+4. **SEAS-1c, exploratory** (Codex round 1, chosen from 8,598 development rules; validation
+   desk Sharpe 2.51): TN; at 14:55 trade the common sign of P(14:55)/P(previous 15:00) − 1 and
+   P(08:50)/P(previous 15:00) − 1 if |P(14:55)/P(previous 15:00) − 1| is at least one standard
+   deviation of its previous 60 values; exit at 15:00; USD 3k DV01. A positive holdout with
+   t ≥ 1.5 makes it a candidate for its own pre-registration on forward data with quotes, not a
+   validated signal.
+5. H1 (ZN, sign, 14:30 → 15:00; already rejected) for context.
+6. Concentration lines, by year, the one-tick stress, the 11:00 → 11:30 placebo on UB.
+7. Desk view: net P&L and Sharpe at USD 1k-20k DV01 per order, and the max-P&L size.

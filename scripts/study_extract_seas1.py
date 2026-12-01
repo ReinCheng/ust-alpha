@@ -2,6 +2,10 @@
 """Build the SEAS-1 study extract: the only data the four independent studies may read.
 
 Usage: uv run --locked python scripts/study_extract_seas1.py
+       uv run --locked python scripts/study_extract_seas1.py --holdout-run   # Claude only, once
+
+``--holdout-run`` writes ``data/studies/seas1_full/`` through the holdout end, for the one
+holdout run (``research/signals/SEAS-1/HOLDOUT.md``); workers never read it.
 
 Writes ``data/studies/seas1/`` (local, never committed). Every row from the holdout start declared
 in ``configs/holdouts.toml`` ``[seas1]`` on is physically removed:
@@ -16,10 +20,12 @@ Calendars (auctions, FOMC, BLS releases) are public files in ``configs/``.
 
 from __future__ import annotations
 
+import datetime as dt
 import json
 import shutil
 import sys
 import tomllib
+from pathlib import Path
 
 import duckdb
 
@@ -39,6 +45,15 @@ def lit(p: object) -> str:
 def main() -> int:
     win = tomllib.loads((CONFIG_DIR / "holdouts.toml").read_text())["seas1"]
     h0, start = win["holdout"][0], win["development"][0]
+    out = OUT
+    if "--holdout-run" in sys.argv:
+        out = OUT.with_name("seas1_full")
+        h0 = (dt.date.fromisoformat(win["holdout"][1]) + dt.timedelta(days=1)).isoformat()
+    return build(win, start, h0, out)
+
+
+def build(win: dict[str, object], start: str, h0: str, OUT: Path) -> int:  # noqa: N803
+    """Write the extract for sessions in [start, h0) to ``OUT``."""
     if OUT.exists():
         shutil.rmtree(OUT)
     OUT.mkdir(parents=True)

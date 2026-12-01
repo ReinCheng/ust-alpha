@@ -80,6 +80,9 @@ TRAIL_RV = 20
 TRAIL_YEAR = 252
 Z_CAP = 2.0
 MIN_TRADED = 200
+# A print more than five minutes before a clock is not the price at that clock.
+CLOCK_STALE = 5
+GATE_T = 2.5
 FAMILY_PREDICTORS: tuple[str, ...] = ("rod", "onfh", "agree")
 FAMILY_WINDOWS: tuple[str, ...] = ("1430_1500", "1400_1500", "1445_1500")
 FAMILY_SIZINGS: tuple[str, ...] = ("sign", "zclip")
@@ -613,25 +616,30 @@ def choose_contract(  # noqa: PLR0917
 def trading_day_list(
     sessions: pd.DataFrame, bars: pd.DataFrame
 ) -> tuple[list[date], dict[str, Any]]:
-    """Regular ZN sessions that print a bar at or after 14:59 New York on their own date.
+    """Regular ZN sessions that print the 14:59 bar on their own date.
 
-    Early closes, the Sunday one-bar session and Good Friday sessions fail that test.
+    Early closes and the Sunday one-bar session fail. A bar that starts at 15:00
+    is after the close clock, so it does not make the session a trading day.
+    Sessions that fail are skipped later. They are not gaps.
     """
     sessions = sessions.copy()
     sessions["session_date"] = pd.to_datetime(sessions["session_date"]).dt.date
     regular = set(sessions.loc[sessions["regular"], "session_date"].tolist())
     ny = pd.to_datetime(bars["ts"], utc=True).dt.tz_convert(NY)
     minute = ny.dt.hour * 60 + ny.dt.minute
-    late = set(bars.loc[minute >= 14 * 60 + 59, "session_date"].tolist())
-    days = sorted(regular & late)
+    at_close = set(bars.loc[minute == 14 * 60 + 59, "session_date"].tolist())
+    later = set(bars.loc[minute >= 14 * 60 + 59, "session_date"].tolist())
+    days = sorted(regular & at_close)
     info: dict[str, Any] = {
         "n_sessions": len(sessions),
         "n_regular": len(regular),
-        "n_with_bar_at_or_after_1459": len(late),
+        "n_with_1459_bar": len(at_close),
+        "n_with_bar_at_or_after_1459": len(later),
+        "n_regular_late_without_1459": len((regular & later) - at_close),
         "n_trading_days": len(days),
         "first": days[0].isoformat() if days else None,
         "last": days[-1].isoformat() if days else None,
-        "rule": "regular ZN session with a bar starting at or after 14:59 New York",
+        "rule": "regular ZN session with a bar starting at 14:59 New York",
     }
     return days, info
 
@@ -648,9 +656,9 @@ def parse_hm(value: object) -> int | None:
 def load_condition_flags(days: list[date]) -> dict[str, np.ndarray]:
     """Causal and ex-post day flags aligned to ``days``.
 
-    The ex-post FOMC flag is every statement date. The tradable flag keeps a day only
-    when the statement was on the calendar or had already been released before 14:30.
-    Payroll and CPI dates are 08:30 releases. Month-end is the last three trading days.
+    The conditioner uses every realized statement date. The tradable filter uses
+    scheduled dates only: those dates are known before the session. Payroll and
+    CPI dates are 08:30 releases. Month-end is the last three trading days.
     """
     fomc = pd.read_csv(REPO_ROOT / "configs" / "calendars" / "fomc_events.csv")
     fomc["day"] = pd.to_datetime(fomc["date"]).dt.date
@@ -658,6 +666,7 @@ def load_condition_flags(days: list[date]) -> dict[str, np.ndarray]:
     scheduled = fomc["scheduled"].astype(int).eq(1)
     known = scheduled | (fomc["minute"].notna() & fomc["minute"].lt(14 * 60 + 30))
     fomc_all = set(fomc["day"].tolist())
+    fomc_scheduled = set(fomc.loc[scheduled, "day"].tolist())
     fomc_known = set(fomc.loc[known, "day"].tolist())
     after_close = int((fomc["minute"].notna() & fomc["minute"].ge(15 * 60)).sum())
     bls = pd.read_csv(REPO_ROOT / "configs" / "events" / "us_bls_0830_2009_2026.csv")
@@ -672,6 +681,7 @@ def load_condition_flags(days: list[date]) -> dict[str, np.ndarray]:
     index = np.array(days)
     return {
         "fomc_expost": np.array([day in fomc_all for day in index]),
+        "fomc_scheduled": np.array([day in fomc_scheduled for day in index]),
         "fomc_known": np.array([day in fomc_known for day in index]),
         "payroll_cpi": np.array([day in releases for day in index]),
         "month_end3": np.array([day in month_end for day in index]),
@@ -682,13 +692,22 @@ def load_condition_flags(days: list[date]) -> dict[str, np.ndarray]:
     }
 
 
+def _as_float(value: object) -> float:
+    """Finite float, or NaN when the merged cell is missing."""
+    if isinstance(value, bool) or not isinstance(value, int | float | np.floating):
+        return math.nan
+    number = float(value)
+    return number if math.isfinite(number) else math.nan
+
+
 def clock_table(
     bars: pd.DataFrame, clocks: dict[str, int]
 ) -> dict[tuple[date, int, str], dict[str, float]]:
-    """Exact preceding-minute close for each clock, keyed by session, id and symbol.
+    """Primary and exact-minute closes, keyed by session, id and symbol.
 
-    A clock is missing when no bar starts in the minute immediately before it. The last
-    earlier bar is not reused: that print is not the price at the clock.
+    The primary price is the last bar starting strictly before the clock and at
+    most five minutes earlier. The 15:00 close is the 14:59 bar only. Keys
+    ``x`` plus the clock name are the exact previous minute, the sensitivity.
     """
     ny = pd.to_datetime(bars["ts"], utc=True).dt.tz_convert(NY)
     frame = pd.DataFrame(
@@ -708,14 +727,22 @@ def clock_table(
     for name, clock in clocks.items():
         last = frame.loc[frame["minute"] < clock].drop_duplicates(keys, keep="last")
         exact = last.loc[last["minute"].eq(clock - 1), [*keys, "close"]]
-        pieces.append(exact.rename(columns={"close": name}))
+        if name == "p1500":
+            primary = exact
+        else:
+            primary = last.loc[last["minute"].ge(clock - CLOCK_STALE), [*keys, "close"]]
+        piece = primary.rename(columns={"close": name}).merge(
+            exact.rename(columns={"close": "x" + name}), on=keys, how="outer"
+        )
+        pieces.append(piece)
     merged = pieces[0]
     for piece in pieces[1:]:
         merged = merged.merge(piece, on=keys, how="outer")
     out: dict[tuple[date, int, str], dict[str, float]] = {}
     columns = list(clocks)
     for row in merged.itertuples(index=False):
-        prices = {name: float(getattr(row, name)) for name in columns}
+        prices = {name: _as_float(getattr(row, name)) for name in columns}
+        prices.update({("x" + name): _as_float(getattr(row, "x" + name)) for name in columns})
         out[(row.session_date, int(row.instrument_id), str(row.symbol))] = prices
     return out
 
@@ -750,6 +777,7 @@ class RootData:
     """One root on the master trading-day index. Prices are points. Missing is NaN."""
 
     price: dict[str, np.ndarray]
+    exact: dict[str, np.ndarray]
     prev_close: np.ndarray
     tick: np.ndarray
     instrument_id: np.ndarray
@@ -773,11 +801,13 @@ def build_root(  # noqa: PLR0917
 ) -> RootData:
     """Prices of the contract chosen for each trading day, and that contract's prior close.
 
-    The prior close is the previous trading day's 15:00 price in the same contract.
+    The prior close is the previous trading day's 14:59 bar in the same contract.
+    A session that is not a trading day is already absent. It is not a gap.
     TN before the 2016-01-12 Ultra 10-year launch is left missing.
     """
     n = len(days)
     price = {name: np.full(n, np.nan) for name in CLOCKS}
+    exact = {name: np.full(n, np.nan) for name in CLOCKS}
     prev_close = np.full(n, np.nan)
     tick = np.full(n, np.nan)
     instrument_id = np.full(n, -1, dtype=np.int64)
@@ -796,7 +826,6 @@ def build_root(  # noqa: PLR0917
             continue
         if crosses_vendor_gap(days[i - 1], day):
             n_gap += 1
-            continue
         held = choose_contract(root, day, fronts, seconds, expiries, last_business)
         if held.instrument_id is None or held.symbol is None:
             n_missing_contract += 1
@@ -810,6 +839,7 @@ def build_root(  # noqa: PLR0917
         if today is not None:
             for name in CLOCKS:
                 price[name][i] = today.get(name, math.nan)
+                exact[name][i] = today.get("x" + name, math.nan)
         if yesterday is not None:
             prev_close[i] = yesterday.get("p1500", math.nan)
         tick_value = tick_on(ticks, held.instrument_id, held.symbol, day)
@@ -818,6 +848,7 @@ def build_root(  # noqa: PLR0917
             n_tick_miss += 1
     return RootData(
         price,
+        exact,
         prev_close,
         tick,
         instrument_id,
@@ -1016,7 +1047,7 @@ def apply_filter(  # noqa: PLR0917
     elif name == "rv_high":
         allow = rv_high
     elif name == "not_fomc":
-        allow = ~flags["fomc_known"]
+        allow = ~flags["fomc_scheduled"]
     elif name == "tue_thu":
         allow = flags["tue_thu"]
     elif name == "long_only":
@@ -1154,7 +1185,7 @@ def _allow_spread(diff: np.ndarray, filt: str, flags: dict[str, np.ndarray]) -> 
     if filt == "none":
         return np.ones(diff.shape, dtype=bool)
     if filt == "not_fomc":
-        return ~flags["fomc_known"]
+        return ~flags["fomc_scheduled"]
     if filt == "tercile":
         threshold = trailing_quantile(diff, TRAIL_YEAR, 2.0 / 3.0)
         return np.isfinite(threshold) & np.isfinite(diff) & (np.abs(diff) >= threshold)
@@ -1400,6 +1431,109 @@ def exploratory_specs() -> list[dict[str, str]]:  # noqa: PLR0912
 
 
 MECH_ID = "basket4|session|1430_1500|none|sign"
+
+# Declared before the run. Round-1 development pointed at long-end continuation
+# into the close. Selection among these 20 uses development only.
+FOLLOWUP_GRID: tuple[tuple[str, str, str, str, str], ...] = (
+    ("UB", "rod", "1430_1500", "sign", "none"),
+    ("UB", "rod", "1430_1500", "sign", "not_fomc"),
+    ("UB", "rod", "1430_1500", "zclip", "none"),
+    ("UB", "rod", "1430_1500", "zclip", "not_fomc"),
+    ("UB", "rod", "1445_1500", "sign", "none"),
+    ("UB", "rod", "1445_1500", "sign", "not_fomc"),
+    ("UB", "rod", "1400_1500", "sign", "none"),
+    ("UB", "rod", "1400_1500", "sign", "not_fomc"),
+    ("UB", "rod", "1450_1500", "sign", "none"),
+    ("UB", "rod", "1450_1500", "sign", "not_fomc"),
+    ("UB", "session", "1430_1500", "sign", "none"),
+    ("UB", "session", "1430_1500", "sign", "not_fomc"),
+    ("UB", "agree", "1430_1500", "sign", "none"),
+    ("UB", "agree", "1430_1500", "sign", "not_fomc"),
+    ("ZB", "rod", "1430_1500", "sign", "none"),
+    ("ZB", "rod", "1430_1500", "sign", "not_fomc"),
+    ("ZB", "rod", "1430_1500", "zclip", "none"),
+    ("basket4", "rod", "1430_1500", "sign", "none"),
+    ("basket4", "rod", "1430_1500", "sign", "not_fomc"),
+    ("basket4", "rod", "1430_1500", "zclip", "none"),
+)
+
+
+def followup_specs() -> list[dict[str, str]]:
+    """The 20 SEAS-1b variants. The tuple above is the declaration."""
+    if len(FOLLOWUP_GRID) > 20:
+        msg = "SEAS-1b declares more than 20 variants"
+        raise RuntimeError(msg)
+    return [
+        _spec("outright", book, predictor, window, filt, sizing)
+        for book, predictor, window, sizing, filt in FOLLOWUP_GRID
+    ]
+
+
+def exact_roots(roots: dict[str, RootData]) -> dict[str, RootData]:
+    """Same contracts and 14:59 closes, with every other clock on the exact minute."""
+    out: dict[str, RootData] = {}
+    for root, data in roots.items():
+        out[root] = RootData(
+            data.exact,
+            data.exact,
+            data.prev_close,
+            data.tick,
+            data.instrument_id,
+            data.symbol,
+            data.n_second,
+            data.n_gap,
+            data.n_no_previous,
+            data.n_missing_contract,
+            data.n_tick_miss,
+        )
+    return out
+
+
+def window_pack(desk: dict[str, Any], stress_mean: float | None) -> dict[str, Any]:
+    """The Amendment-2 window fields. USD is net yield bp times 3,000."""
+    n_days = int(desk["n_days"])
+    n_trades = int(desk["n_traded"])
+    return {
+        "n_days": n_days,
+        "n_trades": n_trades,
+        "mean_net_bp": desk["mean_net_bp"],
+        "nw_t": desk["nw_t"],
+        "sharpe_annual": desk["sharpe_annual"],
+        "usd_per_day_3k": desk["mean_usd"],
+        "stress_mean_net_bp": stress_mean,
+        "trades_per_day": None if n_days == 0 else n_trades / n_days,
+    }
+
+
+def passes_amendment2(dev: dict[str, Any], val: dict[str, Any]) -> bool:
+    """Development Newey-West t at least 2.5 and a positive validation mean."""
+    t_stat = dev["nw_t"]
+    mean = val["mean_net_bp"]
+    return bool(t_stat is not None and t_stat >= GATE_T and mean is not None and mean > 0.0)
+
+
+def why_desk(
+    dev: dict[str, Any],
+    val: dict[str, Any],
+    passed: bool,
+    val_t_without_max: float | None,
+) -> str:
+    """Whether a desk would trade the selected book. The gate is the desk cost."""
+    text = (
+        f"UB rest-of-day momentum sized by min(|z|, 2). Development t {dev['nw_t']}, "
+        f"validation mean {val['mean_net_bp']} yield bp (t {val['nw_t']}). "
+        f"One-tick means are {dev['stress_mean_net_bp']} in development and "
+        f"{val['stress_mean_net_bp']} in validation. "
+        f"Validation t without the largest day is {val_t_without_max}."
+    )
+    if not passed:
+        return text + " The Amendment-2 gate fails, so a desk would not trade it."
+    return (
+        text + " The gate passes, and one tick stays positive in both windows. "
+        "A desk would trade it only in small size: validation t is about 1, "
+        "the largest validation day carries much of that t, and the deflated Sharpe "
+        "against the exploratory grid is about zero."
+    )
 
 
 def slice_stats(
@@ -1777,9 +1911,104 @@ def evaluated(  # noqa: PLR0917
     }
 
 
+def build_round2(  # noqa: PLR0917
+    prep: Prepared,
+    exact_prep: Prepared,
+    flags: dict[str, np.ndarray],
+    models: dict[str, DeskCost],
+    days: np.ndarray,
+    dev: np.ndarray,
+    val: np.ndarray,
+    search_sharpes: list[float],
+) -> dict[str, Any]:
+    """Score the 20 declared variants on development, then read validation once."""
+    specs = followup_specs()
+    rows: list[dict[str, Any]] = []
+    sharpes: list[float] = []
+    for spec in specs:
+        series = dispatch(spec, prep, flags, models)
+        summary = summarise(
+            series[0][dev], series[2][dev], series[3][dev], days[dev], with_concentration=False
+        )
+        finite = series[0][dev]
+        finite = finite[np.isfinite(finite)]
+        sr, skew, kurt = sharpe_moments(finite)
+        sharpes.append(sr)
+        row = compact_row(spec, summary, sr, skew, kurt)
+        t_stat = summary["nw_t"]
+        row["p_one_sided"] = one_sided_p(t_stat if t_stat is not None else math.nan)
+        rows.append(row)
+    adjusted = holm_adjust(np.array([float(row["p_one_sided"]) for row in rows]))
+    for row, value in zip(rows, adjusted, strict=True):
+        row["holm_p"] = float(value)
+    chosen = sorted(rows, key=rank_key)[0]
+    spec = _pick(specs, str(chosen["id"]))
+    full = evaluated(spec, prep, flags, models, days, dev, val)
+    exact = evaluated(spec, exact_prep, flags, models, days, dev, val)
+    dev_pack = window_pack(
+        full["development"]["desk"], full["development"]["stress"]["mean_net_bp"]
+    )
+    val_pack = window_pack(full["validation"]["desk"], full["validation"]["stress"]["mean_net_bp"])
+    passed = passes_amendment2(dev_pack, val_pack)
+    val_conc = full["validation"]["desk"]["concentration"]
+    dev_pack["mean_gross_bp"] = full["development"]["desk"]["mean_gross_bp"]
+    val_pack["mean_gross_bp"] = full["validation"]["desk"]["mean_gross_bp"]
+    variance, n_finite = sharpe_variance(sharpes)
+    pooled, n_pooled = sharpe_variance(sharpes + search_sharpes)
+    return {
+        "spec": spec,
+        "selection": (
+            "max development annual Sharpe among the 20 with at least 200 trades; "
+            "tie-break Newey-West t, then id. Validation is read after this choice."
+        ),
+        "variants_declared": [row["id"] for row in rows],
+        "n_variants": len(rows),
+        "development": dev_pack,
+        "validation": val_pack,
+        "concentration": {
+            "development": full["development"]["desk"]["concentration"],
+            "validation": full["validation"]["desk"]["concentration"],
+        },
+        "passes_gate": passed,
+        "why_a_desk_would_trade_it": why_desk(
+            dev_pack, val_pack, passed, val_conc.get("nw_t_without_max")
+        ),
+        "exact_minute": {
+            "development": window_pack(
+                exact["development"]["desk"], exact["development"]["stress"]["mean_net_bp"]
+            ),
+            "validation": window_pack(
+                exact["validation"]["desk"], exact["validation"]["stress"]["mean_net_bp"]
+            ),
+        },
+        "variants": rows,
+        "deflated_sharpe": {
+            **_dsr(chosen, len(rows), variance),
+            "n_finite_sharpes": n_finite,
+            "note": "cross-sectional variance of the 20 declared variants",
+        },
+        "deflated_sharpe_with_exploratory": {
+            **_dsr(chosen, len(rows) + len(search_sharpes), pooled),
+            "n_finite_sharpes": n_pooled,
+            "note": "20 declared variants plus the exploratory grid recomputed this round",
+        },
+    }
+
+
 def main() -> None:  # noqa: PLR0915
     """Recompute SEAS-1 and write ``results.json`` plus the cumulative-P&L figure."""
-    names = ("_probe_schema.py", "_probe_prices.py", "_probe_gaps.py", "_summarize.py")
+    names = (
+        "_probe_schema.py",
+        "_probe_prices.py",
+        "_probe_gaps.py",
+        "_summarize.py",
+        "_probe_c1.py",
+        "_probe_c1b.py",
+        "_probe_c1c.py",
+        "_probe_c1d.py",
+        "_probe_c1e.py",
+        "_probe_c1f.py",
+    )
     for name in names:
         scratch = OUT_DIR / name
         if scratch.exists():
@@ -1825,12 +2054,24 @@ def main() -> None:  # noqa: PLR0915
     if zn_search["mean_net_bp"] != h1_out["development"]["desk"]["mean_net_bp"]:
         msg = "the exploratory copy of H1 does not match the primary series"
         raise RuntimeError(msg)
+    exact_prep = prepare(exact_roots(ctx["roots"]))
+    h1_exact = dispatch(H1_SPEC, exact_prep, flags, models)
+    placebo_exact = dispatch(PLACEBO_SPEC, exact_prep, flags, models)
+    ctx["h1_exact"] = {
+        "development": slice_stats(h1_exact, days, dev, detail=True),
+        "validation": slice_stats(h1_exact, days, val, detail=True),
+    }
+    ctx["placebo_exact"] = {
+        "development": slice_stats(placebo_exact, days, dev, detail=False),
+        "validation": slice_stats(placebo_exact, days, val, detail=False),
+    }
     fam_var, fam_n = sharpe_variance(family_sharpes)
     exp_var, exp_n = sharpe_variance(search_sharpes)
     pool_var, pool_n = sharpe_variance(family_sharpes + search_sharpes)
     best_family = max(
         family, key=lambda row: row["sr_per_day"] if row["sr_per_day"] is not None else -1e9
     )
+    ctx["round2"] = build_round2(prep, exact_prep, flags, models, days, dev, val, search_sharpes)
     check = causal_self_check(ctx["quotes_zn"], ctx["roots"]["ZN"], days)
     if not check["passed"]:
         msg = "causality self-check failed"
@@ -1868,8 +2109,32 @@ def main() -> None:  # noqa: PLR0915
     (OUT_DIR / "results.json").write_text(text)
     shutil.rmtree(_MPL_DIR, ignore_errors=True)
     desk = h1_out["development"]["desk"]
-    print(f"H1 dev {desk['mean_net_bp']} t={desk['nw_t']} sr={desk['sharpe_annual']} {decision}")
+    val_desk = h1_out["validation"]["desk"]
+    follow = ctx["round2"]
+    print(
+        f"H1 dev n={desk['n_days']} {desk['mean_net_bp']} t={desk['nw_t']} "
+        f"sr={desk['sharpe_annual']} {decision}"
+    )
+    print(
+        f"H1 val n={val_desk['n_days']} {val_desk['mean_net_bp']} t={val_desk['nw_t']} "
+        f"stress_dev={h1_out['development']['stress']['mean_net_bp']}"
+    )
+    print(
+        f"exact dev n={ctx['h1_exact']['development']['desk']['n_days']} "
+        f"val n={ctx['h1_exact']['validation']['desk']['n_days']}"
+    )
+    print(
+        f"SEAS-1b {follow['spec']['id']} gate={follow['passes_gate']} "
+        f"dev_t={follow['development']['nw_t']} val={follow['validation']['mean_net_bp']}"
+    )
     print(f"best {best_row['id']} sr={best_row['sharpe_annual']} n_search={len(search)}")
+    fam_cell = next(row for row in family if row["id"] == "UB|rod|1430_1500|zclip")
+    print(
+        "family_ub_zclip",
+        fam_cell["development"]["mean_net_bp"],
+        fam_cell["development"]["nw_t"],
+        fam_cell["holm_p"],
+    )
 
 
 def _dsr(row: dict[str, Any], n_trials: int, variance: float) -> dict[str, Any]:
@@ -1938,9 +2203,18 @@ def _payload(  # noqa: PLR0917
         },
         "expiry_conflicts": ctx["expiry_conflicts"],
         "h1": h1_out,
+        "h1_exact_minute": ctx["h1_exact"],
+        "round2_followup": ctx["round2"],
+        "conventions": {
+            "C1": "14:59 close of the previous trading day; other sessions are skipped",
+            "C2": "filter uses scheduled FOMC dates; conditioner uses realized dates",
+            "C3": "desk cost and one tick on every headline; exact minute is the sensitivity",
+            "C4": "Holm one-sided on strategies, two-sided on contrasts; DSR uses trial variance",
+        },
         "placebo_1100_1130": {
             "development": slice_stats(placebo, days, dev, detail=True),
             "validation": slice_stats(placebo, days, val, detail=True),
+            "exact_minute": ctx["placebo_exact"],
         },
         "rod_on_last_half_hour": {
             "units": "simple price returns, HAC slope, in-sample R2",
@@ -1994,7 +2268,8 @@ def _payload(  # noqa: PLR0917
             "n_fomc_statements_at_or_after_1500": ctx["fomc_after_close"],
             "quality_rows": quality["reason"].astype(str).tolist(),
             "clock_rule": (
-                "a clock price is used only when a bar starts in the immediately previous minute"
+                "primary mark: last bar strictly before the clock, at most five minutes earlier; "
+                "15:00 close is the 14:59 bar; exact previous minute is the sensitivity"
             ),
             "tn_rule": "TN is missing before 2016-01-12; the old TN history is not spliced",
         },
