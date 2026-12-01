@@ -5,6 +5,7 @@
    development and validation, with +-2 Newey-West standard errors; T = statement day.
 2. ``cum_net_fomc1.png``: cumulative net P&L of the H1 primary trade (ZN, 15:00 on T-2 to 15:00
    on T+1).
+3. ``../holdout_fomc1.png`` (after the holdout run): net P&L of each holdout meeting.
 """
 
 from __future__ import annotations
@@ -59,6 +60,23 @@ def main() -> int:
     ax.grid(alpha=0.3)
     plt.tight_layout()
     plt.savefig(HERE / "cum_net_fomc1.png", dpi=130)
+    plt.close(fig)
+
+    hold = HERE.parent / "holdout_fomc1_events.csv"
+    if hold.is_file():
+        x = pd.read_csv(hold, parse_dates=["date"])
+        fig, ax = plt.subplots(figsize=(10, 3.6))
+        colours = ["#1e4976" if v > 0 else "#ea580c" for v in x["net_pbps"]]
+        ax.bar(x["date"], x["net_pbps"], width=20, color=colours, label="net per meeting")
+        ax2 = ax.twinx()
+        ax2.plot(x["date"], x["net_pbps"].cumsum(), color="#16a34a", label="cumulative")
+        ax.axhline(0, color="grey", lw=0.6)
+        ax.set_ylabel("net price bps per meeting (ZN)")
+        ax2.set_ylabel("cumulative price bps")
+        ax.set_title("FOMC-1 holdout, run once: 31 meetings, 2023-2026")
+        ax.grid(alpha=0.3)
+        plt.tight_layout()
+        plt.savefig(HERE.parent / "holdout_fomc1.png", dpi=130)
     return 0
 
 

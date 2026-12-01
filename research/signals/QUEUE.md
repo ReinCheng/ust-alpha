@@ -14,8 +14,8 @@ the reason for each place. Statuses live in `registry.toml`.
    that one tick of cost removed.
 3. **Strong public evidence** (peer-reviewed or central-bank research) and a clear mechanism.
 4. **An unused holdout for that family of events.** Used: Treasury auctions (AUC-1), month ends
-   (EOM-1). Still clean: 08:30 releases 2024-01..2025-07 (GK-112 never ran its holdout), FOMC
-   meetings (never studied).
+   (EOM-1), FOMC meetings (FOMC-1). Still clean: 08:30 releases 2024-01..2025-07 (GK-112 never
+   ran its holdout).
 5. **Rotate the books**: intraday (A, B), one to ten days (C, D), weeks (E), STIR.
 
 ## Done
@@ -25,12 +25,14 @@ the reason for each place. Statuses live in `registry.toml`.
 | 1 | [GK-112](https://reincheng.github.io/ust-alpha/signals/gk-112/) fade the first minute after 08:30 releases | A | Roadmap step 5: the only round-3 quick-test survivor testable on 1-minute bars since 2010; release times fixed in advance; hundreds of events | rejected (GK-112C, ride it: watch) |
 | 2 | [AUC-1](https://reincheng.github.io/ust-alpha/signals/auc-1/) Treasury auction price pressure | A/B | Roadmap's next two (GK-115, CX-056) need order flow that exists only for the last 12 months, mostly already seen, so no clean holdout; CX-056 was below cost. Auctions: Fed research, minute-exact times, 1,000+ auctions since 2010 | watch (AUC-1b rejected on the holdout) |
 | 3 | [EOM-1](https://reincheng.github.io/ust-alpha/signals/eom-1/) month-end duration bid | C | Lesson from 1-2: move to holds of days where the effect is many times the cost; shortlist #2 | watch (first positive holdout) |
+| 4 | [FOMC-1](https://reincheng.github.io/ust-alpha/signals/fomc-1/) FOMC-window drift (H1) and statement vs press conference (H2) | C + A | FOMC holdout untouched; moves of several bp against a 1.4 cost; shortlist #1 | H1 validated (holdout +21.2, t 1.22, thin); H2 rejected |
 
 ## Next, in order
 
+Every study from 2026-11-30 also gets the desk view (`PROCESS.md` step 6). The FOMC holdout is now used.
+
 | # | Signal | Book | Why here |
 |---|---|---|---|
-| 4 | **FOMC-1**: Treasury returns around FOMC meetings, (a) the multi-day window around the meeting, (b) the statement-to-press-conference reversal (shortlist #1) | C + A | FOMC holdout untouched; moves of several bp per event against a 1.4 price bp cost; all data in hand (Treasury and STIR futures since 2010, FOMC calendar, Treasury options for a skew conditioner). Both designs share the meeting days and the holdout, so they are one study |
 | 5 | **ZQ-1**: risk premium in deferred Fed funds futures | E / STIR | First STIR signal; strong evidence; tiny cost. Weak sample in the 2010-2015 zero-rate years |
 | 6 | **ROLL-1**: the incoming contract cheapens during the quarterly roll | D | About 66 rolls per contract since 2010; traded as a calendar spread with a small cost |
 | 7 | **GK-401**: fade the long-end overreaction to a short-rate impulse | D | All data in hand; grade-B evidence |

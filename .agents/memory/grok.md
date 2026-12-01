@@ -14,6 +14,7 @@ Injected at the top of every brief. Claude updates it after each round.
 | GK-112 signal study, edit mode, 2 rounds (2026-11-30) | - | - | round 1 did not finish cleanly (a /tmp write, compound shell commands denied, lint failures in scratch files `_probe*.py`); good per-horizon entries, boundary fixtures, raw-bar spot checks; costs converted at one reference price and terciles cut inside each window (look-ahead); round 2 fixed all; final numbers identical |
 | AUC-1 signal study, 2 rounds (2026-11-30) | - | - | identical primary numbers; most disciplined reading (refused to oversell `watch`; MDP2-era split; fill audit); round 1 stopped once on `.venv/bin/ruff` (now allowed); AUC-1b proposal failed its own gate and was vetoed by you on validation: correct |
 | EOM-1 signal study, 2 rounds (2026-11-30) | - | - | identical numbers in both rounds; the fullest audit (every excluded month, leave-one-out, MDP2 split, exit-front fill); its ZF 3-day refinement was merged; round 2 stopped once on a write at the worktree root: write every file, scratch included, inside your folder |
+| FOMC-1 signal study, 2 rounds (2026-11-30) | - | - | identical numbers; the round's best audit: found that one 2011 meeting decides the development t and that validation sat in the month-end overlap; round 1 stopped once on the 300 s step deadline: work in short steps (one file edit per step) |
 
 ## Keep doing
 - Exact X status URLs and forum links; quotes copied from the page; honest grades (E for folklore).

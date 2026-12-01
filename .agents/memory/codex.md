@@ -14,6 +14,7 @@ Injected at the top of every brief. Claude updates it after each round.
 | GK-112 signal study, edit mode, 2 rounds (2026-11-30) | - | - | reference implementation (HAC, permutation tests, gate table, depth capacity, byte-reproducible); round 1 exit used the bar starting AT the deadline (1 s look-ahead) and called kill criterion 4 'triggered' when it was not applicable; all fixed in round 2; final numbers identical to the other three |
 | AUC-1 signal study, 2 rounds (2026-11-30) | - | - | identical primary numbers to the other three; best inference (paired controls, clustered control dates, HAC CIs); **found the FRN gap in Claude's auction calendar**; AUC-1b proposal was a 51-auction subgroup (10y reopenings, 25-minute hold) that passed the t gate but vanished with a 15-minute exit shift: honestly reported, not chosen |
 | EOM-1 signal study, 2 rounds (2026-11-30) | - | - | identical numbers in both rounds (literal and amended); first to tie the missing validation months to rolls; paired month-end-minus-other-days intervals; refinement ZB 3 days (3 variants) |
+| FOMC-1 signal study, 2 rounds (2026-11-30) | - | - | identical numbers in both rounds; HAC intervals, synthetic boundary tests, 4.5 million bar perturbations; the liftoff split for H2; found the wrong counts in the holdouts.toml comment; its ZN + 2-year-trend refinement was merged and reported on the holdout (+34.4 per trade, t 1.13) |
 
 ## Keep doing
 - Citations exactly as found; DOIs that resolve; quotes copied from the page.
