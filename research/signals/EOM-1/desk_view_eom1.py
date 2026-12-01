@@ -27,7 +27,8 @@ import pandas as pd
 from ustalpha.eval import desk_cost as dc
 
 HERE = Path(__file__).resolve().parent
-OUT = HERE / "desk_view_eom1.json"
+# private: a desk view by size reveals the cost curve
+OUT = HERE.parents[2] / "data" / "private" / "desk_view" / "desk_view_eom1.json"
 SIZES_K = (1.0, 5.0, 10.0)
 PER_YEAR = 12.0
 WINDOWS = ("development", "validation", "holdout")
@@ -122,6 +123,7 @@ def main() -> int:
         "The P&L-maximising size sits at the largest order the cost model was fitted on (the "
         "unconstrained optimum is far larger), so capacity is set by liquidity, not by cost."
     )
+    OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_text(json.dumps(res, indent=1, default=str) + "\n")
     print(json.dumps(res, indent=1, default=str)[:4000])
     return 0

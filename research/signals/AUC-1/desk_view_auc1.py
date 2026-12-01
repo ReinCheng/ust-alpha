@@ -29,7 +29,8 @@ import pandas as pd
 from ustalpha.eval import desk_cost as dc
 
 HERE = Path(__file__).resolve().parent
-OUT = HERE / "desk_view_auc1.json"
+# private: a desk view by size reveals the cost curve
+OUT = HERE.parents[2] / "data" / "private" / "desk_view" / "desk_view_auc1.json"
 SIZES_K = (1.0, 5.0, 10.0)
 WINDOWS = ("development", "validation")
 
@@ -113,6 +114,7 @@ def main() -> int:
                                     "expected_usd_per_auction": pv,
                                     "expected_usd_per_year": pv * n_year}}  # fmt: skip
     res["max_pnl_sizing"] = sizing
+    OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_text(json.dumps(res, indent=1, default=str) + "\n")
     print(json.dumps({k: v for k, v in res.items() if k != "primary_by_root_1k"},
                      indent=1, default=str)[:5000])  # fmt: skip

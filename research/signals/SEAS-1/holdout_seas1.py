@@ -165,6 +165,7 @@ def main() -> int:
         return 0
     res: dict[str, object] = {"window": [str(HOLD[0]), str(HOLD[1])], "rules": {}}
     rr: dict[str, object] = {}
+    private: dict[str, object] = {}  # desk views by size reveal the cost curve: never public
     for name, (pos, g, v) in out.items():
         h = part(v, win)
         e: dict[str, object] = {"holdout": stats_of(h)}
@@ -175,13 +176,16 @@ def main() -> int:
         e["trade_days"] = int((part(pos, win).abs() > 0).sum())
         if not name.endswith("|stress"):
             root = "TN" if "TN" in name else "ZN" if "ZN" in name else "UB"
-            e["desk_view"] = desk_view(part(pos, win), part(g, win), cost[root])
+            private[name] = desk_view(part(pos, win), part(g, win), cost[root])
         rr[name] = e
     res["rules"] = rr
     h = rr["SEAS-1b"]["holdout"]  # type: ignore[index]
     m, t = h["mean_net_bp"], h["nw_t"]  # type: ignore[index]
     res["verdict"] = "reject" if m <= 0 else ("validated" if t >= 1.5 else "watch")
     (HERE / "holdout_seas1.json").write_text(json.dumps(res, indent=1, default=str) + "\n")
+    priv = HERE.parents[2] / "data" / "private" / "desk_view" / "holdout_seas1.json"
+    priv.parent.mkdir(parents=True, exist_ok=True)
+    priv.write_text(json.dumps(private, indent=1, default=str) + "\n")
     for name, e in rr.items():
         s = e["holdout"]  # type: ignore[index]
         print(f"{name:34s} n {s.get('n_days', 0):5d} mean {s.get('mean_net_bp', math.nan):+.4f} "
