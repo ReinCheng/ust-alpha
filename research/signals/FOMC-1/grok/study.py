@@ -11,6 +11,7 @@ Run from the repo root:
 
 from __future__ import annotations
 
+import bisect
 import calendar
 import json
 import math
@@ -102,6 +103,166 @@ PATH_OFFSETS: tuple[int, ...] = tuple(range(-5, 6))
 ZT_TRAIL_DAYS = 20
 PLACEBO_HOLD = 3
 PLACEBO_BUFFER = 2
+# Round-1 primary means. Conventions C1-C6 are not allowed to move them.
+PRIMARY_DEV_MEAN_PBPS = 9.891710403500522
+PRIMARY_VAL_MEAN_PBPS = 11.122580390910416
+REFINEMENT_MIN_N = 30
+# Declared before the round-2 search runs. Desk-eligible rows are the mechanism
+# set a book could adopt. The others are the neighbourhood: every one is run,
+# listed, and ineligible for selection. Order is the declaration order.
+REFINEMENT_SPECS: tuple[tuple[str, bool, str], ...] = (
+    (
+        "primary_zn",
+        True,
+        "Long the ZN contract chosen at 15:00 New York on T-2, exit 15:00 on T+1, "
+        "every scheduled meeting. Cost is one tick plus USD 2.50 at the entry price.",
+    ),
+    (
+        "hf3_zt_positive",
+        True,
+        "The primary ZN window, taken only when the sum of the 20 one-day ZT returns "
+        "ending at the 15:00 T-2 entry is strictly positive. A meeting that lacks any "
+        "of the 20 links is not a trade.",
+    ),
+    (
+        "non_overlap",
+        True,
+        "The primary ZN window, skipped when earned days T-1, T and T+1 intersect the "
+        "EOM-1 earned days E-2, E-1 and E. The flag is on the calendar before entry.",
+    ),
+    (
+        "hf3_and_non_overlap",
+        True,
+        "The primary ZN window, taken only when the 20-day ZT trail into the entry is "
+        "positive and the earned days do not intersect an EOM-1 month-end.",
+    ),
+    (
+        "skip_payroll_cpi",
+        True,
+        "The primary ZN window, skipped when a scheduled 08:30 payroll or CPI release "
+        "falls inside the hold. Those dates are public before entry.",
+    ),
+    (
+        "hf3_zt_nonpositive",
+        False,
+        "The primary ZN window, taken only when the 20-day ZT trail is known and not positive.",
+    ),
+    (
+        "overlap_only",
+        False,
+        "The primary ZN window, taken only when earned days intersect an EOM-1 month-end.",
+    ),
+    (
+        "hf3_and_overlap",
+        False,
+        "The primary ZN window, taken only when the ZT trail is positive and the earned "
+        "days intersect month-end.",
+    ),
+    (
+        "sep_only",
+        False,
+        "The primary ZN window at meetings that publish a Summary of Economic Projections.",
+    ),
+    (
+        "no_sep",
+        False,
+        "The primary ZN window at scheduled meetings with no Summary of Economic Projections.",
+    ),
+    (
+        "press_conference_only",
+        False,
+        "The primary ZN window at scheduled meetings that have a press conference.",
+    ),
+    (
+        "no_press_conference",
+        False,
+        "The primary ZN window at scheduled meetings with no press conference.",
+    ),
+    (
+        "window_T_only",
+        False,
+        "Long ZN from 15:00 on T-1 to 15:00 on T. The statement day only.",
+    ),
+    (
+        "window_Tm1_to_T",
+        False,
+        "Long ZN from 15:00 on T-2 to 15:00 on T. The day after the statement is not held.",
+    ),
+    (
+        "window_T_to_Tp1",
+        False,
+        "Long ZN from 15:00 on T-1 to 15:00 on T+1.",
+    ),
+    (
+        "window_Tm2_to_Tp2",
+        False,
+        "Long ZN from 15:00 on T-3 to 15:00 on T+2.",
+    ),
+    (
+        "zf_primary",
+        False,
+        "The primary window in ZF instead of ZN. Same clock, contract rule and cost.",
+    ),
+    (
+        "zb_primary",
+        False,
+        "The primary window in ZB instead of ZN. Same clock, contract rule and cost.",
+    ),
+    (
+        "dv01_basket",
+        False,
+        "Equal DV01 in ZF, ZN, ZB and UB over the primary window. A missing leg drops the meeting.",
+    ),
+    (
+        "clock_1600",
+        False,
+        "The primary ZN window marked at 16:00 New York instead of 15:00.",
+    ),
+)
+HOLD_VARIANTS: dict[str, tuple[str, int, int, int]] = {
+    "window_T_only": ("ZN", -1, 0, CLOCK_15),
+    "window_Tm1_to_T": ("ZN", -2, 0, CLOCK_15),
+    "window_T_to_Tp1": ("ZN", -1, 1, CLOCK_15),
+    "window_Tm2_to_Tp2": ("ZN", -3, 2, CLOCK_15),
+    "zf_primary": ("ZF", -2, 1, CLOCK_15),
+    "zb_primary": ("ZB", -2, 1, CLOCK_15),
+    "dv01_basket": ("DV01", -2, 1, CLOCK_15),
+    "clock_1600": ("ZN", -2, 1, CLOCK_16),
+}
+FULL_SPEC: dict[str, str] = {
+    "primary_zn": (
+        "Long ZN. Contract is the entry session's front unless its first notice day "
+        "is on or before the exit day, in which case the entry session's second contract "
+        "is held for the whole trade. Entry is the 15:00 New York close on T-2, exit the "
+        "15:00 close on T+1, T the statement day of a scheduled meeting. Cost is one tick "
+        "of that contract on the entry date plus USD 2.50, converted at the entry price."
+    ),
+    "hf3_zt_positive": (
+        "The primary ZN trade, taken only when the sum of the 20 one-day ZT price-bps "
+        "returns ending at the entry clock is strictly positive. Each link is 15:00 to "
+        "15:00 in that link's own contract under the contract rule. A meeting missing "
+        "any link is not a trade. The sign is known at entry."
+    ),
+    "non_overlap": (
+        "The primary ZN trade, skipped when earned days T-1, T and T+1 intersect EOM-1 "
+        "earned days E-2, E-1 and E. The intersection is fixed by the calendar before entry."
+    ),
+    "hf3_and_non_overlap": (
+        "The primary ZN trade, taken only when the 20-day ZT trail into the entry is "
+        "strictly positive and earned days T-1, T and T+1 do not intersect an EOM-1 month-end."
+    ),
+    "skip_payroll_cpi": (
+        "The primary ZN trade, skipped when a payroll (empsit) or CPI release in "
+        "configs/events/us_bls_0830_2009_2026.csv falls after the entry date and on or "
+        "before the exit date. Both print at 08:30 New York and the dates are public "
+        "before entry. Cost, contract and clock are the primary trade's."
+    ),
+}
+SELECTION_RULE = (
+    "Development only, among the five desk-eligible variants with at least "
+    f"{REFINEMENT_MIN_N} events and a positive mean net: highest Newey-West t, "
+    "then higher mean net, then more events, then variant id. Validation is not read."
+)
 
 
 @dataclass(frozen=True, slots=True)
@@ -162,10 +323,17 @@ def nw_t(values: np.ndarray) -> float:
 
 
 def two_sided_p(t_stat: float) -> float:
-    """Two-sided normal p-value of a Newey-West statistic."""
+    """Two-sided normal p-value of a Newey-West statistic. Used for contrasts."""
     if not math.isfinite(t_stat):
         return math.nan
     return float(2.0 * stats.norm.sf(abs(t_stat)))
+
+
+def one_sided_positive_p(t_stat: float) -> float:
+    """One-sided normal p-value for a mean above zero. The rule fixes the sign."""
+    if not math.isfinite(t_stat):
+        return math.nan
+    return float(stats.norm.sf(t_stat))
 
 
 def holm_adjust(p_values: np.ndarray) -> np.ndarray:
@@ -632,26 +800,26 @@ def macro_inside(entry: date, exit_: date, macros: set[date]) -> bool:
     return any(entry < day <= exit_ for day in macros)
 
 
-def eom_intervals(trading_days: list[date]) -> list[tuple[date, date]]:
-    """EOM-1 windows as ``(E-3, E)`` at the 15:00 clock, for months with at least four sessions."""
+def eom_earned_days(trading_days: list[date]) -> set[date]:
+    """EOM-1 earned days: E-2, E-1 and E, the last three trading days of the month.
+
+    A month with fewer than three trading days contributes nothing. C6 compares this
+    set with the H1 earned days T-1, T and T+1.
+    """
     by_month: dict[tuple[int, int], list[date]] = {}
     for day in trading_days:
         by_month.setdefault((day.year, day.month), []).append(day)
-    intervals: list[tuple[date, date]] = []
+    earned: set[date] = set()
     for days in by_month.values():
-        if len(days) < 4:
+        if len(days) < 3:
             continue
-        intervals.append((days[-4], days[-1]))
-    return intervals
+        earned.update(days[-3:])
+    return earned
 
 
-def clocks_overlap(entry: date, exit_: date, intervals: list[tuple[date, date]]) -> bool:
-    """True when ``[15:00 entry, 15:00 exit)`` overlaps any EOM-1 window at the same clock.
-
-    Touching at 15:00 is not an overlap. This is the count that matches the pre-registered
-    25 of 69 development meetings; the four calendar dates of each window would flag 30.
-    """
-    return any(entry < other_exit and other_entry < exit_ for other_entry, other_exit in intervals)
+def earned_days_overlap(earned: set[date], month_end: set[date]) -> bool:
+    """True when the two earned-day sets share a trading day. C6."""
+    return bool(earned & month_end)
 
 
 def day_at(days: list[date], index: dict[date, int], anchor: date, offset: int) -> date | None:
@@ -729,6 +897,75 @@ def summarise_long(trades: list[dict[str, Any]], duration: float) -> dict[str, f
     }
 
 
+def concentration_lines(trades: list[dict[str, Any]], duration: float) -> dict[str, Any]:
+    """C5 lines for one window. Quantile cuts use this window only.
+
+    The 5% winsor clips at NumPy's linear 5th and 95th percentiles. The largest
+    event is the highest net price-bps return, with the later date winning a tie.
+    Leave-one-out recomputes the Newey-West t after dropping each event once.
+    """
+    empty: dict[str, Any] = {
+        "n_events": 0,
+        "median_net_pbps": None,
+        "median_net_bp": None,
+        "winsor_5pct": None,
+        "largest_event": None,
+        "without_largest": None,
+        "leave_one_out_nw_t": None,
+    }
+    if not trades:
+        return empty
+    net = np.array([float(row["net_pbps"]) for row in trades], dtype=np.float64)
+    dates = [str(row["date"]) for row in trades]
+    symbols = [str(row.get("symbol")) for row in trades]
+    low, high = (float(v) for v in np.quantile(net, [0.05, 0.95], method="linear"))
+    clipped = np.clip(net, low, high)
+    t_win = nw_t(clipped)
+    big_i = max(range(int(net.size)), key=lambda i: (float(net[i]), dates[i]))
+    without = np.delete(net, big_i)
+    t_without = nw_t(without)
+    loo = [(nw_t(np.delete(net, i)), dates[i]) for i in range(int(net.size))]
+    finite = [(t_stat, day) for t_stat, day in loo if math.isfinite(t_stat)]
+    loo_block: dict[str, float | str | None]
+    if finite:
+        min_t, min_day = min(finite, key=lambda item: (item[0], item[1]))
+        max_t, max_day = max(finite, key=lambda item: (item[0], item[1]))
+        loo_block = {
+            "min": min_t,
+            "max": max_t,
+            "min_dropped_date": min_day,
+            "max_dropped_date": max_day,
+        }
+    else:
+        loo_block = {"min": None, "max": None, "min_dropped_date": None, "max_dropped_date": None}
+    return {
+        "n_events": int(net.size),
+        "median_net_pbps": float(np.median(net)),
+        "median_net_bp": to_bp(float(np.median(net)), duration),
+        "winsor_5pct": {
+            "low_cut_pbps": low,
+            "high_cut_pbps": high,
+            "quantile": "numpy linear, 0.05 and 0.95, this window only",
+            "mean_net_pbps": float(clipped.mean()),
+            "mean_net_bp": to_bp(float(clipped.mean()), duration),
+            "nw_t": None if not math.isfinite(t_win) else float(t_win),
+        },
+        "largest_event": {
+            "date": dates[big_i],
+            "symbol": symbols[big_i],
+            "net_pbps": float(net[big_i]),
+            "net_bp": to_bp(float(net[big_i]), duration),
+        },
+        "without_largest": {
+            "n_events": int(without.size),
+            "mean_net_pbps": float(without.mean()) if without.size else None,
+            "mean_net_bp": to_bp(float(without.mean()), duration) if without.size else None,
+            "nw_t": None if not math.isfinite(t_without) else float(t_without),
+        },
+        "leave_one_out_nw_t": loo_block,
+    }
+
+
 def leg_summary(values: list[float]) -> dict[str, float | int | None]:
     """Mean and Newey-West t of one decomposition leg. Gross, per event."""
     series = np.asarray(values, dtype=np.float64)
@@ -799,7 +1036,7 @@ def build_market() -> dict[str, Any]:
         "books": books,
         "events": load_fomc_events(),
         "macros": load_macro_dates(),
-        "eom": eom_intervals(days),
+        "eom": eom_earned_days(days),
         "gaps": gaps,
         "tick_sizes": tick_regimes(),
     }
@@ -1021,7 +1258,10 @@ def meeting_rows(market: dict[str, Any]) -> list[dict[str, Any]]:
                 "statement_et": str(event.statement_et),
                 "entry": entry,
                 "exit": exit_,
-                "month_end": clocks_overlap(entry, exit_, market["eom"]),
+                "month_end": earned_days_overlap(
+                    {day_at(days, index, event.date, -1), event.date, exit_},
+                    market["eom"],
+                ),
             }
         )
     return rows
@@ -1082,29 +1322,50 @@ def primary_trades(
     return filled, failed
 
 
-def zt_trail_by_entry(market: dict[str, Any]) -> dict[date, float]:
-    """Sum of the 20 one-day ZT price-bps returns that end at or before the entry clock.
+def zt_trail_by_entry(market: dict[str, Any]) -> tuple[dict[date, float], dict[date, str]]:
+    """Sum of 20 one-day ZT returns ending at the entry clock, and why a sum is missing.
 
-    Each day is marked in its own contract. A missing day makes every trail that needs it NaN.
-    The sign is known at the entry clock: the last leg ends at that clock.
+    Each link is 15:00 to 15:00 in that link's own contract under the contract rule.
+    All 20 links are required. The last link ends at the entry clock, so the sign is
+    known when the decision is made. C2.
     """
     days: list[date] = market["days"]
     one_day: dict[date, float] = {}
+    one_reason: dict[date, str | None] = {}
     for prev, day in pairwise(days):
-        one_day[day] = raw_span(
-            market, "ZT", prev, day, entry_minute=CLOCK_15, exit_minute=CLOCK_15
+        trade = evaluate_hold(
+            market,
+            "ZT",
+            prev,
+            day,
+            entry_minute=CLOCK_15,
+            exit_minute=CLOCK_15,
+            position=1,
         )
+        one_reason[day] = None if trade["reason"] is None else str(trade["reason"])
+        one_day[day] = math.nan if trade["reason"] is not None else float(trade["gross_pbps"])
     trail: dict[date, float] = {}
+    reasons: dict[date, str] = {}
     for i, day in enumerate(days):
         if i < ZT_TRAIL_DAYS:
             trail[day] = math.nan
+            reasons[day] = "fewer_than_20_links"
             continue
-        legs = [one_day[days[i - ZT_TRAIL_DAYS + step + 1]] for step in range(ZT_TRAIL_DAYS)]
-        trail[day] = float(np.sum(legs)) if np.isfinite(legs).all() else math.nan
-    return trail
+        leg_days = [days[i - ZT_TRAIL_DAYS + step + 1] for step in range(ZT_TRAIL_DAYS)]
+        if all(math.isfinite(one_day[leg_day]) for leg_day in leg_days):
+            trail[day] = float(sum(one_day[leg_day] for leg_day in leg_days))
+            reasons[day] = ""
+            continue
+        trail[day] = math.nan
+        failed = next(leg_day for leg_day in leg_days if not math.isfinite(one_day[leg_day]))
+        why = one_reason[failed] or "non_finite"
+        reasons[day] = f"link_failed:{failed.isoformat()}:{why}"
+    return trail, reasons
 
 
-def add_rates_flag(trades: list[dict[str, Any]], trail: dict[date, float]) -> None:
+def add_rates_flag(
+    trades: list[dict[str, Any]], trail: dict[date, float], reasons: dict[date, str]
+) -> None:
     """H-F3 flag: trailing 20-day ZT price return strictly positive (yields fell into entry)."""
     for trade in trades:
         entry = date.fromisoformat(str(trade["entry_date"]))
@@ -1112,6 +1373,21 @@ def add_rates_flag(trades: list[dict[str, Any]], trail: dict[date, float]) -> No
         trade["zt_trail_pbps"] = value
         trade["rates_falling"] = bool(math.isfinite(value) and value > 0.0)
         trade["rates_known"] = bool(math.isfinite(value))
+        trade["zt_trail_reason"] = reasons.get(entry, "no_trail")
+
+
+def hf3_exclusions(trades: list[dict[str, Any]]) -> list[dict[str, str]]:
+    """Meetings left out of H-F3 because a 20-day trail could not be marked. C2."""
+    return [
+        {
+            "date": str(trade["date"]),
+            "window": str(trade["window"]),
+            "entry_date": str(trade["entry_date"]),
+            "reason": str(trade["zt_trail_reason"]),
+        }
+        for trade in trades
+        if not trade["rates_known"]
+    ]
 
 
 def by_window(trades: list[dict[str, Any]]) -> dict[str, list[dict[str, Any]]]:
@@ -1259,7 +1535,8 @@ def h1_family(
                     "mean_net_bp": summary["mean_net_bp"],
                     "nw_t": t_stat,
                     "hit_rate": summary["hit_rate"],
-                    "p": two_sided_p(float(t_stat) if t_stat is not None else math.nan),
+                    "p": one_sided_positive_p(float(t_stat) if t_stat is not None else math.nan),
+                    "p_side": "one_sided_positive",
                     "sharpe": sharpe,
                     "skew": skew,
                     "kurtosis_pearson": kurt,
@@ -1312,6 +1589,7 @@ def conditioner_tests(trades: list[dict[str, Any]]) -> list[dict[str, Any]]:
                 "diff_pbps": diff,
                 "hac_t": t_stat,
                 "p": two_sided_p(t_stat),
+                "p_side": "two_sided",
             }
         )
     return out
@@ -1332,7 +1610,7 @@ def best_cell_dsr(cells: list[dict[str, Any]]) -> dict[str, Any]:
     ranked = [row for row in cells if math.isfinite(float(row["sharpe"]))]
     variance, n_var = sharpe_cross_section_var([float(row["sharpe"]) for row in cells])
     if not ranked:
-        payload = deflated_sharpe(math.nan, 0, N_H1_CELLS, math.nan, math.nan, sr_variance=variance)
+        payload = deflated_sharpe(math.nan, 0, N_H1_HOLM, math.nan, math.nan, sr_variance=variance)
         payload["cell"] = None
         payload["n_sharpes_in_variance"] = n_var
         return payload
@@ -1340,7 +1618,7 @@ def best_cell_dsr(cells: list[dict[str, Any]]) -> dict[str, Any]:
     payload = deflated_sharpe(
         float(best["sharpe"]),
         int(best["n_events"]),
-        N_H1_CELLS,
+        N_H1_HOLM,
         float(best["skew"]),
         float(best["kurtosis_pearson"]),
         sr_variance=variance,
@@ -1349,7 +1627,11 @@ def best_cell_dsr(cells: list[dict[str, Any]]) -> dict[str, Any]:
     payload["mean_net_pbps"] = best["mean_net_pbps"]
     payload["nw_t"] = best["nw_t"]
     payload["n_sharpes_in_variance"] = n_var
-    payload["selection"] = "highest development per-event Sharpe among the 35 grid cells"
+    payload["selection"] = (
+        "highest development per-event Sharpe among the 35 grid cells; "
+        "n_trials is the 39-test Holm family; the Sharpe variance uses the 35 grid "
+        "cells because the four conditioners are contrasts and have no Sharpe"
+    )
     return payload
 
 
@@ -1373,7 +1655,8 @@ def placebo_sample(
         sample = window_of(entry)
         if sample is None or window_of(exit_) != sample:
             continue
-        if drop_month_end and clocks_overlap(entry, exit_, market["eom"]):
+        earned = set(days[i + 1 : i + PLACEBO_HOLD + 1])
+        if drop_month_end and earned_days_overlap(earned, market["eom"]):
             continue
         trade = evaluate_hold(
             market,
@@ -1390,32 +1673,48 @@ def placebo_sample(
     return {name: summarise_long(rows, DURATION["ZN"]) for name, rows in out.items()}
 
 
-def contaminated_indices(market: dict[str, Any]) -> set[int]:
-    """Trading-day indexes within two sessions of any statement, scheduled or not.
+def statement_anchor_index(
+    event_date: date, days: list[date], index: dict[date, int]
+) -> int | None:
+    """Index of the statement, or of the next trading day when the statement is not one.
 
-    A statement that is not itself a trading day contaminates the previous session and the
-    next one, each with the same two-day buffer. That keeps Sunday announcements out of
-    the placebo without treating them as tradable entries.
+    C1. A date outside the priced calendar is not pulled onto the first or last
+    session: the meeting on 2010-04-28 is not anchored to 2010-06-08. Only a
+    non-trading day that sits between two sessions in the extract is moved.
+    """
+    found = index.get(event_date)
+    if found is not None:
+        return found
+    if not days or event_date < days[0] or event_date > days[-1]:
+        return None
+    nxt = bisect.bisect_right(days, event_date)
+    if nxt >= len(days):
+        return None
+    return nxt
+
+
+def contaminated_indices(market: dict[str, Any]) -> tuple[set[int], list[dict[str, str]]]:
+    """Days within two trading days of an anchor, plus the anchors that moved.
+
+    A placebo window is blacked out when any day from its entry through its exit is
+    in this set. Scheduled and unscheduled statements both anchor.
     """
     days: list[date] = market["days"]
     index: dict[date, int] = market["index"]
     bad: set[int] = set()
+    moved: list[dict[str, str]] = []
     for event in market["events"].itertuples(index=False):
-        centers: list[int] = []
-        if event.date in index:
-            centers.append(index[event.date])
-        else:
-            prev = max((i for i, day in enumerate(days) if day < event.date), default=None)
-            nxt = next((i for i, day in enumerate(days) if day > event.date), None)
-            if prev is not None:
-                centers.append(prev)
-            if nxt is not None:
-                centers.append(nxt)
-        for center in centers:
-            for j in range(center - PLACEBO_BUFFER, center + PLACEBO_BUFFER + 1):
-                if 0 <= j < len(days):
-                    bad.add(j)
-    return bad
+        center = statement_anchor_index(event.date, days, index)
+        if center is None:
+            if days and days[0] <= event.date <= days[-1]:
+                moved.append({"statement": event.date.isoformat(), "anchor": "none_in_extract"})
+            continue
+        if event.date not in index:
+            moved.append({"statement": event.date.isoformat(), "anchor": days[center].isoformat()})
+        for j in range(center - PLACEBO_BUFFER, center + PLACEBO_BUFFER + 1):
+            if 0 <= j < len(days):
+                bad.add(j)
+    return bad, moved
 
 
 def span_in_held(
@@ -1618,8 +1917,7 @@ def overlap_block(
     duration = DURATION["ZN"]
     block: dict[str, Any] = {
         "definition": (
-            "15:00 on T-2 to 15:00 on T+1 overlaps 15:00 on E-3 to 15:00 on E; "
-            "touching at 15:00 does not count"
+            "C6: H1 earned days T-1, T and T+1 intersect EOM-1 earned days E-2, E-1 and E"
         ),
         "calendar": calendar_counts,
     }
@@ -1944,6 +2242,57 @@ def summarise_h2(rows: list[dict[str, Any]], n_events: int) -> dict[str, float |
     }
 
 
+def per_eligible_h2(
+    observations: list[dict[str, Any]], trades: list[dict[str, Any]], sample: str
+) -> dict[str, float | int | None]:
+    """Mean over eligible press conferences. A meeting the rule does not trade counts as zero.
+
+    Eligible means a priced statement move, a priced P+60 return and a priced cost.
+    The warm-up meetings are eligible and contribute zero. C3: the headline stays
+    the per-trade mean; this block sits beside it.
+    """
+    taken = {str(row["date"]): row for row in trades}
+    nets: list[float] = []
+    costs: list[float] = []
+    n_zero = 0
+    for row in observations:
+        if row["window"] != sample or row["reason"] is not None:
+            continue
+        raw = float(row["r_pbps"].get(60, math.nan))
+        cost = float(row["cost_pbps"])
+        if not (
+            math.isfinite(float(row["m_s_pbps"])) and math.isfinite(raw) and math.isfinite(cost)
+        ):
+            continue
+        trade = taken.get(str(row["date"]))
+        if trade is None:
+            nets.append(0.0)
+            costs.append(0.0)
+            n_zero += 1
+            continue
+        nets.append(float(trade["net_pbps"]))
+        costs.append(float(trade["cost_pbps"]))
+    series = np.array(nets, dtype=np.float64)
+    if series.size == 0:
+        return {
+            "n_eligible": 0,
+            "n_not_traded_counted_as_zero": 0,
+            "mean_net_pbps": None,
+            "nw_t": None,
+            "hit_rate": None,
+            "mean_cost_pbps": None,
+        }
+    t_stat = nw_t(series)
+    return {
+        "n_eligible": int(series.size),
+        "n_not_traded_counted_as_zero": n_zero,
+        "mean_net_pbps": float(series.mean()),
+        "nw_t": None if not math.isfinite(t_stat) else float(t_stat),
+        "hit_rate": float(np.mean(series > 0.0)),
+        "mean_cost_pbps": float(np.mean(np.array(costs, dtype=np.float64))),
+    }
+
+
 def correlation_block(rows: list[dict[str, Any]]) -> dict[str, Any]:
     """Pearson correlation of the ZN statement move and the 60-minute press move."""
     usable = [
@@ -2059,7 +2408,7 @@ def _h2_cell(
     n_events: int,
     trades: list[dict[str, Any]],
 ) -> dict[str, Any]:
-    """One H2 family row. The p-value is the two-sided normal p of the Newey-West t."""
+    """One H2 family row. The p-value is the one-sided normal p of a positive mean."""
     summary = summarise_h2(trades, n_events)
     t_stat = summary["nw_t"]
     return {
@@ -2073,7 +2422,9 @@ def _h2_cell(
         "mean_net_pbps": summary["mean_net_pbps"],
         "nw_t": t_stat,
         "hit_rate": summary["hit_rate"],
-        "p": two_sided_p(float(t_stat) if t_stat is not None else math.nan),
+        "p": one_sided_positive_p(float(t_stat) if t_stat is not None else math.nan),
+        "p_side": "one_sided_positive",
+        "regime_horizon_minutes": 60 if rule == "regime" else None,
         "n_follow": summary["n_follow"],
         "n_fade": summary["n_fade"],
     }
@@ -2191,6 +2542,24 @@ def plot_path(path: dict[str, Any], out: Path) -> None:
     ax.set_ylabel("Mean cumulative ZN return (price bps)")
     ax.set_title("Average ZN path, 15:00 on T-5 to 15:00 on T+5")
     ax.legend()
+    fig.tight_layout()
+    fig.savefig(out, dpi=120)
+    plt.close(fig)
+
+
+def plot_refinement(events: list[dict[str, Any]], spec_id: str, out: Path) -> None:
+    """Cumulative net price bps of the round-2 rule, each window starting at zero."""
+    fig, axes = plt.subplots(1, 2, figsize=(10.0, 4.2), sharey=False)
+    for ax, name in zip(axes, ("development", "validation"), strict=True):
+        rows = [row for row in events if row["window"] == name]
+        nets = np.array([float(row["net_pbps"]) for row in rows], dtype=np.float64)
+        cumulative = np.cumsum(nets) if nets.size else np.array([])
+        ax.plot(np.arange(1, nets.size + 1), cumulative, color="C0")
+        ax.axhline(0.0, color="0.5", linewidth=0.8)
+        ax.set_title(f"{name} (n={int(nets.size)})")
+        ax.set_xlabel("Traded event order")
+        ax.set_ylabel("Cumulative net P&L (price bps)")
+    fig.suptitle(f"FOMC-1 round-2 refinement: {spec_id}")
     fig.tight_layout()
     fig.savefig(out, dpi=120)
     plt.close(fig)
@@ -2349,18 +2718,22 @@ def variant_inventory() -> dict[str, Any]:
         "EXPLORATORY:H2:ZN:follow:P+60:matched_to_regime_dates",
         "EXPLORATORY:H2:ZN:fade:P+60:matched_to_regime_dates",
     ]
-    names = h1_cells + conditioners + h2_cells + robustness_names + exploratory
+    refinement = [f"R2:{spec[0]}" for spec in REFINEMENT_SPECS]
+    names = h1_cells + conditioners + h2_cells + robustness_names + exploratory + refinement
     return {
         "n_variants_evaluated": len(names),
         "n_h1_holm": N_H1_HOLM,
-        "n_h1_cells_for_deflated_sharpe": N_H1_CELLS,
+        "n_h1_cells_for_deflated_sharpe": N_H1_HOLM,
+        "n_h1_sharpe_variance_cells": N_H1_CELLS,
         "n_h2_holm": N_H2_HOLM,
+        "n_round2_refinements": len(refinement),
         "names": names,
         "not_counted_as_variants": [
             "H1 primary is the ZN T-1..T+1 cell and is not counted twice",
             "placebo, decomposition and the T-5..T+5 path are pre-registered diagnostics",
             "H2 correlation by year and the 2022-03 split are diagnostics, not trades",
             "validation of the two primary rules is the confirmation window, not a new variant",
+            "The round-2 menu is outside the Holm families and does not enter the deflated Sharpe.",
         ],
     }
 
@@ -2371,6 +2744,18 @@ def _drop_scratch() -> None:
         path.unlink()
     if _MPL_DIR.exists():
         shutil.rmtree(_MPL_DIR)
+
+
+def _require_primary_means(primary: dict[str, dict[str, Any]]) -> None:
+    """C1-C6 must not move the pre-registered H1 primary means."""
+    dev = primary["development"]["mean_net_pbps"]
+    val = primary["validation"]["mean_net_pbps"]
+    if dev is None or abs(float(dev) - PRIMARY_DEV_MEAN_PBPS) > 1e-9:
+        msg = f"development primary mean moved: {dev}"
+        raise RuntimeError(msg)
+    if val is None or abs(float(val) - PRIMARY_VAL_MEAN_PBPS) > 1e-9:
+        msg = f"validation primary mean moved: {val}"
+        raise RuntimeError(msg)
 
 
 def _require_calendar(counts: dict[str, Any]) -> None:
@@ -2386,9 +2771,11 @@ def _require_calendar(counts: dict[str, Any]) -> None:
 def _build_h1(market: dict[str, Any], counts: dict[str, Any]) -> dict[str, Any]:
     """Primary H1 book, the 39-test family, and the pre-registered diagnostics."""
     trades, failed = primary_trades(market, CLOCK_15)
-    add_rates_flag(trades, zt_trail_by_entry(market))
+    trail, trail_reasons = zt_trail_by_entry(market)
+    add_rates_flag(trades, trail, trail_reasons)
     split = by_window(trades)
     primary = {name: summarise_long(rows, DURATION["ZN"]) for name, rows in split.items()}
+    _require_primary_means(primary)
     cost = primary["development"]["mean_cost_pbps"]
     if cost is None or not 0.4 < float(cost) < 4.0:
         msg = f"ZN development cost {cost} pbps is off the one-tick scale"
@@ -2405,21 +2792,40 @@ def _build_h1(market: dict[str, Any], counts: dict[str, Any]) -> dict[str, Any]:
         msg = "primary mean does not match the ZN T-1..T+1 development cell"
         raise RuntimeError(msg)
     conditioners = conditioner_tests(trades)
+    excluded_hf3 = hf3_exclusions(trades)
+    for row in conditioners:
+        if row["id"] == "H-F3":
+            row["excluded"] = excluded_hf3
     apply_holm([*cells, *conditioners])
-    clean = contaminated_indices(market)
+    clean, anchors = contaminated_indices(market)
     placebo = {
+        "definition": (
+            "C1: a statement on a non-trading day is anchored to the next trading day. "
+            "A three-day window is blacked out when any day from the entry through the "
+            "exit is within two trading days of an anchor. Scheduled and unscheduled "
+            "statements both count."
+        ),
+        "nontrading_day_anchors": anchors,
         "all_clean_days": placebo_sample(market, clean, drop_month_end=False),
         "clean_days_ex_month_end": placebo_sample(market, clean, drop_month_end=True),
     }
+    overlap = overlap_block(trades, counts)
+    non_overlap_mean = overlap["development_non_overlapping"]["mean_net_pbps"]
+    if non_overlap_mean is None or abs(float(non_overlap_mean) - 17.126417965003892) > 1e-6:
+        msg = f"C6 changed the non-overlapping development mean: {non_overlap_mean}"
+        raise RuntimeError(msg)
     return {
         "trades": trades,
         "failed": failed,
         "primary": primary,
+        "concentration": {
+            name: concentration_lines(rows, DURATION["ZN"]) for name, rows in split.items()
+        },
         "cells": cells,
         "conditioners": conditioners,
         "dsr": best_cell_dsr(cells),
         "placebo": placebo,
-        "overlap": overlap_block(trades, counts),
+        "overlap": overlap,
         "checks": robustness(market, trades),
         "path": average_path(market),
         "causal": h1_self_check(market, trades),
@@ -2471,6 +2877,12 @@ def _build_h2(market: dict[str, Any]) -> dict[str, Any]:
         name: summarise_h2(h2_primary_trades[name], n_events)
         for name, n_events in (("development", h2_dev_n), ("validation", h2_val_n))
     }
+    for name in ("development", "validation"):
+        h2_primary[name]["per_eligible_meeting"] = per_eligible_h2(
+            zn_obs, h2_primary_trades[name], name
+        )
+        h2_primary[name]["headline"] = "per traded press conference"
+        h2_primary[name]["regime_horizon_minutes"] = 60
     h2_cells = h2_family(observations)
     apply_holm(h2_cells)
     matched_dates = {row["date"] for row in h2_primary_trades["development"]}
@@ -2488,17 +2900,260 @@ def _build_h2(market: dict[str, Any]) -> dict[str, Any]:
     }
 
 
+def _refinement_stats(
+    trades: list[dict[str, Any]], duration: float
+) -> dict[str, float | int | None]:
+    """The six numbers the round-2 record requires. Means stay inside one window."""
+    summary = summarise_long(trades, duration)
+    return {
+        "n_events": summary["n_events"],
+        "mean_net_pbps": summary["mean_net_pbps"],
+        "mean_net_bp": summary["mean_net_bp"],
+        "nw_t": summary["nw_t"],
+        "hit_rate": summary["hit_rate"],
+        "mean_cost_pbps": summary["mean_cost_pbps"],
+    }
+
+
+def _filter_primary(rule: str, row: dict[str, Any]) -> bool:
+    """Calendar and trail gates. Every input is known at the entry clock."""
+    overlap = bool(row["month_end_overlap"])
+    falling = bool(row["rates_falling"])
+    known = bool(row["rates_known"])
+    flags = {
+        "primary_zn": True,
+        "hf3_zt_positive": falling,
+        "hf3_zt_nonpositive": known and not falling,
+        "non_overlap": not overlap,
+        "overlap_only": overlap,
+        "hf3_and_non_overlap": falling and not overlap,
+        "hf3_and_overlap": falling and overlap,
+        "sep_only": bool(row["sep"]),
+        "no_sep": not bool(row["sep"]),
+        "press_conference_only": bool(row["has_press_conference"]),
+        "no_press_conference": not bool(row["has_press_conference"]),
+        "skip_payroll_cpi": not bool(row["macro_inside"]),
+    }
+    try:
+        return bool(flags[rule])
+    except KeyError as exc:
+        msg = f"unknown refinement filter {rule}"
+        raise RuntimeError(msg) from exc
+
+
+def _variant_record(
+    variant_id: str,
+    eligible: bool,
+    mechanism: str,
+    trades: list[dict[str, Any]],
+    duration: float,
+) -> dict[str, Any]:
+    """Development and validation stats, plus the trades used to build C5 after the choice."""
+    split = by_window(trades)
+    return {
+        "variant_id": variant_id,
+        "desk_eligible": eligible,
+        "mechanism": mechanism,
+        "development": _refinement_stats(split["development"], duration),
+        "validation": _refinement_stats(split["validation"], duration),
+        "_trades": trades,
+        "_duration": duration,
+    }
+
+
+def _evaluate_refinements(
+    market: dict[str, Any], primary: list[dict[str, Any]]
+) -> list[dict[str, Any]]:
+    """Run the 20 declared variants. Hold variants re-mark; filters reuse the primary fills."""
+    if len(REFINEMENT_SPECS) != 20:
+        msg = f"refinement menu must be 20, found {len(REFINEMENT_SPECS)}"
+        raise RuntimeError(msg)
+    ids = [spec[0] for spec in REFINEMENT_SPECS]
+    if len(set(ids)) != len(ids):
+        msg = "refinement ids are not unique"
+        raise RuntimeError(msg)
+    out: list[dict[str, Any]] = []
+    for variant_id, eligible, mechanism in REFINEMENT_SPECS:
+        if variant_id in HOLD_VARIANTS:
+            root, entry_offset, exit_offset, minute = HOLD_VARIANTS[variant_id]
+            filled, _excluded = cell_trades(market, root, entry_offset, exit_offset, minute)
+            duration = harmonic_duration() if root == "DV01" else DURATION[root]
+            out.append(_variant_record(variant_id, eligible, mechanism, filled, duration))
+            continue
+        kept = [row for row in primary if _filter_primary(variant_id, row)]
+        out.append(_variant_record(variant_id, eligible, mechanism, kept, DURATION["ZN"]))
+    return out
+
+
+def _rank_key(row: dict[str, Any]) -> tuple[float, float, int, str]:
+    """Development sort: higher t, then higher mean, then more events. Validation is absent."""
+    dev = row["development"]
+    t_stat = dev["nw_t"]
+    mean = dev["mean_net_pbps"]
+    n_events = dev["n_events"]
+    t_value = float(t_stat) if t_stat is not None and math.isfinite(float(t_stat)) else -1.0e9
+    mean_value = float(mean) if mean is not None and math.isfinite(float(mean)) else -1.0e9
+    return (-t_value, -mean_value, -int(n_events or 0), str(row["variant_id"]))
+
+
+def _choose_refinement(rows: list[dict[str, Any]]) -> dict[str, Any]:
+    """Desk choice. The function does not read ``validation``."""
+    pool: list[dict[str, Any]] = []
+    for row in rows:
+        if not row["desk_eligible"]:
+            continue
+        dev = row["development"]
+        n_events = dev["n_events"]
+        mean = dev["mean_net_pbps"]
+        t_stat = dev["nw_t"]
+        if n_events is None or mean is None or t_stat is None:
+            continue
+        if int(n_events) < REFINEMENT_MIN_N or float(mean) <= 0.0:
+            continue
+        if not math.isfinite(float(t_stat)):
+            continue
+        pool.append(row)
+    if not pool:
+        msg = "no desk-eligible refinement passed the development screen"
+        raise RuntimeError(msg)
+    pool.sort(key=_rank_key)
+    return pool[0]
+
+
+def _screened_out(rows: list[dict[str, Any]], chosen_t: float) -> str:
+    """Name an eligible variant whose development t is higher but whose sample is too small."""
+    higher = []
+    for row in rows:
+        if not row["desk_eligible"] or row["development"]["nw_t"] is None:
+            continue
+        n_events = int(row["development"]["n_events"] or 0)
+        t_stat = float(row["development"]["nw_t"])
+        if n_events < REFINEMENT_MIN_N and t_stat > chosen_t:
+            higher.append((t_stat, n_events, str(row["variant_id"])))
+    if not higher:
+        return ""
+    t_stat, n_events, name = max(higher)
+    return (
+        f" {name} had a higher development t ({t_stat:.2f}) on {n_events} meetings, "
+        f"below the pre-declared minimum of {REFINEMENT_MIN_N}, so it was not selected."
+    )
+
+
+def _why_desk(
+    chosen: dict[str, Any], concentration: dict[str, Any], rows: list[dict[str, Any]]
+) -> str:
+    """One paragraph. Validation is described after the choice and labelled as already seen."""
+    dev = chosen["development"]
+    val = chosen["validation"]
+    largest = concentration["development"]["largest_event"]
+    dropped = concentration["development"]["without_largest"]
+    val_c = concentration["validation"]
+    val_large = val_c["largest_event"]
+    val_drop = val_c["without_largest"]
+    chosen_t = float(dev["nw_t"])
+    return (
+        f"{chosen['mechanism']} It is the desk-eligible rule with the highest development "
+        f"Newey-West t among those with at least {REFINEMENT_MIN_N} meetings and a positive "
+        f"mean. Validation was not read.{_screened_out(rows, chosen_t)} "
+        f"Development n={dev['n_events']}, mean net {float(dev['mean_net_pbps']):.2f} price bps "
+        f"({float(dev['mean_net_bp']):.2f} yield bp), NW t {chosen_t:.2f}, "
+        f"hit rate {float(dev['hit_rate']):.3f}, mean cost {float(dev['mean_cost_pbps']):.2f} "
+        f"price bps. The median is {float(concentration['development']['median_net_pbps']):.2f} "
+        f"price bps. Dropping {largest['date']} "
+        f"({float(largest['net_pbps']):.1f} price bps) leaves "
+        f"{float(dropped['mean_net_pbps']):.2f} price bps, NW t {float(dropped['nw_t']):.2f}. "
+        f"Validation was already seen: n={val['n_events']}, "
+        f"mean net {float(val['mean_net_pbps']):.2f} price bps "
+        f"({float(val['mean_net_bp']):.2f} yield bp), NW t {float(val['nw_t']):.2f}, "
+        f"hit rate {float(val['hit_rate']):.3f}, mean cost {float(val['mean_cost_pbps']):.2f} "
+        f"price bps, median {float(val_c['median_net_pbps']):.2f} price bps. "
+        f"Dropping {val_large['date']} leaves validation t {float(val_drop['nw_t']):.2f}. "
+        "A desk would research this filter beside the pre-registered long, not instead of the "
+        "holdout test. The validation t does not clear 1, and the positive validation mean "
+        "was visible before the choice, so it is not a confirmation."
+    )
+
+
+def _public_variant(row: dict[str, Any], rank: int) -> dict[str, Any]:
+    """Variant row safe to publish. Trades and prices stay out."""
+    return {
+        "variant_id": row["variant_id"],
+        "desk_eligible": row["desk_eligible"],
+        "mechanism": row["mechanism"],
+        "development_rank_by_nw_t": rank,
+        "development": row["development"],
+        "validation": row["validation"],
+    }
+
+
+def _chosen_events(chosen: dict[str, Any]) -> list[dict[str, Any]]:
+    """Dates and derived returns for the refinement figure. No prices."""
+    duration = float(chosen["_duration"])
+    return [
+        {
+            "date": trade["date"],
+            "window": trade["window"],
+            "symbol": trade["symbol"],
+            "net_pbps": trade["net_pbps"],
+            "net_bp": to_bp(float(trade["net_pbps"]), duration),
+            "cost_pbps": trade["cost_pbps"],
+        }
+        for trade in chosen["_trades"]
+    ]
+
+
+def search_refinements(market: dict[str, Any], primary: list[dict[str, Any]]) -> dict[str, Any]:
+    """Declare-then-run search. The choice reads development statistics only."""
+    rows = _evaluate_refinements(market, primary)
+    primary_row = next(row for row in rows if row["variant_id"] == "primary_zn")
+    got = primary_row["development"]["mean_net_pbps"]
+    if got is None or abs(float(got) - PRIMARY_DEV_MEAN_PBPS) > 1e-9:
+        msg = f"primary_zn refinement does not match the primary mean: {got}"
+        raise RuntimeError(msg)
+    order = sorted(range(len(rows)), key=lambda i: _rank_key(rows[i]))
+    ranked = {
+        rows[i]["variant_id"]: _public_variant(rows[i], rank)
+        for rank, i in enumerate(order, start=1)
+    }
+    declared = [ranked[spec[0]] for spec in REFINEMENT_SPECS]
+    chosen = _choose_refinement(rows)
+    duration = float(chosen["_duration"])
+    chosen_trades = list(chosen["_trades"])
+    concentration = {
+        name: concentration_lines(by_window(chosen_trades)[name], duration)
+        for name in ("development", "validation")
+    }
+    return {
+        "spec": FULL_SPEC.get(str(chosen["variant_id"]), str(chosen["mechanism"])),
+        "chosen_id": str(chosen["variant_id"]),
+        "variants_searched": declared,
+        "n_variants_searched": len(declared),
+        "development": chosen["development"],
+        "validation": chosen["validation"],
+        "concentration": concentration,
+        "why_a_desk_would_trade_it": _why_desk(chosen, concentration, rows),
+        "selection_rule": SELECTION_RULE,
+        "validation_was_seen": True,
+        "selection_used_validation": False,
+        "events": _chosen_events(chosen),
+    }
+
+
 def _deviations() -> list[str]:
     """Implementation choices that the pre-registration left open. The text is the record."""
     return [
         "Secondary windows are close-to-close spans: T only is 15:00 on T-1 "
         "to 15:00 on T. T-1..T+1 is the primary.",
-        "Month-end overlap is the half-open 15:00 interval. A four-date "
-        "intersection would flag 30 development meetings, not the pre-registered 25.",
-        "H-F3 sums 20 one-day ZT price-bps returns, each in that day's own "
-        "contract, ending at the entry clock.",
-        "The H2 regime for every exit uses the correlation of the statement "
-        "move with the P+60 return.",
+        "C6 month-end overlap is the intersection of earned days: H1 holds "
+        "T-1, T and T+1; EOM-1 holds E-2, E-1 and E. The count stays 25 of 69.",
+        "C1 anchors a statement on a non-trading day to the next trading day only. "
+        "The placebo blackout is every window with a day within two trading days of an anchor.",
+        "C2 H-F3 sums 20 one-day ZT price-bps returns, each in that link's own "
+        "contract, ending at the entry clock. A missing link drops the meeting and is listed.",
+        "C3 reports H2 per traded press conference, and per eligible meeting "
+        "beside it with warm-up meetings at zero. Every exit uses the P+60 regime.",
+        "C4 uses one-sided p-values for strategy cells and two-sided p-values for "
+        "contrasts. The deflated Sharpe uses 39 trials.",
         "Lookbacks of 4 and 12 require that many finite pairs inside the "
         "previous 4 or 12 meetings. The primary 8 requires at least 6.",
         "A development placebo exit must stay inside development, and the same for validation.",
@@ -2512,8 +3167,29 @@ def _deviations() -> list[str]:
     ]
 
 
+def _round2_block(refinement: dict[str, Any]) -> dict[str, Any]:
+    """The published refinement. Figure events are not part of this block."""
+    keys = (
+        "spec",
+        "chosen_id",
+        "variants_searched",
+        "n_variants_searched",
+        "development",
+        "validation",
+        "concentration",
+        "why_a_desk_would_trade_it",
+        "selection_rule",
+        "validation_was_seen",
+        "selection_used_validation",
+    )
+    return {key: refinement[key] for key in keys}
+
+
 def _study_payload(
-    market: dict[str, Any], h1: dict[str, Any], h2: dict[str, Any]
+    market: dict[str, Any],
+    h1: dict[str, Any],
+    h2: dict[str, Any],
+    refinement: dict[str, Any],
 ) -> dict[str, Any]:
     """Assemble the published document. Means stay inside their own window."""
     primary = h1["primary"]
@@ -2533,8 +3209,11 @@ def _study_payload(
         "h1": {
             "development": primary["development"],
             "validation": primary["validation"],
+            "concentration": h1["concentration"],
             "decomposition": decomposition(market),
             "placebo": {
+                "definition": placebo["definition"],
+                "nontrading_day_anchors": placebo["nontrading_day_anchors"],
                 "development": placebo_for_kill["development"],
                 "validation": placebo_for_kill["validation"],
                 "development_ex_month_end": placebo["clean_days_ex_month_end"]["development"],
@@ -2565,6 +3244,7 @@ def _study_payload(
         },
         "n_variants_evaluated": inventory["n_variants_evaluated"],
         "variants": inventory,
+        "round2_refinement": _round2_block(refinement),
         "excluded": dispositions(market, h1["failed"], h2["zn_obs"], h2["traded"]),
         "self_check": {"h1": h1["causal"], "h2": h2["causal"]},
         "data_problems": data_problems(market, trades),
@@ -2574,22 +3254,31 @@ def _study_payload(
 
 
 def run() -> dict[str, Any]:
-    """Recompute both hypotheses. Development and validation means are never pooled."""
+    """Recompute both hypotheses and the declared round-2 search."""
     market = build_market()
     counts = calendar_overlap_counts(market)
     _require_calendar(counts)
     h1 = _build_h1(market, counts)
     print("H1 done", flush=True)
-    return _study_payload(market, h1, _build_h2(market))
+    h2 = _build_h2(market)
+    print("H2 done", flush=True)
+    refinement = search_refinements(market, h1["trades"])
+    payload = _study_payload(market, h1, h2, refinement)
+    payload["_refinement_events"] = refinement["events"]
+    payload["_refinement_id"] = refinement["chosen_id"]
+    return payload
 
 
 def main() -> None:
     """Write results and figures, then drop scratch files."""
     payload = run()
+    refinement_events = payload.pop("_refinement_events")
+    refinement_id = str(payload.pop("_refinement_id"))
     text = json.dumps(json_ready(payload), indent=1)
     (OUT_DIR / "results.json").write_text(text + "\n")
     plot_path(payload["h1"]["average_path"], OUT_DIR / "zn_path_t5.png")
     plot_cumulative(payload["h1"]["events"], OUT_DIR / "h1_cumulative_net.png")
+    plot_refinement(refinement_events, refinement_id, OUT_DIR / "h1_refinement_cumulative_net.png")
     h1 = payload["h1"]["kill_criteria"]
     h2 = payload["h2"]["kill_criteria"]
     print(
@@ -2603,7 +3292,14 @@ def main() -> None:
                 "h2_overall": h2["overall"],
                 "n_variants": payload["n_variants_evaluated"],
                 "dsr": payload["h1"]["deflated_sharpe_best"].get("dsr"),
+                "dsr_n_trials": payload["h1"]["deflated_sharpe_best"].get("n_trials"),
                 "dsr_cell": payload["h1"]["deflated_sharpe_best"].get("cell"),
+                "placebo_development": payload["h1"]["placebo"]["development"],
+                "placebo_validation": payload["h1"]["placebo"]["validation"],
+                "concentration_development": payload["h1"]["concentration"]["development"],
+                "refinement_id": payload["round2_refinement"]["chosen_id"],
+                "refinement_development": payload["round2_refinement"]["development"],
+                "refinement_validation": payload["round2_refinement"]["validation"],
                 "n_excluded": len(payload["excluded"]),
             }
         ),

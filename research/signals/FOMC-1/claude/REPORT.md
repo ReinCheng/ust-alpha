@@ -1,5 +1,48 @@
 # FOMC-1 study: Claude
 
+## Round 2 (after `../review_r1.md`)
+
+Changes: C1 the placebo blackout anchors the Sunday 2020-03-15 statement to the next trading day
+(validation placebo now 711 windows, as Codex); C2 the H-F3 trend is the sum of the 20 one-day ZT
+returns ending at 15:00 on T-2, each priced in its day's contract (all 20 links needed); C3 the H2
+P+30 and P+90 cells use the P+60 regime, and H2 also reports the mean per eligible meeting; C4
+Holm with one-sided p-values for strategy cells; C5 concentration lines. None changes a primary
+number.
+
+| H1 primary (ZN, 15:00 T-2 to 15:00 T+1) | n | net pbps (t) | median | 5% winsorised (t) | largest event | without it (t) | leave-one-out t |
+|---|---|---|---|---|---|---|---|
+| development | 69 | +9.89 (1.03) | +10.18 | +10.21 (1.26) | +237.2 (2011-08-09) | +6.55 (0.80) | 0.80 to 1.37 |
+| validation | 31 | +11.12 (1.00) | +16.53 | +12.64 (1.20) | +125.0 (2020-06-10) | +7.33 (0.71) | 0.64 to 1.42 |
+
+Kill criteria unchanged: 1-4 do not fire; **H1 is eligible for the holdout**. H2 stays rejected
+(validation -2.42 per trade; per eligible meeting +3.60 in development). Under C2, H-F3 is +24.4
+(n 35) versus -8.7 (n 30), Welch t 1.99; with one-sided Holm no cell or conditioner survives (best
+H1 cell Holm p 0.46; deflated Sharpe of the best 0.77).
+
+**Part B, my refinement.** 12 variants declared before the run: contract (ZN, ZF, equal-DV01
+basket of ZF ZN ZB UB) x window (T-1..T+1, T-1..T) x filter (none; the C2 trend positive, i.e. the
+2-year rallied into the meeting). Pick: the highest development net t with at least 25 meetings.
+
+| variant (development) | n | net | NW t |
+|---|---|---|---|
+| ZN T-1..T+1, no filter (the primary) | 69 | +9.89 pbps (+1.57 bp) | 1.03 |
+| ZN T-1..T+1, trend filter | 35 | +24.44 pbps (+3.88 bp) | 1.37 |
+| ZN T-1..T, no filter | 69 | +8.97 pbps | 1.38 |
+| ZF T-1..T, no filter | 69 | +4.92 pbps | 1.41 |
+| **basket T-1..T+1, trend filter** | 35 | **+3.41 bp** | **1.45** |
+| (all 12 in `results.json`) | | | |
+
+Selected: **equal-DV01 basket, 15:00 on T-2 to 15:00 on T+1, only when the 2-year has rallied over
+the 20 trading days before entry.** Development +3.41 bp of yield per meeting (t 1.45, hit 69%,
+cost 0.18 bp; without 2011-08-09 +2.58, t 1.29); validation (seen) +1.90 bp (t 0.98) on only 10
+meetings, because the 2-year rallied into few meetings in 2019-2022. Why a desk would trade it:
+one decision per meeting, known two days ahead; the basket spreads the bet across the curve; the
+filter keeps it to meetings the market already prices as dovish, when the papers' mechanism (cuts
+and a lower path) operates. Honest caveat: the filter halves the sample and the gain in t is
+small (1.03 to 1.45); the evidence for H1 in any form stays thin.
+
+---
+
 ## Round 1
 
 Script `study.py` (reads only the study extract and the public calendars in `configs/`), results

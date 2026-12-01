@@ -11,6 +11,7 @@ and the public calendars in ``configs/``. Steps:
 3. H2: at the press-conference start P, follow or fade the statement move (S-10 to P) by the sign
    of the trailing correlation over the previous 8 press conferences; exit at P+60.
 4. Kill criteria. Writes results.json, events_h1.csv and events_h2.csv (derived columns only).
+Round 2 (``../review_r1.md``): conventions C1-C6 and a refinement search over 12 declared variants.
 """
 
 from __future__ import annotations
@@ -79,6 +80,38 @@ def nw_t(x: np.ndarray | pd.Series | list[float]) -> float:
 def p_two_sided(t: float) -> float:
     """Normal two-sided p-value of a t statistic (NaN -> 1)."""
     return float(2 * stats.norm.sf(abs(t))) if math.isfinite(t) else 1.0
+
+
+def p_one_sided(t: float) -> float:
+    """Normal one-sided p-value for a positive mean (strategy cells, C4); NaN -> 1."""
+    return float(stats.norm.sf(t)) if math.isfinite(t) else 1.0
+
+
+def concentration(x: pd.Series) -> dict[str, object]:
+    """C5 concentration lines of a per-event net series.
+
+    Median, 5% winsorised mean (cut points from this sample), the largest event and the mean
+    without it, and the leave-one-out range of the NW t.
+    """
+    v = x.dropna()
+    if len(v) < 3:
+        return {}
+    lo, hi = v.quantile(0.05), v.quantile(0.95)
+    w = v.clip(lo, hi)
+    top = v.idxmax()
+    rest = v.drop(top)
+    loo = [t for t in (nw_t(v.drop(k)) for k in v.index) if math.isfinite(t)] or [math.nan]
+    return {
+        "median_net_pbps": float(v.median()),
+        "winsorised_5pct_mean_net_pbps": float(w.mean()),
+        "winsorised_5pct_nw_t": nw_t(w),
+        "largest_event_net_pbps": float(v.max()),
+        "largest_event_key": str(top),
+        "mean_without_largest_net_pbps": float(rest.mean()),
+        "nw_t_without_largest": nw_t(rest),
+        "leave_one_out_nw_t_min": min(loo),
+        "leave_one_out_nw_t_max": max(loo),
+    }
 
 
 def window_of(d: dt.date) -> str | None:
@@ -404,11 +437,17 @@ def h2_moves(  # noqa: PLR0917
     return pd.DataFrame(rows)
 
 
-def h2_trades(mv: pd.DataFrame, rule: str, lookback: int = H2_LOOKBACK) -> pd.DataFrame:
-    """Positions by rule ('regime', 'follow', 'fade'); the regime uses only earlier events."""
+def h2_trades(
+    mv: pd.DataFrame, rule: str, lookback: int = H2_LOOKBACK, regime_src: pd.DataFrame | None = None
+) -> pd.DataFrame:
+    """Positions by rule ('regime', 'follow', 'fade'); the regime uses only earlier events.
+
+    ``regime_src`` (C3): the P+60 moves whose trailing correlation sets the regime for every exit.
+    """
     mv = mv.sort_values("date").reset_index(drop=True)
+    src = (mv if regime_src is None else regime_src).sort_values("date").reset_index(drop=True)
     out = []
-    for k, e in mv.iterrows():
+    for _, e in mv.iterrows():
         if not math.isfinite(e.get("m_s_pbps", math.nan)):
             continue
         sgn = float(np.sign(e["m_s_pbps"]))
@@ -417,7 +456,8 @@ def h2_trades(mv: pd.DataFrame, rule: str, lookback: int = H2_LOOKBACK) -> pd.Da
         elif rule == "fade":
             pos, regime = -sgn, math.nan
         else:
-            hist = mv.iloc[:k].dropna(subset=["m_s_pbps", "r_p_pbps"]).tail(lookback)
+            hist = src[src["date"] < e["date"]].dropna(subset=["m_s_pbps", "r_p_pbps"])
+            hist = hist.tail(lookback)
             if len(hist) < min(H2_MIN_HISTORY, lookback):
                 continue
             regime = float(np.corrcoef(hist["m_s_pbps"], hist["r_p_pbps"])[0, 1])
@@ -432,6 +472,93 @@ def h2_trades(mv: pd.DataFrame, rule: str, lookback: int = H2_LOOKBACK) -> pd.Da
                     "gross_pbps": g, "cost_pbps": e["cost_pbps"],
                     "net_pbps": g - e["cost_pbps"]})  # fmt: skip
     return pd.DataFrame(out)
+
+
+# ---------------------------------------------------------------- round 2
+
+
+def zt_trend(px_zt: Prices, ticks: pd.DataFrame, days: list[dt.date], i_entry: int) -> float:
+    """C2 trend: the sum of the 20 one-day ZT returns ending at the entry clock.
+
+    Each link is 15:00 to 15:00 in that day's contract; NaN unless all 20 links are priced.
+    """
+    if i_entry < 20:
+        return math.nan
+    total = 0.0
+    for k in range(i_entry - 20, i_entry):
+        h = hold(px_zt, ticks, days, days[k], days[k + 1])
+        if h is None:
+            return math.nan
+        total += float(h["gross_pbps"])  # type: ignore[arg-type]
+    return total
+
+
+R2_CONTRACTS = ("ZN", "ZF", "basket")
+R2_WINDOWS = ("T-1..T+1", "T-1..T")
+R2_FILTERS = ("none", "zt_trend_up")
+R2_N = len(R2_CONTRACTS) * len(R2_WINDOWS) * len(R2_FILTERS)
+R2_MIN_DEV_EVENTS = 25
+
+
+def round2(  # noqa: PLR0917
+    sched: pd.DataFrame, days: list[dt.date], px: dict[str, Prices], ticks: pd.DataFrame,
+    zn: pd.DataFrame, cache: dict[tuple[str, str], pd.DataFrame],
+) -> dict[str, object]:  # fmt: skip
+    """Part B: 12 variants declared before the run (contract x window x filter).
+
+    The pick is the highest development net NW t among variants with at least 25 development
+    meetings.
+    """
+    del sched, days, px, ticks
+    trend = zn.set_index("date")["zt_trend_up"]
+    rows: list[dict[str, object]] = []
+    frames: dict[str, pd.DataFrame] = {}
+    for c in R2_CONTRACTS:
+        for w in R2_WINDOWS:
+            if c == "basket":
+                x = basket({b: cache[(b, w)] for b in BASKET})
+            else:
+                x = cache[(c, w)].copy()
+                x["net_bp"] = x["net_pbps"] / DURATION[c]
+            x = x.join(trend, on="date")
+            for f in R2_FILTERS:
+                y = x if f == "none" else x[x["zt_trend_up"] == True]  # noqa: E712
+                name = f"{c} {w} {f}"
+                frames[name] = y
+                root = None if c == "basket" else c
+                dev = summary(y[y["window"] == "development"], root)
+                rows.append({"variant": name, "contract": c, "window": w, "filter": f,
+                             "unit": "yield bp" if c == "basket" else "price bps",
+                             "development": dev})  # fmt: skip
+    devs = {str(r["variant"]): dict(r["development"]) for r in rows}  # type: ignore[call-overload]
+    ok = [r for r in rows if devs[str(r["variant"])].get("n_events", 0) >= R2_MIN_DEV_EVENTS]
+    pick = max(ok, key=lambda r: float(devs[str(r["variant"])].get("nw_t", -math.inf)))
+    y = frames[str(pick["variant"])]
+    root = None if pick["contract"] == "basket" else str(pick["contract"])
+    keys = ("n_events", "mean_net_pbps", "mean_net_bp", "nw_t", "hit_rate", "mean_cost_pbps")
+    out = {}
+    for w in WINDOWS:
+        st = summary(y[y["window"] == w], root)
+        out[w] = {k: st.get(k, math.nan) for k in keys}
+    return {
+        "spec": f"{pick['variant']}: long at 15:00, scheduled meetings; filter zt_trend_up = the "
+        "sum of the 20 one-day ZT returns ending at the entry clock is positive (C2)",
+        "variants_searched": rows,
+        "n_variants_searched": len(rows),
+        "selection_rule": "highest development net NW t, at least 25 development meetings",
+        "development": out["development"],
+        "validation_seen": out["validation"],
+        "concentration": {
+            w: concentration(y[y["window"] == w].set_index("date")["net_pbps"]) for w in WINDOWS
+        },
+        "why_a_desk_would_trade_it": (
+            "One decision per scheduled meeting, known two days ahead. The equal-DV01 basket "
+            "spreads the bet across the curve instead of one point; the filter keeps it to "
+            "meetings that "
+            "the 2-year market has already been pricing as dovish, which is when the papers' "
+            "mechanism (cuts and a lower path) operates. Cost about 0.2 bp of yield."
+        ),
+    }
 
 
 # ---------------------------------------------------------------- the study
@@ -487,7 +614,9 @@ def main() -> int:  # noqa: PLR0912, PLR0915  (one study script; steps follow th
     ticks = tick_table()
     px = {r: Prices(r) for r in ROOTS}
     me_days = month_end_days(days)
-    statement_idx = {idx[d] for d in ev["date"] if d in idx}
+    # C1: a statement on a non-trading day is anchored to the next trading day
+    statement_idx = {next((i for i, x in enumerate(days) if x >= d), len(days) - 1)
+                     for d in ev["date"]}  # fmt: skip
     res: dict[str, object] = {"study": "FOMC-1", "researcher": "claude"}
     excluded: list[dict[str, str]] = []
     for _, e in ev[~ev["scheduled"]].iterrows():
@@ -503,6 +632,14 @@ def main() -> int:  # noqa: PLR0912, PLR0915  (one study script; steps follow th
     zn = h1_rows(sched, days, px["ZN"], ticks, H1_WINDOWS[PRIMARY_WINDOW], me_days=me_days)
     zn["net_bp"] = zn["net_pbps"] / DURATION["ZN"]
     h1["primary"] = {w: summary(zn[zn["window"] == w], "ZN") for w in WINDOWS}
+    h1["concentration"] = {
+        w: concentration(zn[zn["window"] == w].set_index("date")["net_pbps"]) for w in WINDOWS
+    }
+    zn["zt_trend_pbps"] = [
+        zt_trend(px["ZT"], ticks, days, idx[d]) if isinstance(d, dt.date) else math.nan
+        for d in zn["entry_day"]
+    ]
+    zn["zt_trend_up"] = zn["zt_trend_pbps"].map(lambda v: v > 0 if math.isfinite(v) else np.nan)
     for _, e in zn[zn["net_pbps"].isna()].iterrows():
         excluded.append({"date": str(e["date"]), "reason": "H1: no entry or exit price"})
     h1["by_year"] = {str(y): summary(x, "ZN")
@@ -595,14 +732,8 @@ def main() -> int:  # noqa: PLR0912, PLR0915  (one study script; steps follow th
 
     # conditioners (development, primary)
     dev = zn[zn["window"] == "development"].dropna(subset=["net_pbps"]).copy()
-    zt = cache[("ZT", PRIMARY_WINDOW)].set_index("date")
-    trend = []
-    for _, e in dev.iterrows():
-        i = idx[e["entry_day"]]
-        h = hold(px["ZT"], ticks, days, days[i - 20], days[i]) if i >= 20 else None
-        trend.append(h["gross_pbps"] > 0 if h else np.nan)
-    dev["zt_trend_up"] = trend
-    del zt
+    for _, e in dev[dev["zt_trend_up"].isna()].iterrows():
+        excluded.append({"date": str(e["date"]), "reason": "H-F3: fewer than 20 ZT links"})
     pc_era = dev[pd.to_datetime(dev["date"]).dt.year >= 2011]
     cond = {
         "H-F1_sep": split(dev, dev["sep"].astype(bool)),
@@ -611,7 +742,7 @@ def main() -> int:  # noqa: PLR0912, PLR0915  (one study script; steps follow th
             dev.dropna(subset=["zt_trend_up"]), dev["zt_trend_up"].dropna().astype(bool)),
         "H-F4_month_end_overlap": split(dev, dev["month_end_overlap"].astype(bool)),
     }  # fmt: skip
-    pv = [p_two_sided(float(c["nw_t"])) for c in fam] + [
+    pv = [p_one_sided(float(c["nw_t"])) for c in fam] + [
         p_two_sided(c["diff_welch_t"]) for c in cond.values()
     ]
     adj = holm(pv)
@@ -697,6 +828,9 @@ def main() -> int:  # noqa: PLR0912, PLR0915  (one study script; steps follow th
         s["n_traded"] = len(x)
         s["n_follow"] = int((x["position"] * np.sign(x["m_s_pbps"]) > 0).sum()) if len(x) else 0
         s["n_fade"] = s["n_traded"] - s["n_follow"]
+        s["mean_net_pbps_per_eligible_event"] = (
+            float(x["net_pbps"].sum() / s["n_events"]) if s["n_events"] else math.nan
+        )
         return s
 
     h2["primary"] = {w: h2_summary(prim, w) for w in WINDOWS}
@@ -714,14 +848,14 @@ def main() -> int:  # noqa: PLR0912, PLR0915  (one study script; steps follow th
     for r in H2_ROOTS:
         for rule in ("regime", "follow", "fade"):
             for m in H2_EXITS:
-                t = h2_trades(moves[(r, m)], rule)
+                t = h2_trades(moves[(r, m)], rule, regime_src=moves[(r, 60)])
                 cell = {"contract": r, "rule": rule, "exit_min": m, "lookback": H2_LOOKBACK}
                 fam2.append(summary(t[t["window"] == "development"], r) | cell)
     for lb in (4, 12):
         t = h2_trades(moves[("ZN", 60)], "regime", lookback=lb)
         cell = {"contract": "ZN", "rule": "regime", "exit_min": 60, "lookback": lb}
         fam2.append(summary(t[t["window"] == "development"], "ZN") | cell)
-    adj2 = holm([p_two_sided(float(c.get("nw_t", math.nan))) for c in fam2])
+    adj2 = holm([p_one_sided(float(c.get("nw_t", math.nan))) for c in fam2])
     for c, a in zip(fam2, adj2, strict=True):
         c["holm_p"] = a
     h2["secondary"] = fam2
@@ -735,8 +869,9 @@ def main() -> int:  # noqa: PLR0912, PLR0915  (one study script; steps follow th
     kills2 = h2["kill_criteria"]
     h2["eligible_for_holdout"] = not any(k["fires"] for k in kills2.values())  # type: ignore[attr-defined]
     res["h2"] = h2
+    res["round2_refinement"] = round2(sched, days, px, ticks, zn, cache)
     res["excluded_events"] = excluded
-    res["n_variants_evaluated"] = len(pv) + len(fam2)
+    res["n_variants_evaluated"] = len(pv) + len(fam2) + 1 + R2_N  # +1: round-1 momentum check
 
     out_h1 = zn.drop(columns=["entry_day", "exit_day"]).assign(date=lambda x: x["date"].astype(str))
     out_h1.to_csv(HERE / "events_h1.csv", index=False, float_format="%.4f")
@@ -744,6 +879,8 @@ def main() -> int:  # noqa: PLR0912, PLR0915  (one study script; steps follow th
         HERE / "events_h2.csv", index=False, float_format="%.4f")  # fmt: skip
     (HERE / "results.json").write_text(json.dumps(res, indent=1, default=str) + "\n")
     print(json.dumps({"h1_primary": h1["primary"], "h1_kill": h1["kill_criteria"],
+                      "concentration": h1["concentration"],
+                      "round2": res["round2_refinement"],
                       "h2_primary": h2["primary"], "h2_kill": h2["kill_criteria"],
                       "selfcheck": res["causal_selfcheck"]}, indent=1, default=str))  # fmt: skip
     return 0

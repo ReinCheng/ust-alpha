@@ -44,6 +44,10 @@ H1_WINDOWS = {
     "T-2..T+2": (-2, 2),
 }
 PRIMARY_WINDOW = "T-1..T+1"
+ZT_TREND_SESSIONS = 20
+REFINEMENT_ROOTS = ("ZF", "ZN")
+REFINEMENT_WINDOWS = ("T-1..T", PRIMARY_WINDOW)
+STRESS_TICK_MULTIPLIER = 1.5
 H2_ROOTS = ("ZT", "ZF", "ZN", "ZB", "UB")
 H2_HORIZONS = (30, 60, 90)
 H2_RULES = ("regime", "always_follow", "always_fade")
@@ -217,6 +221,16 @@ class H1Event:
 
     holding: Holding
     legs: tuple[Trade, ...]
+    pnl: Pnl
+
+
+@dataclass(frozen=True, slots=True)
+class RefinementEvent:
+    """One scheduled opportunity, including flat instructions and the trend in price bps."""
+
+    holding: Holding
+    zt_trend_pbps: float
+    trade: Trade | None
     pnl: Pnl
 
 
@@ -719,7 +733,7 @@ def pnl_summary(pnls: Sequence[Pnl]) -> Json:
 
 
 def press_summary(rows: Sequence[H2Event], tick_multiplier: float = 1.0) -> Json:
-    """Report H2 economics per eligible event and conditional on actually taking a trade."""
+    """Headline H2 per trade and report eligible-meeting results with zero-return flats."""
     outcomes = [
         replace(row.trade.pnl, tick_cost_pbps=row.trade.pnl.tick_cost_pbps * tick_multiplier)
         for row in rows
@@ -727,12 +741,13 @@ def press_summary(rows: Sequence[H2Event], tick_multiplier: float = 1.0) -> Json
     traded = [pnl for row, pnl in zip(rows, outcomes, strict=True) if row.decision.side]
     counts = Counter(row.decision.mode for row in rows)
     return {
-        **pnl_summary(outcomes),
+        **pnl_summary(traded),
+        "n_events": len(rows),
         "n_traded": len(traded),
         "n_follow": counts["follow"],
         "n_fade": counts["fade"],
         "n_flat": counts["flat"],
-        "per_trade": pnl_summary(traded),
+        "per_eligible": pnl_summary(outcomes),
     }
 
 
@@ -741,6 +756,54 @@ def h1_summary(rows: Sequence[H1Event], tick_multiplier: float = 1.0) -> Json:
     return pnl_summary(
         [replace(row.pnl, tick_cost_pbps=row.pnl.tick_cost_pbps * tick_multiplier) for row in rows]
     )
+
+
+def loo_t(values: Floats) -> list[float]:
+    """Recompute the chronological Newey-West t after omitting each event in turn."""
+    return [float(mean_nw(np.delete(values, i))["nw_t"]) for i in range(len(values))]
+
+
+def finite_range(values: Sequence[float]) -> list[float]:
+    """Return the range of defined statistics, or two undefined bounds."""
+    finite = [value for value in values if math.isfinite(value)]
+    return [min(finite), max(finite)] if finite else [math.nan, math.nan]
+
+
+def concentration(days: Sequence[date], net_pbps: Sequence[float]) -> Json:
+    """Summarize median, window-specific winsorization and omission sensitivity (C5)."""
+    net = np.asarray(net_pbps, dtype=np.float64)
+    assert len(days) == len(net)
+    if len(net) == 0:
+        return {
+            "median_net_pbps": math.nan,
+            "winsorized_5pct": None,
+            "largest_event": None,
+            "largest_absolute_event": None,
+            "leave_one_out_nw_t_range": [math.nan, math.nan],
+        }
+    limits = np.quantile(net, (0.05, 0.95), method="linear")
+    winsorized = mean_nw(np.clip(net, *limits))
+    omission_t = loo_t(net)
+
+    def omission(i: int) -> Json:
+        return {
+            "event_date": days[i].isoformat(),
+            "net_pbps": float(net[i]),
+            "mean_without_net_pbps": average(np.delete(net, i)),
+            "nw_t_without": omission_t[i],
+        }
+
+    return {
+        "median_net_pbps": float(np.median(net)),
+        "winsorized_5pct": {
+            "cutoffs_net_pbps": limits.tolist(),
+            "mean_net_pbps": winsorized["mean_pbps"],
+            "nw_t": winsorized["nw_t"],
+        },
+        "largest_event": omission(int(np.argmax(net))),
+        "largest_absolute_event": omission(int(np.argmax(np.abs(net)))),
+        "leave_one_out_nw_t_range": finite_range(omission_t),
+    }
 
 
 def holm(tests: Sequence[Test]) -> list[Json]:
@@ -826,7 +889,9 @@ def h2_grid(
             "regime_label_minutes": 60 if rule == "regime" else None,
         }
         tests.append(
-            strategy_test(key, params, press_summary(rows), [row.trade.pnl for row in rows])
+            strategy_test(
+                key, params, press_summary(rows), [r.trade.pnl for r in rows if r.decision.side]
+            )
         )
     return tests, skipped
 
@@ -836,6 +901,8 @@ def statement_blackout(calendar: Calendar, events: Sequence[Meeting]) -> dict[in
     forbidden: dict[int, list[str]] = defaultdict(list)
     for event in events:
         index = bisect_left(calendar.days, event.day)
+        if index == len(calendar.days):
+            continue
         for i in range(max(0, index - 2), min(len(calendar.days), index + 3)):
             forbidden[i].append(event.day.isoformat())
     return dict(forbidden)
@@ -970,20 +1037,12 @@ def path_profile(
 
 
 def zt_trend_factor(frame: pd.DataFrame) -> pd.Series:
-    """Return prior 20-day ZT appreciation in price bps, strictly before the entry day."""
-    return (
-        frame["link_pbps"]
-        .shift(1)
-        .rolling(20, min_periods=20)
-        .apply(lambda links: 10_000.0 * (np.prod(1.0 + links / 10_000.0) - 1.0), raw=True)
-    )
+    """Sum the 20 one-session returns in price bps ending at the 15:00 ET decision."""
+    return frame["link_pbps"].rolling(ZT_TREND_SESSIONS, min_periods=ZT_TREND_SESSIONS).sum()
 
 
-def zt_trend(
-    book: Book, calendar: Calendar, latest_entry: date
-) -> tuple[dict[date, float], dict[date, Missing]]:
-    """Price same-contract ZT close-to-close links, recording breaks in available history."""
-    days = calendar.days[: calendar.index[latest_entry] + 1]
+def zt_links(book: Book, days: Sequence[date]) -> tuple[pd.DataFrame, dict[date, Missing]]:
+    """Price 15:00-to-15:00 links in their entry-selected contracts, indexed by end clock."""
     links = [math.nan]
     missing: dict[date, Missing] = {}
     for start, end in pairwise(days):
@@ -992,9 +1051,247 @@ def zt_trend(
             missing[end] = trade
         links.append(trade.pnl.gross_pbps if isinstance(trade, Trade) else math.nan)
     times = pd.DatetimeIndex([clock_utc(day, DAILY) for day in days])
-    frame = pd.DataFrame({"link_pbps": links}, index=times)
+    return pd.DataFrame({"link_pbps": links}, index=times), missing
+
+
+def zt_trend(
+    book: Book, calendar: Calendar, latest_entry: date
+) -> tuple[dict[date, float], dict[date, Missing]]:
+    """Compute the C2 trend through the latest study entry and retain unpriceable links."""
+    days = calendar.days[: calendar.index[latest_entry] + 1]
+    frame, missing = zt_links(book, days)
     assert_causal(zt_trend_factor, frame)
     return dict(zip(days, map(float, zt_trend_factor(frame)), strict=True)), missing
+
+
+def missing_trend_links(
+    calendar: Calendar, entry: date, gaps: dict[date, Missing]
+) -> list[Missing]:
+    """Explain an incomplete trend using the 20 link end dates through entry, inclusive."""
+    stop = calendar.index[entry]
+    if stop < ZT_TREND_SESSIONS:
+        return [Missing("insufficient_20_trading_day_zt_history", entry, "ZT")]
+    days = calendar.days[stop - ZT_TREND_SESSIONS + 1 : stop + 1]
+    missing = [gaps[day] for day in days if day in gaps]
+    assert missing
+    return missing
+
+
+def refinement_spec(root: str, window: str) -> Json:
+    """Describe one of the four refinement candidates declared in REPORT.md."""
+    first, last = H1_WINDOWS[window]
+    return {
+        "id": f"R2/{root}/{window}",
+        "root": root,
+        "return_days": window,
+        "entry_offset": first - 1,
+        "exit_offset": last,
+        "clock_et": "15:00",
+        "eligible": "scheduled FOMC meetings on the qualified trading calendar",
+        "position": "Long one contract when the ZT trend is strictly positive. Otherwise flat.",
+        "feature": {
+            "root": "ZT",
+            "lookback_trading_days": ZT_TREND_SESSIONS,
+            "method": "sum of gross one-session price-bps returns, all links required",
+            "threshold_pbps": 0,
+            "end": "15:00 ET on T-2 inclusive",
+        },
+        "contract_rule": "Each hold and ZT link uses its entry front unless first notice "
+        "is on or before exit, in which case it uses its entry second. First notice is the "
+        "last business day of the month before expiration. Both marks use the selected contract.",
+        "mark_rule": "Close of the last one-minute bar starting strictly before the clock, "
+        "including the day's last trade on an early close.",
+        "cost_ticks": 1.0,
+        "stress_cost_ticks": STRESS_TICK_MULTIPLIER,
+        "fee_usd": FEE_USD,
+        "missing_data": "Go flat and log the reason if the trend is unavailable. "
+        "Exclude and log unpriceable trades.",
+    }
+
+
+def refinement_events(
+    book: Book,
+    calendar: Calendar,
+    meetings: Sequence[Meeting],
+    zt_returns: dict[date, float],
+    zt_gaps: dict[date, Missing],
+    *,
+    window: str,
+    key: str,
+) -> tuple[list[RefinementEvent], list[Json]]:
+    """Take the conditional long at the entry clock and retain flats as zero outcomes."""
+    rows, exclusions = [], []
+    for meeting in meetings:
+        hold = meeting_holding(calendar, meeting.day, window, DAILY)
+        if isinstance(hold, Missing):
+            exclusions.append(exclusion(key, meeting.day, hold))
+            continue
+        move = zt_returns[hold.start]
+        trade = None
+        if not math.isfinite(move):
+            exclusions.extend(
+                {**exclusion(key, meeting.day, gap), "disposition": "flat"}
+                for gap in missing_trend_links(calendar, hold.start, zt_gaps)
+            )
+        elif move > 0:
+            outcome = long_trade(book, hold)
+            if isinstance(outcome, Missing):
+                exclusions.append(exclusion(key, meeting.day, outcome))
+                continue
+            trade = outcome
+        pnl = Pnl(0.0, 0.0, 0.0, DURATION[book.root]) if trade is None else trade.pnl
+        rows.append(RefinementEvent(hold, move, trade, pnl))
+    return rows, exclusions
+
+
+def refinement_summary(rows: Sequence[RefinementEvent]) -> Json:
+    """Report the opportunity and trade returns in price and yield bp under both cost models."""
+    outcomes = [row.pnl for row in rows]
+    stressed = [
+        replace(pnl, tick_cost_pbps=pnl.tick_cost_pbps * STRESS_TICK_MULTIPLIER) for pnl in outcomes
+    ]
+    traded = [i for i, row in enumerate(rows) if row.trade is not None]
+    stressed_stats = pnl_summary(stressed)
+    stressed_loo = loo_t(np.asarray([pnl.net_pbps for pnl in stressed]))
+    return {
+        **pnl_summary(outcomes),
+        "n_traded": len(traded),
+        "n_flat": len(rows) - len(traded),
+        "n_flat_trend_unavailable": sum(not math.isfinite(r.zt_trend_pbps) for r in rows),
+        "per_trade": pnl_summary([outcomes[i] for i in traded]),
+        "tick_cost_1_5x": {
+            **stressed_stats,
+            "per_trade": pnl_summary([stressed[i] for i in traded]),
+            "minimum_leave_one_out_nw_t": (
+                min(stressed_loo)
+                if stressed_loo and all(map(math.isfinite, stressed_loo))
+                else math.nan
+            ),
+        },
+    }
+
+
+def refinement_concentration(rows: Sequence[RefinementEvent]) -> Json:
+    """Show C5 both across eligible meetings and conditional on taking the long."""
+    trades = [r for r in rows if r.trade is not None]
+    return {
+        **concentration([r.holding.day for r in rows], [r.pnl.net_pbps for r in rows]),
+        "per_trade": concentration(
+            [r.holding.day for r in trades], [r.pnl.net_pbps for r in trades]
+        ),
+    }
+
+
+def refinement_rows(rows: Sequence[RefinementEvent]) -> list[Json]:
+    """Record entry-observable trend, direction and derived results without raw marks."""
+    return [
+        {
+            "event_date": row.holding.day.isoformat(),
+            "entry_date": row.holding.start.isoformat(),
+            "exit_date": row.holding.end.isoformat(),
+            "zt_20day_sum_pbps": row.zt_trend_pbps,
+            "side": int(row.trade is not None),
+            "contract": row.trade.entry.contract[1] if row.trade is not None else None,
+            "net_pbps": row.pnl.net_pbps,
+            "net_bp": row.pnl.net_bp,
+            "cost_pbps": row.pnl.cost_pbps,
+        }
+        for row in rows
+    ]
+
+
+def refinement_rank(trial: Json) -> tuple[float, int, int, str]:
+    """Order development trials by stressed worst omission, breadth, exit and ID."""
+    score = float(trial["selection_score"])
+    return (
+        -score if math.isfinite(score) else math.inf,
+        -int(trial["development"]["n_traded"]),
+        int(trial["parameters"]["exit_offset"]),
+        str(trial["id"]),
+    )
+
+
+def analyze_refinement(
+    books: dict[str, Book],
+    calendar: Calendar,
+    meetings: Sequence[Meeting],
+    windows: Sequence[Window],
+    *,
+    zt_returns: dict[date, float],
+    zt_gaps: dict[date, Missing],
+) -> tuple[Json, list[Json], RefinementEvent]:
+    """Rank the declared grid in development before pricing the winner in seen validation."""
+    development = [event for event in meetings if windows[0].has(event.day)]
+    candidates: list[Json] = []
+    samples: dict[str, list[RefinementEvent]] = {}
+    exclusions: list[Json] = []
+    for root in REFINEMENT_ROOTS:
+        for window in REFINEMENT_WINDOWS:
+            spec = refinement_spec(root, window)
+            key = str(spec["id"])
+            rows, missing = refinement_events(
+                books[root], calendar, development, zt_returns, zt_gaps, window=window, key=key
+            )
+            exclusions.extend(missing)
+            samples[key] = rows
+            summary = refinement_summary(rows)
+            candidates.append(
+                {
+                    "id": key,
+                    "parameters": spec,
+                    "development": summary,
+                    "selection_score": summary["tick_cost_1_5x"]["minimum_leave_one_out_nw_t"],
+                }
+            )
+    ranked = sorted(candidates, key=refinement_rank)
+    selected = ranked[0]
+    if not math.isfinite(selected["selection_score"]):
+        msg = "No refinement candidate has a defined stressed development leave-one-out score"
+        raise ValueError(msg)
+    for rank, trial in enumerate(ranked, 1):
+        trial["development_rank"] = rank
+        trial["selected"] = rank == 1
+    spec = selected["parameters"]
+    dev_rows = samples[selected["id"]]
+    val_rows, missing = refinement_events(
+        books[spec["root"]],
+        calendar,
+        [event for event in meetings if windows[1].has(event.day)],
+        zt_returns,
+        zt_gaps,
+        window=spec["return_days"],
+        key=selected["id"],
+    )
+    exclusions.extend(missing)
+    for sample, rows in zip(windows, (dev_rows, val_rows), strict=True):
+        assert all(sample.has(row.holding.start) and sample.has(row.holding.end) for row in rows)
+    return (
+        {
+            "spec": spec,
+            "variants_searched": candidates,
+            "n_variants_searched": len(candidates),
+            "development": selected["development"],
+            "validation": refinement_summary(val_rows),
+            "validation_previously_seen": True,
+            "selection_rule": "Largest minimum development Newey-West t across single-meeting "
+            "omissions at 1.5 ticks plus the fee per round trip, with flats at zero. Ties favor "
+            "more trades, earlier exit, then ascending ID.",
+            "concentration": {
+                "development": refinement_concentration(dev_rows),
+                "validation": refinement_concentration(val_rows),
+            },
+            "events": {
+                "development": refinement_rows(dev_rows),
+                "validation": refinement_rows(val_rows),
+            },
+            "why_a_desk_would_trade_it": "The ZT trend gates duration exposure in the direction "
+            "the short end has already repriced. Entry and exit use a scheduled clock, a single "
+            "listed future and no trade on missing trend history. The design is exploratory and "
+            "its execution and later-event returns still need confirmation.",
+        },
+        exclusions,
+        next(row for row in dev_rows if row.trade is not None),
+    )
 
 
 def contrast(
@@ -1035,17 +1332,17 @@ def contrast(
 
 
 def conditioners(
-    zt: Book,
     calendar: Calendar,
     events: dict[date, Meeting],
     primary: Sequence[H1Event],
+    zt_returns: dict[date, float],
+    zt_gaps: dict[date, Missing],
 ) -> tuple[list[Test], list[Json], dict[date, float]]:
     """Compare the four registered H1 groups using features observable by entry."""
     press: list[tuple[H1Event, bool]] = []
     trend: list[tuple[H1Event, bool]] = []
     history: dict[date, float] = {}
     excluded: list[Json] = []
-    zt_returns, zt_gaps = zt_trend(zt, calendar, primary[-1].holding.start)
     for row in primary:
         day = row.holding.day
         if day.year >= 2011:
@@ -1053,17 +1350,14 @@ def conditioners(
         else:
             excluded.append(exclusion("H-F2", day, Missing("outside_2011_to_2018", day)))
         entry = row.holding.start
-        stop = calendar.index[entry]
         move = zt_returns[entry]
         if math.isfinite(move):
             history[day] = move
             trend.append((row, move > 0))
         else:
-            gap = next(
-                (zt_gaps[s] for s in calendar.days[max(0, stop - 20) : stop] if s in zt_gaps),
-                Missing("insufficient_20_trading_day_zt_history", entry, "ZT"),
+            excluded.extend(
+                exclusion("H-F3", day, gap) for gap in missing_trend_links(calendar, entry, zt_gaps)
             )
-            excluded.append(exclusion("H-F3", day, gap))
     tests = [
         contrast(
             "H-F1",
@@ -1074,9 +1368,9 @@ def conditioners(
         contrast(
             "H-F3",
             {
-                "feature": "prior 20 trading days ZT",
+                "feature": "sum of 20 one-session ZT returns",
                 "threshold_pbps": 0,
-                "ends": "15:00 ET on the session before H1 entry",
+                "ends": "15:00 ET on the H1 entry session (T-2)",
             },
             trend,
         ),
@@ -1116,6 +1410,7 @@ def deflated_sharpe(grid: Sequence[Test], adjusted: Sequence[Json]) -> Json:
     return {
         "id": best.key,
         "n_events": len(sample),
+        "n_trials": n,
         "family_n": n,
         "n_cell_sharpes": len(sharpes),
         "per_event_sharpe": sr,
@@ -1281,13 +1576,20 @@ def kills_h1(development: Json, validation: Json, control: Json, non_eom: Json) 
 
 
 def kills_h2(development: Json, validation: Json) -> Json:
-    """Apply the registered H2 sign gates independently of H1."""
+    """Apply the registered H2 sign gates on P&L per traded press conference."""
     results = {}
     for index, (name, row) in enumerate(
         (("development", development), ("validation", validation)), 1
     ):
         value = float(row["mean_net_pbps"])
-        results[f"{index}_{name}"] = gate(compare_gate(value, 0), {"mean_net_pbps": value})
+        results[f"{index}_{name}"] = gate(
+            compare_gate(value, 0),
+            {
+                "mean_net_pbps": value,
+                "n_traded": row["n_traded"],
+                "mean_net_pbps_per_eligible": row["per_eligible"]["mean_net_pbps"],
+            },
+        )
     return {**results, "3_holdout": holdout_gate(results)}
 
 
@@ -1580,6 +1882,32 @@ def synthetic_checks() -> None:
     assert press_decision(1, positive[:4], "regime", 4).side == 1
 
 
+def synthetic_round2_checks() -> None:
+    """Verify the weekend blackout, earned-day overlap and inclusive 20-link sum."""
+    days = pd.bdate_range("2021-01-25", "2021-02-05").date.tolist()
+    calendar = trading_calendar(
+        pd.DataFrame(
+            {"session_date": days, "regular": True, "n_bars": 360, "last_hm_own_date": "16:59"}
+        )
+    )
+    saturday = Meeting(date(2021, 1, 30), 14 * 60, False, False, None)
+    beyond_extract = replace(saturday, day=date(2021, 2, 6))
+    assert statement_blackout(calendar, [saturday, beyond_extract]) == {
+        i: ["2021-01-30"] for i in range(3, 8)
+    }
+    assert not calendar.overlaps_eom(days[0], days[1])
+    assert calendar.overlaps_eom(days[1], days[2])
+    assert not calendar.overlaps_eom(days[4], days[5])
+
+    links = [math.nan, *map(float, range(1, ZT_TREND_SESSIONS + 2))]
+    trend = zt_trend_factor(pd.DataFrame({"link_pbps": links}))
+    assert math.isnan(float(trend.iloc[19]))
+    assert trend.iloc[20] == sum(links[1:21])
+    assert trend.iloc[21] == sum(links[2:22])
+    links[20] = math.nan
+    assert zt_trend_factor(pd.DataFrame({"link_pbps": links})).isna().all()
+
+
 def regime_factor(frame: pd.DataFrame) -> pd.DataFrame:
     """Compute the H2 decisions and correlations on a time-ordered history for assert_causal."""
     history: list[Pair] = []
@@ -1679,15 +2007,44 @@ def h2_probe(
     }
 
 
+def refinement_trend_probe(book: Book, calendar: Calendar, chosen: RefinementEvent) -> Json:
+    """Freeze the C2 trend and its long instruction under raw ZT future-bar changes."""
+    hold = chosen.holding
+    stop = calendar.index[hold.start]
+    days = calendar.days[stop - ZT_TREND_SESSIONS : stop + 2]
+    clock = clock_utc(hold.start, DAILY)
+
+    def snapshot(candidate: Book) -> tuple[float, bool]:
+        links, _ = zt_links(candidate, days)
+        move = float(zt_trend_factor(links).loc[clock])
+        return move, move > 0
+
+    move, long = snapshot(book)
+    assert long
+    assert math.isclose(move, chosen.zt_trend_pbps, abs_tol=1e-10)
+    count = corrupt_and_check(book, fomc1.bars_1m("ZT"), clock, {DAILY: set(days)}, snapshot)
+    return {
+        "event_date": hold.day.isoformat(),
+        "entry_clock_utc": clock.isoformat(),
+        "zt_20day_sum_pbps": move,
+        "side": int(long),
+        "bars_corrupted": count,
+    }
+
+
 def causal_checks(
     books: dict[str, Book],
     calendar: Calendar,
     h1: Sequence[H1Event],
     h2: Sequence[H2Event],
     observations: Sequence[PressSample],
+    *,
+    refinement_root: str,
+    refinement: RefinementEvent,
 ) -> Json:
     """Verify the clock fits and freeze H1 and H2 decisions against raw future-bar corruption."""
     synthetic_checks()
+    synthetic_round2_checks()
     bars = fomc1.bars_1m("ZN")
     targets_h1: dict[bool, H1Event] = {}
     for row in h1:
@@ -1707,14 +2064,26 @@ def causal_checks(
     )
     assert_causal(regime_factor, frame)
     meetings = [sample.event for sample in observations]
+    assert refinement.trade is not None
+    traded_bars = bars if refinement_root == "ZN" else fomc1.bars_1m(refinement_root)
+    refinement_entry = h1_probe(
+        books[refinement_root],
+        traded_bars,
+        H1Event(refinement.holding, (refinement.trade,), refinement.pnl),
+    )
     return {
         "synthetic_clock_notice_cost_and_sign": "passed",
+        "synthetic_blackout_overlap_and_zt_sum": "passed",
         "h2_regime_assert_causal": "passed",
         "h_f3_zt_trend_assert_causal": "passed",
         "h1_raw_future_bar_probes": [h1_probe(books["ZN"], bars, r) for r in targets_h1.values()],
         "h2_raw_future_bar_probes": [
             h2_probe(books["ZN"], bars, calendar, meetings, r) for r in targets_h2.values()
         ],
+        "refinement_raw_future_bar_probes": {
+            "zt_trend": refinement_trend_probe(books["ZT"], calendar, refinement),
+            "traded_contract_entry": refinement_entry,
+        },
         "held_fixed": "published schedule, dated specifications and prior-volume session roles",
     }
 
@@ -1772,6 +2141,8 @@ def analyze_h1(
     windows: Sequence[Window],
     *,
     releases: Sequence[tuple[pd.Timestamp, str]],
+    zt_returns: dict[date, float],
+    zt_gaps: dict[date, Missing],
 ) -> tuple[Json, list[H1Event], list[Json]]:
     """Run H1, its fixed falsifications, 35 secondary strategy cells and four contrasts."""
     primary, exclusions = h1_events(
@@ -1783,7 +2154,7 @@ def analyze_h1(
     event_map = {event.day: event for event in scheduled}
     tests, missing = h1_grid(books, calendar, [e for e in scheduled if windows[0].has(e.day)], dev)
     exclusions.extend(missing)
-    groups, missing, zt_history = conditioners(books["ZT"], calendar, event_map, dev)
+    groups, missing, zt_history = conditioners(calendar, event_map, dev, zt_returns, zt_gaps)
     exclusions.extend(missing)
     family = holm(tests + groups)
     later, missing = h1_events(
@@ -1816,6 +2187,10 @@ def analyze_h1(
             "kill_criteria": gates,
             "status": status(gates),
             "deflated_sharpe_best": deflated_sharpe(tests, family),
+            "concentration": {
+                name: concentration([r.holding.day for r in rows], [r.pnl.net_pbps for r in rows])
+                for name, rows in holds.items()
+            },
             "primary_events": {name: h1_rows(rows, calendar) for name, rows in holds.items()},
             "h_f3_inputs": [
                 {"event_date": day.isoformat(), "prior_20_trading_day_zt_return_pbps": move}
@@ -1969,7 +2344,7 @@ def audit_quality(
 
 
 def build_results(config: Path) -> Json:
-    """Recompute the registered hypotheses and all diagnostics using only the redacted sample."""
+    """Recompute the amended study and declared refinement using only the redacted sample."""
     manifest = fomc1.manifest()
     windows, holdout = read_windows(config, manifest)
     all_events = meeting_calendar(config / "calendars" / "fomc_events.csv")
@@ -1984,28 +2359,51 @@ def build_results(config: Path) -> Json:
     )
     calendar = trading_calendar(sessions)
     books, roll_audit = load_books(windows, scheduled, manifest)
+    last_meeting = max(calendar.index[e.day] for e in scheduled if e.day in calendar.index)
+    zt_returns, zt_gaps = zt_trend(books["ZT"], calendar, calendar.days[last_meeting - 2])
+    refinement, refinement_exclusions, probe = analyze_refinement(
+        books, calendar, scheduled, windows, zt_returns=zt_returns, zt_gaps=zt_gaps
+    )
     releases = load_bls(config / "events" / "us_bls_0830_2009_2026.csv")
     h1, multi_day, h1_exclusions = analyze_h1(
-        books, calendar, all_events, scheduled, windows, releases=releases
+        books,
+        calendar,
+        all_events,
+        scheduled,
+        windows,
+        releases=releases,
+        zt_returns=zt_returns,
+        zt_gaps=zt_gaps,
     )
     h2, press_events, observations, h2_exclusions = analyze_h2(books, calendar, press, windows)
     data_quality, degraded = audit_quality(config, windows, sessions)
-    checks = causal_checks(books, calendar, multi_day, press_events, observations)
+    checks = causal_checks(
+        books,
+        calendar,
+        multi_day,
+        press_events,
+        observations,
+        refinement_root=refinement["spec"]["root"],
+        refinement=probe,
+    )
     count_h1, count_conditions, count_h2 = (
         len(h1["secondary"]),
         len(h1["conditioners"]),
         len(h2["secondary"]),
     )
     assert (count_h1, count_conditions, count_h2) == (35, 4, 47)
+    count_refinement = refinement["n_variants_searched"]
+    assert 1 <= count_refinement <= 20
     return {
         "study": "FOMC-1",
         "version": "v1",
+        "round": 2,
         "status": h1["status"],
-        "n_variants_evaluated": count_h1 + count_conditions + count_h2,
+        "n_variants_evaluated": count_h1 + count_conditions + count_h2 + count_refinement,
         "variant_counts": {
             "h1_holm": count_h1 + count_conditions,
             "h2_holm": count_h2,
-            "exploratory_strategy_variants": 0,
+            "exploratory_strategy_variants": count_refinement,
             "nonfamily_sensitivity_settings": 4,
             "nonfamily_placebo_definitions": 2,
         },
@@ -2013,6 +2411,7 @@ def build_results(config: Path) -> Json:
         "manifest": manifest,
         "h1": h1,
         "h2": h2,
+        "round2_refinement": refinement,
         "calendar_counts": {
             w.name: {
                 "h1_scheduled": sum(w.has(e.day) for e in scheduled),
@@ -2033,7 +2432,7 @@ def build_results(config: Path) -> Json:
             ),
         },
         "exclusions": sorted(
-            [*exclusions, *h1_exclusions, *h2_exclusions],
+            [*exclusions, *h1_exclusions, *h2_exclusions, *refinement_exclusions],
             key=lambda row: (row["event_date"], row["analysis"], row.get("root", "")),
         ),
     }
@@ -2051,7 +2450,11 @@ def trial_row(
         "kind": kind,
         "window": window,
         "params": json.dumps(params or {}, sort_keys=True),
-        "n_obs": stats_row.get("n_events", stats_row.get("n")),
+        "n_obs": (
+            stats_row["n_traded"]
+            if signal == "FOMC-1 H2"
+            else stats_row.get("n_events", stats_row.get("n"))
+        ),
         "mean_net_pbps": stats_row.get("mean_net_pbps"),
         "mean_net_bp": stats_row.get("mean_net_bp"),
         "gap_net_pbps": stats_row.get("gap_net_pbps"),
@@ -2063,7 +2466,7 @@ def trial_row(
 
 
 def trial_ledger(results: Json) -> list[Json]:
-    """List all 86 tested hypotheses and the separate primary and robustness readings."""
+    """List the 86 registered tests, four refinement candidates and separate diagnostics."""
     first, second = results["h1"], results["h2"]
     families = {
         "FOMC-1 H1": [*first["secondary"], *first["conditioners"].values()],
@@ -2087,6 +2490,29 @@ def trial_ledger(results: Json) -> list[Json]:
             )
         stress = second["robustness"][window]["tick_cost_1_5x"]
         rows.append(trial_row("FOMC-1 H2", "tick_cost_1_5x", "robustness", window, stress))
+    refinement = results["round2_refinement"]
+    rows.extend(
+        trial_row(
+            "FOMC-1 H1",
+            candidate["id"],
+            "round2_exploratory",
+            "development",
+            candidate["development"],
+            params=candidate["parameters"],
+        )
+        for candidate in refinement["variants_searched"]
+    )
+    spec = refinement["spec"]
+    rows.append(
+        trial_row(
+            "FOMC-1 H1",
+            spec["id"],
+            "round2_exploratory",
+            "validation",
+            refinement["validation"],
+            params=spec,
+        )
+    )
     return rows
 
 
@@ -2156,10 +2582,25 @@ def render_figures(output: Path, results: Json) -> None:
             dates = [date.fromisoformat(row["event_date"]) for row in records]
             cumulative = np.cumsum([row["net_pbps"] for row in records])
             ax.axhline(0, color="#acb6bd", lw=0.8)
-            ax.step(dates, cumulative, where="post", color=color, lw=1.7)
-            ax.set(
-                title=f"{hypothesis.upper()} · {window} (n={len(records)})", xlabel="Meeting year"
-            )
+            ax.step(dates, cumulative, where="post", color=color, lw=1.7, label="ZN primary")
+            if hypothesis == "h1":
+                refine = results["round2_refinement"]
+                selected = refine["events"][window]
+                ax.step(
+                    [date.fromisoformat(r["event_date"]) for r in selected],
+                    np.cumsum([r["net_pbps"] for r in selected]),
+                    where="post",
+                    color="#434b55",
+                    lw=1.5,
+                    ls="--",
+                    label=f"{refine['spec']['root']} refinement",
+                )
+                ax.legend(frameon=False, fontsize=8, loc="best")
+                label = f"{len(records)} meetings"
+            else:
+                traded = results[hypothesis][window]["n_traded"]
+                label = f"{traded} trades / {len(records)} eligible"
+            ax.set(title=f"{hypothesis.upper()} · {window} ({label})", xlabel="Meeting year")
             if j == 0:
                 ax.set_ylabel("Cumulative net price bps")
             years = range(dates[0].year, dates[-1].year + 1, 2 if j == 0 else 1)

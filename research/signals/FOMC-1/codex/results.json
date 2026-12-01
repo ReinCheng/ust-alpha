@@ -1,12 +1,13 @@
 {
   "study": "FOMC-1",
   "version": "v1",
+  "round": 2,
   "status": "awaiting_holdout",
-  "n_variants_evaluated": 86,
+  "n_variants_evaluated": 90,
   "variant_counts": {
     "h1_holm": 39,
     "h2_holm": 47,
-    "exploratory_strategy_variants": 0,
+    "exploratory_strategy_variants": 4,
     "nonfamily_sensitivity_settings": 4,
     "nonfamily_placebo_definitions": 2
   },
@@ -1015,7 +1016,7 @@
         "mean_cost_pbps": 1.3551718191667634,
         "sd_net_pbps": 33.550479981852014,
         "raw_p": 0.02510016252323065,
-        "holm_p": 0.928706013359534
+        "holm_p": 0.9538061758827646
       },
       {
         "id": "H1/TN/T-1..T",
@@ -1075,7 +1076,7 @@
         "mean_cost_pbps": 1.3551718191667634,
         "sd_net_pbps": 39.63828218343368,
         "raw_p": 0.01675821713809385,
-        "holm_p": 0.6368122512475664
+        "holm_p": 0.6535704683856602
       },
       {
         "id": "H1/TN/T-1..T+1",
@@ -1706,58 +1707,58 @@
       "H-F3": {
         "id": "H-F3",
         "parameters": {
-          "feature": "prior 20 trading days ZT",
+          "feature": "sum of 20 one-session ZT returns",
           "threshold_pbps": 0,
-          "ends": "15:00 ET on the session before H1 entry"
+          "ends": "15:00 ET on the H1 entry session (T-2)"
         },
         "n_events": 65,
-        "nw_t": 2.7856339970781225,
+        "nw_t": 1.5603449792336996,
         "nw_lag": 3,
-        "gap_net_pbps": 45.920120995712644,
+        "gap_net_pbps": 33.17038137634507,
         "gap_ci95_pbps": [
-          12.978234301537235,
-          78.86200768988806
+          -9.311069070452177,
+          75.65183182314232
         ],
         "true": {
-          "n_events": 38,
-          "mean_net_pbps": 28.204608946439023,
-          "mean_net_bp": 4.476922054990322,
-          "median_net_bp": 5.654558778079838,
-          "median_net_pbps": 35.62372030190298,
-          "nw_t": 1.9515167582059478,
+          "n_events": 35,
+          "mean_net_pbps": 24.43950393730227,
+          "mean_net_bp": 3.879286339254328,
+          "median_net_bp": 5.329505329505329,
+          "median_net_pbps": 33.57588357588357,
+          "nw_t": 1.3703027267025627,
           "nw_lag": 3,
           "net_ci95_pbps": [
-            -1.0792626009900275,
-            57.488480493868074
+            -11.805806474177345,
+            60.684814348781885
           ],
-          "raw_p_greater": 0.02929848136794796,
-          "hit_rate": 0.6578947368421053,
-          "mean_gross_pbps": 29.629518643522523,
-          "gross_nw_t": 2.0494347724674538,
-          "mean_cost_pbps": 1.424909697083491,
-          "sd_net_pbps": 67.62746941435893
+          "raw_p_greater": 0.08978648617617338,
+          "hit_rate": 0.6571428571428571,
+          "mean_gross_pbps": 25.864761020376616,
+          "gross_nw_t": 1.4497328018517346,
+          "mean_cost_pbps": 1.4252570830743454,
+          "sd_net_pbps": 75.22999694641604
         },
         "false": {
-          "n_events": 27,
-          "mean_net_pbps": -17.71551204927362,
-          "mean_net_bp": -2.8119860395672416,
-          "median_net_bp": 0.36714455319106487,
-          "median_net_pbps": 2.3130106851037087,
-          "nw_t": -1.8943201211649552,
-          "nw_lag": 2,
+          "n_events": 30,
+          "mean_net_pbps": -8.730877439042802,
+          "mean_net_bp": -1.3858535617528258,
+          "median_net_bp": 0.3742889359030237,
+          "median_net_pbps": 2.358020296189049,
+          "nw_t": -0.8219773354903389,
+          "nw_lag": 3,
           "net_ci95_pbps": [
-            -36.938639191860474,
-            1.507615093313234
+            -30.454894110993834,
+            12.993139232908229
           ],
-          "raw_p_greater": 0.9653212372228639,
-          "hit_rate": 0.5185185185185185,
-          "mean_gross_pbps": -16.269102486303225,
-          "gross_nw_t": -1.7388795164350208,
-          "mean_cost_pbps": 1.4464095629703961,
-          "sd_net_pbps": 64.67294728250127
+          "raw_p_greater": 0.7911015242389997,
+          "hit_rate": 0.5333333333333333,
+          "mean_gross_pbps": -7.287023146317091,
+          "gross_nw_t": -0.6860881042168607,
+          "mean_cost_pbps": 1.4438542927257088,
+          "sd_net_pbps": 59.03003573527852
         },
-        "raw_p": 0.007048664905391031,
-        "holm_p": 0.2748979313102502
+        "raw_p": 0.12368812060918434,
+        "holm_p": 1.0
       },
       "H-F4": {
         "id": "H-F4",
@@ -2271,6 +2272,7 @@
     "deflated_sharpe_best": {
       "id": "H1/TN/T..T+1",
       "n_events": 24,
+      "n_trials": 39,
       "family_n": 39,
       "n_cell_sharpes": 35,
       "per_event_sharpe": 0.41595771842454804,
@@ -2279,7 +2281,63 @@
       "skew": -0.9137261872920923,
       "pearson_kurtosis": 3.497697651665091,
       "probability": 0.7659176147356105,
-      "holm_p": 0.6368122512475664
+      "holm_p": 0.6535704683856602
+    },
+    "concentration": {
+      "development": {
+        "median_net_pbps": 10.176531671858775,
+        "winsorized_5pct": {
+          "cutoffs_net_pbps": [
+            -89.80577143699361,
+            111.03875199690175
+          ],
+          "mean_net_pbps": 10.207773358790647,
+          "nw_t": 1.258525294056465
+        },
+        "largest_event": {
+          "event_date": "2011-08-09",
+          "net_pbps": 237.19557195571954,
+          "mean_without_net_pbps": 6.549006557144357,
+          "nw_t_without": 0.7995451204161277
+        },
+        "largest_absolute_event": {
+          "event_date": "2011-08-09",
+          "net_pbps": 237.19557195571954,
+          "mean_without_net_pbps": 6.549006557144357,
+          "nw_t_without": 0.7995451204161277
+        },
+        "leave_one_out_nw_t_range": [
+          0.7995451204161277,
+          1.3678722534637944
+        ]
+      },
+      "validation": {
+        "median_net_pbps": 16.527346548841653,
+        "winsorized_5pct": {
+          "cutoffs_net_pbps": [
+            -68.84315945490461,
+            103.06673168731956
+          ],
+          "mean_net_pbps": 12.643060535281961,
+          "nw_t": 1.2037594249207342
+        },
+        "largest_event": {
+          "event_date": "2020-06-10",
+          "net_pbps": 124.98862084660901,
+          "mean_without_net_pbps": 7.327045709053795,
+          "nw_t_without": 0.7062537844761771
+        },
+        "largest_absolute_event": {
+          "event_date": "2022-09-21",
+          "net_pbps": -143.66120218579235,
+          "mean_without_net_pbps": 16.282039810133842,
+          "nw_t_without": 1.4189834890986275
+        },
+        "leave_one_out_nw_t_range": [
+          0.6373261729194947,
+          1.4189834890986275
+        ]
+      }
     },
     "primary_events": {
       "development": [
@@ -3490,307 +3548,307 @@
     "h_f3_inputs": [
       {
         "event_date": "2010-08-10",
-        "prior_20_trading_day_zt_return_pbps": 17.136736879679315
+        "prior_20_trading_day_zt_return_pbps": 24.99914978884228
       },
       {
         "event_date": "2010-09-21",
-        "prior_20_trading_day_zt_return_pbps": 4.2747221430583515
+        "prior_20_trading_day_zt_return_pbps": 2.1727693325906374
       },
       {
         "event_date": "2010-11-03",
-        "prior_20_trading_day_zt_return_pbps": 21.353833013022516
+        "prior_20_trading_day_zt_return_pbps": 19.92077336938381
       },
       {
         "event_date": "2010-12-14",
-        "prior_20_trading_day_zt_return_pbps": -38.44165788852716
+        "prior_20_trading_day_zt_return_pbps": -24.1826962044617
       },
       {
         "event_date": "2011-01-26",
-        "prior_20_trading_day_zt_return_pbps": 13.584042325018864
+        "prior_20_trading_day_zt_return_pbps": 20.810122370067067
       },
       {
         "event_date": "2011-03-15",
-        "prior_20_trading_day_zt_return_pbps": 44.444098474341054
+        "prior_20_trading_day_zt_return_pbps": 57.30511287945651
       },
       {
         "event_date": "2011-04-27",
-        "prior_20_trading_day_zt_return_pbps": 15.019310542125908
+        "prior_20_trading_day_zt_return_pbps": 30.797196423529996
       },
       {
         "event_date": "2011-06-22",
-        "prior_20_trading_day_zt_return_pbps": 34.932317040901054
+        "prior_20_trading_day_zt_return_pbps": 32.761680371040626
       },
       {
         "event_date": "2011-08-09",
-        "prior_20_trading_day_zt_return_pbps": 42.750267189166635
+        "prior_20_trading_day_zt_return_pbps": 23.468072336372316
       },
       {
         "event_date": "2011-09-21",
-        "prior_20_trading_day_zt_return_pbps": 1.417333952065114
+        "prior_20_trading_day_zt_return_pbps": 6.38523326990462
       },
       {
         "event_date": "2011-11-02",
-        "prior_20_trading_day_zt_return_pbps": -3.547608911588229
+        "prior_20_trading_day_zt_return_pbps": -0.6975310543641404
       },
       {
         "event_date": "2011-12-13",
-        "prior_20_trading_day_zt_return_pbps": 3.540472043646048
+        "prior_20_trading_day_zt_return_pbps": 3.5470584721332363
       },
       {
         "event_date": "2012-01-25",
-        "prior_20_trading_day_zt_return_pbps": 2.125247945590214
+        "prior_20_trading_day_zt_return_pbps": 5.673252912766014
       },
       {
         "event_date": "2012-03-13",
-        "prior_20_trading_day_zt_return_pbps": -8.502801828135231
+        "prior_20_trading_day_zt_return_pbps": -9.213224004577485
       },
       {
         "event_date": "2012-04-25",
-        "prior_20_trading_day_zt_return_pbps": 24.154589371978563
+        "prior_20_trading_day_zt_return_pbps": 23.42173449366712
       },
       {
         "event_date": "2012-06-20",
-        "prior_20_trading_day_zt_return_pbps": 2.83517006295142
+        "prior_20_trading_day_zt_return_pbps": 0.7113812197580429
       },
       {
         "event_date": "2012-08-01",
-        "prior_20_trading_day_zt_return_pbps": 11.35154310038855
+        "prior_20_trading_day_zt_return_pbps": 18.441575326705838
       },
       {
         "event_date": "2012-09-13",
-        "prior_20_trading_day_zt_return_pbps": -0.00015072675108029898
+        "prior_20_trading_day_zt_return_pbps": -1.409446467656997
       },
       {
         "event_date": "2012-10-24",
-        "prior_20_trading_day_zt_return_pbps": -5.671747607233213
+        "prior_20_trading_day_zt_return_pbps": -7.797298638593387
       },
       {
         "event_date": "2012-12-12",
-        "prior_20_trading_day_zt_return_pbps": 2.83537127423239
+        "prior_20_trading_day_zt_return_pbps": 4.962628176728707
       },
       {
         "event_date": "2013-01-30",
-        "prior_20_trading_day_zt_return_pbps": -3.544842254522562
+        "prior_20_trading_day_zt_return_pbps": -7.086519371840753
       },
       {
         "event_date": "2013-03-20",
-        "prior_20_trading_day_zt_return_pbps": 2.835270768357656
+        "prior_20_trading_day_zt_return_pbps": 3.545947840911541
       },
       {
         "event_date": "2013-05-01",
-        "prior_20_trading_day_zt_return_pbps": 6.378454996458505
+        "prior_20_trading_day_zt_return_pbps": 7.086268605150684
       },
       {
         "event_date": "2013-06-19",
-        "prior_20_trading_day_zt_return_pbps": -3.5370524734967823
+        "prior_20_trading_day_zt_return_pbps": 0.7223029545006887
       },
       {
         "event_date": "2013-07-31",
-        "prior_20_trading_day_zt_return_pbps": 12.783183012567978
+        "prior_20_trading_day_zt_return_pbps": 13.495583437150845
       },
       {
         "event_date": "2013-09-18",
-        "prior_20_trading_day_zt_return_pbps": -10.658721722982545
+        "prior_20_trading_day_zt_return_pbps": -0.672592153027157
       },
       {
         "event_date": "2013-10-30",
-        "prior_20_trading_day_zt_return_pbps": 6.3861491520667
+        "prior_20_trading_day_zt_return_pbps": 3.5568769395184763
       },
       {
         "event_date": "2013-12-18",
-        "prior_20_trading_day_zt_return_pbps": -8.520289386447777
+        "prior_20_trading_day_zt_return_pbps": -9.939242000109418
       },
       {
         "event_date": "2014-01-29",
-        "prior_20_trading_day_zt_return_pbps": 9.95307834494863
+        "prior_20_trading_day_zt_return_pbps": 11.38849112019421
       },
       {
         "event_date": "2014-03-19",
-        "prior_20_trading_day_zt_return_pbps": -0.7207113666607423
+        "prior_20_trading_day_zt_return_pbps": -4.976119608500501
       },
       {
         "event_date": "2014-04-30",
-        "prior_20_trading_day_zt_return_pbps": 15.66170712607784
+        "prior_20_trading_day_zt_return_pbps": 15.66336759317889
       },
       {
         "event_date": "2014-06-18",
-        "prior_20_trading_day_zt_return_pbps": -14.235331138323648
+        "prior_20_trading_day_zt_return_pbps": -16.375647674426013
       },
       {
         "event_date": "2014-07-30",
-        "prior_20_trading_day_zt_return_pbps": -4.982206405688139
+        "prior_20_trading_day_zt_return_pbps": -7.108259684850548
       },
       {
         "event_date": "2014-09-17",
-        "prior_20_trading_day_zt_return_pbps": -18.523255528627438
+        "prior_20_trading_day_zt_return_pbps": -14.951925465951435
       },
       {
         "event_date": "2014-10-29",
-        "prior_20_trading_day_zt_return_pbps": 39.2492685363588
+        "prior_20_trading_day_zt_return_pbps": 47.757553339081326
       },
       {
         "event_date": "2014-12-17",
-        "prior_20_trading_day_zt_return_pbps": 7.095553200977545
+        "prior_20_trading_day_zt_return_pbps": -2.137228607579794
       },
       {
         "event_date": "2015-01-28",
-        "prior_20_trading_day_zt_return_pbps": 50.08227802818954
+        "prior_20_trading_day_zt_return_pbps": 45.713105485384546
       },
       {
         "event_date": "2015-03-18",
-        "prior_20_trading_day_zt_return_pbps": 9.275331409965837
+        "prior_20_trading_day_zt_return_pbps": 10.030799710908175
       },
       {
         "event_date": "2015-04-29",
-        "prior_20_trading_day_zt_return_pbps": 24.983938896423474
+        "prior_20_trading_day_zt_return_pbps": 15.694851631368154
       },
       {
         "event_date": "2015-06-17",
-        "prior_20_trading_day_zt_return_pbps": -27.819009369184357
+        "prior_20_trading_day_zt_return_pbps": -24.246263114430253
       },
       {
         "event_date": "2015-07-29",
-        "prior_20_trading_day_zt_return_pbps": 5.713877580175719
+        "prior_20_trading_day_zt_return_pbps": 17.911318787392066
       },
       {
         "event_date": "2015-09-17",
-        "prior_20_trading_day_zt_return_pbps": 10.000003368555443
+        "prior_20_trading_day_zt_return_pbps": -7.828297481232079
       },
       {
         "event_date": "2015-10-28",
-        "prior_20_trading_day_zt_return_pbps": 10.708166761852489
+        "prior_20_trading_day_zt_return_pbps": 5.740178431302231
       },
       {
         "event_date": "2016-01-27",
-        "prior_20_trading_day_zt_return_pbps": 38.09934584141806
+        "prior_20_trading_day_zt_return_pbps": 40.2051171779516
       },
       {
         "event_date": "2016-03-16",
-        "prior_20_trading_day_zt_return_pbps": -70.54826602475251
+        "prior_20_trading_day_zt_return_pbps": -57.923084118052174
       },
       {
         "event_date": "2016-04-27",
-        "prior_20_trading_day_zt_return_pbps": 15.763829177408706
+        "prior_20_trading_day_zt_return_pbps": 9.339874869789618
       },
       {
         "event_date": "2016-06-15",
-        "prior_20_trading_day_zt_return_pbps": 12.932841568302766
+        "prior_20_trading_day_zt_return_pbps": 17.28681121422828
       },
       {
         "event_date": "2016-07-27",
-        "prior_20_trading_day_zt_return_pbps": 8.580622095100132
+        "prior_20_trading_day_zt_return_pbps": -22.82415364257533
       },
       {
         "event_date": "2016-09-21",
-        "prior_20_trading_day_zt_return_pbps": -13.56882543057103
+        "prior_20_trading_day_zt_return_pbps": -4.967428911963102
       },
       {
         "event_date": "2016-11-02",
-        "prior_20_trading_day_zt_return_pbps": -16.449721069946577
+        "prior_20_trading_day_zt_return_pbps": -7.867338460885945
       },
       {
         "event_date": "2016-12-14",
-        "prior_20_trading_day_zt_return_pbps": -34.41296466435983
+        "prior_20_trading_day_zt_return_pbps": -29.43302265831441
       },
       {
         "event_date": "2017-02-01",
-        "prior_20_trading_day_zt_return_pbps": 15.160265665599137
+        "prior_20_trading_day_zt_return_pbps": 7.242297179318191
       },
       {
         "event_date": "2017-03-15",
-        "prior_20_trading_day_zt_return_pbps": -22.408145915977506
+        "prior_20_trading_day_zt_return_pbps": -23.131908145510316
       },
       {
         "event_date": "2017-05-03",
-        "prior_20_trading_day_zt_return_pbps": 10.832671336751254
+        "prior_20_trading_day_zt_return_pbps": 4.351214000355032
       },
       {
         "event_date": "2017-07-26",
-        "prior_20_trading_day_zt_return_pbps": 2.8899645979385546
+        "prior_20_trading_day_zt_return_pbps": -0.7116238813191753
       },
       {
         "event_date": "2017-09-20",
-        "prior_20_trading_day_zt_return_pbps": -10.117950821020294
+        "prior_20_trading_day_zt_return_pbps": -10.82658480236857
       },
       {
         "event_date": "2017-11-01",
-        "prior_20_trading_day_zt_return_pbps": -16.660630206447593
+        "prior_20_trading_day_zt_return_pbps": -10.137299979665128
       },
       {
         "event_date": "2017-12-13",
-        "prior_20_trading_day_zt_return_pbps": -27.592993846069504
+        "prior_20_trading_day_zt_return_pbps": -26.18043409916793
       },
       {
         "event_date": "2018-01-31",
-        "prior_20_trading_day_zt_return_pbps": -36.48836021309276
+        "prior_20_trading_day_zt_return_pbps": -34.357664065255925
       },
       {
         "event_date": "2018-03-21",
-        "prior_20_trading_day_zt_return_pbps": -2.9336266960044988
+        "prior_20_trading_day_zt_return_pbps": -3.650843762146849
       },
       {
         "event_date": "2018-05-02",
-        "prior_20_trading_day_zt_return_pbps": -25.722054824722782
+        "prior_20_trading_day_zt_return_pbps": -32.35150788870878
       },
       {
         "event_date": "2018-06-13",
-        "prior_20_trading_day_zt_return_pbps": 8.093040324053113
+        "prior_20_trading_day_zt_return_pbps": 3.735921277842687
       },
       {
         "event_date": "2018-08-01",
-        "prior_20_trading_day_zt_return_pbps": -23.600560513308277
+        "prior_20_trading_day_zt_return_pbps": -22.876604009747595
       },
       {
         "event_date": "2018-11-08",
-        "prior_20_trading_day_zt_return_pbps": -4.440892098500626e-12
+        "prior_20_trading_day_zt_return_pbps": -1.4585931020056009
       },
       {
         "event_date": "2018-12-19",
-        "prior_20_trading_day_zt_return_pbps": 29.658960564085124
+        "prior_20_trading_day_zt_return_pbps": 34.07343090725277
       }
     ]
   },
   "h2": {
     "development": {
       "n_events": 32,
-      "mean_net_pbps": 3.5991647096087243,
-      "mean_net_bp": 0.5712959856521785,
-      "median_net_bp": 0.08290842764166977,
-      "median_net_pbps": 0.5223230941425195,
-      "nw_t": 1.5131811219792404,
-      "nw_lag": 3,
+      "mean_net_pbps": 4.429741181056892,
+      "mean_net_bp": 0.7031335208026813,
+      "median_net_bp": 1.4916702934788844,
+      "median_net_pbps": 9.39752284891697,
+      "nw_t": 1.1598353503435253,
+      "nw_lag": 2,
       "net_ci95_pbps": [
-        -1.2519034899740107,
-        8.45023290919146
+        -3.4362224993943355,
+        12.29570486150812
       ],
-      "raw_p_greater": 0.07018152721226925,
-      "hit_rate": 0.5,
-      "mean_gross_pbps": 4.769045493836603,
-      "gross_nw_t": 1.9785012535865896,
-      "mean_cost_pbps": 1.1698807842278778,
-      "sd_net_pbps": 22.44753413352676,
+      "raw_p_greater": 0.12853664347713598,
+      "hit_rate": 0.6153846153846154,
+      "mean_gross_pbps": 5.869594453952742,
+      "gross_nw_t": 1.5364739063081623,
+      "mean_cost_pbps": 1.4398532728958495,
+      "sd_net_pbps": 24.919859742913445,
       "n_traded": 26,
       "n_follow": 22,
       "n_fade": 4,
       "n_flat": 6,
-      "per_trade": {
-        "n_events": 26,
-        "mean_net_pbps": 4.429741181056892,
-        "mean_net_bp": 0.7031335208026813,
-        "median_net_bp": 1.4916702934788844,
-        "median_net_pbps": 9.39752284891697,
-        "nw_t": 1.1598353503435253,
-        "nw_lag": 2,
+      "per_eligible": {
+        "n_events": 32,
+        "mean_net_pbps": 3.5991647096087243,
+        "mean_net_bp": 0.5712959856521785,
+        "median_net_bp": 0.08290842764166977,
+        "median_net_pbps": 0.5223230941425195,
+        "nw_t": 1.5131811219792404,
+        "nw_lag": 3,
         "net_ci95_pbps": [
-          -3.4362224993943355,
-          12.29570486150812
+          -1.2519034899740107,
+          8.45023290919146
         ],
-        "raw_p_greater": 0.12853664347713598,
-        "hit_rate": 0.6153846153846154,
-        "mean_gross_pbps": 5.869594453952742,
-        "gross_nw_t": 1.5364739063081623,
-        "mean_cost_pbps": 1.4398532728958495,
-        "sd_net_pbps": 24.919859742913445
+        "raw_p_greater": 0.07018152721226925,
+        "hit_rate": 0.5,
+        "mean_gross_pbps": 4.769045493836603,
+        "gross_nw_t": 1.9785012535865896,
+        "mean_cost_pbps": 1.1698807842278778,
+        "sd_net_pbps": 22.44753413352676
       }
     },
     "validation": {
@@ -3815,7 +3873,7 @@
       "n_follow": 23,
       "n_fade": 8,
       "n_flat": 0,
-      "per_trade": {
+      "per_eligible": {
         "n_events": 31,
         "mean_net_pbps": -2.4205951856045553,
         "mean_net_bp": -0.38422145803246915,
@@ -3979,7 +4037,7 @@
           "n_follow": 32,
           "n_fade": 0,
           "n_flat": 0,
-          "per_trade": {
+          "per_eligible": {
             "n_events": 32,
             "mean_net_pbps": 4.085218084303793,
             "mean_net_bp": 0.6484473149688561,
@@ -4021,7 +4079,7 @@
           "n_follow": 31,
           "n_fade": 0,
           "n_flat": 0,
-          "per_trade": {
+          "per_eligible": {
             "n_events": 31,
             "mean_net_pbps": -7.041043421767076,
             "mean_net_bp": -1.117625939963028,
@@ -4065,7 +4123,7 @@
           "n_follow": 0,
           "n_fade": 32,
           "n_flat": 0,
-          "per_trade": {
+          "per_eligible": {
             "n_events": 32,
             "mean_net_pbps": -6.955177137969135,
             "mean_net_bp": -1.1039963711062115,
@@ -4107,7 +4165,7 @@
           "n_follow": 0,
           "n_fade": 31,
           "n_flat": 0,
-          "per_trade": {
+          "per_eligible": {
             "n_events": 31,
             "mean_net_pbps": 4.20831400961069,
             "mean_net_bp": 0.6679863507318556,
@@ -4141,46 +4199,46 @@
           "regime_label_minutes": 60
         },
         "n_events": 32,
-        "mean_net_pbps": -0.21450673371182216,
-        "mean_net_bp": -0.11289828090095894,
-        "median_net_bp": 0.0,
-        "median_net_pbps": 0.0,
-        "nw_t": -0.25879434337393337,
-        "nw_lag": 3,
+        "mean_net_pbps": -0.2640082876453196,
+        "mean_net_bp": -0.13895173033964175,
+        "median_net_bp": 0.3178935347006478,
+        "median_net_pbps": 0.6039977159312307,
+        "nw_t": -0.2451417853609607,
+        "nw_lag": 2,
         "net_ci95_pbps": [
-          -1.904997190513284,
-          1.47598372308964
+          -2.4820522080291543,
+          1.954035632738515
         ],
-        "raw_p_greater": 0.6012476918424616,
-        "hit_rate": 0.4375,
-        "mean_gross_pbps": 0.4515123801351395,
-        "gross_nw_t": 0.5372587871507141,
-        "mean_cost_pbps": 0.6660191138469618,
-        "sd_net_pbps": 4.526629832134193,
+        "raw_p_greater": 0.5958261139754166,
+        "hit_rate": 0.5384615384615384,
+        "mean_gross_pbps": 0.5557075447817101,
+        "gross_nw_t": 0.513884010716938,
+        "mean_cost_pbps": 0.8197158324270297,
+        "sd_net_pbps": 5.039293273543227,
         "n_traded": 26,
         "n_follow": 25,
         "n_fade": 1,
         "n_flat": 6,
-        "per_trade": {
-          "n_events": 26,
-          "mean_net_pbps": -0.2640082876453196,
-          "mean_net_bp": -0.13895173033964175,
-          "median_net_bp": 0.3178935347006478,
-          "median_net_pbps": 0.6039977159312307,
-          "nw_t": -0.2451417853609607,
-          "nw_lag": 2,
+        "per_eligible": {
+          "n_events": 32,
+          "mean_net_pbps": -0.21450673371182216,
+          "mean_net_bp": -0.11289828090095894,
+          "median_net_bp": 0.0,
+          "median_net_pbps": 0.0,
+          "nw_t": -0.25879434337393337,
+          "nw_lag": 3,
           "net_ci95_pbps": [
-            -2.4820522080291543,
-            1.954035632738515
+            -1.904997190513284,
+            1.47598372308964
           ],
-          "raw_p_greater": 0.5958261139754166,
-          "hit_rate": 0.5384615384615384,
-          "mean_gross_pbps": 0.5557075447817101,
-          "gross_nw_t": 0.513884010716938,
-          "mean_cost_pbps": 0.8197158324270297,
-          "sd_net_pbps": 5.039293273543227
+          "raw_p_greater": 0.6012476918424616,
+          "hit_rate": 0.4375,
+          "mean_gross_pbps": 0.4515123801351395,
+          "gross_nw_t": 0.5372587871507141,
+          "mean_cost_pbps": 0.6660191138469618,
+          "sd_net_pbps": 4.526629832134193
         },
-        "raw_p": 0.6012476918424616,
+        "raw_p": 0.5958261139754166,
         "holm_p": 1.0
       },
       {
@@ -4194,46 +4252,46 @@
           "regime_label_minutes": 60
         },
         "n_events": 32,
-        "mean_net_pbps": 0.3243302323903214,
-        "mean_net_bp": 0.17070012231069553,
-        "median_net_bp": 0.0,
-        "median_net_pbps": 0.0,
-        "nw_t": 0.35260260793329007,
-        "nw_lag": 3,
+        "mean_net_pbps": 0.39917567063424164,
+        "mean_net_bp": 0.21009245822854827,
+        "median_net_bp": 1.0688163039545884,
+        "median_net_pbps": 2.030750977513718,
+        "nw_t": 0.33945795634930054,
+        "nw_lag": 2,
         "net_ci95_pbps": [
-          -1.5516509859847818,
-          2.2003114507654247
+          -2.0226785461112873,
+          2.8210298873797703
         ],
-        "raw_p_greater": 0.36338626753934317,
-        "hit_rate": 0.46875,
-        "mean_gross_pbps": 0.9903493462372829,
-        "gross_nw_t": 1.0522018699901896,
-        "mean_cost_pbps": 0.6660191138469618,
-        "sd_net_pbps": 4.868247658974839,
+        "raw_p_greater": 0.3685499892079137,
+        "hit_rate": 0.5769230769230769,
+        "mean_gross_pbps": 1.218891503061271,
+        "gross_nw_t": 1.0320973488702574,
+        "mean_cost_pbps": 0.8197158324270297,
+        "sd_net_pbps": 5.418184584948748,
         "n_traded": 26,
         "n_follow": 25,
         "n_fade": 1,
         "n_flat": 6,
-        "per_trade": {
-          "n_events": 26,
-          "mean_net_pbps": 0.39917567063424164,
-          "mean_net_bp": 0.21009245822854827,
-          "median_net_bp": 1.0688163039545884,
-          "median_net_pbps": 2.030750977513718,
-          "nw_t": 0.33945795634930054,
-          "nw_lag": 2,
+        "per_eligible": {
+          "n_events": 32,
+          "mean_net_pbps": 0.3243302323903214,
+          "mean_net_bp": 0.17070012231069553,
+          "median_net_bp": 0.0,
+          "median_net_pbps": 0.0,
+          "nw_t": 0.35260260793329007,
+          "nw_lag": 3,
           "net_ci95_pbps": [
-            -2.0226785461112873,
-            2.8210298873797703
+            -1.5516509859847818,
+            2.2003114507654247
           ],
-          "raw_p_greater": 0.3685499892079137,
-          "hit_rate": 0.5769230769230769,
-          "mean_gross_pbps": 1.218891503061271,
-          "gross_nw_t": 1.0320973488702574,
-          "mean_cost_pbps": 0.8197158324270297,
-          "sd_net_pbps": 5.418184584948748
+          "raw_p_greater": 0.36338626753934317,
+          "hit_rate": 0.46875,
+          "mean_gross_pbps": 0.9903493462372829,
+          "gross_nw_t": 1.0522018699901896,
+          "mean_cost_pbps": 0.6660191138469618,
+          "sd_net_pbps": 4.868247658974839
         },
-        "raw_p": 0.36338626753934317,
+        "raw_p": 0.3685499892079137,
         "holm_p": 1.0
       },
       {
@@ -4247,46 +4305,46 @@
           "regime_label_minutes": 60
         },
         "n_events": 32,
-        "mean_net_pbps": 0.4843550928267669,
-        "mean_net_bp": 0.25492373306671945,
-        "median_net_bp": 0.16004389775481276,
-        "median_net_pbps": 0.3040834057341442,
-        "nw_t": 0.49064260601870546,
-        "nw_lag": 3,
+        "mean_net_pbps": 0.5961293450175594,
+        "mean_net_bp": 0.31375228685134704,
+        "median_net_bp": 0.8758856488774878,
+        "median_net_pbps": 1.6641827328672265,
+        "nw_t": 0.482255810791644,
+        "nw_lag": 2,
         "net_ci95_pbps": [
-          -1.5290222872312347,
-          2.4977324728847687
+          -1.9497215105186925,
+          3.141980200553811
         ],
-        "raw_p_greater": 0.31356723256959607,
-        "hit_rate": 0.5,
-        "mean_gross_pbps": 1.1503742066737286,
-        "gross_nw_t": 1.1409749712112682,
-        "mean_cost_pbps": 0.6660191138469618,
-        "sd_net_pbps": 5.200472849991321,
+        "raw_p_greater": 0.31690987665223513,
+        "hit_rate": 0.6153846153846154,
+        "mean_gross_pbps": 1.4158451774445893,
+        "gross_nw_t": 1.141775355998339,
+        "mean_cost_pbps": 0.8197158324270297,
+        "sd_net_pbps": 5.785015208494948,
         "n_traded": 26,
         "n_follow": 25,
         "n_fade": 1,
         "n_flat": 6,
-        "per_trade": {
-          "n_events": 26,
-          "mean_net_pbps": 0.5961293450175594,
-          "mean_net_bp": 0.31375228685134704,
-          "median_net_bp": 0.8758856488774878,
-          "median_net_pbps": 1.6641827328672265,
-          "nw_t": 0.482255810791644,
-          "nw_lag": 2,
+        "per_eligible": {
+          "n_events": 32,
+          "mean_net_pbps": 0.4843550928267669,
+          "mean_net_bp": 0.25492373306671945,
+          "median_net_bp": 0.16004389775481276,
+          "median_net_pbps": 0.3040834057341442,
+          "nw_t": 0.49064260601870546,
+          "nw_lag": 3,
           "net_ci95_pbps": [
-            -1.9497215105186925,
-            3.141980200553811
+            -1.5290222872312347,
+            2.4977324728847687
           ],
-          "raw_p_greater": 0.31690987665223513,
-          "hit_rate": 0.6153846153846154,
-          "mean_gross_pbps": 1.4158451774445893,
-          "gross_nw_t": 1.141775355998339,
-          "mean_cost_pbps": 0.8197158324270297,
-          "sd_net_pbps": 5.785015208494948
+          "raw_p_greater": 0.31356723256959607,
+          "hit_rate": 0.5,
+          "mean_gross_pbps": 1.1503742066737286,
+          "gross_nw_t": 1.1409749712112682,
+          "mean_cost_pbps": 0.6660191138469618,
+          "sd_net_pbps": 5.200472849991321
         },
-        "raw_p": 0.31356723256959607,
+        "raw_p": 0.31690987665223513,
         "holm_p": 1.0
       },
       {
@@ -4300,46 +4358,46 @@
           "regime_label_minutes": null
         },
         "n_events": 32,
-        "mean_net_pbps": -0.05280832163003579,
-        "mean_net_bp": -0.02779385348949248,
-        "median_net_bp": -0.029948974434806697,
-        "median_net_pbps": -0.05690305142613272,
-        "nw_t": -0.07355398182298413,
+        "mean_net_pbps": -0.054511815876165895,
+        "mean_net_bp": -0.028690429408508352,
+        "median_net_bp": -0.059897948869613395,
+        "median_net_pbps": -0.11380610285226544,
+        "nw_t": -0.07318000682586473,
         "nw_lag": 3,
         "net_ci95_pbps": [
-          -1.5170836657614286,
-          1.4114670225013568
+          -1.5758013720765132,
+          1.4667777403241813
         ],
-        "raw_p_greater": 0.5290810727284877,
-        "hit_rate": 0.46875,
-        "mean_gross_pbps": 0.7419368881782398,
-        "gross_nw_t": 1.0195618937482227,
-        "mean_cost_pbps": 0.7947452098082756,
-        "sd_net_pbps": 4.523139058191245,
+        "raw_p_greater": 0.5289256866867047,
+        "hit_rate": 0.4838709677419355,
+        "mean_gross_pbps": 0.7658703361839895,
+        "gross_nw_t": 1.021581044639803,
+        "mean_cost_pbps": 0.8203821520601556,
+        "sd_net_pbps": 4.597896317717069,
         "n_traded": 31,
         "n_follow": 31,
         "n_fade": 0,
         "n_flat": 1,
-        "per_trade": {
-          "n_events": 31,
-          "mean_net_pbps": -0.054511815876165895,
-          "mean_net_bp": -0.028690429408508352,
-          "median_net_bp": -0.059897948869613395,
-          "median_net_pbps": -0.11380610285226544,
-          "nw_t": -0.07318000682586473,
+        "per_eligible": {
+          "n_events": 32,
+          "mean_net_pbps": -0.05280832163003579,
+          "mean_net_bp": -0.02779385348949248,
+          "median_net_bp": -0.029948974434806697,
+          "median_net_pbps": -0.05690305142613272,
+          "nw_t": -0.07355398182298413,
           "nw_lag": 3,
           "net_ci95_pbps": [
-            -1.5758013720765132,
-            1.4667777403241813
+            -1.5170836657614286,
+            1.4114670225013568
           ],
-          "raw_p_greater": 0.5289256866867047,
-          "hit_rate": 0.4838709677419355,
-          "mean_gross_pbps": 0.7658703361839895,
-          "gross_nw_t": 1.021581044639803,
-          "mean_cost_pbps": 0.8203821520601556,
-          "sd_net_pbps": 4.597896317717069
+          "raw_p_greater": 0.5290810727284877,
+          "hit_rate": 0.46875,
+          "mean_gross_pbps": 0.7419368881782398,
+          "gross_nw_t": 1.0195618937482227,
+          "mean_cost_pbps": 0.7947452098082756,
+          "sd_net_pbps": 4.523139058191245
         },
-        "raw_p": 0.5290810727284877,
+        "raw_p": 0.5289256866867047,
         "holm_p": 1.0
       },
       {
@@ -4353,46 +4411,46 @@
           "regime_label_minutes": null
         },
         "n_events": 32,
-        "mean_net_pbps": 0.8200494418617736,
-        "mean_net_bp": 0.43160496940093374,
-        "median_net_bp": 0.8751769451186859,
-        "median_net_pbps": 1.6628361957255033,
-        "nw_t": 1.0388632355505016,
+        "mean_net_pbps": 0.8465026496637665,
+        "mean_net_bp": 0.44552771034935085,
+        "median_net_bp": 1.0615274782368178,
+        "median_net_pbps": 2.0169022086499537,
+        "nw_t": 1.0398954163071088,
         "nw_lag": 3,
         "net_ci95_pbps": [
-          -0.7898851541013661,
-          2.429984037824913
+          -0.8159616890421647,
+          2.5089669883696977
         ],
-        "raw_p_greater": 0.15345188756173733,
-        "hit_rate": 0.53125,
-        "mean_gross_pbps": 1.6147946516700493,
-        "gross_nw_t": 2.0157734024133984,
-        "mean_cost_pbps": 0.7947452098082756,
-        "sd_net_pbps": 4.727787898157608,
+        "raw_p_greater": 0.153348652601237,
+        "hit_rate": 0.5483870967741935,
+        "mean_gross_pbps": 1.6668848017239217,
+        "gross_nw_t": 2.0338672430778253,
+        "mean_cost_pbps": 0.8203821520601556,
+        "sd_net_pbps": 4.8035304956651075,
         "n_traded": 31,
         "n_follow": 31,
         "n_fade": 0,
         "n_flat": 1,
-        "per_trade": {
-          "n_events": 31,
-          "mean_net_pbps": 0.8465026496637665,
-          "mean_net_bp": 0.44552771034935085,
-          "median_net_bp": 1.0615274782368178,
-          "median_net_pbps": 2.0169022086499537,
-          "nw_t": 1.0398954163071088,
+        "per_eligible": {
+          "n_events": 32,
+          "mean_net_pbps": 0.8200494418617736,
+          "mean_net_bp": 0.43160496940093374,
+          "median_net_bp": 0.8751769451186859,
+          "median_net_pbps": 1.6628361957255033,
+          "nw_t": 1.0388632355505016,
           "nw_lag": 3,
           "net_ci95_pbps": [
-            -0.8159616890421647,
-            2.5089669883696977
+            -0.7898851541013661,
+            2.429984037824913
           ],
-          "raw_p_greater": 0.153348652601237,
-          "hit_rate": 0.5483870967741935,
-          "mean_gross_pbps": 1.6668848017239217,
-          "gross_nw_t": 2.0338672430778253,
-          "mean_cost_pbps": 0.8203821520601556,
-          "sd_net_pbps": 4.8035304956651075
+          "raw_p_greater": 0.15345188756173733,
+          "hit_rate": 0.53125,
+          "mean_gross_pbps": 1.6147946516700493,
+          "gross_nw_t": 2.0157734024133984,
+          "mean_cost_pbps": 0.7947452098082756,
+          "sd_net_pbps": 4.727787898157608
         },
-        "raw_p": 0.15345188756173733,
+        "raw_p": 0.153348652601237,
         "holm_p": 1.0
       },
       {
@@ -4406,46 +4464,46 @@
           "regime_label_minutes": null
         },
         "n_events": 32,
-        "mean_net_pbps": 1.0913639204921588,
-        "mean_net_bp": 0.5744020634169257,
-        "median_net_bp": 0.5077999273408564,
-        "median_net_pbps": 0.9648198619476273,
-        "nw_t": 1.2898953397940411,
+        "mean_net_pbps": 1.1265692082499705,
+        "mean_net_bp": 0.5929311622368265,
+        "median_net_bp": 0.6877501971675158,
+        "median_net_pbps": 1.30672537461828,
+        "nw_t": 1.294678453508429,
         "nw_lag": 3,
         "net_ci95_pbps": [
-          -0.6342422756749366,
-          2.8169701166592542
+          -0.6505216654655923,
+          2.9036600819655334
         ],
-        "raw_p_greater": 0.10331352336869673,
-        "hit_rate": 0.5625,
-        "mean_gross_pbps": 1.8861091303004347,
-        "gross_nw_t": 2.2029722958772737,
-        "mean_cost_pbps": 0.7947452098082756,
-        "sd_net_pbps": 5.038414194828306,
+        "raw_p_greater": 0.10265388484741514,
+        "hit_rate": 0.5806451612903226,
+        "mean_gross_pbps": 1.9469513603101256,
+        "gross_nw_t": 2.226438614654238,
+        "mean_cost_pbps": 0.8203821520601556,
+        "sd_net_pbps": 5.117696905738775,
         "n_traded": 31,
         "n_follow": 31,
         "n_fade": 0,
         "n_flat": 1,
-        "per_trade": {
-          "n_events": 31,
-          "mean_net_pbps": 1.1265692082499705,
-          "mean_net_bp": 0.5929311622368265,
-          "median_net_bp": 0.6877501971675158,
-          "median_net_pbps": 1.30672537461828,
-          "nw_t": 1.294678453508429,
+        "per_eligible": {
+          "n_events": 32,
+          "mean_net_pbps": 1.0913639204921588,
+          "mean_net_bp": 0.5744020634169257,
+          "median_net_bp": 0.5077999273408564,
+          "median_net_pbps": 0.9648198619476273,
+          "nw_t": 1.2898953397940411,
           "nw_lag": 3,
           "net_ci95_pbps": [
-            -0.6505216654655923,
-            2.9036600819655334
+            -0.6342422756749366,
+            2.8169701166592542
           ],
-          "raw_p_greater": 0.10265388484741514,
-          "hit_rate": 0.5806451612903226,
-          "mean_gross_pbps": 1.9469513603101256,
-          "gross_nw_t": 2.226438614654238,
-          "mean_cost_pbps": 0.8203821520601556,
-          "sd_net_pbps": 5.117696905738775
+          "raw_p_greater": 0.10331352336869673,
+          "hit_rate": 0.5625,
+          "mean_gross_pbps": 1.8861091303004347,
+          "gross_nw_t": 2.2029722958772737,
+          "mean_cost_pbps": 0.7947452098082756,
+          "sd_net_pbps": 5.038414194828306
         },
-        "raw_p": 0.10331352336869673,
+        "raw_p": 0.10265388484741514,
         "holm_p": 1.0
       },
       {
@@ -4459,46 +4517,46 @@
           "regime_label_minutes": null
         },
         "n_events": 32,
-        "mean_net_pbps": -1.5366820979865157,
-        "mean_net_bp": -0.8087800515718503,
-        "median_net_bp": -0.828524462836276,
-        "median_net_pbps": -1.5741964793889243,
-        "nw_t": -2.0815428429500993,
+        "mean_net_pbps": -1.586252488244145,
+        "mean_net_bp": -0.8348697306548132,
+        "median_net_bp": -0.8430419764650782,
+        "median_net_pbps": -1.6017797552836484,
+        "nw_t": -2.102152726751228,
         "nw_lag": 3,
         "net_ci95_pbps": [
-          -3.042336335320546,
-          -0.031027860652484973
+          -3.127320234776006,
+          -0.04518474171228459
         ],
-        "raw_p_greater": 0.9771336594808635,
-        "hit_rate": 0.15625,
-        "mean_gross_pbps": -0.7419368881782398,
-        "gross_nw_t": -1.0195618937482227,
-        "mean_cost_pbps": 0.7947452098082756,
-        "sd_net_pbps": 4.5752012804577555,
+        "raw_p_greater": 0.9779801936246544,
+        "hit_rate": 0.16129032258064516,
+        "mean_gross_pbps": -0.7658703361839895,
+        "gross_nw_t": -1.021581044639803,
+        "mean_cost_pbps": 0.8203821520601556,
+        "sd_net_pbps": 4.642086110274846,
         "n_traded": 31,
         "n_follow": 0,
         "n_fade": 31,
         "n_flat": 1,
-        "per_trade": {
-          "n_events": 31,
-          "mean_net_pbps": -1.586252488244145,
-          "mean_net_bp": -0.8348697306548132,
-          "median_net_bp": -0.8430419764650782,
-          "median_net_pbps": -1.6017797552836484,
-          "nw_t": -2.102152726751228,
+        "per_eligible": {
+          "n_events": 32,
+          "mean_net_pbps": -1.5366820979865157,
+          "mean_net_bp": -0.8087800515718503,
+          "median_net_bp": -0.828524462836276,
+          "median_net_pbps": -1.5741964793889243,
+          "nw_t": -2.0815428429500993,
           "nw_lag": 3,
           "net_ci95_pbps": [
-            -3.127320234776006,
-            -0.04518474171228459
+            -3.042336335320546,
+            -0.031027860652484973
           ],
-          "raw_p_greater": 0.9779801936246544,
-          "hit_rate": 0.16129032258064516,
-          "mean_gross_pbps": -0.7658703361839895,
-          "gross_nw_t": -1.021581044639803,
-          "mean_cost_pbps": 0.8203821520601556,
-          "sd_net_pbps": 4.642086110274846
+          "raw_p_greater": 0.9771336594808635,
+          "hit_rate": 0.15625,
+          "mean_gross_pbps": -0.7419368881782398,
+          "gross_nw_t": -1.0195618937482227,
+          "mean_cost_pbps": 0.7947452098082756,
+          "sd_net_pbps": 4.5752012804577555
         },
-        "raw_p": 0.9771336594808635,
+        "raw_p": 0.9779801936246544,
         "holm_p": 1.0
       },
       {
@@ -4512,46 +4570,46 @@
           "regime_label_minutes": null
         },
         "n_events": 32,
-        "mean_net_pbps": -2.4095398614783248,
-        "mean_net_bp": -1.2681788744622762,
-        "median_net_bp": -1.7430187204637737,
-        "median_net_pbps": -3.3117355688811694,
-        "nw_t": -2.9621101915810413,
+        "mean_net_pbps": -2.487266953784077,
+        "mean_net_bp": -1.3090878704126727,
+        "median_net_bp": -1.9286907703175986,
+        "median_net_pbps": -3.664512463603437,
+        "nw_t": -3.0141882882056508,
         "nw_lag": 3,
         "net_ci95_pbps": [
-          -4.068589872879203,
-          -0.7504898500774471
+          -4.172522254873924,
+          -0.8020116526942302
         ],
-        "raw_p_greater": 0.9970897948397824,
-        "hit_rate": 0.125,
-        "mean_gross_pbps": -1.6147946516700493,
-        "gross_nw_t": -2.0157734024133984,
-        "mean_cost_pbps": 0.7947452098082756,
-        "sd_net_pbps": 4.794878748143959,
+        "raw_p_greater": 0.997399591001524,
+        "hit_rate": 0.12903225806451613,
+        "mean_gross_pbps": -1.6668848017239217,
+        "gross_nw_t": -2.0338672430778253,
+        "mean_cost_pbps": 0.8203821520601556,
+        "sd_net_pbps": 4.853601960126106,
         "n_traded": 31,
         "n_follow": 0,
         "n_fade": 31,
         "n_flat": 1,
-        "per_trade": {
-          "n_events": 31,
-          "mean_net_pbps": -2.487266953784077,
-          "mean_net_bp": -1.3090878704126727,
-          "median_net_bp": -1.9286907703175986,
-          "median_net_pbps": -3.664512463603437,
-          "nw_t": -3.0141882882056508,
+        "per_eligible": {
+          "n_events": 32,
+          "mean_net_pbps": -2.4095398614783248,
+          "mean_net_bp": -1.2681788744622762,
+          "median_net_bp": -1.7430187204637737,
+          "median_net_pbps": -3.3117355688811694,
+          "nw_t": -2.9621101915810413,
           "nw_lag": 3,
           "net_ci95_pbps": [
-            -4.172522254873924,
-            -0.8020116526942302
+            -4.068589872879203,
+            -0.7504898500774471
           ],
-          "raw_p_greater": 0.997399591001524,
-          "hit_rate": 0.12903225806451613,
-          "mean_gross_pbps": -1.6668848017239217,
-          "gross_nw_t": -2.0338672430778253,
-          "mean_cost_pbps": 0.8203821520601556,
-          "sd_net_pbps": 4.853601960126106
+          "raw_p_greater": 0.9970897948397824,
+          "hit_rate": 0.125,
+          "mean_gross_pbps": -1.6147946516700493,
+          "gross_nw_t": -2.0157734024133984,
+          "mean_cost_pbps": 0.7947452098082756,
+          "sd_net_pbps": 4.794878748143959
         },
-        "raw_p": 0.9970897948397824,
+        "raw_p": 0.997399591001524,
         "holm_p": 1.0
       },
       {
@@ -4565,46 +4623,46 @@
           "regime_label_minutes": null
         },
         "n_events": 32,
-        "mean_net_pbps": -2.68085434010871,
-        "mean_net_bp": -1.4109759684782683,
-        "median_net_bp": -1.3941263385199,
-        "median_net_pbps": -2.6488400431878096,
-        "nw_t": -3.092422781979805,
+        "mean_net_pbps": -2.7673335123702816,
+        "mean_net_bp": -1.456491322300148,
+        "median_net_bp": -1.5549134892482968,
+        "median_net_pbps": -2.9543356295717635,
+        "nw_t": -3.1487142468053935,
         "nw_lag": 3,
         "net_ci95_pbps": [
-          -4.448930330992932,
-          -0.9127783492244887
+          -4.562240438410715,
+          -0.9724265863298482
         ],
-        "raw_p_greater": 0.9979108713677391,
-        "hit_rate": 0.1875,
-        "mean_gross_pbps": -1.8861091303004347,
-        "gross_nw_t": -2.2029722958772737,
-        "mean_cost_pbps": 0.7947452098082756,
-        "sd_net_pbps": 5.092528765541735,
+        "raw_p_greater": 0.9981525927432319,
+        "hit_rate": 0.1935483870967742,
+        "mean_gross_pbps": -1.9469513603101256,
+        "gross_nw_t": -2.226438614654238,
+        "mean_cost_pbps": 0.8203821520601556,
+        "sd_net_pbps": 5.152767890518662,
         "n_traded": 31,
         "n_follow": 0,
         "n_fade": 31,
         "n_flat": 1,
-        "per_trade": {
-          "n_events": 31,
-          "mean_net_pbps": -2.7673335123702816,
-          "mean_net_bp": -1.456491322300148,
-          "median_net_bp": -1.5549134892482968,
-          "median_net_pbps": -2.9543356295717635,
-          "nw_t": -3.1487142468053935,
+        "per_eligible": {
+          "n_events": 32,
+          "mean_net_pbps": -2.68085434010871,
+          "mean_net_bp": -1.4109759684782683,
+          "median_net_bp": -1.3941263385199,
+          "median_net_pbps": -2.6488400431878096,
+          "nw_t": -3.092422781979805,
           "nw_lag": 3,
           "net_ci95_pbps": [
-            -4.562240438410715,
-            -0.9724265863298482
+            -4.448930330992932,
+            -0.9127783492244887
           ],
-          "raw_p_greater": 0.9981525927432319,
-          "hit_rate": 0.1935483870967742,
-          "mean_gross_pbps": -1.9469513603101256,
-          "gross_nw_t": -2.226438614654238,
-          "mean_cost_pbps": 0.8203821520601556,
-          "sd_net_pbps": 5.152767890518662
+          "raw_p_greater": 0.9979108713677391,
+          "hit_rate": 0.1875,
+          "mean_gross_pbps": -1.8861091303004347,
+          "gross_nw_t": -2.2029722958772737,
+          "mean_cost_pbps": 0.7947452098082756,
+          "sd_net_pbps": 5.092528765541735
         },
-        "raw_p": 0.9979108713677391,
+        "raw_p": 0.9981525927432319,
         "holm_p": 1.0
       },
       {
@@ -4618,46 +4676,46 @@
           "regime_label_minutes": 60
         },
         "n_events": 32,
-        "mean_net_pbps": 1.8521121591241259,
-        "mean_net_bp": 0.451734672957104,
-        "median_net_bp": 0.0,
-        "median_net_pbps": 0.0,
-        "nw_t": 0.8783288877999835,
-        "nw_lag": 3,
+        "mean_net_pbps": 2.27952265738354,
+        "mean_net_bp": 0.5559811359472049,
+        "median_net_bp": 0.6107422234606954,
+        "median_net_pbps": 2.504043116188851,
+        "nw_t": 0.8197929570305365,
+        "nw_lag": 2,
         "net_ci95_pbps": [
-          -2.4485634821262674,
-          6.152787800374519
+          -3.447246223092671,
+          8.00629153785975
         ],
-        "raw_p_greater": 0.19326123662108283,
-        "hit_rate": 0.46875,
-        "mean_gross_pbps": 2.5575724587680364,
-        "gross_nw_t": 1.2013164265151812,
-        "mean_cost_pbps": 0.7054602996439102,
-        "sd_net_pbps": 14.163042058332728,
+        "raw_p_greater": 0.21004084543145435,
+        "hit_rate": 0.5769230769230769,
+        "mean_gross_pbps": 3.147781487714506,
+        "gross_nw_t": 1.13311002937144,
+        "mean_cost_pbps": 0.8682588303309664,
+        "sd_net_pbps": 15.739139723561413,
         "n_traded": 26,
         "n_follow": 26,
         "n_fade": 0,
         "n_flat": 6,
-        "per_trade": {
-          "n_events": 26,
-          "mean_net_pbps": 2.27952265738354,
-          "mean_net_bp": 0.5559811359472049,
-          "median_net_bp": 0.6107422234606954,
-          "median_net_pbps": 2.504043116188851,
-          "nw_t": 0.8197929570305365,
-          "nw_lag": 2,
+        "per_eligible": {
+          "n_events": 32,
+          "mean_net_pbps": 1.8521121591241259,
+          "mean_net_bp": 0.451734672957104,
+          "median_net_bp": 0.0,
+          "median_net_pbps": 0.0,
+          "nw_t": 0.8783288877999835,
+          "nw_lag": 3,
           "net_ci95_pbps": [
-            -3.447246223092671,
-            8.00629153785975
+            -2.4485634821262674,
+            6.152787800374519
           ],
-          "raw_p_greater": 0.21004084543145435,
-          "hit_rate": 0.5769230769230769,
-          "mean_gross_pbps": 3.147781487714506,
-          "gross_nw_t": 1.13311002937144,
-          "mean_cost_pbps": 0.8682588303309664,
-          "sd_net_pbps": 15.739139723561413
+          "raw_p_greater": 0.19326123662108283,
+          "hit_rate": 0.46875,
+          "mean_gross_pbps": 2.5575724587680364,
+          "gross_nw_t": 1.2013164265151812,
+          "mean_cost_pbps": 0.7054602996439102,
+          "sd_net_pbps": 14.163042058332728
         },
-        "raw_p": 0.19326123662108283,
+        "raw_p": 0.21004084543145435,
         "holm_p": 1.0
       },
       {
@@ -4671,46 +4729,46 @@
           "regime_label_minutes": 60
         },
         "n_events": 32,
-        "mean_net_pbps": 2.6532594534605733,
-        "mean_net_bp": 0.6471364520635547,
-        "median_net_bp": 0.0,
-        "median_net_pbps": 0.0,
-        "nw_t": 1.1533915667544292,
-        "nw_lag": 3,
+        "mean_net_pbps": 3.2655500965668596,
+        "mean_net_bp": 0.7964756333089903,
+        "median_net_bp": 0.6946826130925735,
+        "median_net_pbps": 2.848198713679551,
+        "nw_t": 1.086640780458846,
+        "nw_lag": 2,
         "net_ci95_pbps": [
-          -2.0384328460925127,
-          7.344951753013659
+          -2.9237319925765037,
+          9.454832185710224
         ],
-        "raw_p_greater": 0.12878269503256098,
-        "hit_rate": 0.46875,
-        "mean_gross_pbps": 3.358719753104484,
-        "gross_nw_t": 1.442384577551772,
-        "mean_cost_pbps": 0.7054602996439102,
-        "sd_net_pbps": 15.05567399047635,
+        "raw_p_greater": 0.14378107678303137,
+        "hit_rate": 0.5769230769230769,
+        "mean_gross_pbps": 4.133808926897826,
+        "gross_nw_t": 1.3766933930803729,
+        "mean_cost_pbps": 0.8682588303309664,
+        "sd_net_pbps": 16.703157532090632,
         "n_traded": 26,
         "n_follow": 26,
         "n_fade": 0,
         "n_flat": 6,
-        "per_trade": {
-          "n_events": 26,
-          "mean_net_pbps": 3.2655500965668596,
-          "mean_net_bp": 0.7964756333089903,
-          "median_net_bp": 0.6946826130925735,
-          "median_net_pbps": 2.848198713679551,
-          "nw_t": 1.086640780458846,
-          "nw_lag": 2,
+        "per_eligible": {
+          "n_events": 32,
+          "mean_net_pbps": 2.6532594534605733,
+          "mean_net_bp": 0.6471364520635547,
+          "median_net_bp": 0.0,
+          "median_net_pbps": 0.0,
+          "nw_t": 1.1533915667544292,
+          "nw_lag": 3,
           "net_ci95_pbps": [
-            -2.9237319925765037,
-            9.454832185710224
+            -2.0384328460925127,
+            7.344951753013659
           ],
-          "raw_p_greater": 0.14378107678303137,
-          "hit_rate": 0.5769230769230769,
-          "mean_gross_pbps": 4.133808926897826,
-          "gross_nw_t": 1.3766933930803729,
-          "mean_cost_pbps": 0.8682588303309664,
-          "sd_net_pbps": 16.703157532090632
+          "raw_p_greater": 0.12878269503256098,
+          "hit_rate": 0.46875,
+          "mean_gross_pbps": 3.358719753104484,
+          "gross_nw_t": 1.442384577551772,
+          "mean_cost_pbps": 0.7054602996439102,
+          "sd_net_pbps": 15.05567399047635
         },
-        "raw_p": 0.12878269503256098,
+        "raw_p": 0.14378107678303137,
         "holm_p": 1.0
       },
       {
@@ -4724,46 +4782,46 @@
           "regime_label_minutes": 60
         },
         "n_events": 32,
-        "mean_net_pbps": 3.471388919581301,
-        "mean_net_bp": 0.8466802242881222,
-        "median_net_bp": 0.0,
-        "median_net_pbps": 0.0,
-        "nw_t": 1.4364979687087953,
-        "nw_lag": 3,
+        "mean_net_pbps": 4.272478670253909,
+        "mean_net_bp": 1.0420679683546117,
+        "median_net_bp": 1.357478201233238,
+        "median_net_pbps": 5.5656606250562755,
+        "nw_t": 1.3696827168624122,
+        "nw_lag": 2,
         "net_ci95_pbps": [
-          -1.4572253446779184,
-          8.400003183840521
+          -2.151881094875538,
+          10.696838435383356
         ],
-        "raw_p_greater": 0.08043839585764252,
-        "hit_rate": 0.46875,
-        "mean_gross_pbps": 4.17684921922521,
-        "gross_nw_t": 1.7067716444111687,
-        "mean_cost_pbps": 0.7054602996439102,
-        "sd_net_pbps": 16.913481595899132,
+        "raw_p_greater": 0.09148200240398775,
+        "hit_rate": 0.5769230769230769,
+        "mean_gross_pbps": 5.1407375005848746,
+        "gross_nw_t": 1.6494800976185084,
+        "mean_cost_pbps": 0.8682588303309664,
+        "sd_net_pbps": 18.73932020095604,
         "n_traded": 26,
         "n_follow": 26,
         "n_fade": 0,
         "n_flat": 6,
-        "per_trade": {
-          "n_events": 26,
-          "mean_net_pbps": 4.272478670253909,
-          "mean_net_bp": 1.0420679683546117,
-          "median_net_bp": 1.357478201233238,
-          "median_net_pbps": 5.5656606250562755,
-          "nw_t": 1.3696827168624122,
-          "nw_lag": 2,
+        "per_eligible": {
+          "n_events": 32,
+          "mean_net_pbps": 3.471388919581301,
+          "mean_net_bp": 0.8466802242881222,
+          "median_net_bp": 0.0,
+          "median_net_pbps": 0.0,
+          "nw_t": 1.4364979687087953,
+          "nw_lag": 3,
           "net_ci95_pbps": [
-            -2.151881094875538,
-            10.696838435383356
+            -1.4572253446779184,
+            8.400003183840521
           ],
-          "raw_p_greater": 0.09148200240398775,
-          "hit_rate": 0.5769230769230769,
-          "mean_gross_pbps": 5.1407375005848746,
-          "gross_nw_t": 1.6494800976185084,
-          "mean_cost_pbps": 0.8682588303309664,
-          "sd_net_pbps": 18.73932020095604
+          "raw_p_greater": 0.08043839585764252,
+          "hit_rate": 0.46875,
+          "mean_gross_pbps": 4.17684921922521,
+          "gross_nw_t": 1.7067716444111687,
+          "mean_cost_pbps": 0.7054602996439102,
+          "sd_net_pbps": 16.913481595899132
         },
-        "raw_p": 0.08043839585764252,
+        "raw_p": 0.09148200240398775,
         "holm_p": 1.0
       },
       {
@@ -4797,7 +4855,7 @@
         "n_follow": 32,
         "n_fade": 0,
         "n_flat": 0,
-        "per_trade": {
+        "per_eligible": {
           "n_events": 32,
           "mean_net_pbps": 1.2344841500604478,
           "mean_net_bp": 0.3010936951366947,
@@ -4850,7 +4908,7 @@
         "n_follow": 32,
         "n_fade": 0,
         "n_flat": 0,
-        "per_trade": {
+        "per_eligible": {
           "n_events": 32,
           "mean_net_pbps": 2.5818463689737685,
           "mean_net_bp": 0.6297186265789677,
@@ -4903,7 +4961,7 @@
         "n_follow": 32,
         "n_fade": 0,
         "n_flat": 0,
-        "per_trade": {
+        "per_eligible": {
           "n_events": 32,
           "mean_net_pbps": 3.6886575026045487,
           "mean_net_bp": 0.8996725616108656,
@@ -4956,7 +5014,7 @@
         "n_follow": 0,
         "n_fade": 32,
         "n_flat": 0,
-        "per_trade": {
+        "per_eligible": {
           "n_events": 32,
           "mean_net_pbps": -2.962467257235122,
           "mean_net_bp": -0.7225529895695416,
@@ -5009,7 +5067,7 @@
         "n_follow": 0,
         "n_fade": 32,
         "n_flat": 0,
-        "per_trade": {
+        "per_eligible": {
           "n_events": 32,
           "mean_net_pbps": -4.30982947614844,
           "mean_net_bp": -1.051177921011815,
@@ -5062,7 +5120,7 @@
         "n_follow": 0,
         "n_fade": 32,
         "n_flat": 0,
-        "per_trade": {
+        "per_eligible": {
           "n_events": 32,
           "mean_net_pbps": -5.416640609779222,
           "mean_net_bp": -1.3211318560437126,
@@ -5095,46 +5153,46 @@
           "regime_label_minutes": 60
         },
         "n_events": 32,
-        "mean_net_pbps": 1.1311568923998867,
-        "mean_net_bp": 0.17954871307934706,
-        "median_net_bp": 0.0,
-        "median_net_pbps": 0.0,
-        "nw_t": 0.5396938421574982,
-        "nw_lag": 3,
+        "mean_net_pbps": 1.3921930983383222,
+        "mean_net_bp": 0.2209830314822733,
+        "median_net_bp": 0.827726743938695,
+        "median_net_pbps": 5.214678486813779,
+        "nw_t": 0.4348648649788404,
+        "nw_lag": 2,
         "net_ci95_pbps": [
-          -3.143506836967425,
-          5.405820621767198
+          -5.201292809161592,
+          7.985679005838237
         ],
-        "raw_p_greater": 0.2966320374344682,
-        "hit_rate": 0.4375,
-        "mean_gross_pbps": 2.301037676627764,
-        "gross_nw_t": 1.0874688009500815,
-        "mean_cost_pbps": 1.1698807842278778,
-        "sd_net_pbps": 18.75999187030759,
+        "raw_p_greater": 0.33369569360285334,
+        "hit_rate": 0.5384615384615384,
+        "mean_gross_pbps": 2.832046371234171,
+        "gross_nw_t": 0.8836524416843344,
+        "mean_cost_pbps": 1.4398532728958495,
+        "sd_net_pbps": 20.881194804207727,
         "n_traded": 26,
         "n_follow": 22,
         "n_fade": 4,
         "n_flat": 6,
-        "per_trade": {
-          "n_events": 26,
-          "mean_net_pbps": 1.3921930983383222,
-          "mean_net_bp": 0.2209830314822733,
-          "median_net_bp": 0.827726743938695,
-          "median_net_pbps": 5.214678486813779,
-          "nw_t": 0.4348648649788404,
-          "nw_lag": 2,
+        "per_eligible": {
+          "n_events": 32,
+          "mean_net_pbps": 1.1311568923998867,
+          "mean_net_bp": 0.17954871307934706,
+          "median_net_bp": 0.0,
+          "median_net_pbps": 0.0,
+          "nw_t": 0.5396938421574982,
+          "nw_lag": 3,
           "net_ci95_pbps": [
-            -5.201292809161592,
-            7.985679005838237
+            -3.143506836967425,
+            5.405820621767198
           ],
-          "raw_p_greater": 0.33369569360285334,
-          "hit_rate": 0.5384615384615384,
-          "mean_gross_pbps": 2.832046371234171,
-          "gross_nw_t": 0.8836524416843344,
-          "mean_cost_pbps": 1.4398532728958495,
-          "sd_net_pbps": 20.881194804207727
+          "raw_p_greater": 0.2966320374344682,
+          "hit_rate": 0.4375,
+          "mean_gross_pbps": 2.301037676627764,
+          "gross_nw_t": 1.0874688009500815,
+          "mean_cost_pbps": 1.1698807842278778,
+          "sd_net_pbps": 18.75999187030759
         },
-        "raw_p": 0.2966320374344682,
+        "raw_p": 0.33369569360285334,
         "holm_p": 1.0
       },
       {
@@ -5148,46 +5206,46 @@
           "regime_label_minutes": 60
         },
         "n_events": 32,
-        "mean_net_pbps": 3.5991647096087243,
-        "mean_net_bp": 0.5712959856521785,
-        "median_net_bp": 0.08290842764166977,
-        "median_net_pbps": 0.5223230941425195,
-        "nw_t": 1.5131811219792404,
-        "nw_lag": 3,
+        "mean_net_pbps": 4.429741181056892,
+        "mean_net_bp": 0.7031335208026813,
+        "median_net_bp": 1.4916702934788844,
+        "median_net_pbps": 9.39752284891697,
+        "nw_t": 1.1598353503435253,
+        "nw_lag": 2,
         "net_ci95_pbps": [
-          -1.2519034899740107,
-          8.45023290919146
+          -3.4362224993943355,
+          12.29570486150812
         ],
-        "raw_p_greater": 0.07018152721226925,
-        "hit_rate": 0.5,
-        "mean_gross_pbps": 4.769045493836603,
-        "gross_nw_t": 1.9785012535865896,
-        "mean_cost_pbps": 1.1698807842278778,
-        "sd_net_pbps": 22.44753413352676,
+        "raw_p_greater": 0.12853664347713598,
+        "hit_rate": 0.6153846153846154,
+        "mean_gross_pbps": 5.869594453952742,
+        "gross_nw_t": 1.5364739063081623,
+        "mean_cost_pbps": 1.4398532728958495,
+        "sd_net_pbps": 24.919859742913445,
         "n_traded": 26,
         "n_follow": 22,
         "n_fade": 4,
         "n_flat": 6,
-        "per_trade": {
-          "n_events": 26,
-          "mean_net_pbps": 4.429741181056892,
-          "mean_net_bp": 0.7031335208026813,
-          "median_net_bp": 1.4916702934788844,
-          "median_net_pbps": 9.39752284891697,
-          "nw_t": 1.1598353503435253,
-          "nw_lag": 2,
+        "per_eligible": {
+          "n_events": 32,
+          "mean_net_pbps": 3.5991647096087243,
+          "mean_net_bp": 0.5712959856521785,
+          "median_net_bp": 0.08290842764166977,
+          "median_net_pbps": 0.5223230941425195,
+          "nw_t": 1.5131811219792404,
+          "nw_lag": 3,
           "net_ci95_pbps": [
-            -3.4362224993943355,
-            12.29570486150812
+            -1.2519034899740107,
+            8.45023290919146
           ],
-          "raw_p_greater": 0.12853664347713598,
-          "hit_rate": 0.6153846153846154,
-          "mean_gross_pbps": 5.869594453952742,
-          "gross_nw_t": 1.5364739063081623,
-          "mean_cost_pbps": 1.4398532728958495,
-          "sd_net_pbps": 24.919859742913445
+          "raw_p_greater": 0.07018152721226925,
+          "hit_rate": 0.5,
+          "mean_gross_pbps": 4.769045493836603,
+          "gross_nw_t": 1.9785012535865896,
+          "mean_cost_pbps": 1.1698807842278778,
+          "sd_net_pbps": 22.44753413352676
         },
-        "raw_p": 0.07018152721226925,
+        "raw_p": 0.12853664347713598,
         "holm_p": 1.0
       },
       {
@@ -5201,46 +5259,46 @@
           "regime_label_minutes": 60
         },
         "n_events": 32,
-        "mean_net_pbps": 3.1923990815654113,
-        "mean_net_bp": 0.5067300129468908,
-        "median_net_bp": 0.5618766680713584,
-        "median_net_pbps": 3.5398230088495577,
-        "nw_t": 0.9398370428660279,
-        "nw_lag": 3,
+        "mean_net_pbps": 3.9291065619266607,
+        "mean_net_bp": 0.623667708242327,
+        "median_net_bp": 1.6978766910719068,
+        "median_net_pbps": 10.696623153753013,
+        "nw_t": 0.8290181630168536,
+        "nw_lag": 2,
         "net_ci95_pbps": [
-          -3.735334723500541,
-          10.120132886631364
+          -5.832014247195358,
+          13.69022737104868
         ],
-        "raw_p_greater": 0.1772835899926623,
-        "hit_rate": 0.5,
-        "mean_gross_pbps": 4.3622798657932895,
-        "gross_nw_t": 1.2767121063466147,
-        "mean_cost_pbps": 1.1698807842278778,
-        "sd_net_pbps": 25.269551662974838,
+        "raw_p_greater": 0.20746981653286095,
+        "hit_rate": 0.6153846153846154,
+        "mean_gross_pbps": 5.36895983482251,
+        "gross_nw_t": 1.1329408143408541,
+        "mean_cost_pbps": 1.4398532728958495,
+        "sd_net_pbps": 28.085439517018337,
         "n_traded": 26,
         "n_follow": 22,
         "n_fade": 4,
         "n_flat": 6,
-        "per_trade": {
-          "n_events": 26,
-          "mean_net_pbps": 3.9291065619266607,
-          "mean_net_bp": 0.623667708242327,
-          "median_net_bp": 1.6978766910719068,
-          "median_net_pbps": 10.696623153753013,
-          "nw_t": 0.8290181630168536,
-          "nw_lag": 2,
+        "per_eligible": {
+          "n_events": 32,
+          "mean_net_pbps": 3.1923990815654113,
+          "mean_net_bp": 0.5067300129468908,
+          "median_net_bp": 0.5618766680713584,
+          "median_net_pbps": 3.5398230088495577,
+          "nw_t": 0.9398370428660279,
+          "nw_lag": 3,
           "net_ci95_pbps": [
-            -5.832014247195358,
-            13.69022737104868
+            -3.735334723500541,
+            10.120132886631364
           ],
-          "raw_p_greater": 0.20746981653286095,
-          "hit_rate": 0.6153846153846154,
-          "mean_gross_pbps": 5.36895983482251,
-          "gross_nw_t": 1.1329408143408541,
-          "mean_cost_pbps": 1.4398532728958495,
-          "sd_net_pbps": 28.085439517018337
+          "raw_p_greater": 0.1772835899926623,
+          "hit_rate": 0.5,
+          "mean_gross_pbps": 4.3622798657932895,
+          "gross_nw_t": 1.2767121063466147,
+          "mean_cost_pbps": 1.1698807842278778,
+          "sd_net_pbps": 25.269551662974838
         },
-        "raw_p": 0.1772835899926623,
+        "raw_p": 0.20746981653286095,
         "holm_p": 1.0
       },
       {
@@ -5274,7 +5332,7 @@
         "n_follow": 32,
         "n_fade": 0,
         "n_flat": 0,
-        "per_trade": {
+        "per_eligible": {
           "n_events": 32,
           "mean_net_pbps": 2.404688505694519,
           "mean_net_bp": 0.38169658820547925,
@@ -5327,7 +5385,7 @@
         "n_follow": 32,
         "n_fade": 0,
         "n_flat": 0,
-        "per_trade": {
+        "per_eligible": {
           "n_events": 32,
           "mean_net_pbps": 4.085218084303793,
           "mean_net_bp": 0.6484473149688561,
@@ -5380,7 +5438,7 @@
         "n_follow": 32,
         "n_fade": 0,
         "n_flat": 0,
-        "per_trade": {
+        "per_eligible": {
           "n_events": 32,
           "mean_net_pbps": 5.39612270829029,
           "mean_net_bp": 0.8565274140143317,
@@ -5433,7 +5491,7 @@
         "n_follow": 0,
         "n_fade": 32,
         "n_flat": 0,
-        "per_trade": {
+        "per_eligible": {
           "n_events": 32,
           "mean_net_pbps": -5.27464755935986,
           "mean_net_bp": -0.8372456443428349,
@@ -5486,7 +5544,7 @@
         "n_follow": 0,
         "n_fade": 32,
         "n_flat": 0,
-        "per_trade": {
+        "per_eligible": {
           "n_events": 32,
           "mean_net_pbps": -6.955177137969135,
           "mean_net_bp": -1.1039963711062115,
@@ -5539,7 +5597,7 @@
         "n_follow": 0,
         "n_fade": 32,
         "n_flat": 0,
-        "per_trade": {
+        "per_eligible": {
           "n_events": 32,
           "mean_net_pbps": -8.26608176195563,
           "mean_net_bp": -1.3120764701516874,
@@ -5572,46 +5630,46 @@
           "regime_label_minutes": 60
         },
         "n_events": 32,
-        "mean_net_pbps": -3.7725948195625922,
-        "mean_net_bp": -0.2794514681157476,
-        "median_net_bp": -0.006023506735033462,
-        "median_net_pbps": -0.08131734092295173,
-        "nw_t": -0.5635468226304082,
-        "nw_lag": 3,
+        "mean_net_pbps": -4.643193624077037,
+        "mean_net_bp": -0.3439402684501508,
+        "median_net_bp": -0.4129828761253429,
+        "median_net_pbps": -5.575268827692129,
+        "nw_t": -0.5702449925100288,
+        "nw_lag": 2,
         "net_ci95_pbps": [
-          -17.425866479208654,
-          9.880676840083469
+          -21.412891564943706,
+          12.126504316789633
         ],
-        "raw_p_greater": 0.7114416212646886,
-        "hit_rate": 0.3125,
-        "mean_gross_pbps": -1.904661571988329,
-        "gross_nw_t": -0.2863281404996954,
-        "mean_cost_pbps": 1.8679332475742623,
-        "sd_net_pbps": 28.401838793294854,
+        "raw_p_greater": 0.7131993377184696,
+        "hit_rate": 0.38461538461538464,
+        "mean_gross_pbps": -2.3441988578317896,
+        "gross_nw_t": -0.28869851378961037,
+        "mean_cost_pbps": 2.298994766245246,
+        "sd_net_pbps": 31.560416044643677,
         "n_traded": 26,
         "n_follow": 18,
         "n_fade": 8,
         "n_flat": 6,
-        "per_trade": {
-          "n_events": 26,
-          "mean_net_pbps": -4.643193624077037,
-          "mean_net_bp": -0.3439402684501508,
-          "median_net_bp": -0.4129828761253429,
-          "median_net_pbps": -5.575268827692129,
-          "nw_t": -0.5702449925100288,
-          "nw_lag": 2,
+        "per_eligible": {
+          "n_events": 32,
+          "mean_net_pbps": -3.7725948195625922,
+          "mean_net_bp": -0.2794514681157476,
+          "median_net_bp": -0.006023506735033462,
+          "median_net_pbps": -0.08131734092295173,
+          "nw_t": -0.5635468226304082,
+          "nw_lag": 3,
           "net_ci95_pbps": [
-            -21.412891564943706,
-            12.126504316789633
+            -17.425866479208654,
+            9.880676840083469
           ],
-          "raw_p_greater": 0.7131993377184696,
-          "hit_rate": 0.38461538461538464,
-          "mean_gross_pbps": -2.3441988578317896,
-          "gross_nw_t": -0.28869851378961037,
-          "mean_cost_pbps": 2.298994766245246,
-          "sd_net_pbps": 31.560416044643677
+          "raw_p_greater": 0.7114416212646886,
+          "hit_rate": 0.3125,
+          "mean_gross_pbps": -1.904661571988329,
+          "gross_nw_t": -0.2863281404996954,
+          "mean_cost_pbps": 1.8679332475742623,
+          "sd_net_pbps": 28.401838793294854
         },
-        "raw_p": 0.7114416212646886,
+        "raw_p": 0.7131993377184696,
         "holm_p": 1.0
       },
       {
@@ -5625,46 +5683,46 @@
           "regime_label_minutes": 60
         },
         "n_events": 32,
-        "mean_net_pbps": -1.9326037956356839,
-        "mean_net_bp": -0.14315583671375431,
-        "median_net_bp": 0.0,
-        "median_net_pbps": 0.0,
-        "nw_t": -0.26718920872376073,
-        "nw_lag": 3,
+        "mean_net_pbps": -2.3785892869362275,
+        "mean_net_bp": -0.17619179903231294,
+        "median_net_bp": -0.47251685083870426,
+        "median_net_pbps": -6.3789774863225075,
+        "nw_t": -0.26319928954405025,
+        "nw_lag": 2,
         "net_ci95_pbps": [
-          -16.684589650838358,
-          12.81938205956699
+          -20.991087618894113,
+          16.233909045021655
         ],
-        "raw_p_greater": 0.6044534790242291,
-        "hit_rate": 0.34375,
-        "mean_gross_pbps": -0.06467054806142114,
-        "gross_nw_t": -0.00899559817527744,
-        "mean_cost_pbps": 1.8679332475742623,
-        "sd_net_pbps": 34.10917724217581,
+        "raw_p_greater": 0.6027229471098805,
+        "hit_rate": 0.4230769230769231,
+        "mean_gross_pbps": -0.07959452069097986,
+        "gross_nw_t": -0.008827358522508613,
+        "mean_cost_pbps": 2.298994766245246,
+        "sd_net_pbps": 37.96784635039388,
         "n_traded": 26,
         "n_follow": 18,
         "n_fade": 8,
         "n_flat": 6,
-        "per_trade": {
-          "n_events": 26,
-          "mean_net_pbps": -2.3785892869362275,
-          "mean_net_bp": -0.17619179903231294,
-          "median_net_bp": -0.47251685083870426,
-          "median_net_pbps": -6.3789774863225075,
-          "nw_t": -0.26319928954405025,
-          "nw_lag": 2,
+        "per_eligible": {
+          "n_events": 32,
+          "mean_net_pbps": -1.9326037956356839,
+          "mean_net_bp": -0.14315583671375431,
+          "median_net_bp": 0.0,
+          "median_net_pbps": 0.0,
+          "nw_t": -0.26718920872376073,
+          "nw_lag": 3,
           "net_ci95_pbps": [
-            -20.991087618894113,
-            16.233909045021655
+            -16.684589650838358,
+            12.81938205956699
           ],
-          "raw_p_greater": 0.6027229471098805,
-          "hit_rate": 0.4230769230769231,
-          "mean_gross_pbps": -0.07959452069097986,
-          "gross_nw_t": -0.008827358522508613,
-          "mean_cost_pbps": 2.298994766245246,
-          "sd_net_pbps": 37.96784635039388
+          "raw_p_greater": 0.6044534790242291,
+          "hit_rate": 0.34375,
+          "mean_gross_pbps": -0.06467054806142114,
+          "gross_nw_t": -0.00899559817527744,
+          "mean_cost_pbps": 1.8679332475742623,
+          "sd_net_pbps": 34.10917724217581
         },
-        "raw_p": 0.6044534790242291,
+        "raw_p": 0.6027229471098805,
         "holm_p": 1.0
       },
       {
@@ -5678,46 +5736,46 @@
           "regime_label_minutes": 60
         },
         "n_events": 32,
-        "mean_net_pbps": 3.9961849520874826,
-        "mean_net_bp": 0.29601370015462836,
-        "median_net_bp": 0.0,
-        "median_net_pbps": 0.0,
-        "nw_t": 0.46351881033265246,
-        "nw_lag": 3,
+        "mean_net_pbps": 4.918381479492286,
+        "mean_net_bp": 0.3643245540364657,
+        "median_net_bp": 0.7045887831578037,
+        "median_net_pbps": 9.511948572630352,
+        "nw_t": 0.4677339775383435,
+        "nw_lag": 2,
         "net_ci95_pbps": [
-          -13.58729334994781,
-          21.579663254122774
+          -16.738365219718315,
+          26.575128178702887
         ],
-        "raw_p_greater": 0.32311532340420823,
-        "hit_rate": 0.46875,
-        "mean_gross_pbps": 5.864118199661744,
-        "gross_nw_t": 0.6807885395797513,
-        "mean_cost_pbps": 1.8679332475742623,
-        "sd_net_pbps": 38.79691430732148,
+        "raw_p_greater": 0.3220133143100924,
+        "hit_rate": 0.5769230769230769,
+        "mean_gross_pbps": 7.2173762457375314,
+        "gross_nw_t": 0.6880008977878294,
+        "mean_cost_pbps": 2.298994766245246,
+        "sd_net_pbps": 43.147787327054075,
         "n_traded": 26,
         "n_follow": 18,
         "n_fade": 8,
         "n_flat": 6,
-        "per_trade": {
-          "n_events": 26,
-          "mean_net_pbps": 4.918381479492286,
-          "mean_net_bp": 0.3643245540364657,
-          "median_net_bp": 0.7045887831578037,
-          "median_net_pbps": 9.511948572630352,
-          "nw_t": 0.4677339775383435,
-          "nw_lag": 2,
+        "per_eligible": {
+          "n_events": 32,
+          "mean_net_pbps": 3.9961849520874826,
+          "mean_net_bp": 0.29601370015462836,
+          "median_net_bp": 0.0,
+          "median_net_pbps": 0.0,
+          "nw_t": 0.46351881033265246,
+          "nw_lag": 3,
           "net_ci95_pbps": [
-            -16.738365219718315,
-            26.575128178702887
+            -13.58729334994781,
+            21.579663254122774
           ],
-          "raw_p_greater": 0.3220133143100924,
-          "hit_rate": 0.5769230769230769,
-          "mean_gross_pbps": 7.2173762457375314,
-          "gross_nw_t": 0.6880008977878294,
-          "mean_cost_pbps": 2.298994766245246,
-          "sd_net_pbps": 43.147787327054075
+          "raw_p_greater": 0.32311532340420823,
+          "hit_rate": 0.46875,
+          "mean_gross_pbps": 5.864118199661744,
+          "gross_nw_t": 0.6807885395797513,
+          "mean_cost_pbps": 1.8679332475742623,
+          "sd_net_pbps": 38.79691430732148
         },
-        "raw_p": 0.32311532340420823,
+        "raw_p": 0.3220133143100924,
         "holm_p": 1.0
       },
       {
@@ -5751,7 +5809,7 @@
         "n_follow": 32,
         "n_fade": 0,
         "n_flat": 0,
-        "per_trade": {
+        "per_eligible": {
           "n_events": 32,
           "mean_net_pbps": 3.6778829530984765,
           "mean_net_bp": 0.2724357743035909,
@@ -5804,7 +5862,7 @@
         "n_follow": 32,
         "n_fade": 0,
         "n_flat": 0,
-        "per_trade": {
+        "per_eligible": {
           "n_events": 32,
           "mean_net_pbps": 4.751386499900248,
           "mean_net_bp": 0.35195455554816657,
@@ -5857,7 +5915,7 @@
         "n_follow": 32,
         "n_fade": 0,
         "n_flat": 0,
-        "per_trade": {
+        "per_eligible": {
           "n_events": 32,
           "mean_net_pbps": 8.307589632291476,
           "mean_net_bp": 0.6153770097993685,
@@ -5910,7 +5968,7 @@
         "n_follow": 0,
         "n_fade": 32,
         "n_flat": 0,
-        "per_trade": {
+        "per_eligible": {
           "n_events": 32,
           "mean_net_pbps": -8.343507726737819,
           "mean_net_bp": -0.6180376093879866,
@@ -5963,7 +6021,7 @@
         "n_follow": 0,
         "n_fade": 32,
         "n_flat": 0,
-        "per_trade": {
+        "per_eligible": {
           "n_events": 32,
           "mean_net_pbps": -9.417011273539586,
           "mean_net_bp": -0.697556390632562,
@@ -6016,7 +6074,7 @@
         "n_follow": 0,
         "n_fade": 32,
         "n_flat": 0,
-        "per_trade": {
+        "per_eligible": {
           "n_events": 32,
           "mean_net_pbps": -12.973214405930818,
           "mean_net_bp": -0.9609788448837642,
@@ -6049,46 +6107,46 @@
           "regime_label_minutes": 60
         },
         "n_events": 32,
-        "mean_net_pbps": -9.839921940732708,
-        "mean_net_bp": -0.5318876724720383,
-        "median_net_bp": 0.0,
-        "median_net_pbps": 0.0,
-        "nw_t": -1.2700675317054186,
-        "nw_lag": 3,
+        "mean_net_pbps": -12.110673157824872,
+        "mean_net_bp": -0.6546309815040471,
+        "median_net_bp": -0.1684355756516462,
+        "median_net_pbps": -3.116058149555455,
+        "nw_t": -1.2995858181918925,
+        "nw_lag": 2,
         "net_ci95_pbps": [
-          -25.64117077879068,
-          5.961326897325263
+          -31.303248145321334,
+          7.081901829671592
         ],
-        "raw_p_greater": 0.8932443774274403,
-        "hit_rate": 0.375,
-        "mean_gross_pbps": -8.104501291995586,
-        "gross_nw_t": -1.0569822301741676,
-        "mean_cost_pbps": 1.7354206487371213,
-        "sd_net_pbps": 36.67956179621258,
+        "raw_p_greater": 0.897200226187796,
+        "hit_rate": 0.46153846153846156,
+        "mean_gross_pbps": -9.974770820917646,
+        "gross_nw_t": -1.073484952648486,
+        "mean_cost_pbps": 2.135902336907226,
+        "sd_net_pbps": 40.493006502007816,
         "n_traded": 26,
         "n_follow": 16,
         "n_fade": 10,
         "n_flat": 6,
-        "per_trade": {
-          "n_events": 26,
-          "mean_net_pbps": -12.110673157824872,
-          "mean_net_bp": -0.6546309815040471,
-          "median_net_bp": -0.1684355756516462,
-          "median_net_pbps": -3.116058149555455,
-          "nw_t": -1.2995858181918925,
-          "nw_lag": 2,
+        "per_eligible": {
+          "n_events": 32,
+          "mean_net_pbps": -9.839921940732708,
+          "mean_net_bp": -0.5318876724720383,
+          "median_net_bp": 0.0,
+          "median_net_pbps": 0.0,
+          "nw_t": -1.2700675317054186,
+          "nw_lag": 3,
           "net_ci95_pbps": [
-            -31.303248145321334,
-            7.081901829671592
+            -25.64117077879068,
+            5.961326897325263
           ],
-          "raw_p_greater": 0.897200226187796,
-          "hit_rate": 0.46153846153846156,
-          "mean_gross_pbps": -9.974770820917646,
-          "gross_nw_t": -1.073484952648486,
-          "mean_cost_pbps": 2.135902336907226,
-          "sd_net_pbps": 40.493006502007816
+          "raw_p_greater": 0.8932443774274403,
+          "hit_rate": 0.375,
+          "mean_gross_pbps": -8.104501291995586,
+          "gross_nw_t": -1.0569822301741676,
+          "mean_cost_pbps": 1.7354206487371213,
+          "sd_net_pbps": 36.67956179621258
         },
-        "raw_p": 0.8932443774274403,
+        "raw_p": 0.897200226187796,
         "holm_p": 1.0
       },
       {
@@ -6102,46 +6160,46 @@
           "regime_label_minutes": 60
         },
         "n_events": 32,
-        "mean_net_pbps": -11.274492350692785,
-        "mean_net_bp": -0.6094320189563668,
-        "median_net_bp": -0.2208055071491195,
-        "median_net_pbps": -4.084901882258711,
-        "nw_t": -1.5163162290215657,
-        "nw_lag": 3,
+        "mean_net_pbps": -13.876298277775735,
+        "mean_net_bp": -0.7500701771770669,
+        "median_net_bp": -0.8147686979883022,
+        "median_net_pbps": -15.073220912783592,
+        "nw_t": -1.4917479169352903,
+        "nw_lag": 2,
         "net_ci95_pbps": [
-          -26.439191053000446,
-          3.890206351614875
+          -33.03420756535614,
+          5.281611009804667
         ],
-        "raw_p_greater": 0.9302142908909073,
-        "hit_rate": 0.3125,
-        "mean_gross_pbps": -9.539071701955663,
-        "gross_nw_t": -1.295648899714142,
-        "mean_cost_pbps": 1.7354206487371213,
-        "sd_net_pbps": 40.661908698838836,
+        "raw_p_greater": 0.9258613418793249,
+        "hit_rate": 0.38461538461538464,
+        "mean_gross_pbps": -11.740395940868508,
+        "gross_nw_t": -1.265586615352264,
+        "mean_cost_pbps": 2.135902336907226,
+        "sd_net_pbps": 44.86264641203485,
         "n_traded": 26,
         "n_follow": 16,
         "n_fade": 10,
         "n_flat": 6,
-        "per_trade": {
-          "n_events": 26,
-          "mean_net_pbps": -13.876298277775735,
-          "mean_net_bp": -0.7500701771770669,
-          "median_net_bp": -0.8147686979883022,
-          "median_net_pbps": -15.073220912783592,
-          "nw_t": -1.4917479169352903,
-          "nw_lag": 2,
+        "per_eligible": {
+          "n_events": 32,
+          "mean_net_pbps": -11.274492350692785,
+          "mean_net_bp": -0.6094320189563668,
+          "median_net_bp": -0.2208055071491195,
+          "median_net_pbps": -4.084901882258711,
+          "nw_t": -1.5163162290215657,
+          "nw_lag": 3,
           "net_ci95_pbps": [
-            -33.03420756535614,
-            5.281611009804667
+            -26.439191053000446,
+            3.890206351614875
           ],
-          "raw_p_greater": 0.9258613418793249,
-          "hit_rate": 0.38461538461538464,
-          "mean_gross_pbps": -11.740395940868508,
-          "gross_nw_t": -1.265586615352264,
-          "mean_cost_pbps": 2.135902336907226,
-          "sd_net_pbps": 44.86264641203485
+          "raw_p_greater": 0.9302142908909073,
+          "hit_rate": 0.3125,
+          "mean_gross_pbps": -9.539071701955663,
+          "gross_nw_t": -1.295648899714142,
+          "mean_cost_pbps": 1.7354206487371213,
+          "sd_net_pbps": 40.661908698838836
         },
-        "raw_p": 0.9302142908909073,
+        "raw_p": 0.9258613418793249,
         "holm_p": 1.0
       },
       {
@@ -6155,46 +6213,46 @@
           "regime_label_minutes": 60
         },
         "n_events": 32,
-        "mean_net_pbps": -10.391340805980754,
-        "mean_net_bp": -0.5616940976205812,
-        "median_net_bp": -0.2344557672426525,
-        "median_net_pbps": -4.337431693989071,
-        "nw_t": -1.4843571199862824,
-        "nw_lag": 3,
+        "mean_net_pbps": -12.789342530437851,
+        "mean_net_bp": -0.6913158124560999,
+        "median_net_bp": -0.7868176960658757,
+        "median_net_pbps": -14.5561273772187,
+        "nw_t": -1.3781993187270045,
+        "nw_lag": 2,
         "net_ci95_pbps": [
-          -24.669090421977,
-          3.8864088100154923
+          -31.901341533697888,
+          6.322656472822187
         ],
-        "raw_p_greater": 0.9260939255902348,
-        "hit_rate": 0.3125,
-        "mean_gross_pbps": -8.655920157243633,
-        "gross_nw_t": -1.2480278406493905,
-        "mean_cost_pbps": 1.7354206487371213,
-        "sd_net_pbps": 46.872816004590696,
+        "raw_p_greater": 0.9098237340762279,
+        "hit_rate": 0.38461538461538464,
+        "mean_gross_pbps": -10.653440193530626,
+        "gross_nw_t": -1.1502483514066255,
+        "mean_cost_pbps": 2.135902336907226,
+        "sd_net_pbps": 51.888918579865354,
         "n_traded": 26,
         "n_follow": 16,
         "n_fade": 10,
         "n_flat": 6,
-        "per_trade": {
-          "n_events": 26,
-          "mean_net_pbps": -12.789342530437851,
-          "mean_net_bp": -0.6913158124560999,
-          "median_net_bp": -0.7868176960658757,
-          "median_net_pbps": -14.5561273772187,
-          "nw_t": -1.3781993187270045,
-          "nw_lag": 2,
+        "per_eligible": {
+          "n_events": 32,
+          "mean_net_pbps": -10.391340805980754,
+          "mean_net_bp": -0.5616940976205812,
+          "median_net_bp": -0.2344557672426525,
+          "median_net_pbps": -4.337431693989071,
+          "nw_t": -1.4843571199862824,
+          "nw_lag": 3,
           "net_ci95_pbps": [
-            -31.901341533697888,
-            6.322656472822187
+            -24.669090421977,
+            3.8864088100154923
           ],
-          "raw_p_greater": 0.9098237340762279,
-          "hit_rate": 0.38461538461538464,
-          "mean_gross_pbps": -10.653440193530626,
-          "gross_nw_t": -1.1502483514066255,
-          "mean_cost_pbps": 2.135902336907226,
-          "sd_net_pbps": 51.888918579865354
+          "raw_p_greater": 0.9260939255902348,
+          "hit_rate": 0.3125,
+          "mean_gross_pbps": -8.655920157243633,
+          "gross_nw_t": -1.2480278406493905,
+          "mean_cost_pbps": 1.7354206487371213,
+          "sd_net_pbps": 46.872816004590696
         },
-        "raw_p": 0.9260939255902348,
+        "raw_p": 0.9098237340762279,
         "holm_p": 1.0
       },
       {
@@ -6228,7 +6286,7 @@
         "n_follow": 32,
         "n_fade": 0,
         "n_flat": 0,
-        "per_trade": {
+        "per_eligible": {
           "n_events": 32,
           "mean_net_pbps": 3.173177813752222,
           "mean_net_bp": 0.1715231250676876,
@@ -6281,7 +6339,7 @@
         "n_follow": 32,
         "n_fade": 0,
         "n_flat": 0,
-        "per_trade": {
+        "per_eligible": {
           "n_events": 32,
           "mean_net_pbps": 3.4024018261772055,
           "mean_net_bp": 0.18391361222579483,
@@ -6334,7 +6392,7 @@
         "n_follow": 32,
         "n_fade": 0,
         "n_flat": 0,
-        "per_trade": {
+        "per_eligible": {
           "n_events": 32,
           "mean_net_pbps": 6.60605816688608,
           "mean_net_bp": 0.3570842252370855,
@@ -6387,7 +6445,7 @@
         "n_follow": 0,
         "n_fade": 32,
         "n_flat": 0,
-        "per_trade": {
+        "per_eligible": {
           "n_events": 32,
           "mean_net_pbps": -7.506948902326792,
           "mean_net_bp": -0.4057810217473942,
@@ -6440,7 +6498,7 @@
         "n_follow": 0,
         "n_fade": 32,
         "n_flat": 0,
-        "per_trade": {
+        "per_eligible": {
           "n_events": 32,
           "mean_net_pbps": -7.736172914751776,
           "mean_net_bp": -0.41817150890550125,
@@ -6493,7 +6551,7 @@
         "n_follow": 0,
         "n_fade": 32,
         "n_flat": 0,
-        "per_trade": {
+        "per_eligible": {
           "n_events": 32,
           "mean_net_pbps": -10.939829255460651,
           "mean_net_bp": -0.591342121916792,
@@ -6526,46 +6584,46 @@
           "regime_label_minutes": 60
         },
         "n_events": 32,
-        "mean_net_pbps": -0.9415183896268062,
-        "mean_net_bp": -0.14944736343282636,
-        "median_net_bp": 0.0,
-        "median_net_pbps": 0.0,
-        "nw_t": -0.3280543140314605,
+        "mean_net_pbps": -1.07602101671635,
+        "mean_net_bp": -0.170796986780373,
+        "median_net_bp": 0.3510464545234511,
+        "median_net_pbps": 2.211592663497742,
+        "nw_t": -0.32776164501696503,
         "nw_lag": 3,
         "net_ci95_pbps": [
-          -6.794937575235236,
-          4.911900795981625
+          -7.81205249580681,
+          5.66001046237411
         ],
-        "raw_p_greater": 0.6274619405458476,
-        "hit_rate": 0.46875,
-        "mean_gross_pbps": 0.3140022898259548,
-        "gross_nw_t": 0.109356157788037,
-        "mean_cost_pbps": 1.2555206794527607,
-        "sd_net_pbps": 23.255741424330918,
+        "raw_p_greater": 0.6271900333078778,
+        "hit_rate": 0.5357142857142857,
+        "mean_gross_pbps": 0.3588597598010916,
+        "gross_nw_t": 0.10942121836397653,
+        "mean_cost_pbps": 1.4348807765174407,
+        "sd_net_pbps": 24.915904790103166,
         "n_traded": 28,
         "n_follow": 21,
         "n_fade": 7,
         "n_flat": 4,
-        "per_trade": {
-          "n_events": 28,
-          "mean_net_pbps": -1.07602101671635,
-          "mean_net_bp": -0.170796986780373,
-          "median_net_bp": 0.3510464545234511,
-          "median_net_pbps": 2.211592663497742,
-          "nw_t": -0.32776164501696503,
+        "per_eligible": {
+          "n_events": 32,
+          "mean_net_pbps": -0.9415183896268062,
+          "mean_net_bp": -0.14944736343282636,
+          "median_net_bp": 0.0,
+          "median_net_pbps": 0.0,
+          "nw_t": -0.3280543140314605,
           "nw_lag": 3,
           "net_ci95_pbps": [
-            -7.81205249580681,
-            5.66001046237411
+            -6.794937575235236,
+            4.911900795981625
           ],
-          "raw_p_greater": 0.6271900333078778,
-          "hit_rate": 0.5357142857142857,
-          "mean_gross_pbps": 0.3588597598010916,
-          "gross_nw_t": 0.10942121836397653,
-          "mean_cost_pbps": 1.4348807765174407,
-          "sd_net_pbps": 24.915904790103166
+          "raw_p_greater": 0.6274619405458476,
+          "hit_rate": 0.46875,
+          "mean_gross_pbps": 0.3140022898259548,
+          "gross_nw_t": 0.109356157788037,
+          "mean_cost_pbps": 1.2555206794527607,
+          "sd_net_pbps": 23.255741424330918
         },
-        "raw_p": 0.6274619405458476,
+        "raw_p": 0.6271900333078778,
         "holm_p": 1.0
       },
       {
@@ -6579,46 +6637,46 @@
           "regime_label_minutes": 60
         },
         "n_events": 32,
-        "mean_net_pbps": 3.5991647096087243,
-        "mean_net_bp": 0.5712959856521785,
-        "median_net_bp": 0.08290842764166977,
-        "median_net_pbps": 0.5223230941425195,
-        "nw_t": 1.5131811219792404,
-        "nw_lag": 3,
+        "mean_net_pbps": 4.429741181056892,
+        "mean_net_bp": 0.7031335208026813,
+        "median_net_bp": 1.4916702934788844,
+        "median_net_pbps": 9.39752284891697,
+        "nw_t": 1.1598353503435253,
+        "nw_lag": 2,
         "net_ci95_pbps": [
-          -1.2519034899740107,
-          8.45023290919146
+          -3.4362224993943355,
+          12.29570486150812
         ],
-        "raw_p_greater": 0.07018152721226925,
-        "hit_rate": 0.5,
-        "mean_gross_pbps": 4.769045493836603,
-        "gross_nw_t": 1.9785012535865896,
-        "mean_cost_pbps": 1.1698807842278778,
-        "sd_net_pbps": 22.44753413352676,
+        "raw_p_greater": 0.12853664347713598,
+        "hit_rate": 0.6153846153846154,
+        "mean_gross_pbps": 5.869594453952742,
+        "gross_nw_t": 1.5364739063081623,
+        "mean_cost_pbps": 1.4398532728958495,
+        "sd_net_pbps": 24.919859742913445,
         "n_traded": 26,
         "n_follow": 22,
         "n_fade": 4,
         "n_flat": 6,
-        "per_trade": {
-          "n_events": 26,
-          "mean_net_pbps": 4.429741181056892,
-          "mean_net_bp": 0.7031335208026813,
-          "median_net_bp": 1.4916702934788844,
-          "median_net_pbps": 9.39752284891697,
-          "nw_t": 1.1598353503435253,
-          "nw_lag": 2,
+        "per_eligible": {
+          "n_events": 32,
+          "mean_net_pbps": 3.5991647096087243,
+          "mean_net_bp": 0.5712959856521785,
+          "median_net_bp": 0.08290842764166977,
+          "median_net_pbps": 0.5223230941425195,
+          "nw_t": 1.5131811219792404,
+          "nw_lag": 3,
           "net_ci95_pbps": [
-            -3.4362224993943355,
-            12.29570486150812
+            -1.2519034899740107,
+            8.45023290919146
           ],
-          "raw_p_greater": 0.12853664347713598,
-          "hit_rate": 0.6153846153846154,
-          "mean_gross_pbps": 5.869594453952742,
-          "gross_nw_t": 1.5364739063081623,
-          "mean_cost_pbps": 1.4398532728958495,
-          "sd_net_pbps": 24.919859742913445
+          "raw_p_greater": 0.07018152721226925,
+          "hit_rate": 0.5,
+          "mean_gross_pbps": 4.769045493836603,
+          "gross_nw_t": 1.9785012535865896,
+          "mean_cost_pbps": 1.1698807842278778,
+          "sd_net_pbps": 22.44753413352676
         },
-        "raw_p": 0.07018152721226925,
+        "raw_p": 0.12853664347713598,
         "holm_p": 1.0
       }
     ],
@@ -6626,13 +6684,17 @@
       "1_development": {
         "verdict": "passed",
         "evidence": {
-          "mean_net_pbps": 3.5991647096087243
+          "mean_net_pbps": 4.429741181056892,
+          "n_traded": 26,
+          "mean_net_pbps_per_eligible": 3.5991647096087243
         }
       },
       "2_validation": {
         "verdict": "triggered",
         "evidence": {
-          "mean_net_pbps": -2.4205951856045553
+          "mean_net_pbps": -2.4205951856045553,
+          "n_traded": 31,
+          "mean_net_pbps_per_eligible": -2.4205951856045553
         }
       },
       "3_holdout": {
@@ -7601,129 +7663,129 @@
       "development": {
         "tick_cost_1_5x": {
           "n_events": 32,
-          "mean_net_pbps": 3.094905750889811,
-          "mean_net_bp": 0.4912548810936208,
-          "median_net_bp": 0.03355817309305681,
-          "median_net_pbps": 0.21141649048625788,
-          "nw_t": 1.3065506075783342,
-          "nw_lag": 3,
+          "mean_net_pbps": 3.809114770325922,
+          "mean_net_bp": 0.6046213921152257,
+          "median_net_bp": 1.3895614913979544,
+          "median_net_pbps": 8.754237395807113,
+          "nw_t": 0.9974335828092182,
+          "nw_lag": 2,
           "net_ci95_pbps": [
-            -1.7362135778660028,
-            7.926025079645624
+            -4.056089346075677,
+            11.674318886727521
           ],
-          "raw_p_greater": 0.10048803521541451,
-          "hit_rate": 0.5,
-          "mean_gross_pbps": 4.769045493836603,
-          "gross_nw_t": 1.9785012535865896,
-          "mean_cost_pbps": 1.6741397429467906,
-          "sd_net_pbps": 22.428544432219997,
+          "raw_p_greater": 0.1640555200379921,
+          "hit_rate": 0.6153846153846154,
+          "mean_gross_pbps": 5.869594453952742,
+          "gross_nw_t": 1.5364739063081623,
+          "mean_cost_pbps": 2.060479683626819,
+          "sd_net_pbps": 24.918663414026987,
           "n_traded": 26,
           "n_follow": 22,
           "n_fade": 4,
           "n_flat": 6,
-          "per_trade": {
-            "n_events": 26,
-            "mean_net_pbps": 3.809114770325922,
-            "mean_net_bp": 0.6046213921152257,
-            "median_net_bp": 1.3895614913979544,
-            "median_net_pbps": 8.754237395807113,
-            "nw_t": 0.9974335828092182,
-            "nw_lag": 2,
+          "per_eligible": {
+            "n_events": 32,
+            "mean_net_pbps": 3.094905750889811,
+            "mean_net_bp": 0.4912548810936208,
+            "median_net_bp": 0.03355817309305681,
+            "median_net_pbps": 0.21141649048625788,
+            "nw_t": 1.3065506075783342,
+            "nw_lag": 3,
             "net_ci95_pbps": [
-              -4.056089346075677,
-              11.674318886727521
+              -1.7362135778660028,
+              7.926025079645624
             ],
-            "raw_p_greater": 0.1640555200379921,
-            "hit_rate": 0.6153846153846154,
-            "mean_gross_pbps": 5.869594453952742,
-            "gross_nw_t": 1.5364739063081623,
-            "mean_cost_pbps": 2.060479683626819,
-            "sd_net_pbps": 24.918663414026987
+            "raw_p_greater": 0.10048803521541451,
+            "hit_rate": 0.5,
+            "mean_gross_pbps": 4.769045493836603,
+            "gross_nw_t": 1.9785012535865896,
+            "mean_cost_pbps": 1.6741397429467906,
+            "sd_net_pbps": 22.428544432219997
           }
         },
         "by_year": {
           "2011": {
             "n_events": 3,
-            "mean_net_pbps": 0.0,
-            "mean_net_bp": 0.0,
-            "median_net_bp": 0.0,
-            "median_net_pbps": 0.0,
+            "mean_net_pbps": null,
+            "mean_net_bp": null,
+            "median_net_bp": null,
+            "median_net_pbps": null,
             "nw_t": null,
-            "nw_lag": 1,
+            "nw_lag": 0,
             "net_ci95_pbps": [
-              0.0,
-              0.0
+              null,
+              null
             ],
             "raw_p_greater": null,
-            "hit_rate": 0.0,
-            "mean_gross_pbps": 0.0,
+            "hit_rate": null,
+            "mean_gross_pbps": null,
             "gross_nw_t": null,
-            "mean_cost_pbps": 0.0,
-            "sd_net_pbps": 0.0,
+            "mean_cost_pbps": null,
+            "sd_net_pbps": null,
             "n_traded": 0,
             "n_follow": 0,
             "n_fade": 0,
             "n_flat": 3,
-            "per_trade": {
-              "n_events": 0,
-              "mean_net_pbps": null,
-              "mean_net_bp": null,
-              "median_net_bp": null,
-              "median_net_pbps": null,
+            "per_eligible": {
+              "n_events": 3,
+              "mean_net_pbps": 0.0,
+              "mean_net_bp": 0.0,
+              "median_net_bp": 0.0,
+              "median_net_pbps": 0.0,
               "nw_t": null,
-              "nw_lag": 0,
+              "nw_lag": 1,
               "net_ci95_pbps": [
-                null,
-                null
+                0.0,
+                0.0
               ],
               "raw_p_greater": null,
-              "hit_rate": null,
-              "mean_gross_pbps": null,
+              "hit_rate": 0.0,
+              "mean_gross_pbps": 0.0,
               "gross_nw_t": null,
-              "mean_cost_pbps": null,
-              "sd_net_pbps": null
+              "mean_cost_pbps": 0.0,
+              "sd_net_pbps": 0.0
             }
           },
           "2012": {
             "n_events": 5,
-            "mean_net_pbps": 2.9983127069744775,
-            "mean_net_bp": 0.47592265190071076,
-            "median_net_bp": 0.0,
-            "median_net_pbps": 0.0,
-            "nw_t": 1.0237640653554319,
-            "nw_lag": 2,
+            "mean_net_pbps": 7.495781767436194,
+            "mean_net_bp": 1.1898066297517769,
+            "median_net_bp": 1.1898066297517769,
+            "median_net_pbps": 7.495781767436194,
+            "nw_t": 0.8781890072334566,
+            "nw_lag": 1,
             "net_ci95_pbps": [
-              -5.13310245091297,
-              11.129727864861925
+              -100.95802146880771,
+              115.94958500368011
             ],
-            "raw_p_greater": 0.18190964535160212,
-            "hit_rate": 0.2,
-            "mean_gross_pbps": 3.5440374239374277,
-            "gross_nw_t": 1.1506192706440663,
-            "mean_cost_pbps": 0.5457247169629511,
-            "sd_net_pbps": 12.750118595711678,
+            "raw_p_greater": 0.27061529275973856,
+            "hit_rate": 0.5,
+            "mean_gross_pbps": 8.86009355984357,
+            "gross_nw_t": 1.0378384947238368,
+            "mean_cost_pbps": 1.3643117924073778,
+            "sd_net_pbps": 24.1420381006413,
             "n_traded": 2,
             "n_follow": 0,
             "n_fade": 2,
             "n_flat": 3,
-            "per_trade": {
-              "n_events": 2,
-              "mean_net_pbps": 7.495781767436194,
-              "mean_net_bp": 1.1898066297517769,
-              "median_net_bp": 1.1898066297517769,
-              "median_net_pbps": 7.495781767436194,
-              "nw_t": 0.8781890072334566,
-              "nw_lag": 1,
+            "per_eligible": {
+              "n_events": 5,
+              "mean_net_pbps": 2.9983127069744775,
+              "mean_net_bp": 0.47592265190071076,
+              "median_net_bp": 0.0,
+              "median_net_pbps": 0.0,
+              "nw_t": 1.0237640653554319,
+              "nw_lag": 2,
               "net_ci95_pbps": [
-                -100.95802146880771,
-                115.94958500368011
+                -5.13310245091297,
+                11.129727864861925
               ],
-              "raw_p_greater": 0.27061529275973856,
-              "hit_rate": 0.5,
-              "mean_gross_pbps": 8.86009355984357,
-              "gross_nw_t": 1.0378384947238368,
-              "mean_cost_pbps": 1.3643117924073778,
-              "sd_net_pbps": 24.1420381006413
+              "raw_p_greater": 0.18190964535160212,
+              "hit_rate": 0.2,
+              "mean_gross_pbps": 3.5440374239374277,
+              "gross_nw_t": 1.1506192706440663,
+              "mean_cost_pbps": 0.5457247169629511,
+              "sd_net_pbps": 12.750118595711678
             }
           },
           "2013": {
@@ -7748,7 +7810,7 @@
             "n_follow": 2,
             "n_fade": 2,
             "n_flat": 0,
-            "per_trade": {
+            "per_eligible": {
               "n_events": 4,
               "mean_net_pbps": -4.612796833324733,
               "mean_net_bp": -0.7321899735436084,
@@ -7790,7 +7852,7 @@
             "n_follow": 4,
             "n_fade": 0,
             "n_flat": 0,
-            "per_trade": {
+            "per_eligible": {
               "n_events": 4,
               "mean_net_pbps": -2.744644207174681,
               "mean_net_bp": -0.43565781066264786,
@@ -7832,7 +7894,7 @@
             "n_follow": 4,
             "n_fade": 0,
             "n_flat": 0,
-            "per_trade": {
+            "per_eligible": {
               "n_events": 4,
               "mean_net_pbps": 14.164073729353849,
               "mean_net_bp": 2.248265671326008,
@@ -7874,7 +7936,7 @@
             "n_follow": 4,
             "n_fade": 0,
             "n_flat": 0,
-            "per_trade": {
+            "per_eligible": {
               "n_events": 4,
               "mean_net_pbps": 6.454804474330365,
               "mean_net_bp": 1.0245721387825977,
@@ -7916,7 +7978,7 @@
             "n_follow": 4,
             "n_fade": 0,
             "n_flat": 0,
-            "per_trade": {
+            "per_eligible": {
               "n_events": 4,
               "mean_net_pbps": 10.74867370811893,
               "mean_net_bp": 1.7061386838284016,
@@ -7958,7 +8020,7 @@
             "n_follow": 4,
             "n_fade": 0,
             "n_flat": 0,
-            "per_trade": {
+            "per_eligible": {
               "n_events": 4,
               "mean_net_pbps": 1.0353159218479675,
               "mean_net_bp": 0.16433586061078875,
@@ -8003,7 +8065,7 @@
           "n_follow": 23,
           "n_fade": 8,
           "n_flat": 0,
-          "per_trade": {
+          "per_eligible": {
             "n_events": 31,
             "mean_net_pbps": -3.0310972140865364,
             "mean_net_bp": -0.4811265419184978,
@@ -8046,7 +8108,7 @@
             "n_follow": 4,
             "n_fade": 4,
             "n_flat": 0,
-            "per_trade": {
+            "per_eligible": {
               "n_events": 8,
               "mean_net_pbps": 1.2930596958878287,
               "mean_net_bp": 0.20524757077584582,
@@ -8088,7 +8150,7 @@
             "n_follow": 7,
             "n_fade": 0,
             "n_flat": 0,
-            "per_trade": {
+            "per_eligible": {
               "n_events": 7,
               "mean_net_pbps": 0.18717685615205376,
               "mean_net_bp": 0.029710612087627566,
@@ -8130,7 +8192,7 @@
             "n_follow": 6,
             "n_fade": 2,
             "n_flat": 0,
-            "per_trade": {
+            "per_eligible": {
               "n_events": 8,
               "mean_net_pbps": -3.446052885729009,
               "mean_net_bp": -0.5469925215442872,
@@ -8172,7 +8234,7 @@
             "n_follow": 6,
             "n_fade": 2,
             "n_flat": 0,
-            "per_trade": {
+            "per_eligible": {
               "n_events": 8,
               "mean_net_pbps": -7.390592903509522,
               "mean_net_bp": -1.173109984684051,
@@ -8196,6 +8258,1849 @@
       }
     }
   },
+  "round2_refinement": {
+    "spec": {
+      "id": "R2/ZN/T-1..T+1",
+      "root": "ZN",
+      "return_days": "T-1..T+1",
+      "entry_offset": -2,
+      "exit_offset": 1,
+      "clock_et": "15:00",
+      "eligible": "scheduled FOMC meetings on the qualified trading calendar",
+      "position": "Long one contract when the ZT trend is strictly positive. Otherwise flat.",
+      "feature": {
+        "root": "ZT",
+        "lookback_trading_days": 20,
+        "method": "sum of gross one-session price-bps returns, all links required",
+        "threshold_pbps": 0,
+        "end": "15:00 ET on T-2 inclusive"
+      },
+      "contract_rule": "Each hold and ZT link uses its entry front unless first notice is on or before exit, in which case it uses its entry second. First notice is the last business day of the month before expiration. Both marks use the selected contract.",
+      "mark_rule": "Close of the last one-minute bar starting strictly before the clock, including the day's last trade on an early close.",
+      "cost_ticks": 1.0,
+      "stress_cost_ticks": 1.5,
+      "fee_usd": 2.5,
+      "missing_data": "Go flat and log the reason if the trend is unavailable. Exclude and log unpriceable trades."
+    },
+    "variants_searched": [
+      {
+        "id": "R2/ZF/T-1..T",
+        "parameters": {
+          "id": "R2/ZF/T-1..T",
+          "root": "ZF",
+          "return_days": "T-1..T",
+          "entry_offset": -2,
+          "exit_offset": 0,
+          "clock_et": "15:00",
+          "eligible": "scheduled FOMC meetings on the qualified trading calendar",
+          "position": "Long one contract when the ZT trend is strictly positive. Otherwise flat.",
+          "feature": {
+            "root": "ZT",
+            "lookback_trading_days": 20,
+            "method": "sum of gross one-session price-bps returns, all links required",
+            "threshold_pbps": 0,
+            "end": "15:00 ET on T-2 inclusive"
+          },
+          "contract_rule": "Each hold and ZT link uses its entry front unless first notice is on or before exit, in which case it uses its entry second. First notice is the last business day of the month before expiration. Both marks use the selected contract.",
+          "mark_rule": "Close of the last one-minute bar starting strictly before the clock, including the day's last trade on an early close.",
+          "cost_ticks": 1.0,
+          "stress_cost_ticks": 1.5,
+          "fee_usd": 2.5,
+          "missing_data": "Go flat and log the reason if the trend is unavailable. Exclude and log unpriceable trades."
+        },
+        "development": {
+          "n_events": 69,
+          "mean_net_pbps": 3.5697842789847742,
+          "mean_net_bp": 0.8706790924353108,
+          "median_net_bp": 0.0,
+          "median_net_pbps": 0.0,
+          "nw_t": 1.283043017624504,
+          "nw_lag": 3,
+          "net_ci95_pbps": [
+            -1.9821680116012743,
+            9.121736569570823
+          ],
+          "raw_p_greater": 0.10191640876031194,
+          "hit_rate": 0.2898550724637681,
+          "mean_gross_pbps": 4.003676917943045,
+          "gross_nw_t": 1.428594971555366,
+          "mean_cost_pbps": 0.4338926389582696,
+          "sd_net_pbps": 24.048568287316318,
+          "n_traded": 35,
+          "n_flat": 34,
+          "n_flat_trend_unavailable": 4,
+          "per_trade": {
+            "n_events": 35,
+            "mean_net_pbps": 7.037574721427128,
+            "mean_net_bp": 1.7164816393724704,
+            "median_net_bp": 1.564907277627161,
+            "median_net_pbps": 6.41611983827136,
+            "nw_t": 1.410280644594393,
+            "nw_lag": 3,
+            "net_ci95_pbps": [
+              -3.103720659285435,
+              17.17887010213969
+            ],
+            "raw_p_greater": 0.08377018909722722,
+            "hit_rate": 0.5714285714285714,
+            "mean_gross_pbps": 7.892963066802003,
+            "gross_nw_t": 1.5811107231549002,
+            "mean_cost_pbps": 0.8553883453748744,
+            "sd_net_pbps": 33.63844006098828
+          },
+          "tick_cost_1_5x": {
+            "n_events": 69,
+            "mean_net_pbps": 3.4054310066520967,
+            "mean_net_bp": 0.8305929284517312,
+            "median_net_bp": 0.0,
+            "median_net_pbps": 0.0,
+            "nw_t": 1.2272514426599623,
+            "nw_lag": 3,
+            "net_ci95_pbps": [
+              -2.1316835044326066,
+              8.9425455177368
+            ],
+            "raw_p_greater": 0.11197999115048166,
+            "hit_rate": 0.2898550724637681,
+            "mean_gross_pbps": 4.003676917943045,
+            "gross_nw_t": 1.428594971555366,
+            "mean_cost_pbps": 0.5982459112909474,
+            "sd_net_pbps": 24.02437350859173,
+            "per_trade": {
+              "n_events": 35,
+              "mean_net_pbps": 6.713563984542706,
+              "mean_net_bp": 1.6374546303762696,
+              "median_net_bp": 1.4840752901464191,
+              "median_net_pbps": 6.084708689600318,
+              "nw_t": 1.345538959980708,
+              "nw_lag": 3,
+              "net_ci95_pbps": [
+                -3.4263159827647574,
+                16.853443951850167
+              ],
+              "raw_p_greater": 0.09367825768161468,
+              "hit_rate": 0.5714285714285714,
+              "mean_gross_pbps": 7.892963066802003,
+              "gross_nw_t": 1.5811107231549002,
+              "mean_cost_pbps": 1.1793990822592963,
+              "sd_net_pbps": 33.63745629506701
+            },
+            "minimum_leave_one_out_nw_t": 0.7602781538113669
+          }
+        },
+        "selection_score": 0.7602781538113669,
+        "development_rank": 4,
+        "selected": false
+      },
+      {
+        "id": "R2/ZF/T-1..T+1",
+        "parameters": {
+          "id": "R2/ZF/T-1..T+1",
+          "root": "ZF",
+          "return_days": "T-1..T+1",
+          "entry_offset": -2,
+          "exit_offset": 1,
+          "clock_et": "15:00",
+          "eligible": "scheduled FOMC meetings on the qualified trading calendar",
+          "position": "Long one contract when the ZT trend is strictly positive. Otherwise flat.",
+          "feature": {
+            "root": "ZT",
+            "lookback_trading_days": 20,
+            "method": "sum of gross one-session price-bps returns, all links required",
+            "threshold_pbps": 0,
+            "end": "15:00 ET on T-2 inclusive"
+          },
+          "contract_rule": "Each hold and ZT link uses its entry front unless first notice is on or before exit, in which case it uses its entry second. First notice is the last business day of the month before expiration. Both marks use the selected contract.",
+          "mark_rule": "Close of the last one-minute bar starting strictly before the clock, including the day's last trade on an early close.",
+          "cost_ticks": 1.0,
+          "stress_cost_ticks": 1.5,
+          "fee_usd": 2.5,
+          "missing_data": "Go flat and log the reason if the trend is unavailable. Exclude and log unpriceable trades."
+        },
+        "development": {
+          "n_events": 69,
+          "mean_net_pbps": 5.807660554237037,
+          "mean_net_bp": 1.416502574204156,
+          "median_net_bp": 0.0,
+          "median_net_pbps": 0.0,
+          "nw_t": 1.235529825272082,
+          "nw_lag": 3,
+          "net_ci95_pbps": [
+            -3.5721261277384944,
+            15.187447236212568
+          ],
+          "raw_p_greater": 0.11044246399691499,
+          "hit_rate": 0.3333333333333333,
+          "mean_gross_pbps": 6.2415531931953065,
+          "gross_nw_t": 1.321994756130596,
+          "mean_cost_pbps": 0.4338926389582696,
+          "sd_net_pbps": 29.365284608474283,
+          "n_traded": 35,
+          "n_flat": 34,
+          "n_flat_trend_unavailable": 4,
+          "per_trade": {
+            "n_events": 35,
+            "mean_net_pbps": 11.44938794978159,
+            "mean_net_bp": 2.7925336462881933,
+            "median_net_bp": 3.1998366040883024,
+            "median_net_pbps": 13.119330076762038,
+            "nw_t": 1.257631618824426,
+            "nw_lag": 3,
+            "net_ci95_pbps": [
+              -7.052020131657921,
+              29.950796031221103
+            ],
+            "raw_p_greater": 0.10854734052041,
+            "hit_rate": 0.6571428571428571,
+            "mean_gross_pbps": 12.304776295156461,
+            "gross_nw_t": 1.35137159244815,
+            "mean_cost_pbps": 0.8553883453748744,
+            "sd_net_pbps": 40.72033547881561
+          },
+          "tick_cost_1_5x": {
+            "n_events": 69,
+            "mean_net_pbps": 5.643307281904359,
+            "mean_net_bp": 1.3764164102205756,
+            "median_net_bp": 0.0,
+            "median_net_pbps": 0.0,
+            "nw_t": 1.202542913865622,
+            "nw_lag": 3,
+            "net_ci95_pbps": [
+              -3.7210523777046847,
+              15.007666941513403
+            ],
+            "raw_p_greater": 0.11666195374360244,
+            "hit_rate": 0.3333333333333333,
+            "mean_gross_pbps": 6.2415531931953065,
+            "gross_nw_t": 1.321994756130596,
+            "mean_cost_pbps": 0.5982459112909474,
+            "sd_net_pbps": 29.332861799669573,
+            "per_trade": {
+              "n_events": 35,
+              "mean_net_pbps": 11.125377212897165,
+              "mean_net_bp": 2.713506637291992,
+              "median_net_bp": 3.1224711155948714,
+              "median_net_pbps": 12.802131573938972,
+              "nw_t": 1.2221160405024913,
+              "nw_lag": 3,
+              "net_ci95_pbps": [
+                -7.374900997756628,
+                29.62565542355096
+              ],
+              "raw_p_greater": 0.11503451947421094,
+              "hit_rate": 0.6571428571428571,
+              "mean_gross_pbps": 12.304776295156461,
+              "gross_nw_t": 1.35137159244815,
+              "mean_cost_pbps": 1.1793990822592963,
+              "sd_net_pbps": 40.71915569455675
+            },
+            "minimum_leave_one_out_nw_t": 0.9842814250670012
+          }
+        },
+        "selection_score": 0.9842814250670012,
+        "development_rank": 2,
+        "selected": false
+      },
+      {
+        "id": "R2/ZN/T-1..T",
+        "parameters": {
+          "id": "R2/ZN/T-1..T",
+          "root": "ZN",
+          "return_days": "T-1..T",
+          "entry_offset": -2,
+          "exit_offset": 0,
+          "clock_et": "15:00",
+          "eligible": "scheduled FOMC meetings on the qualified trading calendar",
+          "position": "Long one contract when the ZT trend is strictly positive. Otherwise flat.",
+          "feature": {
+            "root": "ZT",
+            "lookback_trading_days": 20,
+            "method": "sum of gross one-session price-bps returns, all links required",
+            "threshold_pbps": 0,
+            "end": "15:00 ET on T-2 inclusive"
+          },
+          "contract_rule": "Each hold and ZT link uses its entry front unless first notice is on or before exit, in which case it uses its entry second. First notice is the last business day of the month before expiration. Both marks use the selected contract.",
+          "mark_rule": "Close of the last one-minute bar starting strictly before the clock, including the day's last trade on an early close.",
+          "cost_ticks": 1.0,
+          "stress_cost_ticks": 1.5,
+          "fee_usd": 2.5,
+          "missing_data": "Go flat and log the reason if the trend is unavailable. Exclude and log unpriceable trades."
+        },
+        "development": {
+          "n_events": 69,
+          "mean_net_pbps": 7.088588365424094,
+          "mean_net_bp": 1.1251727564165228,
+          "median_net_bp": 0.0,
+          "median_net_pbps": 0.0,
+          "nw_t": 1.3719367392822281,
+          "nw_lag": 3,
+          "net_ci95_pbps": [
+            -3.2216959544631827,
+            17.39887268531137
+          ],
+          "raw_p_greater": 0.0872962505522212,
+          "hit_rate": 0.30434782608695654,
+          "mean_gross_pbps": 7.811544856838615,
+          "gross_nw_t": 1.5020298849372835,
+          "mean_cost_pbps": 0.7229564914145231,
+          "sd_net_pbps": 41.29320133174684,
+          "n_traded": 35,
+          "n_flat": 34,
+          "n_flat_trend_unavailable": 4,
+          "per_trade": {
+            "n_events": 35,
+            "mean_net_pbps": 13.974645634693214,
+            "mean_net_bp": 2.218197719792573,
+            "median_net_bp": 1.8287141574812809,
+            "median_net_pbps": 11.520899192132068,
+            "nw_t": 1.4043396003624633,
+            "nw_lag": 3,
+            "net_ci95_pbps": [
+              -6.24830959168937,
+              34.1976008610758
+            ],
+            "raw_p_greater": 0.08464372581174268,
+            "hit_rate": 0.6,
+            "mean_gross_pbps": 15.399902717767555,
+            "gross_nw_t": 1.5466128551240097,
+            "mean_cost_pbps": 1.4252570830743454,
+            "sd_net_pbps": 57.54299646343895
+          },
+          "tick_cost_1_5x": {
+            "n_events": 69,
+            "mean_net_pbps": 6.776969188090246,
+            "mean_net_bp": 1.0757093949349599,
+            "median_net_bp": 0.0,
+            "median_net_pbps": 0.0,
+            "nw_t": 1.3152278084028965,
+            "nw_lag": 3,
+            "net_ci95_pbps": [
+              -3.505075776053954,
+              17.059014152234447
+            ],
+            "raw_p_greater": 0.09642559007181968,
+            "hit_rate": 0.30434782608695654,
+            "mean_gross_pbps": 7.811544856838615,
+            "gross_nw_t": 1.5020298849372835,
+            "mean_cost_pbps": 1.0345756687483694,
+            "sd_net_pbps": 41.23870396441687,
+            "per_trade": {
+              "n_events": 35,
+              "mean_net_pbps": 13.360310685092198,
+              "mean_net_bp": 2.1206842357289206,
+              "median_net_bp": 1.7357916901295896,
+              "median_net_pbps": 10.935487647816414,
+              "nw_t": 1.3429602341401345,
+              "nw_lag": 3,
+              "net_ci95_pbps": [
+                -6.857278296566573,
+                33.577899666750966
+              ],
+              "raw_p_greater": 0.09409088990550642,
+              "hit_rate": 0.6,
+              "mean_gross_pbps": 15.399902717767555,
+              "gross_nw_t": 1.5466128551240097,
+              "mean_cost_pbps": 2.0395920326753565,
+              "sd_net_pbps": 57.53884770720944
+            },
+            "minimum_leave_one_out_nw_t": 0.9136064868410568
+          }
+        },
+        "selection_score": 0.9136064868410568,
+        "development_rank": 3,
+        "selected": false
+      },
+      {
+        "id": "R2/ZN/T-1..T+1",
+        "parameters": {
+          "id": "R2/ZN/T-1..T+1",
+          "root": "ZN",
+          "return_days": "T-1..T+1",
+          "entry_offset": -2,
+          "exit_offset": 1,
+          "clock_et": "15:00",
+          "eligible": "scheduled FOMC meetings on the qualified trading calendar",
+          "position": "Long one contract when the ZT trend is strictly positive. Otherwise flat.",
+          "feature": {
+            "root": "ZT",
+            "lookback_trading_days": 20,
+            "method": "sum of gross one-session price-bps returns, all links required",
+            "threshold_pbps": 0,
+            "end": "15:00 ET on T-2 inclusive"
+          },
+          "contract_rule": "Each hold and ZT link uses its entry front unless first notice is on or before exit, in which case it uses its entry second. First notice is the last business day of the month before expiration. Both marks use the selected contract.",
+          "mark_rule": "Close of the last one-minute bar starting strictly before the clock, including the day's last trade on an early close.",
+          "cost_ticks": 1.0,
+          "stress_cost_ticks": 1.5,
+          "fee_usd": 2.5,
+          "missing_data": "Go flat and log the reason if the trend is unavailable. Exclude and log unpriceable trades."
+        },
+        "development": {
+          "n_events": 69,
+          "mean_net_pbps": 12.396849823269267,
+          "mean_net_bp": 1.967753940201471,
+          "median_net_bp": 0.0,
+          "median_net_pbps": 0.0,
+          "nw_t": 1.3872157349699943,
+          "nw_lag": 3,
+          "net_ci95_pbps": [
+            -5.435653115050158,
+            30.229352761588693
+          ],
+          "raw_p_greater": 0.08495302221653443,
+          "hit_rate": 0.3333333333333333,
+          "mean_gross_pbps": 13.119806314683789,
+          "gross_nw_t": 1.4621870215380925,
+          "mean_cost_pbps": 0.7229564914145231,
+          "sd_net_pbps": 54.60094001307899,
+          "n_traded": 35,
+          "n_flat": 34,
+          "n_flat_trend_unavailable": 4,
+          "per_trade": {
+            "n_events": 35,
+            "mean_net_pbps": 24.43950393730227,
+            "mean_net_bp": 3.879286339254328,
+            "median_net_bp": 5.329505329505329,
+            "median_net_pbps": 33.57588357588357,
+            "nw_t": 1.3703027267025627,
+            "nw_lag": 3,
+            "net_ci95_pbps": [
+              -11.805806474177345,
+              60.684814348781885
+            ],
+            "raw_p_greater": 0.08978648617617338,
+            "hit_rate": 0.6571428571428571,
+            "mean_gross_pbps": 25.864761020376616,
+            "gross_nw_t": 1.4497328018517346,
+            "mean_cost_pbps": 1.4252570830743454,
+            "sd_net_pbps": 75.22999694641604
+          },
+          "tick_cost_1_5x": {
+            "n_events": 69,
+            "mean_net_pbps": 12.08523064593542,
+            "mean_net_bp": 1.9182905787199076,
+            "median_net_bp": 0.0,
+            "median_net_pbps": 0.0,
+            "nw_t": 1.3546765967169656,
+            "nw_lag": 3,
+            "net_ci95_pbps": [
+              -5.716584445261931,
+              29.887045737132773
+            ],
+            "raw_p_greater": 0.09000228410333798,
+            "hit_rate": 0.3333333333333333,
+            "mean_gross_pbps": 13.119806314683789,
+            "gross_nw_t": 1.4621870215380925,
+            "mean_cost_pbps": 1.0345756687483694,
+            "sd_net_pbps": 54.52846049986189,
+            "per_trade": {
+              "n_events": 35,
+              "mean_net_pbps": 23.825168987701254,
+              "mean_net_bp": 3.7817728551906757,
+              "median_net_bp": 5.2263802263802255,
+              "median_net_pbps": 32.92619542619542,
+              "nw_t": 1.3360491257260179,
+              "nw_lag": 3,
+              "net_ci95_pbps": [
+                -12.414942192725363,
+                60.06528016812787
+              ],
+              "raw_p_greater": 0.09520367076948384,
+              "hit_rate": 0.6571428571428571,
+              "mean_gross_pbps": 25.864761020376616,
+              "gross_nw_t": 1.4497328018517346,
+              "mean_cost_pbps": 2.0395920326753565,
+              "sd_net_pbps": 75.22481868755311
+            },
+            "minimum_leave_one_out_nw_t": 1.1482896550666417
+          }
+        },
+        "selection_score": 1.1482896550666417,
+        "development_rank": 1,
+        "selected": true
+      }
+    ],
+    "n_variants_searched": 4,
+    "development": {
+      "n_events": 69,
+      "mean_net_pbps": 12.396849823269267,
+      "mean_net_bp": 1.967753940201471,
+      "median_net_bp": 0.0,
+      "median_net_pbps": 0.0,
+      "nw_t": 1.3872157349699943,
+      "nw_lag": 3,
+      "net_ci95_pbps": [
+        -5.435653115050158,
+        30.229352761588693
+      ],
+      "raw_p_greater": 0.08495302221653443,
+      "hit_rate": 0.3333333333333333,
+      "mean_gross_pbps": 13.119806314683789,
+      "gross_nw_t": 1.4621870215380925,
+      "mean_cost_pbps": 0.7229564914145231,
+      "sd_net_pbps": 54.60094001307899,
+      "n_traded": 35,
+      "n_flat": 34,
+      "n_flat_trend_unavailable": 4,
+      "per_trade": {
+        "n_events": 35,
+        "mean_net_pbps": 24.43950393730227,
+        "mean_net_bp": 3.879286339254328,
+        "median_net_bp": 5.329505329505329,
+        "median_net_pbps": 33.57588357588357,
+        "nw_t": 1.3703027267025627,
+        "nw_lag": 3,
+        "net_ci95_pbps": [
+          -11.805806474177345,
+          60.684814348781885
+        ],
+        "raw_p_greater": 0.08978648617617338,
+        "hit_rate": 0.6571428571428571,
+        "mean_gross_pbps": 25.864761020376616,
+        "gross_nw_t": 1.4497328018517346,
+        "mean_cost_pbps": 1.4252570830743454,
+        "sd_net_pbps": 75.22999694641604
+      },
+      "tick_cost_1_5x": {
+        "n_events": 69,
+        "mean_net_pbps": 12.08523064593542,
+        "mean_net_bp": 1.9182905787199076,
+        "median_net_bp": 0.0,
+        "median_net_pbps": 0.0,
+        "nw_t": 1.3546765967169656,
+        "nw_lag": 3,
+        "net_ci95_pbps": [
+          -5.716584445261931,
+          29.887045737132773
+        ],
+        "raw_p_greater": 0.09000228410333798,
+        "hit_rate": 0.3333333333333333,
+        "mean_gross_pbps": 13.119806314683789,
+        "gross_nw_t": 1.4621870215380925,
+        "mean_cost_pbps": 1.0345756687483694,
+        "sd_net_pbps": 54.52846049986189,
+        "per_trade": {
+          "n_events": 35,
+          "mean_net_pbps": 23.825168987701254,
+          "mean_net_bp": 3.7817728551906757,
+          "median_net_bp": 5.2263802263802255,
+          "median_net_pbps": 32.92619542619542,
+          "nw_t": 1.3360491257260179,
+          "nw_lag": 3,
+          "net_ci95_pbps": [
+            -12.414942192725363,
+            60.06528016812787
+          ],
+          "raw_p_greater": 0.09520367076948384,
+          "hit_rate": 0.6571428571428571,
+          "mean_gross_pbps": 25.864761020376616,
+          "gross_nw_t": 1.4497328018517346,
+          "mean_cost_pbps": 2.0395920326753565,
+          "sd_net_pbps": 75.22481868755311
+        },
+        "minimum_leave_one_out_nw_t": 1.1482896550666417
+      }
+    },
+    "validation": {
+      "n_events": 31,
+      "mean_net_pbps": 5.4521016842636065,
+      "mean_net_bp": 0.8654129657561282,
+      "median_net_bp": 0.0,
+      "median_net_pbps": 0.0,
+      "nw_t": 1.0986279383344872,
+      "nw_lag": 3,
+      "net_ci95_pbps": [
+        -4.6829738132749394,
+        15.587177181802153
+      ],
+      "raw_p_greater": 0.14033477697549193,
+      "hit_rate": 0.16129032258064516,
+      "mean_gross_pbps": 5.8952934372254,
+      "gross_nw_t": 1.189591203771405,
+      "mean_cost_pbps": 0.4431917529617932,
+      "sd_net_pbps": 28.100721282672236,
+      "n_traded": 10,
+      "n_flat": 21,
+      "n_flat_trend_unavailable": 3,
+      "per_trade": {
+        "n_events": 10,
+        "mean_net_pbps": 16.90151522121718,
+        "mean_net_bp": 2.6827801938439975,
+        "median_net_bp": 2.8126455434146465,
+        "median_net_pbps": 17.71966692351227,
+        "nw_t": 1.1994311012686698,
+        "nw_lag": 2,
+        "net_ci95_pbps": [
+          -14.975166715226145,
+          48.77819715766051
+        ],
+        "raw_p_greater": 0.1304917362331258,
+        "hit_rate": 0.5,
+        "mean_gross_pbps": 18.27540965539874,
+        "gross_nw_t": 1.2950718169749755,
+        "mean_cost_pbps": 1.3738944341815589,
+        "sd_net_pbps": 49.16456687776556
+      },
+      "tick_cost_1_5x": {
+        "n_events": 31,
+        "mean_net_pbps": 5.261070756262834,
+        "mean_net_bp": 0.8350905962321961,
+        "median_net_bp": 0.0,
+        "median_net_pbps": 0.0,
+        "nw_t": 1.0593761502881263,
+        "nw_lag": 3,
+        "net_ci95_pbps": [
+          -4.881256776073284,
+          15.403398288598952
+        ],
+        "raw_p_greater": 0.14894192793525513,
+        "hit_rate": 0.16129032258064516,
+        "mean_gross_pbps": 5.8952934372254,
+        "gross_nw_t": 1.189591203771405,
+        "mean_cost_pbps": 0.634222680962566,
+        "sd_net_pbps": 28.009557193533755,
+        "per_trade": {
+          "n_events": 10,
+          "mean_net_pbps": 16.309319344414785,
+          "mean_net_bp": 2.588780848319807,
+          "median_net_bp": 2.719072858853573,
+          "median_net_pbps": 17.130159010777508,
+          "nw_t": 1.1581212522852389,
+          "nw_lag": 2,
+          "net_ci95_pbps": [
+            -15.547658931849831,
+            48.1662976206794
+          ],
+          "raw_p_greater": 0.13831123501860434,
+          "hit_rate": 0.5,
+          "mean_gross_pbps": 18.27540965539874,
+          "gross_nw_t": 1.2950718169749755,
+          "mean_cost_pbps": 1.9660903109839551,
+          "sd_net_pbps": 49.14170516772971
+        },
+        "minimum_leave_one_out_nw_t": 0.445766904931471
+      }
+    },
+    "validation_previously_seen": true,
+    "selection_rule": "Largest minimum development Newey-West t across single-meeting omissions at 1.5 ticks plus the fee per round trip, with flats at zero. Ties favor more trades, earlier exit, then ascending ID.",
+    "concentration": {
+      "development": {
+        "median_net_pbps": 0.0,
+        "winsorized_5pct": {
+          "cutoffs_net_pbps": [
+            -70.81826653060615,
+            111.03875199690175
+          ],
+          "mean_net_pbps": 12.135144688001084,
+          "nw_t": 1.7124737917443855
+        },
+        "largest_event": {
+          "event_date": "2011-08-09",
+          "net_pbps": 237.19557195571954,
+          "mean_without_net_pbps": 9.090986262497939,
+          "nw_t_without": 1.1865530036461025
+        },
+        "largest_absolute_event": {
+          "event_date": "2011-08-09",
+          "net_pbps": 237.19557195571954,
+          "mean_without_net_pbps": 9.090986262497939,
+          "nw_t_without": 1.1865530036461025
+        },
+        "leave_one_out_nw_t_range": [
+          1.1865530036461025,
+          1.8461884666665793
+        ],
+        "per_trade": {
+          "median_net_pbps": 33.57588357588357,
+          "winsorized_5pct": {
+            "cutoffs_net_pbps": [
+              -81.20051306121474,
+              118.25006315450561
+            ],
+            "mean_net_pbps": 23.651304586558755,
+            "nw_t": 1.6389147282852325
+          },
+          "largest_event": {
+            "event_date": "2011-08-09",
+            "net_pbps": 237.19557195571954,
+            "mean_without_net_pbps": 18.181972524995878,
+            "nw_t_without": 1.1672601971330556
+          },
+          "largest_absolute_event": {
+            "event_date": "2011-08-09",
+            "net_pbps": 237.19557195571954,
+            "mean_without_net_pbps": 18.181972524995878,
+            "nw_t_without": 1.1672601971330556
+          },
+          "leave_one_out_nw_t_range": [
+            1.1672601971330556,
+            1.8773602853371911
+          ]
+        }
+      },
+      "validation": {
+        "median_net_pbps": 0.0,
+        "winsorized_5pct": {
+          "cutoffs_net_pbps": [
+            -14.917359915543784,
+            48.35408543621746
+          ],
+          "mean_net_pbps": 5.049317971710412,
+          "nw_t": 1.689494531337746
+        },
+        "largest_event": {
+          "event_date": "2022-07-27",
+          "net_pbps": 109.48028205797858,
+          "mean_without_net_pbps": 1.984495671806441,
+          "nw_t_without": 0.4890477427623012
+        },
+        "largest_absolute_event": {
+          "event_date": "2022-07-27",
+          "net_pbps": 109.48028205797858,
+          "mean_without_net_pbps": 1.984495671806441,
+          "nw_t_without": 0.4890477427623012
+        },
+        "leave_one_out_nw_t_range": [
+          0.4890477427623012,
+          1.9263726616766887
+        ],
+        "per_trade": {
+          "median_net_pbps": 17.71966692351227,
+          "winsorized_5pct": {
+            "cutoffs_net_pbps": [
+              -46.24225387494301,
+              86.08308002143161
+            ],
+            "mean_net_pbps": 16.75665744810078,
+            "nw_t": 1.291308840849431
+          },
+          "largest_event": {
+            "event_date": "2022-07-27",
+            "net_pbps": 109.48028205797858,
+            "mean_without_net_pbps": 6.614985572688138,
+            "nw_t_without": 0.41245260296347247
+          },
+          "largest_absolute_event": {
+            "event_date": "2022-07-27",
+            "net_pbps": 109.48028205797858,
+            "mean_without_net_pbps": 6.614985572688138,
+            "nw_t_without": 0.41245260296347247
+          },
+          "leave_one_out_nw_t_range": [
+            0.41245260296347247,
+            1.84336320431739
+          ]
+        }
+      }
+    },
+    "events": {
+      "development": [
+        {
+          "event_date": "2010-06-23",
+          "entry_date": "2010-06-21",
+          "exit_date": "2010-06-24",
+          "zt_20day_sum_pbps": null,
+          "side": 0,
+          "contract": null,
+          "net_pbps": 0.0,
+          "net_bp": 0.0,
+          "cost_pbps": 0.0
+        },
+        {
+          "event_date": "2010-08-10",
+          "entry_date": "2010-08-06",
+          "exit_date": "2010-08-11",
+          "zt_20day_sum_pbps": 24.99914978884228,
+          "side": 1,
+          "contract": "ZNU0",
+          "net_pbps": 80.0702370500439,
+          "net_bp": 12.709561436514905,
+          "cost_pbps": 1.4549103223378903
+        },
+        {
+          "event_date": "2010-09-21",
+          "entry_date": "2010-09-17",
+          "exit_date": "2010-09-22",
+          "zt_20day_sum_pbps": 2.1727693325906374,
+          "side": 1,
+          "contract": "ZNZ0",
+          "net_pbps": 113.07740717432348,
+          "net_bp": 17.948794789575157,
+          "cost_pbps": 1.460037759597231
+        },
+        {
+          "event_date": "2010-11-03",
+          "entry_date": "2010-11-01",
+          "exit_date": "2010-11-04",
+          "zt_20day_sum_pbps": 19.92077336938381,
+          "side": 1,
+          "contract": "ZNZ0",
+          "net_pbps": 113.62118025485587,
+          "net_bp": 18.03510797696125,
+          "cost_pbps": 1.435110726215514
+        },
+        {
+          "event_date": "2010-12-14",
+          "entry_date": "2010-12-10",
+          "exit_date": "2010-12-15",
+          "zt_20day_sum_pbps": -24.1826962044617,
+          "side": 0,
+          "contract": null,
+          "net_pbps": 0.0,
+          "net_bp": 0.0,
+          "cost_pbps": 0.0
+        },
+        {
+          "event_date": "2011-01-26",
+          "entry_date": "2011-01-24",
+          "exit_date": "2011-01-27",
+          "zt_20day_sum_pbps": 20.810122370067067,
+          "side": 1,
+          "contract": "ZNH1",
+          "net_pbps": 33.57588357588357,
+          "net_bp": 5.329505329505329,
+          "cost_pbps": 1.5072765072765073
+        },
+        {
+          "event_date": "2011-03-15",
+          "entry_date": "2011-03-11",
+          "exit_date": "2011-03-16",
+          "zt_20day_sum_pbps": 57.30511287945651,
+          "side": 1,
+          "contract": "ZNM1",
+          "net_pbps": 129.05078992035516,
+          "net_bp": 20.484252368310344,
+          "cost_pbps": 1.514558036297167
+        },
+        {
+          "event_date": "2011-04-27",
+          "entry_date": "2011-04-25",
+          "exit_date": "2011-04-28",
+          "zt_20day_sum_pbps": 30.797196423529996,
+          "side": 1,
+          "contract": "ZNM1",
+          "net_pbps": 49.13647578236593,
+          "net_bp": 7.7994406003755445,
+          "cost_pbps": 1.5062978833917673
+        },
+        {
+          "event_date": "2011-06-22",
+          "entry_date": "2011-06-20",
+          "exit_date": "2011-06-23",
+          "zt_20day_sum_pbps": 32.761680371040626,
+          "side": 1,
+          "contract": "ZNU1",
+          "net_pbps": 41.4437152953054,
+          "net_bp": 6.578367507191334,
+          "cost_pbps": 1.463907117617365
+        },
+        {
+          "event_date": "2011-08-09",
+          "entry_date": "2011-08-05",
+          "exit_date": "2011-08-10",
+          "zt_20day_sum_pbps": 23.468072336372316,
+          "side": 1,
+          "contract": "ZNU1",
+          "net_pbps": 237.19557195571954,
+          "net_bp": 37.65009078662215,
+          "cost_pbps": 1.4268142681426814
+        },
+        {
+          "event_date": "2011-09-21",
+          "entry_date": "2011-09-19",
+          "exit_date": "2011-09-22",
+          "zt_20day_sum_pbps": 6.38523326990462,
+          "side": 1,
+          "contract": "ZNZ1",
+          "net_pbps": 93.17692123533637,
+          "net_bp": 14.78998749767244,
+          "cost_pbps": 1.3885563801771605
+        },
+        {
+          "event_date": "2011-11-02",
+          "entry_date": "2011-10-31",
+          "exit_date": "2011-11-03",
+          "zt_20day_sum_pbps": -0.6975310543641404,
+          "side": 0,
+          "contract": null,
+          "net_pbps": 0.0,
+          "net_bp": 0.0,
+          "cost_pbps": 0.0
+        },
+        {
+          "event_date": "2011-12-13",
+          "entry_date": "2011-12-09",
+          "exit_date": "2011-12-14",
+          "zt_20day_sum_pbps": 3.5470584721332363,
+          "side": 1,
+          "contract": "ZNH2",
+          "net_pbps": 74.43428021184401,
+          "net_bp": 11.814965112991114,
+          "cost_pbps": 1.3962445835339432
+        },
+        {
+          "event_date": "2012-01-25",
+          "entry_date": "2012-01-23",
+          "exit_date": "2012-01-26",
+          "zt_20day_sum_pbps": 5.673252912766014,
+          "side": 1,
+          "contract": "ZNH2",
+          "net_pbps": 107.98076923076923,
+          "net_bp": 17.13980463980464,
+          "cost_pbps": 1.3942307692307692
+        },
+        {
+          "event_date": "2012-03-13",
+          "entry_date": "2012-03-09",
+          "exit_date": "2012-03-14",
+          "zt_20day_sum_pbps": -9.213224004577485,
+          "side": 0,
+          "contract": null,
+          "net_pbps": 0.0,
+          "net_bp": 0.0,
+          "cost_pbps": 0.0
+        },
+        {
+          "event_date": "2012-04-25",
+          "entry_date": "2012-04-23",
+          "exit_date": "2012-04-26",
+          "zt_20day_sum_pbps": 23.42173449366712,
+          "side": 1,
+          "contract": "ZNM2",
+          "net_pbps": -7.291666666666667,
+          "net_bp": -1.1574074074074074,
+          "cost_pbps": 1.3731060606060606
+        },
+        {
+          "event_date": "2012-06-20",
+          "entry_date": "2012-06-18",
+          "exit_date": "2012-06-21",
+          "zt_20day_sum_pbps": 0.7113812197580429,
+          "side": 1,
+          "contract": "ZNU2",
+          "net_pbps": -28.227596681855356,
+          "net_bp": -4.480570901881802,
+          "cost_pbps": 1.355298516181797
+        },
+        {
+          "event_date": "2012-08-01",
+          "entry_date": "2012-07-30",
+          "exit_date": "2012-08-02",
+          "zt_20day_sum_pbps": 18.441575326705838,
+          "side": 1,
+          "contract": "ZNU2",
+          "net_pbps": 2.1363055845814465,
+          "net_bp": 0.33909612453673754,
+          "cost_pbps": 1.3468013468013467
+        },
+        {
+          "event_date": "2012-09-13",
+          "entry_date": "2012-09-11",
+          "exit_date": "2012-09-14",
+          "zt_20day_sum_pbps": -1.409446467656997,
+          "side": 0,
+          "contract": null,
+          "net_pbps": 0.0,
+          "net_bp": 0.0,
+          "cost_pbps": 0.0
+        },
+        {
+          "event_date": "2012-10-24",
+          "entry_date": "2012-10-22",
+          "exit_date": "2012-10-25",
+          "zt_20day_sum_pbps": -7.797298638593387,
+          "side": 0,
+          "contract": null,
+          "net_pbps": 0.0,
+          "net_bp": 0.0,
+          "cost_pbps": 0.0
+        },
+        {
+          "event_date": "2012-12-12",
+          "entry_date": "2012-12-10",
+          "exit_date": "2012-12-13",
+          "zt_20day_sum_pbps": 4.962628176728707,
+          "side": 1,
+          "contract": "ZNH3",
+          "net_pbps": -68.00748362956034,
+          "net_bp": -10.794838671358784,
+          "cost_pbps": 1.3564078578110383
+        },
+        {
+          "event_date": "2013-01-30",
+          "entry_date": "2013-01-28",
+          "exit_date": "2013-01-31",
+          "zt_20day_sum_pbps": -7.086519371840753,
+          "side": 0,
+          "contract": null,
+          "net_pbps": 0.0,
+          "net_bp": 0.0,
+          "cost_pbps": 0.0
+        },
+        {
+          "event_date": "2013-03-20",
+          "entry_date": "2013-03-18",
+          "exit_date": "2013-03-21",
+          "zt_20day_sum_pbps": 3.545947840911541,
+          "side": 1,
+          "contract": "ZNM3",
+          "net_pbps": 15.292996665078608,
+          "net_bp": 2.427459788107716,
+          "cost_pbps": 1.3816102906145782
+        },
+        {
+          "event_date": "2013-05-01",
+          "entry_date": "2013-04-29",
+          "exit_date": "2013-05-02",
+          "zt_20day_sum_pbps": 7.086268605150684,
+          "side": 1,
+          "contract": "ZNM3",
+          "net_pbps": 12.691722280763377,
+          "net_bp": 2.0145590921846632,
+          "cost_pbps": 1.358154782812317
+        },
+        {
+          "event_date": "2013-06-19",
+          "entry_date": "2013-06-17",
+          "exit_date": "2013-06-20",
+          "zt_20day_sum_pbps": 0.7223029545006887,
+          "side": 1,
+          "contract": "ZNU3",
+          "net_pbps": -172.98211696471725,
+          "net_bp": -27.457478883288452,
+          "cost_pbps": 1.401643305944901
+        },
+        {
+          "event_date": "2013-07-31",
+          "entry_date": "2013-07-29",
+          "exit_date": "2013-08-01",
+          "zt_20day_sum_pbps": 13.495583437150845,
+          "side": 1,
+          "contract": "ZNU3",
+          "net_pbps": -91.57816744875278,
+          "net_bp": -14.536217055357584,
+          "cost_pbps": 1.4324524573968882
+        },
+        {
+          "event_date": "2013-09-18",
+          "entry_date": "2013-09-16",
+          "exit_date": "2013-09-19",
+          "zt_20day_sum_pbps": -0.672592153027157,
+          "side": 0,
+          "contract": null,
+          "net_pbps": 0.0,
+          "net_bp": 0.0,
+          "cost_pbps": 0.0
+        },
+        {
+          "event_date": "2013-10-30",
+          "entry_date": "2013-10-28",
+          "exit_date": "2013-10-31",
+          "zt_20day_sum_pbps": 3.5568769395184763,
+          "side": 1,
+          "contract": "ZNZ3",
+          "net_pbps": -16.11954924056835,
+          "net_bp": -2.558658609614024,
+          "cost_pbps": 1.4208721215090643
+        },
+        {
+          "event_date": "2013-12-18",
+          "entry_date": "2013-12-16",
+          "exit_date": "2013-12-19",
+          "zt_20day_sum_pbps": -9.939242000109418,
+          "side": 0,
+          "contract": null,
+          "net_pbps": 0.0,
+          "net_bp": 0.0,
+          "cost_pbps": 0.0
+        },
+        {
+          "event_date": "2014-01-29",
+          "entry_date": "2014-01-27",
+          "exit_date": "2014-01-30",
+          "zt_20day_sum_pbps": 11.38849112019421,
+          "side": 1,
+          "contract": "ZNH4",
+          "net_pbps": 47.36512704969333,
+          "net_bp": 7.518274134871957,
+          "cost_pbps": 1.4519964951808737
+        },
+        {
+          "event_date": "2014-03-19",
+          "entry_date": "2014-03-17",
+          "exit_date": "2014-03-20",
+          "zt_20day_sum_pbps": -4.976119608500501,
+          "side": 0,
+          "contract": null,
+          "net_pbps": 0.0,
+          "net_bp": 0.0,
+          "cost_pbps": 0.0
+        },
+        {
+          "event_date": "2014-04-30",
+          "entry_date": "2014-04-28",
+          "exit_date": "2014-05-01",
+          "zt_20day_sum_pbps": 15.66336759317889,
+          "side": 1,
+          "contract": "ZNM4",
+          "net_pbps": 45.13285480418083,
+          "net_bp": 7.16394520701283,
+          "cost_pbps": 1.4607732023674602
+        },
+        {
+          "event_date": "2014-06-18",
+          "entry_date": "2014-06-16",
+          "exit_date": "2014-06-19",
+          "zt_20day_sum_pbps": -16.375647674426013,
+          "side": 0,
+          "contract": null,
+          "net_pbps": 0.0,
+          "net_bp": 0.0,
+          "cost_pbps": 0.0
+        },
+        {
+          "event_date": "2014-07-30",
+          "entry_date": "2014-07-28",
+          "exit_date": "2014-07-31",
+          "zt_20day_sum_pbps": -7.108259684850548,
+          "side": 0,
+          "contract": null,
+          "net_pbps": 0.0,
+          "net_bp": 0.0,
+          "cost_pbps": 0.0
+        },
+        {
+          "event_date": "2014-09-17",
+          "entry_date": "2014-09-15",
+          "exit_date": "2014-09-18",
+          "zt_20day_sum_pbps": -14.951925465951435,
+          "side": 0,
+          "contract": null,
+          "net_pbps": 0.0,
+          "net_bp": 0.0,
+          "cost_pbps": 0.0
+        },
+        {
+          "event_date": "2014-10-29",
+          "entry_date": "2014-10-27",
+          "exit_date": "2014-10-30",
+          "zt_20day_sum_pbps": 47.757553339081326,
+          "side": 1,
+          "contract": "ZNZ4",
+          "net_pbps": -43.21002826594568,
+          "net_bp": -6.858734645388203,
+          "cost_pbps": 1.4255868256114048
+        },
+        {
+          "event_date": "2014-12-17",
+          "entry_date": "2014-12-15",
+          "exit_date": "2014-12-18",
+          "zt_20day_sum_pbps": -2.137228607579794,
+          "side": 0,
+          "contract": null,
+          "net_pbps": 0.0,
+          "net_bp": 0.0,
+          "cost_pbps": 0.0
+        },
+        {
+          "event_date": "2015-01-28",
+          "entry_date": "2015-01-26",
+          "exit_date": "2015-01-29",
+          "zt_20day_sum_pbps": 45.713105485384546,
+          "side": 1,
+          "contract": "ZNH5",
+          "net_pbps": 49.27011702256002,
+          "net_bp": 7.820653495644448,
+          "cost_pbps": 1.3994450476535167
+        },
+        {
+          "event_date": "2015-03-18",
+          "entry_date": "2015-03-16",
+          "exit_date": "2015-03-19",
+          "zt_20day_sum_pbps": 10.030799710908175,
+          "side": 1,
+          "contract": "ZNM5",
+          "net_pbps": 75.94252732408204,
+          "net_bp": 12.054369416520958,
+          "cost_pbps": 1.424536411641901
+        },
+        {
+          "event_date": "2015-04-29",
+          "entry_date": "2015-04-27",
+          "exit_date": "2015-04-30",
+          "zt_20day_sum_pbps": 15.694851631368154,
+          "side": 1,
+          "contract": "ZNM5",
+          "net_pbps": -72.69212179797003,
+          "net_bp": -11.538432031423815,
+          "cost_pbps": 1.401643305944901
+        },
+        {
+          "event_date": "2015-06-17",
+          "entry_date": "2015-06-15",
+          "exit_date": "2015-06-18",
+          "zt_20day_sum_pbps": -24.246263114430253,
+          "side": 0,
+          "contract": null,
+          "net_pbps": 0.0,
+          "net_bp": 0.0,
+          "cost_pbps": 0.0
+        },
+        {
+          "event_date": "2015-07-29",
+          "entry_date": "2015-07-27",
+          "exit_date": "2015-07-30",
+          "zt_20day_sum_pbps": 17.911318787392066,
+          "side": 1,
+          "contract": "ZNU5",
+          "net_pbps": -26.004670025808036,
+          "net_bp": -4.127725400921911,
+          "cost_pbps": 1.4255868256114048
+        },
+        {
+          "event_date": "2015-09-17",
+          "entry_date": "2015-09-15",
+          "exit_date": "2015-09-18",
+          "zt_20day_sum_pbps": -7.828297481232079,
+          "side": 0,
+          "contract": null,
+          "net_pbps": 0.0,
+          "net_bp": 0.0,
+          "cost_pbps": 0.0
+        },
+        {
+          "event_date": "2015-10-28",
+          "entry_date": "2015-10-26",
+          "exit_date": "2015-10-29",
+          "zt_20day_sum_pbps": 5.740178431302231,
+          "side": 1,
+          "contract": "ZNZ5",
+          "net_pbps": -76.752946895127,
+          "net_bp": -12.183007443670952,
+          "cost_pbps": 1.409648803013732
+        },
+        {
+          "event_date": "2015-12-16",
+          "entry_date": "2015-12-14",
+          "exit_date": "2015-12-17",
+          "zt_20day_sum_pbps": null,
+          "side": 0,
+          "contract": null,
+          "net_pbps": 0.0,
+          "net_bp": 0.0,
+          "cost_pbps": 0.0
+        },
+        {
+          "event_date": "2016-01-27",
+          "entry_date": "2016-01-25",
+          "exit_date": "2016-01-28",
+          "zt_20day_sum_pbps": 40.2051171779516,
+          "side": 1,
+          "contract": "ZNH6",
+          "net_pbps": 38.70654023826891,
+          "net_bp": 6.1438952759157,
+          "cost_pbps": 1.410162898127887
+        },
+        {
+          "event_date": "2016-03-16",
+          "entry_date": "2016-03-14",
+          "exit_date": "2016-03-17",
+          "zt_20day_sum_pbps": -57.923084118052174,
+          "side": 0,
+          "contract": null,
+          "net_pbps": 0.0,
+          "net_bp": 0.0,
+          "cost_pbps": 0.0
+        },
+        {
+          "event_date": "2016-04-27",
+          "entry_date": "2016-04-25",
+          "exit_date": "2016-04-28",
+          "zt_20day_sum_pbps": 9.339874869789618,
+          "side": 1,
+          "contract": "ZNM6",
+          "net_pbps": 43.28502415458937,
+          "net_bp": 6.870638754696726,
+          "cost_pbps": 1.4009661835748792
+        },
+        {
+          "event_date": "2016-06-15",
+          "entry_date": "2016-06-13",
+          "exit_date": "2016-06-16",
+          "zt_20day_sum_pbps": 17.28681121422828,
+          "side": 1,
+          "contract": "ZNU6",
+          "net_pbps": 37.75643306059528,
+          "net_bp": 5.993084612792901,
+          "cost_pbps": 1.375548440649828
+        },
+        {
+          "event_date": "2016-07-27",
+          "entry_date": "2016-07-25",
+          "exit_date": "2016-07-28",
+          "zt_20day_sum_pbps": -22.82415364257533,
+          "side": 0,
+          "contract": null,
+          "net_pbps": 0.0,
+          "net_bp": 0.0,
+          "cost_pbps": 0.0
+        },
+        {
+          "event_date": "2016-09-21",
+          "entry_date": "2016-09-19",
+          "exit_date": "2016-09-22",
+          "zt_20day_sum_pbps": -4.967428911963102,
+          "side": 0,
+          "contract": null,
+          "net_pbps": 0.0,
+          "net_bp": 0.0,
+          "cost_pbps": 0.0
+        },
+        {
+          "event_date": "2016-11-02",
+          "entry_date": "2016-10-31",
+          "exit_date": "2016-11-03",
+          "zt_20day_sum_pbps": -7.867338460885945,
+          "side": 0,
+          "contract": null,
+          "net_pbps": 0.0,
+          "net_bp": 0.0,
+          "cost_pbps": 0.0
+        },
+        {
+          "event_date": "2016-12-14",
+          "entry_date": "2016-12-12",
+          "exit_date": "2016-12-15",
+          "zt_20day_sum_pbps": -29.43302265831441,
+          "side": 0,
+          "contract": null,
+          "net_pbps": 0.0,
+          "net_bp": 0.0,
+          "cost_pbps": 0.0
+        },
+        {
+          "event_date": "2017-02-01",
+          "entry_date": "2017-01-30",
+          "exit_date": "2017-02-02",
+          "zt_20day_sum_pbps": 7.242297179318191,
+          "side": 1,
+          "contract": "ZNH7",
+          "net_pbps": 11.119496855345913,
+          "net_bp": 1.7649995008485577,
+          "cost_pbps": 1.4591194968553458
+        },
+        {
+          "event_date": "2017-03-15",
+          "entry_date": "2017-03-13",
+          "exit_date": "2017-03-16",
+          "zt_20day_sum_pbps": -23.131908145510316,
+          "side": 0,
+          "contract": null,
+          "net_pbps": 0.0,
+          "net_bp": 0.0,
+          "cost_pbps": 0.0
+        },
+        {
+          "event_date": "2017-05-03",
+          "entry_date": "2017-05-01",
+          "exit_date": "2017-05-04",
+          "zt_20day_sum_pbps": 4.351214000355032,
+          "side": 1,
+          "contract": "ZNM7",
+          "net_pbps": -23.863494831236768,
+          "net_bp": -3.7878563224185346,
+          "cost_pbps": 1.4447627350853158
+        },
+        {
+          "event_date": "2017-06-14",
+          "entry_date": "2017-06-12",
+          "exit_date": "2017-06-15",
+          "zt_20day_sum_pbps": null,
+          "side": 0,
+          "contract": null,
+          "net_pbps": 0.0,
+          "net_bp": 0.0,
+          "cost_pbps": 0.0
+        },
+        {
+          "event_date": "2017-07-26",
+          "entry_date": "2017-07-24",
+          "exit_date": "2017-07-27",
+          "zt_20day_sum_pbps": -0.7116238813191753,
+          "side": 0,
+          "contract": null,
+          "net_pbps": 0.0,
+          "net_bp": 0.0,
+          "cost_pbps": 0.0
+        },
+        {
+          "event_date": "2017-09-20",
+          "entry_date": "2017-09-18",
+          "exit_date": "2017-09-21",
+          "zt_20day_sum_pbps": -10.82658480236857,
+          "side": 0,
+          "contract": null,
+          "net_pbps": 0.0,
+          "net_bp": 0.0,
+          "cost_pbps": 0.0
+        },
+        {
+          "event_date": "2017-11-01",
+          "entry_date": "2017-10-30",
+          "exit_date": "2017-11-02",
+          "zt_20day_sum_pbps": -10.137299979665128,
+          "side": 0,
+          "contract": null,
+          "net_pbps": 0.0,
+          "net_bp": 0.0,
+          "cost_pbps": 0.0
+        },
+        {
+          "event_date": "2017-12-13",
+          "entry_date": "2017-12-11",
+          "exit_date": "2017-12-14",
+          "zt_20day_sum_pbps": -26.18043409916793,
+          "side": 0,
+          "contract": null,
+          "net_pbps": 0.0,
+          "net_bp": 0.0,
+          "cost_pbps": 0.0
+        },
+        {
+          "event_date": "2018-01-31",
+          "entry_date": "2018-01-29",
+          "exit_date": "2018-02-01",
+          "zt_20day_sum_pbps": -34.357664065255925,
+          "side": 0,
+          "contract": null,
+          "net_pbps": 0.0,
+          "net_bp": 0.0,
+          "cost_pbps": 0.0
+        },
+        {
+          "event_date": "2018-03-21",
+          "entry_date": "2018-03-19",
+          "exit_date": "2018-03-22",
+          "zt_20day_sum_pbps": -3.650843762146849,
+          "side": 0,
+          "contract": null,
+          "net_pbps": 0.0,
+          "net_bp": 0.0,
+          "cost_pbps": 0.0
+        },
+        {
+          "event_date": "2018-05-02",
+          "entry_date": "2018-04-30",
+          "exit_date": "2018-05-03",
+          "zt_20day_sum_pbps": -32.35150788870878,
+          "side": 0,
+          "contract": null,
+          "net_pbps": 0.0,
+          "net_bp": 0.0,
+          "cost_pbps": 0.0
+        },
+        {
+          "event_date": "2018-06-13",
+          "entry_date": "2018-06-11",
+          "exit_date": "2018-06-14",
+          "zt_20day_sum_pbps": 3.735921277842687,
+          "side": 1,
+          "contract": "ZNU8",
+          "net_pbps": -1.5177286405861574,
+          "net_bp": -0.2409093080295488,
+          "cost_pbps": 1.5177286405861574
+        },
+        {
+          "event_date": "2018-08-01",
+          "entry_date": "2018-07-30",
+          "exit_date": "2018-08-02",
+          "zt_20day_sum_pbps": -22.876604009747595,
+          "side": 0,
+          "contract": null,
+          "net_pbps": 0.0,
+          "net_bp": 0.0,
+          "cost_pbps": 0.0
+        },
+        {
+          "event_date": "2018-09-26",
+          "entry_date": "2018-09-24",
+          "exit_date": "2018-09-27",
+          "zt_20day_sum_pbps": null,
+          "side": 0,
+          "contract": null,
+          "net_pbps": 0.0,
+          "net_bp": 0.0,
+          "cost_pbps": 0.0
+        },
+        {
+          "event_date": "2018-11-08",
+          "entry_date": "2018-11-06",
+          "exit_date": "2018-11-09",
+          "zt_20day_sum_pbps": -1.4585931020056009,
+          "side": 0,
+          "contract": null,
+          "net_pbps": 0.0,
+          "net_bp": 0.0,
+          "cost_pbps": 0.0
+        },
+        {
+          "event_date": "2018-12-19",
+          "entry_date": "2018-12-17",
+          "exit_date": "2018-12-20",
+          "zt_20day_sum_pbps": 34.07343090725277,
+          "side": 1,
+          "contract": "ZNH9",
+          "net_pbps": 32.16783216783217,
+          "net_bp": 5.106005106005106,
+          "cost_pbps": 1.5022015022015023
+        }
+      ],
+      "validation": [
+        {
+          "event_date": "2019-01-30",
+          "entry_date": "2019-01-28",
+          "exit_date": "2019-01-31",
+          "zt_20day_sum_pbps": -14.297297606298747,
+          "side": 0,
+          "contract": null,
+          "net_pbps": 0.0,
+          "net_bp": 0.0,
+          "cost_pbps": 0.0
+        },
+        {
+          "event_date": "2019-03-20",
+          "entry_date": "2019-03-18",
+          "exit_date": "2019-03-21",
+          "zt_20day_sum_pbps": 4.804463897495912,
+          "side": 1,
+          "contract": "ZNM9",
+          "net_pbps": 39.22167111789393,
+          "net_bp": 6.225662082205386,
+          "cost_pbps": 1.475263894187969
+        },
+        {
+          "event_date": "2019-05-01",
+          "entry_date": "2019-04-29",
+          "exit_date": "2019-05-02",
+          "zt_20day_sum_pbps": -8.04682015597404,
+          "side": 0,
+          "contract": null,
+          "net_pbps": 0.0,
+          "net_bp": 0.0,
+          "cost_pbps": 0.0
+        },
+        {
+          "event_date": "2019-06-19",
+          "entry_date": "2019-06-17",
+          "exit_date": "2019-06-20",
+          "zt_20day_sum_pbps": 53.01388072049161,
+          "side": 1,
+          "contract": "ZNU9",
+          "net_pbps": 57.486499754540986,
+          "net_bp": 9.124841230879522,
+          "cost_pbps": 1.4236622484045165
+        },
+        {
+          "event_date": "2019-07-31",
+          "entry_date": "2019-07-29",
+          "exit_date": "2019-08-01",
+          "zt_20day_sum_pbps": -27.210669136132818,
+          "side": 0,
+          "contract": null,
+          "net_pbps": 0.0,
+          "net_bp": 0.0,
+          "cost_pbps": 0.0
+        },
+        {
+          "event_date": "2019-09-18",
+          "entry_date": "2019-09-16",
+          "exit_date": "2019-09-19",
+          "zt_20day_sum_pbps": -62.60471390602913,
+          "side": 0,
+          "contract": null,
+          "net_pbps": 0.0,
+          "net_bp": 0.0,
+          "cost_pbps": 0.0
+        },
+        {
+          "event_date": "2019-10-30",
+          "entry_date": "2019-10-28",
+          "exit_date": "2019-10-31",
+          "zt_20day_sum_pbps": -15.161723020418343,
+          "side": 0,
+          "contract": null,
+          "net_pbps": 0.0,
+          "net_bp": 0.0,
+          "cost_pbps": 0.0
+        },
+        {
+          "event_date": "2019-12-11",
+          "entry_date": "2019-12-09",
+          "exit_date": "2019-12-12",
+          "zt_20day_sum_pbps": -0.6858312434178541,
+          "side": 0,
+          "contract": null,
+          "net_pbps": 0.0,
+          "net_bp": 0.0,
+          "cost_pbps": 0.0
+        },
+        {
+          "event_date": "2020-01-29",
+          "entry_date": "2020-01-27",
+          "exit_date": "2020-01-30",
+          "zt_20day_sum_pbps": 33.3514493578264,
+          "side": 1,
+          "contract": "ZNH0",
+          "net_pbps": 35.625596943648524,
+          "net_bp": 5.6548566577219885,
+          "cost_pbps": 1.3849092645654248
+        },
+        {
+          "event_date": "2020-04-29",
+          "entry_date": "2020-04-27",
+          "exit_date": "2020-04-30",
+          "zt_20day_sum_pbps": -2.471506098091024,
+          "side": 0,
+          "contract": null,
+          "net_pbps": 0.0,
+          "net_bp": 0.0,
+          "cost_pbps": 0.0
+        },
+        {
+          "event_date": "2020-06-10",
+          "entry_date": "2020-06-08",
+          "exit_date": "2020-06-11",
+          "zt_20day_sum_pbps": -14.864785743905024,
+          "side": 0,
+          "contract": null,
+          "net_pbps": 0.0,
+          "net_bp": 0.0,
+          "cost_pbps": 0.0
+        },
+        {
+          "event_date": "2020-07-29",
+          "entry_date": "2020-07-27",
+          "exit_date": "2020-07-30",
+          "zt_20day_sum_pbps": 4.956252565564352,
+          "side": 1,
+          "contract": "ZNU0",
+          "net_pbps": 35.66707740562339,
+          "net_bp": 5.6614408580354585,
+          "cost_pbps": 1.2994286994511035
+        },
+        {
+          "event_date": "2020-09-16",
+          "entry_date": "2020-09-14",
+          "exit_date": "2020-09-17",
+          "zt_20day_sum_pbps": 1.0655495901934156,
+          "side": 1,
+          "contract": "ZNZ0",
+          "net_pbps": -10.2541139594761,
+          "net_bp": -1.627637136424778,
+          "cost_pbps": 1.2985559162655322
+        },
+        {
+          "event_date": "2020-11-05",
+          "entry_date": "2020-11-03",
+          "exit_date": "2020-11-06",
+          "zt_20day_sum_pbps": -4.244306880458197,
+          "side": 0,
+          "contract": null,
+          "net_pbps": 0.0,
+          "net_bp": 0.0,
+          "cost_pbps": 0.0
+        },
+        {
+          "event_date": "2020-12-16",
+          "entry_date": "2020-12-14",
+          "exit_date": "2020-12-17",
+          "zt_20day_sum_pbps": 10.617226294929537,
+          "side": 1,
+          "contract": "ZNH1",
+          "net_pbps": -19.416157501697214,
+          "net_bp": -3.081929762174161,
+          "cost_pbps": 1.3125141434713736
+        },
+        {
+          "event_date": "2021-01-27",
+          "entry_date": "2021-01-25",
+          "exit_date": "2021-01-28",
+          "zt_20day_sum_pbps": 1.0624961427202761,
+          "side": 1,
+          "contract": "ZNH1",
+          "net_pbps": -10.418562329390355,
+          "net_bp": -1.6537400522841834,
+          "cost_pbps": 1.3193812556869882
+        },
+        {
+          "event_date": "2021-03-17",
+          "entry_date": "2021-03-15",
+          "exit_date": "2021-03-18",
+          "zt_20day_sum_pbps": -8.125196252157707,
+          "side": 0,
+          "contract": null,
+          "net_pbps": 0.0,
+          "net_bp": 0.0,
+          "cost_pbps": 0.0
+        },
+        {
+          "event_date": "2021-04-28",
+          "entry_date": "2021-04-26",
+          "exit_date": "2021-04-29",
+          "zt_20day_sum_pbps": -4.597510754224848,
+          "side": 0,
+          "contract": null,
+          "net_pbps": 0.0,
+          "net_bp": 0.0,
+          "cost_pbps": 0.0
+        },
+        {
+          "event_date": "2021-06-16",
+          "entry_date": "2021-06-14",
+          "exit_date": "2021-06-17",
+          "zt_20day_sum_pbps": -1.415615574531614,
+          "side": 0,
+          "contract": null,
+          "net_pbps": 0.0,
+          "net_bp": 0.0,
+          "cost_pbps": 0.0
+        },
+        {
+          "event_date": "2021-07-28",
+          "entry_date": "2021-07-26",
+          "exit_date": "2021-07-29",
+          "zt_20day_sum_pbps": 14.896052761493143,
+          "side": 1,
+          "contract": "ZNU1",
+          "net_pbps": -0.18626309662398133,
+          "net_bp": -0.029565570892695448,
+          "cost_pbps": 1.350407450523865
+        },
+        {
+          "event_date": "2021-09-22",
+          "entry_date": "2021-09-20",
+          "exit_date": "2021-09-23",
+          "zt_20day_sum_pbps": 5.3138747188569635,
+          "side": 1,
+          "contract": "ZNZ1",
+          "net_pbps": -68.19087818032594,
+          "net_bp": -10.823948917512054,
+          "cost_pbps": 1.3600656583421267
+        },
+        {
+          "event_date": "2021-11-03",
+          "entry_date": "2021-11-01",
+          "exit_date": "2021-11-04",
+          "zt_20day_sum_pbps": -42.65936019479717,
+          "side": 0,
+          "contract": null,
+          "net_pbps": 0.0,
+          "net_bp": 0.0,
+          "cost_pbps": 0.0
+        },
+        {
+          "event_date": "2021-12-15",
+          "entry_date": "2021-12-13",
+          "exit_date": "2021-12-16",
+          "zt_20day_sum_pbps": null,
+          "side": 0,
+          "contract": null,
+          "net_pbps": 0.0,
+          "net_bp": 0.0,
+          "cost_pbps": 0.0
+        },
+        {
+          "event_date": "2022-01-26",
+          "entry_date": "2022-01-24",
+          "exit_date": "2022-01-27",
+          "zt_20day_sum_pbps": -35.10832438580495,
+          "side": 0,
+          "contract": null,
+          "net_pbps": 0.0,
+          "net_bp": 0.0,
+          "cost_pbps": 0.0
+        },
+        {
+          "event_date": "2022-03-16",
+          "entry_date": "2022-03-14",
+          "exit_date": "2022-03-17",
+          "zt_20day_sum_pbps": -50.451734415417896,
+          "side": 0,
+          "contract": null,
+          "net_pbps": 0.0,
+          "net_bp": 0.0,
+          "cost_pbps": 0.0
+        },
+        {
+          "event_date": "2022-05-04",
+          "entry_date": "2022-05-02",
+          "exit_date": "2022-05-05",
+          "zt_20day_sum_pbps": -29.82891635658991,
+          "side": 0,
+          "contract": null,
+          "net_pbps": 0.0,
+          "net_bp": 0.0,
+          "cost_pbps": 0.0
+        },
+        {
+          "event_date": "2022-06-15",
+          "entry_date": "2022-06-13",
+          "exit_date": "2022-06-16",
+          "zt_20day_sum_pbps": -114.82680907651851,
+          "side": 0,
+          "contract": null,
+          "net_pbps": 0.0,
+          "net_bp": 0.0,
+          "cost_pbps": 0.0
+        },
+        {
+          "event_date": "2022-07-27",
+          "entry_date": "2022-07-25",
+          "exit_date": "2022-07-28",
+          "zt_20day_sum_pbps": 24.825424212153756,
+          "side": 1,
+          "contract": "ZNU2",
+          "net_pbps": 109.48028205797858,
+          "net_bp": 17.37782254888549,
+          "cost_pbps": 1.5147558109166885
+        },
+        {
+          "event_date": "2022-09-21",
+          "entry_date": "2022-09-19",
+          "exit_date": "2022-09-22",
+          "zt_20day_sum_pbps": null,
+          "side": 0,
+          "contract": null,
+          "net_pbps": 0.0,
+          "net_bp": 0.0,
+          "cost_pbps": 0.0
+        },
+        {
+          "event_date": "2022-11-02",
+          "entry_date": "2022-10-31",
+          "exit_date": "2022-11-03",
+          "zt_20day_sum_pbps": -69.49205631394881,
+          "side": 0,
+          "contract": null,
+          "net_pbps": 0.0,
+          "net_bp": 0.0,
+          "cost_pbps": 0.0
+        },
+        {
+          "event_date": "2022-12-14",
+          "entry_date": "2022-12-12",
+          "exit_date": "2022-12-15",
+          "zt_20day_sum_pbps": null,
+          "side": 0,
+          "contract": null,
+          "net_pbps": 0.0,
+          "net_bp": 0.0,
+          "cost_pbps": 0.0
+        }
+      ]
+    },
+    "why_a_desk_would_trade_it": "The ZT trend gates duration exposure in the direction the short end has already repriced. Entry and exit use a scheduled clock, a single listed future and no trade on missing trend history. The design is exploratory and its execution and later-event returns still need confirmation."
+  },
   "calendar_counts": {
     "development": {
       "h1_scheduled": 69,
@@ -8208,6 +10113,7 @@
   },
   "causality": {
     "synthetic_clock_notice_cost_and_sign": "passed",
+    "synthetic_blackout_overlap_and_zt_sum": "passed",
     "h2_regime_assert_causal": "passed",
     "h_f3_zt_trend_assert_causal": "passed",
     "h1_raw_future_bar_probes": [
@@ -8246,6 +10152,23 @@
         "bars_corrupted": 963527
       }
     ],
+    "refinement_raw_future_bar_probes": {
+      "zt_trend": {
+        "event_date": "2010-08-10",
+        "entry_clock_utc": "2010-08-06T19:00:00+00:00",
+        "zt_20day_sum_pbps": 24.99914978884228,
+        "side": 1,
+        "bars_corrupted": 1051212
+      },
+      "traded_contract_entry": {
+        "event_date": "2010-08-10",
+        "entry_clock_utc": "2010-08-06T19:00:00+00:00",
+        "contract": "ZNU0",
+        "used_second": false,
+        "side": 1,
+        "bars_corrupted": 1276989
+      }
+    },
     "held_fixed": "published schedule, dated specifications and prior-volume session roles"
   },
   "data_quality": {
@@ -8534,6 +10457,38 @@
       "event_date": "2010-06-23",
       "reason": "no_scheduled_press_conference",
       "affected_date": "2010-06-23"
+    },
+    {
+      "analysis": "R2/ZF/T-1..T",
+      "event_date": "2010-06-23",
+      "reason": "insufficient_20_trading_day_zt_history",
+      "affected_date": "2010-06-21",
+      "root": "ZT",
+      "disposition": "flat"
+    },
+    {
+      "analysis": "R2/ZF/T-1..T+1",
+      "event_date": "2010-06-23",
+      "reason": "insufficient_20_trading_day_zt_history",
+      "affected_date": "2010-06-21",
+      "root": "ZT",
+      "disposition": "flat"
+    },
+    {
+      "analysis": "R2/ZN/T-1..T",
+      "event_date": "2010-06-23",
+      "reason": "insufficient_20_trading_day_zt_history",
+      "affected_date": "2010-06-21",
+      "root": "ZT",
+      "disposition": "flat"
+    },
+    {
+      "analysis": "R2/ZN/T-1..T+1",
+      "event_date": "2010-06-23",
+      "reason": "insufficient_20_trading_day_zt_history",
+      "affected_date": "2010-06-21",
+      "root": "ZT",
+      "disposition": "flat"
     },
     {
       "analysis": "H1/placebo/development",
@@ -15299,6 +17254,54 @@
       ]
     },
     {
+      "analysis": "R2/ZF/T-1..T",
+      "event_date": "2015-12-16",
+      "reason": "exit_contract_outside_front_second",
+      "affected_date": "2015-11-27",
+      "root": "ZT",
+      "contract": "ZTZ5",
+      "session_front": "ZTH6",
+      "session_second": null,
+      "clock_et": "15:00",
+      "disposition": "flat"
+    },
+    {
+      "analysis": "R2/ZF/T-1..T+1",
+      "event_date": "2015-12-16",
+      "reason": "exit_contract_outside_front_second",
+      "affected_date": "2015-11-27",
+      "root": "ZT",
+      "contract": "ZTZ5",
+      "session_front": "ZTH6",
+      "session_second": null,
+      "clock_et": "15:00",
+      "disposition": "flat"
+    },
+    {
+      "analysis": "R2/ZN/T-1..T",
+      "event_date": "2015-12-16",
+      "reason": "exit_contract_outside_front_second",
+      "affected_date": "2015-11-27",
+      "root": "ZT",
+      "contract": "ZTZ5",
+      "session_front": "ZTH6",
+      "session_second": null,
+      "clock_et": "15:00",
+      "disposition": "flat"
+    },
+    {
+      "analysis": "R2/ZN/T-1..T+1",
+      "event_date": "2015-12-16",
+      "reason": "exit_contract_outside_front_second",
+      "affected_date": "2015-11-27",
+      "root": "ZT",
+      "contract": "ZTZ5",
+      "session_front": "ZTH6",
+      "session_second": null,
+      "clock_et": "15:00",
+      "disposition": "flat"
+    },
+    {
       "analysis": "H1/placebo/development",
       "event_date": "2015-12-17",
       "reason": "within_two_trading_days_of_statement",
@@ -16756,6 +18759,54 @@
       ]
     },
     {
+      "analysis": "R2/ZF/T-1..T",
+      "event_date": "2017-06-14",
+      "reason": "exit_contract_outside_front_second",
+      "affected_date": "2017-05-30",
+      "root": "ZT",
+      "contract": "ZTM7",
+      "session_front": "ZTU7",
+      "session_second": null,
+      "clock_et": "15:00",
+      "disposition": "flat"
+    },
+    {
+      "analysis": "R2/ZF/T-1..T+1",
+      "event_date": "2017-06-14",
+      "reason": "exit_contract_outside_front_second",
+      "affected_date": "2017-05-30",
+      "root": "ZT",
+      "contract": "ZTM7",
+      "session_front": "ZTU7",
+      "session_second": null,
+      "clock_et": "15:00",
+      "disposition": "flat"
+    },
+    {
+      "analysis": "R2/ZN/T-1..T",
+      "event_date": "2017-06-14",
+      "reason": "exit_contract_outside_front_second",
+      "affected_date": "2017-05-30",
+      "root": "ZT",
+      "contract": "ZTM7",
+      "session_front": "ZTU7",
+      "session_second": null,
+      "clock_et": "15:00",
+      "disposition": "flat"
+    },
+    {
+      "analysis": "R2/ZN/T-1..T+1",
+      "event_date": "2017-06-14",
+      "reason": "exit_contract_outside_front_second",
+      "affected_date": "2017-05-30",
+      "root": "ZT",
+      "contract": "ZTM7",
+      "session_front": "ZTU7",
+      "session_second": null,
+      "clock_et": "15:00",
+      "disposition": "flat"
+    },
+    {
       "analysis": "H1/placebo/development",
       "event_date": "2017-06-15",
       "reason": "within_two_trading_days_of_statement",
@@ -17925,6 +19976,54 @@
         "2018-09-26"
       ],
       "exit_date": "2018-10-01"
+    },
+    {
+      "analysis": "R2/ZF/T-1..T",
+      "event_date": "2018-09-26",
+      "reason": "exit_contract_outside_front_second",
+      "affected_date": "2018-08-30",
+      "root": "ZT",
+      "contract": "ZTU8",
+      "session_front": "ZTZ8",
+      "session_second": null,
+      "clock_et": "15:00",
+      "disposition": "flat"
+    },
+    {
+      "analysis": "R2/ZF/T-1..T+1",
+      "event_date": "2018-09-26",
+      "reason": "exit_contract_outside_front_second",
+      "affected_date": "2018-08-30",
+      "root": "ZT",
+      "contract": "ZTU8",
+      "session_front": "ZTZ8",
+      "session_second": null,
+      "clock_et": "15:00",
+      "disposition": "flat"
+    },
+    {
+      "analysis": "R2/ZN/T-1..T",
+      "event_date": "2018-09-26",
+      "reason": "exit_contract_outside_front_second",
+      "affected_date": "2018-08-30",
+      "root": "ZT",
+      "contract": "ZTU8",
+      "session_front": "ZTZ8",
+      "session_second": null,
+      "clock_et": "15:00",
+      "disposition": "flat"
+    },
+    {
+      "analysis": "R2/ZN/T-1..T+1",
+      "event_date": "2018-09-26",
+      "reason": "exit_contract_outside_front_second",
+      "affected_date": "2018-08-30",
+      "root": "ZT",
+      "contract": "ZTU8",
+      "session_front": "ZTZ8",
+      "session_second": null,
+      "clock_et": "15:00",
+      "disposition": "flat"
     },
     {
       "analysis": "H1/placebo/development",
@@ -21156,6 +23255,18 @@
       "exit_date": "2021-12-20"
     },
     {
+      "analysis": "R2/ZN/T-1..T+1",
+      "event_date": "2021-12-15",
+      "reason": "exit_contract_outside_front_second",
+      "affected_date": "2021-11-26",
+      "root": "ZT",
+      "contract": "ZTZ1",
+      "session_front": "ZTH2",
+      "session_second": null,
+      "clock_et": "15:00",
+      "disposition": "flat"
+    },
+    {
       "analysis": "H1/placebo/validation",
       "event_date": "2021-12-16",
       "reason": "within_two_trading_days_of_statement",
@@ -21839,6 +23950,18 @@
       "exit_date": "2022-09-26"
     },
     {
+      "analysis": "R2/ZN/T-1..T+1",
+      "event_date": "2022-09-21",
+      "reason": "exit_contract_outside_front_second",
+      "affected_date": "2022-08-30",
+      "root": "ZT",
+      "contract": "ZTU2",
+      "session_front": "ZTZ2",
+      "session_second": "ZTH3",
+      "clock_et": "15:00",
+      "disposition": "flat"
+    },
+    {
       "analysis": "H1/placebo/validation",
       "event_date": "2022-09-22",
       "reason": "within_two_trading_days_of_statement",
@@ -22080,6 +24203,18 @@
           "event": "cpi"
         }
       ]
+    },
+    {
+      "analysis": "R2/ZN/T-1..T+1",
+      "event_date": "2022-12-14",
+      "reason": "exit_contract_outside_front_second",
+      "affected_date": "2022-11-29",
+      "root": "ZT",
+      "contract": "ZTZ2",
+      "session_front": "ZTH3",
+      "session_second": null,
+      "clock_et": "15:00",
+      "disposition": "flat"
     },
     {
       "analysis": "H1/placebo/validation",
