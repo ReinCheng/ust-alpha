@@ -36,3 +36,11 @@ def test_flags_home_paths_in_text_and_notebooks(tmp_path: Path) -> None:
     nb.write_text('{"outputs": ["' + home + '"]}')
     assert scan_secrets.scan(md) == [1]
     assert scan_secrets.scan(nb) == [1]
+
+
+def test_words_starting_with_sk_are_not_keys() -> None:
+    """A URL slug like skill-quant-execution-microstructure is not an API key."""
+    slug = "https://skills.sh/q/skill-quant-execution-microstructure/x"
+    assert not any(p.search(slug) for p in scan_secrets.PATTERNS)
+    fake = "sk-" + "a" * 40  # secret-scan: ignore
+    assert any(p.search(fake) for p in scan_secrets.PATTERNS)

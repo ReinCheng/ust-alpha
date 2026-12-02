@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: toxic-passive-markouts
+expected_outcome: |
+  Passive fills capture +0.5 ticks vs fill-time mid but suffer ~1.5 ticks of adverse selection by 30-60s (net fill markout ~ -1.0 tick), making 100% passive execution strictly worse than aggressive crossing. With 0.8 ticks gross alpha, passive fails execution outright and aggressive is marginal (fails 1.5x stress).
+context:
+  scaffold_script: place-files.sh

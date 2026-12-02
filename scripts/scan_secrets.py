@@ -17,7 +17,7 @@ PATTERNS = [
     re.compile(r"DATABENTO_API_KEY\s*=\s*['\"]?[A-Za-z0-9-]{8,}"),  # secret-scan: ignore
     re.compile(r"\bdb-[A-Za-z0-9]{24,}\b"),  # Databento key format  # secret-scan: ignore
     re.compile(
-        r"\b(?:sk|xai|AIza)[-_A-Za-z0-9]{24,}\b"
+        r"\b(?:sk-|xai-|AIza)[-_A-Za-z0-9]{20,}\b"
     ),  # OpenAI / xAI / Google  # secret-scan: ignore
     re.compile(  # secret-scan: ignore
         r"(?i)\b(?:api[_-]?key|secret|token|password|passwd)\b\s*[:=]\s*['\"][A-Za-z0-9_\-/+=]{16,}['\"]"

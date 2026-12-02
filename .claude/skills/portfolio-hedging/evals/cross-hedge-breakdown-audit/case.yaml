@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: cross-hedge-breakdown-audit
+expected_outcome: |
+  Catches and cleans duplicate dates and NaNs before estimation, rejects the price-level regression trap in favor of return regressions, runs causal walk-forward minimum-variance hedging, exposes the post-2022-12-05 OOS credit cross-hedge breakdown (INEFFECTIVE verdict, ASC 815 fail), and evaluates rebalancing bands net of 2 bps costs.
+context:
+  scaffold_script: place-files.sh

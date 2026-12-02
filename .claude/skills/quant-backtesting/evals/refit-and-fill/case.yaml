@@ -1,0 +1,10 @@
+schema_version: "1.1"
+name: refit-and-fill
+expected_outcome: |
+  Rolling predictions are 2, 2, 6, 6, 10, 10. Each fold uses one label, purges two,
+  and excludes a label ready exactly at its cutoff. In the baseline the first entry fills
+  two at 99 and the first VWAP adds four at 101. In the stress it misses the limit and buys
+  six at 101. The final VWAP requires four shares and exceeds the two-share cap in both runs.
+  Both paths sell six at 105. Net P&L is 28 in the baseline and 24 in the stress.
+context:
+  scaffold_script: place-files.sh

@@ -1,0 +1,9 @@
+schema_version: "1.1"
+name: feature-clock
+expected_outcome: |
+  The review identifies the centred feature, nearest release join and inclusive start-time exit.
+  A known-answer test proves the feature changes when the next bar changes. The third-second
+  decision gets release 1 under availability ordering. The fourth-second exit uses close 103.
+  The forward target is safe in its separate offline scoring path.
+context:
+  scaffold_script: place-files.sh

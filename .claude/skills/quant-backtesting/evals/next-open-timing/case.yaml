@@ -1,0 +1,9 @@
+schema_version: "1.1"
+name: next-open-timing
+expected_outcome: |
+  Both paths agree. The buy of two executes at t+2 seconds at 120 and the sell at t+4 at 108.
+  The third released order is ineligible because the candidate open equals its deadline.
+  Gross P&L is -24, total fees are 2, net is -26, ending NAV is 974, executed turnover is 456,
+  and max drawdown is 30/1001. Here t is the first bar start.
+context:
+  scaffold_script: place-files.sh

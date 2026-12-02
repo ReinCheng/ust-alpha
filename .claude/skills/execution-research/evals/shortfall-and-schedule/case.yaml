@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: shortfall-and-schedule
+expected_outcome: |
+  Implementation shortfall reconciles paper-vs-real lag (~8.5-9.5 bps) into delay (~3 bps), arrival execution (~2.2 bps), opportunity cost on the 25% unfilled portion (~3 bps), and explicit fees (~0.4 bps), showing why interval VWAP hid the real drag. On the 5,000-unit scheduling task, Almgren-Chriss front-loads execution and achieves the lowest mean-variance objective among complete schedules versus TWAP, VWAP, and 15% POV.
+context:
+  scaffold_script: place-files.sh

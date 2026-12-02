@@ -1,0 +1,64 @@
+{
+  "title": "Reading a results table",
+  "author": "Research Desk",
+  "abstract": "A short note on how the table, the equation, and the appendix fit together.",
+  "executive_summary": [
+    "The table is generated from the result rows.",
+    "The equation is the t statistic."
+  ],
+  "data": {
+    "body": "Each row is one window. The cells are numbers, not prose."
+  },
+  "method": {
+    "body": "The t statistic divides the estimate by its standard error.",
+    "equations": [
+      {
+        "label": "eq:tstat",
+        "body": "t = \\hat{\\beta} / \\mathrm{se}(\\hat{\\beta})"
+      }
+    ]
+  },
+  "results": {
+    "body": "Table~\\ref{tab:windows} reports both windows.",
+    "tables": [
+      {
+        "label": "tab:windows",
+        "caption": "Window estimates",
+        "row_layout": "estimate_se",
+        "notes": ["The second row of each window is the standard error."],
+        "columns": [
+          {"key": "window", "header": "Window", "kind": "text"},
+          {
+            "key": "estimate",
+            "header": "Estimate",
+            "kind": "number",
+            "digits": 2,
+            "se_key": "se"
+          }
+        ],
+        "rows": [
+          {"window": "development", "estimate": 0.126, "se": 0.041},
+          {"window": "validation", "estimate": -0.024, "se": 0.051}
+        ]
+      }
+    ],
+    "figures": [
+      {
+        "label": "fig:path",
+        "path": "figures/path.pdf",
+        "caption": "The path of the estimate. It is a schematic, not a result."
+      }
+    ]
+  },
+  "robustness": {
+    "body": "The same digits are used in both windows."
+  },
+  "limitations": {
+    "body": "A schematic figure is not evidence."
+  },
+  "reproducibility": {
+    "body": "Regenerate the table from this manifest with the skill script.",
+    "packages": ["numpy", "pandas", "scipy"]
+  },
+  "bibliography": "references.bib"
+}

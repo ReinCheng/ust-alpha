@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: ctd-futures-and-roll-hedge
+expected_outcome: |
+  Computes portfolio DV01 and convexity accurately, identifies the exact CTD via CME conversion factors and IRR/net basis, flags elevated CTD-switch proximity near 6% yields, sizes the short futures hedge via DV01_CTD / CF, and uses the DV01-matched roll ratio instead of a naive 1-for-1 roll.
+context:
+  scaffold_script: place-files.sh

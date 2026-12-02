@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: dirty-execution-audit
+expected_outcome: |
+  The audit blocks TCA on fills_dirty.csv / quotes_dirty.csv (FIX_DATA) and reports all six injected defects (3 crossed quotes, 1 backward quote timestamp, 2 duplicate fill_id rows, 2 invalid sides, 1 fill before the first quote, and 1 fill outside the BBO band). On the clean LOB queue study, FIFO simulation exposes a +4.0 tick winner's curse (filled orders -2.0 ticks vs missed orders +2.0 ticks), showing immediate aggressive crossing beats passive posting.
+context:
+  scaffold_script: place-files.sh

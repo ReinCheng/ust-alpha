@@ -11,6 +11,14 @@ Skills (open SKILL.md standard) in `.claude/skills/` (also at `.agents/skills/`)
 - `ust-factor-library` - candidate factors.
 - `ust-portfolio-optimizer` - signal combination, risk model, optimizer.
 - `ai-fleet` - Claude orchestrating Codex / Grok / Antigravity.
+- `quant-alpha-research` - signal research workflow and tested statistics toolkit (any market).
+- `quant-backtesting` - correct simulation, fills, accounting, metrics (Codex).
+- `quant-code-review` - review checklist and scanner for look-ahead, numerical and trading bugs (Codex).
+- `execution-research` - markouts, fill probability, TCA, schedules (Antigravity).
+- `portfolio-hedging` - DV01, CTD, key rates, PCA and minimum-variance hedges (Antigravity).
+- `ust-market-microstructure` - Treasury cash and futures market structure (Grok).
+- `latex-research-report` - LaTeX papers, tables, build with tectonic (Grok).
+- `frontend-design` - Anthropic's official design skill (third-party, reviewed; see its SOURCE.md).
 
 Hard rules
 1. No lookahead: values at t use only data timestamped <= t; targets start at t + latency. Every factor has an `assert_causal` test.
