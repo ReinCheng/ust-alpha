@@ -53,7 +53,8 @@ DEFAULT_EFFORT = {
 ALLOWED_MODELS = {
     "codex": {"gpt-6.2-sol"},
     "grok": {"grok-4.7"},
-    "agy": {"gemini-4-neon-high", "gemini-4-neon-xhigh"},
+    # claude-opus-5-5-high: owner approved 2026-12-01 (Antigravity Claude pool, separate quota)
+    "agy": {"gemini-4-neon-high", "gemini-4-neon-xhigh", "claude-opus-5-5-high"},
 }
 EFFORT_FLOOR = ["high", "xhigh", "max", "ultra"]
 # --preset research: the highest effort each CLI accepts (probed 2026-11-30). The user requires it
