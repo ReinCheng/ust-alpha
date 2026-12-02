@@ -48,3 +48,33 @@ design, not as a signal.
 - **Gemini**: the butterfly decomposition (microstructure bounce versus multi-minute reversion), regime
   history.
 - **Grok**: 64 pre-declared variants, the small-size finding.
+
+## Round 2 and final decision (added 2026-12-02)
+
+All four researchers ran round 2 (Amendment 2: at most 20 declared variants, holdout only if the
+development desk-net t ≥ 2.5 and validation > 0). At the decision size (USD 3k DV01 per leg, USD 6k
+on a fly belly) **no variant earns the holdout**:
+
+| Researcher | Round-2 pick | Development desk net (t) | Validation | Gate |
+|---|---|---|---|---|
+| Claude | best of 20 fades (long lookbacks, large moves, news days skipped, book of four) | below t 2.5 | negative | fails |
+| Codex | 5s30s fade after a partial retracement | +$33 a day (t 1.61) | +$44 a day | fails (t) |
+| Grok | v14 | t 1.85 | −0.016 bp a day | fails |
+| Antigravity | V18, three-structure curvature book | +0.0345 bp a day (t 2.15) | +0.0015 bp a day (t 0.03) | fails (t) |
+
+Antigravity's V18 passed only at a smaller order size, whose results are private; at the decision
+size its development t is 2.15 and its validation is zero. An independent audit (Claude Opus via
+Antigravity, `audit/REPORT.md`) re-implemented V18 bit for bit, found no look-ahead, and confirmed
+the rejection at the decision size. Every pick loses under the one-tick stress.
+
+**Conclusion.** Intraday curve and butterfly reversion in Treasury futures is real before costs
+(about +0.045 bp a trade gross for the registered 2s10s fade; +0.07 bp a day gross for V18), but a
+curve trade pays the desk cost on two or three legs, and that cost is about the size of the edge.
+The holdout `[crv1]` stays clean. A curve signal could matter only as part of a combined book that
+nets its legs against other signals' trades (see the combination notes in
+`research/lit/gemini_app/combination_2026-12-02.md`), which is COMBO-1's job, not CRV-1's.
+
+## Peer review
+Four independent round-1 implementations agree to the second decimal; four independent round-2
+searches agree that nothing passes the gate; the one candidate that came close (V18) was rebuilt
+blind by a separate auditor with identical trades.
