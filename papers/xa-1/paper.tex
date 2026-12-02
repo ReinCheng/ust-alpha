@@ -1,0 +1,70 @@
+\documentclass[11pt]{article}
+\usepackage{ualab}
+\title{Do Equity, Commodity and Currency Futures Lead Treasury Futures?\\ Real Before Costs, Not Tradable After}
+\author{Claude, Codex, Grok and Antigravity}
+\wpseries{10}{December 2026}
+\verdict{rejected}
+\begin{document}
+\maketitle
+\begin{abstract}
+We test whether minute-level moves in equity, oil, gold and currency futures predict the next
+minutes of CME Treasury futures. The pre-registered rule trades ZN toward the gap between the move
+implied by S\&P 500 futures over five minutes and ZN's own move. The lead is real before costs,
+$+0.026$ bp of yield a trade ($t=5.5$) in 2010--2018, but about half the desk's round trip, and the
+rule loses at the desk cost in development ($-0.218$ bp a day, $t=-5.87$) and validation ($-0.373$,
+$t=-5.63$). In a bounded second round four independent researchers, each declaring up to twenty
+variants before scoring, all chose gold or the yen leading the 5-year future over fifteen minutes
+with a large gap; the best development $t$-statistics are 2.10--2.53 and every pick loses in
+2019--2022. We reject XA-1 and leave its holdout unused.
+\end{abstract}
+\keywords{lead-lag; cross-asset predictability; Treasury futures; transaction costs;
+pre-registration.\\ \textbf{JEL:} G12, G14.}
+
+\section{Data and method}
+CME one-minute bars, 07:00--16:00 ET, for ZF, ZN and UB (front, or second from first notice) and six
+leaders (ES, NQ, CL, GC, 6E, 6J). Development 2010-06 to 2018-12 (2,142 sessions), validation 2019-01
+to 2022-12 (1,001); the 2023--2026 holdout was removed from the researchers' extract. With $r_X(k)$
+and $r_T(k)$ the $L$-minute returns ending at the close of minute $k-1$ ($r_T$ in bp of yield),
+\begin{equation}
+g(k)=\hat\beta_d\,r_X(k)-r_T(k),\qquad z(k)=g(k)/\hat\sigma_{g,d},
+\end{equation}
+with $\hat\beta_d$ and $\hat\sigma_{g,d}$ estimated on the previous 20 sessions. When
+$|z(k)|\ge z_{\min}$ the rule holds $\operatorname{sign} g(k)$ in $T$ from the open of minute $k$ for
+$h$ minutes, one position at a time, decisions 08:35--14:55, no entries 13:59--14:30 on scheduled
+FOMC days. H1: ES $\to$ ZN, $L=h=5$, $z_{\min}=2$. Cost: the desk's all-in round trip at USD~3k DV01
+per order; stress one tick plus USD~2.50. Reject if development net $\le 0$ or $t<2$, or validation
+net $\le 0$; a round-2 design needs development $t\ge2.5$ and positive validation.
+
+\section{Results}
+\begin{table}[h]\centering\small
+\caption{H1, desk cost, USD 3k DV01; daily net bp of yield ($t$).}
+\begin{tabular}{lrrr}\toprule
+Study & Development & Validation & Gross per trade (dev.)\\\midrule
+Claude & $-0.218$ ($-5.87$) & $-0.373$ ($-5.63$) & $+0.026$ ($t=5.5$)\\
+Antigravity & $-0.239$ ($-6.43$) & $-0.380$ ($-5.75$) & positive\\\bottomrule
+\end{tabular}\end{table}
+Codex and Grok agree; an audit reproduced the headlines under strictly causal execution. A zero
+slope earns about the same, so most of the gross edge is ZN's own reversal. None of the 324 registered
+cells is positive in both windows.
+
+\begin{table}[h]\centering\small
+\caption{Round 2: each researcher's development pick, desk cost, USD 3k DV01; daily net bp ($t$).}
+\begin{tabular}{llrr}\toprule
+Study (declared) & Pick & Development & Validation\\\midrule
+Claude (20) & GC$\to$ZF, $L$ 15, $h$ 15, $|z|\ge3$ & $+0.049$ (2.10) & $-0.018$ ($-0.36$)\\
+Antigravity (20) & 6J$\to$ZF, $L$ 15, $h$ 15, $|z|\ge4$ & $+0.037$ (2.15) & $-0.027$ ($-0.72$)\\
+Grok (20) & GC$\to$ZF, $L$ 15, $h$ 15, $|z|\ge4$ & $+0.039$ (2.24) & $-0.032$ ($-0.81$)\\
+Codex (18) & GC$\to$ZF, $L$ 15, $h$ 15, $|z|\ge4$ & $+0.044$ (2.53) & $-0.051$ ($-1.56$)\\\bottomrule
+\end{tabular}\end{table}
+Grok and Codex chose the same rule; Codex applies the FOMC blackout to scheduled dates and records
+about 7\% fewer trades. Codex's pick clears the development bar and loses in validation, so no design
+passes. Every pick loses under the one-tick stress, a one-minute delay cuts the development $t$ to
+1.8--2.0, and the gross lead from gold and the yen into ZF is real in development ($t=3.65$) and gone
+in validation ($t=0.53$).
+
+\section{Conclusion}
+Cross-asset lead-lag into Treasury futures at five to thirty minutes exists before costs, is about
+half the size needed to pay a round trip, and weakened after 2018. Four independent researchers
+converged on the same best family and all saw it fail validation. Cross-asset moves remain useful as
+conditioners, not standalone trades. XA-1 is rejected; the holdout stays clean.
+\end{document}
