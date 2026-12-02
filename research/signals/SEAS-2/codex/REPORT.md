@@ -1,3 +1,82 @@
+# SEAS-2 · Time-of-day drift
+
+## Round 2
+
+**Reject SEAS-2 and preserve the holdout.** The development winner bought ZN from 18:00 to 19:00 New York time after the same dated contract fell from 15:00 to 17:00 in the preceding session. At USD 3,000 DV01 per order it earned **+$48/day** in development and **+$234/day** in validation at desk cost. The development Newey–West t of **1.50** missed the **2.5** gate. Annual desk Sharpe was **0.59** in development and **1.96** in validation. One-tick stress averaged **−$151/day** and **−$5/day**, respectively. Entering one minute later reduced validation desk Sharpe to **0.83** and produced a stress loss of **$136/day**. The rule falls short of the desk's Sharpe target of 2 to 3. [Amendment 1](../README.md#amendment-1-2026-12-02-narrow-round-2) · [Round 1 review](../review_r1.md)
+
+### Declared development variants
+
+The ten long variants were written to `results.json` before scoring, with rejection recorded as the expected outcome. The ZN hour anchors shorter holds and five-minute-later entries. The ZF and UB hours test whether the drift extends along the curve. The ZN sign filters distinguish reversal after late selling from continuation after late buying. The size filter tests whether the drift is stronger after larger late moves.
+
+The ranking uses development desk-net daily Newey–West t from June 2010 through December 2018. Only the highest-ranked rule was scored in 2019–2022 validation. Each row uses 1,926 eligible development sessions, including zeros on flat and unfilled dates. [Declarations and scores](results.json) · [Trial ledger](trials.csv)
+
+| Contract | Entry–exit ET | Prior move filter | Trades | Trades/day | Gross bp/day | Desk USD/day | Desk NW t | Desk Sharpe | Stress USD/day |
+|---|---|---|---:|---:|---:|---:|---:|---:|---:|
+| ZN | 18:00–19:00 | All days | 1,606 | 0.834 | +0.0376 | −23 | −0.48 | −0.19 | −454 |
+| ZN | 18:00–18:30 | All days | 1,606 | 0.834 | +0.0031 | −127 | −3.18 | −1.19 | −558 |
+| ZN | 18:00–18:45 | All days | 1,606 | 0.834 | +0.0286 | −50 | −1.09 | −0.44 | −481 |
+| ZN | 18:05–18:35 | All days | 1,607 | 0.834 | +0.0222 | −69 | −2.59 | −0.96 | −501 |
+| ZN | 18:05–18:50 | All days | 1,607 | 0.834 | +0.0372 | −24 | −0.75 | −0.29 | −456 |
+| ZF | 18:00–19:00 | All days | 1,606 | 0.834 | +0.0130 | −60 | −1.20 | −0.47 | −487 |
+| UB | 18:00–19:00 | All days | 1,237 | 0.642 | +0.0091 | −64 | −1.99 | −0.68 | −191 |
+| **ZN** | **18:00–19:00** | **Negative** | **741** | **0.385** | **+0.0368** | **+48** | **+1.50** | **+0.59** | **−151** |
+| ZN | 18:00–19:00 | Positive | 673 | 0.349 | −0.0038 | −68 | −2.25 | −0.80 | −249 |
+| ZN | 18:00–19:00 | Large absolute move | 526 | 0.273 | +0.0176 | +8 | +0.26 | +0.10 | −133 |
+
+### Selected rule and execution sensitivity
+
+Daily P&L includes all full ZN sessions. Trade counts are round trips. Sharpe annualizes daily P&L over 252 sessions. The delay moves entry to 18:01 and keeps the 19:00 exit, with the same filled dates in each window.
+
+| Window and entry ET | Cost | Days | Trades | Trades/day | Net bp/day | Net USD/day | NW t | Annual Sharpe |
+|---|---|---:|---:|---:|---:|---:|---:|---:|
+| Development 18:00 | Desk | 1,926 | 741 | 0.385 | +0.0159 | +48 | +1.50 | +0.59 |
+| Development 18:00 | Stress | 1,926 | 741 | 0.385 | −0.0505 | −151 | −4.73 | −1.87 |
+| Validation 18:00 | Desk | 991 | 466 | 0.470 | +0.0780 | +234 | +3.80 | +1.96 |
+| Validation 18:00 | Stress | 991 | 466 | 0.470 | −0.0017 | −5 | −0.09 | −0.04 |
+| Development 18:01 | Desk | 1,926 | 741 | 0.385 | +0.0182 | +55 | +1.99 | +0.79 |
+| Development 18:01 | Stress | 1,926 | 741 | 0.385 | −0.0481 | −144 | −5.18 | −2.07 |
+| Validation 18:01 | Desk | 991 | 466 | 0.470 | +0.0343 | +103 | +1.63 | +0.83 |
+| Validation 18:01 | Stress | 991 | 466 | 0.470 | −0.0453 | −136 | −2.17 | −1.10 |
+
+Desk-net P&L per completed trade was **+0.0413 bp** in development and **+0.1658 bp** in validation. The development daily desk mean had a 95% HAC interval of **[−0.0048, +0.0366] bp/day**. The validation daily desk interval was **[+0.0377, +0.1182]**. The validation stress interval was **[−0.0409, +0.0375]**, and exact-minute fills shifted that stress mean to **+$3/day**. Exact-minute fills produced **+$18/day** desk net in development across 608 trades and **+$222/day** in validation across 427 trades. The trade bars leave executable overnight depth and fill prices unverified.
+
+### Concentration
+
+The median session was flat at both costs in both windows. The largest absolute day was **+$12,207 desk net on 2015-06-29** in development and **+$27,772 on 2020-03-09** in validation. Removing the best five days reduced the validation desk mean to **+$170/day** and the stress mean to **−$68/day**.
+
+| Window | Cost | 5% winsorized USD/day | USD/day excluding best five | Best five share of positive P&L | Best five share of total net |
+|---|---|---:|---:|---:|---:|
+| Development | Desk | +24 | +20 | 9.2% | 57.2% |
+| Development | Stress | −177 | −178 | 13.0% | — |
+| Validation | Desk | +216 | +170 | 12.2% | 27.9% |
+| Validation | Stress | −25 | −68 | 15.6% | — |
+
+### By year
+
+The development sample starts in June 2010 and the rule had zero usable fills that year. Each validation year was positive at desk cost. Stress was positive in two of the four validation years.
+
+| Year | Days | Trades | Trades/day | Desk USD/day | Desk NW t | Desk Sharpe | Stress USD/day | Stress NW t | Stress Sharpe |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| 2010 | 132 | 0 | 0.000 | 0 | — | — | 0 | — | — |
+| 2011 | 239 | 26 | 0.109 | +65 | +0.99 | +1.19 | +10 | +0.16 | +0.19 |
+| 2012 | 214 | 111 | 0.519 | −30 | −0.34 | −0.38 | −283 | −3.20 | −3.52 |
+| 2013 | 204 | 92 | 0.451 | −285 | −2.76 | −3.05 | −515 | −4.86 | −5.26 |
+| 2014 | 202 | 87 | 0.431 | +69 | +0.90 | +0.97 | −158 | −1.94 | −2.20 |
+| 2015 | 223 | 102 | 0.457 | +83 | +0.71 | +0.83 | −153 | −1.30 | −1.53 |
+| 2016 | 243 | 104 | 0.428 | +103 | +1.27 | +1.34 | −111 | −1.34 | −1.44 |
+| 2017 | 239 | 105 | 0.439 | +197 | +1.99 | +2.01 | −34 | −0.35 | −0.35 |
+| 2018 | 230 | 114 | 0.496 | +157 | +1.97 | +1.96 | −119 | −1.50 | −1.49 |
+| 2019 | 248 | 125 | 0.504 | +249 | +3.00 | +3.12 | −13 | −0.16 | −0.16 |
+| 2020 | 244 | 126 | 0.516 | +332 | +2.39 | +2.06 | +91 | +0.68 | +0.57 |
+| 2021 | 249 | 109 | 0.438 | +76 | +0.84 | +0.90 | −137 | −1.54 | −1.61 |
+| 2022 | 250 | 106 | 0.424 | +281 | +1.84 | +2.11 | +40 | +0.26 | +0.30 |
+
+### Timing and reproduction
+
+- The prior move uses the preceding weekday CME session in the ZN calendar, including partial sessions. It takes the exact 15:00 open and the completed 16:59 close of today's dated contract, which can have either roll role in the prior session. Missing endpoints or a missing contract keep the filter flat. There were 55 such days in development and 27 in validation for ZN. The large-move rule compares the absolute move with its causal two-thirds quantile over the earlier 60 full ZN sessions, with at least 20 known moves.
+- Entry and exit use the stated minute's open or the last completed close within the same session and contract. Development had 137 signaled dates without a fill. Synthetic fixtures check the prior 17:00 boundary, contract matching, and 18:01 entry with a fixed exit. The repository causality check truncated or corrupted future feature rows, and six reopen cutoffs exercised approximately 9.8 million raw-bar perturbations. Development price requests were bounded to 2018 before choosing the rule. The extract ends before the holdout. [Reproduction script](round2.py) · [Window declarations](../../../../configs/holdouts.toml)
+- With `USTALPHA_DATA_DIR` pointing to the holdout-stripped extract, run `uv run --locked python research/signals/SEAS-2/codex/round2.py --declare` and then repeat without `--declare`. Round 2 reuses the saved declaration and adds results and ledger rows to the Round 1 artifacts.
+
 # SEAS-2 · Round 1
 
 **Reject H1 and H2.** In 2019–2022, the five-hour ZN book lost **$681 per eligible session** and the ZN overnight fade lost **$506** at desk cost. The one-tick stress losses were **$3,228** and **$1,002** per session. The best development Sharpe from the exploratory search was **2.26**, with **−0.37** in validation. All results use **USD 3,000 DV01 per order**, with the prescribed double weight on fly bellies. [Results](results.json)

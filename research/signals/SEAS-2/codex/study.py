@@ -299,10 +299,11 @@ class Calendar:
         return np.where(j >= 0, candidates[np.maximum(j, 0)], -1)
 
 
-def read_calendar() -> Calendar:
+def read_calendar(sessions: pd.DataFrame | None = None) -> Calendar:
     """Apply the registered ZN bar count and first/last hour flags verbatim."""
-    sessions = seas2.sessions()
-    sessions["session_date"] = pd.to_datetime(sessions["session_date"])
+    if sessions is None:
+        sessions = seas2.sessions()
+    sessions = sessions.assign(session_date=pd.to_datetime(sessions["session_date"]))
     sessions = sessions.set_index("session_date").sort_index()
     index = pd.DatetimeIndex(sessions.index)
     require(
@@ -462,9 +463,17 @@ def verify_roles(bars: pd.DataFrame, days: pd.Series, rolls: pd.DataFrame) -> No
     )
 
 
-def load_tape(root: str, calendar: Calendar, rolls: pd.DataFrame, last_day: pd.Timestamp) -> Tape:
+def load_tape(
+    root: str,
+    calendar: Calendar,
+    rolls: pd.DataFrame,
+    last_day: pd.Timestamp,
+    *,
+    bars: pd.DataFrame | None = None,
+) -> Tape:
     """Read only permitted session dates into the calculation, sorted by session/role/minute."""
-    bars = seas2.bars_1m(root)
+    if bars is None:
+        bars = seas2.bars_1m(root)
     dates = pd.to_datetime(bars["session_date"])
     require(bool(dates.lt(pd.Timestamp("2023-01-01")).all()), f"{root}: holdout bars present")
     mask = dates.le(last_day)

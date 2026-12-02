@@ -14,8 +14,10 @@ from collections import Counter, defaultdict
 from collections.abc import Iterator, Sequence
 from dataclasses import dataclass, replace
 from datetime import date
+from io import StringIO
 from itertools import product
 from pathlib import Path
+from tempfile import NamedTemporaryFile
 from typing import Any
 
 import numpy as np
@@ -30,6 +32,7 @@ from ustalpha.eval.lookahead import assert_causal
 from ustalpha.studies import xa1
 
 OUT = Path(__file__).resolve().parent
+PRIVATE_VIEW = OUT / "desk_view_private.json"
 NY = "America/New_York"
 BARS_START = 7 * 60
 BARS_END = 16 * 60
@@ -42,6 +45,7 @@ MIN_SEARCH_TRADE_DAYS = 100
 ORDER_DV01_USD = 3_000
 STRESS_FEE_USD = 2.50
 SESSIONS_PER_YEAR = 252
+ROUND1_FOMC_END_MINUTE = 14 * 60 + 30
 PLACEBO_SEED = 731042
 THINNING_SEED = 271828
 TN_START = pd.Timestamp("2016-01-12")
@@ -524,9 +528,15 @@ def completed_return_pbps(close: Array, lag: int, last_within_minute: bool) -> A
     return 10_000 * (now / anchor - 1.0)
 
 
-def decision_calendar(scheduled_fomc: BoolArray) -> BoolArray:
-    """Keep inclusive 08:35 to 14:55, with the scheduled FOMC interval removed."""
-    fomc_interval = (WALL_CLOCKS >= 13 * 60 + 59) & (WALL_CLOCKS <= 14 * 60 + 30)
+def decision_calendar(
+    scheduled_fomc: BoolArray,
+    *,
+    blackout_end_minute: int = ROUND1_FOMC_END_MINUTE,
+    delay_min: int = 0,
+) -> BoolArray:
+    """Exclude the scheduled FOMC blackout at the decision or shifted fill clock."""
+    clocks = WALL_CLOCKS + delay_min
+    fomc_interval = (clocks >= 13 * 60 + 59) & (clocks <= blackout_end_minute)
     return ~(scheduled_fomc[:, None] & fomc_interval)
 
 
@@ -808,12 +818,14 @@ def simulate(
     )
 
 
-def fixed_costs(models: dict[str, desk_cost.DeskCost]) -> dict[str, float]:
+def fixed_costs(
+    models: dict[str, desk_cost.DeskCost], targets: Sequence[str] | None = None
+) -> dict[str, float]:
     """Use two desk orders per leg at the specified size, inside its calibrated range."""
     costs = {}
-    for target, legs in STRUCTURES.items():
+    for target in STRUCTURES if targets is None else targets:
         round_trip_bp = 0.0
-        for root, weight in legs:
+        for root, weight in STRUCTURES[target]:
             model = models[root]
             size_k = abs(weight) * ORDER_DV01_USD / 1_000
             if not model.dv01_min_k <= size_k <= model.dv01_max_k:
@@ -827,10 +839,26 @@ def fixed_costs(models: dict[str, desk_cost.DeskCost]) -> dict[str, float]:
 class Lab:
     """Run a declared rule list on one prefix of the extract, reusing identical input grids."""
 
-    def __init__(self, market: Market, cost_bp: dict[str, float]) -> None:
+    def __init__(
+        self,
+        market: Market,
+        cost_bp: dict[str, float],
+        *,
+        fomc_blackout_end_minute: int | None = None,
+    ) -> None:
         self.market = market
         self.cost_bp = cost_bp
-        self.allowed = decision_calendar(market.scheduled_fomc)
+        end_minute = (
+            ROUND1_FOMC_END_MINUTE if fomc_blackout_end_minute is None else fomc_blackout_end_minute
+        )
+        self.allowed = decision_calendar(market.scheduled_fomc, blackout_end_minute=end_minute)
+        self.delayed_entry_allowed = (
+            self.allowed
+            if fomc_blackout_end_minute is None
+            else decision_calendar(
+                market.scheduled_fomc, blackout_end_minute=end_minute, delay_min=1
+            )
+        )
         self.uniform = np.random.default_rng(THINNING_SEED).random(self.allowed.shape)
         self.marks: dict[tuple[str, int, bool], Array] = {}
         self.last_indices = {
@@ -924,6 +952,8 @@ class Lab:
                     intent = entry_candidates(
                         rule, signal, self.allowed, self.gate(rule), self.uniform
                     )
+                    if horizon[1]:
+                        intent &= self.delayed_entry_allowed
                     yield (
                         rule,
                         simulate(
@@ -1302,14 +1332,15 @@ def fixture_checks() -> None:
     np.testing.assert_allclose(holm([0.02, 0.01, 0.2]), [0.04, 0.03, 0.2])
 
 
-def library_causality_check() -> None:
+def library_causality_check(lookback_min: int = 5, n_leaders: int = 2) -> None:
     """Use the repository corruption, truncation and purity checks on each scoring mode."""
     days = pd.date_range("2018-01-02", periods=53, freq="B")
     clock_offsets = BARS_START + np.arange(SETTLE + 1)
     local = days.to_numpy()[:, None] + clock_offsets.astype("timedelta64[m]")
     utc = pd.DatetimeIndex(local.ravel()).tz_localize(NY).tz_convert("UTC")
     rng = np.random.default_rng(93)
-    source = pd.DataFrame(np.exp(rng.normal(0, 0.003, (len(utc), 3))) * 100, index=utc)
+    n_columns = n_leaders + 1
+    source = pd.DataFrame(np.exp(rng.normal(0, 0.003, (len(utc), n_columns))) * 100, index=utc)
     calendar = decision_calendar(np.zeros(len(days), dtype=bool))
     shape = (len(days), SETTLE + 1)
     modes = {
@@ -1323,11 +1354,13 @@ def library_causality_check() -> None:
     }
 
     def factor_fn(frame: pd.DataFrame) -> pd.DataFrame:
-        marks = frame.reindex(utc).to_numpy().reshape(*shape, 3)
-        returns = [completed_return_pbps(marks[:, :, i], 5, False) for i in range(3)]
-        xs = np.stack(returns[:2], 2)
-        ys_bp = returns[2] / DURATION["ZN"]
-        signals = signal_scores(xs, ys_bp, calendar, 5, modes)
+        marks = frame.reindex(utc).to_numpy().reshape(*shape, n_columns)
+        returns = [
+            completed_return_pbps(marks[:, :, i], lookback_min, False) for i in range(n_columns)
+        ]
+        xs = np.stack(returns[:-1], axis=2)
+        ys_bp = returns[-1] / DURATION["ZN"]
+        signals = signal_scores(xs, ys_bp, calendar, lookback_min, modes)
         result = {}
         for (score, scale), signal in signals.items():
             values = np.full(shape, np.nan)
@@ -1747,17 +1780,65 @@ def contrast_ledger(conditioners: list[Json], paired: dict[str, Json]) -> list[J
     ]
 
 
-def save_outputs(output: Json, ledger: list[Json], adjusted: dict[str, float]) -> None:
-    """Write only aggregate decision-size metrics under this study folder."""
-    (OUT / "results.json").write_text(
-        json.dumps(json_value(output), indent=1, allow_nan=False) + "\n"
-    )
-    records = [{**row, "study_wide_holm_p": adjusted[row["params"]]} for row in ledger]
+def write_text(path: Path, contents: str) -> None:
+    """Replace a study artifact atomically using an owner-only temporary file."""
+    with NamedTemporaryFile("w", dir=path.parent, encoding="utf-8", delete=False) as file:
+        temporary = Path(file.name)
+        try:
+            file.write(contents)
+            file.close()
+            temporary.replace(path)
+        finally:
+            temporary.unlink(missing_ok=True)
+
+
+def write_json(path: Path, contents: Json) -> None:
+    """Serialize a study artifact as strict JSON."""
+    write_text(path, json.dumps(json_value(contents), indent=1, allow_nan=False) + "\n")
+
+
+def write_trial_ledger(records: list[Json]) -> None:
+    """Keep historical mixed-size trial counts public and their outcomes private."""
     fields = list(dict.fromkeys(field for row in records for field in row))
-    with (OUT / "trials.csv").open("w", newline="") as file:
+    metadata = (
+        "date",
+        "signal",
+        "version",
+        "params",
+        "target",
+        "h",
+        "n_obs",
+        "n_trade_days",
+        "n_trades",
+    )
+    public, private = [], []
+    for row in records:
+        if any(abs(weight) != 1 for _, weight in STRUCTURES.get(row["target"], ())):
+            private.append(row)
+            public.append(
+                {
+                    **{field: row[field] for field in metadata},
+                    "gate_reached": row["gate_reached"],
+                    "decision": "private_round1",
+                    "notes": "Mixed-size round-one metrics stored in desk_view_private.json",
+                }
+            )
+        else:
+            public.append(row)
+    if private:
+        write_json(PRIVATE_VIEW, {"study": "XA-1", "round1_mixed_size_trials": private})
+    with StringIO(newline="") as file:
         writer = csv.DictWriter(file, fieldnames=fields, lineterminator="\n")
         writer.writeheader()
-        writer.writerows(json_value(records))
+        writer.writerows(json_value(public))
+        write_text(OUT / "trials.csv", file.getvalue())
+
+
+def save_outputs(output: Json, ledger: list[Json], adjusted: dict[str, float]) -> None:
+    """Write the round-one aggregate results and trial ledger."""
+    write_json(OUT / "results.json", output)
+    records = [{**row, "study_wide_holm_p": adjusted[row["params"]]} for row in ledger]
+    write_trial_ledger(records)
 
 
 def paired_controls(
@@ -1819,7 +1900,7 @@ def methodology() -> Json:
         "price_basis": "UTC minute-start trade bars. Session clocks use New York local time.",
         "yield_bp_sign": "Price bps divided by fixed duration. A long profits on lower yields.",
         "weights": (
-            "A signed leg weight of one is one USD 3k DV01 order. Fly belly uses USD 6k DV01. "
+            "A signed leg weight of one is one USD 3k DV01 order. "
             "Structure bp is summed P&L divided by USD 3k reference DV01."
         ),
         "decision": (
@@ -1877,8 +1958,7 @@ def methodology() -> Json:
         ),
         "trial_ledger": (
             "Local trials.csv is ready for the owner to merge into research/trials.csv. "
-            "Fly rows report desk-net metrics for the aggregate position to protect the "
-            "belly's size-specific cost."
+            "Historical mixed-size fly metrics are in desk_view_private.json."
         ),
     }
 
