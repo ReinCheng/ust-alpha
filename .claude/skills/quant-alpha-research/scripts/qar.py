@@ -349,11 +349,10 @@ def dsr(r: np.ndarray, n_trials: int, sr_trials_std: float | None = None) -> dic
     assumed = sr_trials_std is None
     sd = (1 / math.sqrt(max(n - 1, 1))) if assumed else float(sr_trials_std)  # type: ignore[arg-type]
     sr0 = expected_max_sr(n_trials, sd)
-    out = {"n": n, "sr": s["sr"], "n_trials": n_trials, "sr0": sr0,
+    return {"n": n, "sr": s["sr"], "n_trials": n_trials, "sr0": sr0,
            "psr0": psr(s["sr"], n, s["skew"], s["kurt"], 0.0),
            "dsr": psr(s["sr"], n, s["skew"], s["kurt"], sr0),
            "sr_trials_std": sd, "sr_trials_std_assumed": assumed}  # fmt: skip
-    return out
 
 
 def min_track_record(sr: float, skew: float, kurt: float, sr_star: float = 0.0,

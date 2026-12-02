@@ -228,7 +228,7 @@ def choose_fronts(vol: pd.DataFrame, defs: pd.DataFrame) -> pd.DataFrame:
     rows = []
     last_exp: pd.Timestamp | None = None
     last_front = None
-    by_s = {s: g for s, g in vol.groupby("session_date")}
+    by_s = {s: g for s, g in vol.groupby("session_date")}  # noqa: C416 - dict(GroupBy) fails: GroupBy.keys is not a method
     for prev, cur in itertools.pairwise(sessions):
         g = by_s[prev].copy()
         g["exp"] = expiry_asof(g, defs, prev)

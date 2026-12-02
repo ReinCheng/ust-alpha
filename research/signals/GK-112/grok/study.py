@@ -231,7 +231,7 @@ def nw_mean_test(values: np.ndarray, lag: int = NW_LAG) -> tuple[float, float]:
         return float("nan"), float("nan")
     try:
         fitted = sm.OLS(clean, np.ones(n)).fit(cov_type="HAC", cov_kwds={"maxlags": lag})
-    except (ValueError, np.linalg.LinAlgError):
+    except ValueError, np.linalg.LinAlgError:
         return float("nan"), float("nan")
     t_stat = float(fitted.tvalues[0])
     p_value = float(fitted.pvalues[0])
@@ -258,7 +258,7 @@ def spearman_nw(signal: np.ndarray, forward: np.ndarray) -> tuple[float, float]:
     design = np.column_stack([np.ones(sig.size), rank_s])
     try:
         fitted = sm.OLS(rank_f, design).fit(cov_type="HAC", cov_kwds={"maxlags": NW_LAG})
-    except (ValueError, np.linalg.LinAlgError):
+    except ValueError, np.linalg.LinAlgError:
         return rho, float("nan")
     t_stat = float(fitted.tvalues[1])
     return rho, t_stat if np.isfinite(t_stat) else float("nan")

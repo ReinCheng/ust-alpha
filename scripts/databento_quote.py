@@ -126,14 +126,14 @@ def main() -> int:
                 "error": "",
             }
             try:
-                kw = dict(
-                    dataset=DATASET,
-                    symbols=syms,
-                    stype_in=stype,
-                    schema=schema,
-                    start=start,
-                    end=end,
-                )
+                kw = {
+                    "dataset": DATASET,
+                    "symbols": syms,
+                    "stype_in": stype,
+                    "schema": schema,
+                    "start": start,
+                    "end": end,
+                }
                 row["cost_usd"] = round(float(client.metadata.get_cost(**kw)), 2)
                 row["size_gb"] = round(client.metadata.get_billable_size(**kw) / 1e9, 3)
                 row["records"] = client.metadata.get_record_count(**kw)

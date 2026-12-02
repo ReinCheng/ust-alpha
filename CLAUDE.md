@@ -31,6 +31,11 @@ registry, notebook and website page. From 2026-12-01 decisions use the desk's re
 one tick + USD 2.50 as the stress. Public pages show gross and desk-net P&L at USD 3k only (owner-approved
 2026-12-02, `desk_cost.decision_view`); every other size stays in `data/private/`.
 
+## Python and style
+Python 3.15 with uv; dependencies at current releases (floors in `pyproject.toml`, upgraded
+2026-12-02 with `uv lock --upgrade`). Every agent writes modern code per `CONTRIBUTING.md` 2a;
+skills live in `.claude/skills/` (`.agents/skills` is a symlink to it).
+
 ## Fleet roles
 Claude orchestrates and keeps every AI busy in its lane: Codex codes and manages data; Grok searches
 the web and X for ideas and runs studies; Gemini (Antigravity CLI) reviews and verifies with long

@@ -395,7 +395,7 @@ def collect(now: datetime) -> list[Report]:
     for fn in (codex, grok, gemini, claude):
         try:
             reports.append(fn(now))
-        except Exception as e:
+        except Exception as e:  # noqa: PERF203 - one failing reader must not stop the others
             reports.append(Report(fn.__name__, notes=[f"could not read: {type(e).__name__}: {e}"]))
     return reports
 

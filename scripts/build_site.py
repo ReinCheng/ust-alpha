@@ -235,7 +235,7 @@ def changelog(n: int = 80) -> str:
             cwd=REPO,
             check=True,
         ).stdout
-    except (OSError, subprocess.CalledProcessError):
+    except OSError, subprocess.CalledProcessError:
         return "Changelog unavailable (no git history in this build).\n"
     lines = ["| Date | Change | Commit |", "|---|---|---|"]
     for row in out.splitlines():

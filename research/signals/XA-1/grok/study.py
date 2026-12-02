@@ -257,7 +257,7 @@ def _finite(v: object) -> float:
     """A finite float, or a sentinel that sorts last."""
     try:
         x = float(v)  # type: ignore[arg-type]
-    except (TypeError, ValueError):
+    except TypeError, ValueError:
         return -1e9
     return x if math.isfinite(x) else -1e9
 

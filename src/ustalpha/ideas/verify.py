@@ -12,7 +12,6 @@ import datetime as dt
 import hashlib
 import io
 import json
-import os
 import re
 import ssl
 import threading
@@ -172,8 +171,8 @@ class _TextExtractor(HTMLParser):
 
 def decode_html(body: bytes, content_type: str = "") -> str:
     """Decode with the charset from the header or <meta>, else UTF-8 (GBK, Shift_JIS, EUC-KR)."""
-    m = re.search(r"charset=[\"']?([\w-]+)", content_type, re.I) or re.search(
-        rb"<meta[^>]+charset=[\"']?([\w-]+)", body[:4096], re.I
+    m = re.search(r"charset=[\"']?([\w-]+)", content_type, re.IGNORECASE) or re.search(
+        rb"<meta[^>]+charset=[\"']?([\w-]+)", body[:4096], re.IGNORECASE
     )
     enc = m.group(1) if m else "utf-8"
     enc = enc.decode("ascii", "replace") if isinstance(enc, bytes) else enc
@@ -259,7 +258,7 @@ def cached_fetch(cache_dir: Path, fetch: Fetch = http_fetch) -> Fetch:
     def _atomic(path: Path, data: bytes) -> None:
         tmp = path.with_suffix(path.suffix + f".{threading.get_ident()}.tmp")
         tmp.write_bytes(data)
-        os.replace(tmp, path)
+        Path(tmp).replace(path)
 
     def _f(url: str) -> Page:
         key = hashlib.sha256(url.encode()).hexdigest()[:24]

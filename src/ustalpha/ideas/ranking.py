@@ -55,7 +55,7 @@ def decision_status(decision: str) -> TestStatus:
     d = decision.lower()
     if "needs" in d and not d.startswith("drop at"):
         return "untested_needs_data"
-    if d.startswith("drop") or d.startswith("reject"):
+    if d.startswith(("drop", "reject")):
         return "exploratory_fail"
     if "pre-register" in d or "promote" in d:
         return "exploratory_pass"

@@ -39,3 +39,9 @@ Injected at the top of every brief. Claude updates it after each round.
 8. A design that passes a t-gate only as a narrow subgroup after a 40-50 variant search is
    fragile. Prefer broad, mechanism-led designs and report the neighbouring cells (exit +-10 min,
    the parent set) next to the winner, as you did in AUC-1.
+
+## Modern Python (binding from 2026-12-02)
+The repo runs Python 3.15 with pandas 3 and numpy 2. Write code as CONTRIBUTING.md section 2a says
+(builtin generics, `X | None`, PEP 695 generics, frozen slotted dataclasses, pathlib, `datetime.UTC`,
+comprehensions, `np.random.default_rng`, no chained assignment or `inplace=True`). `ruff` with the
+UP/FURB/PERF/C4/PIE/RET/PTH rules must pass on every file you write. Review any unsafe autofix by hand.

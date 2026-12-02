@@ -296,6 +296,8 @@ def build_cmd(
 EDIT_CONTRACT = """
 CONTRIBUTION CONTRACT (binding; your work is rejected otherwise):
 - Read AGENTS.md and CONTRIBUTING.md in the repo root first and follow them exactly.
+- Write modern Python 3.15 (pandas 3, numpy 2) as CONTRIBUTING.md section 2a says: builtin generics, X | None,
+  pathlib, dataclasses, comprehensions, default_rng, no chained assignment; run Python via `uv run --locked python`.
 - You may create or modify ONLY these paths (globs): {allow}. Touch nothing else.
 - Do not commit, push, create branches, or touch .env / credentials / data/.
 - Before finishing run: make format && make check   (ruff, mypy --strict, pytest). Fix until it passes.

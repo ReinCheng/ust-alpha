@@ -1,4 +1,4 @@
-# Rules for every agent (Claude, Codex, Gemini/Antigravity, Grok)
+# Rules for every agent (Claude, Codex, Antigravity, Grok)
 
 Goal: a broad multi-asset alpha research library for a US Treasury desk. Tradable: CME Treasury futures (TU, 3Y, FV, TY, TN, TWE, US, WN), cash Treasuries (on- and off-the-run, bills, TIPS), SOFR futures and options (SR1, SR3), Fed Funds futures (ZQ). Trades: outright duration, curves, flies, futures basis, cash RV, swap and invoice spreads, STIR. Two kinds of books: the core intraday book (5-30 minutes, up to 60) and slower books (overnight to weeks) for cash RV, basis, swap spreads and STIR. Every idea is filed by holding period in `research/ideas/by_horizon/` and each book is researched on its own; validation gates for the slower books are set when the first one starts. Features may come from any asset class (rates, STIR, equities, commodities, FX, credit, vol, events).
 
@@ -18,6 +18,7 @@ Hard rules
 3. Log every trial in `research/trials.csv`, failures included.
 4. Never touch credentials, `.env`, broker/execution configs, or place orders. Research only.
 5. Stay inside the paths named in your brief; run `make format && make check` before finishing; state uncertainty; cite sources with URLs; never invent citations.
+6. Write modern Python 3.15 (pandas 3, numpy 2) exactly as `CONTRIBUTING.md` section 2a describes; run Python as `uv run --locked python`.
 
 Commands: `uv sync --locked` · `make check` (ruff + mypy strict + pytest) · `make notebooks` (execute deliverables).
 

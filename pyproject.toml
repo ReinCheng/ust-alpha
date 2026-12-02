@@ -3,43 +3,43 @@ name = "ustalpha"
 version = "0.1.0"
 description = "Multi-asset intraday alpha research for US Treasury cash and futures"
 readme = "README.md"
-requires-python = ">=3.13,<3.14"
+requires-python = ">=3.15,<3.16"
 dependencies = [
-    "numpy>=2.1",
-    "pandas>=2.2",
-    "pyarrow>=18",
-    "duckdb>=1.1",
-    "scipy>=1.14",
-    "statsmodels>=0.14",
-    "scikit-learn>=1.5",
-    "cvxpy>=1.6",
-    "matplotlib>=3.9",
-    "pydantic>=2.9",
-    "yfinance>=0.2.50",
-    "databento>=0.50",
-    "pypdf>=5.0",
-    "tabulate>=0.9",
+    "numpy>=2.5",
+    "pandas>=3.1",
+    "pyarrow>=26.0",
+    "duckdb>=2.0",
+    "scipy>=1.18",
+    "statsmodels>=0.15",
+    "scikit-learn>=1.9",
+    "cvxpy>=1.9",
+    "matplotlib>=3.11",
+    "pydantic>=2.14",
+    "yfinance>=1.8",
+    "databento>=0.92",
+    "pypdf>=7.2",
+    "tabulate>=0.10",
     "truststore>=0.10",
-    "cryptography>=42",
+    "cryptography>=51.0",
 ]
 
 [dependency-groups]
 dev = [
-    "ruff>=0.8",
-    "mypy>=1.13",
-    "pandas-stubs>=2.2",
-    "pytest>=8.3",
-    "pytest-cov>=6.0",
-    "hypothesis>=6.120",
-    "pre-commit>=4.0",
-    "jupyterlab>=4.3",
-    "ipykernel>=6.29",
-    "nbclient>=0.10",
-    "nbformat>=5.10",
+    "ruff>=0.17",
+    "mypy>=2.4",
+    "pandas-stubs>=3.1",
+    "pytest>=9.2",
+    "pytest-cov>=7.1",
+    "hypothesis>=6.170",
+    "pre-commit>=4.7",
+    "jupyterlab>=4.6",
+    "ipykernel>=7.4",
+    "nbclient>=0.11",
+    "nbformat>=5.11",
 ]
 site = [
-    "mkdocs-jupyter>=0.25",
-    "mkdocs-material>=9.5",
+    "mkdocs-jupyter>=0.27",
+    "mkdocs-material>=9.8",
 ]
 
 [build-system]
@@ -51,17 +51,21 @@ packages = ["src/ustalpha"]
 
 [tool.ruff]
 line-length = 100
-target-version = "py313"
+target-version = "py315"
+# These run on the system python3 (macOS ships 3.9): pre-commit hooks, `make usage`, and the fleet
+# wrapper called by background chains. Keep them 3.9-compatible; everything else is modern 3.15.
+per-file-target-version = { ".claude/skills/ai-fleet/scripts/*.py" = "py39", "scripts/scan_secrets.py" = "py39", "scripts/check_desk_privacy.py" = "py39", ".claude/skills/quant-alpha-research/**/*.py" = "py311" }
 src = ["src", "tests"]
 extend-include = ["*.ipynb"]
 
 [tool.ruff.lint]
-select = ["E", "F", "W", "I", "B", "UP", "N", "SIM", "RUF", "PD", "NPY", "PL", "PT", "D", "ANN", "TID"]
+select = ["E", "F", "W", "I", "B", "UP", "N", "SIM", "RUF", "PD", "NPY", "PL", "PT", "D", "ANN", "TID", "FURB", "PERF", "C4", "PIE", "RET", "PTH"]
 ignore = [
     "D105", "D107",        # magic/init docstrings
     "PLR0913",             # research functions take many params
     "PLR2004",             # magic numbers are often market constants; name the important ones
     "ANN401",
+    "FURB118",             # operator.itemgetter over a lambda is not clearer
 ]
 
 [tool.ruff.lint.pydocstyle]
@@ -76,12 +80,39 @@ convention = "google"
 "scripts/*.py" = ["D", "ANN", "E501"]
 # usage.py must run on the system python3 (3.9): no 3.10+ rewrites (datetime.UTC, zip strict=)
 ".claude/skills/ai-fleet/scripts/usage.py" = ["UP017", "B905"]
+# Published study scripts and notebooks written before the modern-style rules (2026-12-02): frozen so
+# their numbers reproduce byte for byte. New files must pass every rule.
+"notebooks/09_fomc1_window.ipynb" = ["FURB", "PERF", "C4", "PIE", "RET", "PTH"]
+"research/signals/AUC-1/codex/study.py" = ["FURB", "PERF", "C4", "PIE", "RET", "PTH"]
+"research/signals/AUC-1/grok/study.py" = ["FURB", "PERF", "C4", "PIE", "RET", "PTH"]
+"research/signals/CRV-1/gemini/study.py" = ["FURB", "PERF", "C4", "PIE", "RET", "PTH"]
+"research/signals/EOM-1/claude/study.py" = ["FURB", "PERF", "C4", "PIE", "RET", "PTH"]
+"research/signals/EOM-1/grok/study.py" = ["FURB", "PERF", "C4", "PIE", "RET", "PTH"]
+"research/signals/EOM-1/holdout_eom1.py" = ["FURB", "PERF", "C4", "PIE", "RET", "PTH"]
+"research/signals/FOMC-1/codex/study.py" = ["FURB", "PERF", "C4", "PIE", "RET", "PTH"]
+"research/signals/FOMC-1/grok/study.py" = ["FURB", "PERF", "C4", "PIE", "RET", "PTH"]
+"research/signals/GK-112/gemini/study.py" = ["FURB", "PERF", "C4", "PIE", "RET", "PTH"]
+"research/signals/GK-112/grok/study.py" = ["FURB", "PERF", "C4", "PIE", "RET", "PTH"]
+"research/signals/OFI-1/claude/study.py" = ["FURB", "PERF", "C4", "PIE", "RET", "PTH"]
+"research/signals/OFI-1/codex/study.py" = ["FURB", "PERF", "C4", "PIE", "RET", "PTH"]
+"research/signals/OFI-1/gemini/study.py" = ["FURB", "PERF", "C4", "PIE", "RET", "PTH"]
+"research/signals/OFI-1/grok/ofi_panel.py" = ["FURB", "PERF", "C4", "PIE", "RET", "PTH"]
+"research/signals/OFI-1/grok/ofi_stats.py" = ["FURB", "PERF", "C4", "PIE", "RET", "PTH"]
+"research/signals/OFI-1/grok/study.py" = ["FURB", "PERF", "C4", "PIE", "RET", "PTH"]
+"research/signals/REF-1/grok/study.py" = ["FURB", "PERF", "C4", "PIE", "RET", "PTH"]
+"research/signals/SEAS-1/claude/study.py" = ["FURB", "PERF", "C4", "PIE", "RET", "PTH"]
+"research/signals/SEAS-1/grok/study.py" = ["FURB", "PERF", "C4", "PIE", "RET", "PTH"]
+"research/signals/SEAS-2/claude/study.py" = ["FURB", "PERF", "C4", "PIE", "RET", "PTH"]
+"research/signals/SEAS-2/gemini/study.py" = ["FURB", "PERF", "C4", "PIE", "RET", "PTH"]
+"research/signals/SEAS-2/grok/study.py" = ["FURB", "PERF", "C4", "PIE", "RET", "PTH"]
+"research/signals/XA-1/grok/core.py" = ["FURB", "PERF", "C4", "PIE", "RET", "PTH"]
+"research/signals/ZQ-1/claude/study.py" = ["FURB", "PERF", "C4", "PIE", "RET", "PTH"]
 
 [tool.ruff.lint.flake8-tidy-imports]
 ban-relative-imports = "all"
 
 [tool.mypy]
-python_version = "3.13"
+python_version = "3.15"
 strict = true
 files = ["src"]
 plugins = []

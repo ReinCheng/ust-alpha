@@ -39,3 +39,9 @@ Injected at the top of every brief. Claude updates it after each round.
 7. Any cut point (terciles, thresholds) is fixed on development and reused unchanged later.
 8. Allowed shell commands in study runs: `.venv/bin/python <file>`, `.venv/bin/ruff <args>`,
    `make format`, `make check`. Anything else ends the run.
+
+## Modern Python (binding from 2026-12-02)
+The repo runs Python 3.15 with pandas 3 and numpy 2. Write code as CONTRIBUTING.md section 2a says
+(builtin generics, `X | None`, PEP 695 generics, frozen slotted dataclasses, pathlib, `datetime.UTC`,
+comprehensions, `np.random.default_rng`, no chained assignment or `inplace=True`). `ruff` with the
+UP/FURB/PERF/C4/PIE/RET/PTH rules must pass on every file you write. Review any unsafe autofix by hand.

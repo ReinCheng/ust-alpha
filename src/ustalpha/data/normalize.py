@@ -98,7 +98,7 @@ def _git_commit() -> str:
             cwd=REPO_ROOT,
             check=True,
         ).stdout.strip()
-    except (OSError, subprocess.CalledProcessError):
+    except OSError, subprocess.CalledProcessError:
         return ""
 
 

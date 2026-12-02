@@ -17,7 +17,6 @@ cleanly and is under the size limit. ``--check`` executes without writing anythi
 from __future__ import annotations
 
 import argparse
-import os
 import sys
 import tempfile
 import time
@@ -62,7 +61,7 @@ def run(path: Path, *, offline: bool, check: bool) -> bool:
     if check:
         Path(tmp.name).unlink()
     else:
-        os.replace(tmp.name, path)
+        Path(tmp.name).replace(path)
     verb = "ran" if check else "ok "
     print(f"{verb} {path}  {time.time() - t0:.1f}s  {size / 1e6:.2f} MB")
     return True

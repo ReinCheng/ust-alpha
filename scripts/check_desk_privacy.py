@@ -37,11 +37,11 @@ VALUE_RE = re.compile(
     r"(\$|USD\s?)[+\-\u2212]?\d[\d,]*(\.\d+)?(?![\d.,]*k\b)(?!\s*DV01)"
     r"|\b(Sharpe|SR)\b[^.\n]{0,12}?[+\-\u2212]?\d+\.\d|\bt\s?=?\s?[+\-\u2212]?\d+\.\d"
 )
-CAP_RE = re.compile(r"\d+(\.\d+)?k (cap|ceiling)|cap(ped)? at \d+(\.\d+)?k", re.I)
+CAP_RE = re.compile(r"\d+(\.\d+)?k (cap|ceiling)|cap(ped)? at \d+(\.\d+)?k", re.IGNORECASE)
 DECISION = {"3", "6"}
 DROP_KEY_RE = re.compile(
     r"desk_view|by_size|max_pnl|k_star|kstar|base_size|size_grid|sizes_k|optimal_size|best_size",
-    re.I,
+    re.IGNORECASE,
 )
 SIZE_KEY_RE = re.compile(r"^\d+(\.\d+)?k$")
 SIZE_FIELDS = ("k", "size_k", "k_dv01", "leg_k", "dv01_k", "order_k", "size_dv01")
@@ -124,7 +124,7 @@ def check(path: Path) -> list[str]:
     s = path.as_posix()
     if path.name == "desk_view_private.json" or not path.exists():
         return []
-    if s.endswith(".md") and (s.startswith("website/") or s.startswith("research/signals/")):
+    if s.endswith(".md") and (s.startswith(("website/", "research/signals/"))):
         text = path.read_text(errors="ignore")
         return [f"{s}:{ln}: {t[:90]!r}" for ln, t in blocks(text.split("\n")) if leaky(t)]
     if s.endswith(".json") and s.startswith("research/"):

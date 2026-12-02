@@ -134,7 +134,7 @@ def optional_date(value: object) -> date | None:
         return None
     try:
         missing = bool(pd.isna(value))
-    except (TypeError, ValueError):
+    except TypeError, ValueError:
         missing = False
     if missing:
         return None
