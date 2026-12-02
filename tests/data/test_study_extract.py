@@ -1,7 +1,12 @@
+from datetime import date
+from pathlib import Path
+from types import ModuleType
+
 import pandas as pd
 import pytest
+from pandas.testing import assert_frame_equal
 
-from ustalpha.studies import auc1, fomc1, zq1
+from ustalpha.studies import _extract, auc1, fomc1, gk112, zq1
 
 
 def test_unknown_root_is_refused() -> None:
@@ -34,3 +39,76 @@ def test_zq1_unknown_root_and_series_are_refused() -> None:
         zq1.settle("ZN")
     with pytest.raises(ValueError, match="unknown series"):
         zq1.macro("cpi")
+
+
+@pytest.mark.parametrize("reader", [auc1, gk112], ids=["auc1", "gk112"])
+@pytest.mark.parametrize("worker_layout", [False, True], ids=["local", "worker"])
+def test_second_bars_use_utc_and_exclude_window_end(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, reader: ModuleType, worker_layout: bool
+) -> None:
+    base = tmp_path / "worker's data"
+    directory = base if worker_layout else base / "studies" / reader.NAME
+    part = directory / "bars_1s" / "root=ZN" / "year=2020" / "part.parquet"
+    part.parent.mkdir(parents=True)
+    (directory / "MANIFEST.json").write_text('{"counts": {"bars": 4}}\n')
+    monkeypatch.setattr(_extract, "DATA_DIR", base)
+
+    start = pd.Timestamp("2020-01-02 08:30", tz="America/New_York")
+    t0 = start.tz_convert("UTC")
+    second = pd.Timedelta(seconds=1)
+    session = date(2020, 1, 2)
+    pd.DataFrame(
+        {
+            "ts": [t0 + 2 * second, t0 - second, t0 + second, t0],
+            "session_date": session,
+            "close": [3, 0, 2, 1],
+        }
+    ).to_parquet(part, index=False)
+
+    assert reader.study_dir() == directory
+    assert reader.manifest() == {"counts": {"bars": 4}}
+    bars = reader.bars_1s("ZN", start, start + 2 * second)
+    assert list(bars.columns) == ["ts", "session_date", "close", "root"]
+    assert str(bars["ts"].dt.tz) == "UTC"
+    assert bars["ts"].tolist() == [t0, t0 + second]
+    assert bars["session_date"].tolist() == [session, session]
+    assert bars["close"].tolist() == [1, 2]
+
+    windows = pd.DataFrame(
+        {
+            "key": [2, 1],
+            "start": [start + second, start],
+            "end": [start + 3 * second, start + 2 * second],
+        }
+    )
+    selected = reader.bars_1s_windows("ZN", windows)
+    assert list(selected[["key", "close"]].itertuples(index=False, name=None)) == [
+        (1, 1),
+        (1, 2),
+        (2, 2),
+        (2, 3),
+    ]
+
+
+def test_gk112_minute_reader_uses_the_requested_root_path(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(_extract, "DATA_DIR", tmp_path)
+    path = gk112.study_dir() / "bars_1m" / "root=EXTRA" / "part.parquet"
+    path.parent.mkdir(parents=True)
+    expected = pd.DataFrame({"close": [115.0]})
+    expected.to_parquet(path, index=False)
+
+    assert_frame_equal(gk112.bars_1m("EXTRA"), expected)
+
+
+def test_study_sessions_read_the_extract_table(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(_extract, "DATA_DIR", tmp_path)
+    directory = fomc1.study_dir()
+    directory.mkdir(parents=True)
+    expected = pd.DataFrame({"session_date": [date(2020, 1, 2)], "regular": [True]})
+    expected.to_parquet(directory / "sessions.parquet", index=False)
+
+    assert_frame_equal(fomc1.sessions(), expected)

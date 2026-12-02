@@ -23,7 +23,7 @@ import subprocess
 from collections.abc import Iterator, Mapping
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Any
+from typing import Any, NotRequired, TypedDict
 
 import databento as db
 import pandas as pd
@@ -34,7 +34,7 @@ from ustalpha.config import DATA_DIR, REPO_ROOT
 from ustalpha.data.sessions import session_date
 
 DATA = DATA_DIR
-RAW_ROOT = DATA / "databento"  # moves to data/raw/databento/glbx-mdp3 after the migration
+RAW_ROOT = DATA / "databento"
 NORM = DATA / "norm" / "v1"
 BUILD_LOG = DATA / "meta" / "builds" / "norm_v1.jsonl"
 MANIFEST = RAW_ROOT / "manifest.jsonl"
@@ -102,12 +102,25 @@ def _git_commit() -> str:
         return ""
 
 
+class BuildRow(TypedDict):
+    """A normalisation log row with relative file paths and an ISO UTC build time."""
+
+    relpath: str
+    schema: str
+    sha256: str
+    rows: int
+    unknown_root_rows: NotRequired[int]
+    parts: list[str]
+    commit: str
+    built_at: str
+
+
 class BuildLog:
     """Which raw files are normalised, with which parts (JSONL, latest line per raw file wins)."""
 
     def __init__(self, path: Path = BUILD_LOG) -> None:
         self.path = path
-        self.done: dict[str, dict[str, Any]] = {}
+        self.done: dict[str, BuildRow] = {}
         if path.is_file():
             for line in path.read_text().splitlines():
                 if line.strip():
@@ -124,7 +137,7 @@ class BuildLog:
             and all((NORM.parent.parent / p).is_file() for p in r["parts"])
         )
 
-    def add(self, row: dict[str, Any]) -> None:
+    def add(self, row: BuildRow) -> None:
         """Record a finished build."""
         self.path.parent.mkdir(parents=True, exist_ok=True)
         with self.path.open("a") as fh:
@@ -160,7 +173,7 @@ def tidy(df: pd.DataFrame, schema: str, asset_of: Mapping[str, str]) -> pd.DataF
     return df
 
 
-def normalize_file(f: RawFile, asset_of: Mapping[str, str], log: BuildLog) -> dict[str, Any]:
+def normalize_file(f: RawFile, asset_of: Mapping[str, str], log: BuildLog) -> BuildRow:
     """Normalise one raw file into Parquet parts; returns the build-log row."""
     if f.schema in SKIP:
         msg = f"{f.schema} is not normalised (depth goes to features)"
@@ -189,7 +202,7 @@ def normalize_file(f: RawFile, asset_of: Mapping[str, str], log: BuildLog) -> di
             )
             pq.write_table(table, out, compression="zstd")
             parts.append(str(out.relative_to(NORM.parent.parent)))
-    row = {
+    row: BuildRow = {
         "relpath": f.relpath,
         "schema": f.schema,
         "sha256": f.sha256,

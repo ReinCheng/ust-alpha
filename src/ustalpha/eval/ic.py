@@ -1,4 +1,8 @@
-"""Information-coefficient statistics robust to overlapping intraday labels."""
+"""Dimensionless rank correlations of signals and aligned forward returns.
+
+Observations have UTC decision timestamps and are grouped by New York calendar date.
+The summary estimates variability across days to account for overlapping intraday labels.
+"""
 
 from __future__ import annotations
 
@@ -21,7 +25,7 @@ class ICResult:
 
 
 def daily_ic(signal: pd.Series, target: pd.Series, min_obs: int = 20) -> pd.Series:
-    """Spearman IC per New York trading day.
+    """Spearman IC per New York calendar date.
 
     Args:
         signal: values indexed by tz-aware UTC timestamps.
@@ -30,7 +34,7 @@ def daily_ic(signal: pd.Series, target: pd.Series, min_obs: int = 20) -> pd.Seri
         min_obs: days with fewer paired observations are dropped.
 
     Returns:
-        Series of daily ICs indexed by NY session date.
+        Series of daily ICs indexed by New York calendar date.
     """
     _require_utc(signal.index)
     df = pd.DataFrame({"s": signal, "y": target}).dropna()

@@ -21,16 +21,13 @@ import sys
 import duckdb
 
 from ustalpha.config import REPO_ROOT
+from ustalpha.data._duckdb import connect_utc
+from ustalpha.data._duckdb import sql_string_literal as lit
 
 DATA = REPO_ROOT / "data"
 SRC = DATA / "norm" / "v1" / "ohlcv-1s"
 OUT = DATA / "features" / "v1" / "tickflow_1m"
 ROOTS = ["ZT", "ZF", "ZN", "TN", "ZB", "UB"]
-
-
-def lit(p: object) -> str:
-    """Quote a path or value as a SQL string literal."""
-    return "'" + str(p).replace("'", "''") + "'"
 
 
 def build(con: duckdb.DuckDBPyConnection, root: str) -> int:
@@ -77,12 +74,14 @@ def build(con: duckdb.DuckDBPyConnection, root: str) -> int:
 
 def main() -> int:
     """Build the requested roots (default: all six)."""
-    con = duckdb.connect()
-    con.execute("SET TimeZone = 'UTC'")
+    con = connect_utc()
     for root in sys.argv[1:] or ROOTS:
         print(root, build(con, root), flush=True)
     return 0
 
 
 if __name__ == "__main__":
+    if {"-h", "--help"}.intersection(sys.argv[1:]):
+        print(__doc__)
+        sys.exit(0)
     sys.exit(main())

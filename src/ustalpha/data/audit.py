@@ -1,4 +1,8 @@
-"""Data-audit helpers used by ``notebooks/00_data_audit.ipynb``."""
+"""Audit historical panel coverage, quote spreads and trading volume.
+
+Spreads are measured in ticks, volume in contracts and shares as fractions.
+The legacy panel uses UTC bar-end timestamps and New York session dates.
+"""
 
 from __future__ import annotations
 
@@ -6,18 +10,12 @@ import re
 from collections.abc import Sequence
 from datetime import date
 
-import duckdb
 import pandas as pd
 
 from ustalpha.config import DatabentoLocal
 from ustalpha.data import yahoo
+from ustalpha.data._duckdb import connect_utc
 from ustalpha.data.databento_local import source
-
-
-def _con() -> duckdb.DuckDBPyConnection:
-    con = duckdb.connect()
-    con.execute("SET TimeZone='UTC'")
-    return con
 
 
 def panel_coverage(src: DatabentoLocal | None = None) -> pd.DataFrame:
@@ -36,7 +34,7 @@ def panel_coverage(src: DatabentoLocal | None = None) -> pd.DataFrame:
         FROM read_parquet(?)
         GROUP BY symbol ORDER BY symbol
     """
-    con = _con()
+    con = connect_utc()
     try:
         return con.execute(sql, [str(s.path("panel_1m"))]).df()
     finally:
@@ -72,7 +70,7 @@ def signed_flow_coverage(start: date, end: date, src: DatabentoLocal | None = No
         FROM o LEFT JOIN b ON o.symbol = b.symbol AND o.bar_end_utc = b.ts_utc
         GROUP BY 1 ORDER BY 1
     """
-    con = _con()
+    con = connect_utc()
     try:
         return con.execute(sql, [bbo, start, end, bars, start, end]).df()
     finally:
@@ -87,7 +85,7 @@ def intraday_volume_profile(src: DatabentoLocal | None = None) -> pd.DataFrame:
         FROM read_parquet(?) WHERE NOT is_outage_day
         GROUP BY 1, 2 ORDER BY 2
     """
-    con = _con()
+    con = connect_utc()
     try:
         long = con.execute(sql, [str(s.path("panel_1m"))]).df()
     finally:
@@ -165,7 +163,7 @@ def window_volume_share(
                count(*) AS n_days, {means}
         FROM v GROUP BY 1, 2 ORDER BY 1, 2
     """
-    con = _con()
+    con = connect_utc()
     try:
         return con.execute(sql, [str(s.path("panel_1m"))]).df()
     finally:

@@ -18,7 +18,7 @@ from collections.abc import Callable
 import numpy as np
 import pandas as pd
 
-FrameFn = Callable[[pd.DataFrame], pd.Series | pd.DataFrame]
+type FrameFn = Callable[[pd.DataFrame], pd.Series | pd.DataFrame]
 
 
 class LookaheadError(AssertionError):

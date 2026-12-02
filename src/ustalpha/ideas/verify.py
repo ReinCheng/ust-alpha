@@ -31,9 +31,9 @@ import truststore
 
 from ustalpha.ideas.schema import Idea
 
-QuoteMatch = Literal["exact", "near", "absent", "unchecked"]
-IdCheck = Literal["match", "mismatch", "not_found", "none", "error"]
-Verdict = Literal[
+type QuoteMatch = Literal["exact", "near", "absent", "unchecked"]
+type IdCheck = Literal["match", "mismatch", "not_found", "none", "error"]
+type Verdict = Literal[
     "verified",  # page fetched and quote found; ids (if any) match
     "id_verified",  # page not readable, but DOI/arXiv resolves to the cited title
     "quote_not_found",  # page fetched, quote absent
@@ -80,7 +80,7 @@ class Page:
     error: str = ""
 
 
-Fetch = Callable[[str], Page]
+type Fetch = Callable[[str], Page]
 
 
 # --------------------------------------------------------------------------- text utils

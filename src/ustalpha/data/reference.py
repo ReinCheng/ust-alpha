@@ -1,6 +1,7 @@
 """Reference tables in ``data/ref/v1``, built from ``data/norm/v1`` with DuckDB.
 
-Layout: docs/DATA_LAYOUT.md.
+Prices and tick increments use native contract points. Volume and open interest are in contracts.
+Publication timestamps are UTC. See ``docs/DATA_LAYOUT.md`` for the file layout.
 
 - ``instruments.parquet``: one row per (instrument_id, raw_symbol) with root, class (F future,
   S spread, C/P option), expiry, strike, underlying and tick data; ``first_seen``/``last_seen`` give
@@ -27,10 +28,10 @@ import datetime as dt
 import itertools
 from pathlib import Path
 
-import duckdb
 import pandas as pd
 
 from ustalpha.config import DATA_DIR
+from ustalpha.data._duckdb import connect_utc
 
 DATA = DATA_DIR
 NORM = DATA / "norm" / "v1"
@@ -42,16 +43,6 @@ FINAL, ACTUAL = 1, 2  # stat_flags bits
 
 def _glob(schema: str, norm: Path = NORM) -> str:
     return str(norm / schema / "**" / "*.parquet")
-
-
-def _has(schema: str, norm: Path = NORM) -> bool:
-    return any((norm / schema).glob("**/*.parquet"))
-
-
-def _con() -> duckdb.DuckDBPyConnection:
-    con = duckdb.connect()
-    con.execute("SET TimeZone = 'UTC'")
-    return con
 
 
 INSTRUMENTS_SQL = """
@@ -87,7 +78,7 @@ GROUP BY instrument_id, raw_symbol, root
 
 def build_instruments(norm: Path = NORM, ref: Path = REF) -> pd.DataFrame:
     """Write ``instruments.parquet`` and return it."""
-    con = _con()
+    con = connect_utc()
     df = con.execute(INSTRUMENTS_SQL, [_glob("definition", norm)]).df()
     ref.mkdir(parents=True, exist_ok=True)
     df.to_parquet(ref / "instruments.parquet", index=False)
@@ -152,7 +143,7 @@ LEFT JOIN cv USING (instrument_id, root, trade_date)
 
 def build_daily_stats(norm: Path = NORM, ref: Path = REF) -> int:
     """Write ``daily_stats/root=<R>/data_0.parquet``; returns the row count."""
-    con = _con()
+    con = connect_utc()
     out = ref / "daily_stats"
     out.mkdir(parents=True, exist_ok=True)
     con.execute(
@@ -176,7 +167,7 @@ GROUP BY ALL
 
 def build_session_volume(norm: Path = NORM, ref: Path = REF) -> int:
     """Electronic volume per outright future and session from 1-minute bars."""
-    con = _con()
+    con = connect_utc()
     out = ref / "session_volume"
     out.mkdir(parents=True, exist_ok=True)
     con.execute(
@@ -258,7 +249,7 @@ def choose_fronts(vol: pd.DataFrame, defs: pd.DataFrame) -> pd.DataFrame:
 
 def build_rolls(roots: list[str], ref: Path = REF) -> pd.DataFrame:
     """Write ``rolls_volume.parquet`` for ``roots`` and return it."""
-    con = _con()
+    con = connect_utc()
     inst = pd.read_parquet(ref / "instruments.parquet")
     inst = inst[inst["instrument_class"] == "F"]
     for c in ("expiration", "first_seen", "last_seen"):

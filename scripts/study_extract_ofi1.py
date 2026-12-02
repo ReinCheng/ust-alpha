@@ -30,9 +30,9 @@ import sys
 import tomllib
 from pathlib import Path
 
-import duckdb
-
 from ustalpha.config import CONFIG_DIR, REPO_ROOT
+from ustalpha.data._duckdb import connect_utc
+from ustalpha.data._duckdb import sql_string_literal as lit
 
 DATA = REPO_ROOT / "data"
 NORM, REF, FEAT, PANELS = (
@@ -44,11 +44,6 @@ NORM, REF, FEAT, PANELS = (
 OUT = DATA / "studies" / "ofi1"
 ROOTS = ["ZT", "ZF", "ZN", "TN", "ZB", "UB"]
 NY = "America/New_York"
-
-
-def lit(p: object) -> str:
-    """Quote a path or value as a SQL string literal."""
-    return "'" + str(p).replace("'", "''") + "'"
 
 
 def day_after(d: str) -> str:
@@ -73,8 +68,7 @@ def build(win: dict[str, object], spans: list[tuple[str, str]], out: Path) -> in
     if out.exists():
         shutil.rmtree(out)
     out.mkdir(parents=True)
-    con = duckdb.connect()
-    con.execute("SET TimeZone = 'UTC'")
+    con = connect_utc()
 
     def span(col: str) -> str:
         return "(" + " OR ".join(f"({col} >= DATE '{a}' AND {col} < DATE '{b}')"
@@ -185,4 +179,7 @@ def build(win: dict[str, object], spans: list[tuple[str, str]], out: Path) -> in
 
 
 if __name__ == "__main__":
+    if {"-h", "--help"}.intersection(sys.argv[1:]):
+        print(__doc__)
+        sys.exit(0)
     sys.exit(main())

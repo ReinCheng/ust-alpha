@@ -29,7 +29,7 @@ RELEVANCE = {"direct": 1.0, "transfer": 0.5, "speculative": 0.0}
 VOTE = {"keep": 1.0, "maybe": 0.5, "drop": 0.0}
 TIER1, TIER2 = 0.70, 0.50
 W_PEER, W_GRADE, W_REL = 0.6, 0.25, 0.15
-TestStatus = Literal["exploratory_pass", "exploratory_fail", "untested_needs_data", ""]
+type TestStatus = Literal["exploratory_pass", "exploratory_fail", "untested_needs_data", ""]
 _TRIAL_ID = re.compile(r"^(cx|gk|gm|cl)(\d{3})_")
 
 

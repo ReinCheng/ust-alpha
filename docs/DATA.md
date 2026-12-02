@@ -1,5 +1,8 @@
 # Data inventory and gaps (audited 2026-11-27)
 
+This audit covers the legacy Databento archive used in notebook 00. The newer builders and
+research readers use the repository's local data tree. [Local data layout](DATA_LAYOUT.md)
+
 ## 1. What we already have — `~/Desktop/Signal_research/data/` (read-only for this project)
 
 Pulled by the earlier Gemini project from Databento `GLBX.MDP3` ($119.81 of the $125 starter credit). Independently re-checked by Claude with DuckDB.

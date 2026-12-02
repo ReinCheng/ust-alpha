@@ -3,6 +3,7 @@
 Naming convention used across the library:
 ``_pbps`` = basis points of *price*, ``_bp`` = basis points of *yield*,
 ``_ticks`` = exchange ticks, ``_usd`` = dollars, ``_dv01`` = USD per 1bp of yield.
+Callers supply the price and DV01 for the contract and time being measured.
 
 Contract specs were taken from CME product pages as working assumptions
 (verified 2026-11-27 against the Signal_research tick audit for ZT/ZF/ZN/TN/ZB/UB).
@@ -17,7 +18,7 @@ from typing import Final
 import numpy as np
 import numpy.typing as npt
 
-FloatArray = npt.NDArray[np.float64]
+type FloatArray = npt.NDArray[np.float64]
 
 
 @dataclass(frozen=True, slots=True)

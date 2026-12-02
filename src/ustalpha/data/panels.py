@@ -4,7 +4,7 @@
 (or other) futures root, full Globex session, since 2010:
 - ``ts`` = bar start (UTC), ``available_at`` = ``ts`` + 1 minute (the bar is complete then);
 - ``session_date`` (CME, 17:00 CT roll), ``instrument_id``, ``symbol``, ``second_symbol``;
-- OHLCV of the front contract (prices in points, native units);
+- OHLCV of the front contract (prices in native contract points, volume in contracts);
 - ``roll_session`` = the front changed at this session's open (do not compute returns across it);
 - ``mdp2_era`` = before 2015-11-20 (spread-leg prints can appear in bars);
 - ``degraded`` = Databento marks the bar's UTC day degraded (``data/meta/dataset_condition``);
@@ -19,9 +19,8 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-import duckdb
-
 from ustalpha.config import DATA_DIR
+from ustalpha.data._duckdb import connect_utc, sql_string_literal
 
 DATA = DATA_DIR
 NORM = DATA / "norm" / "v1"
@@ -50,11 +49,6 @@ LEFT JOIN cond ON cond.date = CAST(b.ts AS DATE)
 """
 
 
-def _lit(path: Path | str) -> str:
-    """SQL string literal for a path (views cannot take bound parameters)."""
-    return "'" + str(path).replace("'", "''") + "'"
-
-
 def build_rates_1m(
     root: str,
     version: str = "v1",
@@ -76,13 +70,12 @@ def build_rates_1m(
         msg = f"{out} exists; panels are versioned, not overwritten"
         raise FileExistsError(msg)
     out.mkdir(parents=True, exist_ok=True)
-    con = duckdb.connect()
-    con.execute("SET TimeZone = 'UTC'")
+    con = connect_utc()
     flow = features / "flow_1m" / f"root={root}"
     if any(flow.glob("**/*.parquet")):
         con.execute(
             "CREATE VIEW flow AS SELECT * FROM read_parquet("
-            + _lit(flow / "**" / "*.parquet")
+            + sql_string_literal(flow / "**" / "*.parquet")
             + ", hive_partitioning = true)"
         )
     else:
@@ -95,7 +88,7 @@ def build_rates_1m(
     if condition.is_file():
         con.execute(
             "CREATE VIEW cond AS SELECT CAST(date AS DATE) AS date, condition FROM read_parquet("
-            + _lit(condition)
+            + sql_string_literal(condition)
             + ")"
         )
     else:

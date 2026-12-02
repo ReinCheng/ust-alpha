@@ -1,1 +1,1 @@
-"""Read helpers for study extracts (one sub-module per pre-registered signal)."""
+"""Study-specific readers for local extracts of market and calendar data."""

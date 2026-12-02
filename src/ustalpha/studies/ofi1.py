@@ -5,6 +5,9 @@ OFI-1 tests whether trade-flow imbalance predicts the next minutes' return of Tr
 from 1-second bars) and 2025-12-01..2026-11-27 (OFI-1F, true aggressor flow; seen by early quick
 tests). Everything from 2023-01-01 to 2025-11-30 is removed.
 
+OHLC prices are in contract points and volume is in contracts. Bar and flow rows cover
+the minute starting at ``ts`` (UTC) and are complete at the minute's end.
+
 - ``bars_1m(root)``: 1-minute bars of the session's front and second contract, 07:00-16:00 New
   York, with ``is_front``; ``ts`` is the bar's start (UTC).
 - ``tickflow_1m(root)``: tick-rule buy, sell and unsigned volume per minute and contract.
@@ -37,8 +40,8 @@ def manifest() -> dict[str, Any]:
 
 
 def _table(name: str, root: str) -> pd.DataFrame:
-    _extract._check_root(root, ROOTS)
-    return pd.read_parquet(study_dir() / name / f"root={root}" / "part.parquet")
+    _extract.check_root(root, ROOTS)
+    return _extract.root_table(study_dir(), name, root)
 
 
 def bars_1m(root: str) -> pd.DataFrame:
@@ -58,4 +61,4 @@ def flow_1m(root: str) -> pd.DataFrame:
 
 def sessions() -> pd.DataFrame:
     """CME sessions with bar counts and the regular-session flag."""
-    return pd.read_parquet(study_dir() / "sessions.parquet")
+    return _extract.sessions(study_dir())

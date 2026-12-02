@@ -229,3 +229,13 @@ def test_reference_flow_panel_and_store_end_to_end(tree: Path) -> None:
     assert after["open_interest"].iloc[0] == 2_000_000
     with pytest.raises(ValueError, match="tz-aware"):
         store.bars("ZN", "2026-11-23", "2026-11-25", con)
+
+
+def test_store_opens_quoted_parquet_path_in_utc(tmp_path: Path) -> None:
+    data = tmp_path / "data's root"
+    path = data / "ref" / "v1" / "instruments.parquet"
+    _write(pd.DataFrame({"raw_symbol": ["ZNZ6"]}), path)
+
+    with store.connect(data=data) as con:
+        assert con.execute("SELECT current_setting('TimeZone')").fetchone() == ("UTC",)
+        assert con.execute("SELECT raw_symbol FROM instruments").fetchall() == [("ZNZ6",)]

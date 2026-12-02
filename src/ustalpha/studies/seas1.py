@@ -3,6 +3,9 @@
 SEAS-1 tests intraday momentum into the 15:00 close (``research/signals/SEAS-1/README.md``). The
 extract covers 2010-06-07..2022-12-31 (everything from 2023-01-01 on is removed).
 
+Bar timestamps are UTC interval starts. OHLC prices are in contract points and volume
+is in contracts.
+
 - ``bars_1m(root)``: 1-minute bars of the session's front and second contract, 07:00-16:00 New
   York, every weekday, with ``is_front``.
 - ``sessions()``: CME sessions (ZN) with bar counts, first and last bar time on the session's own
@@ -41,4 +44,4 @@ def bars_1m(root: str) -> pd.DataFrame:
 
 def sessions() -> pd.DataFrame:
     """CME sessions with bar counts and the regular-session flag."""
-    return pd.read_parquet(study_dir() / "sessions.parquet")
+    return _extract.sessions(study_dir())

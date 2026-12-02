@@ -38,6 +38,11 @@ def load_checks(path: Path) -> pd.DataFrame:
     return pd.read_csv(path, dtype={"id": str}, keep_default_na=False)
 
 
+def markdown_cell(value: object) -> str:
+    """Format a value as one Markdown table cell, escaping pipes and flattening newlines."""
+    return str(value).replace("|", "\\|").replace("\n", " ")
+
+
 _RETRACT = re.compile(r"^RETRACT(?:ED)?\s*:\s*(.+)$", re.MULTILINE | re.IGNORECASE)
 
 

@@ -3,6 +3,7 @@
 These are sanity checks for ideas, not validation: the 2025-08..2026-11 panel has been seen by
 earlier research (its holdout is consumed), so a pass only means "worth a pre-registered test on
 new data". Returns are bps of price (``_pbps``) of the mid unless named ``net``.
+Inputs use UTC timestamps. When requested, means are grouped by New York calendar date.
 """
 
 from __future__ import annotations
@@ -37,7 +38,7 @@ def mean_test(x: pd.Series) -> MeanTest:
 def event_paths(
     mid: pd.Series, event_times: pd.Series | pd.DatetimeIndex, offsets_min: list[int]
 ) -> pd.DataFrame:
-    """Mid-price path around each event, in bps of price relative to the bar before the event.
+    """Mid-price path in bps of price relative to the bar at or just before the event.
 
     Args:
         mid: 1-minute mid prices for ONE contract, indexed by tz-aware UTC bar-end times

@@ -15,6 +15,7 @@ import sys
 import pandas as pd
 
 from ustalpha.config import REPO_ROOT
+from ustalpha.ideas.catalog import markdown_cell
 from ustalpha.ideas.horizon import BOOKS
 from ustalpha.ideas.ranking import rank
 from ustalpha.ideas.schema import AGENT_PREFIX
@@ -34,10 +35,6 @@ def load_reviews() -> pd.DataFrame:
         if p.stem in AGENT_PREFIX
     ]
     return pd.concat(frames, ignore_index=True) if frames else pd.DataFrame(columns=cols)
-
-
-def md(s: object) -> str:
-    return str(s).replace("|", "\\|").replace("\n", " ")
 
 
 def write_book(code: str, name: str, sub: pd.DataFrame) -> str:
@@ -60,14 +57,14 @@ def write_book(code: str, name: str, sub: pd.DataFrame) -> str:
         for k, (_, r) in enumerate(tt.iterrows(), 1):
             tn = {"True": "yes", "False": "no"}.get(str(r["testable_now"]), "?")
             lines.append(
-                f"| {k} | {r['id']} | {md(r['title'])} | {r['keep']}/{r['maybe']}/{r['drop']} | "
-                f"{r['quality']:.2f} | {r['evidence_grade']} | {md(r['horizon_min'])} | {tn} | "
+                f"| {k} | {r['id']} | {markdown_cell(r['title'])} | {r['keep']}/{r['maybe']}/{r['drop']} | "
+                f"{r['quality']:.2f} | {r['evidence_grade']} | {markdown_cell(r['horizon_min'])} | {tn} | "
                 f"{r['data_access']} | {TEST_LABEL[r['our_test']]} | {r['also_covers']} | "
                 f"{r['related']} |"
             )
     lines += [f"\n## Rejected by peers ({len(rej)})\n", "| id | idea | why |", "|---|---|---|"]
     lines += [
-        f"| {r['id']} | {md(r['title'])} | {md(r['review_reasons'])[:300]} |"
+        f"| {r['id']} | {markdown_cell(r['title'])} | {markdown_cell(r['review_reasons'])[:300]} |"
         for _, r in rej.iterrows()
     ]
     (OUT / f"{code}.md").write_text("\n".join(lines).rstrip() + "\n")
@@ -115,4 +112,7 @@ def main() -> int:
 
 
 if __name__ == "__main__":
+    if {"-h", "--help"}.intersection(sys.argv[1:]):
+        print(__doc__)
+        sys.exit(0)
     sys.exit(main())

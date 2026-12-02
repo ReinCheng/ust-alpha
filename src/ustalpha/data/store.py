@@ -1,4 +1,4 @@
-"""The one way research code reads local data (docs/DATA_LAYOUT.md).
+"""Query the versioned local data tree through read-only DuckDB views (docs/DATA_LAYOUT.md).
 
 ``connect()`` returns an in-memory DuckDB connection with read-only views over the Parquet tree:
 
@@ -9,7 +9,9 @@
 - ``rates_1m``: the front-contract 1-minute panel (latest version unless one is named);
 - ``dataset_condition``, ``quality``: Databento day conditions and the local blacklist.
 
-Readers take explicit UTC bounds; ``stats_asof`` only returns values published before ``asof``.
+Bar prices are in native contract points, and volume is in contracts. Bar bounds
+refer to UTC bar starts. Panel bars carry ``available_at``, and ``stats_asof``
+only returns values published strictly before ``asof``.
 """
 
 from __future__ import annotations
@@ -21,24 +23,21 @@ import duckdb
 import pandas as pd
 
 from ustalpha.config import CONFIG_DIR, DATA_DIR
+from ustalpha.data._duckdb import connect_utc, sql_string_literal
 from ustalpha.data.frames import utc_frame
 
 DATA = DATA_DIR
 QUALITY_CSV = CONFIG_DIR / "data_quality.csv"
 
 
-def _lit(path: Path | str) -> str:
-    """SQL string literal for a path (views cannot take bound parameters)."""
-    return "'" + str(path).replace("'", "''") + "'"
-
-
 def _view(con: duckdb.DuckDBPyConnection, name: str, path: Path, hive: bool = True) -> bool:
     if path.is_file():
-        con.execute(f"CREATE VIEW {name} AS SELECT * FROM read_parquet({_lit(path)})")
+        con.execute(f"CREATE VIEW {name} AS SELECT * FROM read_parquet({sql_string_literal(path)})")
         return True
     if path.is_dir() and any(path.glob("**/*.parquet")):
+        parts = sql_string_literal(path / "**" / "*.parquet")
         con.execute(
-            f"CREATE VIEW {name} AS SELECT * FROM read_parquet({_lit(path / '**' / '*.parquet')}, "
+            f"CREATE VIEW {name} AS SELECT * FROM read_parquet({parts}, "
             f"hive_partitioning = {str(hive).lower()}, union_by_name = true)"
         )
         return True
@@ -57,8 +56,7 @@ def latest_version(panel: str, data: Path = DATA) -> str | None:
 
 def connect(data: Path = DATA, panel_version: str | None = None) -> duckdb.DuckDBPyConnection:
     """In-memory DuckDB with views over everything that exists under ``data``."""
-    con = duckdb.connect()
-    con.execute("SET TimeZone = 'UTC'")
+    con = connect_utc()
     norm = data / "norm" / "v1"
     if norm.is_dir():
         for d in sorted(p for p in norm.iterdir() if p.is_dir()):

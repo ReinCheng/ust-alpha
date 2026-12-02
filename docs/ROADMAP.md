@@ -1,15 +1,26 @@
 # Roadmap
 
 End goal: validated signals for a US Treasury desk, filed by holding-period book (A intraday 5-60m
-... E weeks+, see `research/ideas/final/`), combined by a cost-aware optimizer into duration, curve,
-fly, basis, cash-RV and STIR books. Any live trading is the user's decision and action.
+through E weeks+), combined by a cost-aware optimizer into duration, curve, fly, basis, cash-RV and
+STIR books. Any live trading is the user's decision and action. [Ranked ideas](../research/ideas/final/README.md)
+
+## Where to find current work
+
+The repository now has versioned Databento ingest and normalization, CME session dates, reference
+tables, minute flow and a front-contract panel. [Local data layout](DATA_LAYOUT.md)
+[Script index](SCRIPTS.md)
+
+The study queue gives the next research priorities. The registry and trials ledger record published
+studies and completed experiments. [Study queue](../research/signals/QUEUE.md)
+[Study registry](../research/signals/registry.toml) [Trials ledger](../research/trials.csv)
 
 ## Done (2026-11-27 .. 11-29)
 - Tooling: project skills, AI fleet (Codex GPT-6.2-Sol xhigh, Grok 4.7 high, Gemini 4 Neon High) with
   model floors, standing memory per worker, scrubbed worker environments, scope-checked edit mode,
   `make usage`.
-- Data audit of the existing Databento 1-second futures panel (`notebooks/00_data_audit.ipynb`,
-  `docs/DATA.md`); purchase plan (`docs/DATA_STRATEGY.md`).
+- Audited the existing Databento 1-second futures panel and drafted the original data strategy.
+  [Audit notebook](../notebooks/00_data_audit.ipynb) [Data inventory](DATA.md)
+  [November strategy](DATA_STRATEGY.md)
 - Idea hunt, five rounds: 735 verified ideas, every one peer-reviewed, ranked per book
   (`notebooks/03_final_idea_list.ipynb`). Ten exploratory quick tests (`notebooks/02_r3_quicktests.ipynb`).
 - Repository review by all three workers (`research/repo_review/`), fixes applied.
@@ -17,11 +28,12 @@ fly, basis, cash-RV and STIR books. Any live trading is the user's decision and 
   objects, synthesis in `research/pods/README.md`, tables in `notebooks/04_pod_strategies.ipynb`.
   Not yet cross-reviewed, so round-6 objects are not in tier 1.
 
-## Next phase: from ranked ideas to tested signals
-Order agreed from the three repository reviews. Nothing in steps 3-6 counts as evidence until steps
-1-2 exist, because every test needs the same targets, costs and logging.
+## Research roadmap
 
-1. **Data layer for the Databento purchase** (`src/ustalpha/data/`), pilot root ZN first:
+The original sequence from the repository reviews is below. Published studies follow the
+[study process](../research/signals/PROCESS.md).
+
+1. **Data layer**. The original ZN pilot called for
    - a versioned ingest adapter: request parameters, schema version, dated instrument ids, source
      clocks, file hashes and coverage written to a manifest next to the data in `data/`;
    - explicit timing: bar-end and availability times (OHLCV stamps interval start, BBO interval end);
@@ -29,7 +41,7 @@ Order agreed from the three repository reviews. Nothing in steps 3-6 counts as e
      targets instead of the NY calendar date;
    - 1-minute signed volume built from `trades` in the download job (tape then discarded);
    - synthetic Parquet fixtures so loaders and audits are tested in CI.
-2. **Targets and experiment harness** (`src/ustalpha/targets.py`, `src/ustalpha/eval/`):
+2. **Targets and experiment harness**.
    - forward returns with explicit entry and exit timestamps, latency, dated contract, roll, session,
      gap and stale-quote masks; labels never in the feature frame;
    - a cost and fill model: bid/ask fills at entry and exit after latency, fees, a position ledger,

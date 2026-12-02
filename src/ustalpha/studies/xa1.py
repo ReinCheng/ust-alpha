@@ -4,6 +4,9 @@ XA-1 tests whether moves of equity, oil, gold and currency futures lead Treasury
 next minutes (``research/signals/XA-1/README.md``). Sessions 2010-06-07..2022-12-31; nothing from
 2023-01-01 on.
 
+Bar timestamps are UTC interval starts. OHLC prices are in contract points and volume
+is in contracts.
+
 - ``bars_1m(root)``: 1-minute bars of the rates contracts' front and second (as in SEAS-1).
 - ``xbars_1m(root)``: 1-minute bars of the previous day's most traded outright of ES, NQ, CL, GC,
   6E, 6J, 07:00-16:00 New York; ``ts`` = minute start, UTC.
@@ -42,10 +45,10 @@ def bars_1m(root: str) -> pd.DataFrame:
 
 def xbars_1m(root: str) -> pd.DataFrame:
     """1-minute bars of the cross-asset ``root`` (one contract a day), sorted by time."""
-    _extract._check_root(root, CROSS)
-    return pd.read_parquet(study_dir() / "xbars_1m" / f"root={root}" / "part.parquet")
+    _extract.check_root(root, CROSS)
+    return _extract.root_table(study_dir(), "xbars_1m", root)
 
 
 def sessions() -> pd.DataFrame:
     """CME sessions with bar counts and the regular-session flag."""
-    return pd.read_parquet(study_dir() / "sessions.parquet")
+    return _extract.sessions(study_dir())

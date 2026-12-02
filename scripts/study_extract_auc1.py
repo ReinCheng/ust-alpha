@@ -24,10 +24,11 @@ import shutil
 import sys
 import tomllib
 
-import duckdb
 import pandas as pd
 
 from ustalpha.config import CONFIG_DIR, REPO_ROOT
+from ustalpha.data._duckdb import connect_utc
+from ustalpha.data._duckdb import sql_string_literal as lit
 
 DATA = REPO_ROOT / "data"
 NORM, REF, PANELS = DATA / "norm" / "v1", DATA / "ref" / "v1", DATA / "panels"
@@ -35,10 +36,6 @@ OUT = DATA / "studies" / "auc1"
 ROOTS = ["ZT", "ZF", "ZN", "TN", "ZB", "UB"]
 HOURS = ("09:45", "16:30")
 NY = "America/New_York"
-
-
-def lit(p: object) -> str:
-    return "'" + str(p).replace("'", "''") + "'"
 
 
 def tenor_years(term: str) -> int:
@@ -93,8 +90,7 @@ def main() -> int:
     if OUT.exists():
         shutil.rmtree(OUT)
     OUT.mkdir(parents=True)
-    con = duckdb.connect()
-    con.execute("SET TimeZone = 'UTC'")
+    con = connect_utc()
     span = f"session_date >= DATE '{start}' AND session_date < DATE '{h0}'"
     hours = (
         f"strftime(timezone('{NY}', {{ts}}), '%H:%M') >= '{HOURS[0]}' "
@@ -171,4 +167,7 @@ def main() -> int:
 
 
 if __name__ == "__main__":
+    if {"-h", "--help"}.intersection(sys.argv[1:]):
+        print(__doc__)
+        sys.exit(0)
     sys.exit(main())

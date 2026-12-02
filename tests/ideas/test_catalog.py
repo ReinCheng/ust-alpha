@@ -5,6 +5,7 @@ from ustalpha.ideas.catalog import (
     AgentRounds,
     cluster_duplicates,
     final_entries,
+    markdown_cell,
     parse_retractions,
     scorecard,
 )
@@ -51,6 +52,11 @@ def test_scorecard_counts() -> None:
 def test_parse_retractions() -> None:
     text = "fixed below\nRETRACT: CX-003, CX-010 (could not find)\nretracted: GK-001\n"
     assert parse_retractions(text) == {"CX-003", "CX-010", "GK-001"}
+
+
+def test_markdown_cell_escapes_pipes_and_flattens_newlines() -> None:
+    assert markdown_cell("first | second\nthird") == r"first \| second third"
+    assert markdown_cell(15) == "15"
 
 
 def test_cluster_duplicates() -> None:

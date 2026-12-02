@@ -1,1 +1,1 @@
-"""eval subpackage."""
+"""Causality checks and statistics for aligned research data."""

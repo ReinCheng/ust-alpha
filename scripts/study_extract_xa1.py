@@ -21,9 +21,9 @@ import json
 import sys
 import tomllib
 
-import duckdb
-
 from ustalpha.config import CONFIG_DIR, REPO_ROOT
+from ustalpha.data._duckdb import connect_utc
+from ustalpha.data._duckdb import sql_string_literal as lit
 
 DATA = REPO_ROOT / "data"
 NORM = DATA / "norm" / "v1"
@@ -31,11 +31,6 @@ OUT = DATA / "studies" / "xa1"
 CROSS = {"ES": "[HMUZ]", "NQ": "[HMUZ]", "CL": "[FGHJKMNQUVXZ]", "GC": "[GJMQVZ]",
          "6E": "[HMUZ]", "6J": "[HMUZ]"}  # fmt: skip
 NY = "America/New_York"
-
-
-def lit(p: object) -> str:
-    """Quote a path or value as a SQL string literal."""
-    return "'" + str(p).replace("'", "''") + "'"
 
 
 def main() -> int:
@@ -50,8 +45,7 @@ def main() -> int:
     import study_extract_seas1 as s1  # noqa: PLC0415
 
     s1.build(win, start, end, out)
-    con = duckdb.connect()
-    con.execute("SET TimeZone = 'UTC'")
+    con = connect_utc()
     src = NORM / "ohlcv-1m" / "root=_unknown" / "**" / "*.parquet"
     counts = json.loads((out / "MANIFEST.json").read_text())["counts"]
     for root, months in CROSS.items():
@@ -95,4 +89,7 @@ def main() -> int:
 
 
 if __name__ == "__main__":
+    if {"-h", "--help"}.intersection(sys.argv[1:]):
+        print(__doc__)
+        sys.exit(0)
     sys.exit(main())

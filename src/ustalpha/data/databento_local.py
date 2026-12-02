@@ -1,6 +1,7 @@
-"""Read-only access to the Databento GLBX.MDP3 data built by Signal_research.
+"""Read the legacy Databento GLBX.MDP3 panel built by Signal_research.
 
-Source layout and audit: ``docs/DATA.md``. Nothing here writes to that directory.
+The 1-minute panel's decision clock is ``bar_end_utc``. Prices are in native
+contract points and volume is in contracts. See ``docs/DATA.md`` for the source layout.
 """
 
 from __future__ import annotations
@@ -10,10 +11,10 @@ from collections.abc import Sequence
 from datetime import date
 from pathlib import Path
 
-import duckdb
 import pandas as pd
 
 from ustalpha.config import DatabentoLocal, load_data_sources
+from ustalpha.data._duckdb import connect_utc
 
 PANEL_KEY_COLUMNS = ("symbol", "session_date", "contract", "bar_end_utc")
 
@@ -81,9 +82,8 @@ def load_panel_1m(
         if columns is None
         else ", ".join(quote_ident(c) for c in dict.fromkeys([*PANEL_KEY_COLUMNS, *columns]))
     )
-    con = duckdb.connect()
+    con = connect_utc()
     try:
-        con.execute("SET TimeZone='UTC'")
         df = con.execute(
             f"SELECT {cols} FROM read_parquet(?) "
             "WHERE symbol IN (SELECT unnest(?)) AND session_date BETWEEN ? AND ? "

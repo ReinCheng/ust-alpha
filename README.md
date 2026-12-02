@@ -1,9 +1,9 @@
 # ust-alpha
 
-Alpha research for a **US Treasury desk**: CME Treasury futures (TU/ZT, 3Y, FV/ZF, TY/ZN, TN, TWE,
-US/ZB, WN/UB), cash Treasuries (on- and off-the-run, bills, TIPS), SOFR futures and options (SR1, SR3)
-and Fed Funds futures (ZQ). Trades: outright duration, curves, flies, futures basis, cash RV, swap and
-invoice spreads, STIR. Ideas are filed by **holding period** into books, researched one book at a time:
+This research library covers CME Treasury futures (ZT, Z3N, ZF, ZN, TN, TWE, ZB, UB), cash Treasuries
+(on- and off-the-run, bills, TIPS), SOFR futures and options (SR1, SR3), and Fed Funds futures (ZQ).
+It covers outright duration, curves, flies, futures basis, cash RV, swap and invoice spreads, and
+STIR. Ideas are filed by **holding period** and researched one book at a time.
 
 | book | holding period |
 |---|---|
@@ -12,8 +12,8 @@ invoice spreads, STIR. Ideas are filed by **holding period** into books, researc
 | C / D / E | overnight to 2 days / 3-10 days / 2 weeks or longer (cash RV, basis, swap spreads, STIR) |
 | F / G | conditioners that gate other trades / methods and tools |
 
-**Website: <https://reincheng.github.io/ust-alpha/>** (every signal explained step by step, the data
-pipeline, the portfolio method and all results; rebuilt on every push).
+The project website explains each published signal, its data pipeline, method and results. The site
+rebuilds on pushes to `main`. [Project website](https://reincheng.github.io/ust-alpha/)
 
 ## Start here
 
@@ -21,35 +21,49 @@ pipeline, the portfolio method and all results; rebuilt on every push).
 |---|---|
 | the ranked list of ideas per book | [`notebooks/03_final_idea_list.ipynb`](notebooks/03_final_idea_list.ipynb), [`research/ideas/final/README.md`](research/ideas/final/README.md) |
 | what hedge-fund pods trade in rates (public evidence) | [`research/pods/README.md`](research/pods/README.md), [`notebooks/04_pod_strategies.ipynb`](notebooks/04_pod_strategies.ipynb) |
-| what has been tested and what is next | [`research/trials.csv`](research/trials.csv), [`docs/ROADMAP.md`](docs/ROADMAP.md) |
-| the data we have and the free-data plan | [`docs/DATA.md`](docs/DATA.md), [`docs/DATA_PLAN_STANDARD.md`](docs/DATA_PLAN_STANDARD.md) |
+| what has been tested and what is next | [Study registry](research/signals/registry.toml), [trials ledger](research/trials.csv), [study queue](research/signals/QUEUE.md), [roadmap](docs/ROADMAP.md) |
+| available data, local paths and the download plan | [Data inventory](docs/DATA.md), [local data layout](docs/DATA_LAYOUT.md), [Databento Standard plan](docs/DATA_PLAN_STANDARD.md) |
+| how to build data, run notebooks or rebuild the catalog | [Script index](docs/SCRIPTS.md), [Makefile](Makefile) |
 | everything under `research/` | [`research/README.md`](research/README.md) |
 
-## Commands
+## Setup and commands
+
+Install `uv` and run these commands from the repository root. `.python-version` selects Python
+3.15, and `uv.lock` pins the environment, including pandas 3 and NumPy 2.
 
 ```bash
-uv sync --locked      # Python 3.13 environment from uv.lock
-make check            # ruff lint + format check, mypy (strict), pytest
-make ideas            # rebuild every generated file in research/ideas/ from raw answers and reviews
-make notebooks        # execute every notebook (ones needing absent data or network are skipped, loudly)
-make usage            # tokens and 5-hour / weekly limits for Codex, Grok, Gemini, Claude
-make site             # build the website locally (make site-serve to preview at 127.0.0.1:8765)
+uv python install 3.15
+uv sync --locked
+uv run --locked python --version
+make format && make check
 ```
 
-CI runs `make check`, `make ideas-check` (committed idea outputs must match a rebuild) and
-`make notebooks-ci` (notebooks that need no network or vendor data).
+| Command | What it does |
+|---|---|
+| `make format` | Format with Ruff and apply safe lint fixes |
+| `make check` | Run Ruff lint and format checks, strict mypy and pytest excluding network tests |
+| `make ideas` | Rebuild generated files in `research/ideas/` from the raw answers and reviews |
+| `make notebooks` | Execute numbered notebooks in place, reporting skips for missing local data |
+| `make notebooks-ci` | Run the offline notebook check without replacing committed notebooks |
+| `make usage` | Show token use and account limits for the AI workers |
+| `make site` | Build the website after `uv sync --locked --group site`. Run `make site-serve` to preview it locally. |
+
+CI runs `make check`, `make ideas-check` and `make notebooks-ci`. `make ideas-check` compares the
+committed idea outputs with a fresh rebuild.
 
 ## Layout
 
 | Path | What |
 |---|---|
-| `src/ustalpha/` | library: `config`, `units`, `data/` (loaders, audits), `eval/` (IC, causality checks, quick tests), `ideas/` (idea schema, citation checks, books, ranking), `factors/` (next phase) |
+| `src/ustalpha/` | Library with configuration, units, data loaders and builders, study extract readers, evaluation and idea catalog tools. `factors/` is reserved for the factor interface. |
 | `tests/` | unit tests; every factor needs an `assert_causal` test |
 | `notebooks/` | deliverables (`NN_topic.ipynb`); each declares in metadata whether it needs local data or the network |
-| `scripts/` | thin command-line entry points over the library |
-| `configs/` | data sources, consumed holdout windows, event calendar |
-| `research/` | idea catalog, trials ledger, briefs, literature, quick tests ([index](research/README.md)) |
-| `docs/` | roadmap, data inventory and strategy |
+| `scripts/` | command-line entry points for builds, downloads, extracts and reports |
+| `configs/` | data sources, download waves and splits, holdouts, and event calendars |
+| `research/` | idea catalog, trials ledger, briefs, literature, exploratory tests and published studies |
+| `docs/` | roadmap, data inventory, local data layout and script index |
+| `website/` | hand-written pages and inputs for the MkDocs site |
+| `data/`, `runs/` | ignored local data and worker outputs |
 | `.claude/skills/` | research protocol, factor library, optimizer, AI-fleet orchestration |
 | `.agents/memory/` | standing memory for each AI worker (written by Claude) |
 

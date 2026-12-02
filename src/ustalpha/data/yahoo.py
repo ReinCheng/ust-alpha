@@ -5,6 +5,9 @@ Limits measured on 2026-11-27 (yfinance 1.8, see notebooks/00_data_audit.ipynb):
 1d = full history. FX and index symbols report zero volume. Futures symbols (``ZN=F``) are an
 unlabelled front-month continuation without roll dates or bid/ask.
 
+Bars keep vendor price and volume units. Intraday bar starts and ends are returned in UTC.
+Naive daily dates are interpreted at midnight UTC, with the next midnight as the end.
+
 Yahoo data is for personal research; do not redistribute it.
 """
 

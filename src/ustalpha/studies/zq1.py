@@ -4,6 +4,8 @@ ZQ-1 tests the risk premium in Fed funds futures (``research/signals/ZQ-1/README
 holds daily settlements of outright 30-day Fed funds (ZQ) and 3-month SOFR (SR3) futures to
 2022-12-30 and the final settlements of contracts expiring by 2022-12-31.
 
+Settlement prices are in contract points. Dates label the trade or observation period.
+
 - ``settle(root)``: one row per contract and trade date (``is_final`` marks the final settlement).
 - ``macro(series)``: ``effr`` and ``sofr`` (daily, percent) and ``payems`` (monthly, thousands,
   latest vintage), cut at the holdout.
@@ -36,9 +38,7 @@ def manifest() -> dict[str, Any]:
 
 def settle(root: str) -> pd.DataFrame:
     """Daily and final settlements of ``root`` (ZQ or SR3), sorted by expiration and date."""
-    if root not in ROOTS:
-        msg = f"unknown root {root!r}; have {ROOTS}"
-        raise ValueError(msg)
+    _extract.check_root(root, ROOTS)
     s = pd.read_parquet(study_dir() / "settle.parquet")
     return s[s["root"] == root].reset_index(drop=True)
 

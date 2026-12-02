@@ -6,7 +6,7 @@ downloaded, no credit is spent). The API key is read from the environment
 (DATABENTO_API_KEY) or from ~/.config/ust-alpha/secrets.env, which lives OUTSIDE the repo so that
 AI workers (who can read the whole repo) never see it. It is never printed or written.
 
-Run:  uv run --locked python scripts/databento_quote.py
+Usage: uv run --locked python scripts/databento_quote.py
 Writes research/data_quotes/<stamp>.csv and prints a summary table.
 """
 
@@ -155,4 +155,7 @@ def main() -> int:
 
 
 if __name__ == "__main__":
+    if {"-h", "--help"}.intersection(sys.argv[1:]):
+        print(__doc__)
+        sys.exit(0)
     sys.exit(main())

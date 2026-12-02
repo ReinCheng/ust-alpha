@@ -19,6 +19,7 @@ from ustalpha.ideas.catalog import (
     load_checks,
     load_jsonl,
     load_manual,
+    markdown_cell,
     parse_retractions,
     scorecard,
 )
@@ -83,10 +84,6 @@ def source_round(idea_id: str) -> str:
     return "?"
 
 
-def md_cell(s: object) -> str:
-    return str(s).replace("|", "\\|").replace("\n", " ")
-
-
 def write_books(ok: pd.DataFrame) -> None:
     """One Markdown list per holding-period book, plus BOOKS.md with the counts."""
     out = IDEAS / "by_horizon"
@@ -111,11 +108,11 @@ def write_books(ok: pd.DataFrame) -> None:
             lines += [f"\n## {c} ({len(g)})\n", "| id | idea | grade | rel | horizon | data | test now | source |",
                       "|---|---|---|---|---|---|---|---|"]  # fmt: skip
             for _, r in g.iterrows():
-                src = f"[{md_cell(r['source_title'])[:60]}]({r['url']})"
+                src = f"[{markdown_cell(r['source_title'])[:60]}]({r['url']})"
                 tn = {"True": "yes", "False": "no"}.get(str(r["testable_now"]), "?")
                 lines.append(
-                    f"| {r['id']} | {md_cell(r['title'])} | {r['evidence_grade']} | "
-                    f"{r['intraday_relevance']} | {md_cell(r['horizon_min'])} | {r['data_access']} | "
+                    f"| {r['id']} | {markdown_cell(r['title'])} | {r['evidence_grade']} | "
+                    f"{r['intraday_relevance']} | {markdown_cell(r['horizon_min'])} | {r['data_access']} | "
                     f"{tn} | {src} |"
                 )
         (out / f"{code}.md").write_text("\n".join(lines) + "\n")
@@ -197,10 +194,10 @@ def main() -> int:
         lines.append("|---|---|---|---|---|---|---|")
         for _, r in sub.iterrows():
             dup = f" (dup of {r['cluster']})" if r["cluster"] != r["id"] else ""
-            src = f"[{md_cell(r['source_title'])[:70]}]({r['url']})"
+            src = f"[{markdown_cell(r['source_title'])[:70]}]({r['url']})"
             lines.append(
-                f"| {r['id']}{dup} | {md_cell(r['title'])} | {r['evidence_grade']} | "
-                f"{r['intraday_relevance']} | {md_cell(r['horizon_min'])} | {r['data_access']} | "
+                f"| {r['id']}{dup} | {markdown_cell(r['title'])} | {r['evidence_grade']} | "
+                f"{r['intraday_relevance']} | {markdown_cell(r['horizon_min'])} | {r['data_access']} | "
                 f"{src} |"
             )
     bad = cat[~cat["pass"]]
@@ -209,7 +206,7 @@ def main() -> int:
     lines.append("| id | idea | verdict | url |")
     lines.append("|---|---|---|---|")
     lines += [
-        f"| {r['id']} | {md_cell(r['title'])} | {r['verdict']} | {r['url']} |"
+        f"| {r['id']} | {markdown_cell(r['title'])} | {r['verdict']} | {r['url']} |"
         for _, r in bad.iterrows()
     ]
     (IDEAS / "CATALOG.md").write_text("\n".join(lines) + "\n")
@@ -220,4 +217,7 @@ def main() -> int:
 
 
 if __name__ == "__main__":
+    if {"-h", "--help"}.intersection(sys.argv[1:]):
+        print(__doc__)
+        sys.exit(0)
     sys.exit(main())

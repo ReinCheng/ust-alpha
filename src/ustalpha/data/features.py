@@ -7,6 +7,7 @@
 - ``n_trades``, ``vwap_px``, ``last_px``, ``first_px``;
 - ``mean_spread_px``: average pre-trade bid-ask spread over the minute's trades;
 - ``available_at`` = ``minute`` + 1 minute (the row summarises the whole minute).
+Prices and spread are in native contract points.
 Every aggressor trade is in tbbo, so these are complete signed volumes (the 1-second BBO archive
 used before saw only 9-16% of volume).
 """
@@ -15,9 +16,8 @@ from __future__ import annotations
 
 from pathlib import Path
 
-import duckdb
-
 from ustalpha.config import DATA_DIR
+from ustalpha.data._duckdb import connect_utc
 
 DATA = DATA_DIR
 NORM = DATA / "norm" / "v1"
@@ -50,8 +50,7 @@ def build_flow_1m(root: str, norm: Path = NORM, features: Path = FEATURES) -> in
         return 0
     out = features / "flow_1m" / f"root={root}"
     out.mkdir(parents=True, exist_ok=True)
-    con = duckdb.connect()
-    con.execute("SET TimeZone = 'UTC'")
+    con = connect_utc()
     sql = f"SELECT * EXCLUDE (root) FROM ({FLOW_SQL})"
     con.execute(
         f"COPY ({sql}) TO '{out}' (FORMAT parquet, PARTITION_BY (date), OVERWRITE_OR_IGNORE true, "

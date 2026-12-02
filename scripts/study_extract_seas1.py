@@ -27,19 +27,15 @@ import sys
 import tomllib
 from pathlib import Path
 
-import duckdb
-
 from ustalpha.config import CONFIG_DIR, REPO_ROOT
+from ustalpha.data._duckdb import connect_utc
+from ustalpha.data._duckdb import sql_string_literal as lit
 
 DATA = REPO_ROOT / "data"
 NORM, REF, PANELS = DATA / "norm" / "v1", DATA / "ref" / "v1", DATA / "panels"
 OUT = DATA / "studies" / "seas1"
 ROOTS = ["ZT", "ZF", "ZN", "TN", "ZB", "UB"]
 NY = "America/New_York"
-
-
-def lit(p: object) -> str:
-    return "'" + str(p).replace("'", "''") + "'"
 
 
 def main() -> int:
@@ -57,8 +53,7 @@ def build(win: dict[str, object], start: str, h0: str, OUT: Path) -> int:  # noq
     if OUT.exists():
         shutil.rmtree(OUT)
     OUT.mkdir(parents=True)
-    con = duckdb.connect()
-    con.execute("SET TimeZone = 'UTC'")
+    con = connect_utc()
     span = f"session_date >= DATE '{start}' AND session_date < DATE '{h0}'"
     rolls = f"read_parquet({lit(REF / 'rolls_volume.parquet')})"
     con.execute(
@@ -129,4 +124,7 @@ def build(win: dict[str, object], start: str, h0: str, OUT: Path) -> int:  # noq
 
 
 if __name__ == "__main__":
+    if {"-h", "--help"}.intersection(sys.argv[1:]):
+        print(__doc__)
+        sys.exit(0)
     sys.exit(main())

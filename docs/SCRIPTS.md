@@ -1,0 +1,50 @@
+# Command-line scripts
+
+Run commands from the repository root after [setting up Python 3.15](../README.md#setup-and-commands).
+To see a script's usage, run `uv run --locked python scripts/<name>.py --help`. The
+[pre-commit configuration](../.pre-commit-config.yaml) lists its own hook entry points.
+
+## Data and calendars
+
+The [local data layout](DATA_LAYOUT.md) describes the inputs and outputs. The [download plan](DATA_PLAN_STANDARD.md)
+defines the Databento waves.
+
+| Script | Use |
+|---|---|
+| [databento_download.py](../scripts/databento_download.py) | Plan wave A–E requests. Use `--wave D --dry-run` to list pending shards. |
+| [databento_quote.py](../scripts/databento_quote.py) | Repeat the historical quote scenarios documented in the [November data strategy](DATA_STRATEGY.md). |
+| [data_build.py](../scripts/data_build.py) | Run `norm`, `ref`, `flow`, `panel`, `condition` or `all`. `panel` and `all` take `--version`. |
+| [build_tickflow.py](../scripts/build_tickflow.py) | Build tick-rule minute flow from 1-second OHLCV. Pass roots such as `ZN ZF` or omit them for the default universe. |
+| [fetch_calendars.py](../scripts/fetch_calendars.py) | Refresh the Treasury auction and FOMC calendars in `configs/calendars/`. |
+| [fetch_macro.py](../scripts/fetch_macro.py) | Fetch FRED series used by study extracts into `data/macro/`. |
+
+## Study extracts
+
+Use the builder named in the study brief. The [study process](../research/signals/PROCESS.md)
+explains the extract and holdout rules. ZQ-1 uses the daily macro inputs, and OFI-1 uses minute flow
+tables. CRV-1 reads the SEAS-1 extract and REF-1 reads the SEAS-2 extract.
+
+| Study | Builder |
+|---|---|
+| AUC-1 | [study_extract_auc1.py](../scripts/study_extract_auc1.py) |
+| EOM-1 | [study_extract_eom1.py](../scripts/study_extract_eom1.py) |
+| FOMC-1 | [study_extract_fomc1.py](../scripts/study_extract_fomc1.py) |
+| GK-112 | [study_extract_gk112.py](../scripts/study_extract_gk112.py) |
+| OFI-1 | [study_extract_ofi1.py](../scripts/study_extract_ofi1.py) |
+| SEAS-1, CRV-1 | [study_extract_seas1.py](../scripts/study_extract_seas1.py) |
+| SEAS-2, REF-1 | [study_extract_seas2.py](../scripts/study_extract_seas2.py) |
+| XA-1 | [study_extract_xa1.py](../scripts/study_extract_xa1.py) |
+| ZQ-1 | [study_extract_zq1.py](../scripts/study_extract_zq1.py) |
+
+## Ideas, notebooks and website
+
+| Script | Use |
+|---|---|
+| [verify_ideas.py](../scripts/verify_ideas.py) | Parse an agent's answer and verify its citations. |
+| [idea_feedback.py](../scripts/idea_feedback.py) | Generate a round-two feedback brief from the verification results. |
+| [make_known.py](../scripts/make_known.py) | Generate the list of verified titles for a new round. |
+| [idea_review.py](../scripts/idea_review.py) | Prepare peer-review packets, parse votes and horizon changes, or tally votes. `make ideas` runs `tally`. |
+| [build_idea_catalog.py](../scripts/build_idea_catalog.py) | Rebuild catalog tables and scorecards as part of `make ideas`. |
+| [build_final_list.py](../scripts/build_final_list.py) | Rebuild ranked lists by holding-period book as part of `make ideas`. |
+| [run_notebooks.py](../scripts/run_notebooks.py) | Execute selected notebooks. `make notebooks` and `make notebooks-ci` supply the numbered notebooks and their execution mode. |
+| [build_site.py](../scripts/build_site.py) | Prepare generated website content for the `site` and `site-serve` Make targets. |

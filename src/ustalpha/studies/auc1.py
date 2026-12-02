@@ -4,6 +4,9 @@ AUC-1 tests Treasury auction price pressure (``research/signals/AUC-1/README.md`
 covers 2010-06-07..2024-07-31 (the holdout 2024-08-01..2026-11-20 is removed) and, for prices, only
 09:45-16:30 New York on weekdays.
 
+Bar timestamps are UTC interval starts, and bars are complete at interval end. OHLC prices are
+in contract points and volume is in contracts. The auction calendar records ``close_utc``.
+
 - ``auctions()``: every Treasury note and bond auction (nominal, TIPS, FRN) up to 2024-07-31 with
   closing time, tenor, reopening flag, results and awards by bidder class.
 - ``fomc()``: FOMC statement days (scheduled, unscheduled) and minutes days.
@@ -38,7 +41,7 @@ def manifest() -> dict[str, Any]:
 
 
 def auctions() -> pd.DataFrame:
-    """Note and bond auctions (holdout removed), sorted by date and closing time."""
+    """Note and bond auctions sorted by date and closing time, with ``close_utc``."""
     return pd.read_parquet(study_dir() / "auctions.parquet")
 
 

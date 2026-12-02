@@ -4,6 +4,8 @@ SEAS-2 tests time-of-day drift across the 23-hour CME session
 (``research/signals/SEAS-2/README.md``).
 Sessions 2010-06-07..2022-12-31; nothing from 2023-01-01 on.
 
+OHLC prices are in contract points and volume is in contracts.
+
 - ``bars_1m(root)``: 1-minute bars of the session's front and second contract, ALL hours, with
   ``is_front``; ``ts`` = minute start, UTC; ``session_date`` = CME session.
 - ``sessions()``: ZN bar count, first and last bar (New York) and first- and last-hour flags.
@@ -41,4 +43,4 @@ def bars_1m(root: str) -> pd.DataFrame:
 
 def sessions() -> pd.DataFrame:
     """CME sessions (ZN) with bar counts and first- and last-hour flags."""
-    return pd.read_parquet(study_dir() / "sessions.parquet")
+    return _extract.sessions(study_dir())
