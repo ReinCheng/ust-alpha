@@ -101,4 +101,15 @@ daily standard deviation of 0.5 bp would give t ≈ 1.8.
 
 ## Amendments
 
-(none yet)
+## Amendment 1 (2026-12-02): round 2
+
+Round 1 (four studies and an independent audit, `review_r1.md`) rejects H1: the gross edge is real
+(Claude: +0.026 bp a trade, t 5.5 in development) but smaller than the desk round trip, so every
+window loses after costs (development −0.218 bp a day, t −5.87; validation −0.373, t −5.63). Round 2
+asks whether a larger-gap, longer-hold or different-leader version earns more per trade than it
+costs. Each researcher declares at most 20 variants in code before scoring, aimed at: larger gaps
+(|z| 3-4), 15-30 minute holds, the leaders that cleared zero in development (6J, GC, 6E per Grok),
+and the targets with the lowest cost per bp (ZF, UB). Pick: highest development desk-net t.
+Holdout gate: development desk-net NW t ≥ 2.5 and validation desk net > 0; otherwise rejected.
+Conventions C1-C5 of OFI-1's review apply (decision size USD 3k DV01 per order; results at other
+sizes private).

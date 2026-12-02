@@ -105,4 +105,13 @@ H2 has the same criteria with development NW t ≥ 2.0 in place of 1.
 
 ## Amendments
 
-(none yet)
+## Amendment 1 (2026-12-02): narrow round 2
+
+Round 1 (four studies and an independent audit, `review_r1.md`) rejects H1 and H2. One hour
+persisted in both windows before costs: ZN 18:00-19:00 (the Globex reopen), long (development gross
++0.045 bp, t 2.4), but it is negative at the desk cost in development (−0.009 bp, t −0.48) and loses
+under the stress. Round 2 is limited to that reopen hour: each researcher declares at most 10
+variants in code before scoring (contract ZN, ZF or UB; entry 18:00 or 18:05; hold 30, 45 or 60
+minutes; optional condition on the sign or size of the previous session's 15:00-17:00 move). Pick:
+highest development desk-net t. Holdout gate: development desk-net NW t ≥ 2.5 and validation desk
+net > 0; otherwise rejected and the signal is closed.
