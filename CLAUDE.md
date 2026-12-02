@@ -47,8 +47,10 @@ starts). Model floors and flags: `.claude/skills/ai-fleet/SKILL.md`.
 - The owner's target: an annual Sharpe of 2-3 earning about USD 3k a day on USD 3k of risk.
 - Where things stand (2026-12-02): synthesis `research/CONCLUSIONS.md` and the website Findings page;
   peer review `research/peer_review/` (PLAN, STATUS, referee reports, responses). Verdicts: FOMC-1 H1
-  validated (thin); EOM-1, OFI-1b, AUC-1, GK-112C watch; GK-112, ZQ-1, SEAS-1, CRV-1, REF-1 rejected;
-  XA-1 and SEAS-2 failing round 2 (FINALs after the last round-2 studies). Survivors combine to about
+  validated (thin); EOM-1, OFI-1b, AUC-1, GK-112C watch; GK-112, ZQ-1, SEAS-1, CRV-1, REF-1, XA-1,
+  SEAS-2 rejected. Working papers 1-11, each refereed and revised (WP10-11 referees still to assign).
+  Baskets must charge every leg at USD 3k DV01 per order in public results (a split order is a
+  non-decision size). Survivors combine to about
   USD 600 a day at Sharpe about 1.1: breadth is the route (next: STIR-1 funding basis, Gemini Deep
   Research #12 and #13).
 - Skill evaluations: `research/skills_eval/` (run with `scripts/skill_eval.py`; always run its

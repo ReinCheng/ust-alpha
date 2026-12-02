@@ -56,6 +56,7 @@ matters for a later surprise-based 08:30 design.
 | 10 | "US STIR Futures" (SOFR and fed funds futures around data releases, lead over ZT; 10 rules) | done 2026-12-02 01:16; plan started before Claude reviewed it | `stir_2026-12-02.md` (18 facts, 10 rules + Claude's reading) |
 | 11 | "Systematic Rates Signal Combination" (turning many small signals into one book: combination methods, positions with costs, combined Sharpe, decay and retirement, practitioner lessons, a recipe for a fixed DV01 budget) | plan read and started 2026-12-02 05:40; report done 06:16 | `combination_2026-12-02.md` (35 findings incl. an 8-step recipe + Claude's reading) |
 | 12 | "Rates Futures Intraday Signal Breadth" (30+ weakly correlated signal families for Treasury and STIR futures, ranked) | plan read and started 2026-12-02 10:04; report done 10:40; compact list 12:11 | `breadth_2026-12-02.md` (48 findings, ranked top 10 + Claude's reading: next STIR-1 funding basis, attention conditioner, options) |
+| 13 | "SOFR-EFFR Basis Trading Research" (SOFR versus fed funds basis: drivers, post-2022 evidence, SR1/SR3-ZQ spread construction, data, failures, 10 ranked rules; for STIR-1) | sent 2026-12-02 15:13; plan read and started 17:35 | - |
 
 Only headlines and ranked lists are recorded: the report text is not machine-readable from the app, so
 Claude asks for a numbered list in each chat and transcribes it.
