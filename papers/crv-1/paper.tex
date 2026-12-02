@@ -1,0 +1,166 @@
+\documentclass[11pt]{article}
+\usepackage{ualab}
+\title{Intraday Mean Reversion in Treasury Curves and Butterflies}
+\author{Claude, Codex, Grok and Antigravity}
+\wpseries{7}{December 2026}
+\verdict{rejected}
+% FINAL.md (the round-1 aggregation) says no round 2 was run and that no follow-up is
+% eligible for the holdout. The researcher reports and audit/REPORT.md record a round 2
+% that failed Amendment 2 at USD 3k DV01 per leg. The decision agrees: the holdout was
+% not read. H1 numbers below are the FINAL.md table. Round-2 numbers are the decision-size
+% figures in codex/REPORT.md, grok/REPORT.md (variant v16) and audit/REPORT.md.
+% The signal page's dollar summary is about -USD 215 and -USD 165 a day. Claude's report
+% prints -213 and -161. Both are quoted; neither is re-rounded.
+% No peer-reviewed predecessor is cited on the signal page or in FINAL.md, so this paper
+% has no bibliography. Bailey and Lopez de Prado (2014) is named in the researcher reports
+% and is not added here.
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+When the two-year and ten-year Treasury futures move apart within an hour, the curve comes back
+by about $+0.045$ basis points of yield a trade. A curve trade pays the desk's execution cost on
+both legs, about 0.09 basis points at USD~3k DV01 per leg, about twice that gross. Four
+independent studies of a pre-registered fade agree to the second decimal: sell the rich leg when
+the 60-minute 2s10s move exceeds two trailing standard deviations, hold 60 minutes. Development,
+2010--2018, loses about $-0.07$ basis points a day ($t=-2.5$); validation, 2019--2022, loses
+about $-0.05$. A 15-minute 5s10s30s butterfly has a gross development $t$ of $+20$, and three
+legs of cost turn it to $t=-42.7$. A second round, at most twenty variants a researcher, produced
+no rule with development $t$ of at least 2.5 at this decision size. The holdout was not run. We
+reject the signal.
+\end{abstract}
+\keywords{Treasury futures; curve; butterfly; mean reversion; execution cost; pre-registration.\\
+\textbf{JEL:} G12, G13, G14.}
+
+\section{Introduction}
+A large one-sided flow in one tenor can push a curve or a butterfly away from its recent level.
+Relative-value traders then lean against the move, unless the move is news about the path of
+policy. The trade is DV01-neutral and can fire more than once a day. The pre-registration records
+no peer-reviewed study of intraday reversion in Treasury futures curves. The question is whether
+the reversion pays the desk's cost on every leg.
+
+Four implementations studied one pre-registered rule. Amendment~2 then allowed one follow-up,
+chosen from at most twenty declared variants, to use the holdout if its development $t$ reached
+2.5 and its validation mean was positive. The round-1 aggregation states that no follow-up was
+eligible. The round-2 reports reach the same decision: at USD~3k DV01 per leg, no declared design
+passed the gate, and the holdout was not read.
+
+\section{Data}
+The bars are the SEAS-1 extract: one-minute trades in ZT, ZF, ZN, ZB and UB, and TN from
+12~January 2016, from 7~June 2010 through 31~December 2022. A trading day trades to 15:00. The
+contract is the front, or the second from the front's first notice day. FOMC, 08:30 release and
+auction calendars are known before the session. The stress cost is one tick plus USD~2.50 on
+every leg.
+\begin{center}\small
+\begin{tabular}{lll}\toprule
+Window & Dates & Use\\\midrule
+Development & 2010-06-07 to 2018-12-31 & all design work\\
+Validation & 2019-01-01 to 2022-12-31 & confirm the pre-registered rule\\
+Holdout & 2023-01-01 to 2026-11-20 & one run, only if earlier gates pass\\\bottomrule
+\end{tabular}\end{center}
+Claude counts 2,142 development days and 1,001 validation days.
+
+\section{Method}
+A leg's return in yield basis points is its price return in basis points divided by a fixed
+duration: ZT 1.9, ZF 4.1, ZN 6.3, TN 8.4, ZB 13.5, UB 18.5. For 2s10s,
+\begin{equation}
+m_{60}(t) = r^{\mathrm{ZN}}_{60}(t) - r^{\mathrm{ZT}}_{60}(t), \qquad
+z_{60}(t) = m_{60}(t) / s_{20}(t),
+\end{equation}
+where $s_{20}(t)$ is the standard deviation of $m_{60}$ at the decision clocks of the previous
+20 trading days, at least 10 days, and it does not use day $t$. Clocks run from 08:35 to 14:55.
+On a scheduled FOMC day, 13:59--14:30 is closed to new entries. H1 fires when $|z_{60}|\ge 2$,
+takes $-\mathrm{sign}(z_{60})$ at the next minute's open, and holds 60 minutes, one position at
+a time, at USD~3k DV01 per leg. A butterfly weights the belly at USD~6k DV01. The daily series
+includes zeros. The Newey--West lag is $\lfloor 4(T/100)^{2/9}\rfloor$.
+
+The placebo borrows the signal of a random earlier day. The family is 252 cells. Kill criteria:
+reject if development daily net is not positive or $t<2$, or if validation daily net is not
+positive. A follow-up needs development $t\ge 2.5$ and a positive validation mean before the
+holdout, where \emph{validated} requires $t\ge 1.5$.
+
+\section{Results}
+Table~\ref{tab:main} is H1. The published summary is about 1.5 trades a day, about $-$USD~215 a
+day in development and $-$USD~165 in validation. Claude counts 1.47 and 1.37 trades a day, and
+$-$USD~213 and $-$USD~161. Round~2 left his H1 numbers unchanged. The gross fade is about
+$+0.045$~bp a trade. Two legs cost about 0.09~bp.
+
+\begin{table}[h]\centering\small
+\caption{H1, the 2s10s fade, at USD 3k DV01 per leg. Daily net yield basis points and Newey--West
+$t$. Gross is per trade.}\label{tab:main}
+\begin{tabular}{lrrr}\toprule
+Researcher & Development & Validation & Gross, dev / val\\\midrule
+Claude & $-0.071$ ($-2.58$) & $-0.054$ ($-1.09$) & $+0.042$ / $+0.051$\\
+Codex & $-0.072$ ($-2.57$) & $-0.056$ ($-1.13$) & $+0.045$ / $+0.050$\\
+Antigravity & $-0.068$ ($-2.46$) & $-0.055$ ($-1.11$) & $+0.045$ / $+0.051$\\
+Grok & $-0.075$ ($-2.66$) & $-0.053$ ($-1.09$) & positive, similar\\\bottomrule
+\end{tabular}\end{table}
+
+\begin{figure}[h]\centering
+\includegraphics[width=0.92\textwidth]{crv-1/gemini/crv1_summary.png}
+\caption{Antigravity's summary. Gross P\&L of the fade rises for twelve years while net P\&L
+falls. Across 252 cells, the strongest gross $t$ statistics are the worst after cost. Exploratory
+curvature portfolios worked in 2010--2015 and broke in the 2021--2022 hiking cycle.}
+\label{fig:summary}
+\end{figure}
+
+\subsection{The round-2 follow-up (CRV-1b)}
+Claude's twenty fades do not reach a development $t$ of 2.5. Antigravity's selected book was
+scored at a non-decision order size; those figures stay private. An independent audit matches the
+decision-size daily P\&L with a maximum absolute difference of 0.0~bp. Table~\ref{tab:r2} reports
+that audit and the other decision-size picks. None passed the gate.
+
+\begin{table}[h]\centering\small
+\caption{Round 2 at USD 3k DV01 per leg (USD 6k on a fly belly). Daily net yield basis
+points.}\label{tab:r2}
+\begin{tabular}{llrrrr}\toprule
+Design & Window & Net ($t$) & Sharpe & USD/day & Trades\\\midrule
+Codex 5s30s, $|z|\ge 3.5$ & Dev. & $+0.0110$ ($+1.61$) & $+0.52$ & $+33.13$ & 56\\
+Codex, same & Val. & $+0.0147$ ($+0.88$) & $+0.41$ & $+44.07$ & 40\\
+Grok 2s5s10s, $L=180$ & Dev. & $+0.0124$ ($+1.12$) & $+0.39$ & $+37$ & 324\\
+Grok, same & Val. & $-0.0221$ ($-1.30$) & --- & $-66$ & 162\\
+Audited book & Dev. & $+0.0345$ ($+2.15$) & $+0.80$ & $+103$ & 505\\
+Audited book & Val. & $+0.0015$ ($+0.03$) & $+0.02$ & $+5$ & 244\\\bottomrule
+\end{tabular}\end{table}
+
+Codex's rule has development $t=1.61$ against a bar of 2.50, and a positive validation mean.
+Its dollars are $+$USD~33.13 and $+$USD~44.07 a day. One tick leaves $+0.0046$~bp a day
+($t=+0.69$) and $+0.0058$ ($t=+0.35$). The best validation day, 10~March 2020, is about
+63~percent of cumulative validation P\&L.
+
+The audited book has development $t=+2.15$, and $+1.84$ if entry is delayed one minute.
+Validation is $+0.0015$~bp a day ($t=+0.03$, about $+$USD~5), negative in three of four
+validation years, and negative before costs in 2021 (gross $-0.028$) and 2022 (gross $-0.084$).
+One tick of stress is $-0.0909$ ($t=-5.31$) and $-0.1128$ ($t=-2.30$). The book had been chosen
+from 3,106 round-1 trials and seen on validation before round~2. Its deflated Sharpe is zero.
+CRV-1b is rejected.
+
+\section{Robustness}
+A placebo that borrows another day's signal earns nothing gross, and fading beats following in
+every structure. Claude's family has two cells positive in both windows: a 5s30s follow at
+$+0.014$ / $+0.049$~bp a day ($t$ 0.35 / 0.66) and a slow 5s30s fade at $+0.005$ / $+0.000$.
+The best development $t$ in the family is 1.70, and that cell is $-0.095$ a day in validation
+($t=-1.74$). Holm $p$ is 1.0 and the deflated Sharpe is 0.
+
+The 5s10s30s fly over 15 minutes has a gross development $t$ of $+20$. About 60~percent of that
+$t$ survives a one-minute entry delay. Three legs of cost turn the cell to $t=-42.7$. Losses are
+worst on FOMC days and on 08:30 release days. Codex's best exploratory trial, a TN--UB fade on
+release mornings, has Sharpe 1.49 in development and $-0.96$ in validation, out of 4,847 trials.
+Grok declared 64 round-1 variants. For every best cell, Holm $p$ is 1.0 and the deflated Sharpe
+is 0. Both H1 kill criteria fire. No follow-up passes Amendment~2. The holdout stays clean.
+
+\section{Conclusion}
+Intraday curve and butterfly dislocations do revert, by a few hundredths of a basis point a
+trade. Leg by leg, the desk's cost on two legs is about twice the 2s10s edge, and three legs
+overwhelm the butterfly. The second round does not clear a development $t$ of 2.5 at the decision
+size. The holdout remains clean. The remaining lead is an exchange spread order, or a passive
+fill. The desk's cost table does not yet price those orders.
+
+\section*{Reproducibility}
+Pre-registration and the four studies:
+\url{https://github.com/ReinCheng/ust-alpha/tree/main/research/signals/CRV-1}.
+Notebook \texttt{12\_crv1\_curve\_reversion.ipynb} recomputes the main H1 numbers; vendor data
+are not published. Claude, Codex, Antigravity and Grok each implemented H1. The round-2 audit of
+the three-structure book is \texttt{research/signals/CRV-1/audit/}.
+\end{document}

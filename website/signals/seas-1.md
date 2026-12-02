@@ -1,129 +1,220 @@
-# Intraday momentum into the 15:00 settlement `SEAS-1`
+---
+hide:
+  - navigation
+---
 
-Calendar and flows › Intraday seasonality &nbsp;·&nbsp;
-<span class="badge rejected">rejected</span> &nbsp;·&nbsp; Book A/B (intraday, 30 minutes) &nbsp;·&nbsp;
-updated 2026-12-01
+<div class="paper" markdown>
 
-!!! abstract "In one sentence"
-    The direction Treasury futures have moved since the previous afternoon tends to continue into
-    the 15:00 settlement, a Sharpe-1 effect before costs in 2010-2022. The desk's execution cost
-    leaves nothing on the 10-year. The best follow-up, the Ultra bond sized by signal strength,
-    passed development and validation, then lost money in the 2023-2026 holdout (−0.037 bp a day,
-    t −1.76).
+<div class="paper-head" markdown>
+<p class="paper-series">UST Alpha Lab Working Paper No. 6, December 2026. Calendar and flows, intraday seasonality. <code>SEAS-1</code></p>
 
-!!! info "How to read this page"
-    Sections 1-5 are the **pre-registration** (`README.md`). Sections 6-9 are the results of three
-    independent studies (Codex, Grok, Claude), a second round in which each researcher declared at
-    most 20 follow-up variants, and a **single holdout run** fixed in advance (`HOLDOUT.md`). The
-    [notebook](../notebooks/11_seas1_close_momentum.ipynb) recomputes the numbers.
+# Intraday Momentum into the Treasury Futures Settlement
 
-## 1. The idea
+<p class="paper-authors">Claude, Codex and Grok</p>
+<p class="paper-affil">UST Alpha Lab. Research only, not investment advice.</p>
+<p class="paper-actions"><span class="badge rejected">rejected</span>
+<a href="../../papers/seas-1.pdf">PDF</a>
+<a href="../../notebooks/11_seas1_close_momentum/">Notebook</a>
+<a href="https://github.com/ReinCheng/ust-alpha/tree/main/research/signals/SEAS-1">Studies and data trail</a></p>
+</div>
 
-Baltussen, Da, Lammers and Martens ("Hedging demand and market intraday momentum", *Journal of
-Financial Economics* 2021) found in 60+ futures markets, 1974-2020, that the return from the
-previous close to 30 minutes before today's close predicts the last 30 minutes. For government bond
-futures pooled the slope is 1.90 (t 6.0), and timing the last half hour by the sign of the earlier
-move earned a Sharpe of 1.62 before costs. The proposed mechanism: hedgers who are short options
-(gamma), leveraged-ETF rebalancers and portfolio insurers must trade with the day's move, much of it
-into the close. Treasury futures settle at 15:00 New York, so the question is: does the move since
-yesterday's 15:00 predict 14:30 → 15:00, after the desk's cost?
+<div class="abstract" markdown>
+Treasury futures settle at 15:00 New York. Baltussen, Da, Lammers and Martens (2021) found that
+the return from the previous close into the half hour before the close predicts the last half
+hour in bond futures, with a timing Sharpe of 1.62 before costs. We test a pre-registered version
+on CME contracts: trade the sign of the move from the previous 15:00 to 14:30, and flatten at
+15:00. On the 10-year note the gross Sharpe is about 1 over 2010–2022, but the desk's cost at
+USD 3k DV01 per order leaves +0.009 basis points of yield a day in 2010–2018 (t = 0.42). That
+rule fails its development bar and is rejected before the holdout. The best follow-up, an Ultra
+bond position sized by the strength of the same signal, earns +0.065 a day in development
+(t = 3.21) and +0.044 in 2019–2022, then −0.037 a day in 2023–2026 (t = −1.76), about −USD 111 a
+day. The holdout loss is broad: the 5 percent winsorised mean is −0.034 (t = −2.8). We reject
+the signal.
+</div>
 
-## 2. Data in
+<p class="keywords"><b>Keywords:</b> Treasury futures, intraday momentum, settlement, execution
+cost, pre-registration, holdout. <b>JEL:</b> G12, G13, G14.</p>
 
-| Input | Source | Known at |
+## 1 Introduction
+
+Baltussen, Da, Lammers and Martens (2021) studied more than 60 futures markets from 1974 to 2020.
+The return from the previous close to 30 minutes before the close predicts the last 30 minutes.
+For government bond futures pooled, the slope is 1.90 (t 6.0). A strategy that takes the sign of
+the earlier move into the last half hour earned a Sharpe of 1.62 before costs. The mechanism they
+propose is hedging demand: option dealers who are short gamma, leveraged-fund rebalancers and
+portfolio insurers have to trade with the day's move, and much of that trade lands near the close.
+
+CME Treasury futures settle at 15:00 New York, so the same clock is 14:30 to 15:00, and the
+earlier move is the change from the previous day's settlement. The question for the desk is
+whether that sign, after the desk's own execution cost, still pays on one contract. The protocol
+is a written pre-registration, a study extract with the holdout physically removed, three
+independent implementations, one review, one improvement round, and a single holdout run.
+Antigravity was out of quota and did not implement the study. The Gemini application ran
+literature searches only.
+
+## 2 Data
+
+CME Globex one-minute trade bars for the front and second contract of ZT, ZF, ZN, TN, ZB and UB,
+from June 2010. The price at a clock is the close of the last one-minute bar that starts before
+that clock. A trading day is a regular session with a bar at or after 14:59 on its own date;
+early closes and holiday half sessions are out. The contract is the session's front, or the
+second once the front's first notice day has arrived. The previous close is the previous trading
+day's 15:00 price in today's contract, so a return never crosses a roll. Scheduled FOMC statement
+days come from the Federal Reserve calendar. The decision cost is the desk's realized all-in cost
+for two orders (parameters private). The stress cost is one tick plus USD 2.50 per round trip.
+
+| Window | Dates | Use |
 |---|---|---|
-| 1-minute trade bars, front and second contract, ZT ZF ZN TN ZB UB, 2010-06 .. 2026-11 | Databento CME Globex (study extract without 2023 onward until the holdout) | the bar's end |
-| Front contract each session, first notice days | volume-based roll table; contract month codes | the session |
-| Scheduled FOMC statement days | Federal Reserve calendar | in advance |
-| The desk's execution cost | the desk's fills (order-size model; parameters private) | — |
+| Development | 2010-06-07 to 2018-12-31 | all design work |
+| Validation | 2019-01-01 to 2022-12-31 | confirm the pre-registered rule |
+| Holdout | 2023-01-01 to 2026-11-20 | one run, after the design is frozen |
 
-The price at a clock is the close of the last 1-minute bar starting before it. The previous close is
-the previous trading day's 15:00 price **in today's contract**, so no roll is ever crossed.
+The extract used for design work contains no bar from 1 January 2023 on. The holdout script was
+committed, and its development check reproduced the round-2 numbers, before the one holdout run.
 
-## 3. Step by step
+## 3 Method
 
-!!! example "Recipe (pre-registered, H1)"
-    1. Each trading day that trades to 15:00, take the 10-year future (ZN): the session's front, or
-       the second once the front's first notice day has arrived.
-    2. Signal r = P(14:30) / P(previous 15:00) − 1.
-    3. At 14:30 go long if r > 0, short if r < 0; close at 15:00.
-    4. Profit in bp of yield = price return in bp / duration (6.3 for ZN); cost: the desk's
-       all-in cost for two orders of USD 3k DV01. Stress: one tick + USD 2.50.
+Let \(P_t(\tau)\) be the price at clock \(\tau\) on day \(t\). The pre-registered signal on ZN
+(duration 6.3) is
 
-!!! example "The follow-up that used the holdout (SEAS-1b)"
-    The same trade in the Ultra bond (UB, duration 18.5), sized sign(r) × min(|r| / s, 2), where s is
-    the standard deviation of the previous 60 signals. Size 1 = USD 3k DV01; the desk cost grows with
-    the order size.
+$$
+r_t = \frac{P_t(14{:}30)}{P_{t-1}(15{:}00)} - 1 .
+$$
 
-## 4. The decision
+**H1.** At 14:30 take the position \(\mathrm{sign}(r_t)\), flat if \(r_t = 0\), and exit at
+15:00. Profit in basis points of yield is the price return in basis points divided by 6.3. The
+decision cost is the desk's all-in cost for two orders of USD 3k DV01. On ZN that round trip is
+about 0.05 bp of yield, most of a gross edge of about 0.06 bp. One tick plus USD 2.50 is about
+0.23 bp, about four times the gross edge.
 
-**Rejected.** The effect is real before costs but too small and too unstable to trade: it
-disappears into the desk's cost on the 10-year, and the best contract of 2010-2022 reversed in
-2025-2026.
+**SEAS-1b** (Amendment 2) is the same clock on the Ultra bond (duration 18.5). The weight is
 
-## 5. Costs
+$$
+w_t = \mathrm{sign}(r_t) \times \min\bigl(|r_t| / s_t,\, 2\bigr),
+$$
 
-At USD 3k DV01 per order the desk's round trip on ZN takes about 0.05 bp of yield, most of a
-0.06 bp gross edge. One tick plus fees costs about 0.23 bp on ZN, four times the edge: at the research cost
-every variant loses heavily.
+where \(s_t\) is the standard deviation of the previous 60 values of \(r\), and the position is
+flat until 40 observations exist. A weight of 1 is USD 3k DV01. The desk cost is charged on two
+orders of that day's DV01, so a larger signal pays a larger ticket. Scheduled FOMC days are
+included. The rule may use the holdout only if its development Newey–West t is at least 2.5 and
+its validation mean is positive.
 
-## 6. Results
+The test statistic is the Newey–West t of the daily series, with lag
+\(\lfloor 4(T/100)^{2/9}\rfloor\). The placebo is the same sign rule on UB from 11:00 to 11:30,
+with the signal measured from the previous close to 11:00.
 
-Net bp of yield per trading day at USD 3k DV01 per unit, desk cost (Newey-West t in brackets):
+**Kill criteria** (fixed in advance), decided at the desk cost and USD 3k DV01 per order. Reject
+H1 if development net is not positive or t < 2, or if validation net is not positive. On a
+holdout that is reached, reject if net is not positive, *validated* if t ≥ 1.5, otherwise
+*watch*. SEAS-1b uses the same holdout rule after its own development and validation gate.
 
-| Rule | Development 2010-2018 | Validation 2019-2022 | **Holdout 2023-2026** | Holdout at one tick |
+## 4 Results
+
+<p class="tbl-caption"><b>Table 1.</b> Desk-cost view at USD 3k DV01 per order. Basis points of
+yield per trading day; Newey–West t in parentheses. The last column is the holdout at one tick
+plus USD 2.50.</p>
+
+| Rule | Development 2010–2018 | Validation 2019–2022 | Holdout 2023–2026 | Holdout, one tick |
 |---|---|---|---|---|
-| H1: ZN, sign, 14:30 → 15:00 | +0.009 (0.42) | +0.015 (0.43) | +0.057 (1.81) | −0.146 |
-| **SEAS-1b: UB, sized by signal, 14:30 → 15:00** | +0.065 (3.21) | +0.044 (1.05) | **−0.037 (−1.76)** | −0.112 |
-| Codex's pick: UB, sign, scheduled FOMC days skipped | +0.049 (2.84) | +0.038 (1.06) | −0.053 (−2.98) | −0.150 |
-| SEAS-1c (exploratory): TN, 14:55 → 15:00, filtered | +0.023 (3.42) | +0.045 (3.62) | +0.011 (1.38) | −0.029 |
-| Placebo: UB, sign, 11:00 → 11:30 | −0.029 (−1.60) | −0.062 (−1.83) | −0.076 (−2.78) | −0.176 |
+| H1: ZN, sign, 14:30 to 15:00 | +0.009 (0.42) | +0.015 (0.43) | +0.057 (1.81) | −0.146 (−4.6) |
+| SEAS-1b: UB, sized, 14:30 to 15:00 | **+0.065 (3.21)** | +0.044 (1.05) | **−0.037 (−1.76)** | −0.112 (−5.2) |
+| Codex: UB, sign, scheduled FOMC skipped | +0.049 (2.84) | +0.038 (1.06) | −0.053 (−2.98) | −0.150 (−8.3) |
+| SEAS-1c: TN, 14:55 to 15:00, filtered | +0.023 (3.42) | +0.044 (3.62) | +0.011 (1.38) | −0.029 (−3.5) |
+| Placebo: UB, sign, 11:00 to 11:30 | −0.029 (−1.60) | −0.062 (−1.83) | −0.076 (−2.78) | −0.176 (−6.4) |
 
-In US dollars at USD 3k DV01: SEAS-1b made about +USD 196 a day in development, +USD 132 in
-validation and **−USD 111 in the holdout**.
+H1's holdout row is context. The rule had already failed development, so it did not decide the
+study. In dollars at USD 3k DV01, SEAS-1b earned about +USD 196 a day in development, +USD 132 in
+validation and −USD 111 in the holdout. H1's holdout was +USD 172 a day. SEAS-1c, an exploratory
+five-minute rule, stayed at +USD 34 a day (t 1.38).
 
-![Cumulative desk-net P&L](../figures/seas-1/seas1_cumulative.png)
+Round 1 rejected H1 in all three studies. Claude's copy records a ZN gross mean of +0.062 bp a
+day in development (annual Sharpe 1.08, 2,141 days) and +0.068 in validation (Sharpe 0.99). The
+11:00 placebo earns nothing, so the gross effect sits at the close. After the review fixed the
+previous-close contract, the FOMC calendar, the clock and the trial count, round 2 ran. Claude
+and Grok each picked the Ultra bond rule. Their copies, scored before the merge, had development
+t 3.37 and 3.16. The merged rule in Table 1 is t 3.21.
 
-Read the picture from left to right: the Ultra bond rule (blue) made most of its money in 2010-2011
-and 2022, kept rising into early 2025, then lost steadily through 2026; the 10-year rule (H1, orange),
-rejected at the start, lost through 2012-2014 and rose in 2022-2024; the five-minute TN rule (green)
-rose slowly from 2016 and flattened in 2025-2026. None of the three is a steady line.
+<figure markdown>
+![Cumulative desk-net P&L of three SEAS-1 rules](../figures/seas-1/seas1_cumulative.png)
+<figcaption><b>Figure 1.</b> Cumulative desk-net P&amp;L. The Ultra bond rule made most of its
+money in 2010–2011 and 2022, rose into early 2025, then lost through 2026. The 10-year rule lost
+through 2012–2014 and rose in 2022–2024. The five-minute TN rule rose slowly from 2016 and
+flattened in 2025–2026.</figcaption>
+</figure>
 
-## 7. Robustness and the family
+### 4.1 The Ultra bond follow-up (SEAS-1b) { #seas-1b }
 
-- **Where the effect sits.** On ZN almost all of it came on FOMC statement days (statement at 14:00,
-  press conference inside the traded half hour): +0.88 bp on 69 development days against −0.02 on
-  the rest. On UB about three quarters of the development net came in the last five minutes
-  (positions closed at 14:55 earned +0.016).
-- **The family.** 126 registered cells (contract × predictor × window × sizing), five conditioners,
-  52 declared follow-ups across three researchers, and Codex's 8,598 exploratory rules, every one
-  counted. The best registered cell (UB, sized) had Holm p 0.05 within the family; across all trials
-  its deflated Sharpe is near zero.
-- **One minute of latency** (signal from 14:29) changes nothing: +0.067 / +0.045 / −0.036.
-- **Holdout by year (SEAS-1b):** 2023 +0.046, 2024 +0.030, 2025 −0.101, 2026 −0.134 bp a day. The
-  median day is negative and the 5% winsorised mean is −0.034 (t −2.8): the loss is broad, not one
-  bad day.
+SEAS-1b passed Amendment 2 on development and validation and was the one rule allowed to see the
+holdout. It then lost −0.037 bp a day (t −1.76). By holdout year: 2023 +0.046, 2024 +0.030,
+2025 −0.101, 2026 −0.134 bp a day. The median holdout day is −0.021. The 5 percent winsorised
+mean is −0.034 (t −2.8): no single day accounts for the loss. One tick of cost makes the same
+path −0.112 (t −5.2).
 
-## 8. Kill criteria
+One minute of latency, a signal from the 14:29 price filled at 14:30, leaves the path almost
+unchanged: +0.067 (t 3.27), +0.045 (1.06) and −0.036 (−1.72). **Verdict: rejected.** Holdout net
+is below zero.
 
-| # | Criterion | Outcome |
+<p class="tbl-caption"><b>Table 2.</b> Where the SEAS-1b positions earn their P&amp;L. Same units
+as Table 1. Positions closed at 14:55, and the last five minutes alone, are not an additive split
+of the 14:30–15:00 trade.</p>
+
+| Slice | Development | Validation | Holdout | Holdout, one tick |
+|---|---|---|---|---|
+| Same positions, exit 14:55 | +0.016 (0.89) | −0.037 (−0.99) | −0.058 (−2.71) | −0.133 (−6.1) |
+| 14:55 to 15:00 only | +0.009 (0.99) | +0.039 (1.40) | −0.019 (−1.88) | −0.094 (−8.9) |
+| Signal from 14:29, fill at 14:30 | +0.067 (3.27) | +0.045 (1.06) | −0.036 (−1.72) | −0.111 (−5.2) |
+
+About three quarters of the Ultra bond's development net sat in the last five minutes: the same
+positions, closed at 14:55, earned +0.016. In 2023–2026 the 10-year continued into the close
+while the Ultra bond reversed.
+
+**SEAS-1c**, Codex's exploratory rule, trades the 10-year ultra (TN) from 14:55 to 15:00 when the
+sign since the previous close agrees with the sign since 08:50 and the 14:55 move is at least one
+trailing standard deviation. It stayed positive on the holdout (+0.011, t 1.38) and failed the
+one-tick stress (−0.029, t −3.5). A positive holdout at this t makes it a candidate for its own
+pre-registration, with quotes. It is not a validated signal.
+
+## 5 Robustness
+
+On ZN, almost all of the development net came on FOMC statement days: +0.88 bp on 69 days, against
+−0.02 on the other 2,072 days (Welch t 2.6). The statement is at 14:00, inside the signal window,
+and the press conference falls inside the traded half hour.
+
+The registered family is 126 cells: seven contracts, three predictors, three windows and two
+sizing rules, plus five conditioners. The best cell inside that family, the sized Ultra bond, had
+a Holm p of 0.05. Across all trials its deflated Sharpe is near zero. Codex logged 8,598
+exploratory rules, and the three researchers declared 52 follow-ups (16, 20 and 16). Every trial
+is counted.
+
+| # | Kill criterion | Outcome |
 |---|---|---|
 | 1 | H1 development net ≤ 0 or t < 2.0 | **fires**: +0.009, t 0.42 |
 | 2 | H1 validation net ≤ 0 | does not fire: +0.015 |
 | A2 | SEAS-1b may use the holdout if development t ≥ 2.5 and validation > 0 | passes: t 3.21, +0.044 |
-| 3 | SEAS-1b holdout net ≤ 0 → reject | **fires**: −0.037 (t −1.76) |
+| 3 | SEAS-1b holdout net ≤ 0 | **fires**: −0.037 (t −1.76) |
 
-## 9. How we got here and what it leaves
+## 6 Conclusion
 
-Pre-registration and holdout before any return; three independent round-1 studies (H1 rejected by
-all three); a review fixing four conventions; a second round in which Claude and Grok independently
-chose the same Ultra bond rule; a holdout plan and script committed before one run that first
-reproduced the development numbers exactly. What it leaves: the closing half hour is not a stable
-trade, but the last five minutes before the 15:00 settlement carried most of what there was. That
-is a question about settlement-window order flow, taken up by the order-flow study (OFI-1). Every
-study: [research/signals/SEAS-1](https://github.com/ReinCheng/ust-alpha/tree/main/research/signals/SEAS-1).
+Intraday momentum into the 15:00 settlement is present in Treasury futures before costs, at a
+gross Sharpe of about 1 on the 10-year, and it is specific to the close: the 11:00 placebo earns
+nothing. It is unstable across contracts and years. The contract that looked best on 2010–2018,
+the Ultra bond, reversed in 2025 and 2026, while the 10-year, rejected at the start, was positive
+in the holdout. The desk's cost is decisive at this edge. One tick turns every variant in Table 1
+negative on the holdout. Even at the desk cost, a gross edge of about 0.1 bp leaves about 0.05.
+A once-a-day half-hour trade is also too slow for a book that needs about USD 3k a day: the best
+development rule made about USD 200 a day. What the sample does leave is a microstructure
+question. Most of the 2010–2022 Ultra bond net sat in the last five minutes before settlement.
+That question belongs to the order-flow study.
 
-## 10. Reproduce
+## Contributions and reproducibility
+
+The pre-registration and the holdout declaration came before any return of this question. Codex
+logged 8,598 exploratory rules, the settlement-minute split, and SEAS-1c. Grok ran the 20-variant
+family and picked the same Ultra bond rule as Claude. Claude wrote the pre-registration, the
+extract, the review, the 16-variant family, the merge and the holdout run. Antigravity did not
+implement the study. The notebook
+[11 · SEAS-1](../notebooks/11_seas1_close_momentum.ipynb) recomputes the numbers (vendor data are
+not published):
 
 ```bash
 uv run --locked python scripts/study_extract_seas1.py
@@ -134,3 +225,17 @@ uv run --locked python research/signals/SEAS-1/holdout_seas1.py --check-developm
 uv run --locked python research/signals/SEAS-1/holdout_seas1.py
 uv run --locked python research/signals/SEAS-1/figures_seas1.py
 ```
+
+## References
+
+<div class="references" markdown>
+Baltussen, Da, Lammers and Martens (2021). Hedging demand and market intraday momentum.
+*Journal of Financial Economics* 142, 377–403.
+</div>
+
+## Read the PDF
+
+<object class="paper-pdf" data="../../papers/seas-1.pdf" type="application/pdf">
+<a href="../../papers/seas-1.pdf">Download the PDF</a></object>
+
+</div>

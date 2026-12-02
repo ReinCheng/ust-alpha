@@ -1,106 +1,221 @@
-# Risk premium in Fed funds futures `ZQ-1`
+---
+hide:
+  - navigation
+---
 
-Rate risk premia › Fed funds and SOFR futures &nbsp;·&nbsp;
-<span class="badge rejected">rejected</span> &nbsp;·&nbsp; Book E (weeks to months), STIR &nbsp;·&nbsp;
-updated 2026-12-01
+<div class="paper" markdown>
 
-!!! abstract "In one sentence"
-    Buying the 30-day Fed funds future six months ahead and holding it to settlement, a strategy
-    that earned a steady premium in 1988-2005, earned nothing in 2010-2018 (−0.5 bp of rate per
-    trade, t −0.25): small gains while rates sat at zero, losses whenever the Fed hiked faster than
-    priced; the published forecasting rule failed in validation.
+<div class="paper-head" markdown>
+<p class="paper-series">UST Alpha Lab Working Paper No. 5, December 2026. Rate risk premia, Fed funds and SOFR futures. <code>ZQ-1</code></p>
 
-!!! info "How to read this page"
-    Sections 1-5 are the **pre-registration** (`README.md`). Sections 6-9 are the results of three
-    independent studies (Codex, Grok, Claude), which agree to the last digit. The holdout was not
-    run, because the trade failed before it. The [notebook](../notebooks/10_zq1_fed_funds_premium.ipynb)
-    recomputes every number.
+# The Risk Premium in Deferred Fed Funds Futures
 
-## 1. The idea
+<p class="paper-authors">Claude, Codex and Grok</p>
+<p class="paper-affil">UST Alpha Lab. Research only, not investment advice.</p>
+<p class="paper-actions"><span class="badge rejected">rejected</span>
+<a href="../../papers/zq-1.pdf">PDF</a>
+<a href="../../notebooks/10_zq1_fed_funds_premium/">Notebook</a>
+<a href="https://github.com/ReinCheng/ust-alpha/tree/main/research/signals/ZQ-1">Studies and data trail</a></p>
+</div>
 
-A 30-day Fed funds future settles at 100 minus the average overnight Fed funds rate (EFFR) of its
-month. Its price at any earlier date is the market's forecast of that average, plus or minus a risk
-premium. Piazzesi and Swanson ("Futures prices as risk-adjusted forecasts of monetary policy",
-*Journal of Monetary Economics* 2008) found that over 1988-2005 the buyer earned on average 2.9 bp
-(one month ahead) to 30.7 bp (six months ahead) per trade, t 2.7-3.7, more in recessions and when
-payroll growth was weak. Diercks and Carl (FEDS Notes 2019) estimated the premium near −1 bp a month
-after 2000; Cieslak (RFS 2018) found that forecast errors are largest in Fed easings. The question:
-is there still money in it?
+<div class="abstract" markdown>
+A 30-day Fed funds future settles at 100 minus the average effective federal funds rate of its
+contract month, so the price mixes a forecast with a risk premium. Piazzesi and Swanson (2008)
+found that buying the contract and holding it to settlement earned 2.9 basis points of rate one
+month ahead and 30.7 basis points six months ahead over 1988–2005 (t from 2.7 to 3.7). We test
+that six-month long rule, and a real-time forecast using the futures rate and payroll growth, on
+CME ZQ under a pre-registered design that three implementations reproduce to the last digit. For
+contract months from December 2010 to December 2018 the long rule earns −0.50 basis points a trade
+after one tick plus USD 2.50 (t = −0.25, 97 trades). Validation, 2019 through 2022, is +1.54
+(t = 0.09), and 2016–2018, outside the zero lower bound, earns −7.14. The forecast earns +1.79 in
+development (t = 0.57) and −15.29 in validation (t = −1.11). The 2023–2026 holdout was not run.
+We reject the signal.
+</div>
 
-## 2. Data in
+<p class="keywords"><b>Keywords:</b> Fed funds futures, risk premium, monetary-policy forecasts,
+pre-registration. <b>JEL:</b> G12, G13, E43, E52.</p>
 
-| Input | Source | Known at |
-|---|---|---|
-| ZQ daily settlements, every listed month, 2010-2026 | Databento CME Globex statistics (study extract to 2022-12-30) | the settlement |
-| Realized rate of each month | official EFFR, calendar-day average (FRED) | after the month |
-| Nonfarm payrolls (H2) | BLS via FRED, latest vintage, month t−1 | early in month t |
-| SOFR and 3-month SOFR futures (secondary) | NY Fed via FRED; Databento | after the quarter |
+## 1 Introduction
 
-The calendar-day EFFR average reproduces all 68 exchange final settlements present in the data to
-within 0.05 bp, so the realized rate is computed the same way for every contract.
+A 30-day Fed funds future settles at 100 minus the average overnight effective federal funds rate
+of its contract month. Before that month, the price is the market's forecast of the average, plus
+or minus a premium. Piazzesi and Swanson (2008) found that over 1988–2005 the buyer of the
+n-month-ahead contract, entered at month end and held to settlement, earned 2.9 bp of rate at the
+one-month horizon and 30.7 bp at the six-month horizon (HAC t from 2.7 to 3.7). The premium was
+larger in recessions and when payroll growth was weak. Diercks and Carl (2019) estimated a premium
+near −1 bp a month after 2000, and read the futures-minus-realized gap as a surprise in the path
+of policy. Cieslak (2018) found that forecast errors are largest in easings.
 
-## 3. Step by step
+The desk's question is whether any of that premium survived in 2010–2022, after a one-tick cost,
+and whether the published forecast turns the same contract into a long-short trade. The protocol
+is the one used for every paper in this series: a written pre-registration before any excess
+return, a study extract that stops at 30 December 2022, and three independent implementations.
+The holdout is run only if the earlier gates pass. Antigravity did not take part: its quota was
+exhausted, and no catch-up study was filed before the decision.
 
-!!! example "Recipe (pre-registered)"
-    1. On the last trading day of each month, buy the ZQ contract for the month six months later
-       at the settlement price.
-    2. Hold it to final settlement: profit (bp of rate) = futures rate at entry − realized rate.
-    3. Cost: one tick (0.25 bp for these months) + USD 2.50 (0.06 bp), once.
-    4. **H2**: instead, go long or short by the sign of a regression forecast fitted only on
-       contracts that have already settled (futures rate and payroll growth), as in the paper.
+## 2 Data
 
-## 4. The decision
+ZQ daily settlements for every listed month, from the CME Globex statistics extract, through
+30 December 2022. The realized rate of each contract month is the calendar-day average of the
+official effective federal funds rate (FRED): a non-business day takes the previous business day's
+rate, which is the contract's settlement rule. That average matches all 68 exchange final
+settlements present in the data to within 0.05 bp, so the same average is used for every contract.
+Nonfarm payrolls for the forecast are the latest vintage (BLS via FRED), reference month t−1,
+known early in month t. Three-month SOFR futures (SR3) are a secondary check; their settlement
+identity was checked to 0.005 bp. The desk's execution-cost model covers Treasury futures and
+cash only, so this study has no desk-cost view. The research cost is one tick plus USD 2.50.
 
-**Rejected.** In 2010-2022 Fed funds futures were close to fair forecasts; their misses were the
-policy surprises themselves.
+Windows were fixed by contract month before any excess return:
 
-## 5. Costs
+| Window | Contract months | H1 trades (n = 6) | Use |
+|---|---|---:|---|
+| Development | 2010-12 to 2018-12 | 97 | all design work |
+| Validation | 2019-01 to 2022-12 | 48 | confirm the pre-registered rule |
+| Holdout | 2023-01 to 2026-10 | 46 | one run, only if the earlier gates pass |
 
-About 0.31 bp per trade, tiny next to the swings (one USD 41.67 per bp contract).
+The extract removes every settlement after 30 December 2022 and every final settlement of a
+contract expiring after 31 December 2022. The holdout was not read.
 
-## 6. Results
+## 3 Method
 
-| bp of rate per trade | Trades | Gross | Net (t) | Median | Hit |
-|---|---|---|---|---|---|
-| H1 development (contract months 2010-12 .. 2018-12) | 97 | −0.19 | **−0.50 (−0.25)** | +1.36 | 60% |
-| H1 validation (2019 .. 2022) | 48 | +1.85 | +1.54 (0.09) | −0.57 | 44% |
+On the last trading day of calendar month t, the entry price is the ZQ settlement of the contract
+for month t+6. Let P be the futures price, so the futures rate is 100 − P. The excess return in
+basis points of rate, Piazzesi and Swanson's definition, is the futures rate at entry minus the
+realized rate of the contract month:
+
+$$
+rx^{(6)}_t = 100\,\bigl(P^{\mathrm{final}} - P^{\mathrm{entry}}_t\bigr)
+= f^{(6)}_t - \bar r .
+$$
+
+Cash settlement means one cost, paid at entry. For these months the tick is 0.25 bp and USD 2.50
+is 0.06 bp, so c_t = 0.31 bp:
+
+$$
+rx^{\mathrm{net}}_t = rx^{(6)}_t - c_t .
+$$
+
+**H1** is long one contract at every month end, held to final settlement. Reported means are per
+trade, not annualized. The contract is worth USD 41.67 per basis point.
+
+**H2** uses only contracts that have already settled. At month end t, ordinary least squares on
+every earlier trade with contract month at or before t fits
+
+$$
+rx^{(6)} = a + b\, f^{(6)} + c\, \Delta \mathrm{NFP},
+$$
+
+where ΔNFP is the twelve-month log growth of nonfarm payrolls, in basis points, for reference
+month t−1. The position is the sign of the fitted value. There is no trade until 36 settled
+trades exist. Entry, holding period and cost match H1.
+
+The test statistic is the Newey–West t of the trade series. The lag is the larger of
+\(\lfloor 4(T/100)^{2/9}\rfloor\) and n−1, so the five overlapping months of a six-month hold are
+inside the variance. Overlapping trades stay in the sample.
+
+**Kill criteria** (fixed in advance). For H1: reject if development net is not positive or
+t < 1; reject if validation net is not positive; reject if the 2016–2018 mean, outside the zero
+lower bound, is not positive; on the holdout, reject if net is not positive, *validated* if
+t ≥ 1, otherwise *watch*. H2 is decided on its own: reject if development or validation net is
+not positive; the same holdout rule if both pass.
+
+## 4 Results
+
+<p class="tbl-caption"><b>Table 1.</b> ZQ six months ahead, held to final settlement. Basis points
+of rate per trade, net of one tick plus USD 2.50. Newey–West t in parentheses.</p>
+
+| Rule | Trades | Gross | Net (t) | Median | Hit |
+|---|---:|---:|---:|---:|---:|
+| H1 development (2010-12 to 2018-12) | 97 | −0.19 | **−0.50 (−0.25)** | +1.36 | 60% |
+| H1 validation (2019 to 2022) | 48 | +1.85 | +1.54 (0.09) | −0.57 | 44% |
 | H2 development | 55 | +2.10 | +1.79 (0.57) | +1.87 | 65% |
 | H2 validation | 48 | −14.98 | **−15.29 (−1.11)** | −4.43 | 27% |
 
-![Each trade by contract month](../figures/zq-1/claude/trades_zq1.png)
+Codex, Grok and Claude agree to the last digit. There was no second round: all three studies fail
+the pre-holdout gates, and a refinement could not be confirmed without spending the holdout.
 
-Read the picture from left to right: at the zero lower bound (grey) the market kept pricing the first
-hike too early, so buyers earned a few bp every month; in 2017-2018 the Fed hiked faster than
-priced (losses); the 2019-2020 cuts paid up to +144 bp a trade; the 2022 hikes lost up to −134.
+<figure markdown>
+![Each ZQ trade by contract month](../figures/zq-1/claude/trades_zq1.png)
+<figcaption><b>Figure 1.</b> Each H1 trade by contract month. At the zero lower bound the market
+priced the first hike too early, so buyers earned a few basis points a month. In 2017–2018 the
+Fed hiked faster than priced. The 2019–2020 cuts paid up to +144 bp a trade; the 2022 hikes lost
+up to −134.</figcaption>
+</figure>
 
-## 7. Robustness and the family
+By contract year the long rule earned small gains in 2011–2016, then −13.8 in 2017 and −12.3 in
+2018, +14.7 in 2019 and +57.1 in 2020, and −64.7 in 2022. Trades entered at the zero lower bound
+(front-month futures rate below 0.25 percent; 61 development trades) earned +3.4 bp (t 2.9).
+Trades entered otherwise earned −8.5 (t −2.2). The 2016–2018 slice, the pre-registered test
+outside the zero lower bound, earned −7.14 (t −1.9).
 
-- Entered at the zero lower bound: +3.4 bp a trade (t 2.9, 61 trades); otherwise −8.5 (t −2.2).
-- Horizons from one to twelve months: every development t between −0.9 and +0.2.
-- The paper's predictors: weak payroll growth went with *losses* (the 2016-2018 slowdown during
-  hikes); a high futures rate did not help.
-- 3-month SOFR futures (2019-2022): +2 to +5 bp a trade, t at most 0.5.
+### 4.1 The published forecast (H2) { #h2-the-published-forecast }
 
-## 8. Kill criteria
+H2 earned +1.79 bp a trade in development (t 0.57, 55 trades) and **−15.29 in validation
+(t −1.11)**. It was short all twelve 2019 contracts, a year in which the long rule earned +14.7,
+and long all twelve 2022 contracts, a year in which the long rule lost 64.7. The fitted slope on
+the futures rate had turned negative while the sample sat at the zero lower bound. **Verdict:
+rejected.** Validation net is below zero, so the holdout was not used.
 
-| # | Criterion | Outcome |
+## 5 Robustness
+
+Horizons from one to twelve months, under H1's rule, have every development t between −0.9 and
++0.2. The paper's predictors do not restore the premium in this sample: weak payroll growth went
+with losses, the 2016–2018 slowdown during the hiking cycle, and a high futures rate did not help.
+Three-month SOFR futures, reported on the validation window only, earned +2 to +5 bp a trade, with
+t at most 0.5.
+
+The validation mean of H1, +1.54, does not fail its own gate, and one trade, June 2020, carries
+it. The median validation trade is −0.57. The development gate and the 2016–2018 gate both fire.
+
+| # | Kill criterion | Outcome |
 |---|---|---|
 | 1 | Development net ≤ 0 or t < 1.0 | **fires**: −0.50, t −0.25 |
-| 2 | Validation net ≤ 0 | does not fire: +1.54 (one trade, June 2020, carries it) |
-| 3 | 2016-2018 net ≤ 0 (outside the zero lower bound) | **fires**: −7.14 |
+| 2 | Validation net ≤ 0 | does not fire: +1.54 (June 2020 carries the mean) |
+| 3 | 2016–2018 net ≤ 0 | **fires**: −7.14 |
 | H2 | Validation net ≤ 0 | **fires**: −15.29 |
+| 4 | Holdout | not run; stays clean |
 
-## 9. How we got here and what it leaves
+## 6 Conclusion
 
-Pre-registration, extract and an exact settlement check; three independent studies with identical
-numbers; no second round (nothing to refine without spending the holdout). The Fed funds data are
-loaded and the 2023-2026 holdout is untouched, available for a better-founded short-rate design.
-Every study: [research/signals/ZQ-1](https://github.com/ReinCheng/ust-alpha/tree/main/research/signals/ZQ-1).
+In 2010–2022 Fed funds futures were close to unbiased forecasts of the realized funds rate. The
+steady premium of 1988–2005, a sample of falling rates, is not in this window. What remains are
+the policy surprises themselves, large and one-sided by cycle: cuts paid the long, hikes cost the
+long. The only steady pattern, a few basis points at the zero lower bound while the market priced
+liftoff too early, is a bet on a regime that may not recur. The futures are loaded and checked.
+The 2023–2026 holdout is untouched and remains available for a different short-rate design.
 
-## 10. Reproduce
+## Contributions and reproducibility
+
+The pre-registration and the settlement check came before any excess return. Codex timed H2 so
+that a forecast uses only settled contracts, and reported intervals; Grok checked the SR3
+settlement identity to 0.005 bp. Both matched Claude's numbers to the last digit. Claude wrote
+the pre-registration, the extract, the funds-rate check and the study. Antigravity did not take
+part. The notebook
+[10 · ZQ-1](../notebooks/10_zq1_fed_funds_premium.ipynb) recomputes every number (vendor data are
+not published):
 
 ```bash
 uv run --locked python scripts/fetch_macro.py
 uv run --locked python scripts/study_extract_zq1.py
 uv run --locked python research/signals/ZQ-1/claude/study.py
 ```
+
+## References
+
+<div class="references" markdown>
+Cieslak (2018). Short-rate expectations and unexpected returns in Treasury bonds. *Review of
+Financial Studies* 31(9).
+
+Diercks and Carl (2019). A simple macro-finance measure of risk premia in Fed funds futures.
+FEDS Notes, 8 January 2019.
+
+Piazzesi and Swanson (2008). Futures prices as risk-adjusted forecasts of monetary policy.
+*Journal of Monetary Economics* 55(4), 677–691.
+</div>
+
+## Read the PDF
+
+<object class="paper-pdf" data="../../papers/zq-1.pdf" type="application/pdf">
+<a href="../../papers/zq-1.pdf">Download the PDF</a></object>
+
+</div>
