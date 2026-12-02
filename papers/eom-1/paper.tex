@@ -12,8 +12,8 @@
 Benchmarked bond investors extend duration when their indices rebalance at month end. We test
 whether this demand is visible and tradable in CME 10-year Treasury futures (ZN): a long position
 from 15:00 ET three trading days before the last trading day of the month to 15:00 ET on that day.
-Under a pre-registered design and four independent implementations that agree to the last digit,
-the rule earns $+17.35$ price basis points a month after a one-tick cost in 2010--2018 ($t=4.17$,
+Under a pre-registered design and independent implementations that agree to the last digit,
+the rule earns $+17.35$ price basis points a month after one tick plus USD~2.50 in 2010--2018 ($t=4.17$,
 103 months) and $+15.85$ in 2019--2022 ($t=1.90$). On a holdout window that no researcher saw
 (July 2022 to October 2026) it stays positive, $+5.94$ a month, but with $t=0.88$, below the
 pre-registered bar for \emph{validated}. The same three-day hold ending on other days of the month
@@ -75,7 +75,7 @@ $t\ge 1$, otherwise \emph{watch}.
 
 \section{Results}
 Table~\ref{tab:main} reports the pre-registered rule. Round~1 under the literal rule gave identical
-numbers from three researchers; after the review fixed the contract rule for first-notice months,
+numbers from three researchers (99 months, $+16.01$, $t=3.70$); after the review fixed the contract rule for first-notice months,
 round~2 gave identical numbers from three researchers again ($+17.352$, $t=4.175$, 103 months).
 
 \begin{table}[h]\centering\small
@@ -89,7 +89,9 @@ Holdout 2022--26 & 52 & $+7.57$ (1.12) & $+5.94$ (0.88) & $+0.94$ & 56\%\\\botto
 \end{tabular}\end{table}
 
 The gain lands on the second-to-last and the last trading day (Figure~\ref{fig:profile}); the
-days around them are noise, and nothing is given back at the start of the next month.
+days around them are noise. Whether any of it is given back is unsettled: Claude finds nothing over
+the first three days of the next month ($-0.6$ gross), Codex and Grok about $-9$ to $-10$ ($t$ about
+$-1.5$ to $-1.8$).
 
 \begin{figure}[h]\centering
 \includegraphics[width=0.85\textwidth]{eom-1/claude/profile_eom1.png}
@@ -99,13 +101,16 @@ last two trading days.}\label{fig:profile}
 
 At the desk's realized execution cost and the decision size of USD~3k DV01 per order, the holdout
 earns $+1.15$ bp of yield a month net ($t=1.07$), an annual Sharpe of 0.49; the ZF refinement
-earns $+1.61$ ($t=1.38$).
+earns $+1.61$ ($t=1.38$). The verdict is locked to the pre-registered cost: the desk-cost
+holdout $t$ of 1.07 does not upgrade it, and the ZF row is a refinement that does not decide.
 
 \section{Robustness}
 The same three-day hold ending on other days of the month earns $+1.0$ price bps in development
 ($t=0.3$), $-6.1$ in validation and $-10.6$ in the holdout ($t=-3.1$): in the 2022--2023 sell-off
-ordinary days lost money while the month-end window still earned. Of 70 cells (six contracts, five
-holding lengths, two clocks) 31 pass a Holm correction, all positive, and the deflated Sharpe ratio
+ordinary days lost money while the month-end window still earned ($+6.2$ gross a month from July
+2022 to December 2023). Of 70 cells (seven sleeves, six contracts and a DV01 basket, times five
+holding lengths and two clocks; Ultra 10-year cells have about 36 months, and February 2020 could not
+be priced) 31 pass a Holm correction run over these 70 and four conditioners, all positive, and the deflated Sharpe ratio
 \citep{bailey2014} of the best cell is 0.97. The result survives costs of 1.5 ticks ($+16.7$,
 $t=4.0$), a 16:00 clock ($+17.0$), dropping months with an FOMC statement or payrolls in the window
 ($+19.2$), and both halves of development (2010--14 $+21.7$; 2015--18 $+12.3$). No conditioner
@@ -113,10 +118,11 @@ helps: coupon issuance, quarter ends and high volatility leave the effect unchan
 
 \section{Conclusion}
 The month-end duration bid is real, specific to the last two trading days, and cheap to trade:
-the round-trip cost is under a tenth of the development effect. After publication it roughly halved
-and its holdout $t$-statistic fell below our bar, so the signal is on \emph{watch}: it is measured
-every month, it is the leading candidate for paper trading, and it serves as a conditioner for
-intraday books in the last days of the month. Monthly trades cannot reach the desk's daily target
+the round-trip cost is under a tenth of the development effect. It held up in 2019--2022 ($+15.85$, 91\% of
+development); on the holdout the point estimate is about a third of development ($+5.94$, 95\%
+interval roughly $-7$ to $+19$), and a quote replay of the 11 months from December 2025 lost $-9.7$
+price bps a month. Its holdout $t$-statistic fell below our bar, so the signal is on \emph{watch}: it
+is measured every month and serves as a conditioner for intraday books in the last days of the month. Monthly trades cannot reach the desk's daily target
 alone; its value is as one diversifying sleeve.
 
 \section*{Reproducibility}

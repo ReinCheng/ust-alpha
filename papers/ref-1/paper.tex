@@ -10,9 +10,10 @@
 \citet{wangzhao2025} report that long Treasuries gain on the day before the quarterly refunding
 borrowing estimates. Long the long-bond future (ZB) from 15:00 ET on $D-1$ to 15:00 ET on $D$, the
 last trading day before the release, earns $+2.18$ bp of yield an event at the desk's cost in
-2010--2018 (34 events, $t=2.65$) and $-0.42$ in 2019--2022 ($t=-0.58$). Four independent studies
-agree; an audit shows that without month-end days no specification is positive in development and
-every one loses in validation. The effect is the month-end duration bid. We reject REF-1.
+2010--2018 (34 events, $t=2.65$) and $-0.42$ in 2019--2022 ($t=-0.58$). Three studies agree to the
+last digit and a fourth finds the same signs. Of the 34 development events, the 26 on month-end days
+earn $+3.16$ bp ($t=3.68$) and the other eight lose; no month-end-free cell passes the development
+gate. The effect is the month-end duration bid. We reject REF-1.
 \end{abstract}
 \keywords{Treasury refunding; supply announcements; month-end effect; replication.\\
 \textbf{JEL:} G12, G14, H63.}
@@ -22,22 +23,31 @@ trade before 15:00 ET, the trade earns
 \begin{equation}
 r=\frac{10^4}{\text{dur}}\cdot\frac{P_D-P_{D-1}}{P_{D-1}}-c
 \end{equation}
-bp of yield, $c$ the desk's all-in round trip at USD~3k DV01 per order. Reject if development net is
-not positive or $t<2$, or if validation net is not positive.
+bp of yield, $c$ the desk's all-in round trip at USD~3k DV01 per order; the stress is one tick plus
+USD~2.50. Pre-registered: reject if development net is not positive or $t<1.5$, or if validation net
+is not positive. Both windows lie inside Wang and Zhao's sample; the unused 2023--2026 holdout is the
+post-publication test.
 \section{Results}
 \begin{table}[h]\centering\small
-\caption{Long ZB, desk cost, USD 3k DV01; net bp of yield an event ($t$).}
+\caption{Long ZB, desk cost, USD 3k DV01; net bp of yield an event ($t$). Codex, Grok and
+Antigravity agree exactly; Claude (15:00 open, five fewer sessions) gives 29 events, $+2.27$
+($t=2.49$) and $-0.41$ ($t=-0.56$).}
 \begin{tabular}{lrrrr}\toprule
 Window & Events & Net & USD/event & Sharpe\\\midrule
 Development 2010--18 & 34 & $+2.18$ (2.65) & $+6{,}542$ & 0.91\\
-Validation 2019--22 & 16 & $-0.42$ ($-0.58$) & $-1{,}253$ & $-0.29$\\\bottomrule
+Validation 2019--22 & 16 & $-0.42$ ($-0.58$) & $-1{,}253$ & $-0.29$\\
+Development, stress & 34 & $+2.04$ (2.48) & & \\
+Validation, stress & 16 & $-0.55$ ($-0.76$) & & \\\bottomrule
 \end{tabular}\end{table}
-Without scheduled month-end days every development cell fails (ZN $+0.32$, $t=0.24$; ZB $-0.51$;
-TN $-0.45$) and every validation cell loses (ZN $-2.68$, $t=-4.89$; ZB $-2.05$, $t=-4.41$; TN
-$-2.70$, $t=-4.76$).
+Kill criterion 2 fires (validation mean negative). Split by month end (last three trading days):
+development 26 events $+3.16$ ($t=3.68$) versus 8 events $-0.99$ ($t=-0.56$); validation 12 events
+$+0.05$ ($t=0.05$) versus 4 events $-1.81$ ($t=-2.19$). Across the 15 registered month-end-free cells
+the development mean ranges from $-2.15$ to $+0.73$ bp ($t\le0.15$) and all 15 lose in validation.
+Two of 30 cells survive Holm in development; neither is positive in validation. The Sharpe ratio is
+that of a quarterly trade.
 \section{Conclusion}
-In 2010--2018 the estimates usually followed a month end, so the trade earned the month-end duration
-bid. Separated from month end nothing remains; refunding information may condition the month-end
+In 2010--2018, 26 of 34 trade days were month-end days, so the trade mostly earned the month-end
+duration bid. Separated from month end nothing remains; refunding information may condition the month-end
 trade (EOM-2). The REF-1 holdout stays clean.
 \begin{thebibliography}{9}
 \bibitem[Wang and Zhao(2025)]{wangzhao2025} Wang and Zhao (2025). Pre-Refunding Announcement Gains in

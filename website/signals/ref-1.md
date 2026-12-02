@@ -23,10 +23,11 @@ quarterly refunding borrowing estimates. We test the futures version: long the l
 (ZB) from 15:00 ET on the trading day before the last trading day ahead of the release to 15:00 ET
 on that day. At the desk's cost and USD 3k DV01 per order the rule earns +2.18 bp of yield an event
 in 2010-2018 (34 events, t 2.65), replicating the paper, and loses −0.42 bp in 2019-2022 (16 events,
-t −0.58). Four independent studies agree, and an independent audit shows why: in our sample the
-release usually follows a month end, and once month-end days are removed no specification is
-positive in development and every one loses in validation. The effect is the month-end duration bid
-(Working Paper 3). We reject REF-1 and leave its holdout unused.
+t −0.58). Three studies agree to the last digit and a fourth, with a slightly different price clock,
+finds the same signs. In our sample 26 of the 34 development events fall in the last three trading
+days of the month: those earn +3.16 bp (t 3.68), the other eight lose −0.99 bp, and none of the 15
+registered month-end-free cells passes the development gate. The effect is the month-end duration
+bid (Working Paper 3). We reject REF-1 and leave its holdout unused.
 </div>
 
 <p class="keywords"><b>Keywords:</b> Treasury refunding, supply announcements, month-end effect,
@@ -49,28 +50,47 @@ $$
 r = \frac{10^4}{\text{dur}}\cdot\frac{P_{D} - P_{D-1}}{P_{D-1}} - c,
 $$
 
-in bp of yield, with $c$ the desk's all-in round-trip cost at USD 3k DV01 per order. Kill criteria:
-reject if development net ≤ 0 or $t < 2$, or if validation net ≤ 0.
+in bp of yield, with $c$ the desk's all-in round-trip cost at USD 3k DV01 per order; the stress
+cost is one tick plus USD 2.50. Pre-registered kill criteria: reject if development net ≤ 0 or
+$t < 1.5$, or if validation net ≤ 0. Both windows lie inside Wang and Zhao's own sample (to 2023), so
+neither is a post-publication test; the unused 2023-2026 holdout would be.
 
 ## 3 Results
 
 <p class="tbl-caption" markdown><b>Table 1.</b> Long ZB from 15:00 on $D-1$ to 15:00 on $D$, desk cost, USD 3k
-DV01. Four independent studies give the same numbers.</p>
+DV01. Codex, Grok and Antigravity give identical numbers; Claude's study, which marks the trade at
+the 15:00 open rather than the 14:59 close and drops five development sessions, gives 29 events,
++2.27 bp (t 2.49) and −0.41 (t −0.56).</p>
 
 | Window | Events | Net bp an event (t) | USD an event | Annual Sharpe |
 |---|---:|---:|---:|---:|
 | Development 2010-18 | 34 | +2.18 (2.65) | +6,542 | 0.91 |
 | Validation 2019-22 | 16 | −0.42 (−0.58) | −1,253 | −0.29 |
+| Development, stress | 34 | +2.04 (2.48) | | |
+| Validation, stress | 16 | −0.55 (−0.76) | | |
 
-Kill criterion 2 fires. The audit removes scheduled month-end days: in development every cell then
-fails (ZN +0.32 bp, t 0.24; ZB −0.51, t −0.51; TN −0.45, t −0.31) and in validation every cell loses
-(ZN −2.68, t −4.89; ZB −2.05, t −4.41; TN −2.70, t −4.76).
+Development passes its bar (t 2.65 ≥ 1.5); kill criterion 2 fires because the validation mean is
+negative. The annual Sharpe ratio is that of a trade made four times a year, not of a daily book.
+
+<p class="tbl-caption"><b>Table 2.</b> The primary rule split by whether the trade day is one of the
+last three trading days of the month (desk cost, bp of yield an event).</p>
+
+| Window | Month-end days | Other days |
+|---|---:|---:|
+| Development | 26 events, +3.16 (t 3.68) | 8 events, −0.99 (t −0.56) |
+| Validation | 12 events, +0.05 (t 0.05) | 4 events, −1.81 (t −2.19) |
+
+Across the 15 registered cells with month-end days removed (five contracts, three clocks), the
+development mean ranges from −2.15 to +0.73 bp with t at most 0.15 (2 to 8 events each), and all 15
+are negative in validation (4 events each). Two of the 30 registered cells survive a Holm correction
+in development; neither is positive in validation. A placebo, the day before every other Monday of
+the same months, loses in both windows; the rule beats it in development (by +2.41 bp, t 2.56) but not
+in validation.
 
 ## 4 Conclusion
 
-In 2010-2018 most refunding estimates were released on the first business days of February, May,
-August and November, so the day before them was a month end and the trade earned the month-end
-duration bid. Separated from month end there is nothing to trade. REF-1 is rejected; refunding
+In 2010-2018, 26 of the 34 trade days fell in the last three trading days of the month, so the
+trade mostly earned the month-end duration bid. Separated from month end there is nothing to trade. REF-1 is rejected; refunding
 information may still condition the month-end trade, which belongs to EOM-2. The REF-1 holdout
 stays clean.
 

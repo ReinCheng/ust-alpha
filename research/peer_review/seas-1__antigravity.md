@@ -1,0 +1,44 @@
+# Referee report: SEAS-1 (antigravity, 2026-12-02)
+
+Read-only referee run; saved verbatim by Claude except that local file links were reduced to repository paths.
+
+# Referee Report: SEAS-1 Working Paper
+
+## 1. Summary of Claim and Verdict
+Both [seas-1.md](website/signals/seas-1.md) and [paper.tex](papers/seas-1/paper.tex) test pre-registered intraday momentum into the 15:00 New York CME Treasury futures settlement (`sign` of the prior 15:00 to 14:30 return, held 14:30–15:00). The pre-registered 10-year rule (H1) earns a gross Sharpe near 1 in 2010–2022, but desk costs at USD 3k DV01 leave +0.009 bp/day in development (`t = 0.42`), triggering Kill Criterion 1 before the holdout. The Round-2 follow-up (SEAS-1b: volatility-sized UB) clears Amendment 2 (+0.065 bp/day, `t = 3.21` dev; +0.044 val) and then loses −0.037 bp/day (`t = −1.76`, 5% winsorised −0.034, `t = −2.8`) in the 2023–2026 holdout. **Verdict: rejected.**
+
+## 2. Number Check
+All numbers in the abstract, Tables 1–2, results prose, and conclusion were checked against [holdout_seas1.json](research/signals/SEAS-1/holdout_seas1.json), [FINAL.md](research/signals/SEAS-1/FINAL.md), [README.md](research/signals/SEAS-1/README.md), and all three researchers' reports and JSONs. Every unchecked discrepancy below should be fixed; all other figures match:
+
+| Paper location | Paper value | Source file:line | Source value |
+|---|---|---|---|
+| [seas-1.md:126](website/signals/seas-1.md), [paper.tex:86](papers/seas-1/paper.tex) (SEAS-1b dev $/day) | `+USD 196` | [holdout_seas1.json:37](research/signals/SEAS-1/holdout_seas1.json) | `195.4743` (rounds to `+USD 195`) |
+| [seas-1.md:127](website/signals/seas-1.md), [paper.tex:87-88](papers/seas-1/paper.tex) (H1 holdout $/day) | `+USD 172` | [holdout_seas1.json:518](research/signals/SEAS-1/holdout_seas1.json) | `171.4811` (rounds to `+USD 171`; from [FINAL.md:43](research/signals/SEAS-1/FINAL.md)) |
+| [seas-1.md:122,174](website/signals/seas-1.md), [paper.tex:98,129](papers/seas-1/paper.tex) (SEAS-1c stress) | `−0.029` | [holdout_seas1.json:472](research/signals/SEAS-1/holdout_seas1.json) | `-0.028455` (rounds to `−0.028`; from [FINAL.md:38](research/signals/SEAS-1/FINAL.md)) |
+| [seas-1.md:123](website/signals/seas-1.md), [paper.tex:99](papers/seas-1/paper.tex) (Placebo val net) | `−0.062` | [holdout_seas1.json:629](research/signals/SEAS-1/holdout_seas1.json) | `-0.061483` (rounds to `−0.061`; from [FINAL.md:39](research/signals/SEAS-1/FINAL.md)) |
+| [seas-1.md:185](website/signals/seas-1.md), [paper.tex:134](papers/seas-1/paper.tex) (best-cell Holm p) | `0.05` | [claude/results.json:2808](research/signals/SEAS-1/claude/results.json) vs [codex/REPORT.md:10](research/signals/SEAS-1/codex/REPORT.md), [grok/REPORT.md:158](research/signals/SEAS-1/grok/REPORT.md) | `0.0484` is Claude's R1 fixed-cost `t=3.37`; under size-dependent cost (`t=3.16–3.21`), Holm p is `0.09–0.10` |
+| [seas-1.md:121](website/signals/seas-1.md), [paper.tex:97](papers/seas-1/paper.tex) (Codex pick) | `+0.049 (2.84)` dev / `+0.038 (1.06)` val | [codex/REPORT.md:75-76](research/signals/SEAS-1/codex/REPORT.md) | `+0.05521 (3.02)` dev / `+0.04121 (1.13)` val ([holdout_seas1.py:107](research/signals/SEAS-1/holdout_seas1.py) used 14:30 instead of Codex's 14:29 clock) |
+| [seas-1.md:185-187](website/signals/seas-1.md), [paper.tex:135-136](papers/seas-1/paper.tex) (trial counts) | `8,598` exploratory + `52` follow-ups | [grok/results.json:14587](research/signals/SEAS-1/grok/results.json), [claude/results.json:2930](research/signals/SEAS-1/claude/results.json) | Omits Grok's `566` exploratory variants and Claude's `2` exploratory 6-contract rules |
+
+Code note: [holdout_seas1.py:113-114](research/signals/SEAS-1/holdout_seas1.py) keeps TN's 60 warmup days as zeros (`>= NaN` is `False`, so `big.notna()` is always `True`), diluting SEAS-1c dev to `+0.0229` (`n=744`) vs Codex's `+0.0250` (`n=683`, [codex/REPORT.md:30](research/signals/SEAS-1/codex/REPORT.md)); validation and holdout are unaffected.
+
+## 3. Method
+- **Look-ahead & data hygiene:** Bar-corruption causality checks pass across all three studies, rolling standard deviations use `shift(1)`, and returns never cross rolls. Two caveats are unreported: (i) checking whether a session trades to 14:59 is known in advance for scheduled early closes but not for unplanned outages (2020-02-27 halted at 13:20, leaving 330–360 min stale marks in Claude/Codex while Grok dropped it; UB and TN also have 174 and 163 stale 14:30 marks); (ii) [claude/study.py:91](research/signals/SEAS-1/claude/study.py) uses `BMonthEnd` (weekdays, ignoring US holidays) for first notice, unlike Codex's business-day calendar.
+- **Windows & holdout discipline:** The 2023–2026 holdout was physically excluded from the extract, [HOLDOUT.md](research/signals/SEAS-1/HOLDOUT.md) and [holdout_seas1.py](research/signals/SEAS-1/holdout_seas1.py) were committed before the single run, and `--check-development` verified Round-2 reproduction. However, 2019–2022 validation results for the 126-cell family were already seen in Round 1 before designing Round 2 (as Codex and Grok explicitly flag); the papers should state that validation was not unseen for SEAS-1b.
+- **Multiple testing:** The prose claim "Every trial is counted" omits Grok's 566 exploratory variants and Claude's 2 exploratory rules. Reporting Holm `p = 0.05` mixes Claude's Round-1 fixed-cost `t = 3.37` with Table 1's merged `t = 3.21` (where Holm `p ≈ 0.09–0.10`).
+- **Costs:** Decision (desk) and stress (one tick + USD 2.50) costs are clearly separated. However, the papers never explain why merged SEAS-1b moved from `t = 3.37` to `3.21` (switching from fixed 3k unit cost to size-dependent cost on `3k × |w_t|`, up to USD 6k DV01, with `extrapolate=True` in [holdout_seas1.py:84](research/signals/SEAS-1/holdout_seas1.py)). Also, [paper.tex:76](papers/seas-1/paper.tex) omits the size-dependent cost rule, and Table 1's caption says "USD 3k DV01 per order" instead of "per unit".
+- **Privacy rule:** **Compliant.** All published desk-cost results use the USD 3k DV01 reporting unit; no other sizes, size caps (`dv01_max_k`), `max_pnl_size`, or `c1`/`c2` parameters are disclosed, and the 1k–20k desk view stays in `data/private/`.
+
+## 4. Conclusion vs. Evidence
+The rejection verdict follows directly from the evidence: H1 fails development after desk costs, SEAS-1b fails the unseen holdout broadly (winsorised `t = −2.8`), and every rule loses under one-tick stress. Four issues need correction:
+1. **Misstated SEAS-1c signal:** Both [seas-1.md:172](website/signals/seas-1.md) and [paper.tex:128](papers/seas-1/paper.tex) say "the sign since 08:50"; the coded predictor ([HOLDOUT.md:35](research/signals/SEAS-1/HOLDOUT.md), [holdout_seas1.py:67](research/signals/SEAS-1/holdout_seas1.py)) is `P(08:50)/P(prev 15:00) − 1` (previous close **to** 08:50).
+2. **Oversimplified holdout contrast:** Saying "in 2023–2026 the 10-year continued into the close while the Ultra bond reversed" ([seas-1.md:168-169](website/signals/seas-1.md), [paper.tex:124-125](papers/seas-1/paper.tex)) obscures that ZN also turned negative in 2025 (−0.045) and 2026 (−0.104), offset by larger 2023–2024 gains (+0.228, +0.133).
+3. **Missing context:** Neither paper notes TN's 2016-01-12 launch (Section 2 says "from June 2010"), stale-bar/exact-minute robustness, or that Table 1's placebo uses UB while Round 1's pre-registered placebo used ZN.
+4. **Minor wording errors:** [seas-1.md:183](website/signals/seas-1.md) says "seven contracts" (six contracts plus one basket); [paper.tex:51](papers/seas-1/paper.tex) says "that day's 15:00 price" without naming the previous trading day.
+
+## 5. Recommendation: Minor Revision
+The protocol, holdout integrity, privacy compliance, and rejection verdict are solid. Exact changes needed:
+1. Fix the four rounded values in both papers (and [FINAL.md](research/signals/SEAS-1/FINAL.md)): `+USD 196` → `+USD 195`, `+USD 172` → `+USD 171`, `−0.029` → `−0.028`, and `−0.062` → `−0.061`.
+2. Fix SEAS-1c's definition ("since 08:50" → "from the previous close to 08:50") in both papers.
+3. Update multiple-testing reporting: include Grok's 566 and Claude's 2 exploratory trials, and report the size-dependent Holm p (`0.09–0.10`) alongside `t = 3.21` (or label `0.048` as the Round-1 fixed-cost figure).
+4. Clarify method and table notes: state that Table 1's "Codex" row uses 14:30 rather than Codex's 14:29 decision clock, change Table 1's caption to "USD 3k DV01 per unit", restore the size-dependent cost sentence (and `extrapolate=True` note) in [paper.tex](papers/seas-1/paper.tex), note that validation was seen before Round 2, mention TN's 2016 launch and ZN's 2025–2026 losses, and fix "seven contracts" and [paper.tex:51](papers/seas-1/paper.tex) ("that day's").

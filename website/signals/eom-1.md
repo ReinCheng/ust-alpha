@@ -22,8 +22,8 @@ hide:
 Benchmarked bond investors extend duration when their indices rebalance at month end. We test
 whether this demand is visible and tradable in CME 10-year Treasury futures (ZN): a long position
 from 15:00 ET three trading days before the last trading day of the month to 15:00 ET on that day.
-Under a pre-registered design and four independent implementations that agree to the last digit,
-the rule earns +17.35 price basis points a month after a one-tick cost in 2010-2018 (t = 4.17,
+Under a pre-registered design and independent implementations that agree to the last digit,
+the rule earns +17.35 price basis points a month after one tick plus USD 2.50 in 2010-2018 (t = 4.17,
 103 months) and +15.85 in 2019-2022 (t = 1.90). On a holdout window no researcher saw (July 2022
 to October 2026) it stays positive, +5.94 a month, but with t = 0.88, below the pre-registered bar
 for *validated*. The same hold ending on other days of the month earns nothing, and in the holdout
@@ -105,10 +105,13 @@ of one tick plus USD 2.50. Price basis points a month; Newey-West t in parenthes
 | Validation 2019-22 | 41 | +17.24 (2.06) | +15.85 (1.90) | +2.52 | 56% |
 | Holdout 2022-26 | 52 | +7.57 (1.12) | **+5.94 (0.88)** | +0.94 | 56% |
 
-Round 1 under the literal rule gave identical numbers from three researchers; after the review
+Round 1 under the literal rule gave identical numbers from three researchers (99 months, +16.01,
+t 3.70: the literal rule could not price 19 months); after the review
 fixed the contract rule for first-notice months, round 2 gave identical numbers again (+17.352,
 t 4.175, 103 months). The gain lands on the second-to-last and last trading day (Figure 1); the
-days around them are noise, and nothing is given back at the start of the next month.
+days around them are noise. Whether any of it is given back is unsettled: Claude's study finds
+nothing over the first three days of the next month (−0.6 gross), while Codex and Grok find about
+−9 to −10 price bps (t −1.5 to −1.8).
 
 <figure markdown>
 ![Mean ZN return by trading day around month end](../figures/eom-1/claude/profile_eom1.png)
@@ -139,7 +142,8 @@ sizes are private.</p>
 
 **Placebo.** The same three-day hold ending on any other day of the month earns +1.0 price bps in
 development (t 0.3), −6.1 in validation (t −1.4) and −10.6 in the holdout (t −3.1). In the
-2022-2023 sell-off ordinary days lost money while the month-end window still earned +7.6 gross: it
+2022-2023 sell-off ordinary days lost money while the month-end window still earned (+6.2 gross a
+month from July 2022 to December 2023, +7.6 over the whole holdout): it
 is a month-end effect, not the term premium.
 
 **Contracts and holds.** Net bp of yield a month in development, 15:00 clock:
@@ -153,7 +157,9 @@ is a month-end effect, not the term premium.
 | ZB | 0.53 | 0.97 | 2.24 | 1.94 | 2.66 |
 | UB | 0.87 | 1.29 | 2.38 | 2.03 | 2.67 |
 
-31 of the 70 cells (contracts, holds and two clocks) pass a Holm correction, all positive; the
+31 of the 70 cells (six contracts and a DV01 basket, five holds, two clocks; the Holm correction
+runs over these 70 plus four conditioners) pass, all positive; Ultra 10-year cells have about 36
+months, and February 2020 is the one validation month that could not be priced; the
 deflated Sharpe ratio (Bailey and López de Prado 2014) of the best cell is 0.97.
 
 **Stress and subsamples** (development, net price bps, t): costs of 1.5 ticks +16.7 (4.0); a 16:00
@@ -175,9 +181,14 @@ comes before the close window).
 The month-end duration bid is real, specific to the last two trading days, and cheap to trade: the
 round-trip cost is under a tenth of the development effect, and a replay of recent months against
 the displayed bid and offer at 15:00 found exactly the one-tick spread the cost model assumes.
-After publication the effect roughly halved and its holdout t fell below our bar, so the signal is
-on *watch*: it is measured every month, it is the leading candidate for paper trading, and it
-serves as a conditioner for intraday books in the last days of the month. Monthly trades cannot
+That replay also lost −9.7 price bps a month over the 11 months from December 2025, a reminder
+that the edge is an average. The effect held up in 2019-2022 (+15.85, 91% of development); on the
+holdout the point estimate is about a third of development (+5.94), with a 95% interval of roughly
+−7 to +19 that rejects neither zero nor the development mean. Its holdout t fell below our bar, so
+the signal is on *watch*. The verdict is locked to the pre-registered cost; at the desk's cost the
+holdout t is 1.07, above the bar of 1, but that later re-pricing does not upgrade it, and the ZF
+refinement does not decide the status. EOM-1 is measured every month and serves as a conditioner for
+intraday books in the last days of the month. Monthly trades cannot
 reach the desk's daily target alone; its value is as one diversifying sleeve.
 
 ## Contributions and reproducibility

@@ -29,7 +29,7 @@ USD 3k of DV01 (about 1 bp of yield a day).
    because each trade earns several basis points; but they trade 8-12 times a year, so each delivers
    at most a few hundred dollars a day and a Sharpe of 0.5-0.8 at USD 3k DV01.
 3. **Published effects decay.** Every effect we replicated was weaker after its publication date and
-   weaker again on the holdout (EOM-1 roughly halved; AUC-1b disappeared; REF-1 was the month-end
+   weaker again on the holdout (EOM-1 to about a third of development, a noisy estimate; AUC-1b disappeared; REF-1 was the month-end
    effect in disguise).
 4. **Independent replication works.** Four separate implementations agreed to the last digit on
    every headline number; disagreements exposed real bugs (calendar gaps, first-notice months,

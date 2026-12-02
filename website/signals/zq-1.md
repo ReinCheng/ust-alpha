@@ -23,7 +23,7 @@ A 30-day Fed funds future settles at 100 minus the average effective federal fun
 contract month, so the price mixes a forecast with a risk premium. Piazzesi and Swanson (2008)
 found that buying the contract and holding it to settlement earned 2.9 basis points of rate one
 month ahead and 30.7 basis points six months ahead over 1988–2005 (t from 2.7 to 3.7). We test
-that six-month long rule, and a real-time forecast using the futures rate and payroll growth, on
+that six-month long rule, and a forecast using the futures rate and payroll growth (latest-vintage payrolls), on
 CME ZQ under a pre-registered design that three implementations reproduce to the last digit. For
 contract months from December 2010 to December 2018 the long rule earns −0.50 basis points a trade
 after one tick plus USD 2.50 (t = −0.25, 97 trades). Validation, 2019 through 2022, is +1.54
@@ -81,11 +81,11 @@ contract expiring after 31 December 2022. The holdout was not read.
 On the last trading day of calendar month t, the entry price is the ZQ settlement of the contract
 for month t+6. Let P be the futures price, so the futures rate is 100 − P. The excess return in
 basis points of rate, Piazzesi and Swanson's definition, is the futures rate at entry minus the
-realized rate of the contract month:
+realized rate of the contract month, with $f$ and $\bar r$ in percent:
 
 $$
 rx^{(6)}_t = 100\,\bigl(P^{\mathrm{final}} - P^{\mathrm{entry}}_t\bigr)
-= f^{(6)}_t - \bar r .
+= 100\,\bigl(f^{(6)}_t - \bar r\bigr),
 $$
 
 Cash settlement means one cost, paid at entry. For these months the tick is 0.25 bp and USD 2.50
@@ -99,7 +99,8 @@ $$
 trade, not annualized. The contract is worth USD 41.67 per basis point.
 
 **H2** uses only contracts that have already settled. At month end t, ordinary least squares on
-every earlier trade with contract month at or before t fits
+every earlier trade with contract month strictly before t (already settled, so its realized rate is
+known) fits
 
 $$
 rx^{(6)} = a + b\, f^{(6)} + c\, \Delta \mathrm{NFP},
@@ -131,7 +132,11 @@ of rate per trade, net of one tick plus USD 2.50. Newey–West t in parentheses.
 | H2 development | 55 | +2.10 | +1.79 (0.57) | +1.87 | 65% |
 | H2 validation | 48 | −14.98 | **−15.29 (−1.11)** | −4.43 | 27% |
 
-Codex, Grok and Claude agree to the last digit. There was no second round: all three studies fail
+Codex, Grok and Claude agree to the last digit on H1; Antigravity's blind fourth study, run after
+publication, reproduces it exactly. On H2, Claude and Codex use contracts settled strictly before
+t; Grok's primary also used month t itself (whose rate is not yet published), giving 56 trades,
++1.58 (t 0.50) in development and −9.80 (t −0.62) in validation: the same rejection. There was no
+second round: all three studies fail
 the pre-holdout gates, and a refinement could not be confirmed without spending the holdout.
 
 <figure markdown>
@@ -142,10 +147,12 @@ Fed hiked faster than priced. The 2019–2020 cuts paid up to +144 bp a trade; t
 up to −134.</figcaption>
 </figure>
 
-By contract year the long rule earned small gains in 2011–2016, then −13.8 in 2017 and −12.3 in
-2018, +14.7 in 2019 and +57.1 in 2020, and −64.7 in 2022. Trades entered at the zero lower bound
-(front-month futures rate below 0.25 percent; 61 development trades) earned +3.4 bp (t 2.9).
-Trades entered otherwise earned −8.5 (t −2.2). The 2016–2018 slice, the pre-registered test
+By contract year the long rule earned small gains in 2011–2016 (except 2012, −0.98), then −13.8 in
+2017 and −12.3 in 2018, +14.7 in 2019 and +57.1 in 2020, and −64.7 in 2022. Trades entered at the
+zero lower bound (front-month futures rate below 0.25 percent; 66 development trades) earned
++3.25 bp (t 3.06); the other 31 earned −8.49 (t −2.23). (The 2010-2015 calendar slice, 61 trades,
+earned +3.42, t 2.93.) In validation the pattern reversed: zero-lower-bound entries lost −17.75 bp
+(t −1.41) and the others earned +20.82, so even the zero-lower-bound drift is not dependable. The 2016–2018 slice, the pre-registered test
 outside the zero lower bound, earned −7.14 (t −1.9).
 
 ### 4.1 The published forecast (H2) { #h2-the-published-forecast }
@@ -153,7 +160,8 @@ outside the zero lower bound, earned −7.14 (t −1.9).
 H2 earned +1.79 bp a trade in development (t 0.57, 55 trades) and **−15.29 in validation
 (t −1.11)**. It was short all twelve 2019 contracts, a year in which the long rule earned +14.7,
 and long all twelve 2022 contracts, a year in which the long rule lost 64.7. The fitted slope on
-the futures rate had turned negative while the sample sat at the zero lower bound. **Verdict:
+the futures rate turned negative once the 2017-2018 post-liftoff losses paired high futures rates
+with negative returns. **Verdict:
 rejected.** Validation net is below zero, so the holdout was not used.
 
 ## 5 Robustness
@@ -161,8 +169,12 @@ rejected.** Validation net is below zero, so the holdout was not used.
 Horizons from one to twelve months, under H1's rule, have every development t between −0.9 and
 +0.2. The paper's predictors do not restore the premium in this sample: weak payroll growth went
 with losses, the 2016–2018 slowdown during the hiking cycle, and a high futures rate did not help.
-Three-month SOFR futures, reported on the validation window only, earned +2 to +5 bp a trade, with
-t at most 0.5.
+Three-month SOFR futures, reported on the validation window only, earned between −0.6 and +15.6 bp
+a trade across studies and horizons (entry conventions differ), with t at most 0.9. The 1.5-tick
+cost stress leaves H1 at −0.62 bp (development) and +1.41 (validation); entering mid-month gives
+−0.42 and +2.91. The three studies evaluated 22-29 variants each; two development conditioners
+clear Holm at 5% (payroll weakness, with the wrong sign, and the zero-lower-bound split above), and
+the deflated Sharpe of the best cell is 0.38-0.53.
 
 The validation mean of H1, +1.54, does not fail its own gate, and one trade, June 2020, carries
 it. The median validation trade is −0.57. The development gate and the 2016–2018 gate both fire.

@@ -50,8 +50,8 @@ passed the gate, and the holdout was not read.
 The bars are the SEAS-1 extract: one-minute trades in ZT, ZF, ZN, ZB and UB, and TN from
 12~January 2016, from 7~June 2010 through 31~December 2022. A trading day trades to 15:00. The
 contract is the front, or the second from the front's first notice day. FOMC, 08:30 release and
-auction calendars are known before the session. The stress cost is one tick plus USD~2.50 on
-every leg.
+auction calendars are known before the session. The decision cost is the desk's all-in cost (private) at USD~3k DV01 per
+leg; the stress is one tick plus USD~2.50 per contract round trip on every leg.
 \begin{center}\small
 \begin{tabular}{lll}\toprule
 Window & Dates & Use\\\midrule
@@ -94,7 +94,7 @@ Researcher & Development & Validation & Gross, dev / val\\\midrule
 Claude & $-0.071$ ($-2.58$) & $-0.054$ ($-1.09$) & $+0.042$ / $+0.051$\\
 Codex & $-0.072$ ($-2.57$) & $-0.056$ ($-1.13$) & $+0.045$ / $+0.050$\\
 Antigravity & $-0.068$ ($-2.46$) & $-0.055$ ($-1.11$) & $+0.045$ / $+0.051$\\
-Grok & $-0.075$ ($-2.66$) & $-0.053$ ($-1.09$) & positive, similar\\\bottomrule
+Grok & $-0.075$ ($-2.66$) & $-0.053$ ($-1.09$) & $+0.043$ / $+0.052$\\\bottomrule
 \end{tabular}\end{table}
 
 \begin{figure}[h]\centering
@@ -106,7 +106,10 @@ line separates development from validation.}
 \end{figure}
 
 \subsection{The round-2 follow-up (CRV-1b)}
-Claude's twenty fades do not reach a development $t$ of 2.5. Antigravity's selected book was
+The round-1 review allowed smaller order sizes, so most round-2 variants were sized below the
+decision size; their results stay private. None of Claude's twenty fades reaches a development
+$t$ of 2.5 (its one USD~3k variant: $t=-0.66$, validation $t=-0.98$). Grok's row in
+Table~\ref{tab:r2} is its only USD~3k variant, not its pick. Validation had been seen in round~1. Antigravity's selected book was
 scored at a non-decision order size; those figures stay private. An independent audit matches the
 decision-size daily P\&L with a maximum absolute difference of 0.0~bp. Table~\ref{tab:r2} reports
 that audit and the other decision-size picks. None passed the gate.
@@ -119,7 +122,7 @@ Design & Window & Net ($t$) & Sharpe & USD/day & Trades\\\midrule
 Codex 5s30s, $|z|\ge 3.5$ & Dev. & $+0.0110$ ($+1.61$) & $+0.52$ & $+33.13$ & 56\\
 Codex, same & Val. & $+0.0147$ ($+0.88$) & $+0.41$ & $+44.07$ & 40\\
 Grok 2s5s10s, $L=180$ & Dev. & $+0.0124$ ($+1.12$) & $+0.39$ & $+37$ & 324\\
-Grok, same & Val. & $-0.0221$ ($-1.30$) & --- & $-66$ & 162\\
+Grok, same & Val. & $-0.0221$ ($-1.30$) & $-0.63$ & $-66$ & 162\\
 Audited book & Dev. & $+0.0345$ ($+2.15$) & $+0.80$ & $+103$ & 505\\
 Audited book & Val. & $+0.0015$ ($+0.03$) & $+0.02$ & $+5$ & 244\\\bottomrule
 \end{tabular}\end{table}
@@ -145,10 +148,11 @@ The best development $t$ in the family is 1.70, and that cell is $-0.095$ a day 
 
 The 5s10s30s fly over 15 minutes has a gross development $t$ of $+20$. About 60~percent of that
 $t$ survives a one-minute entry delay. Three legs of cost turn the cell to $t=-42.7$. Losses are
-worst on FOMC days and on 08:30 release days. Codex's best exploratory trial, a TN--UB fade on
-release mornings, has Sharpe 1.49 in development and $-0.96$ in validation, out of 4,847 trials.
-Grok declared 64 round-1 variants. For every best cell, Holm $p$ is 1.0 and the deflated Sharpe
-is 0. Both H1 kill criteria fire. No follow-up passes Amendment~2. The holdout stays clean.
+largest on FOMC days and on 08:30 release days, though no conditioner contrast is significant
+($|t|\le1.24$). Codex's best exploratory trial, a TN--UB fade on
+release mornings, has Sharpe 1.49 in development and $-0.96$ in validation, out of 4,847 round-1 trials
+(5,135 over both rounds); Antigravity logged 3,385, Grok 337 and Claude 281, plus 80 declared
+round-2 variants. Over each full search the best cell has Holm $p$ 1.0 and deflated Sharpe 0. Both H1 kill criteria fire. No follow-up passes Amendment~2. The holdout stays clean.
 
 \section{Conclusion}
 Intraday curve and butterfly dislocations do revert, by a few hundredths of a basis point a

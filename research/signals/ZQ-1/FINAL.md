@@ -29,8 +29,10 @@ development and lost 15.3 bp in validation. Codex, Grok and Claude agree to the 
 | H2 development | 55 | +2.10 | +1.79 (0.57) | +1.87 | 65% |
 | H2 validation | 48 | −14.98 | **−15.29 (−1.11)** | −4.43 | 27% |
 
-- By regime: entered at the zero lower bound (61 development trades) +3.4 bp (t 2.9); otherwise
-  −8.5 (t −2.2). By contract year: 2011-2016 small gains, 2017 −13.8 and 2018 −12.3 (hikes priced
+- By regime: entered at the zero lower bound (66 development trades) +3.25 bp (t 3.06); otherwise
+  (31) −8.49 (t −2.23); in validation the split reversed (−17.75 versus +20.82). (Corrected
+  2026-12-02 after peer review: the earlier "61 trades, +3.4, t 2.9" was the 2010-2015 calendar
+  slice.) By contract year: 2011-2016 small gains, 2017 −13.8 and 2018 −12.3 (hikes priced
   late), 2019 +14.7 and 2020 +57.1 (cuts), 2022 −64.7 (hikes).
 - Horizons 1-12 months: every development t between −0.9 and +0.2. SR3 (3-month SOFR) in
   validation: +2 to +5 bp per trade, t at most 0.5.

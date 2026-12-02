@@ -136,3 +136,9 @@ its research cost is already small next to the premium.
 ## Amendments
 
 (none yet)
+
+### Amendment (2026-12-02, after peer review, no result changes)
+H2's "contract month ≤ t" is read as **strictly before t**: month t's average rate is not published
+at its own month end, so including it would look ahead. Claude's and Codex's studies already did
+this; Grok's literal reading (≤ t) is reported beside them and gives the same rejection. The payroll
+series is the latest vintage, so H2 is not strictly a real-time forecast.

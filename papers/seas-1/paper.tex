@@ -46,9 +46,9 @@ implement the study.
 
 \section{Data}
 We use CME Globex one-minute trade bars for the front and second contract of ZT, ZF, ZN, TN, ZB
-and UB from June 2010. The price at a clock is the close of the last one-minute bar that starts
+and UB from June 2010 (TN from its launch on 12 January 2016). The price at a clock is the close of the last one-minute bar that starts
 before that clock. A trading day trades to at least 14:59. The contract is the session's front,
-or the second once the front's first notice day has arrived. The previous close is that day's
+or the second once the front's first notice day has arrived. The previous close is the previous trading day's
 15:00 price in today's contract. The decision cost is the desk's all-in cost for two orders. The
 stress is one tick plus USD~2.50.
 \begin{center}\small
@@ -83,20 +83,20 @@ $t\ge 1.5$, otherwise \emph{watch}.
 
 \section{Results}
 Table~\ref{tab:main} is the desk-cost view. H1's holdout row is context: the rule had already
-failed development. In dollars at USD~3k DV01, SEAS-1b earned about $+$USD~196 a day in
-development, $+$USD~132 in validation and $-$USD~111 in the holdout. H1's holdout was $+$USD~172
+failed development. In dollars at USD~3k DV01, SEAS-1b earned about $+$USD~195 a day in
+development, $+$USD~132 in validation and $-$USD~111 in the holdout. H1's holdout was $+$USD~171
 a day. SEAS-1c stayed at $+$USD~34 a day.
 
 \begin{table}[h]\centering\small
-\caption{Desk-cost view at USD 3k DV01 per order. Basis points of yield per day; Newey--West $t$
+\caption{Desk-cost view per unit of USD 3k DV01 (a sized rule's cost is taken at its order size); the Codex row uses the common 14:30 clock (Codex's own 14:29 clock: $+0.055$, $t=3.02$). Basis points of yield per day; Newey--West $t$
 in parentheses. The last column is the holdout at one tick plus USD 2.50.}\label{tab:main}
 \begin{tabular}{lrrrr}\toprule
 Rule & Dev. & Val. & Holdout & One tick\\\midrule
 H1: ZN, sign & $+0.009$ (0.42) & $+0.015$ (0.43) & $+0.057$ (1.81) & $-0.146$ ($-4.6$)\\
 SEAS-1b: UB, sized & $+0.065$ (3.21) & $+0.044$ (1.05) & $-0.037$ ($-1.76$) & $-0.112$ ($-5.2$)\\
 Codex: UB, skip FOMC & $+0.049$ (2.84) & $+0.038$ (1.06) & $-0.053$ ($-2.98$) & $-0.150$ ($-8.3$)\\
-SEAS-1c: TN, 5 minutes & $+0.023$ (3.42) & $+0.044$ (3.62) & $+0.011$ (1.38) & $-0.029$ ($-3.5$)\\
-Placebo: UB, 11:00 & $-0.029$ ($-1.60$) & $-0.062$ ($-1.83$) & $-0.076$ ($-2.78$) & $-0.176$ ($-6.4$)\\\bottomrule
+SEAS-1c: TN, 5 minutes & $+0.023$ (3.42) & $+0.044$ (3.62) & $+0.011$ (1.38) & $-0.028$ ($-3.5$)\\
+Placebo: UB, 11:00 & $-0.029$ ($-1.60$) & $-0.061$ ($-1.83$) & $-0.076$ ($-2.78$) & $-0.176$ ($-6.4$)\\\bottomrule
 \end{tabular}\end{table}
 
 Round~1 rejected H1 in all three studies. Claude's copy records a ZN gross mean of $+0.062$~bp a
@@ -121,19 +121,22 @@ and $-0.036$ ($-1.72$). The follow-up is rejected.
 The same positions, closed at 14:55, earned $+0.016$ ($t=0.89$) in development, $-0.037$ in
 validation and $-0.058$ on the holdout. The 14:55--15:00 slice alone earned $+0.009$, $+0.039$ and
 $-0.019$. About three quarters of the development net sat in the last five minutes. These two
-slices are not an additive split of the half-hour trade. In 2023--2026 the 10-year continued into
-the close while the Ultra bond reversed.
+slices are not an additive split of the half-hour trade. In the holdout the 10-year still continued into the close on
+balance (2023 $+0.228$, 2024 $+0.133$) but lost in 2025 ($-0.045$) and 2026 ($-0.104$), while the
+Ultra bond reversed throughout.
 
 SEAS-1c trades TN from 14:55 to 15:00 when the sign since the previous close agrees with the sign
-since 08:50 and the move is at least one trailing standard deviation. Holdout net is $+0.011$
-($t=1.38$) and the one-tick stress is $-0.029$ ($t=-3.5$). It is a candidate for a new
+from the previous close to 08:50 and the move is at least one trailing standard deviation. Holdout net is $+0.011$
+($t=1.38$) and the one-tick stress is $-0.028$ ($t=-3.5$). It is a candidate for a new
 pre-registration. It is not a validated signal.
 
 \section{Robustness}
 On ZN, 69 development FOMC statement days earned $+0.88$~bp and the other 2,072 days earned
-$-0.02$ (Welch $t=2.6$). The registered family is 126 cells. The best cell had a Holm $p$ of 0.05.
-Across all trials its deflated Sharpe is near zero. Codex logged 8,598 exploratory rules, and the
-three researchers declared 52 follow-ups. H1 fails the development bar ($+0.009$, $t=0.42$).
+$-0.02$ (Welch $t=2.6$). The registered family is 126 cells. The best cell had a Holm $p$ of 0.048 at the
+round-1 fixed cost ($t=3.37$) and 0.09--0.10 at the size-dependent desk cost ($t=3.21$). Across all
+trials its deflated Sharpe is near zero. Codex logged 8,598 exploratory rules, Grok 566 and Claude 2,
+and the three researchers declared 52 follow-ups. Validation had been seen in round 1, so only the
+holdout was unseen for the round-2 pick. H1 fails the development bar ($+0.009$, $t=0.42$).
 SEAS-1b passes the gate into the holdout and then fails it.
 
 \section{Conclusion}

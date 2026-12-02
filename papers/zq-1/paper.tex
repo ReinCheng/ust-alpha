@@ -20,8 +20,8 @@ A 30-day Fed funds future settles at 100 minus the average effective federal fun
 contract month, so the price mixes a forecast with a risk premium. Piazzesi and Swanson (2008)
 found that buying the contract and holding it to settlement earned 2.9 basis points of rate one
 month ahead and 30.7 basis points six months ahead over 1988--2005 ($t$ from 2.7 to 3.7). We test
-that six-month long rule, and a real-time forecast using the futures rate and payroll growth, on
-CME ZQ under a pre-registered design that three implementations reproduce to the last digit. For
+that six-month long rule, and a forecast using the futures rate and payroll growth (latest-vintage payrolls), on
+CME ZQ under a pre-registered design whose H1 four implementations reproduce to the last digit. For
 contract months from December 2010 to December 2018 the long rule earns $-0.50$ basis points a
 trade after one tick plus USD~2.50 ($t=-0.25$, 97 trades). Validation, 2019 through 2022, is
 $+1.54$ ($t=0.09$), and 2016--2018, outside the zero lower bound, earns $-7.14$. The forecast
@@ -68,10 +68,10 @@ The extract removes every settlement after 30~December 2022. The holdout was not
 \section{Method}
 On the last trading day of month $t$ the entry is the ZQ settlement of the contract for month
 $t+6$. The excess return in basis points of rate is the futures rate at entry minus the realized
-rate of the contract month,
+rate of the contract month ($f$ and $\bar r$ in percent),
 \begin{equation}
 rx^{(6)}_t = 100\,\bigl(P^{\mathrm{final}} - P^{\mathrm{entry}}_t\bigr)
-= f^{(6)}_t - \bar r .
+= 100\,\bigl(f^{(6)}_t - \bar r\bigr),
 \end{equation}
 Cash settlement means one cost, paid at entry. For these months the tick is 0.25~bp and USD~2.50
 is 0.06~bp, so $c_t = 0.31$~bp and $rx^{\mathrm{net}}_t = rx^{(6)}_t - c_t$. H1 is long one
@@ -113,23 +113,28 @@ points a month. In 2017--2018 the Fed hiked faster than priced. The 2019--2020 c
 $+144$~bp a trade; the 2022 hikes lost up to $-134$.}\label{fig:trades}
 \end{figure}
 
-By contract year the long rule earned small gains in 2011--2016, then $-13.8$ in 2017 and $-12.3$
-in 2018, $+14.7$ in 2019 and $+57.1$ in 2020, and $-64.7$ in 2022. Trades entered at the zero
-lower bound (61 development trades) earned $+3.4$~bp ($t=2.9$). Trades entered otherwise earned
-$-8.5$ ($t=-2.2$). The 2016--2018 slice earned $-7.14$ ($t=-1.9$).
+By contract year the long rule earned small gains in 2011--2016 (except 2012, $-0.98$), then
+$-13.8$ in 2017 and $-12.3$ in 2018, $+14.7$ in 2019 and $+57.1$ in 2020, and $-64.7$ in 2022.
+Trades entered at the zero lower bound (66 development trades) earned $+3.25$~bp ($t=3.06$); the
+other 31 earned $-8.49$ ($t=-2.23$). In validation this reversed (zero lower bound $-17.75$,
+otherwise $+20.82$). The 2016--2018 slice earned $-7.14$ ($t=-1.9$).
 
 \subsection{The published forecast (H2)}
 H2 earned $+1.79$~bp a trade in development ($t=0.57$, 55 trades) and $-15.29$ in validation
 ($t=-1.11$). It was short all twelve 2019 contracts, a year in which the long rule earned $+14.7$,
 and long all twelve 2022 contracts, a year in which the long rule lost 64.7. The fitted slope on
-the futures rate had turned negative at the zero lower bound. Validation net is below zero, so
+the futures rate turned negative once the 2017--2018 post-liftoff losses paired high futures
+rates with negative returns. Grok's primary H2, which also used the unsettled month $t$, gives
+$+1.58$ and $-9.80$: the same rejection. Validation net is below zero, so
 H2 is rejected and the holdout was not used.
 
 \section{Robustness}
 Horizons from one to twelve months have every development $t$ between $-0.9$ and $+0.2$. Weak
 payroll growth went with losses in the 2016--2018 hiking cycle, and a high futures rate did not
-help. Three-month SOFR futures, on the validation window only, earned $+2$ to $+5$~bp a trade,
-with $t$ at most 0.5. The H1 validation mean of $+1.54$ does not fail its own gate; one trade,
+help. Three-month SOFR futures, on the validation window only, earned between $-0.6$ and $+15.6$~bp a
+trade across studies and horizons, with $t$ at most 0.9. The 1.5-tick stress leaves H1 at $-0.62$
+(development) and $+1.41$ (validation); 22--29 variants were evaluated per study, and the best
+cell's deflated Sharpe is 0.38--0.53. The H1 validation mean of $+1.54$ does not fail its own gate; one trade,
 June 2020, carries it, and the median validation trade is $-0.57$. Development and the 2016--2018
 gate both fire. The holdout stays clean.
 

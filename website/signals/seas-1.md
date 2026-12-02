@@ -55,7 +55,7 @@ literature searches only.
 ## 2 Data
 
 CME Globex one-minute trade bars for the front and second contract of ZT, ZF, ZN, TN, ZB and UB,
-from June 2010. The price at a clock is the close of the last one-minute bar that starts before
+from June 2010 (TN from its launch on 12 January 2016). The price at a clock is the close of the last one-minute bar that starts before
 that clock. A trading day is a regular session with a bar at or after 14:59 on its own date;
 early closes and holiday half sessions are out. The contract is the session's front, or the
 second once the front's first notice day has arrived. The previous close is the previous trading
@@ -110,21 +110,23 @@ holdout that is reached, reject if net is not positive, *validated* if t ≥ 1.5
 
 ## 4 Results
 
-<p class="tbl-caption"><b>Table 1.</b> Desk-cost view at USD 3k DV01 per order. Basis points of
-yield per trading day; Newey–West t in parentheses. The last column is the holdout at one tick
-plus USD 2.50.</p>
+<p class="tbl-caption"><b>Table 1.</b> Desk-cost view per unit of USD 3k DV01 (a sized rule's
+weight scales the order, and its cost is taken at that order size). Basis points of yield per
+trading day; Newey–West t in parentheses. The last column is the holdout at one tick plus USD 2.50.
+The Codex row is recomputed at the common 14:30 clock; Codex's own 14:29 decision gives +0.055
+(3.02) and +0.041 (1.13).</p>
 
 | Rule | Development 2010–2018 | Validation 2019–2022 | Holdout 2023–2026 | Holdout, one tick |
 |---|---|---|---|---|
 | H1: ZN, sign, 14:30 to 15:00 | +0.009 (0.42) | +0.015 (0.43) | +0.057 (1.81) | −0.146 (−4.6) |
 | SEAS-1b: UB, sized, 14:30 to 15:00 | **+0.065 (3.21)** | +0.044 (1.05) | **−0.037 (−1.76)** | −0.112 (−5.2) |
 | Codex: UB, sign, scheduled FOMC skipped | +0.049 (2.84) | +0.038 (1.06) | −0.053 (−2.98) | −0.150 (−8.3) |
-| SEAS-1c: TN, 14:55 to 15:00, filtered | +0.023 (3.42) | +0.044 (3.62) | +0.011 (1.38) | −0.029 (−3.5) |
-| Placebo: UB, sign, 11:00 to 11:30 | −0.029 (−1.60) | −0.062 (−1.83) | −0.076 (−2.78) | −0.176 (−6.4) |
+| SEAS-1c: TN, 14:55 to 15:00, filtered | +0.023 (3.42) | +0.044 (3.62) | +0.011 (1.38) | −0.028 (−3.5) |
+| Placebo: UB, sign, 11:00 to 11:30 | −0.029 (−1.60) | −0.061 (−1.83) | −0.076 (−2.78) | −0.176 (−6.4) |
 
 H1's holdout row is context. The rule had already failed development, so it did not decide the
-study. In dollars at USD 3k DV01, SEAS-1b earned about +USD 196 a day in development, +USD 132 in
-validation and −USD 111 in the holdout. H1's holdout was +USD 172 a day. SEAS-1c, an exploratory
+study. In dollars at USD 3k DV01, SEAS-1b earned about +USD 195 a day in development, +USD 132 in
+validation and −USD 111 in the holdout. H1's holdout was +USD 171 a day. SEAS-1c, an exploratory
 five-minute rule, stayed at +USD 34 a day (t 1.38).
 
 Round 1 rejected H1 in all three studies. Claude's copy records a ZN gross mean of +0.062 bp a
@@ -165,13 +167,14 @@ of the 14:30–15:00 trade.</p>
 | Signal from 14:29, fill at 14:30 | +0.067 (3.27) | +0.045 (1.06) | −0.036 (−1.72) | −0.111 (−5.2) |
 
 About three quarters of the Ultra bond's development net sat in the last five minutes: the same
-positions, closed at 14:55, earned +0.016. In 2023–2026 the 10-year continued into the close
-while the Ultra bond reversed.
+positions, closed at 14:55, earned +0.016. In the holdout the 10-year still continued into the close
+on balance (2023 +0.228, 2024 +0.133 bp a day), but it too lost in 2025 (−0.045) and 2026 (−0.104),
+while the Ultra bond reversed throughout.
 
 **SEAS-1c**, Codex's exploratory rule, trades the 10-year ultra (TN) from 14:55 to 15:00 when the
-sign since the previous close agrees with the sign since 08:50 and the 14:55 move is at least one
+sign since the previous close agrees with the sign from the previous close to 08:50 and the 14:55 move is at least one
 trailing standard deviation. It stayed positive on the holdout (+0.011, t 1.38) and failed the
-one-tick stress (−0.029, t −3.5). A positive holdout at this t makes it a candidate for its own
+one-tick stress (−0.028, t −3.5). A positive holdout at this t makes it a candidate for its own
 pre-registration, with quotes. It is not a validated signal.
 
 ## 5 Robustness
@@ -180,11 +183,13 @@ On ZN, almost all of the development net came on FOMC statement days: +0.88 bp o
 −0.02 on the other 2,072 days (Welch t 2.6). The statement is at 14:00, inside the signal window,
 and the press conference falls inside the traded half hour.
 
-The registered family is 126 cells: seven contracts, three predictors, three windows and two
-sizing rules, plus five conditioners. The best cell inside that family, the sized Ultra bond, had
-a Holm p of 0.05. Across all trials its deflated Sharpe is near zero. Codex logged 8,598
-exploratory rules, and the three researchers declared 52 follow-ups (16, 20 and 16). Every trial
-is counted.
+The registered family is 126 cells: six contracts and a DV01 basket, three predictors, three
+windows and two sizing rules, plus five conditioners. The best cell inside that family, the sized
+Ultra bond, had a Holm p of 0.048 at the round-1 fixed cost (t 3.37); at the size-dependent desk
+cost of Table 1 (t 3.21) it is 0.09-0.10. Across all trials its deflated Sharpe is near zero. Codex
+logged 8,598 exploratory rules, Grok 566 and Claude 2, and the three researchers declared 52
+follow-ups (16, 20 and 16). The 2019-2022 validation results of the registered family had been seen
+in round 1, so validation was not unseen for the round-2 pick; only the holdout was.
 
 | # | Kill criterion | Outcome |
 |---|---|---|

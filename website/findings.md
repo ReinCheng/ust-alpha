@@ -52,7 +52,7 @@ Holdout figures are net of the desk's cost at USD 3k DV01 per order unless marke
    basis points per trade, far more than the round trip, but trade 8-12 times a year; each delivers
    a few hundred dollars a day at USD 3k DV01 and an annual Sharpe of 0.5-0.8.
 3. **Published effects decay.** Every effect we replicated was weaker after its publication date and
-   weaker again on the holdout: EOM-1 roughly halved, AUC-1b disappeared, and REF-1 turned out to be
+   weaker again on the holdout: EOM-1 fell to about a third of its development mean (a noisy estimate), AUC-1b disappeared, and REF-1 turned out to be
    the month-end effect in disguise.
 4. **Independent replication works.** Separate implementations agreed to the last digit on every
    headline number; where they disagreed, the cause was a real bug (calendar gaps, first-notice

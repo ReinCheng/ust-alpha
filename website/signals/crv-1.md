@@ -115,7 +115,7 @@ basis points of yield and Newey–West t. Gross is per trade, development / vali
 | Claude | −0.071 (−2.58) | −0.054 (−1.09) | +0.042 / +0.051 |
 | Codex | −0.072 (−2.57) | −0.056 (−1.13) | +0.045 / +0.050 |
 | Antigravity | −0.068 (−2.46) | −0.055 (−1.11) | +0.045 / +0.051 |
-| Grok | −0.075 (−2.66) | −0.053 (−1.09) | positive, similar |
+| Grok | −0.075 (−2.66) | −0.053 (−1.09) | +0.043 / +0.052 |
 
 The four studies agree to the second decimal. The published summary is about 1.5 trades a day,
 about −USD 215 a day in development and −USD 165 in validation. Claude counts 1.47 and 1.37
@@ -134,8 +134,12 @@ cost, falls; the dashed line separates development from validation.</figcaption>
 
 Each researcher declared at most twenty variants on development only. The gate is a development
 daily-net t of at least 2.5 and a positive validation mean, at the desk cost, with each leg at
-its decision DV01. Claude's twenty fades, longer lookbacks and news days skipped, do not reach
-that t. The holdout stays unread.
+its decision DV01. The round-1 review allowed smaller order sizes, so most round-2 variants (19 of Claude's 20, 19
+of Grok's, all 20 of Antigravity's) were sized below the decision size; their
+results stay private and only USD 3k results are shown here. None of Claude's twenty fades reaches
+that t (its one USD 3k variant: development t −0.66, validation t −0.98). All four researchers had
+seen the 2019-2022 validation results in round 1, so validation was not unseen for any round-2
+pick. The holdout stays unread.
 
 Antigravity's selected book was scored at a non-decision order size. Those figures stay private.
 An independent re-implementation matches the signals, the trade times and the decision-size
@@ -143,14 +147,15 @@ daily P&amp;L with a maximum absolute difference of 0.0 bp. At USD 3k DV01 per w
 on a fly belly, the book fails the gate.
 
 <p class="tbl-caption"><b>Table 2.</b> Round-2 designs at the decision size, USD 3k DV01 per leg
-(USD 6k on a fly belly). Daily net basis points of yield. None passed Amendment 2.</p>
+(USD 6k on a fly belly). Daily net basis points of yield. None passed Amendment 2. Grok's row is
+its only variant at the decision size, not its development pick (which was sized below it).</p>
 
 | Design | Window | Daily net (t) | Sharpe | USD a day | Trades |
 |---|---|---:|---:|---:|---:|
 | Codex: 5s30s, \|z\| ≥ 3.5, 15-minute confirm, exit 15:00 | Development | +0.0110 (+1.61) | +0.52 | +33.13 | 56 |
 | Codex, same rule | Validation | +0.0147 (+0.88) | +0.41 | +44.07 | 40 |
 | Grok: 2s5s10s, L 180, \|z\| ≥ 2.5, exit 15:00 | Development | +0.0124 (+1.12) | +0.39 | +37 | 324 |
-| Grok, same rule | Validation | −0.0221 (−1.30) | — | −66 | 162 |
+| Grok, same rule | Validation | −0.0221 (−1.30) | −0.63 | −66 | 162 |
 | Audit of the three-structure book | Development | +0.0345 (+2.15) | +0.80 | +103 | 505 |
 | Audit, same book | Validation | +0.0015 (+0.03) | +0.02 | +5 | 244 |
 
@@ -180,13 +185,18 @@ deflated Sharpe is 0.
 Butterflies revert hardest before costs. The 5s10s30s fly over 15 minutes has a gross
 development t of +20. About 60 percent of that t survives a one-minute delay of the entry, so
 the rest is consistent with bid-ask bounce. Three legs of cost turn the same cell to t −42.7.
-The loss is worst on FOMC days and on 08:30 release days, when the curve moves for a reason.
+The loss is largest on FOMC days and on 08:30 release days, when the curve moves for a reason,
+but no conditioner contrast is statistically significant (|t| ≤ 1.24 in every study).
 
-The searches are large and the correction is decisive. Codex logged 4,847 exploratory trials.
+The searches are large and the correction is decisive. Codex logged 4,847 exploratory trials in
+round 1 (5,135 development hypotheses over both rounds), Antigravity 3,385, Grok 337 and Claude
+281, plus 80 declared round-2 variants.
 The best of them, a TN–UB fade on release mornings, has Sharpe 1.49 in development and −0.96 in
 validation. Grok declared 64 variants in round 1. Antigravity's curvature portfolios were
-profitable in 2010–2015 and in 2020, and broke in the 2021–2022 hiking cycle. For every best
-cell, Holm p is 1.0 and the deflated Sharpe is 0.
+profitable in 2010–2015 and in 2020, and broke in the 2021–2022 hiking cycle. Over each
+full search the best cell has Holm p 1.0 and deflated Sharpe 0; within the 20-variant round-2 sets
+the best are less extreme (Grok's pick Holm p 0.65, deflated Sharpe 0.41; Codex's 0.35), and none
+passes the gate.
 
 | # | Kill criterion | Outcome |
 |---|---|---|

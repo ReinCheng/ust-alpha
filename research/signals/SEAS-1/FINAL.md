@@ -35,12 +35,12 @@ but small (+USD 34 a day, t 1.38).
 | SEAS-1b with one minute of latency | +0.067 (3.27) | +0.045 (1.06) | −0.036 (−1.72) | −0.111 (−5.2) |
 | SEAS-1b positions, exit 14:55 | +0.016 (0.89) | −0.037 (−0.99) | −0.058 (−2.71) | −0.133 (−6.1) |
 | SEAS-1b positions, 14:55 → 15:00 only | +0.009 (0.99) | +0.039 (1.40) | −0.019 (−1.88) | −0.094 (−8.9) |
-| SEAS-1c: TN, 14:55 → 15:00, filtered (exploratory) | +0.023 (3.42) | +0.044 (3.62) | +0.011 (1.38) | −0.029 (−3.5) |
-| Placebo: UB, sign, 11:00 → 11:30 | −0.029 (−1.60) | −0.062 (−1.83) | −0.076 (−2.78) | −0.176 (−6.4) |
+| SEAS-1c: TN, 14:55 → 15:00, filtered (exploratory) | +0.023 (3.42) | +0.044 (3.62) | +0.011 (1.38) | −0.028 (−3.5) |
+| Placebo: UB, sign, 11:00 → 11:30 | −0.029 (−1.60) | −0.061 (−1.83) | −0.076 (−2.78) | −0.176 (−6.4) |
 
 - SEAS-1b by holdout year: 2023 +0.046, 2024 +0.030, 2025 −0.101, 2026 −0.134 bp a day. The
   median day is −0.021, the 5% winsorised mean −0.034 (t −2.8); no single day explains the loss.
-- H1 (ZN) was positive in the holdout (+USD 172 a day, t 1.81), but it had been rejected on
+- H1 (ZN) was positive in the holdout (+USD 171 a day, t 1.81), but it had been rejected on
   development and the momentum's sign and size move between contracts and years: in 2023-2026 the
   10-year continued into the close while the Ultra bond reversed. That instability is the finding.
 
