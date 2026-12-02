@@ -1,81 +1,114 @@
 # CRV-1 · Intraday curve and butterfly mean reversion
 
-**Reject H1.** Fading the 2s10s move earned about **$213/day gross** in development and **$212/day gross** in validation. At desk cost it lost **$217/day** and **$168/day** on $3,000 DV01 per leg. The development-selected TN–UB variant reached **1.49 Sharpe** and **+$53/day** at its $1,000 base size, then fell to **−0.96 Sharpe** and **−$53/day** in validation. No result supports the desk’s combined target of a 2–3 Sharpe and $3,000/day.
+## Round 2
 
-## Registered implementation
+**Reject H1.** The 2s10s fade lost money at desk cost in both windows. The development-selected CRV-1b rule, a 5s30s fade after a partial retracement, earned **+$33/day in development and +$44/day in validation**. It missed the Amendment 2 gate and delivered annual Sharpe **0.52 / 0.41**, below the desk's 2–3 target.
 
-- The regular-session rule admits 2,142 development dates and 1,001 validation dates. Use the previous-session-volume front contract, or the second from the front’s first notice day. I used the prior-month business-day proxy from SEAS-1, including Good Friday and US federal holidays. The join uses both instrument ID and symbol. Intraday signals and trades stay in that date’s selected contracts. [SEAS-1 conventions](../../SEAS-1/README.md) · [OFI-1 conventions](../../OFI-1/README.md)
-- At decision time `t`, the last completed trade bar provides each leg’s mark. The H1 move is the sum of the long ZN and short ZT price returns in price bp divided by their fixed durations. Divide by the pooled sample standard deviation at eligible decision clocks over the previous 20 trading dates with at least ten dates observed. The numerator is the uncentered 60-minute move. With no opening bar in a required leg, the simulated package stays flat at that clock. An exit uses the deadline minute’s open, with the last completed close as its fallback.
-- I treated 08:35 and 14:55 ET as inclusive, and the scheduled FOMC entry block of 13:59–14:30 as inclusive. Positions open when the block begins keep their exit clocks. Fixed 60-minute holds may exit after 15:00, up to 15:55. There were 327 such H1 trades in development and 103 in validation. I separately checked the same-clock scaling interpretation and keeping the full 60-minute hold while restricting entries to exits by 15:00. [CRV-1 pre-registration](../README.md) · [Prior-study review C1–C4](../../SEAS-1/review_r1.md)
-- I charged two orders at each leg’s own DV01. The registered fly uses $6,000 at the belly and $3,000 at each wing. Stress is a dated tick plus $2.50 per contract round trip on each leg, converted using the entry price and fixed duration. Flats count as zero. Newey–West uses Bartlett weights with 7 daily lags in development and 6 in validation for H1. Sharpe uses daily P&L and √252.
+### Changes from Round 1
 
-## H1 economics and kill decision
+- **C1** The inclusive 13:59–14:30 ET block on scheduled FOMC days applies to both the decision and the entry. A 13:58 decision can therefore enter at 13:58, and its delayed fill at 13:59 is blocked. The same decision clocks are excluded from the trailing scale on scheduled FOMC dates. Existing positions keep their exit deadlines.
+- **C2** Base entry uses joint leg opens at the start of the minute immediately following the completed decision bar. The delay check enters one minute later at the same exit deadline. It reruns the entry schedule with the delayed joint-open requirement. Both H1 and its random-day placebo have the delay check.
+- **C3** Each leg pays the desk's all-in round trip at its own order DV01. Every new test uses USD 3,000 per curve leg or fly wing and USD 6,000 on a fly belly. The stress charges one dated tick plus USD 2.50 per contract round trip on every leg. Historical size exhibits were moved to a restricted local archive.
+- **C4** Strategy tests are one-sided for positive development desk net. The five H1 event and volatility contrasts and the H1-minus-placebo contrasts are two-sided. Holm and the Deflated Sharpe Ratio use the complete development search. CRV-1b also has a 20-test correction that includes its delay checks.
+- The runner now reproduces the registered H1, its controls and the declared same-session follow-up. The trial ledger preserves Round 1 history and records all new trials. The historical tests enter only the multiplicity adjustment. [Pre-registration](../README.md) · [Round 1 review and conventions](../review_r1.md)
 
-| Window | Trades | Trades/day | Cost basis | Yield bp/trade | Yield bp/day | USD/day | NW t | Annual Sharpe | Trade hit rate |
-|---|---:|---:|---|---:|---:|---:|---:|---:|---:|
-| Development | 3,403 | 1.589 | Gross | +0.0448 | +0.0711 | +213.40 | +2.55 | +0.87 | 53.0% |
-| Development | 3,403 | 1.589 | Desk | −0.0454 | −0.0722 | −216.60 | −2.57 | −0.88 | 49.0% |
-| Development | 3,403 | 1.589 | One tick | −0.6191 | −0.9836 | −2,950.72 | −25.35 | −10.06 | 21.3% |
-| Validation | 1,403 | 1.402 | Gross | +0.0504 | +0.0706 | +211.83 | +1.46 | +0.75 | 50.5% |
-| Validation | 1,403 | 1.402 | Desk | −0.0398 | −0.0558 | −167.53 | −1.13 | −0.60 | 46.3% |
-| Validation | 1,403 | 1.402 | One tick | −0.4243 | −0.5947 | −1,784.05 | −10.00 | −5.96 | 26.7% |
+### Part A · H1
 
-Kill criterion 1 triggers. Development net is negative and its 95% HAC interval is **−0.1272 to −0.0172 bp/day**. Descriptive validation net also falls below the positive-mean requirement, with a 95% interval of **−0.1529 to +0.0412 bp/day**. The ordered gates therefore stop in development. The owner-only 2023–2026 holdout was absent from the extract and went unused.
+Fade the 60-minute move in long ZN / short ZT when its absolute z-score reaches 2. Decisions run 08:35–14:55 ET inclusive. The deadline is 60 minutes after the decision, so 327 development and 103 validation base trades exited after 15:00. Use the deadline-minute open per leg or its last close from a bar starting strictly before that deadline. The first-notice roll rule and same-session contracts are inherited from Round 1.
 
-| H1 concentration | Desk median USD/day | Desk 5% winsorized USD/day | Desk top-five share of positive-day P&L | Desk USD/day after removing those five |
-|---|---:|---:|---:|---:|
-| Development | 0 | −211 | 4.7% | −266 |
-| Validation | 0 | −206 | 11.9% | −294 |
+The development window has 2,142 regular sessions (2010-06-07 through 2018-12-31) and validation has 1,001 (2019-01-01 through 2022-12-31). Daily means include flat sessions at zero. Newey–West uses Bartlett weights with seven and six daily lags respectively. Sharpe uses daily sample volatility and √252. The USD figures use the USD 3,000 base DV01 unit.
 
-Only 2011, 2012 and 2022 had positive annual desk averages. In validation, 2022 earned +$621/day at desk cost and the other three years ran from −$509 to −$305/day. Every year lost at one tick. Full gross, desk and stress statistics, confidence intervals, tail dates and yearly results are in the machine-readable output. [Results](results.json)
+| Window | Entry | Trades (per day) | Cost | Net bp/trade | Net bp/day | USD/day | NW t | Annual Sharpe |
+|---|---|---:|---|---:|---:|---:|---:|---:|
+| Development | Base | 3,403 (1.589) | Desk | −0.0454 | −0.0722 | −216.60 | −2.57 | −0.88 |
+| Development | Base | 3,403 (1.589) | One tick | −0.6191 | −0.9836 | −2,950.72 | −25.35 | −10.06 |
+| Development | +1 min | 3,390 (1.583) | Desk | −0.0618 | −0.0979 | −293.64 | −3.64 | −1.22 |
+| Development | +1 min | 3,390 (1.583) | One tick | −0.6355 | −1.0058 | −3,017.33 | −26.30 | −10.49 |
+| Validation | Base | 1,403 (1.402) | Desk | −0.0398 | −0.0558 | −167.53 | −1.13 | −0.60 |
+| Validation | Base | 1,403 (1.402) | One tick | −0.4243 | −0.5947 | −1,784.05 | −10.00 | −5.96 |
+| Validation | +1 min | 1,402 (1.401) | Desk | −0.0376 | −0.0527 | −157.97 | −1.09 | −0.58 |
+| Validation | +1 min | 1,402 (1.401) | One tick | −0.4221 | −0.5912 | −1,773.55 | −10.10 | −6.05 |
 
-The exact-minute diagnostic keeps the original schedule and scores only trades with fresh signal endpoints and exact opens on exit. It retains 2,401 development trades and 1,329 validation trades, with desk means of **−$212/−$125 per day** and one-tick means of **−$2,142/−$1,657**. The development gross mean falls to **+$92/day** (t **1.19**). Delaying entry by one minute at the original exit deadline gives desk means of **−$294/−$158** and one-tick means of **−$3,017/−$1,774**. Restricting exits to 15:00 or earlier gives desk means of **−$167/−$131**. Switching to same-clock standardization gives **−$296/−$477**. Both alternatives also lose in every window at one tick.
+The base H1 results reproduce Round 1. Gross P&L was +0.0448 bp/trade in development and +0.0504 in validation. The delay changes those figures to +0.0284 and +0.0526. Desk hit rates were 49.0% and 46.3% at base entry. The delay shares 2,953 development and 1,377 validation decision clocks with the base fills. The fresh-signal, exact-exit check kept 2,401 and 1,329 trades on the base schedule and had negative desk means in both windows. Yearly results, hit rates and the precise-mark checks are in the JSON. [H1 results](results.json)
 
-## Placebo, conditioners and registered family
+- **Development, kill 1 triggered.** The desk-net mean is −0.0722 bp/day with NW t −2.57. The 95% HAC interval is [−0.1272, −0.0172] bp/day.
+- **Validation, kill 2 not reached.** The descriptive desk-net mean is −0.0558 bp/day, below the positive-mean requirement. Its 95% HAC interval is [−0.1529, +0.0412] bp/day.
+- **Holdout, kill 3 not reached.** The 2023–2026 holdout was outside the supplied extract and went unread.
 
-The placebo uses one seed-7 draw per receiver day, reusing a donor day’s causal z at the same clocks from 1–20 sessions earlier. That keeps within-day signal clustering. Its gross means were **−$21/−$113 per day** and desk means were **−$437/−$488**, on **1.535/1.387 trades per day**. One-tick means were **−$3,080/−$2,084**. The desk median was zero in both windows, the 5% winsorized means were **−$453/−$379**, and the five best days accounted for **5.1%/10.1%** of positive-day desk P&L. On paired dates, H1 beat the placebo gross by **+$235/+$325 per day** (t **2.13/1.68**, two-sided p **0.033/0.094**). At desk cost the difference was **+$220/+$321** (t **2.01/1.65**), with development p **0.045** before correction and whole-study Holm p **1.00**.
+H1 desk P&L had zero daily median in both windows. The daily means after 5% winsorization were −$211 and −$206. The top five dates accounted for 4.6% and 11.9% of positive-day P&L. Removing them gives −$266 and −$294 per day.
 
-Conditioners are true-minus-false H1 daily means. Nominal fixed-rate tenor-matched auctions include reopenings. The 08:30 flag covers payrolls, CPI, PPI, import/export prices and ECI in the supplied calendar. Realized FOMC day labels come from the event file. The volatility group compares the square root of the prior 20 sessions’ mean summed squared one-minute curve moves with an expanding earlier-date median. Twenty development dates lack enough history for that comparison. [Treasury auction data](https://fiscaldata.treasury.gov/datasets/treasury-securities-auctions-data/) · [USMPD](https://www.frbsf.org/research-and-insights/data-and-indicators/us-monetary-policy-event-study-database/) · [Release calendar](../../../../configs/events/us_bls_0830_2009_2026.csv)
+The placebo draws one donor date 1–20 sessions back per receiver date, seed 7, and uses the donor's signal at the same decision clocks. Positive H1-minus-placebo differences coexist with negative absolute H1 net.
 
-| Conditioner | True dates, dev/val | Desk Δ USD/day, dev/val | Desk NW t, dev/val | One-tick Δ USD/day, dev/val | Dev Holm p |
-|---|---:|---:|---:|---:|---:|
-| 2y or 10y nominal auction | 198 / 96 | +241 / −460 | +0.92 / −1.14 | +387 / −276 | 1.00 |
-| 08:30 release | 441 / 206 | −151 / +600 | −0.60 / +1.62 | −856 / −56 | 1.00 |
-| Realized FOMC event | 69 / 37 | −826 / +1,819 | −0.97 / +1.37 | −1,382 / +1,414 | 1.00 |
-| Last trading day of month | 103 / 48 | −439 / −172 | −1.09 / −0.32 | −250 / −187 | 1.00 |
-| High trailing realized volatility | 534 / 88 | +62 / +655 | +0.28 / +1.32 | +664 / +958 | 1.00 |
+| Placebo window | Entry | Trades/day | Gross USD/day | Desk USD/day | One-tick USD/day |
+|---|---|---:|---:|---:|---:|
+| Development | Base | 1.535 | −21.37 | −436.97 | −3,079.74 |
+| Development | +1 min | 1.549 | −39.78 | −458.91 | −3,124.38 |
+| Validation | Base | 1.387 | −112.84 | −488.14 | −2,083.87 |
+| Validation | +1 min | 1.384 | −124.88 | −499.37 | −2,091.63 |
 
-The 252 strategy cells and five two-sided contrasts form the 257-test Holm family. All adjusted p-values were 1.00. The highest development desk Sharpe was **0.52**, a 2s10s fade of a 15-minute move at |z| ≥ 2.5 held to 15:00. It earned **+$195/day** in development (t **1.58**, one-sided p **0.057**) and **−$288/day** in validation. Stress was **−$1,147/−$1,149**. Desk winsorized means were **+$142/−$379**, with top-five shares **4.3%/9.3%**. The largest gross Sharpe was **7.43**, on the 5s10s30s fly fading 15-minute moves for 15 minutes at |z| ≥ 1.5. It grossed **+$2,318/day** on **14.25 trades/day** and lost **$6,186/day** at desk cost and **$33,550/day** at one tick. Its gross 5% winsorized mean was **+$2,295**, with a **1.5%** top-five share. The family’s Deflated Sharpe Ratio uses the empirical variance of the 252 daily Sharpes and the 257-test count. The highest desk-Sharpe cell’s probability rounded to zero. The nominal count includes correlated rules and the DSR uses its standard daily-sample approximation. [Bailey and López de Prado, 2014](https://doi.org/10.3905/jpm.2014.40.5.094)
+The paired base desk difference was +$220/day in development and +$321/day in validation. The two-sided raw p-values were 0.045 and 0.100. The delayed desk contrast has development p 0.121. Both development Holm p-values were 1.00 in the full study. H1's own one-sided development p was 0.995, with Holm p 1.00 and a study-wide Deflated Sharpe probability of approximately 3.1 × 10⁻¹¹⁶.
 
-Six registered cells were positive at the desk cost in development. The only cell positive in both windows was **5s30s (ZF–UB), 180-minute move, |z| ≥ 2.5, fade to 15:00**. At $3,000 per leg it earned **+$7.50/+$9.69 per day** (t **0.13/0.07**, Sharpe **0.04/0.04**, **0.209/0.215 trades per day**). Its one-tick means were **−$145/−$134**, and its winsorized desk means were **−$46/−$78** with top-five shares **14.9%/21.3%**. Exact-mark desk means were **−$8/+$18**. Maximizing development dollars over the fitted range gives **$1,933 DV01 per leg**, **+$10.79/+$12.36 per day** at that same locked size, and desk Sharpe **0.098/0.075**. The output includes the $1,000–$10,000 Sharpe grid. The $10,000 request exceeds the common fitted range for that structure. [Desk view and family](results.json)
+### Part B · CRV-1b
 
-## EXPLORATORY · Development-only selection
+**Hypothesis.** A large relative move on a session without scheduled FOMC, a recorded 08:30 BLS release, or a nominal auction matching a leg tenor could reflect temporary flow. A partial retracement might help distinguish that flow from continuing repricing. One trade to the 15:00 clock limits turnover and keeps both legs in the same session. The release filter covers the supplied BLS calendar. [Round 1 review](../review_r1.md) · [BLS release calendar](../../../../configs/events/us_bls_0830_2009_2026.csv) · [FOMC calendar source](https://www.frbsf.org/research-and-insights/data-and-indicators/us-monetary-policy-event-study-database/) · [Treasury auction data](https://fiscaldata.treasury.gov/datasets/treasury-securities-auctions-data/)
 
-The broad grid crossed 17 structures, eight predictors, five holds, thresholds 2 and 3, and fixed $1,000 and $3,000 base DV01. It produced 2,719 new trials after removing H1. Predictors included 30–240 minute moves, deviation from a trailing 120-minute mean, the move since 08:00, and a last-hour move aligned with or opposed to the earlier part of the day. The two regression flies allocate their wings by a constrained, prior-20-session minimum-variance fit on nonoverlapping 30-minute returns. The belly is 2 base units and wings sum to −2. Same-day holds were 30, 60, 120 minutes or to 15:00. Overnight candidates held the same dated contracts to the following calendar day’s 15:00 settlement proxy if that day was a scheduled weekday session. They excluded weekends, known calendar closures and early closes, first notice and exits outside the evaluation window. Overnight P&L was marked on both dates at 15:00 with half of the modeled round trip on each date. This planned carry was the only test of exposure through a session break.
+**Signal and execution.** For a leg with fixed duration D, use (end price / start price − 1) × 10,000 / D in yield bp. Sum the signed leg returns. Curve weights in short-to-long order are (−1, +1) for ZT–ZF and ZF–UB. Fly weights are (−1, +2, −1) for ZT–ZF–ZN and ZF–ZN–ZB. A positive curve move says the long-tenor leg outperformed. A fade sells the weighted structure when z is positive and buys it when z is negative.
 
-The eight leading distinct structure/signal/hold combinations entered a refinement grid with five thresholds, three sizes, nine time/event choices, and fixed or capped strength sizing. That added 2,128 distinct trials. I ranked the **4,847** exploratory trials on development desk Sharpe, then dollars per day, requiring 100 trades and 60 entry days to select a winner. The rank floor admitted 3,517 variants. The unrestricted winner was the same TN–UB rule with |z| ≥ 2.5, Sharpe **1.52** on **85** trades. The full ledger contains **5,113** distinct strategy tests and contrasts, including six distinct diagnostic rules. Repeated cost scenarios, validation replays and fixed-schedule execution subsets reuse their strategy’s trial count. Every evaluated specification is logged locally for the owner’s trial register. [Trial ledger](trials.csv)
+- Decision clocks are 10:16–14:00 ET inclusive. Use the first qualifying signal with joint entry opens and at most one ticket per session. Use same-date contracts and exit at the 15:00 trade-bar settlement proxy. Execution and fallback follow C1–C3.
+- **Direct** compares the completed closes at t−180 and t. **Confirm 15** computes the excursion ending at t−15 and starting at t−195. It uses the same starting prices to measure the remaining move at t. The remaining move must retain the original sign and shrink in absolute value. All required endpoint closes come from the exact completed minute on every leg.
+- The uncentered excursion is divided by its pooled sample SD across eligible decision clocks of the previous 20 regular sessions, with observations from at least ten dates. The scale uses exact endpoints and the C1 FOMC clock mask. Release and auction filters, the whole-day scheduled FOMC exclusion and the partial retracement apply to entries.
 
-The selected rule is **long UB/short TN as the positive side**, fading |z₆₀| ≥ 2 on the supplied 08:30 release days from 08:35 to before 10:30 ET. Hold the first qualified fill to 15:00. Each leg’s DV01 is $1,000 times min(|z|/2, 1.5). Only this exploratory selection and its locked execution and sizing sensitivities were taken to validation.
+**Declaration and development selection.** The following 20 variants were written to the JSON before running them. Each row enumerates a candidate and its declared one-minute delay check. The ranking uses the highest finite development desk-net NW t of the ten base candidates, then development annual Sharpe and ascending ID. The development choice was saved before producing validation P&L. Development results below are base / delayed.
 
-| Window | Dates | Trades/day (trades) | Gross USD/day, t, SR | Desk USD/day, t, SR | One-tick USD/day, t, SR | Desk winsorized USD/day and top-five share |
-|---|---:|---:|---:|---:|---:|---:|
-| Development | 744 | 0.147 (109) | +63.80, +3.37, +1.78 | +52.90, +2.82, +1.49 | +16.05, +0.87, +0.47 | +38, 29.1% |
-| Validation | 1,001 | 0.124 (124) | −43.80, −1.58, −0.79 | −53.00, −1.91, −0.96 | −81.79, −2.90, −1.45 | −28, 38.7% |
+| Candidate / delay | Structure | Absolute z threshold | Confirm minutes | Trades | Desk bp/day | Desk NW t | One-tick bp/day |
+|---|---|---:|---:|---:|---:|---:|---:|
+| B01 / B01-D | 2s5s | 2.5 | 0 | 247 / 247 | +0.0010 / +0.0033 | +0.11 / +0.33 | −0.0646 / −0.0623 |
+| B02 / B02-D | 2s5s | 2.5 | 15 | 219 / 220 | −0.0025 / −0.0013 | −0.26 / −0.14 | −0.0607 / −0.0598 |
+| B03 / B03-D | 5s30s | 2.5 | 0 | 207 / 208 | +0.0061 / +0.0042 | +0.58 / +0.39 | −0.0173 / −0.0194 |
+| B04 / B04-D | 5s30s | 2.5 | 15 | 189 / 188 | −0.0036 / −0.0046 | −0.36 / −0.45 | −0.0251 / −0.0259 |
+| B05 / B05-D | 2s5s10s | 2.5 | 0 | 274 / 271 | +0.0141 / +0.0092 | +1.33 / +0.89 | −0.0994 / −0.1031 |
+| B06 / B06-D | 2s5s10s | 2.5 | 15 | 252 / 257 | −0.0075 / −0.0033 | −0.78 / −0.34 | −0.1119 / −0.1097 |
+| B07 / B07-D | 5s10s30s | 2.5 | 0 | 354 / 352 | +0.0023 / −0.0057 | +0.27 / −0.69 | −0.1037 / −0.1110 |
+| B08 / B08-D | 5s10s30s | 2.5 | 15 | 338 / 336 | −0.0159 / −0.0163 | −1.80 / −1.90 | −0.1172 / −0.1170 |
+| B09 / B09-D | 2s5s | 3.5 | 15 | 56 / 57 | −0.0060 / −0.0057 | −1.27 / −1.23 | −0.0208 / −0.0208 |
+| **B10 / B10-D** | 5s30s | 3.5 | 15 | 56 / 56 | +0.0110 / +0.0113 | +1.61 / +1.65 | +0.0046 / +0.0049 |
 
-Desk averages were **+$361/−$428 per trade**. Both daily medians were zero. The five best dates accounted for **33.8%/44.1%** of positive-day stress P&L. Removing them takes development stress to **−$12/day**. Whole-study Holm p is **1.00**. Deflated Sharpe probability is approximately **1.0 × 10⁻¹³** for the exploratory grid and **4.8 × 10⁻³¹** across the full study. The strength-weighted all-day parent at |z| ≥ 2 loses **$12/day** in development. The fixed-size unfiltered parent at |z| ≥ 3 earns **$33/day** at desk cost and loses **$24/day** at one tick. Exact marks and a one-minute delay preserve the opposite signs across windows. Moving the exit to 14:50 or 15:10 yields **+$44/−$43** and **+$40/−$65** at desk cost. Fixed $3,000 per leg yields **+$109/−$148**, with one-tick means of **+$29/−$209**.
+At 2.5σ the confirmation filter lowered development desk t in all four structures. The selected 3.5σ 5s30s cell had 56 development trades. The direct 2s5s10s fly earned the most desk P&L per development day in this grid (+$42/day, t 1.33). The rule was locked by t. Validation was scored for B10 and B10-D.
 
-The highest qualifying development income at a fixed $3,000 base was **+$260/day** (Sharpe **1.26**) for an overnight ZT–ZF–TN fly. It lost **$428/day** at one tick, had 201 scored trades and two unpriced daily observations, and its 5% winsorized desk mean was **+$210/day**. This is a development-only comparison. For the registered family, the trade frequency of the gross fly leader shows how far the turnover can rise and how quickly the economics deteriorate.
+**Locked rule.** Fade the ZF–UB structure at 3.5σ with 15-minute confirmation. On a positive excursion, buy ZF and sell UB, both at USD 3,000 DV01. Reverse those positions for a negative excursion. There were no exit fallbacks or unpriced days. The delayed pair used the same trade dates, and 54 of 56 development decisions and all 40 validation decisions were at the same clocks. Gross P&L per trade was +0.5096 bp and +0.4548 bp at base entry, and +0.5209 bp and +0.4348 bp at the delay.
 
-## Evidence and data limits
+| Window | Entry | Trades (per day) | Cost | Net bp/trade | Net bp/day | USD/day | NW t | Annual Sharpe |
+|---|---|---:|---|---:|---:|---:|---:|---:|
+| Development | Base | 56 (0.026) | Desk | +0.4224 | +0.0110 | +33.13 | +1.61 | +0.52 |
+| Development | Base | 56 (0.026) | One tick | +0.1778 | +0.0046 | +13.94 | +0.69 | +0.22 |
+| Development | +1 min | 56 (0.026) | Desk | +0.4337 | +0.0113 | +34.02 | +1.65 | +0.54 |
+| Development | +1 min | 56 (0.026) | One tick | +0.1891 | +0.0049 | +14.83 | +0.73 | +0.24 |
+| Validation | Base | 40 (0.040) | Desk | +0.3676 | +0.0147 | +44.07 | +0.88 | +0.41 |
+| Validation | Base | 40 (0.040) | One tick | +0.1442 | +0.0058 | +17.29 | +0.35 | +0.16 |
+| Validation | +1 min | 40 (0.040) | Desk | +0.3476 | +0.0139 | +41.67 | +0.86 | +0.41 |
+| Validation | +1 min | 40 (0.040) | One tick | +0.1242 | +0.0050 | +14.89 | +0.31 | +0.15 |
 
-- The paired placebo and H1 gross result are consistent with some reversal of large trades. The weaker development gross estimate on fresh marks and the loss of precision with a one-minute delay leave asynchronous last trades and bid/ask bounce as plausible contributors. Brandt and Kavajecz found that order flow contributed to daily cash Treasury price discovery and that its effects persisted in their sample. CRV-1 uses a futures price move as a proxy for flow and cannot identify inventory shocks directly. [Brandt and Kavajecz, 2004](https://doi.org/10.1111/j.1540-6261.2004.00711.x)
-- Lou, Yan and Zhang documented Treasury auction price pressure over days. Fleming, Liu and Nguyen found a narrower intraday reversal in cash around auctions. H1’s tenor-auction contrast changes sign in validation, and the clock-wide rule has no measure of the concession or the order flow causing it. The synchronized, auction-specific mechanism remains a distinct research question. [Lou, Yan and Zhang, 2013](https://doi.org/10.1093/rfs/hht034) · [Fleming, Liu and Nguyen, Staff Report 1188](https://doi.org/10.59576/sr.1188)
-- ZT had entry-minute opens at **90.5%** of decision clocks on selected-contract dates, versus **99.7%** for ZN. At least one H1 exit used a prior close on **379/22** trades. Sixty-minute moves can include carried prices within the same session. The exact-minute sensitivity still uses outright trade prints as price proxies. The extract cannot identify executable synchronized package prices, spread depth, or partial fills. Sizing assumes continuous DV01 from fixed durations and omits changes in CTD and conversion factors.
-- TN starts on 2016-01-12 and leaves 744 development sessions for the selected rule. The read contains 1,366 regular MDP 2 sessions, where system-priced spread-leg prints can enter trade bars. The 2014-10-03 vendor outage is outside the admitted dates. Dropping the 16 admitted vendor-degraded dates gives H1 desk means **−$216/−$165**, and keeping only MDP 3 gives **−$298/−$168**. Overnight marks are settlement-time trade-bar proxies. A scheduled entry with a missing exit label remains in the schedule and the affected date is flagged unpriced. [Repository data notes](../../../../docs/DATA_LAYOUT.md) · [Audit and sensitivities](results.json)
-- The synthetic fixtures check the clock boundary, prior-day normalization, no overlap and notice-date handling. The repository causality check passed across eight rule fixtures. In the full selected-contract arrays, changing every available open and close starting at the chosen decision through the end of the extract changed neither that decision’s signal nor any earlier value. This corrupted 2.83 million price fields for H1 and 2.80 million for the exploratory selection.
+**Concentration.** Daily medians and 5% winsorized daily means were zero at both cost bases in both windows because trade dates were sparse. The top-five percentage uses the sum of positive-day P&L as its denominator.
 
-I would test the next version on synchronized package mids and actual spread execution. One pre-registered auction-concession or signed-flow exhaustion rule would identify the proposed source of temporary pressure more directly. I would require persistence over adjacent exit times, positive validation at fitted costs, and capacity measured at the desk’s intended DV01 before opening a holdout. The exploratory search tested time and event filters on eight development-selected parents. Event-specific effects with little unconditional edge and incremental value in a combined portfolio remain open questions.
+| Window | Cost | Top-five share | USD/day excluding top five | Best day (USD) | Worst day (USD) | Max drawdown (USD) |
+|---|---|---:|---:|---|---|---:|
+| Development | Desk | 35.4% | +5.16 | 2011-03-14 (+15,000) | 2012-05-17 (−15,949) | −24,021 |
+| Development | One tick | 37.9% | −12.29 | 2011-03-14 (+14,175) | 2012-05-17 (−16,628) | −35,696 |
+| Validation | Desk | 67.3% | −47.76 | 2020-03-10 (+27,602) | 2021-02-25 (−15,413) | −33,943 |
+| Validation | One tick | 71.6% | −71.31 | 2020-03-10 (+27,018) | 2021-02-25 (−16,048) | −37,584 |
 
-**In plain language.** Big curve moves sometimes came back, but the average move back was too small to pay for both legs. The best tuned version looked profitable on older release mornings and lost money on later ones. Trading more often or adding a third leg increased the execution burden. This extract gives no basis to budget for the desk’s target income from CRV-1.
+Desk means by validation year were +$6/day in 2019, +$142 in 2020, +$39 in 2021 and −$12 in 2022. The best validation day contributed about 63% of cumulative validation desk P&L. The remaining dates after the five best averaged −$48/day at desk cost and −$71 at one tick. [Yearly and concentration results](results.json)
 
-From the worktree root, run `.venv/bin/python research/signals/CRV-1/codex/study.py` with the supplied `USTALPHA_DATA_DIR` to regenerate the JSON and trial ledger. [Study script](study.py)
+**Amendment 2 fails.** Development desk t was 1.61 versus the required 2.50. Validation satisfied the positive-mean condition at +0.0147 bp/day. The desk 95% HAC intervals were [−0.0024, +0.0245] in development and [−0.0182, +0.0476] in validation. The holdout went unread.
+
+**Why a desk would consider it.** The matched DV01 limits first-order outright duration exposure, one package per eligible session limits turnover, and the delayed entry preserves positive mean P&L under both costs. The evidence supports keeping the rule in research. It traded 96 times across both windows and depended heavily on a few winners, with validation Sharpe 0.41 at desk cost and 0.16 at one tick.
+
+### Inference and reproducibility
+
+The 20-cell development family has cross-sectional daily Sharpe variance 0.000474. B10 has one-sided raw p 0.054, Holm p 1.00 and Deflated Sharpe probability 0.345. No cell survived Holm at 5%. The full study correction counts 5,135 development hypotheses, comprising 5,128 strategy tests and seven two-sided contrasts. Its 4,948 finite strategy Sharpes give cross-sectional daily Sharpe variance 0.013817. B10's full-study Holm p is 1.00 and its Deflated Sharpe probability is about 1.8 × 10⁻⁸⁰. The DSR uses daily skewness and kurtosis and the expected maximum under the standard trial approximation. The gate uses the daily HAC statistic and the validation mean directly. [Bailey and López de Prado, 2014](https://doi.org/10.3905/jpm.2014.40.5.094)
+
+The study checks UTC bar ordering, joint contract identity and the absence of holdout data. It passes synthetic exit, FOMC entry, missing-open, retracement and prior-window tests. The repo causality check passes ten fixtures, including each follow-up signal and the placebo. Corrupting roughly 2.83 million H1 and 2.88 million B10 price fields from a decision boundary forward left the corresponding signal history through that decision unchanged.
+
+The extract contains outright trade prints. It leaves executable synchronized package prices, queue depth, partial fills and live capacity unmeasured. Prices are retained within the chosen dated contracts, and fixed durations approximate leg DV01 through changes in the cheapest-to-deliver bond. The latest validation window was already seen in Round 1. [Data layout](../../../../docs/DATA_LAYOUT.md) · [Round 1 review](../review_r1.md)
+
+From the worktree root, run `.venv/bin/python -B research/signals/CRV-1/codex/study.py` with the supplied extract and local historical archive. The runner regenerates the JSON and local trial ledger. [Study runner](study.py) · [Results](results.json) · [Decision-size trial ledger](trials.csv)

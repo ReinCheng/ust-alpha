@@ -1,12 +1,248 @@
 # OFI-1 · Treasury futures trade-flow imbalance
 
+## Round 2
+
+**H1 still rejects. OFI-1b clears Amendment 1. Neither fade reaches the desk's Sharpe target of
+2–3.** The delayed tick-rule ZF fade earned **+$113/day** in development (NW t 2.88, Sharpe 0.98)
+and **+$56/day** in validation (t 0.90, Sharpe 0.43). The frozen true-flow ZF fade earned **+$19/day**
+in calibration (t 0.15, Sharpe 0.16). Both lost money under one-tick stress. The historical and
+true-flow forward holdouts remain sealed. [Amendment 1](../README.md#amendments),
+[Round 1 review](../review_r1.md).
+
+### Changes from Round 1
+
+- **C1.** H1 blocks new entries from 13:59 through 14:55 ET on scheduled FOMC statement dates.
+  It retains 14:31–14:55 decisions on other dates and retains the full pool of historical clocks
+  for its threshold. OFI-1b and OFI-1F skip scheduled statement dates and stop decisions at 14:30
+  on other dates, with exits due by 15:00. All daily statistics retain regular ZN sessions with
+  zero fills, including embargo and warmup days. [Scheduled calendar](../../../../configs/calendars/fomc_events.csv).
+- **C2.** H1 marks the next bar's open at the decision boundary `t`. The strip rules enter at
+  `t+1m` and hold 10–30 minutes. Each delay comparison re-marks the primary rule's scheduled trades
+  at the listed entry and fixes the primary exit. The gross split uses fills with both entry
+  opens and the immediate open's denominator for both legs. The timing checks keep the primary
+  trade schedule and omit a re-mark if the required open is absent or under the embargo.
+- **C3.** The main trade and timing marks charge two desk orders at USD 3,000 DV01 or, for stress,
+  one tick plus USD 2.50 per contract round trip. USD results multiply yield-bp P&L by 3,000.
+  Sharpe annualizes the zero-inclusive daily series with √252. Newey–West uses Bartlett weights
+  and lag `floor(4(T/100)^(2/9))`.
+- **C4.** Each declared selection family gets one-sided Holm adjustment. H1 gets a four-window
+  one-sided adjustment. Paired contrasts use two-sided Holm by P&L mark within each window and
+  rule, with the H1 partial-flow slope in the desk family. The deflated Sharpe benchmark counts
+  **5,718** trials and controls, including 5,666 from Round 1, 40 selection cells and 12 fixed
+  rules and checks.
+  The 5,705 finite trial Sharpes have cross-sectional daily Sharpe variance 0.18088 and an
+  expected maximum daily Sharpe of 1.58288 under the zero-mean benchmark. The dispersion combines
+  different windows and trading frequencies, so the study-wide screen is conservative for this
+  sparse family. [Bailey and López de Prado (2014)](https://doi.org/10.3905/jpm.2014.40.5.094).
+- **C5.** All Round 2 selections and public figures use USD 3,000 DV01 per order. The private
+  desk file contains the size curves and maximum-P&L sizes for the frozen tapes. It also
+  retains Round 1's split-order and tapered-size metrics. The public Round 1 ledger retains their
+  trial IDs and the full Sharpe dispersion enters C4. [Trial ledger](trials.csv).
+
+### H1 · ZN continuation
+
+At each minute end from 08:35 to 14:55 ET, go with the sign of the preceding five minutes'
+signed volume divided by classified volume when its magnitude reaches the causal 80th
+percentile. Hold five minutes. Development net moved from −1.888 to −1.885 bp/day after applying
+C1. Validation moved from −1.798 to −1.804. True-flow H1 net is −$453/day below the matched
+tick-rule H1 series (paired t −1.13, two-sided p 0.258).
+
+| Window | Days | Trades | Trades/day | Gross bp/trade | Desk bp/trade | Desk bp/day | Desk USD/day | NW t | Sharpe |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| Development, tick | 2,142 | 60,879 | 28.42 | −0.0120 | −0.0663 | −1.8849 | −$5,655 | −40.78 | −15.34 |
+| Validation, tick | 1,001 | 28,422 | 28.39 | −0.0092 | −0.0635 | −1.8041 | −$5,412 | −25.78 | −14.33 |
+| Calibration, true | 248 | 6,537 | 26.36 | −0.0126 | −0.0669 | −1.7634 | −$5,290 | −13.37 | −14.53 |
+| Calibration, tick | 248 | 6,685 | 26.96 | −0.0055 | −0.0598 | −1.6124 | −$4,837 | −12.74 | −13.29 |
+
+| Window | Stress bp/trade | Stress bp/day | Stress USD/day | Stress NW t | Stress Sharpe |
+|---|---:|---:|---:|---:|---:|
+| Development, tick | −0.2395 | −6.8080 | −$20,424 | −78.79 | −38.51 |
+| Validation, tick | −0.2334 | −6.6282 | −$19,885 | −46.55 | −36.15 |
+| Calibration, true | −0.2754 | −7.2597 | −$21,779 | −23.11 | −34.25 |
+| Calibration, tick | −0.2683 | −7.2332 | −$21,700 | −23.35 | −35.42 |
+
+**Kill 1 triggered** on development mean and NW t. **Kill 2 triggered** on validation mean.
+**Kill 3 is ineligible** after kills 1 and 2. **Kill 4 is pending** for the frozen OFI-1F
+rule below. H1's positive-net strategy Holm p is 1.00 in all four windows, and its deflated
+Sharpe probabilities round to zero. For both historical windows the price-sign and price-only
+controls also lose at desk cost. The partial-flow slope after controlling for the prior move is
+−0.00692 bp per unit of imbalance in development (Holm p 0.000058) and −0.00490 in validation
+(Holm p 0.060). The incremental R² is below 0.00006 in both. [Per-window results](results.json).
+
+### OFI-1b and OFI-1F · Declared strip fades
+
+Sum buy minus sell volume over the ten completed minutes ending at each decision `t` for
+each of ZT, ZF, ZN, ZB and UB. Divide each sum by its same-clock RMS over the preceding
+20 regular ZN sessions. Each root needs positive classified volume in the current ten-minute
+window and at least 10 valid historical sessions at that clock. Average the five standardized
+flows with equal weights. When the average has absolute magnitude at or above the declared
+cutoff and at least four root scores share its sign, fade the sign in the specified outright.
+The optional price gate further requires that the target's prior five-minute price move share
+the strip sign and reach its lagged absolute 90th percentile. That percentile pools the full
+registered clocks of the preceding 20 sessions with at least 10 usable sessions. Price moves
+use the latest same-contract closes strictly before the two measurement boundaries.
+
+Allow decisions from 08:35 through 14:30 ET on non-FOMC dates. Submit at the open one minute
+later and exit at the open after the specified hold, with the deadline no later than 15:00 ET.
+Require an exact entry open. For a missing scheduled exit open, use the last same-contract close
+strictly before the deadline. Take one position at a time and release its slot at the scheduled
+exit. Select the dated front from prior-session volume and use the eligible second contract
+when necessary under the first-notice rule. Validation carries the previous historical sessions
+as feature history. Calibration starts its own history. [Study specification](../README.md),
+[Roll reference](../../../../src/ustalpha/data/reference.py).
+
+Both 20-cell lists were written to `results.json` before scoring. OFI-1b used only 2010–2018
+tick-rule flow to choose. It required 100 trades and 60 active days to rank, preferred cells
+meeting development NW t 2.5 when available, and maximized annualized desk Sharpe within that
+set. OFI-1F ranked only the December 2025–November 2026 true-flow calibration year with 40
+trades and 30 active days required. For both, higher NW t and then declaration order break
+ties. Without a supported cell the rule would rank all estimable Sharpes. Only B04 was scored
+in historical validation. [Variant registry and individual tests](results.json).
+
+| Tick / true IDs | Target | Cutoff | Hold (min) | Price gate | Development tick t / Sharpe | Calibration true t / Sharpe |
+|---|---|---:|---:|---|---:|---:|
+| B01 / F01 | ZF | 2.5 | 10 | Off | 0.98 / 0.36 | −0.07 / −0.09 |
+| B02 / F02 | ZF | 2.5 | 20 | Off | −0.16 / −0.06 | −0.02 / −0.02 |
+| B03 / F03 | ZF | 2.5 | 30 | Off | −0.65 / −0.22 | −0.43 / −0.46 |
+| **B04** / F04 | ZF | 3.0 | 10 | Off | **2.88 / 0.98** | 0.14 / 0.156 |
+| B05 / F05 | ZF | 3.0 | 20 | Off | 1.51 / 0.54 | −0.13 / −0.14 |
+| B06 / F06 | ZF | 3.0 | 30 | Off | 0.82 / 0.29 | −0.59 / −0.64 |
+| B07 / F07 | ZF | 3.5 | 10 | Off | 2.26 / 0.76 | −0.27 / −0.29 |
+| B08 / F08 | ZF | 3.5 | 20 | Off | 1.25 / 0.43 | −0.46 / −0.49 |
+| B09 / F09 | ZF | 3.5 | 30 | Off | 1.09 / 0.38 | −0.59 / −0.67 |
+| B10 / F10 | ZF | 2.5 | 10 | On | 1.26 / 0.44 | 0.00 / 0.00 |
+| B11 / F11 | ZF | 2.5 | 20 | On | 0.06 / 0.02 | 0.02 / 0.02 |
+| B12 / **F12** | ZF | 3.0 | 10 | On | 2.76 / 0.94 | **0.15 / 0.162** |
+| B13 / F13 | ZF | 3.0 | 20 | On | 1.29 / 0.47 | −0.03 / −0.03 |
+| B14 / F14 | ZN | 3.0 | 10 | Off | 1.73 / 0.58 | −0.49 / −0.54 |
+| B15 / F15 | ZN | 3.0 | 20 | Off | 0.55 / 0.19 | −0.60 / −0.60 |
+| B16 / F16 | ZB | 3.0 | 10 | Off | 1.76 / 0.59 | −0.14 / −0.17 |
+| B17 / F17 | ZB | 3.0 | 20 | Off | 0.68 / 0.24 | −0.93 / −1.06 |
+| B18 / F18 | UB | 3.0 | 10 | Off | 0.44 / 0.15 | −0.36 / −0.43 |
+| B19 / F19 | UB | 3.0 | 20 | Off | −0.44 / −0.15 | −1.01 / −1.13 |
+| B20 / F20 | ZF | 4.0 | 10 | Off | 2.38 / 0.78 | 0.69 / 0.75 (33 trades) |
+
+### OFI-1b · B04, tick-rule flow
+
+Fade ZF at strip magnitude 3 with no price gate, a one-minute entry delay and a ten-minute hold.
+Development selected B04 over B12, the rule with a large same-side price move. Both exceeded the
+development NW t floor. B04 had the higher desk Sharpe. The 20-minute and 30-minute holds and
+neighboring cutoffs were weaker. The one-sided 20-cell Holm p is 0.040. The study-wide deflated
+Sharpe probability rounds to zero. **Amendment 1 passes** with development NW t 2.88 and positive
+validation net. Its one-sided validation p is 0.183. Claude may run the merged rule once on the
+2023-01-01 through 2025-07-31 historical holdout if the merged rule meets the same gate.
+
+Validation made money in 2021 and 2022 and lost money in 2019 and 2020. Its best day accounts
+for 46% of validation net. Removing that day leaves +$30/day. The delayed gross reversion
+remains positive in validation and a second minute of delay leaves +$47/day desk net. Both
+execution timings lose under stress. A desk could fade a temporary, broad inventory shock if
+the reversal survives the latency and can clear execution. The measured edge supports the
+registered holdout test. Validation Sharpe and the stress loss leave the live trade case weak.
+
+### OFI-1F · F12, true aggressor flow
+
+Freeze the same ZF cutoff, delay and hold with the same-side five-minute price gate enabled.
+F12 ranks just ahead of the otherwise identical ungated F04 (Sharpe 0.162 versus 0.156).
+F20's higher Sharpe came from 33 trades, below the declared minimum. The selected cell's one-sided
+Holm p is 1.00, and its study-wide deflated Sharpe probability is approximately 1.9 × 10⁻¹³⁵. The
+maximum day exceeds the net profit for the whole calibration year, and another minute of
+entry delay takes the mean below zero. The broad-flow fade has a plausible inventory mechanism.
+Calibration gives little evidence that the reversion after execution can fund a standalone trade.
+
+Submit F12 for Claude's merge and the single forward test on **2026-12-01 through 2027-02-26**.
+Carry the frozen same-clock history from eligible calibration and earlier forward sessions.
+Omit dates between the two windows and use an ex-ante FOMC schedule that covers the whole forward
+window. Kill 4 rejects at nonpositive desk net, validates at positive net and NW t at least 1.5,
+and assigns `watch` to other positive-net results. Forward results are pending.
+
+| Rule and window | Days | Trades | Trades/day | Gross bp/trade | Desk bp/trade | Desk bp/day | Desk USD/day | NW t | Sharpe |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| B04 development | 2,142 | 1,260 | 0.588 | +0.10394 | +0.06428 | +0.03781 | +$113 | 2.88 | 0.98 |
+| B04 validation | 1,001 | 552 | 0.551 | +0.07350 | +0.03384 | +0.01866 | +$56 | 0.90 | 0.43 |
+| F12 calibration | 248 | 91 | 0.367 | +0.05687 | +0.01721 | +0.00632 | +$19 | 0.15 | 0.16 |
+
+| Rule and window | Stress bp/trade | Stress bp/day | Stress USD/day | Stress NW t | Stress Sharpe |
+|---|---:|---:|---:|---:|---:|
+| B04 development | −0.10574 | −0.06220 | −$187 | −4.53 | −1.57 |
+| B04 validation | −0.13727 | −0.07570 | −$227 | −3.53 | −1.67 |
+| F12 calibration | −0.17961 | −0.06590 | −$198 | −1.57 | −1.64 |
+
+### Timing, placebo and concentration
+
+The fixed exit is `t+5m` for H1 and `t+11m` for B04 and F12. Alternative entries use the original
+signal clocks and omit unavailable or embargoed fills. They serve as matched timing checks.
+Negative H1 gross means prices moved against the continuation position. Positive strip gross
+means prices moved in the fade direction.
+
+| Rule and window | Alternative entry | Trades | Desk bp/day | Desk USD/day | Desk NW t | Stress bp/day | Stress NW t |
+|---|---|---:|---:|---:|---:|---:|---:|
+| H1 development | `t+1m` | 60,637 | −1.71439 | −$5,143 | −43.52 | −6.61795 | −80.53 |
+| H1 validation | `t+1m` | 28,343 | −1.61986 | −$4,860 | −24.68 | −6.43074 | −47.26 |
+| H1 calibration, true | `t+1m` | 6,528 | −1.54392 | −$4,632 | −13.26 | −7.03275 | −24.41 |
+| H1 calibration, tick | `t+1m` | 6,676 | −1.42548 | −$4,276 | −12.77 | −7.03886 | −23.73 |
+| B04 development | `t` | 1,253 | +0.05838 | +$175 | 4.37 | −0.04107 | −3.01 |
+| B04 development | `t+2m` | 1,256 | +0.02686 | +$81 | 2.29 | −0.07284 | −5.83 |
+| B04 validation | `t` | 551 | +0.01342 | +$40 | 0.61 | −0.08078 | −3.66 |
+| B04 validation | `t+2m` | 552 | +0.01566 | +$47 | 0.82 | −0.07871 | −3.95 |
+| F12 calibration | `t` | 91 | +0.00461 | +$14 | 0.11 | −0.06761 | −1.57 |
+| F12 calibration | `t+2m` | 91 | −0.01329 | −$40 | −0.37 | −0.08551 | −2.27 |
+
+| Rule and window | Matched trades | Gross 0→1m bp/trade | Gross 1m→exit bp/trade | Later gross NW t |
+|---|---:|---:|---:|---:|
+| H1 development | 60,637 | −0.00583 | −0.00622 | −4.96 |
+| H1 validation | 28,343 | −0.00604 | −0.00287 | −1.35 |
+| H1 calibration, true | 6,528 | −0.00846 | −0.00431 | −1.07 |
+| H1 calibration, tick | 6,676 | −0.00629 | +0.00139 | 0.41 |
+| B04 development | 1,253 | +0.03571 | +0.10376 | 4.60 |
+| B04 validation | 551 | −0.00932 | +0.07336 | 1.95 |
+| F12 calibration | 91 | −0.00466 | +0.05689 | 0.51 |
+
+The seeded placebos borrow flow and, for strip trades, its breadth from one earlier date at the
+same clock. F12 still uses the current day's target price gate. Placebo gross NW t stays within
+±1.57 across the seven windows. In B04 validation the paired desk comparison with placebo has
+t 0.76 (Holm p 0.891). F12's control trades 12 times and the paired desk comparison has t 0.03
+(Holm p 0.980). By-year results, paired tests and stress concentration are in the JSON.
+[Timing and controls](results.json).
+
+| Rule and window | Placebo trades | Gross NW t | Desk bp/day | Stress bp/day |
+|---|---:|---:|---:|---:|
+| H1 development | 60,547 | 1.56 | −1.46748 | −6.36493 |
+| H1 validation | 28,029 | −1.34 | −1.61632 | −6.36904 |
+| H1 calibration, true | 6,868 | −1.16 | −1.65160 | −7.42679 |
+| H1 calibration, tick | 6,933 | −0.36 | −1.55942 | −7.39491 |
+| B04 development | 1,281 | −0.82 | −0.03080 | −0.13256 |
+| B04 validation | 572 | 1.27 | −0.00171 | −0.09989 |
+| F12 calibration | 12 | 0.83 | +0.00530 | −0.00420 |
+
+| Rule and window | Median day bp | 5% winsor mean bp/day | Best day, bp | Mean ex best bp/day | Leave-one-out NW t |
+|---|---:|---:|---|---:|---|
+| H1 development | −1.794 | −1.876 | 2011-01-18, +5.860 | −1.889 | −41.29 to −40.48 |
+| H1 validation | −1.793 | −1.815 | 2022-10-18, +6.829 | −1.813 | −26.68 to −25.40 |
+| H1 calibration, true | −1.613 | −1.750 | 2026-03-25, +3.168 | −1.783 | −13.71 to −13.03 |
+| H1 calibration, tick | −1.730 | −1.624 | 2026-10-29, +3.723 | −1.634 | −13.12 to −12.38 |
+| B04 development | 0 | +0.02768 | 2011-03-16, +10.357 | +0.03299 | 2.70 to 3.09 |
+| B04 validation | 0 | +0.00976 | 2022-12-02, +8.677 | +0.01000 | 0.51 to 1.17 |
+| F12 calibration | 0 | +0.01036 | 2026-11-05, +3.362 | −0.00727 | −0.19 to 0.49 |
+
+Causality tests perturb and truncate minute inputs at their UTC availability times across the
+rolling strip history. Synthetic fills check the FOMC boundary, same-contract exit deadline,
+strictly earlier fallback close and the additive gross split. B04 used seven fallback exits in
+development and one in validation, all from bars starting one minute before the deadline. F12
+used exact exit opens throughout calibration. The extract marks trades using transaction bars.
+Executable prices and displayed depth at the decision size remain uncertain, especially on
+the largest event days.
+Replay Round 2 with `uv run --locked --offline python -B research/signals/OFI-1/codex/study.py`.
+[Study code](study.py), [Complete aggregates](results.json).
+
+## Round 1 archive
+
 **Reject OFI-1L.** ZN five-minute continuation lost money before costs in every calendar year
 from 2010 through 2022. Both historical kill criteria failed. The historical holdout remains
 sealed. The best development rule was a TN reversal that lost money in validation and at one tick
 in every comparison. The true-aggressor calibration year leaves a small TN reversal lead for
 research. The OFI-1F verdict is pending a frozen round-two rule and forward data.
 
-## H1 economics and kill criteria
+### H1 economics and kill criteria
 
 From 08:35 through 14:55 New York, H1 buys or sells ZN in the direction of
 `(buy − sell) / (buy + sell)` over the preceding five minutes when the absolute imbalance
@@ -34,7 +270,7 @@ The historical holdout required a pass on both gates. For an eligible historical
 holdout, nonpositive net rejects. Positive net with NW t of at least 1.5 validates, and positive
 net with a lower t stays on watch.
 
-## Implementation
+### Implementation
 
 - Applied the ZN regular-session rule and own-date 14:59 bar check, as in SEAS-1. The dated front
   advances to the second if first notice is on or before the trade date. First notice is the
@@ -65,13 +301,11 @@ net with a lower t stays on watch.
   one two-degree-of-freedom conditioner test. The remaining four conditioners are two-group
   comparisons.
 
-The implementation choices above resolve details left open by the pre-registration. The registered
-windows, trade directions, costs and kill criteria were applied as written. The trial ledger is
-local to the authorized folder. To reproduce the numerical artifacts, run
-`.venv/bin/python -B research/signals/OFI-1/codex/study.py` with the extract available through
-`USTALPHA_DATA_DIR`. [Pre-registration](../README.md), [study.py](study.py), [trials.csv](trials.csv).
+The implementation choices above resolve details left open by the pre-registration. The trial
+ledger records the Round 1 variants. The command above recalculates Round 2 with the extract
+available through `USTALPHA_DATA_DIR`. [Pre-registration](../README.md), [trials.csv](trials.csv).
 
-## H2, placebo and flow beyond price
+### H2, placebo and flow beyond price
 
 | Rule and window | Trades | Trades/day | Gross bp/day | Desk bp/trade | Desk USD/day | NW t | Sharpe | Stress bp/day |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
@@ -99,15 +333,13 @@ reversal. The incremental fit is small.
 | Development | 813,832 | −0.00671 | −3.80 | 0.000049 | 0.00029 |
 | Validation | 380,378 | −0.00587 | −2.50 | 0.000036 | 0.0502 |
 
-## Registered family and conditioners
+### Registered family and conditioners
 
 The 341 tests cover 336 strategies and five two-sided conditioners. Strategy p values are
 one-sided for positive net. Zero tests pass Holm at 5%. One strategy is positive in development
-and ten are positive in validation, with zero overlap. The desk-size table is therefore empty.
-The leading registered cell fades a 15-minute basket imbalance at the 95th percentile after a
-large price move and holds for five minutes. It earns **+$6/day** in development (t 0.22, Sharpe
-0.07, stress −0.167 bp/day) and **−$109/day** in validation (t −2.58, Sharpe −1.30, stress
-−0.170 bp/day). Its Holm p is 1.00 and its deflated Sharpe probability rounds to zero.
+and ten are positive in validation, with zero overlap. The leading registered cell fades a
+15-minute basket imbalance at the 95th percentile after a large price move and holds for five
+minutes. Its split-order metrics are in the private desk file.
 
 Conditioners label the realized H1 trades and use a two-sided HAC contrast of net bp per trade.
 This accounts for differences in turnover without giving a short clock band fewer days in the
@@ -127,7 +359,7 @@ strictly earlier expanding median.
 The validation FOMC slice has 44 trades and earns +0.113 desk bp per statement day, t 0.70.
 The same slice loses under stress, and the validation contrast p is 0.331.
 
-## Exploratory development search
+### Exploratory development search
 
 | Search block | Unique rules |
 |---|---:|
@@ -172,7 +404,7 @@ Both sensitivities lose money in validation.
 | Normalize by current volume | −$39 | −$3 |
 | Unconditioned continuation | −$470 | −$598 |
 
-## Calibration with true aggressor flow
+### Calibration with true aggressor flow
 
 Both flow sources use the same 248 sessions and execution marks. Each gets its own causal
 thresholds, using only its earlier calibration dates. Both use the development TN specification.
@@ -194,7 +426,7 @@ partial flow slope in calibration is −0.0114 bp with true flow (t −1.32) and
 flow (t −0.48). The ZN shifted-day placebos lose $4,930/day with true flow and $4,902/day with tick
 flow at desk cost, with gross t of −1.01 and −0.90.
 
-## Concentration at the desk cost
+### Concentration at the desk cost
 
 The median, 5% winsorized mean, best day and mean excluding that day are in yield bp. The
 leave-one-out range re-estimates the daily NW t after deleting each eligible session. The JSON
@@ -208,8 +440,6 @@ also carries stress concentration, dates and the worst days.
 | H2 validation | −0.466 | −0.745 | +11.559 | −0.797 | −8.85 to −8.42 |
 | Placebo development | −1.414 | −1.457 | +8.327 | −1.476 | −32.40 to −31.83 |
 | Placebo validation | −1.468 | −1.584 | +7.926 | −1.635 | −23.55 to −21.37 |
-| Registered basket leader, development | 0 | +0.010 | +2.970 | +0.0005 | +0.06 to +0.42 |
-| Registered basket leader, validation | 0 | −0.014 | +1.541 | −0.038 | −2.69 to −2.38 |
 | Exploratory TN development | 0 | +0.023 | +11.098 | +0.022 | +0.61 to +1.14 |
 | Exploratory TN validation | 0 | −0.012 | +13.799 | −0.046 | −1.02 to −0.53 |
 | Calibration H1 true | −1.613 | −1.748 | +3.168 | −1.780 | −13.50 to −12.82 |
@@ -217,7 +447,7 @@ also carries stress concentration, dates and the worst days.
 | Calibration TN true | 0 | +0.089 | +4.638 | +0.044 | +0.67 to +1.51 |
 | Calibration TN tick | 0 | +0.081 | +4.729 | +0.037 | +0.52 to +1.11 |
 
-## Data and falsification checks
+### Data and falsification checks
 
 The development window begins in the declaration on 7 June 2010. The extract’s first ZN
 session is 8 June. The supplied quality file documents the 3 October 2014 vendor gap and
@@ -244,7 +474,7 @@ extract checks replace the open, close and both decision-flow inputs across all 
 from the cut clock through the end of each tested window. The decision score, prior-return
 gate, threshold, direction and outstanding-position state are identical at the cut.
 
-## Literature and what I would change
+### Literature and what I would change
 
 Brandt and Kavajecz document persistent cash-market impact of daily order imbalance, with up to
 26% of daily yield variation explained on non-announcement days. Green and Pasquariello–Vega

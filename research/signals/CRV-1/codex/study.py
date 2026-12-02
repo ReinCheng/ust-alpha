@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Reproduce CRV-1 from its development and validation extract."""
+"""Reproduce CRV-1 Round 2 from the predeclared grid and the no-holdout extract."""
 
 from __future__ import annotations
 
@@ -9,7 +9,6 @@ import math
 import tomllib
 from collections import Counter
 from dataclasses import asdict, dataclass, replace
-from itertools import pairwise, product
 from pathlib import Path
 from typing import Any
 
@@ -34,13 +33,14 @@ TN_LAUNCH = pd.Timestamp("2016-01-12")
 MDP3_START = pd.Timestamp("2015-11-20")
 KNOWN_GAP = pd.Timestamp("2014-10-03")
 YEAR_DAYS = 252
+DECISION_DV01_USD = 3_000
 HOLIDAYS = AbstractHolidayCalendar(rules=[*USFederalHolidayCalendar.rules, GoodFriday])
 NOTICE_DAY = pd.offsets.CustomBusinessDay(calendar=HOLIDAYS)
 DAY_KEY = ["session_date", "instrument_id", "symbol"]
 MARKET_MINUTES = 540
 SETTLE = 480  # 15:00 ET relative to the panel start at 07:00.
 DECISIONS = np.arange(95, 476)
-FOMC_BLOCK = (DECISIONS >= 419) & (DECISIONS <= 450)
+FOLLOWUP_CLOCKS = (DECISIONS >= 196) & (DECISIONS <= 420)  # 10:16 to 14:00 ET.
 SEED = 7
 
 type Float = npt.NDArray[np.float64]
@@ -56,7 +56,6 @@ class Structure:
     key: str
     roots: tuple[str, ...]
     weights: tuple[float, ...]
-    regression: bool = False
 
 
 REGISTERED = (
@@ -68,80 +67,38 @@ REGISTERED = (
     Structure("2s5s10s", ("ZT", "ZF", "ZN"), (-1, 2, -1)),
     Structure("5s10s30s", ("ZF", "ZN", "ZB"), (-1, 2, -1)),
 )
-STRUCTURES = (
-    *REGISTERED,
-    Structure("ZT-TN", ("ZT", "TN"), (-1, 1)),
-    Structure("ZF-TN", ("ZF", "TN"), (-1, 1)),
-    Structure("ZN-TN", ("ZN", "TN"), (-1, 1)),
-    Structure("ZN-UB", ("ZN", "UB"), (-1, 1)),
-    Structure("TN-UB", ("TN", "UB"), (-1, 1)),
-    Structure("ZB-UB", ("ZB", "UB"), (-1, 1)),
-    Structure("ZT-ZF-TN", ("ZT", "ZF", "TN"), (-1, 2, -1)),
-    Structure("ZF-TN-UB", ("ZF", "TN", "UB"), (-1, 2, -1)),
-    Structure("ZT-ZF-ZN-regression", ("ZT", "ZF", "ZN"), (-1, 2, -1), regression=True),
-    Structure("ZF-TN-UB-regression", ("ZF", "TN", "UB"), (-1, 2, -1), regression=True),
-)
-STRUCTURE_MAP = {s.key: s for s in STRUCTURES}
+STRUCTURE_MAP = {s.key: s for s in REGISTERED}
 AUCTION_TERM = dict(zip(ROOTS, (2, 5, 10, 10, 30, 30), strict=True))
 
 
 @dataclass(frozen=True, slots=True)
 class Spec:
-    """A causal decision rule and its dated trading and sizing instructions."""
+    """A same-session fade with a fixed hold from decision time, or a 15:00 exit."""
 
     structure: str
-    signal: str
-    hold: str
+    lookback_min: int
+    hold_min: int | None
     trigger: float
-    direction: str = "fade"
-    size_k: float = 3.0
-    timing: str = "all"
-    sizing: str = "fixed"
-    normalization: str = "pooled"
+    quiet: bool = False
+    confirmation_min: int = 0
     delay_min: int = 0
     source: str = "current"
 
     @property
     def key(self) -> str:
-        """Stable identifier for distinct evaluated rules."""
-        base = f"{self.structure}/{self.signal}/{self.hold}/z{self.trigger:g}/{self.direction}"
+        """Identify a strategy and match unchanged H1 rules to their historical ledger IDs."""
+        signal = f"move{self.lookback_min}"
+        if self.confirmation_min:
+            signal += f"+retrace{self.confirmation_min}"
+        hold = f"{self.hold_min}m" if self.hold_min is not None else "settlement"
+        timing = "quiet_1016_1400_exact" if self.quiet else "all"
         return (
-            f"{base}/{self.size_k:g}k/{self.timing}/{self.sizing}/"
-            f"{self.normalization}/delay{self.delay_min}/{self.source}"
+            f"{self.structure}/{signal}/{hold}/z{self.trigger:g}/fade/3k/{timing}/"
+            f"fixed/pooled/delay{self.delay_min}/{self.source}"
         )
 
 
-H1 = Spec("2s10s", "move60", "60m", 2.0)
-WIDE_SIGNALS = (
-    "move30",
-    "move60",
-    "move120",
-    "move240",
-    "level120",
-    "day",
-    "hour_against_day",
-    "hour_with_day",
-)
-WIDE_HOLDS = ("30m", "60m", "120m", "settlement", "next_settlement")
-WIDE_TRIGGERS = (2.0, 3.0)
-WIDE_SIZES_K = (1.0, 3.0)
-REFINE_TIMING = (
-    "all",
-    "morning",
-    "midday",
-    "afternoon",
-    "late",
-    "quiet",
-    "quiet_late",
-    "after_auction",
-    "release_morning",
-)
-REFINE_TRIGGERS = (1.5, 2.0, 2.5, 3.0, 3.5)
-REFINE_SIZES_K = (1.0, 2.0, 3.0)
-REFINE_SIZING = ("fixed", "strength")
-REFINE_PARENTS = 8
-MIN_TRADES = 100
-MIN_ACTIVE_DAYS = 60
+H1 = Spec("2s10s", 60, 60, 2.0)
 
 
 @dataclass(frozen=True, slots=True)
@@ -156,14 +113,11 @@ class Terms:
 
 @dataclass(frozen=True, slots=True)
 class Market:
-    """Selected outright bar arrays and tomorrow's mark of the same dated contract."""
+    """The selected outright's same-session bar arrays and dated tick increment."""
 
     open_px: Float
     close_px: Float
     tick_points: Float
-    notice: npt.NDArray[np.datetime64]
-    next_settle_px: Float
-    next_open_exact: Mask
 
 
 @dataclass(frozen=True, slots=True)
@@ -179,14 +133,10 @@ class Events:
 
 @dataclass(frozen=True, slots=True)
 class Sample:
-    """Trading dates, last admissible entry dates and the announced overnight schedule proxy."""
+    """New York trading-date labels, evaluation windows and event calendars."""
 
     days: pd.DatetimeIndex
     masks: dict[str, Mask]
-    next_dates: pd.DatetimeIndex
-    next_rows: Int
-    overnight_calendar: Mask
-    overnight_within_window: dict[str, Mask]
     events: Events
 
 
@@ -235,26 +185,7 @@ def build_sample(sessions: pd.DataFrame, windows: Json) -> tuple[Sample, Json]:
         for key in ("development", "validation")
     }
     check((masks["development"] ^ masks["validation"]).all(), "Invalid research windows")
-    tomorrow = days + pd.Timedelta(days=1)
-    fixed_early = ((tomorrow.month == 7) & (tomorrow.day == 3)) | (
-        (tomorrow.month == 12) & (tomorrow.day == 24)
-    )
-    after_thanksgiving = (tomorrow.month == 11) & (tomorrow.day >= 23) & (tomorrow.day <= 29)
-    early = fixed_early | (after_thanksgiving & (tomorrow.day_of_week == 4))
-    overnight_calendar = (
-        (tomorrow.day_of_week < 5)
-        & ~tomorrow.isin(HOLIDAYS.holidays(days[0], tomorrow[-1]))
-        & ~early
-    )
-    sample = Sample(
-        days,
-        masks,
-        tomorrow,
-        days.get_indexer(tomorrow),
-        overnight_calendar,
-        {key: tomorrow <= pd.Timestamp(windows[key][1]) for key in masks},
-        load_events(days),
-    )
+    sample = Sample(days, masks, load_events(days))
     audit = {
         "sessions_in_extract": len(sessions),
         "sessions_not_regular": int((~reg).sum()),
@@ -375,27 +306,6 @@ def check_bars(bars: pd.DataFrame, roles: pd.DataFrame, cutoff: pd.Timestamp, ro
     )
 
 
-def overnight_marks(
-    bars: pd.DataFrame, picks: pd.DataFrame, days: pd.DatetimeIndex
-) -> tuple[Float, Mask]:
-    """Use the next date's open at settlement or its last earlier close, same dated contract."""
-    before = bars.loc[bars["minute"].lt(SETTLE), [*DAY_KEY, "close"]].drop_duplicates(
-        DAY_KEY, keep="last"
-    )
-    at = bars.loc[bars["minute"].eq(SETTLE), [*DAY_KEY, "open"]]
-    wanted = picks[DAY_KEY].assign(session_date=picks["session_date"] + pd.Timedelta(days=1))
-    marks = wanted.merge(at, how="left", on=DAY_KEY, validate="one_to_one").merge(
-        before, how="left", on=DAY_KEY, validate="one_to_one"
-    )
-    price = marks["open"].fillna(marks["close"])
-    tomorrow = days + pd.Timedelta(days=1)
-    matched = price.set_axis(marks["session_date"]).reindex(tomorrow).to_numpy(dtype=float)
-    exact = (
-        marks["open"].notna().set_axis(marks["session_date"]).reindex(tomorrow, fill_value=False)
-    )
-    return matched, exact.to_numpy(dtype=bool)
-
-
 def root_market(
     bars: pd.DataFrame, days: pd.DatetimeIndex, picks: pd.DataFrame
 ) -> tuple[Market, Json]:
@@ -411,7 +321,6 @@ def root_market(
     open_px, close_px = np.full(shape, np.nan), np.full(shape, np.nan)
     open_px[row, minute] = current["open"].to_numpy()
     close_px[row, minute] = current["close"].to_numpy()
-    next_settle_px, next_open_exact = overnight_marks(prices, picks, days)
     dated = picks.set_index("session_date").reindex(days)
     audit = {
         "extract_rows": len(bars),
@@ -422,14 +331,7 @@ def root_market(
             np.isfinite(open_px[dated["tick_points"].notna(), :][:, DECISIONS]).mean()
         ),
     }
-    return Market(
-        open_px,
-        close_px,
-        dated["tick_points"].to_numpy(dtype=float),
-        dated["notice"].to_numpy(dtype="datetime64[ns]"),
-        next_settle_px,
-        next_open_exact,
-    ), audit
+    return Market(open_px, close_px, dated["tick_points"].to_numpy(dtype=float)), audit
 
 
 def load_study() -> tuple[Sample, dict[str, Market], dict[str, desk_cost.DeskCost], Json, Json]:
@@ -521,139 +423,82 @@ def prior_20(totals: Float) -> Float:
     return cumulative[pos] - cumulative[np.maximum(pos - 20, 0)]
 
 
-def standardize(move_bp: Float, clock_allowed: Mask, normalization: str) -> Float:
-    """Divide a move by the sample SD of admissible observations on strictly earlier days."""
+def standardize(move_bp: Float, clock_allowed: Mask) -> Float:
+    """Divide by the pooled sample SD of eligible clocks on strictly earlier dates."""
     observed_bp = np.where(clock_allowed, move_bp, np.nan)
     finite = np.isfinite(observed_bp)
-    if normalization == "clock":
-        count = prior_20(finite.astype(float))
-        n_days = count
-        values_bp = np.where(finite, observed_bp, 0.0)
-        total_bp = prior_20(values_bp)
-        total_sq_bp2 = prior_20(np.square(values_bp))
-    else:
-        count = prior_20(finite.sum(axis=1, keepdims=True).astype(float))
-        n_days = prior_20(finite.any(axis=1, keepdims=True).astype(float))
-        total_bp = prior_20(np.nansum(observed_bp, axis=1, keepdims=True))
-        total_sq_bp2 = prior_20(np.nansum(np.square(observed_bp), axis=1, keepdims=True))
+    count = prior_20(finite.sum(axis=1, keepdims=True).astype(float))
+    n_days = prior_20(finite.any(axis=1, keepdims=True).astype(float))
+    total_bp = prior_20(np.nansum(observed_bp, axis=1, keepdims=True))
+    total_sq_bp2 = prior_20(np.nansum(np.square(observed_bp), axis=1, keepdims=True))
     with np.errstate(divide="ignore", invalid="ignore"):
         ss_bp2 = total_sq_bp2 - np.square(total_bp) / count
         std_bp = np.sqrt(np.maximum(ss_bp2, 0) / (count - 1))
         return np.where((n_days >= 10) & (std_bp > 0) & clock_allowed, move_bp / std_bp, np.nan)
 
 
-def regression_weights(structure: Structure, marks_px: tuple[Float, ...]) -> Float:
-    """Fit a minimum-variance DV01-neutral fly on earlier days' aligned 30m moves."""
-    clocks = np.arange(60, SETTLE + 1, 30)  # 08:00 to 15:00 ET.
-    short_bp, belly_bp, long_leg_bp = (
-        long_bp(m[:, clocks[1:]], m[:, clocks[:-1]], DURATION[root])
-        for root, m in zip(structure.roots, marks_px, strict=True)
-    )
-    x_bp, y_bp = short_bp - long_leg_bp, belly_bp - long_leg_bp
-    good = np.isfinite(x_bp) & np.isfinite(y_bp)
-    x_bp = np.where(good, x_bp, 0.0)
-    y_bp = np.where(good, y_bp, 0.0)
-    n = prior_20(good.sum(axis=1).astype(float))
-    n_days = prior_20(good.any(axis=1).astype(float))
-    x_sum_bp = prior_20(x_bp.sum(axis=1))
-    y_sum_bp = prior_20(y_bp.sum(axis=1))
-    with np.errstate(divide="ignore", invalid="ignore"):
-        xy_bp2 = prior_20((x_bp * y_bp).sum(axis=1)) - x_sum_bp * y_sum_bp / n
-        xx_bp2 = prior_20(np.square(x_bp).sum(axis=1)) - np.square(x_sum_bp) / n
-        share = np.where((n_days >= 10) & (xx_bp2 > 0), np.clip(xy_bp2 / xx_bp2, 0.2, 0.8), np.nan)
-    return np.column_stack((-2 * share, np.full(len(n), 2.0), -2 * (1 - share)))
-
-
 @dataclass(frozen=True, slots=True)
 class Inputs:
-    """One structure's leg markets and weights, frozen at each trading day's start."""
+    """A structure and its aligned legs, with closing prices as of each minute."""
 
     structure: Structure
     legs: tuple[Market, ...]
     marks_px: tuple[Float, ...]
-    weights: Float
 
 
 @dataclass(frozen=True, slots=True)
 class Signal:
-    """Standardized decision value and whether its required endpoint marks are fresh."""
+    """A causal z-score and whether each required endpoint has an exact completed bar."""
 
     z: Float
     fresh: Mask
 
 
 def prepare(structure: Structure, markets: dict[str, Market]) -> Inputs:
-    """Construct per-session prices and fixed or lagged, duration-neutral hedge weights."""
+    """Align the fixed-DV01 structure's leg prices within each regular session."""
     legs = tuple(markets[root] for root in structure.roots)
-    marks_px = tuple(close_marks(m.close_px) for m in legs)
-    n_days = len(legs[0].open_px)
-    weights = (
-        regression_weights(structure, marks_px)
-        if structure.regression
-        else np.broadcast_to(np.asarray(structure.weights, dtype=float), (n_days, len(legs)))
-    )
-    return Inputs(structure, legs, marks_px, weights)
+    return Inputs(structure, legs, tuple(close_marks(leg.close_px) for leg in legs))
 
 
 def structure_move(inputs: Inputs, start: Int, end: Int) -> tuple[Float, Mask]:
     """Contemporaneous signed sum of completed, same-date price changes in yield bp."""
-    move_bp = np.zeros((len(inputs.weights), len(start)))
+    move_bp = np.zeros((len(inputs.legs[0].open_px), len(start)))
     fresh = np.ones(move_bp.shape, dtype=bool)
-    for i, (root, leg, marks_px) in enumerate(
-        zip(inputs.structure.roots, inputs.legs, inputs.marks_px, strict=True)
+    for root, weight, leg, marks_px in zip(
+        inputs.structure.roots, inputs.structure.weights, inputs.legs, inputs.marks_px, strict=True
     ):
-        move_bp += inputs.weights[:, i, None] * long_bp(
-            marks_px[:, end], marks_px[:, start], DURATION[root]
-        )
+        move_bp += weight * long_bp(marks_px[:, end], marks_px[:, start], DURATION[root])
         fresh &= (start > 0) & (end > 0) & np.isfinite(leg.close_px[:, np.maximum(start - 1, 0)])
         fresh &= np.isfinite(leg.close_px[:, np.maximum(end - 1, 0)])
     return np.where(end > start, move_bp, np.nan), fresh & (end > start)
 
 
-def level_deviation(inputs: Inputs, window: int) -> tuple[Float, Mask]:
-    """Compare known prices at t with mean of the preceding L as-of minute marks."""
-    prior = np.maximum(DECISIONS - window, 0)
-    move_bp = np.zeros((len(inputs.weights), len(DECISIONS)))
-    fresh = np.ones(move_bp.shape, dtype=bool)
-    for i, (root, leg, marks_px) in enumerate(
-        zip(inputs.structure.roots, inputs.legs, inputs.marks_px, strict=True)
-    ):
-        prefix_px = np.pad(np.nancumsum(marks_px, axis=1), ((0, 0), (1, 0)))
-        prefix_n = np.pad(np.cumsum(np.isfinite(marks_px), axis=1), ((0, 0), (1, 0)))
-        n = prefix_n[:, DECISIONS] - prefix_n[:, prior]
-        mean_px = np.where(
-            n == window, (prefix_px[:, DECISIONS] - prefix_px[:, prior]) / window, np.nan
-        )
-        move_bp += inputs.weights[:, i, None] * long_bp(
-            marks_px[:, DECISIONS], mean_px, DURATION[root]
-        )
-        fresh &= (prior > 0) & np.isfinite(leg.close_px[:, np.maximum(prior - 1, 0)])
-        fresh &= np.isfinite(leg.close_px[:, DECISIONS - 1])
-    return move_bp, fresh
+def fomc_block(clocks: Int) -> Mask:
+    """Return the inclusive 13:59 to 14:30 ET mask for minute indices on scheduled dates."""
+    return (clocks >= 419) & (clocks <= 450)
 
 
-def build_signal(
-    inputs: Inputs, scheduled_fomc: Mask, kind: str, normalization: str = "pooled"
-) -> Signal:
-    """Compute study predictors from the start of each session and only earlier scales."""
-    allowed = ~(scheduled_fomc[:, None] & FOMC_BLOCK)
-    anchor = np.full_like(DECISIONS, 60)  # Completed 08:00 mark, same session.
-    gate = np.ones(allowed.shape, dtype=bool)
-    if kind.startswith("level"):
-        move_bp, fresh = level_deviation(inputs, int(kind.removeprefix("level")))
-    elif kind == "day":
-        move_bp, fresh = structure_move(inputs, anchor, DECISIONS)
-    else:
-        lookback = 60 if kind.startswith("hour_") else int(kind.removeprefix("move"))
-        prior = np.maximum(DECISIONS - lookback, 0)
-        move_bp, fresh = structure_move(inputs, prior, DECISIONS)
-        if kind.startswith("hour_"):
-            earlier_bp, earlier_fresh = structure_move(inputs, anchor, prior)
-            agreement = np.sign(move_bp) * np.sign(earlier_bp)
-            gate = (agreement > 0) if kind == "hour_with_day" else (agreement < 0)
-            fresh &= earlier_fresh
-    z = standardize(move_bp, allowed, normalization)
-    return Signal(np.where(gate, z, np.nan), fresh & gate)
+def partial_retracement(excursion_bp: Float, remaining_bp: Float) -> Mask:
+    """Require a counter-move without crossing the excursion's starting level."""
+    return (np.sign(remaining_bp) == np.sign(excursion_bp)) & (
+        np.abs(remaining_bp) < np.abs(excursion_bp)
+    )
+
+
+def build_signal(inputs: Inputs, scheduled_fomc: Mask, spec: Spec) -> Signal:
+    """Compute completed-bar features and causal earlier-session scaling."""
+    anchor = DECISIONS - spec.confirmation_min
+    start = np.maximum(anchor - spec.lookback_min, 0)
+    move_bp, fresh = structure_move(inputs, start, anchor)
+    allowed = ~(scheduled_fomc[:, None] & fomc_block(DECISIONS))
+    if spec.quiet:
+        allowed &= FOLLOWUP_CLOCKS & fresh
+    z = standardize(move_bp, allowed)
+    if spec.confirmation_min:
+        remaining_bp, remaining_fresh = structure_move(inputs, start, DECISIONS)
+        fresh &= remaining_fresh
+        z = np.where(fresh & partial_retracement(move_bp, remaining_bp), z, np.nan)
+    return Signal(z, fresh)
 
 
 def placebo_signal(signal: Signal) -> Signal:
@@ -666,33 +511,18 @@ def placebo_signal(signal: Signal) -> Signal:
     )
 
 
-def trading_gate(sample: Sample, structure: Structure, timing: str) -> Mask:
-    """Public arrival clocks and scheduled day filters; no outcome-dependent inputs."""
+def trading_gate(sample: Sample, structure: Structure, spec: Spec) -> Mask:
+    """Use public schedules to mask both decision and fill clocks on FOMC days."""
     calendar = sample.events
-    quiet = ~(calendar.scheduled_fomc | calendar.release_0830)
-    term_auction = np.logical_or.reduce(
-        [calendar.auction[AUCTION_TERM[r]] for r in structure.roots]
-    )
-    session = np.ones(len(sample.days), dtype=bool)
-    clocks = np.ones(len(DECISIONS), dtype=bool)
-    if timing in {"morning", "release_morning"}:
-        clocks = DECISIONS < 210  # 10:30 ET.
-        if timing == "release_morning":
-            session = calendar.release_0830
-    if timing == "midday":
-        clocks = (DECISIONS >= 210) & (DECISIONS < 360)
-    if timing == "afternoon":
-        clocks = DECISIONS >= 360
-    if timing in {"late", "quiet_late"}:
-        clocks = DECISIONS >= 420  # 14:00 ET.
-    if timing in {"quiet", "quiet_late"}:
-        session = quiet & ~term_auction
-    if timing == "after_auction":
-        clocks = (DECISIONS >= 365) & (DECISIONS < 420)
-        session = term_auction
-    if timing == "flat_by_settlement":
-        clocks = DECISIONS + 60 <= SETTLE
-    return session[:, None] & clocks & ~(calendar.scheduled_fomc[:, None] & FOMC_BLOCK)
+    blocked = fomc_block(DECISIONS) | fomc_block(DECISIONS + spec.delay_min)
+    tradeable = ~(calendar.scheduled_fomc[:, None] & blocked)
+    if spec.quiet:
+        term_auction = np.logical_or.reduce(
+            [calendar.auction[AUCTION_TERM[root]] for root in structure.roots]
+        )
+        quiet = ~(calendar.scheduled_fomc | calendar.release_0830 | term_auction)
+        tradeable &= quiet[:, None] & FOLLOWUP_CLOCKS
+    return tradeable
 
 
 def greedy_same_day(candidate: Mask, next_slot: Int) -> tuple[Int, Int]:
@@ -721,129 +551,43 @@ def greedy_same_day(candidate: Mask, next_slot: Int) -> tuple[Int, Int]:
     return all_rows[order], all_slots[order]
 
 
-def greedy_overnight(candidate: Mask, next_rows: Int) -> tuple[Int, Int]:
-    """Select first entry per free date; an open position blocks the following calendar day."""
-    active = candidate.any(axis=1)
-    rows = np.arange(len(candidate))
-    linked = np.r_[False, active[:-1] & (next_rows[:-1] == rows[1:])]
-    run_start = np.maximum.accumulate(np.where(active & linked, 0, rows))
-    selected = rows[active & ((rows - run_start) % 2 == 0)]
-    return selected, candidate[selected].argmax(axis=1)
-
-
 @dataclass(frozen=True, slots=True)
 class Trades:
-    """Scheduled entries and scored trades, with returns in yield bp per base DV01."""
+    """Scheduled entries and scored returns in yield bp per base DV01."""
 
     rows: Int
     slots: Int
-    exit_rows: Int
     z: Float
     positive_side_bp: Float
-    positive_side_today_bp: Float
     stress_charge_bp: Float
-    weights: Float
     exact: Mask
     exit_exact: Mask
-    today_exact: Mask
     signal_threshold_clocks: int
     threshold_clocks_missing_entry: int
 
 
-def exit_plan(hold: str) -> Int:
-    """Exit deadline as a minute on the entry date, or on tomorrow for next settlement."""
-    settlement_clocks = {
-        "settlement": SETTLE,
-        "next_settlement": SETTLE,
-        "settlement_minus_10m": SETTLE - 10,
-        "settlement_plus_10m": SETTLE + 10,
-    }
-    if hold in settlement_clocks:
-        return np.full_like(DECISIONS, settlement_clocks[hold])
-    return DECISIONS + int(hold.removesuffix("m"))
+def exit_plan(spec: Spec) -> Int:
+    """Keep the original decision-based deadline when entry is delayed."""
+    return np.full_like(DECISIONS, SETTLE) if spec.hold_min is None else DECISIONS + spec.hold_min
 
 
 def schedule(
     inputs: Inputs, sample: Sample, signal: Signal, spec: Spec, window: str
-) -> tuple[Int, Int, Int, int, int]:
-    """Determine entries before using any exit price. Same-clock reentry follows liquidation."""
-    exit_slots = exit_plan(spec.hold)
+) -> tuple[Int, Int, int, int]:
+    """Determine entries before reading exit marks, with no overlap at the decision clock."""
+    exit_slots = exit_plan(spec)
     entry_slots = DECISIONS + spec.delay_min
     open_ok = np.logical_and.reduce(
         [np.isfinite(leg.open_px[:, entry_slots]) for leg in inputs.legs]
     )
-    select = trading_gate(sample, inputs.structure, spec.timing)
+    select = trading_gate(sample, inputs.structure, spec)
     select &= (
         sample.masks[window][:, None] & (entry_slots < exit_slots) & (exit_slots < MARKET_MINUTES)
     )
-    overnight = spec.hold == "next_settlement"
-    if overnight:
-        notice_ok = np.logical_and.reduce(
-            [sample.next_dates.to_numpy(dtype="datetime64[ns]") < leg.notice for leg in inputs.legs]
-        )
-        select &= (sample.overnight_calendar & sample.overnight_within_window[window] & notice_ok)[
-            :, None
-        ]
     threshold = select & (np.abs(signal.z) >= spec.trigger)
     candidate = threshold & open_ok
-    if overnight:
-        rows, slots = greedy_overnight(candidate, sample.next_rows)
-        exit_rows = sample.next_rows[rows]
-    else:
-        rows, slots = greedy_same_day(candidate, DECISIONS.searchsorted(exit_slots, side="left"))
-        exit_rows = rows
-    return rows, slots, exit_rows, int(threshold.sum()), int((threshold & ~open_ok).sum())
-
-
-def price_trades(inputs: Inputs, sample: Sample, signal: Signal, spec: Spec, window: str) -> Trades:
-    """Price selected trades without changing their schedule when a future mark is missing."""
-    rows, slots, exit_rows, threshold_clocks, missing = schedule(
-        inputs, sample, signal, spec, window
-    )
-    entry = DECISIONS[slots] + spec.delay_min
-    due = exit_plan(spec.hold)[slots]
-    overnight = spec.hold == "next_settlement"
-    abs_w = np.abs(inputs.weights[rows])
-    gross_bp, today_bp, stress_bp = np.zeros((3, len(rows)))
-    exit_exact, today_exact = np.ones((2, len(rows)), dtype=bool)
-    for i, (root, leg, marks_px) in enumerate(
-        zip(inputs.structure.roots, inputs.legs, inputs.marks_px, strict=True)
-    ):
-        entry_px = leg.open_px[rows, entry]
-        today_open_px = leg.open_px[rows, due]
-        today_exit_px = deadline_price(today_open_px, marks_px[rows, due])
-        today_exact &= np.isfinite(today_open_px)
-        if overnight:
-            exit_px = np.where(exit_rows >= 0, leg.next_settle_px[rows], np.nan)
-            exit_exact &= leg.next_open_exact[rows]
-        else:
-            exit_px = today_exit_px
-            exit_exact &= np.isfinite(today_open_px)
-        weight = inputs.weights[rows, i]
-        gross_bp += weight * long_bp(exit_px, entry_px, DURATION[root])
-        today_bp += weight * long_bp(today_exit_px, entry_px, DURATION[root])
-        stress_bp += (
-            abs_w[:, i]
-            * (leg.tick_points[rows] + FEE_USD / POINT_USD[root])
-            * (10_000 / (entry_px * DURATION[root]))
-        )
-    z = signal.z[rows, slots]
-    exact = signal.fresh[rows, slots] & exit_exact & today_exact & np.isfinite(gross_bp)
-    return Trades(
-        rows,
-        slots,
-        exit_rows,
-        z,
-        gross_bp,
-        today_bp,
-        stress_bp,
-        abs_w,
-        exact,
-        exit_exact,
-        today_exact,
-        threshold_clocks,
-        missing,
-    )
+    rows, slots = greedy_same_day(candidate, DECISIONS.searchsorted(exit_slots, side="left"))
+    return rows, slots, int(threshold.sum()), int((threshold & ~open_ok).sum())
 
 
 def deadline_price(open_at_deadline_px: Float, known_before_deadline_px: Float) -> Float:
@@ -851,11 +595,43 @@ def deadline_price(open_at_deadline_px: Float, known_before_deadline_px: Float) 
     return np.where(np.isfinite(open_at_deadline_px), open_at_deadline_px, known_before_deadline_px)
 
 
+def price_trades(inputs: Inputs, sample: Sample, signal: Signal, spec: Spec, window: str) -> Trades:
+    """Score selected trades at same-contract marks without reselecting on exit availability."""
+    rows, slots, threshold_clocks, missing = schedule(inputs, sample, signal, spec, window)
+    entry = DECISIONS[slots] + spec.delay_min
+    due = exit_plan(spec)[slots]
+    gross_bp, stress_bp = np.zeros((2, len(rows)))
+    exit_exact = np.ones(len(rows), dtype=bool)
+    for root, weight, leg, marks_px in zip(
+        inputs.structure.roots, inputs.structure.weights, inputs.legs, inputs.marks_px, strict=True
+    ):
+        entry_px = leg.open_px[rows, entry]
+        exit_open_px = leg.open_px[rows, due]
+        exit_px = deadline_price(exit_open_px, marks_px[rows, due])
+        exit_exact &= np.isfinite(exit_open_px)
+        gross_bp += weight * long_bp(exit_px, entry_px, DURATION[root])
+        stress_bp += (
+            abs(weight)
+            * (leg.tick_points[rows] + FEE_USD / POINT_USD[root])
+            * (10_000 / (entry_px * DURATION[root]))
+        )
+    return Trades(
+        rows,
+        slots,
+        signal.z[rows, slots],
+        gross_bp,
+        stress_bp,
+        signal.fresh[rows, slots] & exit_exact & np.isfinite(gross_bp),
+        exit_exact,
+        threshold_clocks,
+        missing,
+    )
+
+
 @dataclass(frozen=True, slots=True)
 class Pnl:
-    """Daily and per-trade outcomes in yield bp per base size, with explicit unresolved dates."""
+    """Daily and trade outcomes in yield bp per base DV01, with explicit unpriced dates."""
 
-    size_k: float
     daily_bp: dict[str, Float]
     trade_bp: dict[str, Float]
     executed_rows: Int
@@ -864,36 +640,19 @@ class Pnl:
     exit_exact: Mask
     fully_exact: Mask
     unpriced_days: Mask
-    universe: Mask
-    threshold_clocks: int
-    threshold_clocks_missing_entry: int
 
 
-def size_multiplier(z: Float, spec: Spec) -> Float:
-    """Scale all legs jointly, keeping DV01 neutrality and capping risk at 1.5 times base."""
-    return (
-        np.minimum(np.abs(z) / spec.trigger, 1.5) if spec.sizing == "strength" else np.ones(len(z))
-    )
-
-
-def charges_bp(
-    roots: tuple[str, ...],
-    absolute_weights: Float,
-    size_k: float,
-    models: dict[str, desk_cost.DeskCost],
-) -> Float:
-    """Round-trip all-in desk charge in bp per base DV01, evaluated internally only."""
-    cost_bp = np.zeros(len(absolute_weights))
-    for i, root in enumerate(roots):
+def charges_bp(structure: Structure, models: dict[str, desk_cost.DeskCost]) -> float:
+    """Apply the desk method twice per leg at its actual fixed order DV01."""
+    cost_bp = 0.0
+    for root, weight in zip(structure.roots, structure.weights, strict=True):
         model = models[root]
-        weight = absolute_weights[:, i]
-        order_k = size_k * weight
+        order_k = DECISION_DV01_USD * abs(weight) / 1_000
         check(
-            ((order_k >= model.dv01_min_k - 1e-10) & (order_k <= model.dv01_max_k + 1e-10)).all(),
-            f"{root} order size is outside the fitted desk-cost domain",
+            model.dv01_min_k <= order_k <= model.dv01_max_k,
+            f"{root} decision order is outside the fitted desk-cost domain",
         )
-        # Vector form of DeskCost.round_trip_bp, including the zero floor.
-        cost_bp += weight * 2 * np.maximum(model.c1_bp + model.c2_bp_per_k * order_k, 0)
+        cost_bp += abs(weight) * model.round_trip_bp(order_k)
     return cost_bp
 
 
@@ -901,49 +660,31 @@ def pnl_for(
     inputs: Inputs,
     sample: Sample,
     trades: Trades,
-    spec: Spec,
     models: dict[str, desk_cost.DeskCost],
     *,
     exact_only: bool = False,
 ) -> Pnl:
-    """Apply actual leg sizes and aggregate daily P&L, splitting overnight at today's 15:00."""
-    mult = size_multiplier(trades.z, spec)
-    position = mult * np.sign(trades.z) * (-1 if spec.direction == "fade" else 1)
-    total_bp = position * trades.positive_side_bp
-    today_bp = position * trades.positive_side_today_bp
-    desk_bp = charges_bp(
-        inputs.structure.roots, mult[:, None] * trades.weights, spec.size_k, models
-    )
-    stress_bp = mult * trades.stress_charge_bp
-    labels = {"gross": np.zeros_like(desk_bp), "desk": desk_bp, "stress": stress_bp}
-    n_days = len(sample.days)
-    available = np.isfinite(total_bp) & np.isfinite(today_bp)
+    """Fade at fixed DV01 and aggregate each cost basis to a full-day series."""
+    total_bp = -np.sign(trades.z) * trades.positive_side_bp
+    labels = {
+        "gross": 0.0,
+        "desk": charges_bp(inputs.structure, models),
+        "stress": trades.stress_charge_bp,
+    }
+    available = np.isfinite(total_bp) & np.isfinite(trades.stress_charge_bp)
     scored = available & trades.exact if exact_only else available
-    missing = ~available
-    unpriced_days = np.zeros(n_days, dtype=bool)
-    unpriced_days[trades.rows[missing]] = True
-    due = trades.exit_rows[missing]
-    unpriced_days[due[due >= 0]] = True
+    unpriced_days = np.zeros(len(sample.days), dtype=bool)
+    unpriced_days[trades.rows[~available]] = True
     trade_bp = {
         label: np.where(scored, total_bp - cost_bp, np.nan) for label, cost_bp in labels.items()
     }
-    daily_bp = {}
-    for label, amount_bp in trade_bp.items():
-        started = trades.rows[scored]
-        if spec.hold == "next_settlement":
-            prior_bp = today_bp[scored] - 0.5 * labels[label][scored]
-            daily = np.bincount(started, weights=prior_bp, minlength=n_days)
-            daily += np.bincount(
-                trades.exit_rows[scored], weights=amount_bp[scored] - prior_bp, minlength=n_days
-            )
-        else:
-            daily = np.bincount(started, weights=amount_bp[scored], minlength=n_days)
-        daily_bp[label] = daily.astype(float, copy=False)
-    universe = (
-        sample.days >= TN_LAUNCH if "TN" in inputs.structure.roots else np.ones(n_days, dtype=bool)
-    )
+    daily_bp = {
+        label: np.bincount(
+            trades.rows[scored], weights=amount_bp[scored], minlength=len(sample.days)
+        ).astype(float, copy=False)
+        for label, amount_bp in trade_bp.items()
+    }
     return Pnl(
-        spec.size_k,
         daily_bp,
         trade_bp,
         trades.rows,
@@ -952,9 +693,6 @@ def pnl_for(
         trades.exit_exact,
         trades.exact,
         unpriced_days,
-        universe,
-        trades.signal_threshold_clocks,
-        trades.threshold_clocks_missing_entry,
     )
 
 
@@ -1051,34 +789,32 @@ def metrics(daily_bp: Float, trade_bp: Float, size_usd: float) -> Json:
 
 def summary(pnl: Pnl, dates: pd.DatetimeIndex, mask: Mask, *, detail: bool = False) -> Json:
     """Keep all admissible flat dates, and account separately for genuinely unpriced labels."""
-    wanted = mask & pnl.universe
-    usable = wanted & ~pnl.unpriced_days
-    traded = pnl.scored & wanted[pnl.executed_rows]
-    size_usd = 1000 * pnl.size_k
+    usable = mask & ~pnl.unpriced_days
+    traded = pnl.scored & mask[pnl.executed_rows]
     n = int(usable.sum())
     n_trades = int(traded.sum())
     n_active = len(np.unique(pnl.executed_rows[traded]))
     result: Json = {
-        "base_dv01_usd": size_usd,
-        "calendar_days": int(wanted.sum()),
+        "base_dv01_usd": DECISION_DV01_USD,
+        "calendar_days": int(mask.sum()),
         "days": n,
         "trades": n_trades,
         "entry_days": n_active,
         "days_without_entries": n - n_active,
         "trades_per_day": n_trades / n if n else math.nan,
-        "unpriced_days": int((wanted & pnl.unpriced_days).sum()),
-        "scheduled_entries": int(wanted[pnl.executed_rows].sum()),
+        "unpriced_days": int((mask & pnl.unpriced_days).sum()),
+        "scheduled_entries": int(mask[pnl.executed_rows].sum()),
         "scored_trades_requiring_exit_fallback": int((traded & ~pnl.exit_exact).sum()),
         "scored_fully_exact_trades": int((traded & pnl.fully_exact).sum()),
     }
     for label, by_day in pnl.daily_bp.items():
         daily_bp = by_day[usable]
-        measured = metrics(daily_bp, pnl.trade_bp[label][traded], size_usd)
+        measured = metrics(daily_bp, pnl.trade_bp[label][traded], DECISION_DV01_USD)
         if label == "desk":
             skew, kurtosis = moments(daily_bp, float(daily_bp.std(ddof=1)) if n > 1 else math.nan)
             measured.update(sample_skew=skew, pearson_kurtosis=kurtosis)
         if detail:
-            measured["concentration"] = concentration(daily_bp, dates[usable], size_usd)
+            measured["concentration"] = concentration(daily_bp, dates[usable], DECISION_DV01_USD)
         result[label] = measured
     return result
 
@@ -1089,20 +825,17 @@ def by_year(pnl: Pnl, sample: Sample, window: str) -> Json:
     return {
         str(year): summary(pnl, sample.days, mask & (sample.days.year == year), detail=True)
         for year in sample.days[mask].year.unique()
-        if (pnl.universe & (sample.days.year == year)).any()
     }
 
 
 def exits_after_settlement(pnl: Pnl, spec: Spec) -> int:
     """Count priced intraday trades whose target exit is strictly later than 15:00 ET."""
-    if spec.hold in {"settlement", "next_settlement"}:
-        return 0
-    return int((pnl.scored & (exit_plan(spec.hold)[pnl.executed_slots] > SETTLE)).sum())
+    return int((pnl.scored & (exit_plan(spec)[pnl.executed_slots] > SETTLE)).sum())
 
 
 def signal_for(inputs: Inputs, sample: Sample, spec: Spec) -> Signal:
     """Return the registered or diagnostic predictor with the selected earlier-day scale."""
-    signal = build_signal(inputs, sample.events.scheduled_fomc, spec.signal, spec.normalization)
+    signal = build_signal(inputs, sample.events.scheduled_fomc, spec)
     return placebo_signal(signal) if spec.source == "placebo" else signal
 
 
@@ -1113,7 +846,6 @@ def full_results(
     models: dict[str, desk_cost.DeskCost],
     *,
     windows: tuple[str, ...] = ("development", "validation"),
-    yearly: bool = True,
 ) -> tuple[Json, dict[str, Pnl]]:
     """Price a locked rule and its fixed-schedule, exact-mark diagnostic by window."""
     inputs = prepare(STRUCTURE_MAP[spec.structure], markets)
@@ -1121,8 +853,8 @@ def full_results(
     reports, baseline = {}, {}
     for window in windows:
         trades = price_trades(inputs, sample, signal, spec, window)
-        primary = pnl_for(inputs, sample, trades, spec, models)
-        exact_only = pnl_for(inputs, sample, trades, spec, models, exact_only=True)
+        primary = pnl_for(inputs, sample, trades, models)
+        exact_only = pnl_for(inputs, sample, trades, models, exact_only=True)
         reports[window] = {
             **summary(primary, sample.days, sample.masks[window], detail=True),
             "signal_threshold_clocks": trades.signal_threshold_clocks,
@@ -1131,9 +863,8 @@ def full_results(
             "exact_minute_fixed_schedule": summary(
                 exact_only, sample.days, sample.masks[window], detail=True
             ),
+            "by_year": by_year(primary, sample, window),
         }
-        if yearly:
-            reports[window]["by_year"] = by_year(primary, sample, window)
         baseline[window] = primary
     return reports, baseline
 
@@ -1190,7 +921,7 @@ def conditioners(
             mask = sample.masks[window]
             eligible = mask & observed & ~pnl.unpriced_days
             estimates = {
-                label: contrast(daily_bp[eligible], flag[eligible], 1000 * pnl.size_k)
+                label: contrast(daily_bp[eligible], flag[eligible], DECISION_DV01_USD)
                 for label, daily_bp in pnl.daily_bp.items()
             }
             reports[window] = {
@@ -1222,10 +953,26 @@ def paired_control(sample: Sample, main: dict[str, Pnl], control: dict[str, Pnl]
             mean_bp = float(diff_bp.mean())
             reports[window][label] = {
                 "mean_bp_per_day": mean_bp,
-                "mean_usd_per_day": mean_bp * 3_000,
+                "mean_usd_per_day": mean_bp * DECISION_DV01_USD,
                 **inference(mean_bp, diff_bp),
             }
     return reports
+
+
+def delay_overlap(main: dict[str, Pnl], delayed: dict[str, Pnl]) -> Json:
+    """Count scored dates and decision clocks common to the two entry schedules."""
+    result = {}
+    for window, base in main.items():
+        late = delayed[window]
+        base_dates = base.executed_rows[base.scored]
+        late_dates = late.executed_rows[late.scored]
+        base_keys = base_dates * len(DECISIONS) + base.executed_slots[base.scored]
+        late_keys = late_dates * len(DECISIONS) + late.executed_slots[late.scored]
+        result[window] = {
+            "same_trading_dates": len(np.intersect1d(base_dates, late_dates)),
+            "same_decision_clock_trades": len(np.intersect1d(base_keys, late_keys)),
+        }
+    return result
 
 
 def holm(records: list[Json], field: str) -> None:
@@ -1238,9 +985,9 @@ def holm(records: list[Json], field: str) -> None:
         records[index][field] = float(probability)
 
 
-def dsr_reference(records: list[Json], n_tests: int) -> Json:
+def dsr_reference(sharpes_annual: list[float], n_tests: int) -> Json:
     """Construct Bailey and López de Prado's expected maximum from trial-level daily Sharpes."""
-    annual = np.array([row["development"]["desk"]["annual_sharpe"] for row in records])
+    annual = np.array(sharpes_annual)
     daily = annual[np.isfinite(annual)] / math.sqrt(YEAR_DAYS)
     variance = float(daily.var(ddof=1))
     expected = math.sqrt(variance) * (
@@ -1269,7 +1016,20 @@ def dsr(development: Json, reference: Json) -> float:
 
 def spec_json(spec: Spec) -> Json:
     """Serialize a decision rule and its structural weights without execution-cost inputs."""
-    return {"id": spec.key, **asdict(spec), "legs": asdict(STRUCTURE_MAP[spec.structure])}
+    structure = STRUCTURE_MAP[spec.structure]
+    return {
+        "rule_id": spec.key,
+        **asdict(spec),
+        "direction": "fade",
+        "legs": [
+            {
+                "root": root,
+                "long_structure_weight": weight,
+                "order_dv01_usd": DECISION_DV01_USD * abs(weight),
+            }
+            for root, weight in zip(structure.roots, structure.weights, strict=True)
+        ],
+    }
 
 
 def record(spec: Spec, scope: str, developed: Json) -> Json:
@@ -1282,299 +1042,6 @@ def record(spec: Spec, scope: str, developed: Json) -> Json:
         "test": "one-sided",
         "raw_p": developed["desk"]["p_greater"],
     }
-
-
-def schedule_key(spec: Spec) -> tuple[str, str, float, str, str, int, str]:
-    """Identify unaffected decisions when only direction or size changes."""
-    return (
-        spec.signal,
-        spec.hold,
-        spec.trigger,
-        spec.timing,
-        spec.normalization,
-        spec.delay_min,
-        spec.source,
-    )
-
-
-def sweep(
-    specs: list[Spec],
-    scope: str,
-    sample: Sample,
-    markets: dict[str, Market],
-    models: dict[str, desk_cost.DeskCost],
-    *,
-    detail: bool = False,
-) -> list[Json]:
-    """Evaluate development only and reuse price labels for rules sharing their entry schedule."""
-    rows = []
-    for structure in STRUCTURES:
-        choices = [spec for spec in specs if spec.structure == structure.key]
-        if not choices:
-            continue
-        inputs = prepare(structure, markets)
-        cached = {
-            kind: build_signal(inputs, sample.events.scheduled_fomc, kind)
-            for kind in sorted({spec.signal for spec in choices})
-        }
-        grouped: dict[tuple[str, str, float, str, str, int, str], list[Spec]] = {}
-        for spec in choices:
-            grouped.setdefault(schedule_key(spec), []).append(spec)
-        for alternatives in grouped.values():
-            rule = alternatives[0]
-            trades = price_trades(inputs, sample, cached[rule.signal], rule, "development")
-            for spec in alternatives:
-                pnl = pnl_for(inputs, sample, trades, spec, models)
-                result = summary(pnl, sample.days, sample.masks["development"], detail=detail)
-                rows.append(record(spec, scope, result))
-    return rows
-
-
-def registered_specs() -> list[Spec]:
-    """Declare the 252 registered strategy cells."""
-    return [
-        Spec(s.key, signal, hold, trigger, direction)
-        for s, signal, hold, trigger, direction in product(
-            REGISTERED,
-            ("move15", "move60", "move180"),
-            ("15m", "60m", "settlement"),
-            (1.5, 2.5),
-            ("fade", "follow"),
-        )
-    ]
-
-
-def exploratory_specs() -> list[Spec]:
-    """Declare the unfiltered exploratory stage, with one duplicate H1 removed later."""
-    return [
-        Spec(s.key, signal, hold, trigger, size_k=size)
-        for s, signal, hold, trigger, size in product(
-            STRUCTURES, WIDE_SIGNALS, WIDE_HOLDS, WIDE_TRIGGERS, WIDE_SIZES_K
-        )
-    ]
-
-
-def rank_key(row: Json) -> tuple[float, float, str]:
-    """Rank by desk-net development Sharpe, dollars per day and then stable specification key."""
-    desk = row["development"]["desk"]
-    return -desk["annual_sharpe"], -desk["mean_usd_per_day"], row["id"]
-
-
-def ranking_eligible(row: Json) -> bool:
-    """Select from development cells with enough trades and entry dates for a usable Sharpe."""
-    pnl = row["development"]
-    return (
-        pnl["trades"] >= MIN_TRADES
-        and pnl["entry_days"] >= MIN_ACTIVE_DAYS
-        and math.isfinite(pnl["desk"]["annual_sharpe"])
-    )
-
-
-def ranked(rows: list[Json], *, require_sample: bool = True) -> list[Json]:
-    """Return only rankable strategy records; do not use validation outcomes."""
-    return sorted(
-        [
-            row
-            for row in rows
-            if math.isfinite(row["development"]["desk"]["annual_sharpe"])
-            and (not require_sample or ranking_eligible(row))
-        ],
-        key=rank_key,
-    )
-
-
-def unique_specs(specs: list[Spec], seen: set[str]) -> list[Spec]:
-    """Count each decision specification only once across the registered and exploratory search."""
-    fresh = []
-    for spec in specs:
-        if spec.key not in seen:
-            fresh.append(spec)
-            seen.add(spec.key)
-    return fresh
-
-
-def choose_parents(wide: list[Json]) -> list[tuple[str, str, str]]:
-    """Select the development-leading distinct structure/signal/hold triples."""
-    keys = dict.fromkeys(
-        (
-            row["specification"]["structure"],
-            row["specification"]["signal"],
-            row["specification"]["hold"],
-        )
-        for row in ranked(wide)
-    )
-    return list(keys)[:REFINE_PARENTS]
-
-
-def refinement_specs(parents: list[tuple[str, str, str]]) -> list[Spec]:
-    """Cross the chosen development parents with the predeclared refinement axes."""
-    return [
-        Spec(*parent, trigger, size_k=size, timing=timing, sizing=sizing)
-        for parent, trigger, size, timing, sizing in product(
-            parents, REFINE_TRIGGERS, REFINE_SIZES_K, REFINE_TIMING, REFINE_SIZING
-        )
-    ]
-
-
-def to_spec(row: Json) -> Spec:
-    """Recover a strategy specification from a scored trial row."""
-    fields = Spec.__dataclass_fields__
-    obj = row["specification"]
-    return Spec(**{key: obj[key] for key in fields})
-
-
-def risk_quote(
-    inputs: Inputs,
-    sample: Sample,
-    trades: dict[str, Trades],
-    spec: Spec,
-    models: dict[str, desk_cost.DeskCost],
-    *,
-    size_k: float,
-) -> Json:
-    """Reprice a fixed registered rule at a common base size and report only portfolio results."""
-    quote_spec = replace(spec, size_k=size_k)
-    results = {}
-    for name, fills in trades.items():
-        pnl = pnl_for(inputs, sample, fills, quote_spec, models)
-        row = summary(pnl, sample.days, sample.masks[name])
-        results[name] = {
-            label: {
-                field: row[label][field] for field in ("mean_usd_per_day", "nw_t", "annual_sharpe")
-            }
-            for label in ("desk", "stress")
-        }
-    return {"base_dv01_usd": 1000 * size_k, "windows": results}
-
-
-def desk_view(
-    inputs: Inputs,
-    sample: Sample,
-    trades: dict[str, Trades],
-    spec: Spec,
-    models: dict[str, desk_cost.DeskCost],
-    *,
-    development: Json,
-) -> Json:
-    """Maximize the development USD mean exactly over the common fitted DV01 interval."""
-    roots = inputs.structure.roots
-    legs = tuple((models[r], abs(w)) for r, w in zip(roots, inputs.structure.weights, strict=True))
-    lo = max(model.dv01_min_k / w for model, w in legs)
-    hi = min(model.dv01_max_k / w for model, w in legs)
-    check(lo <= spec.size_k <= hi, "Registered desk size is outside the common fitted interval")
-    knots = sorted(
-        {
-            lo,
-            hi,
-            *(
-                -m.c1_bp / (m.c2_bp_per_k * w)
-                for m, w in legs
-                if m.c2_bp_per_k and lo < -m.c1_bp / (m.c2_bp_per_k * w) < hi
-            ),
-        }
-    )
-    gross_bp = development["gross"]["mean_bp_per_day"]
-    frequency = development["trades_per_day"]
-    candidates = knots.copy()
-    for low, high in pairwise(knots):
-        mid = (low + high) / 2
-        active = [(m, w) for m, w in legs if m.c1_bp + m.c2_bp_per_k * w * mid > 0]
-        slope_bp = sum(2 * w**2 * m.c2_bp_per_k for m, w in active)
-        fixed_bp = sum(2 * w * m.c1_bp for m, w in active)
-        if slope_bp > 0 and frequency > 0:
-            optimum = (gross_bp - frequency * fixed_bp) / (2 * frequency * slope_bp)
-            if low < optimum < high:
-                candidates.append(optimum)
-
-    def objective_usd(size_k: float) -> float:
-        charge_bp = sum(
-            w * model.round_trip_bp(min(size_k * w, model.dv01_max_k)) for model, w in legs
-        )
-        return float(1000 * size_k * (gross_bp - frequency * charge_bp))
-
-    optimum = max(candidates, key=objective_usd)
-    grid = [
-        risk_quote(inputs, sample, trades, spec, models, size_k=float(k))
-        if lo <= k <= hi
-        else {"base_dv01_usd": 1000 * k, "status": "outside_fitted_range"}
-        for k in range(1, 11)
-    ]
-    return {
-        "specification": spec_json(spec),
-        "fit_window": "development",
-        "maximum_expected_development_usd_per_day": risk_quote(
-            inputs, sample, trades, spec, models, size_k=optimum
-        ),
-        "size_grid": grid,
-    }
-
-
-def validation_screen(
-    registered: list[Json],
-    h1: Json,
-    sample: Sample,
-    markets: dict[str, Market],
-    models: dict[str, desk_cost.DeskCost],
-) -> tuple[Json, list[Json]]:
-    """Screen frozen development-positive rules at registered size, plus the development leader."""
-    candidates = [
-        row for row in [h1, *registered] if row["development"]["desk"]["mean_bp_per_day"] > 0
-    ]
-    positive = {row["id"] for row in candidates}
-    leader = ranked(registered, require_sample=False)[0]
-    gross_leader = max(registered, key=lambda row: row["development"]["gross"]["annual_sharpe"])
-    if leader["id"] not in positive:
-        candidates.append(leader)
-    views = []
-    execution_checks = {}
-    for structure in REGISTERED:
-        choices = [
-            item for item in candidates if item["specification"]["structure"] == structure.key
-        ]
-        if not choices:
-            continue
-        inputs = prepare(structure, markets)
-        signals = {
-            key: build_signal(inputs, sample.events.scheduled_fomc, key)
-            for key in sorted({item["specification"]["signal"] for item in choices})
-        }
-        for row in choices:
-            spec = to_spec(row)
-            signal = signals[spec.signal]
-            validation = price_trades(inputs, sample, signal, spec, "validation")
-            v_pnl = pnl_for(inputs, sample, validation, spec, models)
-            row["validation"] = summary(v_pnl, sample.days, sample.masks["validation"], detail=True)
-            positive_both = (
-                row["id"] in positive and row["validation"]["desk"]["mean_bp_per_day"] > 0
-            )
-            if positive_both:
-                dev = price_trades(inputs, sample, signal, spec, "development")
-                views.append(
-                    desk_view(
-                        inputs,
-                        sample,
-                        {"development": dev, "validation": validation},
-                        spec,
-                        models,
-                        development=row["development"],
-                    )
-                )
-            if positive_both or row["id"] == leader["id"]:
-                execution_checks[spec.key] = full_results(
-                    spec, sample, markets, models, yearly=False
-                )[0]
-    if gross_leader["id"] not in execution_checks:
-        spec = to_spec(gross_leader)
-        execution_checks[spec.key] = full_results(
-            spec, sample, markets, models, windows=("development",), yearly=False
-        )[0]
-    return {
-        "development_positive_cells": len(positive),
-        "positive_in_both_at_3000_usd_base_dv01": len(views),
-        "highest_development_desk_sharpe_cell": leader["id"],
-        "highest_development_gross_sharpe_cell": gross_leader["id"],
-        "headline_execution_checks": execution_checks,
-    }, views
 
 
 def test_boundaries() -> None:
@@ -1592,15 +1059,10 @@ def test_boundaries() -> None:
     seen_days, seen_slots = greedy_same_day(candidates, np.arange(2, 7))
     np.testing.assert_array_equal(seen_days, [0, 0, 0, 1, 1])
     np.testing.assert_array_equal(seen_slots, [0, 2, 4, 1, 3])
-    seen_days, seen_slots = greedy_overnight(
-        np.ones((8, 2), dtype=bool), np.array([1, 2, -1, 4, 5, 6, 7, -1])
-    )
-    np.testing.assert_array_equal(seen_days, [0, 2, 3, 5, 7])
-    np.testing.assert_array_equal(seen_slots, np.zeros(5))
     synthetic_bp = np.arange(90, dtype=float).reshape(30, 3)
     eligible = np.ones(synthetic_bp.shape, dtype=bool)
     eligible[3, 1] = False
-    z = standardize(synthetic_bp, eligible, "pooled")
+    z = standardize(synthetic_bp, eligible)
     check(np.isnan(z[:10]).all(), "Insufficient z-score warm-up")
     np.testing.assert_allclose(
         z[10], synthetic_bp[10] / synthetic_bp[:10][eligible[:10]].std(ddof=1)
@@ -1614,6 +1076,50 @@ def test_boundaries() -> None:
         pd.Timestamp("2018-04-30").replace(day=1) - NOTICE_DAY == pd.Timestamp("2018-03-29"),
         "First notice guard skipped Good Friday incorrectly",
     )
+    np.testing.assert_array_equal(
+        partial_retracement(
+            np.array([4.0, -4.0, 4.0, -4.0, 4.0, 4.0, 4.0]),
+            np.array([2.0, -2.0, -0.2, 0.2, 5.0, 4.0, 0.0]),
+        ),
+        [True, True, False, False, False, False, False],
+    )
+    test_entry_delay()
+
+
+def test_entry_delay() -> None:
+    """Exercise joint open pricing, the C1 boundary, and the unchanged exit deadline."""
+    days = pd.DatetimeIndex(["2020-01-29", "2020-01-30"])
+    all_days = np.ones(len(days), dtype=bool)
+    scheduled = np.array([True, False])
+    no_event = ~all_days
+    sample = Sample(
+        days, {"development": all_days}, Events(scheduled, scheduled, no_event, {}, no_event)
+    )
+    clock = 418  # 13:58 ET. Its delayed fill would fall inside the scheduled FOMC block.
+    due = clock + 60
+    open_px = np.full((len(days), MARKET_MINUTES), 100.0)
+    close_px = open_px.copy()
+    zn_px = open_px.copy()
+    zn_px[:, clock + 1] = 101.0
+    zn_px[:, due] = 102.0
+    zn_px[:, due + 1] = 103.0
+    ticks = np.ones(len(days))
+    inputs = prepare(
+        STRUCTURE_MAP["2s10s"],
+        {"ZT": Market(open_px, close_px, ticks), "ZN": Market(zn_px, close_px, ticks)},
+    )
+    z = np.zeros((len(days), len(DECISIONS)))
+    z[:, DECISIONS.searchsorted(clock)] = 3.0
+    signal = Signal(z, np.ones_like(z, dtype=bool))
+    base = price_trades(inputs, sample, signal, H1, "development")
+    delayed = price_trades(inputs, sample, signal, replace(H1, delay_min=1), "development")
+    np.testing.assert_array_equal(base.rows, [0, 1])
+    np.testing.assert_array_equal(delayed.rows, [1])
+    np.testing.assert_allclose(base.positive_side_bp, (102 / 100 - 1) * 10_000 / DURATION["ZN"])
+    np.testing.assert_allclose(delayed.positive_side_bp, (102 / 101 - 1) * 10_000 / DURATION["ZN"])
+    zn_px[1, clock + 1] = np.nan
+    no_joint_open = price_trades(inputs, sample, signal, replace(H1, delay_min=1), "development")
+    check(len(no_joint_open.rows) == 0, "Incomplete structure open admitted")
 
 
 def verify_causality(
@@ -1630,7 +1136,7 @@ def verify_causality(
     )
     structure = STRUCTURE_MAP[spec.structure]
     block = sample.events.scheduled_fomc[chunk]
-    clock_gate = trading_gate(sample, structure, spec.timing)[chunk]
+    clock_gate = trading_gate(sample, structure, spec)[chunk]
     shape = (len(days), MARKET_MINUTES)
     initial = pd.DataFrame(
         {
@@ -1651,15 +1157,12 @@ def verify_causality(
                 complete[f"{root}_open"].to_numpy(dtype=float).reshape(shape),
                 complete[f"{root}_close"].to_numpy(dtype=float).reshape(shape),
                 markets[root].tick_points[chunk],
-                markets[root].notice[chunk],
-                markets[root].next_settle_px[chunk],
-                markets[root].next_open_exact[chunk],
             )
             for root in structure.roots
         }
-        z = build_signal(prepare(structure, leg_inputs), block, spec.signal, spec.normalization).z
-        direction = -1 if spec.direction == "fade" else 1
-        selected = np.where(clock_gate & (np.abs(z) >= spec.trigger), direction * np.sign(z), 0.0)
+        signal = build_signal(prepare(structure, leg_inputs), block, spec)
+        z = placebo_signal(signal).z if spec.source == "placebo" else signal.z
+        selected = np.where(clock_gate & (np.abs(z) >= spec.trigger), -np.sign(z), 0.0)
         grid_z = np.full(shape, np.nan)
         grid_side = np.zeros(shape)
         grid_z[:, DECISIONS - 1], grid_side[:, DECISIONS - 1] = z, selected
@@ -1706,11 +1209,12 @@ def verify_full_tape(
             future_px *= random.uniform(1.5, 4.0, size=future_px.shape)
             modified.append(changed_px)
         altered[root] = replace(leg, open_px=modified[0], close_px=modified[1])
-    before = signal_for(prepare(structure, markets), sample, spec).z
-    after = signal_for(prepare(structure, altered), sample, spec).z
-    np.testing.assert_array_equal(before[:row], after[:row])
+    before = signal_for(prepare(structure, markets), sample, spec)
+    after = signal_for(prepare(structure, altered), sample, spec)
     past = clock >= DECISIONS
-    np.testing.assert_array_equal(before[row, past], after[row, past])
+    for left, right in ((before.z, after.z), (before.fresh, after.fresh)):
+        np.testing.assert_array_equal(left[:row], right[:row])
+        np.testing.assert_array_equal(left[row, past], right[row, past])
     return {
         "entry_clock_inclusive_corruption": True,
         "finite_price_fields_corrupted_from_decision_to_extract_end": n_fields,
@@ -1730,55 +1234,6 @@ def attrition(pnls: dict[str, Pnl], sample: Sample, audit: Json) -> Json:
             ),
         }
         for window, pnl in pnls.items()
-    }
-
-
-def compact(row: Json) -> Json:
-    """Expose the economics and counts of a logged exploratory neighbour."""
-    result = row["development"]
-    return {
-        "id": row["id"],
-        "trades": result["trades"],
-        "trades_per_day": result["trades_per_day"],
-        "entry_days": result["entry_days"],
-        "unpriced_days": result["unpriced_days"],
-        "rank_eligible": ranking_eligible(row),
-        **{
-            label: {
-                key: result[label][key] for key in ("mean_usd_per_day", "nw_t", "annual_sharpe")
-            }
-            for label in ("gross", "desk", "stress")
-        },
-    }
-
-
-def neighbors(winner: Spec, trials: list[Json], id_map: dict[str, Json]) -> Json:
-    """Display already-scored thresholds, sizing and clocks using development only."""
-    changes = (
-        *(replace(winner, trigger=q) for q in REFINE_TRIGGERS if q != winner.trigger),
-        *(replace(winner, size_k=k) for k in REFINE_SIZES_K if k != winner.size_k),
-        *(replace(winner, hold=h) for h in WIDE_HOLDS if h != winner.hold),
-        *(
-            replace(winner, timing=t)
-            for t in ("all", "quiet", "late", "quiet_late")
-            if t != winner.timing
-        ),
-        replace(winner, sizing="fixed" if winner.sizing == "strength" else "strength"),
-    )
-    same_parent = [
-        row
-        for row in trials
-        if (
-            row["specification"]["structure"],
-            row["specification"]["signal"],
-            row["specification"]["hold"],
-        )
-        == (winner.structure, winner.signal, winner.hold)
-        and row["scope"] == "exploratory_wide"
-    ]
-    return {
-        "one_change": [compact(id_map[s.key]) for s in changes if s.key in id_map],
-        "unfiltered_parent": compact(ranked(same_parent)[0]) if ranked(same_parent) else None,
     }
 
 
@@ -1809,240 +1264,6 @@ def criteria(reports: Json) -> Json:
     }
 
 
-def development_search(
-    sample: Sample,
-    markets: dict[str, Market],
-    models: dict[str, desk_cost.DeskCost],
-    used: set[str],
-) -> tuple[list[Json], Json]:
-    """Run both exploratory stages on development and record all searched choices."""
-    wide_grid = exploratory_specs()
-    wide = sweep(unique_specs(wide_grid, used), "exploratory_wide", sample, markets, models)
-    parents = choose_parents(wide)
-    refine_grid = refinement_specs(parents)
-    refine = sweep(unique_specs(refine_grid, used), "exploratory_refine", sample, markets, models)
-    exploratory = [*wide, *refine]
-    return exploratory, {
-        "wide_nominal": len(wide_grid),
-        "wide_distinct": len(wide),
-        "refinement_nominal": len(refine_grid),
-        "refinement_distinct": len(refine),
-        "distinct_total": len(exploratory),
-        "qualifying_for_rank": sum(ranking_eligible(row) for row in exploratory),
-        "trial_ledger": "trials.csv",
-        "wide": {
-            "structures": [asdict(s) for s in STRUCTURES],
-            "signals": WIDE_SIGNALS,
-            "holds": WIDE_HOLDS,
-            "thresholds": WIDE_TRIGGERS,
-            "base_sizes_k": WIDE_SIZES_K,
-        },
-        "refinement": {
-            "parents": parents,
-            "thresholds": REFINE_TRIGGERS,
-            "base_sizes_k": REFINE_SIZES_K,
-            "timing": REFINE_TIMING,
-            "sizing": REFINE_SIZING,
-        },
-    }
-
-
-def run_study() -> tuple[Json, list[Json]]:
-    """Run the registered trial, lock the exploratory choice on development, then validate."""
-    test_boundaries()
-    sample, markets, models, windows, audit = load_study()
-    registered_grid = registered_specs()
-    check(
-        len(registered_grid) == len({spec.key for spec in registered_grid}) == 252,
-        "Registered grid must contain exactly 252 distinct strategy cells",
-    )
-    registered = sweep(registered_grid, "registered_family", sample, markets, models, detail=True)
-    used = {H1.key, *(spec.key for spec in registered_grid)}
-    exploratory, variants = development_search(sample, markets, models, used)
-    choice = ranked(exploratory)[0]
-    winner = to_spec(choice)
-    raw_leader = ranked(exploratory, require_sample=False)[0]
-    winner_neighbors = neighbors(
-        winner, exploratory, {row["id"]: row for row in [*registered, *exploratory]}
-    )
-    best_usd_at_3k = max(
-        (
-            row
-            for row in exploratory
-            if row["specification"]["size_k"] == 3.0
-            and row["specification"]["sizing"] == "fixed"
-            and ranking_eligible(row)
-        ),
-        key=lambda row: row["development"]["desk"]["mean_usd_per_day"],
-    )
-
-    # No validation P&L is computed above this boundary.
-    h1_reports, h1_pnl = full_results(H1, sample, markets, models)
-    h1_row = record(H1, "registered_h1", h1_reports["development"])
-    placebo = replace(H1, source="placebo")
-    placebo_reports, placebo_pnl = full_results(placebo, sample, markets, models)
-    placebo_row = record(placebo, "registered_placebo", placebo_reports["development"])
-    h1_minus_placebo = paired_control(sample, h1_pnl, placebo_pnl)
-    paired_row = {
-        "id": "H1-minus-donor-paired",
-        "scope": "placebo_contrast",
-        "test": "two-sided",
-        "raw_p": h1_minus_placebo["development"]["desk"]["p_two_sided"],
-    }
-    condition_rows = conditioners(sample, h1_pnl, markets)
-    family_tests = [*registered, *condition_rows]
-    check(len(family_tests) == 257, "Registered Holm family must contain 257 tests")
-    holm(family_tests, "holm_p")
-    family_ref = dsr_reference(registered, len(family_tests))
-    for row in registered:
-        row["family_dsr_probability"] = dsr(row["development"], family_ref)
-    screen, desk_quotes = validation_screen(registered, h1_row, sample, markets, models)
-
-    winner_reports, winner_pnl = full_results(winner, sample, markets, models)
-    checks = {
-        "h1_same_clock_scale": replace(H1, normalization="clock"),
-        "h1_exit_by_1500_entries_only": replace(H1, timing="flat_by_settlement"),
-        "h1_entry_delayed_one_minute": replace(H1, delay_min=1),
-        "exploratory_entry_delayed_one_minute": replace(winner, delay_min=1),
-        "exploratory_repriced_at_3000_base_dv01": replace(winner, size_k=3.0),
-    }
-    if winner.sizing == "strength":
-        checks["exploratory_at_fixed_3000_per_base_leg"] = replace(
-            winner, size_k=3.0, sizing="fixed"
-        )
-    if winner.hold == "settlement":
-        checks.update(
-            exploratory_exit_1450=replace(winner, hold="settlement_minus_10m"),
-            exploratory_exit_1510=replace(winner, hold="settlement_plus_10m"),
-        )
-    sensitivities, sensitivity_rows = {}, []
-    for name, spec in checks.items():
-        reports = (
-            winner_reports
-            if spec == winner
-            else full_results(spec, sample, markets, models, yearly=False)[0]
-        )
-        sensitivities[name] = {"specification": spec_json(spec), "windows": reports}
-        if spec.key not in used:
-            sensitivity_rows.append(record(spec, "diagnostic", reports["development"]))
-            used.add(spec.key)
-
-    strategy_trials = [h1_row, placebo_row, *registered, *exploratory, *sensitivity_rows]
-    all_trials = [*strategy_trials, *condition_rows, paired_row]
-    check(
-        len(strategy_trials) == len({row["id"] for row in strategy_trials}),
-        "Duplicate in trial ledger",
-    )
-    holm(all_trials, "study_holm_p")
-    study_ref = dsr_reference(strategy_trials, len(all_trials))
-    winner_ref = dsr_reference(exploratory, len(exploratory))
-    audit["synthetic_boundary_checks_passed"] = True
-    causal_specs = {
-        spec.key: spec
-        for spec in (
-            H1,
-            winner,
-            checks["h1_same_clock_scale"],
-            Spec("ZF-TN-UB-regression", "level120", "settlement", 2.0),
-            Spec("2s10s", "move240", "60m", 2.0),
-            Spec("2s10s", "day", "60m", 2.0),
-            Spec("2s10s", "hour_with_day", "60m", 2.0),
-            Spec("2s10s", "hour_against_day", "60m", 2.0),
-        )
-    }
-    audit["future_bar_corruption"] = {
-        key: verify_causality(spec, sample, markets, full_tape=spec in (H1, winner))
-        for key, spec in causal_specs.items()
-    }
-    cash_leader_dev = full_results(
-        to_spec(best_usd_at_3k), sample, markets, models, windows=("development",), yearly=False
-    )[0]["development"]
-    results = {
-        "study": "CRV-1",
-        "windows": windows,
-        "execution": {
-            "timezone": NY,
-            "decision_clocks_inclusive": ["08:35", "14:55"],
-            "scheduled_fomc_block_inclusive": ["13:59", "14:30"],
-            "entry": "open of the minute starting at t, required jointly across legs",
-            "exit": "open of deadline minute, else last close strictly before deadline",
-            "fixed_holds_can_exit_after_1500": True,
-            "standardization": (
-                "Pooled sample SD over allowed clocks of previous 20 regular sessions, "
-                "at least ten dates"
-            ),
-            "nw_bandwidth": "floor(4 * (n / 100) ** (2 / 9))",
-            "annualization_days": YEAR_DAYS,
-        },
-        "data_audit": audit,
-        "h1": {
-            "specification": spec_json(H1),
-            "windows": h1_reports,
-            "study_holm_p": h1_row["study_holm_p"],
-            "study_dsr_probability": dsr(h1_row["development"], study_ref),
-            "data_robustness": attrition(h1_pnl, sample, audit),
-        },
-        "placebo": {
-            "seed": SEED,
-            "donor_lags_inclusive": [1, 20],
-            "windows": placebo_reports,
-            "h1_minus_placebo_paired": h1_minus_placebo,
-            "paired_study_holm_p": paired_row["study_holm_p"],
-        },
-        "family": {
-            "n_tests": len(family_tests),
-            "n_strategy_cells": len(registered),
-            "n_contrasts": len(condition_rows),
-            "dsr_reference": family_ref,
-            "n_holm_p_below_0_05": sum(row["holm_p"] < 0.05 for row in family_tests),
-            "strategy_cells": registered,
-            "validation_screen": screen,
-        },
-        "conditioners": condition_rows,
-        "kill_criteria": criteria(h1_reports),
-        "desk_view_positive_cells": {
-            "definition": "positive development and validation at registered $3k base DV01",
-            "cells": desk_quotes,
-        },
-        "exploratory": {
-            "label": "EXPLORATORY",
-            "training_window": "development",
-            "objective": "highest development annual Sharpe, then mean USD/day, then variant ID",
-            "minimum_development_trades": MIN_TRADES,
-            "minimum_development_entry_days": MIN_ACTIVE_DAYS,
-            "variants_searched": variants,
-            "best": {
-                "specification": spec_json(winner),
-                "windows": winner_reports,
-                "study_holm_p": choice["study_holm_p"],
-                "study_dsr_probability": dsr(choice["development"], study_ref),
-                "exploratory_dsr_probability": dsr(choice["development"], winner_ref),
-                "data_robustness": attrition(winner_pnl, sample, audit),
-            },
-            "dsr_reference": winner_ref,
-            "neighbors_development_only": winner_neighbors,
-            "unrestricted_development_sharpe_leader": compact(raw_leader),
-            "largest_development_income_at_fixed_3000": {
-                "specification": best_usd_at_3k["specification"],
-                "development": cash_leader_dev,
-            },
-        },
-        "diagnostics": sensitivities,
-        "multiplicity": {
-            "n_strategy_trials": len(strategy_trials),
-            "n_contrasts": len(condition_rows) + 1,
-            "n_distinct_diagnostic_rules": len(sensitivity_rows),
-            "study_dsr_reference": study_ref,
-            "counting": (
-                "Matched mark and quality subsets, repetitions across windows, "
-                "and cost views of locked trades are repeated measurements."
-            ),
-        },
-        "n_variants_evaluated": len(all_trials),
-    }
-    return results, all_trials
-
-
 def safe_json(value: Any) -> Any:
     """Convert nonfinite estimates to standard JSON null and no other study inputs to strings."""
     if isinstance(value, dict):
@@ -2054,85 +1275,436 @@ def safe_json(value: Any) -> Any:
     return None if isinstance(value, float) and not math.isfinite(value) else value
 
 
-def write_outputs(results: Json, ledger: list[Json]) -> None:
-    """Write deterministic root-level P&L summaries and the local trial ledger inside this brief."""
-    (OUT / "results.json").write_text(
+def write_json(results: Json) -> None:
+    """Atomically publish the declaration, the development lock, or the finished results."""
+    target = OUT / "results.json"
+    stage = target.with_name(".results.json.tmp")
+    stage.write_text(
         json.dumps(safe_json(results), indent=2, sort_keys=True, allow_nan=False) + "\n"
     )
-    headers = (
-        "date",
-        "signal",
-        "version",
-        "params",
-        "target",
-        "h",
-        "ic",
-        "ic_t",
-        "net_bp_per_trade",
-        "sharpe",
-        "n_obs",
-        "gate_reached",
-        "decision",
-        "notes",
-        "trades",
-        "net_usd_per_day",
-        "nw_t",
-        "stress_usd_per_day",
-        "stress_annual_sharpe",
-        "raw_p",
-        "holm_p",
-        "study_holm_p",
+    stage.replace(target)
+
+
+def read_declaration() -> tuple[Json, list[tuple[str, Spec]]]:
+    """Read the on-disk declaration before any study data or candidate P&L is loaded."""
+    prior = json.loads((OUT / "results.json").read_text())
+    followup = prior["round2_followup"]
+    declaration = {
+        "study": prior["study"],
+        "windows": prior["windows"],
+        "round2_followup": {
+            key: followup[key] for key in ("n_variants", "variants_declared", "design_declared")
+        },
+    }
+    grid = followup["variants_declared"]
+    total = followup["n_variants"]
+    check(0 < len(grid) == total <= 20, "The declaration must contain at most 20 variants")
+    declared = []
+    for row in grid:
+        delay = row["delay_min"]
+        check(
+            row["structure"] in STRUCTURE_MAP
+            and row["lookback_min"] == 180
+            and row["confirmation_min"] in {0, 15}
+            and row["trigger"] > 0
+            and delay in {0, 1}
+            and row["role"] == ("delay_check" if delay else "candidate"),
+            "Invalid follow-up declaration",
+        )
+        declared.append(
+            (
+                row["id"],
+                Spec(
+                    row["structure"],
+                    row["lookback_min"],
+                    None,
+                    row["trigger"],
+                    quiet=True,
+                    confirmation_min=row["confirmation_min"],
+                    delay_min=delay,
+                ),
+            )
+        )
+    by_id = dict(declared)
+    check(len(by_id) == len({spec for _, spec in declared}) == total, "Duplicate declaration")
+    for name, spec in declared:
+        counterpart = name.removesuffix("-D") if spec.delay_min else f"{name}-D"
+        check(
+            by_id.get(counterpart) == replace(spec, delay_min=1 - spec.delay_min),
+            f"Missing predeclared delay pair for {name}",
+        )
+    return declaration, declared
+
+
+def sweep_followup(
+    declared: list[tuple[str, Spec]],
+    sample: Sample,
+    markets: dict[str, Market],
+    models: dict[str, desk_cost.DeskCost],
+) -> list[Json]:
+    """Score all declared trials on development, including the ineligible delay checks."""
+    by_id = {}
+    for structure in dict.fromkeys(spec.structure for _, spec in declared):
+        inputs = prepare(STRUCTURE_MAP[structure], markets)
+        choices = [(name, spec) for name, spec in declared if spec.structure == structure]
+        signals = {
+            confirmation_min: signal_for(inputs, sample, spec)
+            for confirmation_min, spec in {
+                spec.confirmation_min: spec for _, spec in choices
+            }.items()
+        }
+        for name, spec in choices:
+            trades = price_trades(
+                inputs, sample, signals[spec.confirmation_min], spec, "development"
+            )
+            pnl = pnl_for(inputs, sample, trades, models)
+            developed = summary(pnl, sample.days, sample.masks["development"])
+            trial = record(spec, "round2_followup", developed)
+            trial["id"] = name
+            by_id[name] = trial
+    return [by_id[name] for name, _ in declared]
+
+
+def select_followup(declared: list[tuple[str, Spec]], trials: list[Json]) -> str:
+    """Rank on desk-net development NW t, then annual Sharpe, then ID."""
+    by_id = dict(declared)
+    eligible = []
+    for row in trials:
+        desk = row["development"]["desk"]
+        if by_id[row["id"]].delay_min == 0 and math.isfinite(desk["nw_t"]):
+            eligible.append((-desk["nw_t"], -desk["annual_sharpe"], row["id"]))
+    check(bool(eligible), "No declared candidate has a finite development t-statistic")
+    return min(eligible)[-1]
+
+
+def followup_window(measured: Json) -> Json:
+    """Map the locked rule to the requested per-window result schema."""
+    desk, stress, gross = (measured[name] for name in ("desk", "stress", "gross"))
+    return {
+        "n_days": measured["days"],
+        "n_trades": measured["trades"],
+        "n_entry_days": measured["entry_days"],
+        "trades_per_day": measured["trades_per_day"],
+        "mean_net_per_trade_bp": desk["mean_bp_per_trade"],
+        "daily_net_bp": desk["mean_bp_per_day"],
+        "nw_t": desk["nw_t"],
+        "sharpe_annual": desk["annual_sharpe"],
+        "usd_per_day": desk["mean_usd_per_day"],
+        "stress_daily_net_bp": stress["mean_bp_per_day"],
+        "stress_usd_per_day": stress["mean_usd_per_day"],
+        "stress_nw_t": stress["nw_t"],
+        "stress_sharpe_annual": stress["annual_sharpe"],
+        "stress_mean_net_per_trade_bp": stress["mean_bp_per_trade"],
+        "net_ci95_daily_bp": desk["ci95_bp_per_day"],
+        "desk_trade_hit_rate": desk["trade_hit_rate"],
+        "stress_trade_hit_rate": stress["trade_hit_rate"],
+        "gross_per_trade_bp": gross["mean_bp_per_trade"],
+        "gross_daily_bp": gross["mean_bp_per_day"],
+        "gross_nw_t": gross["nw_t"],
+        "scored_trades_requiring_exit_fallback": measured["scored_trades_requiring_exit_fallback"],
+        "unpriced_days": measured["unpriced_days"],
+    }
+
+
+def trial_params(row: Json) -> str:
+    """Return a canonical rule ID or a stable named contrast."""
+    return row.get("specification", {}).get("rule_id", row["id"])
+
+
+def correct_trials(trials: list[Json], followup: list[Json], historical: list[Json]) -> Json:
+    """Correct the declared follow-up and the full historical search plus new round."""
+    rules_now = {trial_params(row) for row in trials}
+    check(len(rules_now) == len(trials), "Duplicate Round 2 test")
+    new_history = [row for row in historical if row["params"] not in rules_now]
+    prior_tests = [{"raw_p": float(row["raw_p"] or "nan")} for row in new_history]
+    holm([*prior_tests, *trials], "study_holm_p")
+    holm(followup, "followup_holm_p")
+
+    def sharpe(row: Json) -> float:
+        return float(row["development"]["desk"]["annual_sharpe"])
+
+    strategies = [row for row in trials if row["test"] == "one-sided"]
+    prior_sharpes = [
+        float(old["sharpe"] or "nan") for old in new_history if old["notes"] == "one-sided"
+    ]
+    study_ref = dsr_reference(
+        [*prior_sharpes, *(sharpe(row) for row in strategies)], len(new_history) + len(trials)
     )
-    with (OUT / "trials.csv").open("w", newline="") as file:
-        writer = csv.DictWriter(file, fieldnames=headers)
+    followup_ref = dsr_reference([sharpe(row) for row in followup], len(followup))
+    for row in strategies:
+        row["study_dsr_probability"] = dsr(row["development"], study_ref)
+    for row in followup:
+        row["followup_dsr_probability"] = dsr(row["development"], followup_ref)
+    return {
+        "prior_tests": len(historical),
+        "replaced_prior_tests": len(historical) - len(new_history),
+        "n_new_or_reestimated_tests": len(trials),
+        "n_strategy_tests": len(prior_sharpes) + len(strategies),
+        "n_contrasts": study_ref["n_trials"] - len(prior_sharpes) - len(strategies),
+        "study_dsr_reference": study_ref,
+        "followup_dsr_reference": followup_ref,
+        "counting": (
+            "Historical rules reestimated in Round 2 count once; added rules count separately. "
+            "The strategy Sharpe variance excludes contrasts. The study-wide count includes "
+            "all tested hypotheses, including historical size trials and both delay checks. "
+            "Stress, fixed-schedule exact marks and yearly breakdowns reuse locked strategies."
+        ),
+    }
+
+
+def read_ledger() -> tuple[list[str], list[Json], list[Json]]:
+    """Recover decision-size public rows and use restricted rows only for full-search inference."""
+    with (OUT / "trials.csv").open(newline="") as file:
+        reader = csv.DictReader(file)
+        fields = reader.fieldnames
+        check(bool(fields), "Trial ledger has no columns")
+        public = [row for row in reader if not row["version"].startswith("round2_")]
+    archive = json.loads((OUT / "desk_view_private.json").read_text())
+    check(fields == archive["round1_additional_trial_columns"], "Historical ledger format changed")
+    private = [
+        dict(zip(archive["round1_additional_trial_columns"], row, strict=True))
+        for row in archive["round1_additional_trial_rows"]
+    ]
+    full = sorted([*public, *private], key=lambda row: row["params"])
+    check(len(full) == len({row["params"] for row in full}) == 5_113, "Incomplete Round 1 history")
+    return list(fields or ()), public, full
+
+
+def write_ledger(fields: list[str], prior_public: list[Json], trials: list[Json]) -> None:
+    """Keep the authorized decision-size history and append every new test, including failures."""
+    target = OUT / "trials.csv"
+    stage = target.with_name(".trials.csv.tmp")
+    with stage.open("w", newline="") as file:
+        writer = csv.DictWriter(file, fieldnames=fields, lineterminator="\n")
         writer.writeheader()
-        for row in ledger:
-            development, spec = row.get("development", {}), row.get("specification", {})
-            desk, stress = development.get("desk", {}), development.get("stress", {})
-            passes = desk.get("mean_bp_per_day", math.nan) > 0 and desk.get("nw_t", math.nan) >= 2
-            condition = (
-                row.get("windows", {})
-                .get("development", {})
-                .get("true_minus_false", {})
-                .get("desk", {})
+        writer.writerows(prior_public)
+        for row in trials:
+            developed = row.get("development", {})
+            desk, stress = developed.get("desk", {}), developed.get("stress", {})
+            contrast_desk = row.get("development_contrast", {})
+            spec = row.get("specification", {})
+            threshold = 2.5 if row["scope"] == "round2_followup" else 2.0
+            passes = (
+                desk.get("mean_bp_per_day", math.nan) > 0
+                and desk.get("nw_t", math.nan) >= threshold
             )
             writer.writerow(
                 safe_json(
                     {
-                        "date": results["windows"]["declared"],
-                        "signal": "CRV-1",
+                        "date": "2026-12-02",
+                        "signal": "CRV-1b" if row["scope"] == "round2_followup" else "CRV-1",
                         "version": row["scope"],
-                        "params": row["id"],
+                        "params": trial_params(row),
                         "target": spec.get("structure", "daily_contrast"),
-                        "h": spec.get("hold", ""),
+                        "h": (spec["hold_min"] or "15:00") if spec else "",
                         "net_bp_per_trade": desk.get("mean_bp_per_trade"),
                         "sharpe": desk.get("annual_sharpe"),
-                        "n_obs": development.get("days"),
+                        "n_obs": developed.get("days"),
                         "gate_reached": "development",
                         "decision": ("development_pass" if passes else "development_fail")
                         if spec
                         else "contrast",
-                        "notes": row["test"],
-                        "trades": development.get("trades"),
+                        "notes": row["test"]
+                        + (f" ({row['id']})" if row["scope"] == "round2_followup" else ""),
+                        "trades": developed.get("trades"),
                         "net_usd_per_day": desk.get(
-                            "mean_usd_per_day", condition.get("mean_usd_per_day")
+                            "mean_usd_per_day", contrast_desk.get("mean_usd_per_day")
                         ),
-                        "nw_t": desk.get("nw_t", condition.get("nw_t")),
+                        "nw_t": desk.get("nw_t", contrast_desk.get("nw_t")),
                         "stress_usd_per_day": stress.get("mean_usd_per_day"),
                         "stress_annual_sharpe": stress.get("annual_sharpe"),
                         "raw_p": row["raw_p"],
-                        "holm_p": row.get("holm_p"),
+                        "holm_p": row.get("followup_holm_p"),
                         "study_holm_p": row["study_holm_p"],
                     }
                 )
             )
+    stage.replace(target)
 
 
-def main() -> None:
-    """Recompute the study from its no-holdout extract."""
-    results, ledger = run_study()
-    write_outputs(results, ledger)
+def contrast_row(name: str, measured: Json) -> Json:
+    """Create a two-sided paired-day hypothesis from the locked daily series."""
+    return {
+        "id": name,
+        "scope": "round2_h1_contrast",
+        "test": "two-sided",
+        "raw_p": measured["p_two_sided"],
+        "development_contrast": measured,
+    }
+
+
+def verdict_followup(winner: Spec, primary: Json) -> tuple[bool, str]:
+    """Apply the two Amendment 2 conditions independently of the stress and multiplicity tests."""
+    dev, val = (primary[window]["desk"] for window in ("development", "validation"))
+    passed = dev["nw_t"] >= 2.5 and val["mean_bp_per_day"] > 0
+    entry = " after a partial retracement" if winner.confirmation_min else ""
+    mechanism = (
+        f"The DV01-neutral {winner.structure} package fades a large relative-price move{entry}. "
+        "The calendar filter targets temporary pressure on quieter days, and one round trip "
+        "per session caps turnover."
+    )
+    assessment = (
+        "The desk-cost gate supports a single owner-run holdout. Consider the stress and delay "
+        "checks alongside that gate."
+        if passed
+        else (
+            f"The rule misses Amendment 2 with development t {dev['nw_t']:.2f} and validation "
+            f"net {val['mean_bp_per_day']:+.4f} bp/day. The validation annual Sharpe is "
+            f"{val['annual_sharpe']:.2f}. After removing the five best validation days, the "
+            f"desk mean is "
+            f"{val['concentration']['mean_usd_per_day_without_top_five_positive_days']:+.0f} "
+            "USD/day."
+        )
+    )
+    return passed, f"{mechanism} {assessment}"
+
+
+def run_study() -> None:
+    """Declare before scoring, lock on development, validate the locked pair, then publish."""
+    results, declared = read_declaration()
+    followup = results["round2_followup"]
+    followup["status"] = "declared_before_evaluation"
+    write_json(results)
+
+    test_boundaries()
+    sample, markets, models, windows, audit = load_study()
+    check(results["windows"] == windows, "The extract differs from the declared study windows")
+    cells = sweep_followup(declared, sample, markets, models)
+    winner_id = select_followup(declared, cells)
+    rules = dict(declared)
+    winner, delayed_winner = rules[winner_id], rules[f"{winner_id}-D"]
+    followup.update(
+        status="development_choice_locked",
+        spec={
+            **spec_json(winner),
+            "id": winner_id,
+            "delay_check_id": f"{winner_id}-D",
+            **followup["design_declared"],
+            "signal_mark": "Every leg has its exact completed bar close at each needed endpoint.",
+            "structure_return": "Sum of fixed signed weights times long-price return in yield bp.",
+            "entry_fill": "First eligible signal with joint opens at the entry clock.",
+            "exit_fill": "Deadline open per leg, else its last close strictly before the deadline.",
+            "positions_per_session": 1,
+        },
+        development_trials=cells,
+    )
+    write_json(results)
+
+    selected, selected_pnl = full_results(winner, sample, markets, models)
+    selected_delay, selected_delay_pnl = full_results(delayed_winner, sample, markets, models)
+    cell_by_id = {row["id"]: row for row in cells}
+    for name, reports in ((winner_id, selected), (f"{winner_id}-D", selected_delay)):
+        locked = cell_by_id[name]["development"]["desk"]["nw_t"]
+        np.testing.assert_equal(reports["development"]["desk"]["nw_t"], locked)
+
+    h1, h1_pnl = full_results(H1, sample, markets, models)
+    h1_delay_spec = replace(H1, delay_min=1)
+    h1_delay, h1_delay_pnl = full_results(h1_delay_spec, sample, markets, models)
+    donor_spec = replace(H1, source="placebo")
+    donor, donor_pnl = full_results(donor_spec, sample, markets, models)
+    donor_delay_spec = replace(donor_spec, delay_min=1)
+    donor_delay, donor_delay_pnl = full_results(donor_delay_spec, sample, markets, models)
+    matched = paired_control(sample, h1_pnl, donor_pnl)
+    matched_delay = paired_control(sample, h1_delay_pnl, donor_delay_pnl)
+    matches = [
+        contrast_row("H1-minus-donor-paired", matched["development"]["desk"]),
+        contrast_row("H1-delay-minus-donor-delay-paired", matched_delay["development"]["desk"]),
+    ]
+    condition_rows = conditioners(sample, h1_pnl, markets)
+    for row in condition_rows:
+        row["scope"] = "round2_h1_conditioner"
+        row["development_contrast"] = row["windows"]["development"]["true_minus_false"]["desk"]
+    h1_trial, h1_delay_trial, donor_trial, donor_delay_trial = [
+        record(spec, scope, measured["development"])
+        for scope, spec, measured in (
+            ("round2_h1", H1, h1),
+            ("round2_h1_delay", h1_delay_spec, h1_delay),
+            ("round2_h1_placebo", donor_spec, donor),
+            ("round2_h1_placebo_delay", donor_delay_spec, donor_delay),
+        )
+    ]
+    all_trials = [
+        *cells,
+        h1_trial,
+        h1_delay_trial,
+        donor_trial,
+        donor_delay_trial,
+        *matches,
+        *condition_rows,
+    ]
+    fields, prior_public, prior_all = read_ledger()
+    corrections = correct_trials(all_trials, cells, prior_all)
+    passed, rationale = verdict_followup(winner, selected)
+    followup.update(
+        status="complete",
+        **{window: followup_window(reports) for window, reports in selected.items()},
+        one_minute_later_entry={
+            window: followup_window(reports) for window, reports in selected_delay.items()
+        },
+        delay_overlap=delay_overlap(selected_pnl, selected_delay_pnl),
+        concentration={
+            window: {cost: reports[cost]["concentration"] for cost in ("desk", "stress")}
+            for window, reports in selected.items()
+        },
+        by_year={window: reports["by_year"] for window, reports in selected.items()},
+        passes_gate=passed,
+        gate={
+            "development_nw_t_min": 2.5,
+            "development_nw_t_passes": selected["development"]["desk"]["nw_t"] >= 2.5,
+            "validation_daily_net_positive": selected["validation"]["desk"]["mean_bp_per_day"] > 0,
+            "holdout_read": False,
+        },
+        why_a_desk_would_trade_it=rationale,
+    )
+    fixture_specs = {(s.structure, s.confirmation_min): s for _, s in reversed(declared)}
+    fixture_specs[(winner.structure, winner.confirmation_min)] = winner
+    audit["synthetic_boundary_checks_passed"] = True
+    audit["future_bar_corruption"] = {
+        spec.key: verify_causality(spec, sample, markets, full_tape=spec in (H1, winner))
+        for spec in (H1, donor_spec, *fixture_specs.values())
+    }
+    results.update(
+        study="CRV-1",
+        execution={
+            "timezone": NY,
+            "h1_decision_clocks_inclusive": ["08:35", "14:55"],
+            "scheduled_fomc_block_inclusive": ["13:59", "14:30"],
+            "fomc_block_applied_to": ["decision", "entry", "signal_scaling_decision_clocks"],
+            "entry": "Open of the bar starting when the decision bar ends; require all legs.",
+            "delay_check": "Keep the exit deadline and require joint opens one minute later.",
+            "exit": "Open of the deadline minute, else the last close strictly before that minute.",
+            "h1_fixed_holds_can_exit_after_1500": True,
+            "nw_bandwidth": "floor(4 * (n / 100) ** (2 / 9))",
+            "annualization_days": YEAR_DAYS,
+        },
+        data_audit=audit,
+        h1={
+            "specification": spec_json(H1),
+            "windows": h1,
+            "one_minute_later_entry": h1_delay,
+            "delay_overlap": delay_overlap(h1_pnl, h1_delay_pnl),
+            "development_test": h1_trial,
+            "delay_development_test": h1_delay_trial,
+            "data_robustness": attrition(h1_pnl, sample, audit),
+        },
+        placebo={
+            "seed": SEED,
+            "donor_lags_inclusive": [1, 20],
+            "windows": donor,
+            "one_minute_later_entry": donor_delay,
+            "development_test": donor_trial,
+            "delay_development_test": donor_delay_trial,
+            "h1_minus_placebo_paired": matched,
+            "delayed_h1_minus_delayed_placebo_paired": matched_delay,
+            "contrast_tests": matches,
+        },
+        conditioners=condition_rows,
+        kill_criteria=criteria(h1),
+        multiplicity=corrections,
+    )
+    write_ledger(fields, prior_public, all_trials)
+    write_json(results)
 
 
 if __name__ == "__main__":
-    main()
+    run_study()

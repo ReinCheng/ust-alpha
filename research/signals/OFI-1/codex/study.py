@@ -1,11 +1,13 @@
 """Recompute OFI-1 from the holdout-free extract.
 
-Run `.venv/bin/python -B research/signals/OFI-1/codex/study.py` from the worktree.
-All intraday offsets refer to New York time. Price and cost inputs stay in memory.
+Run `uv run --locked --offline python -B research/signals/OFI-1/codex/study.py` to recompute
+Round 2. The Round 1 results and ledger supply the archived trial count and Sharpe dispersion.
+Intraday offsets refer to New York time. Price and cost inputs stay in memory.
 """
 
 from __future__ import annotations
 
+import argparse
 import csv
 import itertools
 import json
@@ -109,6 +111,104 @@ H2 = replace(H1, threshold_pct=0, direction="large_reversal")
 PRICE_SIGN = replace(H1, direction="price_sign")
 PRICE_ONLY = replace(H1, normalization="past_price", direction="price_sign")
 PLACEBO = replace(H1, direction="placebo")
+
+
+STRIP_ROOTS = ("ZT", "ZF", "ZN", "ZB", "UB")
+STRIP_LOOKBACK_MIN = 10
+STRIP_MIN_AGREEMENT = 4
+STRIP_ENTRY_DELAY_MIN = 1
+FOMC_EMBARGO_MIN = 13 * 60 + 59
+LAST_STRIP_DECISION_MIN = 14 * 60 + 30
+SETTLE_MIN = 15 * 60
+FOLLOWUP_GATE_T = 2.5
+ROUND2_SAMPLES = {
+    "round2_followup": ("B", "tick-rule", "development", 100, 60),
+    "round2_ofi1f": ("F", "true aggressor", "calibration", 40, 30),
+}
+
+
+def round2_declarations() -> dict[str, Json]:
+    """Register each candidate and all decision rules before loading either flow feed."""
+    grid = [("ZF", z, hold, False) for z, hold in itertools.product((2.5, 3.0, 3.5), (10, 20, 30))]
+    grid.extend(("ZF", z, hold, True) for z, hold in itertools.product((2.5, 3.0), (10, 20)))
+    grid.extend(
+        (root, 3.0, hold, False) for root, hold in itertools.product(("ZN", "ZB", "UB"), (10, 20))
+    )
+    grid.append(("ZF", 4.0, 10, False))
+    if len(grid) > 20 or len(grid) != len(set(grid)):
+        raise ValueError("Invalid round-two variant grid")
+    setup = {
+        "decision_dv01_usd_per_order": 3_000,
+        "strip_roots": list(STRIP_ROOTS),
+        "weights": "equal across all five roots",
+        "lookback_min": STRIP_LOOKBACK_MIN,
+        "normalizer": (
+            "per root and clock, RMS of the same ten-minute signed volume over up to 20 "
+            "strictly earlier regular sessions, at least 10 with positive classified volume; "
+            "each current leg also requires positive classified volume"
+        ),
+        "agreement": "at least four of five per-root normalized flows have the strip mean's sign",
+        "side": "negative sign of the mean of the five normalized flows",
+        "price_gate_if_enabled": (
+            "the target's five-minute close-to-close price move through decision time has the "
+            "strip mean's sign and reaches its prior-20-session pooled absolute 90th percentile"
+        ),
+        "decision_clocks_et": "08:35 through 14:30 inclusive",
+        "scheduled_fomc": "skip the entire scheduled statement date",
+        "entry_delay_min": STRIP_ENTRY_DELAY_MIN,
+        "exit": "scheduled entry plus hold_min, by 15:00 ET, exact open or strictly earlier close",
+        "fills": "require the exact entry open; one position at a time; lock to scheduled exit",
+        "calendar": "all regular ZN sessions in the scoring window, flats including warmup",
+        "timing_diagnostic": (
+            "same scheduled signals; also mark t and t+2 with a fixed exit deadline"
+        ),
+        "placebo": "seeded donor date from the preceding 20 regular sessions at each same clock",
+    }
+    blocks = {}
+    for key, (prefix, feed, selection_window, min_trades, min_days) in ROUND2_SAMPLES.items():
+        variants = [
+            {
+                "id": f"{prefix}{i:02d}",
+                "target": root,
+                "strip_z_min": z,
+                "hold_min": hold,
+                "require_same_side_large_price_move": price_gate,
+            }
+            for i, (root, z, hold, price_gate) in enumerate(grid, 1)
+        ]
+        blocks[key] = {
+            "variants_declared": variants,
+            "n_variants": len(variants),
+            "common_spec": {**setup, "flow_feed": feed},
+            "selection": {
+                "window": selection_window,
+                "min_trades": min_trades,
+                "min_active_days": min_days,
+                "prefer_supported_cells_meeting_nw_t": (
+                    FOLLOWUP_GATE_T if selection_window == "development" else None
+                ),
+                "rank": "max desk daily Sharpe, then higher NW t, then first declared",
+                "fallback": "if none meet support, rank all with estimable Sharpe",
+            },
+        }
+    return blocks
+
+
+def register_round2() -> Json:
+    """Persist the Round 2 declarations and reject any mismatch on recomputation."""
+    path = OUT / "results.json"
+    results: Json = json.loads(path.read_text())
+    declarations = round2_declarations()
+    missing = []
+    for key, block in declarations.items():
+        if key not in results:
+            missing.append(key)
+            results[key] = {**block, "status": "declared before scoring"}
+        elif any(results[key].get(field) != value for field, value in block.items()):
+            raise ValueError(f"Round 2 declaration disagrees with results.json for {key}")
+    if missing:
+        write_json(path, results)
+    return results
 
 
 @dataclass(frozen=True, slots=True)
@@ -1055,7 +1155,7 @@ def compact(tape: Tape) -> Json:
     }
 
 
-def paired_trade_contrast(tape_a: Tape, tape_b: Tape) -> Json:
+def paired_trade_contrast(tape_a: Tape, tape_b: Tape, *, detail: bool = True) -> Json:
     """Compare two simulations on the same days with paired HAC inference."""
     if not tape_a.dates.equals(tape_b.dates) or not np.array_equal(
         tape_a.eligible, tape_b.eligible
@@ -1070,8 +1170,9 @@ def paired_trade_contrast(tape_a: Tape, tape_b: Tape) -> Json:
         out[kind] = {
             **est,
             "p_two_sided": p_side(est["nw_t"], len(diff_bp), two_sided=True),
-            "concentration": concentration(diff_bp, tape_a.dates[tape_a.eligible]),
         }
+        if detail:
+            out[kind]["concentration"] = concentration(diff_bp, tape_a.dates[tape_a.eligible])
     return out
 
 
@@ -1171,13 +1272,15 @@ def conditioners(tape: Tape, event: Events) -> dict[str, Json]:
     return out
 
 
-def flow_regression(engine: Engine, feature: Feature) -> Json:
+def flow_regression(engine: Engine, feature: Feature, decision_mask: Bool | None = None) -> Json:
     """OLS of forward price return on I5 and past price with day-clustered HAC standard errors."""
     rows = engine.scoring
     flow = feature.score[rows]
     past_bp = engine.past("ZN").score[rows]
     forward_bp = engine.mark("ZN", 5).up_bp
     good = np.isfinite(forward_bp) & np.isfinite(flow) & np.isfinite(past_bp)
+    if decision_mask is not None:
+        good &= decision_mask
     day, clock = np.nonzero(good)
     n_days = len(flow)
     y = forward_bp[day, clock]
@@ -1238,18 +1341,37 @@ def adjust_price_and_placebo(contrasts: dict[str, Json], regression: Json) -> No
         estimate["holm_p_among_price_and_placebo_contrasts"] = test["holm_p"]
 
 
-def sharpe_benchmark(annual_sharpes: list[float], n_tests: int) -> Json:
+def sharpe_moments(annual_sharpes: list[float]) -> Json:
+    """Return additive moments for daily Sharpes, omitting unestimable trials."""
+    values = np.asarray(annual_sharpes) / math.sqrt(YEAR_DAYS)
+    finite = values[np.isfinite(values)]
+    mean = float(finite.mean()) if len(finite) else 0.0
+    return {
+        "n": len(finite),
+        "mean_daily_sharpe": mean,
+        "sum_squared_deviations": float(np.square(finite - mean).sum()),
+    }
+
+
+def sharpe_benchmark(
+    annual_sharpes: list[float], n_tests: int, *, archived_moments: Json | None = None
+) -> Json:
     """Expected maximum daily Sharpe under a zero-mean null with empirical trial variance."""
-    finite = np.asarray(annual_sharpes) / math.sqrt(YEAR_DAYS)
-    finite = finite[np.isfinite(finite)]
-    var = float(finite.var(ddof=1))
+    current = sharpe_moments(annual_sharpes)
+    n, sums = current["n"], current["sum_squared_deviations"]
+    if archived_moments:
+        old_n = archived_moments["n"]
+        delta = current["mean_daily_sharpe"] - archived_moments["mean_daily_sharpe"]
+        sums += archived_moments["sum_squared_deviations"] + delta**2 * n * old_n / (n + old_n)
+        n += old_n
+    var = sums / (n - 1)
     expected_max = math.sqrt(var) * (
         (1 - np.euler_gamma) * stats.norm.ppf(1 - 1 / n_tests)
         + np.euler_gamma * stats.norm.ppf(1 - 1 / (math.e * n_tests))
     )
     return {
         "n_tests": n_tests,
-        "n_sharpes_for_variance": len(finite),
+        "n_sharpes_for_variance": n,
         "cross_sectional_daily_sharpe_variance": var,
         "expected_max_daily_sharpe": float(expected_max),
     }
@@ -2166,6 +2288,779 @@ def study() -> tuple[Json, list[Json]]:
     }, ledger
 
 
+@dataclass(frozen=True, slots=True)
+class StripSignal:
+    """Equal-weighted normalized signed volume and same-side contract count."""
+
+    score: Array
+    agreement: Indices
+
+
+def strip_signal(flows: dict[str, Flow]) -> StripSignal:
+    """Form the ten-minute strip score from completed minute bars and prior-session RMS."""
+    legs = []
+    for root in STRIP_ROOTS:
+        flow = flows[root]
+        signed = trailing_volume(flow.signed, STRIP_LOOKBACK_MIN)
+        classified = trailing_volume(flow.classified, STRIP_LOOKBACK_MIN)
+        signed[classified <= 0] = np.nan
+        legs.append(divide(signed, np.sqrt(prior_mean(signed**2))))
+    leg_scores = np.stack(legs)
+    score = leg_scores.mean(axis=0)
+    agreement = np.count_nonzero(np.sign(leg_scores) * np.sign(score) > 0, axis=0)
+    return StripSignal(score, agreement)
+
+
+def fomc_entry_allowed(events: Events, entry_delay: int) -> Bool:
+    """C1 blocks both decisions and their delayed entries from 13:59 on scheduled dates."""
+    return ~events.scheduled_fomc[:, None] | (CLOCKS + entry_delay < FOMC_EMBARGO_MIN)
+
+
+def strip_orders(
+    engine: Engine, trial: Json, signal: StripSignal, *, placebo: bool = False
+) -> Array:
+    """Return fade orders at the decision clock from the strip, calendar and past target move."""
+    rows = engine.scoring
+    score, agreement = signal.score[rows], signal.agreement[rows]
+    if placebo:
+        donor = placebo_donors(len(engine.dates))[rows]
+        score = np.where(donor[:, None] >= 0, signal.score[np.maximum(donor, 0)], np.nan)
+        agreement = signal.agreement[np.maximum(donor, 0)]
+    passed = (np.abs(score) >= trial["strip_z_min"]) & (agreement >= STRIP_MIN_AGREEMENT)
+    passed &= ~engine.events.scheduled_fomc[rows, None]
+    deadline = CLOCKS + STRIP_ENTRY_DELAY_MIN + trial["hold_min"]
+    passed &= (CLOCKS <= LAST_STRIP_DECISION_MIN) & (deadline <= SETTLE_MIN)
+    if trial["require_same_side_large_price_move"]:
+        past = engine.past(trial["target"])
+        passed &= np.abs(past.score[rows]) >= past.quantile[90][rows, None]
+        passed &= score * past.score[rows] > 0
+    return np.where(passed, -np.sign(score), 0.0)
+
+
+def round2_fills(
+    engine: Engine,
+    root: str,
+    side: Array,
+    deadline_min: int,
+    delay_min: int,
+    *,
+    matched_to: Tape | None = None,
+) -> Tape:
+    """Book or re-mark one outright with a fixed decision-to-exit deadline and USD 3k DV01."""
+    dates = engine.dates[engine.scoring]
+    has_side = side != 0
+    allowed = fomc_entry_allowed(engine.events.window(engine.scoring), delay_min)
+    proposed = has_side & allowed
+    hold_min = deadline_min - delay_min
+    marks = engine.mark(root, hold_min, delay_min)
+    dropped_on_remark = 0
+    if matched_to is None:
+        day, clock = schedule(proposed & marks.has_entry, hold_min)
+    else:
+        day, clock = matched_to.day, matched_to.clock
+        keep = proposed[day, clock] & marks.has_entry[day, clock]
+        dropped_on_remark = int(np.count_nonzero(~keep))
+        day, clock = day[keep], clock[keep]
+    gross_bp = side[day, clock] * marks.up_bp[day, clock]
+    stress_bp = marks.stress_bp[day, clock]
+    if not (np.isfinite(gross_bp).all() and np.isfinite(stress_bp).all()):
+        raise ValueError(f"{root}: filled trade lacks a valid same-contract return or stress mark")
+    cost_bp = round_trip_bp(engine.models[root], np.array([DV01_K]))[0]
+    return Tape(
+        dates=dates,
+        eligible=np.ones(len(dates), dtype=bool),
+        day=day,
+        clock=clock,
+        gross_bp=gross_bp,
+        desk_bp=gross_bp - cost_bp,
+        stress_bp=gross_bp - stress_bp,
+        exit_lag_min=marks.exit_lag_min[day, clock],
+        size_fraction=np.ones(len(day)),
+        n_signals=int(proposed.sum()),
+        n_signals_missing_entry=int(np.count_nonzero(proposed & ~marks.has_entry)),
+        n_excluded_diagnostic=dropped_on_remark,
+    )
+
+
+def round2_metrics(tape: Tape, *, detail: bool = False) -> Json:
+    """Export zero-inclusive daily and per-fill economics, all at the decision DV01."""
+    summary = summarize(tape, detail=detail, years=detail)
+    gross, net, stress = (summary[name] for name in ("gross", "desk", "stress"))
+    metrics = {
+        "n_days": summary["eligible_days"],
+        "n_trades": summary["trades"],
+        "n_active_days": summary["days_with_trades"],
+        "trades_per_day": summary["trades_per_day"],
+        "mean_net_per_trade_bp": net["mean_bp_per_trade"],
+        "daily_net_bp": net["mean_bp_per_day"],
+        "nw_t": net["nw_t"],
+        "sharpe_annual": net["annual_sharpe"],
+        "usd_per_day": net["mean_usd_per_day_at_3k_dv01"],
+        "desk_hit_rate": net["trade_hit_rate"],
+        "mean_gross_per_trade_bp": gross["mean_bp_per_trade"],
+        "daily_gross_bp": gross["mean_bp_per_day"],
+        "gross_nw_t": gross["nw_t"],
+        "stress_mean_net_per_trade_bp": stress["mean_bp_per_trade"],
+        "stress_daily_net_bp": stress["mean_bp_per_day"],
+        "stress_nw_t": stress["nw_t"],
+        "stress_sharpe_annual": stress["annual_sharpe"],
+        "stress_usd_per_day": stress["mean_usd_per_day_at_3k_dv01"],
+        "trades_dropped_on_remark": tape.n_excluded_diagnostic,
+        "fallback_exit_trades": int(np.count_nonzero(tape.exit_lag_min)),
+        "fallback_exit_max_lag_min": int(tape.exit_lag_min.max()) if len(tape.day) else 0,
+    }
+    if detail:
+        metrics.update(
+            fills=summary["fills"],
+            by_year=summary["by_year"],
+            concentration={name: summary[name]["concentration"] for name in ("desk", "stress")},
+        )
+    return metrics
+
+
+def gross_timing_split(
+    engine: Engine, root: str, side: Array, immediate: Tape, delayed: Tape
+) -> Json:
+    """Split gross on fills marked at both t and t+1, using the t-open as both denominators."""
+    ix0 = immediate.day * N_CLOCKS + immediate.clock
+    ix1 = delayed.day * N_CLOCKS + delayed.clock
+    _, a, b = np.intersect1d(ix0, ix1, assume_unique=True, return_indices=True)
+    day, clock = immediate.day[a], immediate.clock[a]
+    opens = engine.markets[root].open[engine.scoring]
+    first, second = opens[day, DECISIONS[clock]], opens[day, DECISIONS[clock] + 1]
+    early_bp = side[day, clock] * price_return_bp(first, second, root)
+    late_bp = delayed.gross_bp[b] * (second / first)
+    np.testing.assert_allclose(early_bp + late_bp, immediate.gross_bp[a], rtol=0, atol=1e-12)
+    return {
+        "n_matched_trades": len(day),
+        "n_days": int(immediate.eligible.sum()),
+        **{
+            label: {
+                "mean_gross_per_trade_bp": float(values.mean()) if len(values) else math.nan,
+                **daily_estimate(
+                    np.bincount(day, weights=values, minlength=len(immediate.dates))[
+                        immediate.eligible
+                    ]
+                ),
+            }
+            for label, values in (("0_to_1m", early_bp), ("1m_to_deadline", late_bp))
+        },
+    }
+
+
+def timing_and_placebo(
+    engine: Engine,
+    root: str,
+    side: Array,
+    placebo_side: Array,
+    *,
+    deadline_min: int,
+    main_delay_min: int,
+    primary: Tape,
+) -> Json:
+    """Report selected-rule timing, gross attribution and a past-day placebo."""
+    delays = tuple(range(main_delay_min + 2))
+    tapes = {
+        delay: primary
+        if delay == main_delay_min
+        else round2_fills(engine, root, side, deadline_min, delay, matched_to=primary)
+        for delay in delays
+    }
+    placebo = round2_fills(engine, root, placebo_side, deadline_min, main_delay_min)
+    controls = {
+        f"entry_t_plus_{d}": round2_metrics(tapes[d]) for d in delays if d != main_delay_min
+    }
+    contrasts = {"primary_minus_placebo": paired_trade_contrast(primary, placebo, detail=False)}
+    later = tapes[main_delay_min + 1]
+    primary_ids = primary.day * N_CLOCKS + primary.clock
+    later_ids = later.day * N_CLOCKS + later.clock
+    on_same_fills = primary.take(np.isin(primary_ids, later_ids, assume_unique=True))
+    contrasts["primary_minus_one_minute_later_on_matched_fills"] = paired_trade_contrast(
+        on_same_fills, later, detail=False
+    )
+    for mark in ("gross", "desk", "stress"):
+        holm_contrasts([delta[mark] for delta in contrasts.values()])
+    return {
+        **round2_metrics(primary, detail=True),
+        "timing": {
+            "main_entry_delay_min": main_delay_min,
+            "exit_min_after_decision": deadline_min,
+            "same_scheduled_signals": controls,
+            "gross_split_common_t_open_denominator": gross_timing_split(
+                engine, root, side, tapes[0], tapes[1]
+            ),
+        },
+        "placebo": round2_metrics(placebo),
+        "paired_two_sided_contrasts": contrasts,
+    }
+
+
+def holm_contrasts(estimates: list[Json]) -> None:
+    """Adjust a family of pre-specified two-sided contrasts on the decision mark."""
+    tests = [{"raw_p": estimate["p_two_sided"]} for estimate in estimates]
+    holm(tests)
+    for estimate, test in zip(estimates, tests, strict=True):
+        estimate["holm_p"] = test["holm_p"]
+
+
+def round2_h1(engine: Engine) -> tuple[Json, Tape]:
+    """Update H1 and its registered controls with the C1 calendar and C2 timing."""
+    feature = engine.feature(H1.key(), (80,))
+    side = engine.orders(H1, feature, engine.scoring)
+    placebo = engine.orders(PLACEBO, feature, engine.scoring)
+    tape = round2_fills(engine, "ZN", side, 5, 0)
+    report = timing_and_placebo(
+        engine, "ZN", side, placebo, deadline_min=5, main_delay_min=0, primary=tape
+    )
+    contrasts = report["paired_two_sided_contrasts"]
+    reports = {}
+    for label, comparator in (
+        ("price_sign_on_flow_trigger", PRICE_SIGN),
+        ("price_only", PRICE_ONLY),
+    ):
+        inputs = feature if comparator == PRICE_SIGN else engine.past("ZN")
+        orders = engine.orders(comparator, inputs, engine.scoring)
+        control = round2_fills(engine, "ZN", orders, 5, 0)
+        reports[label] = round2_metrics(control)
+        contrasts[f"primary_minus_{label}"] = paired_trade_contrast(tape, control, detail=False)
+    mask = fomc_entry_allowed(engine.events.window(engine.scoring), 0)
+    regression = flow_regression(engine, feature, mask)
+    slope = regression["coefs"]["flow_bp_per_unit_imbalance"]
+    for mark in ("gross", "desk", "stress"):
+        estimates = [delta[mark] for delta in contrasts.values()]
+        if mark == "desk":
+            estimates.append(slope)
+        holm_contrasts(estimates)
+    report["flow_beyond_price"] = {"strategies": reports, "regression": regression}
+    return report, tape
+
+
+def score_strip_variant(engine: Engine, trial: Json, feature: StripSignal) -> tuple[Tape, Array]:
+    """Execute one declared strip variant at its delayed entry and fixed hold."""
+    side = strip_orders(engine, trial, feature)
+    deadline = trial["hold_min"] + STRIP_ENTRY_DELAY_MIN
+    return round2_fills(engine, trial["target"], side, deadline, STRIP_ENTRY_DELAY_MIN), side
+
+
+def round2_selection(engine: Engine, feature: StripSignal, block: Json) -> tuple[Json, list[Json]]:
+    """Evaluate the registered grid and freeze a winner using just the engine's scoring window."""
+    rows = []
+    selection = block["selection"]
+    for trial in block["variants_declared"]:
+        tape, _ = score_strip_variant(engine, trial, feature)
+        row = compact(tape)
+        rows.append(
+            {
+                "id": trial["id"],
+                **row,
+                "raw_p": p_side(row["desk_nw_t"], row["eligible_days"]),
+                "rank_support": row["trades"] >= selection["min_trades"]
+                and row["days_with_trades"] >= selection["min_active_days"],
+            }
+        )
+    holm(rows)
+    estimable = [row for row in rows if np.isfinite(row["desk_annual_sharpe"])]
+    supported = [row for row in estimable if row["rank_support"]]
+    floor = selection["prefer_supported_cells_meeting_nw_t"]
+    meets_floor = [row for row in supported if floor is not None and row["desk_nw_t"] >= floor]
+    if not estimable:
+        raise ValueError("No declared variant has estimable daily Sharpe")
+    winner = max(
+        meets_floor or supported or estimable,
+        key=lambda row: (row["desk_annual_sharpe"], row["desk_nw_t"]),
+    )
+    trial = next(trial for trial in block["variants_declared"] if trial["id"] == winner["id"])
+    return trial, rows
+
+
+def describe_strip_rule(engine: Engine, trial: Json, feature: StripSignal) -> tuple[Json, Tape]:
+    """Re-mark the single chosen strip rule and its placebo in one window."""
+    primary, side = score_strip_variant(engine, trial, feature)
+    placebo_side = strip_orders(engine, trial, feature, placebo=True)
+    detail = timing_and_placebo(
+        engine,
+        trial["target"],
+        side,
+        placebo_side,
+        deadline_min=trial["hold_min"] + STRIP_ENTRY_DELAY_MIN,
+        main_delay_min=STRIP_ENTRY_DELAY_MIN,
+        primary=primary,
+    )
+    return detail, primary
+
+
+def private_desk_view(tape: Tape, model: desk_cost.DeskCost) -> Json:
+    """Reprice a frozen outright tape over fitted sizes for the private desk artifact."""
+    if not len(tape.day):
+        return {"status": "no trades"}
+    gross_mean_bp = float(tape.gross_bp.mean())
+    lo, hi = model.dv01_min_k, model.dv01_max_k
+    opt, _ = model.max_pnl_size(gross_mean_bp)
+    sizes_k = [0.0, lo, hi, opt]
+    if model.c2_bp_per_k != 0:
+        zero_cost_k = -model.c1_bp / model.c2_bp_per_k
+        if lo <= zero_cost_k <= hi:
+            sizes_k.append(zero_cost_k)
+    opt_k = max(sizes_k, key=lambda k: model.trade_pnl_usd(gross_mean_bp, k))
+    daily_gross_bp = daily_series(tape, tape.gross_bp)
+    daily_trades = tape.daily()[tape.eligible]
+
+    def estimate(k: float) -> Json:
+        usd = (daily_gross_bp - daily_trades * model.round_trip_bp(k)) * (1_000 * k)
+        return {"usd_per_day": float(usd.mean()), "sharpe_annual": sharpe(usd)}
+
+    return {
+        "max_pnl_order_dv01_usd": opt_k * 1_000,
+        "at_max_pnl_size": estimate(opt_k),
+        "by_order_dv01_usd": {str(k * 1_000): estimate(k) for k in range(1, 21) if lo <= k <= hi},
+    }
+
+
+def round2_causality_checks() -> None:
+    """Test the strip's same-clock history and minute availability."""
+    starts = pd.date_range("2026-01-05T12:00:00Z", freq="B", periods=31)
+    offsets = np.arange(DECISIONS[0] - STRIP_LOOKBACK_MIN, DECISIONS[0] + 10)
+    index = pd.DatetimeIndex(
+        [start + pd.Timedelta(minutes=int(m) + 1) for start in starts for m in offsets]
+    )
+    rng = np.random.default_rng(401)
+    data = pd.DataFrame(
+        rng.integers(-100, 101, size=(len(index), len(STRIP_ROOTS))),
+        index=index,
+        columns=list(STRIP_ROOTS),
+    )
+
+    def compute(frame: pd.DataFrame) -> pd.DataFrame:
+        day = starts.normalize().searchsorted(frame.index.normalize())
+        minute = (frame.index - starts[day]) // pd.Timedelta(minutes=1) - 1
+        flows = {}
+        for root in STRIP_ROOTS:
+            signed = np.zeros((len(starts), DAY_MINUTES))
+            volume = np.zeros_like(signed)
+            signed[day, minute] = frame[root]
+            volume[day, minute] = 500
+            flows[root] = Flow(signed, volume)
+        signal = strip_signal(flows)
+        clock = np.searchsorted(DECISIONS, minute + 1)
+        decisions = clock < len(DECISIONS)
+        decisions &= DECISIONS[clock] == minute + 1
+        rows = day[decisions], clock[decisions]
+        return pd.DataFrame(
+            {"score": signal.score[rows], "agreement": signal.agreement[rows]},
+            index=frame.index[decisions],
+        )
+
+    assert_causal(compute, data, cut_points=19)
+    verified = compute(data)
+    day_11 = verified.index.normalize() == starts[10].normalize()
+    assert verified.loc[day_11, "score"].notna().all()
+    assert verified.loc[verified.index < starts[10], "score"].isna().all()
+    signed = data.to_numpy().reshape(len(starts), len(offsets), len(STRIP_ROOTS))
+    sums = signed[:, :STRIP_LOOKBACK_MIN].sum(axis=1)
+    leg_z = sums[10] / np.sqrt(np.mean(sums[:10] ** 2, axis=0))
+    first_clock = verified.loc[day_11].iloc[0]
+    np.testing.assert_allclose(first_clock["score"], leg_z.mean())
+    np.testing.assert_equal(first_clock["agreement"], np.count_nonzero(leg_z * leg_z.mean() > 0))
+
+
+def round2_fill_checks() -> None:
+    """Exercise the FOMC embargo, fixed exit and additive gross split on synthetic fills."""
+    market_open = np.full((2, DAY_MINUTES), np.nan)
+    first = DECISIONS[0]
+    market_open[:, first : first + 7] = [100, 101, 102, 104, 105, 106, 200]
+    market = Market(market_open, market_open.copy(), np.full(2, 0.015625))
+    flags = np.zeros(2, dtype=bool)
+    events = Events(flags, np.array([True, False]), flags, flags, flags)
+    models = {"ZN": desk_cost.DeskCost("test", 0.1, 0, 1, 4)}
+    engine = Engine(
+        pd.date_range("2026-01-05", periods=2),
+        {"ZN": market},
+        {},
+        events,
+        models,
+        scoring=slice(None),
+    )
+    last_pre = int(np.searchsorted(CLOCKS, FOMC_EMBARGO_MIN)) - 1
+    np.testing.assert_array_equal(fomc_entry_allowed(events, 0)[0, last_pre : last_pre + 2], [1, 0])
+    np.testing.assert_array_equal(fomc_entry_allowed(events, 1)[0, last_pre : last_pre + 2], [0, 0])
+    assert fomc_entry_allowed(events, 1)[1].all()
+    side = np.zeros((2, N_CLOCKS))
+    side[0, [0, 1]] = 1
+    immediate = round2_fills(engine, "ZN", side, 5, 0)
+    delayed = round2_fills(engine, "ZN", side, 5, 1, matched_to=immediate)
+    np.testing.assert_array_equal(immediate.clock, [0])
+    np.testing.assert_array_equal(delayed.clock, [0])
+    np.testing.assert_allclose(delayed.gross_bp, price_return_bp(101, 106, "ZN"))
+    split = gross_timing_split(engine, "ZN", side, immediate, delayed)
+    np.testing.assert_allclose(
+        split["0_to_1m"]["mean_gross_per_trade_bp"], price_return_bp(100, 101, "ZN")
+    )
+    np.testing.assert_allclose(
+        split["1m_to_deadline"]["mean_gross_per_trade_bp"],
+        (106 - 101) / 100 * 10_000 / DURATION["ZN"],
+    )
+
+
+def ledger_metrics(metrics: Json) -> Json:
+    """Project a headline's aggregates onto the study ledger's established columns."""
+    return {
+        "eligible_days": metrics["n_days"],
+        "trades": metrics["n_trades"],
+        "desk_bp_per_trade": metrics["mean_net_per_trade_bp"],
+        "desk_bp_per_day": metrics["daily_net_bp"],
+        "desk_nw_t": metrics["nw_t"],
+        "desk_annual_sharpe": metrics["sharpe_annual"],
+        "stress_bp_per_day": metrics["stress_daily_net_bp"],
+    }
+
+
+def round2_trial_ledger(h1: Json, followups: dict[str, Json]) -> list[Json]:
+    """Log all declared cells plus separately counted fixed rules, controls and timing marks."""
+    dev, val = h1["development"], h1["validation"]
+    rows = []
+    for label, a, b in (
+        ("H1 C1", dev, val),
+        (
+            "H1 t+1 fixed-exit",
+            dev["timing"]["same_scheduled_signals"]["entry_t_plus_1"],
+            val["timing"]["same_scheduled_signals"]["entry_t_plus_1"],
+        ),
+        ("H1 shifted-date placebo", dev["placebo"], val["placebo"]),
+        *(
+            (label, metrics, val["flow_beyond_price"]["strategies"][label])
+            for label, metrics in dev["flow_beyond_price"]["strategies"].items()
+        ),
+    ):
+        rows.append(
+            {
+                "group": "round2_h1",
+                "block": "fixed_rule_or_control",
+                "specification": label,
+                "decision": "fixed",
+                "development": ledger_metrics(a),
+                "validation": ledger_metrics(b),
+            }
+        )
+    rows.append(
+        {
+            "group": "round2_h1",
+            "block": "contrast",
+            "specification": "C1 H1 flow beyond price",
+            "decision": "incremental slope",
+            "development": {
+                "raw_p": dev["flow_beyond_price"]["regression"]["coefs"][
+                    "flow_bp_per_unit_imbalance"
+                ]["p_two_sided"],
+            },
+            "validation": {},
+        }
+    )
+    for group, block in followups.items():
+        window = block["selection"]["window"]
+        a, b = block[window], block["validation"]
+        chosen = block["spec"]["id"]
+        rows.extend(
+            {
+                "group": group,
+                "block": window,
+                "specification": row["id"],
+                "decision": "selected" if row["id"] == chosen else "evaluated",
+                "development": row,
+                "validation": ledger_metrics(b)
+                if window == "development" and row["id"] == chosen
+                else {},
+            }
+            for row in block["selection_results"]
+        )
+        controls = {
+            **a["timing"]["same_scheduled_signals"],
+            "placebo": a["placebo"],
+        }
+        validation_controls = (
+            {**b["timing"]["same_scheduled_signals"], "placebo": b["placebo"]}
+            if window == "development"
+            else {}
+        )
+        for label, alternative in controls.items():
+            rows.append(
+                {
+                    "group": group,
+                    "block": f"{window}_diagnostic",
+                    "specification": f"{chosen} {label}",
+                    "decision": "fixed diagnostic",
+                    "development": ledger_metrics(alternative),
+                    "validation": (
+                        ledger_metrics(validation_controls[label])
+                        if label in validation_controls
+                        else {}
+                    ),
+                }
+            )
+    return rows
+
+
+def round2_inference(
+    archive_moments: Json,
+    ledger: list[Json],
+    h1_tapes: dict[str, Tape],
+    followups: dict[str, Json],
+    h1: Json,
+) -> Json:
+    """Use the full trial count and observed cross-sectional Sharpe variance."""
+    current = [row["development"].get("desk_annual_sharpe", math.nan) for row in ledger]
+    archived_count = archive_moments["n_tests"]
+    benchmark = sharpe_benchmark(
+        current, archived_count + len(ledger), archived_moments=archive_moments
+    )
+    for label, block in followups.items():
+        for row in block["selection_results"]:
+            row["deflated_sharpe_probability"] = deflated_sharpe(row, benchmark)
+        selected = next(
+            row for row in block["selection_results"] if row["id"] == block["spec"]["id"]
+        )
+        block["deflated_sharpe_probability"] = selected["deflated_sharpe_probability"]
+        block["one_sided_selection_test"] = {
+            k: selected[k] for k in ("raw_p", "holm_p", "rank_support")
+        }
+        if label == "round2_followup":
+            val = block["validation"]
+            block["validation_one_sided_p"] = p_side(val["nw_t"], val["n_days"])
+        block["selection_results"] = [public_cell(row) for row in block["selection_results"]]
+    for window, tape in h1_tapes.items():
+        h1[window]["deflated_sharpe_probability"] = deflated_sharpe(compact(tape), benchmark)
+    return {
+        "round1_count": archived_count,
+        "round2_selection_cells": sum(block["n_variants"] for block in followups.values()),
+        "round2_fixed_rules_controls_and_marks": len(ledger)
+        - sum(block["n_variants"] for block in followups.values()),
+        "full_trial_sharpe_benchmark": benchmark,
+        "sharpe_variance_samples": (
+            "Round 1 development trial Sharpes, Round 2 development (tick) and calibration (true) "
+            "trial Sharpes, including fixed trading and timing controls; unestimable Sharpes "
+            "contribute to count and are omitted from the variance"
+        ),
+        "strategy_holm": (
+            "one-sided within each 20-cell selection family and across four H1 windows"
+        ),
+        "contrast_holm": (
+            "two-sided by P&L mark within each rule and window, with H1 flow slope in desk family"
+        ),
+    }
+
+
+def describe_economics(metrics: Json, *, passes_gate: bool | None = None) -> str:
+    """Describe the desk case from the economically relevant observed window."""
+    observation = "calibration" if passes_gate is None else "validation"
+    sharpe_net = metrics["sharpe_annual"]
+    sharpe_text = f"{sharpe_net:.2f}" if np.isfinite(sharpe_net) else "unestimable"
+    mechanism = (
+        "A desk would fade a synchronized burst if temporary price pressure left enough "
+        "reversion after the entry delay to cover execution."
+    )
+    net = metrics["usd_per_day"]
+    stress = metrics["stress_usd_per_day"]
+    observation_line = (
+        f"At the decision size, {observation} desk net was {net:+.0f} USD/day "
+        f"with annual Sharpe {sharpe_text}. Stress was {stress:+.0f} USD/day."
+    )
+    ruling = {
+        None: "The frozen rule is for one forward research test.",
+        True: "The rule qualifies for the historical holdout under Amendment 1.",
+        False: "The rule failed the Amendment 1 holdout gate.",
+    }[passes_gate]
+    if not sharpe_net >= 2 or stress <= 0:
+        ruling += " The observed net economics fall short of a standalone desk trade."
+    return f"{mechanism} {observation_line} {ruling}"
+
+
+def revise_h1(engines: dict[str, Engine]) -> tuple[Json, dict[str, Tape]]:
+    """Apply C1 through C4 to H1 across historical windows and paired calibration feeds."""
+    reports, tapes = {}, {}
+    tests = []
+    for name, engine in engines.items():
+        reports[name], tapes[name] = round2_h1(engine)
+        row = reports[name]
+        tests.append({"raw_p": p_side(row["nw_t"], row["n_days"])})
+    holm(tests)
+    for row, test in zip(reports.values(), tests, strict=True):
+        row["one_sided_strategy_test"] = test
+    true_minus_tick = paired_trade_contrast(
+        tapes["calibration_true"], tapes["calibration_tick"], detail=False
+    )
+    for estimate in true_minus_tick.values():
+        holm_contrasts([estimate])
+    reports["calibration_true_minus_tick"] = true_minus_tick
+    return reports, tapes
+
+
+def forward_pending(windows: Json) -> Json:
+    """Register the forward decision and explicit missing results before future data exists."""
+    fields = (
+        "n_days",
+        "n_trades",
+        "trades_per_day",
+        "mean_net_per_trade_bp",
+        "daily_net_bp",
+        "nw_t",
+        "sharpe_annual",
+        "usd_per_day",
+        "stress_daily_net_bp",
+    )
+    return {
+        **dict.fromkeys(fields),
+        "dates": windows["holdout_forward"],
+        "status": "pending owner merge and one forward run",
+        "scored": False,
+        "kill_4": "daily net <= 0 rejects; positive net validates at NW t >= 1.5, otherwise watch",
+    }
+
+
+def round2_verification() -> Json:
+    """Run the timing and causality fixtures before opening the study extract."""
+    boundary_checks()
+    library_causality_check()
+    round2_causality_checks()
+    round2_fill_checks()
+    return {
+        "assert_causal_strip_history_and_minute_availability": True,
+        "assert_causal_h1_flow_and_price": True,
+        "synthetic_fomc_boundary_fixed_exit_and_additive_gross_split": True,
+    }
+
+
+def round2_study(results: Json) -> tuple[Json, list[Json], Json]:
+    """Freeze winners on their stated samples before scoring the historical validation winner."""
+    checked = round2_verification()
+    data = read_inputs()
+    engines = {
+        "development": data.engine(data.development, slice(None)),
+        "validation": data.engine(slice(0, data.calibration.start), data.validation),
+        "calibration_true": data.engine(data.calibration, slice(None), true=True),
+        "calibration_tick": data.engine(data.calibration, slice(None)),
+    }
+    candidates, design_rows = {}, {}
+    features = {
+        name: strip_signal(engines[name].flows) for name in ("development", "calibration_true")
+    }
+    selection_windows = {"round2_followup": "development", "round2_ofi1f": "calibration_true"}
+    needs_write = False
+    for key, name in selection_windows.items():
+        block = results[key]
+        trial, design_rows[key] = round2_selection(engines[name], features[name], block)
+        candidates[key] = trial
+        declared_spec = {
+            **block["common_spec"],
+            **trial,
+            "target_duration": DURATION[trial["target"]],
+        }
+        if "spec" not in block:
+            block["spec"] = declared_spec
+            block["status"] = "selection frozen before validation scoring"
+            needs_write = True
+        elif block["spec"] != declared_spec:
+            raise ValueError(f"Frozen rule differs from the replicated selection for {key}")
+        LOG.info(
+            "Froze %s from %s only (%d declared cells)", trial["id"], name, block["n_variants"]
+        )
+    if needs_write:
+        write_json(OUT / "results.json", results)
+
+    h1, h1_tapes = revise_h1(engines)
+    a, b = h1["development"], h1["validation"]
+    kill1 = a["daily_net_bp"] <= 0 or not a["nw_t"] >= 2
+    kill2 = b["daily_net_bp"] <= 0
+    h1.update(
+        {
+            "spec": {
+                **spec(H1),
+                "decision_dv01_usd_per_order": 3_000,
+                "scheduled_fomc_no_entry_et": "13:59 through 14:55 inclusive",
+                "pre_settlement_decisions_skipped_by_default": False,
+                "threshold_history": "unchanged full registered clock pool across prior sessions",
+            },
+            "kill_criteria": {
+                "kill_1_development": {
+                    "triggered": kill1,
+                    "verdict": "reject" if kill1 else "pass",
+                },
+                "kill_2_validation": {"triggered": kill2, "verdict": "reject" if kill2 else "pass"},
+                "kill_3_holdout": {
+                    "dates": data.windows["holdout"],
+                    "scored": False,
+                    "verdict": "ineligible after kills 1 and 2"
+                    if kill1 or kill2
+                    else "pending owner run",
+                },
+                "kill_4_forward": forward_pending(data.windows),
+                "ofi1l_h1_status": "reject" if kill1 or kill2 else "watch",
+            },
+        }
+    )
+    private = {
+        "round2_h1": {
+            name: private_desk_view(tape, data.models["ZN"]) for name, tape in h1_tapes.items()
+        }
+    }
+    followups = {}
+    for key, selection in selection_windows.items():
+        trial = candidates[key]
+        window = results[key]["selection"]["window"]
+        selected, tape = describe_strip_rule(engines[selection], trial, features[selection])
+        followups[key] = block = {
+            **results[key],
+            "selection_results": design_rows[key],
+            window: selected,
+            "concentration": {window: selected["concentration"]},
+            "status": "evaluated",
+        }
+        model = data.models[trial["target"]]
+        private[key] = {window: private_desk_view(tape, model)}
+        if window == "calibration":
+            block["validation"] = forward_pending(data.windows)
+            block["forward_history"] = (
+                "Use the frozen rule and prior eligible true-flow sessions from the calibration "
+                "and forward panels, omitting unscored dates between them. Use an ex-ante "
+                "scheduled FOMC calendar covering the full forward window."
+            )
+            block["why_a_desk_would_trade_it"] = describe_economics(selected)
+        else:
+            validate = engines["validation"]
+            val, val_tape = describe_strip_rule(validate, trial, strip_signal(validate.flows))
+            passes_t = bool(selected["nw_t"] >= FOLLOWUP_GATE_T)
+            positive_val = bool(val["daily_net_bp"] > 0)
+            block.update(
+                {
+                    "validation": val,
+                    "n_variants_scored_in_validation": 1,
+                    "passes_gate": passes_t and positive_val,
+                    "gate": {
+                        "development_nw_t_at_least_2_5": passes_t,
+                        "positive_validation_net": positive_val,
+                        "historical_holdout_scored": False,
+                    },
+                    "why_a_desk_would_trade_it": describe_economics(
+                        val, passes_gate=passes_t and positive_val
+                    ),
+                }
+            )
+            block["concentration"]["validation"] = val["concentration"]
+            private[key]["validation"] = private_desk_view(val_tape, model)
+    ledger = round2_trial_ledger(h1, followups)
+    inference = round2_inference(results["round1_sharpe_moments"], ledger, h1_tapes, followups, h1)
+    return (
+        {
+            **results,
+            **followups,
+            "round2_h1": h1,
+            "round2_inference": inference,
+            "round2_checks": {**checked, "holdouts_scored": False},
+            "round1_archive": "All unprefixed study result blocks are the Round 1 record.",
+        },
+        ledger,
+        private,
+    )
+
+
 def json_safe(value: Any) -> Any:
     """Convert NumPy scalars and statistical NA values to standard JSON types."""
     if isinstance(value, dict):
@@ -2179,11 +3074,59 @@ def json_safe(value: Any) -> Any:
     return value
 
 
-def write_outputs(results: Json, ledger: list[Json]) -> None:
-    """Write deterministic P&L and trial aggregates without raw prices or cost parameters."""
-    (OUT / "results.json").write_text(
-        json.dumps(json_safe(results), indent=2, allow_nan=False) + "\n"
-    )
+def write_json(path: Path, value: Json) -> None:
+    """Atomically write a deterministic JSON artifact in the study folder."""
+    temporary = path.with_suffix(".tmp")
+    temporary.write_text(json.dumps(json_safe(value), indent=2, allow_nan=False) + "\n")
+    temporary.replace(path)
+
+
+def archive_round1_sizing(results: Json, ledger: list[dict[str, str]], private: Json) -> None:
+    """Keep legacy split and tapered sizes private, with their full variance in C4."""
+    if "round1_sharpe_moments" not in results:
+        sharpes = [float(row["desk_annual_sharpe"]) for row in ledger if row["desk_annual_sharpe"]]
+        moments = sharpe_moments(sharpes)
+        previous = results["exploratory"]["sharpe_benchmark_full_study"]
+        np.testing.assert_equal(moments["n"], previous["n_sharpes_for_variance"])
+        np.testing.assert_allclose(
+            moments["sum_squared_deviations"] / (moments["n"] - 1),
+            previous["cross_sectional_daily_sharpe_variance"],
+        )
+        results["round1_sharpe_moments"] = {**moments, "n_tests": len(ledger)}
+    sized = private.setdefault("round1_legacy_size_archive", {})
+    for i, row in enumerate(ledger):
+        if row["group"] not in {"registered", "exploratory"}:
+            continue
+        target = row["specification"].split("/", 1)[0]
+        if target in ROOTS and row["block"] != "size_by_signal":
+            continue
+        if row["decision"] == "archived privately":
+            continue
+        sized.setdefault("trial_rows", {})[row["specification"]] = row
+        ledger[i] = {
+            **{field: row[field] for field in ("group", "block", "specification")},
+            "decision": "archived privately",
+        }
+
+    family = results["family"]
+    for i, row in enumerate(family["cells"]):
+        if row["rule"]["target"] not in ROOTS and "development" in row:
+            sized.setdefault("registered_cells", {})[row["rule"]["id"]] = row
+            family["cells"][i] = {"rule": row["rule"], "status": "archived privately"}
+    leader = family["best_development_sharpe_cell"]
+    if leader["rule"]["target"] not in ROOTS and "development" in leader:
+        sized["registered_leader"] = leader
+        family["best_development_sharpe_cell"] = {
+            "rule": leader["rule"],
+            "status": "archived privately",
+        }
+    size_view = family.pop("desk_view", None)
+    if size_view:
+        sized["registered_desk_view"] = size_view
+
+
+def write_ledger(archive: list[dict[str, str]], ledger: list[Json]) -> None:
+    """Preserve Round 1 and replace the Round 2 portion of the local trial ledger."""
     fields = (
         "group",
         "block",
@@ -2202,9 +3145,12 @@ def write_outputs(results: Json, ledger: list[Json]) -> None:
         "raw_p",
         "holm_p",
     )
-    with (OUT / "trials.csv").open("w", newline="") as stream:
+    path = OUT / "trials.csv"
+    temporary = path.with_suffix(".tmp")
+    with temporary.open("w", newline="") as stream:
         writer = csv.DictWriter(stream, fields, extrasaction="ignore", lineterminator="\n")
         writer.writeheader()
+        writer.writerows(archive)
         for row in ledger:
             b = row["validation"]
             flat = {
@@ -2217,14 +3163,31 @@ def write_outputs(results: Json, ledger: list[Json]) -> None:
                 },
             }
             writer.writerow(json_safe(flat))
+    temporary.replace(path)
 
 
 def main() -> None:
-    """Compute every result and write artifacts to the authorized study folder."""
+    """Score Round 2 and write decision and private size aggregates to separate artifacts."""
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--declare-round2", action="store_true", help="write the variant registry")
+    options = parser.parse_args()
     logging.basicConfig(level=logging.INFO, format="%(message)s")
-    results, ledger = study()
-    write_outputs(results, ledger)
-    LOG.info("Wrote results for %d distinct specifications and tests", len(ledger))
+    results = register_round2()
+    if options.declare_round2:
+        return
+    with (OUT / "trials.csv").open(newline="") as stream:
+        archive = [row for row in csv.DictReader(stream) if not row["group"].startswith("round2_")]
+    if len(archive) != results["n_variants_evaluated"]:
+        raise ValueError("Archived Round 1 trial count differs from results.json")
+    private_path = OUT / "desk_view_private.json"
+    old_private = json.loads(private_path.read_text()) if private_path.exists() else {}
+    archive_round1_sizing(results, archive, old_private)
+    results, ledger, private = round2_study(results)
+    private["round1_legacy_size_archive"] = old_private["round1_legacy_size_archive"]
+    write_json(private_path, private)
+    write_json(OUT / "results.json", results)
+    write_ledger(archive, ledger)
+    LOG.info("Wrote %d Round 2 trials with %d archived Round 1 trials", len(ledger), len(archive))
 
 
 if __name__ == "__main__":
