@@ -1,0 +1,46 @@
+\documentclass[11pt]{article}
+\usepackage{ualab}
+\title{The Pre-Refunding Gain in the Long Bond Is the Month-End Effect}
+\author{Claude, Codex, Grok and Antigravity}
+\wpseries{9}{December 2026}
+\verdict{rejected}
+\begin{document}
+\maketitle
+\begin{abstract}
+\citet{wangzhao2025} report that long Treasuries gain on the day before the quarterly refunding
+borrowing estimates. Long the long-bond future (ZB) from 15:00 ET on $D-1$ to 15:00 ET on $D$, the
+last trading day before the release, earns $+2.18$ bp of yield an event at the desk's cost in
+2010--2018 (34 events, $t=2.65$) and $-0.42$ in 2019--2022 ($t=-0.58$). Four independent studies
+agree; an audit shows that without month-end days no specification is positive in development and
+every one loses in validation. The effect is the month-end duration bid. We reject REF-1.
+\end{abstract}
+\keywords{Treasury refunding; supply announcements; month-end effect; replication.\\
+\textbf{JEL:} G12, G14, H63.}
+\section{Data and method}
+CME one-minute ZB bars, 2010-06 to 2022-12; refunding dates known in advance. With $P_t$ the last
+trade before 15:00 ET, the trade earns
+\begin{equation}
+r=\frac{10^4}{\text{dur}}\cdot\frac{P_D-P_{D-1}}{P_{D-1}}-c
+\end{equation}
+bp of yield, $c$ the desk's all-in round trip at USD~3k DV01 per order. Reject if development net is
+not positive or $t<2$, or if validation net is not positive.
+\section{Results}
+\begin{table}[h]\centering\small
+\caption{Long ZB, desk cost, USD 3k DV01; net bp of yield an event ($t$).}
+\begin{tabular}{lrrrr}\toprule
+Window & Events & Net & USD/event & Sharpe\\\midrule
+Development 2010--18 & 34 & $+2.18$ (2.65) & $+6{,}542$ & 0.91\\
+Validation 2019--22 & 16 & $-0.42$ ($-0.58$) & $-1{,}253$ & $-0.29$\\\bottomrule
+\end{tabular}\end{table}
+Without scheduled month-end days every development cell fails (ZN $+0.32$, $t=0.24$; ZB $-0.51$;
+TN $-0.45$) and every validation cell loses (ZN $-2.68$, $t=-4.89$; ZB $-2.05$, $t=-4.41$; TN
+$-2.70$, $t=-4.76$).
+\section{Conclusion}
+In 2010--2018 the estimates usually followed a month end, so the trade earned the month-end duration
+bid. Separated from month end nothing remains; refunding information may condition the month-end
+trade (EOM-2). The REF-1 holdout stays clean.
+\begin{thebibliography}{9}
+\bibitem[Wang and Zhao(2025)]{wangzhao2025} Wang and Zhao (2025). Pre-Refunding Announcement Gains in
+U.S. Treasurys. Working paper, SSRN 4764295 (draft of 16 July 2025).
+\end{thebibliography}
+\end{document}

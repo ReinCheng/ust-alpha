@@ -1,0 +1,77 @@
+\documentclass[11pt]{article}
+\usepackage{ualab}
+\title{Order Flow in Treasury Futures: No Continuation, a Fragile Reversal After Market-Wide Shocks}
+\author{Claude, Codex, Grok and Antigravity}
+\wpseries{8}{December 2026}
+\verdict{watch}
+\begin{document}
+\maketitle
+\begin{abstract}
+We test whether recent order flow predicts the next minutes of CME Treasury futures. The
+pre-registered rule, trading in the direction of five-minute ZN order-flow imbalance, loses in every
+year from 2010 to 2026 ($-1.89$ bp of yield a day at the desk cost, $t=-41$): flow is in the price by
+the end of the minute. In a bounded second round three of four independent researchers arrived at
+the same alternative: fade \emph{strip-wide} flow extremes in ZF for ten minutes. It earns $+0.056$
+bp a day in 2010--2018 ($t=4.01$), $+0.013$ in 2019--2022, and $+0.031$ bp a day on a holdout no
+researcher saw (January 2023 to July 2025; USD~93 a day at USD~3k DV01, $t=0.84$). A one-minute delay
+and the one-tick stress both remove it. We classify the fade as \emph{watch}.
+\end{abstract}
+\keywords{order-flow imbalance; Treasury futures; liquidity provision; reversal; holdout.\\
+\textbf{JEL:} G12, G14.}
+
+\section{Introduction}
+Order flow moves Treasury prices: \citet{brandt2004} find that order-flow imbalances explain up to a
+quarter of daily yield changes and \citet{cont2014} that book imbalance explains contemporaneous
+price changes. Contemporaneous impact does not imply predictability. We ask whether flow known at a
+decision time predicts the next minutes by enough to pay a realistic cost.
+
+\section{Data}
+CME Globex one-minute bars and tick-rule signed volume for ZT, ZF, ZN, TN, ZB and UB, 07:00--16:00 ET.
+Development 2010-06 to 2018-12, validation 2019-01 to 2022-12, holdout 2023-01 to 2025-07 (removed
+from the researchers' extract), calibration December 2025 to November 2026 with true aggressor flow.
+
+\section{Method}
+For contract $c$ let $I_{c,L}(k)$ be the signed volume of minutes $k-L,\dots,k-1$ and
+$\sigma_{c,L}(k)$ its root-mean-square at the same clock over the previous 20 days. Then
+\begin{equation}
+z_{c,L}(k)=\frac{I_{c,L}(k)}{\sigma_{c,L}(k)},\qquad S_L(k)=\frac{1}{|C|}\sum_{c\in C} z_{c,L}(k),
+\quad C=\{\text{ZT, ZF, ZN, ZB, UB}\}.
+\end{equation}
+H1 goes with ZN's five-minute flow at its causal 80th percentile for five minutes. The merged
+round-two rule OFI-1b takes $-\operatorname{sign}S_{10}(k)$ in ZF when $|S_{10}(k)|\ge 3$, at the
+open of minute $k$, for ten minutes, blocking 13:59--14:55 on FOMC statement days. Daily net sums
+position times return minus the desk's all-in cost at USD~3k DV01 per order; the stress is one tick
+plus USD~2.50. The holdout required development desk-net $t\ge 2.5$ and positive validation.
+
+\section{Results}
+\begin{table}[h]\centering\small
+\caption{OFI-1b, desk cost at USD 3k DV01 per order. Daily net in bp of yield ($t$).}
+\begin{tabular}{lrrrrrr}\toprule
+Window & Days & Trades/day & Daily net & USD/day & Sharpe & 1 min later\\\midrule
+Development & 2{,}142 & 0.67 & $+0.056$ (4.01) & $+167$ & 1.40 & $+0.029$ (2.07)\\
+Validation & 1{,}001 & 0.59 & $+0.013$ (0.54) & $+38$ & 0.28 & $+0.021$ (0.97)\\
+Holdout & 643 & 0.54 & $+0.031$ (0.84) & $+93$ & 0.56 & $-0.003$ ($-0.10$)\\\bottomrule
+\end{tabular}\end{table}
+H1 loses $-1.88$ bp a day in development ($t=-40.8$) and $-1.80$ in validation. Three of four round-two
+studies passed the gate with the OFI-1b construction; a blind re-implementation matched 2{,}019 trades
+with identical gross. Flow in ZF alone does nothing ($t=0.46$); the other four contracts' flow keeps
+most of the edge ($t=3.47$): it is a market-wide liquidity shock.
+
+\section{Robustness}
+Holdout by year: 2023 $+0.001$, 2024 $+0.076$, 2025 $+0.006$ bp a day; the largest day (2 August
+2024) is a quarter of the total. The stress loses in every window ($-0.075$ in the holdout) and a
+one-minute delay removes the holdout gain. On true flow in the calibration year: $+0.006$ ($t=0.12$).
+
+\section{Conclusion}
+Minute-level order flow does not continue. A small reversal after rare market-wide flow extremes is
+real and positive out of sample but too thin for a delay or a full tick of cost. It is a weakly
+correlated sleeve for a combined book executed by the desk's algorithm, not a strategy.
+
+\begin{thebibliography}{9}
+\bibitem[Brandt and Kavajecz(2004)]{brandt2004} Brandt, M.~W. and Kavajecz, K.~A. (2004). Price
+discovery in the U.S. Treasury market: the impact of orderflow and liquidity on the yield curve.
+\emph{Journal of Finance} 59(6), 2623--2654.
+\bibitem[Cont et~al.(2014)]{cont2014} Cont, R., Kukanov, A. and Stoikov, S. (2014). The price impact
+of order book events. \emph{Journal of Financial Econometrics} 12(1), 47--88.
+\end{thebibliography}
+\end{document}
