@@ -15,6 +15,7 @@ USD 3k only).
 from __future__ import annotations
 
 import argparse
+import datetime as dt
 import importlib.util
 import json
 import sys
@@ -30,6 +31,9 @@ r2 = importlib.util.module_from_spec(spec)
 sys.modules["ofi1_r2"] = r2
 spec.loader.exec_module(r2)
 st, desk_cost, ofi1 = r2.st, r2.desk_cost, r2.ofi1
+# The study helper knows only the windows the researchers could read; the holdout window comes
+# from configs/holdouts.toml [ofi1] (2023-01-01 .. 2025-07-31). This adds no rule change.
+st.WINDOWS["holdout"] = (dt.date(2023, 1, 1), dt.date(2025, 7, 31))
 
 
 def strip(d: object) -> object:
