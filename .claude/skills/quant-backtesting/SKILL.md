@@ -21,7 +21,7 @@ NumPy 2 and pandas 2.2+. Apply
 statistical inference, multiple testing, validation splits and holdout decisions.
 
 ```bash
-QB=drafts/skills/quant-backtesting/scripts  # set to this skill's scripts directory
+QB=.claude/skills/quant-backtesting/scripts  # set to this skill's scripts directory
 uv run --locked python "$QB/backtest.py" --help
 uv run --locked python "$QB/backtest.py" run bars.csv decisions.csv \
   --kind futures --multiplier 1000 --initial-cash-base 100000 \
@@ -83,6 +83,10 @@ and `accounting.performance_metrics`.
 | Bar VWAP, participation caps, missed limits, explicit time-in-force | Event loop, with one eligible bar per order |
 | Shared capital, legging, working-order queues, partial fills, tick sequencing, changing contract scale | Extend with the needed event and cash state, then repeat the toy reconciliation |
 
+Default fill convention for the event loop: an order larger than its bar's participation cap is
+rejected in full (`insufficient_volume`), not partly filled, unless the brief says partial fills are
+allowed; state the convention in the audit, because a partial-fill convention changes the ledger.
+
 Use [the source notes](references/literature-and-tools.md) to choose a larger engine or substantiate
 execution and accounting assumptions. The tests and eval inputs are synthetic. Run
-`uv run --locked pytest drafts/skills/quant-backtesting/tests -q` in this workspace.
+`uv run --locked pytest .claude/skills/quant-backtesting/tests -q` in this workspace.

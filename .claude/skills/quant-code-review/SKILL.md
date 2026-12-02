@@ -20,7 +20,7 @@ and P&L. A finding needs a reachable path and an example of the outcome it chang
 the requested review or repair scope.
 
 ```bash
-QCR=drafts/skills/quant-code-review/scripts/qcr.py  # set to this skill's script path
+QCR=.claude/skills/quant-code-review/scripts/qcr.py  # set to this skill's script path
 uv run --locked python "$QCR" --help
 uv run --locked python "$QCR" scan src/strategy.py src/execution --format text
 uv run --locked python "$QCR" report src/strategy.py src/execution > review.md
@@ -78,6 +78,6 @@ finds zero leads.
   [portfolio optimizer skill](../../../.claude/skills/ust-portfolio-optimizer/SKILL.md) for its
   timestamp, roll and DV01 conventions.
 
-The tests and eval fixtures are synthetic. Run `uv run --locked pytest drafts/skills/quant-code-review/tests -q`
+The tests and eval fixtures are synthetic. Run `uv run --locked pytest .claude/skills/quant-code-review/tests -q`
 from the repository root. Generate eval input files with
-`uv run --locked python drafts/skills/quant-code-review/evals/make_files.py`.
+`uv run --locked python .claude/skills/quant-code-review/evals/make_files.py`.

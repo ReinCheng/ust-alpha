@@ -76,6 +76,7 @@ def prepare(skill: str, chosen: list[str], root: Path) -> None:
                     "pandas and scipy are available).\n"
                     "- This folder is not a repository: skip any `make format` / `make check` "
                     "instruction appended below.\n"
+                    "- Run one command per call: no `&&`, `;` or `|` chains (headless runs reject them).\n"
                     "- Finish with a 5-line summary.\n"
                 )
     print(f"prepared {len(chosen)} cases x {len(AGENTS)} agents x 2 configs under {root / skill}")
@@ -109,7 +110,7 @@ def commands(skill: str, agents: list[str], root: Path) -> None:
 def contamination(skill: str) -> None:
     """Flag runs whose logs show reads of the repo's skills or of any graders (grade them as void)."""
     marks = (str(SKILLS), str(REPO / ".agents" / "skills"), "graders/")
-    for d in sorted((REPO / "runs").glob(f"*_eval-{skill}-*")):
+    for d in sorted((REPO / "runs").glob(f"*_eval*-{skill}-*")):
         logs = [f for f in d.iterdir() if f.suffix == ".log"]
         hits = sum(f.read_text(errors="ignore").count(m) for f in logs for m in marks)
         print(f"{'VOID' if hits else 'ok  '} {hits:4d} {d.name}")
