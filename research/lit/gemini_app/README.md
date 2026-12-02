@@ -50,11 +50,12 @@ matters for a later surprise-based 08:30 design.
 | 4 | "Quantitative US Treasury Futures Strategies" (large per-trade edges: post-release drift, auctions, FOMC/refunding, month-end, weekly, passive execution) | done 12:52 | `rules_ranked_2026-12-01.md` (25 ranked rules + Claude's reading) |
 | 5 | "CME Treasury Futures Passive Execution" (queue position, fill probability, adverse selection) | done 18:09 | `passive_execution_2026-12-01.md` (34 findings, 5 desk rules + Claude's reading) |
 | 6 | "US Treasury Return Predictability Catalogue" (successes and failures, for the textbook) | done 18:22 | `catalogue_2026-12-01.md` (60 effects, 19 survive after 2015 + Claude's reading) |
-| 7 | "Treasury Month-End Rebalancing Research" (EOM-2 design) | plan confirmed 2026-12-01 21:20; still "researching 576 websites" on 2026-12-02 (possibly stalled; check, re-run if needed) | - |
+| 7 | "Treasury Month-End Rebalancing Research" (EOM-2 design) | stalled: still "researching 576 websites" since 2026-12-01 21:20 | - |
 | 8 | "CME Treasury Futures Calendar Roll" (quarterly roll: mechanics, price effects, spread fair value, 10 testable rules) | plan read and started 2026-12-02 00:21; report done 00:27 | `roll_2026-12-02.md` (15 facts and effects, 10 rules + Claude's reading) |
-| 9 | "Treasury Futures Intraday FOMC Dynamics" (statement, press conference, minutes, projections, Chair speeches; 10 rules) | running (534 websites read, writing the report); plan started before Claude reviewed it | - |
+| 9 | "Treasury Futures Intraday FOMC Dynamics" (statement, press conference, minutes, projections, Chair speeches; 10 rules) | stalled: "writing your report" since about 05:00 on 2026-12-02 | - |
 | 10 | "US STIR Futures" (SOFR and fed funds futures around data releases, lead over ZT; 10 rules) | done 2026-12-02 01:16; plan started before Claude reviewed it | `stir_2026-12-02.md` (18 facts, 10 rules + Claude's reading) |
-| 11 | "Systematic Rates Signal Combination" (turning many small signals into one book: combination methods, positions with costs, combined Sharpe, decay and retirement, practitioner lessons, a recipe for a fixed DV01 budget) | plan read and started 2026-12-02 05:40; report done 06:16 | compact list requested 06:59 |
+| 11 | "Systematic Rates Signal Combination" (turning many small signals into one book: combination methods, positions with costs, combined Sharpe, decay and retirement, practitioner lessons, a recipe for a fixed DV01 budget) | plan read and started 2026-12-02 05:40; report done 06:16 | `combination_2026-12-02.md` (35 findings incl. an 8-step recipe + Claude's reading) |
+| 12 | Signal breadth: 30+ weakly correlated intraday and short-horizon signal families for Treasury and STIR futures, ranked | sent 2026-12-02 10:15, plan to confirm | - |
 
 Only headlines and ranked lists are recorded: the report text is not machine-readable from the app, so
 Claude asks for a numbered list in each chat and transcribes it.
