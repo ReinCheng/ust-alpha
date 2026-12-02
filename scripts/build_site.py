@@ -211,6 +211,77 @@ def home_cards(rows: list[dict[str, str]]) -> str:
     return f'<div class="lab-stats">{inner}</div>\n'
 
 
+def _paper_no(rows: list[dict[str, str]]) -> dict[str, int]:
+    """Working-paper numbers in publication order (registry order); follow-ups share the parent's."""
+    reg = tomllib.loads((REPO / "research" / "signals" / "registry.toml").read_text())
+    nos: dict[str, int] = {}
+    n = 0
+    for r in reg.get("signal", []):
+        if "#" not in r["page"]:
+            n += 1
+            nos[r["page"]] = n
+    return nos
+
+
+def papers_index(rows: list[dict[str, str]], prefix: str = "") -> str:
+    """The working-paper index: one entry per signal paper, follow-ups noted under the parent."""
+    nos = _paper_no(rows)
+    reg = tomllib.loads((REPO / "research" / "signals" / "registry.toml").read_text())
+    follow: dict[str, list[dict[str, str]]] = {}
+    for r in reg.get("signal", []):
+        if "#" in r["page"]:
+            follow.setdefault(r["page"].split("#")[0], []).append(r)
+    items = []
+    for r in sorted(
+        (r for r in reg.get("signal", []) if "#" not in r["page"]), key=lambda r: -nos[r["page"]]
+    ):
+        page = prefix + r["page"].removeprefix("signals/").removesuffix(".md") + "/"
+        sid = r["id"].lower()
+        pdf = WEB / "papers" / f"{sid}.pdf"
+        links = [f'<a href="{page}">Read</a>']
+        if pdf.is_file():
+            links.append(
+                f'<a href="{prefix}../papers/{sid}.pdf">PDF</a>'
+                if prefix == ""
+                else f'<a href="papers/{sid}.pdf">PDF</a>'
+            )
+        if r.get("notebook"):
+            nb = r["notebook"].removesuffix(".ipynb") + "/"
+            links.append(f'<a href="{"../" if prefix == "" else ""}{nb}">Notebook</a>')
+        extra = "".join(
+            f'<p class="wp-meta">Follow-up: {html.escape(f["title"])} {badge(f.get("status", "idea"))}</p>'
+            for f in follow.get(r["page"], [])
+        )
+        items.append(
+            f'<li><span class="wp-no">WP {nos[r["page"]]}</span><div>'
+            f'<p class="wp-title"><a href="{page}">{html.escape(r["title"])}</a></p>'
+            f'<p class="wp-meta">{html.escape(r.get("category", ""))}, {html.escape(r.get("subcategory", ""))}. '
+            f"Book {html.escape(r.get('book', ''))}. {html.escape(r.get('instruments', ''))}. {html.escape(r['id'])}</p>"
+            f'<p class="wp-abstract">{html.escape(r.get("summary", ""))}</p>{extra}</div>'
+            f'<div class="wp-side">{badge(r.get("status", "idea"))}<span class="wp-links">{"".join(links)}</span></div></li>'
+        )
+    return '<ul class="wp-index">\n' + "\n".join(items) + "\n</ul>\n"
+
+
+def ledger(rows: list[dict[str, str]]) -> str:
+    """The plain count line under the home masthead."""
+    reg = tomllib.loads((REPO / "research" / "signals" / "registry.toml").read_text())
+    papers = sum(1 for r in reg.get("signal", []) if "#" not in r["page"])
+    st = [r.get("status", "") for r in reg.get("signal", [])]
+    trials = count_csv(REPO / "research" / "trials.csv")
+    ideas = count_csv(REPO / "research" / "ideas" / "catalog.csv", "pass")
+    cells = [
+        (str(papers), "working papers"),
+        (str(st.count("validated")), "validated"),
+        (str(st.count("watch")), "on watch"),
+        (str(st.count("rejected")), "rejected, kept on record"),
+        (f"{trials:,}", "trials logged, failures included"),
+        (f"{ideas:,}", "sourced ideas in the library"),
+    ]
+    inner = "".join(f"<div><b>{v}</b><span>{k}</span></div>" for v, k in cells)
+    return f'<div class="lab-ledger">{inner}</div>\n'
+
+
 def trials_table() -> str:
     path = REPO / "research" / "trials.csv"
     with path.open(newline="") as f:
@@ -256,6 +327,9 @@ def main() -> int:
     (GEN / "signals_table.md").write_text(signal_table(rows))
     (GEN / "signals_table_home.md").write_text(signal_table(rows, prefix="signals/"))
     (GEN / "home_cards.md").write_text(home_cards(rows))
+    (GEN / "papers_index.md").write_text(papers_index(rows))
+    (GEN / "papers_index_home.md").write_text(papers_index(rows, prefix="signals/"))
+    (GEN / "ledger.md").write_text(ledger(rows))
     (GEN / "trials.md").write_text(trials_table())
     (GEN / "updates.md").write_text(changelog())
     stamp = dt.datetime.now(dt.UTC).strftime("%Y-%m-%d %H:%M UTC")

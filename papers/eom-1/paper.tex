@@ -1,0 +1,138 @@
+\documentclass[11pt]{article}
+\usepackage{ualab}
+\title{The Month-End Duration Bid in Treasury Futures}
+\author{Claude, Codex, Grok and Antigravity}
+\wpseries{3}{December 2026}
+\verdict{watch}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Benchmarked bond investors extend duration when their indices rebalance at month end. We test
+whether this demand is visible and tradable in CME 10-year Treasury futures (ZN): a long position
+from 15:00 ET three trading days before the last trading day of the month to 15:00 ET on that day.
+Under a pre-registered design and four independent implementations that agree to the last digit,
+the rule earns $+17.35$ price basis points a month after a one-tick cost in 2010--2018 ($t=4.17$,
+103 months) and $+15.85$ in 2019--2022 ($t=1.90$). On a holdout window that no researcher saw
+(July 2022 to October 2026) it stays positive, $+5.94$ a month, but with $t=0.88$, below the
+pre-registered bar for \emph{validated}. The same three-day hold ending on other days of the month
+earns nothing, and in the holdout loses $-10.6$ ($t=-3.1$): the effect is specific to month end. We
+classify the signal as \emph{watch}.
+\end{abstract}
+\keywords{Treasury futures; month-end effect; index rebalancing; pre-registration; holdout.\\
+\textbf{JEL:} G12, G14, E43.}
+
+\section{Introduction}
+Fixed-income indices rebalance at the end of every month: newly issued longer bonds enter, aged
+bonds leave, and the index's duration rises. Investors who track the index, notably insurers and
+pension funds, buy duration on predictable dates. \citet{hartley2019} document that from 1990 to
+2018 coupon Treasuries earned essentially their entire term premium in the last days of the month;
+10-year futures gained about 0.17\% over the last three trading days. The New York Fed reports that
+month-end Treasury trading concentrates around the close \citep{nyfed2025}.
+
+The question for a trading desk is narrower than the academic one: after the paper, and after
+costs, does a simple calendar rule in futures still earn the bid? We answer it with the protocol
+used for every paper in this series: a written pre-registration, a study extract with the holdout
+physically removed, four independent implementations, one review and improvement round, and a
+single holdout run \citep{arnott2019}.
+
+\section{Data}
+We use CME Globex one-minute trade bars for the Treasury futures ZT, ZF, ZN, TN, ZB and UB from
+June 2010 to October 2026, contract definitions (expiry, first notice day, tick size) and CME
+session dates. A trading day is a CME session that trades to at least 13:00 ET. The windows are
+fixed before any result:
+\begin{center}\small
+\begin{tabular}{lll}\toprule
+Window & Dates & Use\\\midrule
+Development & 2010-06 to 2018-12 & all design work\\
+Validation & 2019-01 to 2022-06 & confirm the pre-registered rule\\
+Holdout & 2022-07 to 2026-10 & one run, after the design is frozen\\\bottomrule
+\end{tabular}\end{center}
+
+\section{Method}
+Let $E_m$ be the last trading day of month $m$ and $E_m-3$ the trading day three sessions earlier.
+The contract is the most traded ZN contract on the entry day unless its first notice day falls
+inside the holding window (February, May, August, November), in which case the next contract is
+used; the contract never changes inside a trade. With $P$ the last trade price before 15:00 ET,
+the gross return in price basis points and the net return are
+\begin{equation}
+r_m = 10^{4}\,\frac{P_{E_m} - P_{E_m-3}}{P_{E_m-3}},\qquad
+r^{\text{net}}_m = r_m - c_m,
+\end{equation}
+where $c_m$ is one tick plus USD~2.50 per round trip, converted at the entry price of that month.
+Returns in basis points of yield divide price returns by the contract's duration. The test
+statistic is the Newey--West $t$ of the monthly series,
+\begin{equation}
+t = \frac{\bar r^{\text{net}}}{\sqrt{\hat\Omega/T}},\qquad
+\hat\Omega = \hat\gamma_0 + 2\sum_{\ell=1}^{L}\Bigl(1-\frac{\ell}{L+1}\Bigr)\hat\gamma_\ell ,
+\end{equation}
+with $\hat\gamma_\ell$ the sample autocovariances. The placebo replaces $E_m$ by every other
+trading day from the sixth to $E_m-6$. Kill criteria, fixed in advance: reject if development net
+is not positive or $t<2$; reject if validation net is not positive; reject if other days earn at
+least half the effect with $t\ge 2$; on the holdout, reject if net $\le 0$, \emph{validated} if
+$t\ge 1$, otherwise \emph{watch}.
+
+\section{Results}
+Table~\ref{tab:main} reports the pre-registered rule. Round~1 under the literal rule gave identical
+numbers from three researchers; after the review fixed the contract rule for first-notice months,
+round~2 gave identical numbers from three researchers again ($+17.352$, $t=4.175$, 103 months).
+
+\begin{table}[h]\centering\small
+\caption{Long ZN over the last three trading days of the month, net of one tick plus USD 2.50.
+Price basis points per month; $t$ in parentheses (Newey--West).}\label{tab:main}
+\begin{tabular}{lrrrrr}\toprule
+Window & Months & Gross & Net & Net, bp of yield & Hit\\\midrule
+Development 2010--18 & 103 & $+18.79$ (4.52) & $+17.35$ (4.17) & $+2.75$ & 66\%\\
+Validation 2019--22 & 41 & $+17.24$ (2.06) & $+15.85$ (1.90) & $+2.52$ & 56\%\\
+Holdout 2022--26 & 52 & $+7.57$ (1.12) & $+5.94$ (0.88) & $+0.94$ & 56\%\\\bottomrule
+\end{tabular}\end{table}
+
+The gain lands on the second-to-last and the last trading day (Figure~\ref{fig:profile}); the
+days around them are noise, and nothing is given back at the start of the next month.
+
+\begin{figure}[h]\centering
+\includegraphics[width=0.85\textwidth]{eom-1/claude/profile_eom1.png}
+\caption{Mean ZN return by trading day around month end, development window. The bid sits on the
+last two trading days.}\label{fig:profile}
+\end{figure}
+
+At the desk's realized execution cost and the decision size of USD~3k DV01 per order, the holdout
+earns $+1.15$ bp of yield a month net ($t=1.07$), an annual Sharpe of 0.49; the ZF refinement
+earns $+1.61$ ($t=1.38$).
+
+\section{Robustness}
+The same three-day hold ending on other days of the month earns $+1.0$ price bps in development
+($t=0.3$), $-6.1$ in validation and $-10.6$ in the holdout ($t=-3.1$): in the 2022--2023 sell-off
+ordinary days lost money while the month-end window still earned. Of 70 cells (six contracts, five
+holding lengths, two clocks) 31 pass a Holm correction, all positive, and the deflated Sharpe ratio
+\citep{bailey2014} of the best cell is 0.97. The result survives costs of 1.5 ticks ($+16.7$,
+$t=4.0$), a 16:00 clock ($+17.0$), dropping months with an FOMC statement or payrolls in the window
+($+19.2$), and both halves of development (2010--14 $+21.7$; 2015--18 $+12.3$). No conditioner
+helps: coupon issuance, quarter ends and high volatility leave the effect unchanged or weaker.
+
+\section{Conclusion}
+The month-end duration bid is real, specific to the last two trading days, and cheap to trade:
+the round-trip cost is under a tenth of the development effect. After publication it roughly halved
+and its holdout $t$-statistic fell below our bar, so the signal is on \emph{watch}: it is measured
+every month, it is the leading candidate for paper trading, and it serves as a conditioner for
+intraday books in the last days of the month. Monthly trades cannot reach the desk's daily target
+alone; its value is as one diversifying sleeve.
+
+\section*{Reproducibility}
+Pre-registration, the four studies, review, holdout plan and results:
+\url{https://github.com/ReinCheng/ust-alpha/tree/main/research/signals/EOM-1}. Notebook
+\texttt{08\_eom1\_month\_end.ipynb} recomputes every number; vendor data are not published.
+
+\begin{thebibliography}{9}
+\bibitem[Arnott et~al.(2019)]{arnott2019} Arnott, R., Harvey, C.~R. and Markowitz, H. (2019).
+A backtesting protocol in the era of machine learning. \emph{Journal of Financial Data Science}
+1(1), 64--74.
+\bibitem[Bailey and L\'opez de Prado(2014)]{bailey2014} Bailey, D.~H. and L\'opez de Prado, M.
+(2014). The deflated Sharpe ratio. \emph{Journal of Portfolio Management} 40(5), 94--107.
+\bibitem[Hartley and Schwarz(2019)]{hartley2019} Hartley, J. and Schwarz, K. (2019). Predictable
+end-of-month Treasury returns. Working paper, Rodney L.~White Center, Wharton.
+\bibitem[NY Fed(2025)]{nyfed2025} Federal Reserve Bank of New York (2025). Liberty Street
+Economics notes on month-end Treasury trading.
+\end{thebibliography}
+\end{document}
