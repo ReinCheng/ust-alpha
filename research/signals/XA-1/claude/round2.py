@@ -35,6 +35,14 @@ TICK = {"ZF": 1 / 128, "ZN": 1 / 64, "UB": 1 / 32}
 FACE = 100_000
 
 # id, leader, target, L (minutes), h (minutes), |z| threshold. Declared 2026-12-02 before scoring.
+FIELDS = (
+    "id",
+    "leader",
+    "target",
+    "L",
+    "h",
+    "z",
+)  # declared variants are written as labelled records
 VARIANTS: list[tuple[str, str, str, int, int, float]] = [
     ("V01", "6J", "ZF", 15, 15, 2.5),  # Grok's best round-1 cell, the reference point
     ("V02", "6J", "ZF", 15, 30, 3.0),
@@ -57,6 +65,11 @@ VARIANTS: list[tuple[str, str, str, int, int, float]] = [
     ("V19", "CL", "ZF", 15, 15, 3.0),
     ("V20", "6J", "ZF", 5, 15, 4.0),
 ]
+
+
+def record(v: tuple[object, ...]) -> dict[str, object]:
+    """A declared variant as a labelled record."""
+    return dict(zip(FIELDS, v, strict=True))
 
 
 def score(p: s1.Pair, lb: int, h: int, zmin: float, cost: float) -> dict[str, np.ndarray]:
@@ -102,7 +115,7 @@ def main() -> int:
     ld = {x: s1.leader(x, days) for x in leaders}
     rt = {r: cost[r].round_trip_bp(s1.SIZE_K) for r in targets}
     out: dict[str, object] = {"study": "XA-1", "round": 2, "researcher": "claude",
-                              "size_k_dv01": s1.SIZE_K, "declared": [list(v) for v in VARIANTS],
+                              "size_k_dv01": s1.SIZE_K, "declared": [record(v) for v in VARIANTS],
                               "n_variants": len(VARIANTS), "variants": {}}  # fmt: skip
     grids: dict[str, tuple[s1.Pair, dict[str, np.ndarray]]] = {}
     for vid, x, r, lb, h, zmin in VARIANTS:
@@ -128,7 +141,7 @@ def main() -> int:
     for y, v in pd.Series(day, index=[d.year for d in days]).groupby(level=0).mean().items():
         by_year[str(y)] = float(v)
     out["pick"] = {
-        "id": pick, "spec": next(list(v) for v in VARIANTS if v[0] == pick),
+        "id": pick, "spec": next(record(v) for v in VARIANTS if v[0] == pick),
         "desk": var[pick], "gross": window_stats(p, sc["taken"], sc["fwd"], zero),  # type: ignore[index]
         "stress_one_tick": window_stats(p, sc["taken"], sc["fwd"], sc["stress"]),
         "entry_one_minute_later": window_stats(p, sc["taken"], sc["late"], sc["cost"]),

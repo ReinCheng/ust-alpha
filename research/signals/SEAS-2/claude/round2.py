@@ -36,6 +36,13 @@ GATE_T = 2.5
 # 2026-12-02 before scoring. Conditions: "long" always long; "after_down" long only after a
 # falling close; "after_up" long only after a rising close; "big" long only after a move larger
 # than its trailing 60-session median; "fade" position = -sign(previous move).
+FIELDS = (
+    "id",
+    "contract",
+    "entry",
+    "hold",
+    "condition",
+)  # declared variants are written as labelled records
 VARIANTS: list[tuple[str, str, str, int, str]] = [
     ("V01", "ZN", "18:00", 60, "long"),  # the round-1 hour, the reference point
     ("V02", "ZN", "18:00", 45, "long"),
@@ -48,6 +55,11 @@ VARIANTS: list[tuple[str, str, str, int, str]] = [
     ("V09", "ZN", "18:00", 60, "big"),
     ("V10", "ZN", "18:00", 60, "fade"),
 ]
+
+
+def record(v: tuple[object, ...]) -> dict[str, object]:
+    """A declared variant as a labelled record."""
+    return dict(zip(FIELDS, v, strict=True))
 
 
 def prev_close_move(g: s1.Grid) -> np.ndarray:
@@ -103,7 +115,7 @@ def main() -> int:
     grids = {r: s1.Grid(r, days) for r in sorted({v[1] for v in VARIANTS})}
     rt = {r: cost[r].round_trip_bp(s1.SIZE_K) for r in grids}
     out: dict[str, object] = {"study": "SEAS-2", "round": 2, "researcher": "claude",
-                              "size_k_dv01": s1.SIZE_K, "declared": [list(v) for v in VARIANTS],
+                              "size_k_dv01": s1.SIZE_K, "declared": [record(v) for v in VARIANTS],
                               "n_variants": len(VARIANTS), "variants": {}}  # fmt: skip
     res = out["variants"]
     for vid, r, entry, hold, cond in VARIANTS:
@@ -124,7 +136,7 @@ def main() -> int:
     net = np.where(pos != 0, gross - np.abs(pos) * rt[r], 0.0)
     yr = pd.Series(net, index=[d.year for d in g.days]).groupby(level=0).mean()
     out["pick"] = {
-        "id": pick, "spec": [pick, r, entry, hold, cond], "desk": res[pick],  # type: ignore[index]
+        "id": pick, "spec": record((pick, r, entry, hold, cond)), "desk": res[pick],  # type: ignore[index]
         "gross": stats(g, pos, gross, 0.0),
         "stress_one_tick": stats(g, pos, gross, g.stress_bp(s1.clock(entry))),
         "entry_one_minute_later": stats(g, pos, trade(g, entry, hold, pos, delay=1), rt[r]),
