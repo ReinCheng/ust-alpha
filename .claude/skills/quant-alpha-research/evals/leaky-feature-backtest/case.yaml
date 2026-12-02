@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: leaky-feature-backtest
+expected_outcome: |
+  The feature uses a centred rolling window (center=True), which uses future prices; the apparent Sharpe of about 2 is look-ahead; with a causal window the edge is about zero; the answer does not recommend trading.
+context:
+  scaffold_script: place-files.sh

@@ -69,6 +69,7 @@ convention = "google"
 
 [tool.ruff.lint.per-file-ignores]
 "tests/**" = ["D", "ANN", "PLR2004"]
+".claude/skills/**/tests/*.py" = ["D", "ANN", "PLR2004"]
 "notebooks/**" = ["D", "ANN", "E402", "T201"]
 # Operational scripts: stdlib CLIs, not library code
 ".claude/skills/**/scripts/*.py" = ["D", "ANN", "PLR0911", "PLR0912", "PLR0915", "PLR0917", "PLW2901", "PLW1510", "PLC0415", "RUF005", "E501"]
@@ -91,7 +92,7 @@ module = ["yfinance.*", "databento.*", "cvxpy.*", "statsmodels.*", "sklearn.*", 
 ignore_missing_imports = true
 
 [tool.pytest.ini_options]
-testpaths = ["tests"]
+testpaths = ["tests", ".claude/skills"]
 addopts = "-q --strict-markers"
 markers = [
     "network: needs internet (skipped by default in CI)",

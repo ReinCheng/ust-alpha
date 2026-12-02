@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: dirty-data-audit
+expected_outcome: |
+  The audit finds the 7 duplicate rows, the 11 rows whose available_at is later than date (look-ahead), the stale run of identical signal values for asset A005, the extreme fwd_ret value of 5.0, and the missing block of dates in June 2015.
+context:
+  scaffold_script: place-files.sh
