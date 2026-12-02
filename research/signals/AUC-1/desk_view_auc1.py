@@ -31,6 +31,8 @@ from ustalpha.eval import desk_cost as dc
 HERE = Path(__file__).resolve().parent
 # private: a desk view by size reveals the cost curve
 OUT = HERE.parents[2] / "data" / "private" / "desk_view" / "desk_view_auc1.json"
+# public: gross and desk net at the decision size only (owner-approved 2026-12-02)
+PUBLIC = HERE / "desk_cost_decision.json"
 SIZES_K = (1.0, 5.0, 10.0)
 WINDOWS = ("development", "validation")
 
@@ -73,6 +75,21 @@ def main() -> int:
     res["primary"] = {f"{k:g}k": stats_by_window(prim, desk_net(prim, cost, k, 4), per_year)
                       for k in SIZES_K}  # fmt: skip
     res["research_cost"] = stats_by_window(prim, prim["net_bp"], per_year)
+    c3 = prim["gross_bp"] - desk_net(prim, cost, dc.DECISION_K, 4)
+    public = {
+        "cost": "desk realized, all-in (parameters private)",
+        "order_dv01_k": dc.DECISION_K,
+        "unit": "bp of yield per auction; USD per USD 3k DV01",
+        "primary": {
+            w: dc.decision_view(
+                prim.loc[prim["window"] == w, "gross_bp"],
+                c3[prim["window"] == w],
+                per_year[w],
+            )
+            for w in WINDOWS
+        },
+    }
+    PUBLIC.write_text(json.dumps(public, indent=1) + "\n")
     res["primary_by_root_1k"] = {
         r: stats_by_window(x, desk_net(x, cost, 1.0, 4), per_year)
         for r, x in prim.groupby("map_root")

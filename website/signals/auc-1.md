@@ -205,7 +205,14 @@ finding that non-dealer buyers now absorb more of each auction.
 
 ## Desk view: P&L at the desk's execution cost
 
-Re-priced at the desk's realized execution cost (parameters private). Results by order size and the P&L-maximising size are kept private, because together with the gross they reveal the private cost curve.
+The same trades re-priced at the desk's realized execution cost (all-in; its parameters are private), at the decision size of USD 3k DV01 per order. Gross is before any cost, net after the desk cost; bp of yield an auction; USD per USD 3k DV01 of risk. Source: `research/signals/AUC-1/desk_cost_decision.json` written by `desk_view_auc1.py`. Results at other sizes stay private.
+
+**Primary**
+
+| window | trades | gross bp (t) | net bp (t) | net hit rate | net annual Sharpe | net USD an auction | net USD a year |
+|---|---|---|---|---|---|---|---|
+| development | 386 | +0.441 (3.02) | +0.343 (2.34) | 56% | 0.80 | +1,028 | +46,428 |
+| validation | 317 | +0.299 (1.62) | +0.207 (1.12) | 53% | 0.51 | +621 | +35,531 |
 
 ## 9. How we got here
 

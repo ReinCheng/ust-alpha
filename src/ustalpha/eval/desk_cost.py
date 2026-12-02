@@ -109,6 +109,30 @@ def trade_stats(net: npt.ArrayLike, per_year: float) -> dict[str, float]:
             "sharpe_annual": sr * math.sqrt(per_year)}  # fmt: skip
 
 
+DECISION_K = 3.0  # USD k DV01 per order: the only size whose desk-cost results are public
+
+
+def decision_view(
+    gross_bp: npt.ArrayLike, cost_bp: npt.ArrayLike, per_year: float
+) -> dict[str, dict[str, float]]:
+    """Gross and desk-net statistics of one window at the decision size (owner-approved public).
+
+    ``gross_bp`` is the per-trade gross in bp of yield, ``cost_bp`` the trade's desk cost at
+    ``DECISION_K`` (all orders of the trade; a scalar or one value per trade). USD figures are per
+    USD 3k DV01 of risk.
+    """
+    g = np.asarray(gross_bp, dtype=float)
+    c = np.broadcast_to(np.asarray(cost_bp, dtype=float), g.shape)
+    ok = np.isfinite(g)
+    g, c = g[ok], c[ok]
+    out = {"gross": trade_stats(g, per_year), "net": trade_stats(g - c, per_year)}
+    for v in out.values():
+        if v.get("n"):
+            v["usd_per_trade"] = v["mean"] * 1000 * DECISION_K
+            v["usd_per_year"] = v["usd_per_trade"] * per_year
+    return out
+
+
 def sharpe_per_trade(gross_bp_mean: float, gross_bp_sd: float, cost_bp: float) -> float:
     """Per-trade Sharpe of a strategy after a fixed round-trip cost (bp of yield)."""
     if not gross_bp_sd > 0:

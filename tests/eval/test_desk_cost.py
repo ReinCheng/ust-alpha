@@ -88,3 +88,12 @@ def test_nw_t_and_trade_stats() -> None:
     assert st["mean"] == pytest.approx(3 / 21)
     assert st["sharpe_annual"] == pytest.approx(st["sharpe_trade"] * 2)
     assert math.isfinite(st["nw_t"])
+
+
+def test_decision_view_gross_net_and_usd() -> None:
+    v = desk_cost.decision_view([0.1, 0.3, float("nan")], cost_bp=0.05, per_year=10.0)
+    assert v["gross"]["n"] == 2
+    assert v["gross"]["mean"] == pytest.approx(0.2)
+    assert v["net"]["mean"] == pytest.approx(0.15)
+    assert v["net"]["usd_per_trade"] == pytest.approx(0.15 * 3000)
+    assert v["net"]["usd_per_year"] == pytest.approx(0.15 * 3000 * 10)

@@ -165,7 +165,23 @@ it and never deciding: +5.79 price bps (+1.41 bp of yield) a month, t 1.22.
 
 ## Desk view: P&L at the desk's execution cost
 
-Re-priced at the desk's realized execution cost (parameters private). Results by order size and the P&L-maximising size are kept private, because together with the gross they reveal the private cost curve.
+The same trades re-priced at the desk's realized execution cost (all-in; its parameters are private), at the decision size of USD 3k DV01 per order. Gross is before any cost, net after the desk cost; bp of yield a month; USD per USD 3k DV01 of risk. Source: `research/signals/EOM-1/desk_cost_decision.json` written by `desk_view_eom1.py`. Results at other sizes stay private.
+
+**Primary (ZN)**
+
+| window | trades | gross bp (t) | net bp (t) | net hit rate | net annual Sharpe | net USD a month | net USD a year |
+|---|---|---|---|---|---|---|---|
+| development | 103 | +2.982 (4.52) | +2.928 (4.44) | 66% | 1.35 | +8,784 | +105,408 |
+| validation | 41 | +2.737 (2.06) | +2.683 (2.02) | 56% | 1.05 | +8,048 | +96,574 |
+| holdout | 52 | +1.202 (1.12) | +1.147 (1.07) | 58% | 0.49 | +3,442 | +41,306 |
+
+**Refinement (ZF)**
+
+| window | trades | gross bp (t) | net bp (t) | net hit rate | net annual Sharpe | net USD a month | net USD a year |
+|---|---|---|---|---|---|---|---|
+| development | 103 | +3.239 (4.58) | +3.199 (4.53) | 67% | 1.51 | +9,598 | +115,174 |
+| validation | 41 | +3.164 (2.56) | +3.124 (2.53) | 66% | 1.23 | +9,372 | +112,467 |
+| holdout | 52 | +1.646 (1.42) | +1.606 (1.38) | 58% | 0.65 | +4,818 | +57,821 |
 
 ## 9. How we got here
 

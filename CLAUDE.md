@@ -28,7 +28,8 @@ review (`review_r1.md`) with shared conventions and dated amendments; round 2 (e
 improves once); holdout plan and script committed before one holdout run; `FINAL.md`, trials log,
 registry, notebook and website page. From 2026-12-01 decisions use the desk's realized execution cost
 (`ustalpha.eval.desk_cost`; parameters are private and never committed) at USD 3k DV01 per order, with
-one tick + USD 2.50 as the stress.
+one tick + USD 2.50 as the stress. Public pages show gross and desk-net P&L at USD 3k only (owner-approved
+2026-12-02, `desk_cost.decision_view`); every other size stays in `data/private/`.
 
 ## Fleet roles
 Claude orchestrates and keeps every AI busy in its lane: Codex codes and manages data; Grok searches

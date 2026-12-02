@@ -190,7 +190,23 @@ following until September 2022.
 
 ## Desk view: P&L at the desk's execution cost
 
-Re-priced at the desk's realized execution cost (parameters private). Results by order size and the P&L-maximising size are kept private, because together with the gross they reveal the private cost curve.
+The same trades re-priced at the desk's realized execution cost (all-in; its parameters are private), at the decision size of USD 3k DV01 per order. Gross is before any cost, net after the desk cost; bp of yield a traded meeting; USD per USD 3k DV01 of risk. Source: `research/signals/FOMC-1/desk_cost_decision.json` written by `desk_view_fomc1.py`. Results at other sizes stay private.
+
+**Primary**
+
+| window | trades | gross bp (t) | net bp (t) | net hit rate | net annual Sharpe | net USD a traded meeting | net USD a year |
+|---|---|---|---|---|---|---|---|
+| development | 69 | +1.798 (1.18) | +1.744 (1.14) | 61% | 0.45 | +5,231 | +41,850 |
+| validation | 31 | +1.990 (1.13) | +1.936 (1.10) | 55% | 0.55 | +5,808 | +46,467 |
+| holdout | 31 | +3.624 (1.31) | +3.570 (1.29) | 61% | 0.78 | +10,709 | +85,671 |
+
+**Refinement (2-year trend filter)**
+
+| window | trades | gross bp (t) | net bp (t) | net hit rate | net annual Sharpe | net USD a traded meeting | net USD a year |
+|---|---|---|---|---|---|---|---|
+| development | 35 | +4.106 (1.45) | +4.051 (1.43) | 66% | 0.68 | +12,154 | +49,319 |
+| validation | 10 | +2.901 (1.30) | +2.847 (1.27) | 60% | 0.59 | +8,540 | +22,038 |
+| holdout | 13 | +5.726 (1.19) | +5.672 (1.17) | 62% | 0.77 | +17,016 | +57,086 |
 
 ## 9. How we got here
 

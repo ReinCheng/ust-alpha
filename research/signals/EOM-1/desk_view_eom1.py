@@ -29,6 +29,8 @@ from ustalpha.eval import desk_cost as dc
 HERE = Path(__file__).resolve().parent
 # private: a desk view by size reveals the cost curve
 OUT = HERE.parents[2] / "data" / "private" / "desk_view" / "desk_view_eom1.json"
+# public: gross and desk net at the decision size only (owner-approved 2026-12-02)
+PUBLIC = HERE / "desk_cost_decision.json"
 SIZES_K = (1.0, 5.0, 10.0)
 PER_YEAR = 12.0
 WINDOWS = ("development", "validation", "holdout")
@@ -74,6 +76,11 @@ def main() -> int:
                 cache[(r, t, hm)] = x
     res: dict[str, object] = {"cost": "desk realized, all-in; parameters private",
                               "unit": "price bps per month"}  # fmt: skip
+    public: dict[str, object] = {
+        "cost": "desk realized, all-in (parameters private)",
+        "order_dv01_k": dc.DECISION_K,
+        "unit": "bp of yield per month; USD per USD 3k DV01",
+    }
     for root, label in (("ZN", "primary_ZN"), ("ZF", "refinement_ZF")):
         dv = cache[(root, 3, "15:00")][["window", "gross_pbps", "net_pbps"]]
         ho = pd.read_csv(HERE / f"holdout_eom1_months_{root}.csv").assign(window="holdout")
@@ -97,6 +104,11 @@ def main() -> int:
                          "sd_usd_per_trade": float(g.std(ddof=1)) / d * 1000 * k,
                          "expected_usd_per_year": pnl * PER_YEAR}  # fmt: skip
         res[label]["max_pnl_sizing"] = sizing
+        rt = cost[root].round_trip_bp(dc.DECISION_K)
+        public[label] = {
+            w: dc.decision_view(ev.loc[ev["window"] == w, "gross_pbps"] / d, rt, PER_YEAR)
+            for w in WINDOWS
+        }
 
     grid = []
     for t in st.HOLDS:
@@ -123,6 +135,7 @@ def main() -> int:
         "The P&L-maximising size sits at the largest order the cost model was fitted on (the "
         "unconstrained optimum is far larger), so capacity is set by liquidity, not by cost."
     )
+    PUBLIC.write_text(json.dumps(public, indent=1) + "\n")
     OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_text(json.dumps(res, indent=1, default=str) + "\n")
     print(json.dumps(res, indent=1, default=str)[:4000])

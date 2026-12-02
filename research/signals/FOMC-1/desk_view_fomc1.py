@@ -29,6 +29,8 @@ from ustalpha.eval import desk_cost as dc
 HERE = Path(__file__).resolve().parent
 # private: a desk view by size reveals the cost curve
 OUT = HERE.parents[2] / "data" / "private" / "desk_view" / "desk_view_fomc1.json"
+# public: gross and desk net at the decision size only (owner-approved 2026-12-02)
+PUBLIC = HERE / "desk_cost_decision.json"
 SIZES_K = (1.0, 5.0, 10.0)
 PER_YEAR = 8.0  # scheduled meetings
 WINDOWS = ("development", "validation", "holdout")
@@ -61,6 +63,28 @@ def view(
     return out
 
 
+def write_public(
+    ev: pd.DataFrame, trend: pd.Series, zn: dc.DeskCost, meetings: dict[str, int]
+) -> None:
+    """Gross and desk net at the decision size (the only size published)."""
+    rt = zn.round_trip_bp(dc.DECISION_K)
+    public: dict[str, object] = {
+        "cost": "desk realized, all-in (parameters private)",
+        "order_dv01_k": dc.DECISION_K,
+        "unit": "bp of yield per traded meeting (ZN); USD per USD 3k DV01",
+    }
+    for label, e in (("primary", ev), ("refinement_trend_filter", ev[trend])):
+        public[label] = {
+            w: dc.decision_view(
+                e.loc[e["window"] == w, "gross_pbps"] / 6.3,
+                rt,
+                PER_YEAR * int((e["window"] == w).sum()) / meetings[w],
+            )
+            for w in WINDOWS
+        }
+    PUBLIC.write_text(json.dumps(public, indent=1) + "\n")
+
+
 def main() -> int:
     """Compute and write the desk view."""
     cost = dc.load()
@@ -83,6 +107,7 @@ def main() -> int:
     res["research_cost"] = {
         w: dc.trade_stats(ev.loc[ev["window"] == w, "net_pbps"], PER_YEAR) for w in WINDOWS
     }
+    write_public(ev, trend, zn, meetings)
 
     st = study_module()
     days = st.trading_days()
