@@ -1,0 +1,42 @@
+# Referee report: AUC-1 (Codex, 2026-12-02)
+
+Read-only referee run; saved verbatim by Claude except that local file links were reduced to repository paths.
+
+## 1. Claim and verdict
+
+The calendar rule found gross Treasury futures price pressure around auctions in development. The validation rebound was weak, and the original two-leg trade failed its pre-registered net-return gates. AUC-1 warrants *watch* for monitoring. The frozen UB follow-up, AUC-1b, failed four of five holdout criteria and is correctly rejected.
+
+## 2. Number check
+
+I checked both abstracts, every results-table cell and both conclusions against the four reports and JSON files, the aggregation, and the desk-cost record. W means [web manuscript](website/signals/auc-1.md), and T means [LaTeX manuscript](papers/auc-1/paper.tex). The directory has no `HOLDOUT.md`, so I used the [frozen plan](research/signals/AUC-1/AUC-1b.md) and [saved holdout results](research/signals/AUC-1/holdout_auc1b.json), and recalculated the holdout tables from the saved event CSV.
+
+The primary and by-tenor tables, desk P&L and dollar figures, candidate scores and holdout P&L match at displayed precision. The exceptions and missing qualifications are below. All P&L figures are yield-equivalent basis points per auction unless indicated. [Primary results](research/signals/AUC-1/claude/results.json), [tenor results](research/signals/AUC-1/codex/REPORT.md), [desk results](research/signals/AUC-1/desk_cost_decision.json), [candidate scores](research/signals/AUC-1/FINAL.md)
+
+| Paper location | Paper value | Source file:line | Source value |
+|---|---|---|---|
+| W:28, 145, 217 / T:18, 131 | Control gross −0.33 bp | [claude/results.json:443](research/signals/AUC-1/claude/results.json) | Development −0.338, or −0.34 at two decimals. Validation −0.014. |
+| W:29 / T:19, abstracts | Two round trips cost 0.391 bp, window unspecified | [claude/results.json:12](research/signals/AUC-1/claude/results.json), [claude/results.json:29](research/signals/AUC-1/claude/results.json) | 0.391 in development and 0.393 in validation. |
+| W:168–171 / T:157–159, desk table | 386 and 317 “Trades” | [FINAL.md:25](research/signals/AUC-1/FINAL.md) | Counts are traded auctions, each with two round trips. |
+| W:179 / T:167 | 2- and 3-year ZT net about −0.6 bp, window unspecified | [gemini/REPORT.md:207](research/signals/AUC-1/gemini/REPORT.md), [gemini/REPORT.md:215](research/signals/AUC-1/gemini/REPORT.md) | Development −0.600 and −0.547. Validation +0.005 and −0.055. |
+| W:207–209 / T:194–196 | Every Holm-significant cell is a 2y/3y ZT loss | [grok/REPORT.md:244](research/signals/AUC-1/grok/REPORT.md) | All 45 rejections are losses, including 40 ZT and five ZN cells. |
+| W:218 / T:197 | No delay flag, 53% lost | [codex/REPORT.md:118](research/signals/AUC-1/codex/REPORT.md) | 53% is development. Validation goes from +0.023 to −0.068 bp when entry moves to 13:15. |
+| W:232–242 / T:210–220 | Winning design “unchanged,” 290 development auctions | [gemini/REPORT.md:10](research/signals/AUC-1/gemini/REPORT.md), [AUC-1b.md:21](research/signals/AUC-1/AUC-1b.md) | The proposal used remaining maturity and had 288. Claude’s original-term version had 290 and was frozen for the holdout. |
+| W:74, 252, 270 / T:62, 251 | August 2024 start described as “post-publication” | [holdout_auc1b.json:2](research/signals/AUC-1/holdout_auc1b.json), [README.md:10](research/signals/AUC-1/README.md) | The holdout starts after the cash sample ended in July 2024. SR 1188 first appeared in March 2026. |
+| W:265–266 / T:245–246, holdout table | Stress cost blank, control row shows 109 | [holdout_auc1b_events.csv:1](research/signals/AUC-1/holdout_auc1b_events.csv), [holdout_auc1b.py:319](research/signals/AUC-1/holdout_auc1b.py) | Mean stress cost is 0.452 bp. The 109 are auctions with matched controls. The linked notebook incorrectly repeats the baseline cost of 0.309. |
+| W:274–276 / T:255–257 | Quote replay since Nov. 30, “maximum 1.25,” same −0.28 bp net | [holdout_auc1b.py:210](research/signals/AUC-1/holdout_auc1b.py), [holdout_auc1b_events.csv:63](research/signals/AUC-1/holdout_auc1b_events.csv), [holdout_auc1b.json:201](research/signals/AUC-1/holdout_auc1b.json) | The cutoff was Nov. 28, with the first eligible auction Dec. 9. The 1.25 is the largest four-clock auction average. Quote net was −0.281 versus −0.334 from trade bars on the same 48 auctions. |
+| W:283–287 / T:262–266, conclusion | “Roughly half” the cash effect, strongest at the long end, then vanished | [codex/REPORT.md:165](research/signals/AUC-1/codex/REPORT.md), [codex/REPORT.md:179](research/signals/AUC-1/codex/REPORT.md), [holdout_auc1b.json:26](research/signals/AUC-1/holdout_auc1b.json) | Cash and futures were measured on different clocks and samples. The 5y led validation gross at +0.840 versus +0.335 for 30y. UB holdout gross was +0.028, with a 95% interval of about [−0.41, +0.47]. |
+
+## 3. Method
+
+- **Timing.** The fixed calendar rule uses prior-session volume to select the front contract, holds one contract through the session, and takes exits from bars starting strictly before the deadline. The causality checks support the entry logic. Last-before-deadline prints can be stale and are retrospective fill proxies. Say that explicitly, distinguish ex-post data screens from live eligibility, and verify release timestamps where a conditioner uses auction results. [Roll logic](src/ustalpha/data/reference.py), [fill and causality audit](research/signals/AUC-1/codex/REPORT.md)
+- **Windows.** The extract withheld holdout prices, and Git records the AUC-1b plan and script before the saved result. AUC-1 itself stopped before holdout. Round 2 reused validation already seen in round 1. Seven holdout auctions also fall in a date range the repo marks as previously consumed by another study. Disclose that overlap and limit the freshness claim to the documented auction-rule test. [Window declaration](configs/holdouts.toml), [round-2 instructions](research/signals/AUC-1/review_r1.md), [prior use](configs/data_sources.toml), [overlapping rows](research/signals/AUC-1/holdout_auc1b_events.csv)
+- **Multiple testing.** The saved grids account for 224 distinct cells plus four conditioners, and for 171 follow-up trials across the four researchers. The 228-test Holm correction covers the original family. The winning follow-up’s Holm p of 0.137 covers its 49 trials only. The spillover checks informed selection from outside the original family. Label the follow-up scores exploratory and identify which diagnostics informed selection. [Original family](research/signals/AUC-1/README.md), [trial counts](research/signals/AUC-1/AUC-1b.md), [winner adjustment](research/signals/AUC-1/gemini/REPORT.md)
+- **Costs and privacy.** The decision uses one dated tick plus USD 2.50 per round trip. Stress raises the tick charge to 1.5 and leaves the fee fixed. Stressed net is −0.115 and −0.262 for AUC-1, and −0.424 for AUC-1b on holdout. The desk table is a separate repricing at USD 3k DV01 per order and complies with the privacy rule. The quote replay supports a roughly one-tick displayed spread on the late UB subset. Its code checks neither quote age nor displayed depth, so the execution-accuracy claim needs narrowing. [Decision cost](research/signals/PROCESS.md), [quote replay](research/signals/AUC-1/holdout_auc1b.py)
+
+## 4. Does the conclusion follow?
+
+The trade verdicts follow. The broader claim should be limited to a historical gross auction-day pattern, strongest in early development. Validation’s post-leg was +0.023 bp with t = 0.17. The UB holdout rules justify rejection even though its gross interval still allows an economically meaningful effect. The change in buyer mix is a plausible cash-market explanation whose role in the futures result remains unresolved. [Validation inference](research/signals/AUC-1/codex/REPORT.md), [New York Fed Staff Report 1188](https://www.newyorkfed.org/research/staff_reports/sr1188.html)
+
+## 5. Recommendation
+
+**Major revision.** Correct both manuscripts and the linked notebook. Put the proposal and frozen tenor definitions side by side, disclose validation reuse and holdout overlap, and replace the quote comparison with the same-auction figures. Add uncertainty to the conclusion, complete the AUC-1 gate table by marking its holdout criterion ineligible, and retain the *watch* and *rejected* verdicts.

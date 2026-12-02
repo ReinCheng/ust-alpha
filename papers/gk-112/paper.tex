@@ -19,8 +19,8 @@ costs in 2010--2019 (Newey--West $t=-3.86$, 465 mornings; gross $-3.22$) and $-3
 both exchange-feed eras and all volatility terciles; non-release mornings show no gross effect
 ($+0.08$). Because the market retains the first-minute move, GK-112 is \emph{rejected} and the
 2024--2025 holdout remains untouched. Riding the move (GK-112C) earns positive gross drift, but
-one-tick spread costs consume it (best development design: $+0.47$, $t=1.43$); we classify
-GK-112C as \emph{watch}.
+one tick of cost absorbs about half of it (chosen design: $+0.85$ gross, $+0.47$ net, $t=1.43$); we
+classify GK-112C as exploratory \emph{watch}.
 \end{abstract}
 \keywords{Treasury futures; macroeconomic announcements; post-release reversal; post-release
 drift; pre-registration.\\
@@ -115,6 +115,18 @@ Newey--West $t < 2.5$; (2) validation mean net $\le 0$ or less than one-third of
 mean; (3) the non-release-day placebo shows a same-sign effect with $t \ge 2$; (4) a 60-second
 entry delay retains less than 50\% of the 1-second net mean; or (5) holdout mean net $\le 0$.
 
+\paragraph{Deviations and conventions (recorded 2026-12-02 after peer review).} The tables report Claude's
+implementation unless labelled. (i) Eligibility: the pre-registration requires a trade in the last
+minute before 08:30; Claude's code used the five-minute price-lookup window; other studies used one
+minute, with the same verdict. (ii) Costs are converted at the pre-release price, not the entry price
+(validation net $-$3.09268 against Grok's $-$3.09417). (iii) The study metadata applies ZT's smaller tick
+from 3 December 2018, a month before its effective date (five mornings). (iv) Hit rates are per
+trade; per eligible morning they are 34.8\%, 37.2\% and 43.6\%. (v) The volatility terciles use the
+trailing size of release moves, not the registered 20-day realised volatility. (vi) The random-time
+placebo uses 09:30--11:00; the registered window runs to 11:30. (vii) Contract counts differ slightly
+across studies (for example UB 464 here, 461 for Antigravity). (viii) Under 1.5 spreads the ZN fade
+nets $-$6.39 (development) and $-$4.14 (validation). None of these changes a verdict.
+
 \section{Results}
 Table~\ref{tab:main} reports the pre-registered primary rule on the front ZN contract ($s = -z_1$,
 30-minute hold, 1-second delay). After round-1 convention differences were reconciled, all four
@@ -185,8 +197,8 @@ PPI & 154 & $-3.34$ & $-4.69$ & $-2.36$\\
 Employment Situation & 154 & $-2.23$ & $-6.68$ & $-1.58$\\
 Employment Cost Index & 52 & $-0.69$ & $-2.14$ & $-0.99$\\
 Import/export prices & 156 & $+0.20$ & $-0.89$ & $-1.06$\\
-MDP 2 era (to 2015-11-20) & 257 & $-4.46$ & $-6.81$ & $-3.12$\\
-MDP 3 era (from 2015-11-21) & 415 & $-1.19$ & $-3.41$ & $-2.00$\\
+MDP 2 era (to 2015-11-19) & 257 & $-4.46$ & $-6.81$ & $-3.12$\\
+MDP 3 era (from 2015-11-20) & 415 & $-1.19$ & $-3.41$ & $-2.00$\\
 Low volatility tercile & 260 & $-2.30$ & $-4.71$ & $-2.69$\\
 Mid volatility tercile & 168 & $-4.06$ & $-6.30$ & $-2.28$\\
 High volatility tercile & 244 & $-1.47$ & $-3.63$ & $-1.42$\\\bottomrule
@@ -218,7 +230,7 @@ proposed one continuation design in round~2, selected strictly on development da
 (2010--2019). Verdict for GK-112C: \emph{watch}.}\label{tab:cont}
 \begin{tabular}{llrl}\toprule
 Proposer & Design & Variants & Development net / $t$\\\midrule
-Codex & ZN, 3 min, $|z_1|\ge 2$ & 36 & $-0.05$ per trade\\
+Codex & ZN, 3 min, $|z_1|\ge 2$ & 36 & $-0.013$ / $-0.06$ (per morning)\\
 Grok & ZN, 3 min, $|z_1|\ge 1$ & 21 & $-0.10$ / $-0.37$\\
 Claude & UB, 3 min, $|z_1|\ge 2$ & 36 & $+0.22$ / $0.50$\\
 Antigravity & equal-DV01 ZF/ZN/ZB/UB, 30 min, $|\bar z|\ge 2$ & 48 & $+0.47$ / $1.43$\\\bottomrule
@@ -248,13 +260,13 @@ accumulated \texttt{mbo} order-book archive) or a consensus-surprise filter (act
 forecast).
 
 \section{Conclusion}
-Treasury futures do not revert after 08:30 ET BLS data releases. Over 2010--2023, fading the
-first-minute move loses money across every contract, release type, feed era and volatility regime,
-so GK-112 is rejected without touching the holdout. Gradual information absorption outweighs
-post-announcement overshoot on electronic CME Globex. While the opposite continuation trade
-(GK-112C) exhibits genuine gross drift, crossing a one-tick spread eliminates most of the edge; it
-remains on \emph{watch} pending passive execution data or consensus surprises, and serves as an
-operational warning not to fade large 08:30 release moves.
+In 2010--2023 fading the first-minute move after 08:30 ET BLS releases lost money after costs across
+every contract, release type, feed era and volatility tercile, so the pre-registered fade is rejected
+without touching the holdout. This rejects the tested fade, not reversal in general: validation gross
+was $-0.68$ ($t=-0.23$) and pooled import/export mornings showed a positive gross fade; the price
+paths cannot establish the mechanism. The continuation trade (GK-112C) shows gross drift that one
+tick of cost largely absorbs (chosen basket: $+0.85$ gross, $+0.47$ net, $t=1.43$; at 1.5 ticks
+$+0.31$, $t=0.94$); it remains an exploratory \emph{watch}.
 
 \section*{Reproducibility}
 Pre-registration, the four studies, review and final aggregation:

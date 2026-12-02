@@ -9,12 +9,12 @@
 \begin{abstract}
 We test whether recent order flow predicts the next minutes of CME Treasury futures. The
 pre-registered rule, trading in the direction of five-minute ZN order-flow imbalance, loses in every
-year from 2010 to 2026 ($-1.89$ bp of yield a day at the desk cost, $t=-41$): flow is in the price by
+observed year, 2010--2022 and 2025--2026 ($-1.88$ bp of yield a day at the desk cost, $t=-41$): flow is in the price by
 the end of the minute. In a bounded second round three of four independent researchers arrived at
-the same alternative: fade \emph{strip-wide} flow extremes in ZF for ten minutes. It earns $+0.056$
+related versions of one alternative: fade \emph{strip-wide} flow extremes in ZF for ten minutes. It earns $+0.056$
 bp a day in 2010--2018 ($t=4.01$), $+0.013$ in 2019--2022, and $+0.031$ bp a day on a holdout no
-researcher saw (January 2023 to July 2025; USD~93 a day at USD~3k DV01, $t=0.84$). A one-minute delay
-and the one-tick stress both remove it. We classify the fade as \emph{watch}.
+researcher saw (January 2023 to July 2025; USD~93 a day at USD~3k DV01, $t=0.84$). The approximate 95\% interval is $-0.041$ to $+0.103$; the one-tick stress loses in every
+window and a one-minute delay turns the holdout to zero. We classify the fade as \emph{watch}.
 \end{abstract}
 \keywords{order-flow imbalance; Treasury futures; liquidity provision; reversal; holdout.\\
 \textbf{JEL:} G12, G14.}
@@ -55,17 +55,18 @@ Holdout & 643 & 0.54 & $+0.031$ (0.84) & $+93$ & 0.56 & $-0.003$ ($-0.10$)\\\bot
 H1 loses $-1.88$ bp a day in development ($t=-40.8$) and $-1.80$ in validation. Three of four round-two
 studies passed the gate with the OFI-1b construction; a blind re-implementation matched 2{,}019 trades
 with identical gross. Flow in ZF alone does nothing ($t=0.46$); the other four contracts' flow keeps
-most of the edge ($t=3.47$): it is a market-wide liquidity shock.
+most of the edge ($t=3.47$), consistent with a market-wide liquidity shock (a hypothesis).
 
 \section{Robustness}
 Holdout by year: 2023 $+0.001$, 2024 $+0.076$, 2025 $+0.006$ bp a day; the largest day (2 August
-2024) is a quarter of the total. The stress loses in every window ($-0.075$ in the holdout) and a
-one-minute delay removes the holdout gain. On true flow in the calibration year: $+0.006$ ($t=0.12$).
+2024) is 42\% of the total. The stress loses in every window ($-0.075$ in the holdout) and a
+one-minute delay removes the holdout gain (it stays positive in development and validation). On true flow in the calibration year: $+0.006$ ($t=0.12$).
 
 \section{Conclusion}
 Minute-level order flow does not continue. A small reversal after rare market-wide flow extremes is
-real and positive out of sample but too thin for a delay or a full tick of cost. It is a weakly
-correlated sleeve for a combined book executed by the desk's algorithm, not a strategy.
+positive out of sample but statistically indistinguishable from zero and too thin for a delay or a
+full tick of cost. Its use as a weakly correlated sleeve in a combined book is a hypothesis to test,
+not a strategy.
 
 \begin{thebibliography}{9}
 \bibitem[Brandt and Kavajecz(2004)]{brandt2004} Brandt, M.~W. and Kavajecz, K.~A. (2004). Price

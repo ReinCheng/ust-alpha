@@ -20,13 +20,14 @@ hide:
 <div class="abstract" markdown>
 We test whether recent order flow predicts the next minutes of CME Treasury futures. The
 pre-registered rule, trading in the direction of five-minute ZN order-flow imbalance, loses in every
-year from 2010 to 2026: flow is already in the price by the end of the minute, and the next minutes
-revert slightly, so the rule pays the cost on 28 trades a day (−1.89 bp of yield a day, t −41). In a
-bounded second round, three of four independent researchers arrived at the same alternative: fade
-*strip-wide* flow extremes, in which all five liquid contracts are bought or sold at once, in ZF
-for ten minutes. It earns +0.056 bp a day in 2010-2018 (t 4.01), +0.013 in 2019-2022, and, on a
+observed year (2010-2022 and the 2025-2026 calibration year): flow is already in the price by the end of the minute, and the next minutes
+revert slightly, so the rule pays the cost on 28 trades a day (−1.88 bp of yield a day, t −41). In a
+bounded second round, three of four independent researchers arrived at related versions of one alternative:
+fade *strip-wide* flow extremes, when the average standardised flow across the five liquid
+contracts is extreme, in ZF for ten minutes. It earns +0.056 bp a day in 2010-2018 (t 4.01), +0.013 in 2019-2022, and, on a
 holdout no researcher saw (January 2023 to July 2025), +0.031 bp a day (+USD 93 a day at USD 3k
-DV01, t 0.84). A one-minute entry delay and the one-tick stress cost both remove the effect. We
+DV01, t 0.84; approximate 95% interval −0.041 to +0.103). Under the one-tick stress it loses in every
+window, and a one-minute entry delay turns the holdout to zero. We
 classify the fade as *watch*: a small, fragile sleeve worth combining, not a strategy.
 </div>
 
@@ -88,14 +89,14 @@ per order. The holdout was run once, after the rule and the script were committe
 |---|---:|---:|---:|---:|---:|---:|---:|
 | Development 2010-18 | 2,142 | 0.67 | +0.056 (4.01) | +167 | 1.40 | +0.029 (2.07) | −0.059 |
 | Validation 2019-22 | 1,001 | 0.59 | +0.013 (0.54) | +38 | 0.28 | +0.021 (0.97) | −0.088 |
-| Holdout 2023-07/25 | 643 | 0.54 | **+0.031 (0.84)** | **+93** | 0.56 | −0.003 (−0.10) | −0.075 |
+| Holdout 2023-01 to 2025-07 | 643 | 0.54 | **+0.031 (0.84)** | **+93** | 0.56 | −0.003 (−0.10) | −0.075 |
 
-Three of four round-2 studies passed the gate with this construction (Claude, development t 4.01;
+Three of four round-2 studies passed the gate with related constructions (Claude, development t 4.01;
 Antigravity, t 4.83 with an extra skip of 14:31-14:55; Codex, a one-minute-delayed version, t 2.88);
 Grok's version traded in ZB failed validation. A blind re-implementation matched 2,019 trades with
 identical gross returns. Control variants locate the edge: flow in ZF alone does nothing (t 0.46),
-while the other four contracts' flow keeps most of it (t 3.47). The edge is a market-wide liquidity
-shock, and it accrues after the first minute (holdout gross +0.036 bp a trade in the first minute,
+while the other four contracts' flow keeps most of it (t 3.47). We read this as a market-wide liquidity
+shock (a hypothesis, not tested here); the edge accrues after the first minute (holdout gross +0.036 bp a trade in the first minute,
 +0.061 after it).
 
 <figure markdown>
@@ -108,8 +109,9 @@ of the hold (right). The holdout was not available to the researchers.</figcapti
 ## 5 Robustness
 
 Holdout by year: 2023 +0.001, 2024 +0.076, 2025 +0.006 bp a day. The largest day, 2 August 2024 (the
-yen carry unwind), is about a quarter of the total; without it the mean is +0.018. The one-tick
-stress loses in every window, and a one-minute delay turns the holdout to zero. In the calibration
+yen carry unwind), is 42% of the total; without it the mean is +0.018. The one-tick
+stress loses in every window, and a one-minute delay turns the holdout to zero (in development
+and validation the delayed rule stays positive, +0.029 and +0.021). In the calibration
 year the same rule on true aggressor flow earned +0.006 bp a day (t 0.12). The kill criteria fixed
 before the run map a positive holdout with $t < 1.5$ to *watch*.
 
@@ -117,10 +119,10 @@ before the run map a positive holdout with $t < 1.5$ to *watch*.
 
 Minute-level order flow in Treasury futures does not continue; by the time a minute closes the
 flow is in the price. What remains is a small reversal after rare, market-wide flow extremes,
-found independently by three researchers and positive on unseen data, but too thin to survive a
-one-minute delay or a full tick of cost. Its value is as a weakly correlated sleeve executed by the
-desk's own algorithm, close to the signal, inside a combined book (COMBO-1), and as a trigger for
-passive liquidity provision. The true-flow version (OFI-1F) is being tested forward on
+found in related forms by three researchers and positive on unseen data, but too thin to survive a
+one-minute delay or a full tick of cost, and statistically indistinguishable from zero on the
+holdout. Two uses remain hypotheses to test: a weakly correlated sleeve in a combined book (COMBO-1),
+executed close to the signal, and a trigger for passive liquidity provision. The true-flow version (OFI-1F) is being tested forward on
 December 2026 to February 2027 data.
 
 ## Contributions and reproducibility

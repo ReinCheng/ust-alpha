@@ -113,7 +113,7 @@ no effect, the combined false-positive probability is roughly 1.3% for *validate
 ZNM8: entry 120.375000 at the last trade before 15:00 on 19 March; exit 120.515625 before 15:00
 on 22 March; gross return $+11.68$ price bps; cost (one tick plus USD 2.50) $1.51$ price bps; net
 $+10.18$ price bps ($+1.6$ bp of yield). This equals the development median, though individual
-meetings range from −140 to +237 price bps.
+meetings range from −173 to +237 price bps.
 
 ## 4 Results
 
@@ -200,9 +200,9 @@ can tip the $t$-statistic across the 1.0 bar: dropping the 13 December 2023 easi
 <p class="tbl-caption" markdown><b>Table 3.</b> Single-meeting concentration diagnostics for FOMC-1 H1
 (net price basis points; Newey-West $t$ in parentheses).</p>
 
-| Window | Largest meeting | Mean without it (t) | Leave-one-out t | 5% winsorised (t) |
+| Window | Largest gain | Mean without it (t) | Leave-one-out t | 5% winsorised (t) |
 |---|---|---:|---|---:|
-| Development | 9 Aug 2011 (+237, pre-S&P downgrade) | +6.55 (0.80) | 0.80 to 1.37 | +10.21 (1.26) |
+| Development | 9 Aug 2011 (+237, entered before the S&P downgrade) | +6.55 (0.80) | 0.80 to 1.37 | +10.21 (1.26) |
 | Validation | 10 Jun 2020 (+125) | +7.33 (0.71) | 0.64 to 1.42 | +12.64 (1.20) |
 | Holdout | 13 Dec 2023 (+197, turn toward cuts) | +15.35 (0.98) | 0.95 to 1.53 | +20.31 (1.22) |
 
@@ -212,7 +212,8 @@ explains the drift alone: development −2.8 (25 overlapping) vs +17.1 (44 non-o
 validation +28.0 (12) vs +0.5 (19); holdout +26.0 (13) vs +17.7 (18, $t = 0.89$). Under 1.5-tick
 costs, H1 nets +9.27 ($t = 0.97$) in development and +20.5 ($t = 1.18$) in the holdout; a replay
 of the 8 holdout meetings since December 2025 against displayed 15:00 bid-ask quotes finds an
-exact 1.0-tick spread and identical P&L (−11.4 price bps a meeting). In development, a 16:00 clock
+exact 1.0-tick spread and the same P&L to one decimal (−11.43 from quotes, −11.42 from trade bars,
+price bps a meeting). In development, a 16:00 clock
 gives +10.11 ($t = 1.03$), dropping meetings with payrolls or CPI inside the hold gives +19.82
 ($t = 1.55$), and both sub-eras are positive (2010–2015: +10.1, $t = 0.7$; 2016–2018: +9.4,
 $t = 1.3$). Across the 39-test H1 secondary family (35 contract × window cells plus 4
@@ -247,7 +248,8 @@ $$
 where $\hat\rho_{k-1}$ is the Pearson correlation of $(m_S, r_P)$ over the strictly preceding 8
 press conferences (minimum 6 observations; flat if $m_{S,k} = 0$).
 
-In development (2012–2018, 26 traded of 32 press conferences: 22 follow, 4 fade), H2 earned
+In development (32 press conferences from April 2011 to December 2018; 26 traded from September
+2012: 22 follow, 4 fade), H2 earned
 +4.43 price bps net per trade ($t = 1.16$, hit rate 62%; +3.60 per eligible meeting). In
 validation (2019–2022, 31 traded: 23 follow, 8 fade), it lost −2.42 price bps per trade
 ($t = -0.74$, hit rate 48%). Consistent with Acosta et al. (2025) for policy surprises, the ZN
@@ -258,22 +260,25 @@ September 2022. Kill criterion 2 (validation net $\le 0$) fired in all three stu
 
 ## 7 Conclusion
 
-The three-day FOMC-window duration drift documented in cash yields (Hillenbrand 2025; Hofmann, Li
-and Wu 2025) carries over to 10-year Treasury futures net of costs, persists outside the papers'
-samples, and is absent on non-FOMC days. FOMC-1 H1 clears our pre-registered holdout threshold
-and is *validated*, though by a small margin: returns are noisy, concentrated in easing turns,
-flat in 2025 and negative in 2026, with a single meeting carrying much of the holdout
-$t$-statistic. Its practical role is a modest paper-trading sleeve and a regime conditioner for
-duration books entering scheduled meetings—particularly when the front end is already rallying—not
-a stand-alone book. The intraday statement-versus-press-conference regime rule (H2) adapts too
-slowly to correlation shifts and is rejected.
+The three-day FOMC-window drift documented in cash yields (Hillenbrand 2025; Hofmann, Li and Wu
+2025) carries over to 10-year Treasury futures net of costs in our sample. FOMC-1 H1 passes the
+pre-registered holdout gate (t 1.22 against a bar of 1.0) and is *validated* in that sense only: the
+approximate 95% interval for the holdout mean is −13 to +55 price bps a meeting, removing
+December 2023 drops t to 0.98, and the 26 holdout meetings after the BIS paper's sample average
++14.79 (t 0.81). Returns are concentrated in easing turns, flat in 2025 and negative in 2026; about
+97% of validation profit came from meetings that overlap month end. Non-FOMC windows earned less, but
+we did not test the FOMC-minus-control difference directly. Its practical role is a modest
+paper-trading sleeve, not a stand-alone book; the front-end trend filter earns more per trade but less
+per scheduled meeting, so its value to a duration book is open. The intraday
+statement-versus-press-conference regime rule (H2) adapts too slowly to correlation shifts and is
+rejected.
 
 ## Contributions and reproducibility
 
 Pre-registration (`README.md`), the power calculation, month-end confound check and study extract
 (physically removing 2023–2026) preceded any FOMC-day return calculation. Three researchers
-completed the study (Antigravity's quota was exhausted; its replication was deferred and does not
-alter the holdout verdict). Codex contributed HAC intervals, synthetic boundary tests with 4.5
+completed the study before the holdout (Antigravity's quota was exhausted); Antigravity's blind
+replication after the holdout reproduces the development and validation primaries to the last digit. Codex contributed HAC intervals, synthetic boundary tests with 4.5
 million bar perturbations, the 2022 liftoff split for H2, corrected the meeting counts in
 `holdouts.toml`, and proposed the ZN trend-filter specification adopted in the merged refinement.
 Grok identified the single-meeting concentration in 2011, the validation month-end split, the
