@@ -28,6 +28,12 @@ worked or not.</strong></p>
 
 </div>
 
+## What we found
+
+One rule validated, four on watch, the rest rejected: most published Treasury effects are
+real before costs and gone after them, and the survivors are slow, calendar-driven sleeves.
+[Read the synthesis](findings.md).
+
 ## Working papers
 
 Newest first. Each paper has a web version with its equations and tables, a PDF typeset in LaTeX,
