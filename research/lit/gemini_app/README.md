@@ -37,18 +37,18 @@ first-release macro vintages; economic-calendar APIs with consensus; Treasury Fi
 CME volatility indexes; and more). Nothing in it changes our data plan; the consensus-forecast source
 matters for a later surprise-based 08:30 design.
 
-## All Deep Research runs (status 2026-12-01 21:30)
+## All Deep Research runs (status 2026-12-02 01:00)
 
 | # | Gemini chat / report | Status | Where it is recorded |
 |---|---|---|---|
 | 1 | "Intraday Return Predictability in CME U.S. Treasury Futures" | done | this README (headlines); `alpha_ideas_2026-12-01.md` (ranked rules, some items only partly legible); Grok's check `verified_leads_2026-12-01.md` |
 | 2 | "US Treasury Futures Data Stack" | done | this README (headline) |
 | 3 | "Treasury Futures Order-Flow Research" (OFI-1 literature) | done | `orderflow_rules_2026-12-01.md` (20 rules + Claude's reading) |
-| 4 | "Quantitative US Treasury Futures Strategies" (large per-trade edges: post-release drift, auctions, FOMC/refunding, month-end, weekly, passive execution) | done 12:52 | 25-rule ranked list received (long form); one-line version requested 21:25 |
-| 5 | "CME Treasury Futures Passive Execution" (queue position, fill probability, adverse selection) | done 18:09 | numbered findings requested 21:22 |
-| 6 | "US Treasury Return Predictability Catalogue" (successes and failures, for the textbook) | done 18:22 | one-line-per-effect list requested 21:21 |
-| 7 | "Treasury Month-End Rebalancing Research" (EOM-2 design) | plan confirmed, running (21:20) | - |
-| 8 | "Treasury Futures Roll" (quarterly calendar roll: mechanics, price effects, spread fair value, 10 testable rules) | sent 21:27, plan to confirm | - |
+| 4 | "Quantitative US Treasury Futures Strategies" (large per-trade edges: post-release drift, auctions, FOMC/refunding, month-end, weekly, passive execution) | done 12:52 | `rules_ranked_2026-12-01.md` (25 ranked rules + Claude's reading) |
+| 5 | "CME Treasury Futures Passive Execution" (queue position, fill probability, adverse selection) | done 18:09 | `passive_execution_2026-12-01.md` (34 findings, 5 desk rules + Claude's reading) |
+| 6 | "US Treasury Return Predictability Catalogue" (successes and failures, for the textbook) | done 18:22 | `catalogue_2026-12-01.md` (60 effects, 19 survive after 2015 + Claude's reading) |
+| 7 | "Treasury Month-End Rebalancing Research" (EOM-2 design) | running (plan confirmed 21:20) | - |
+| 8 | "Treasury Futures Roll" (quarterly calendar roll: mechanics, price effects, spread fair value, 10 testable rules) | running (plan read and started 2026-12-02 00:55) | - |
 
 Only headlines and ranked lists are recorded: the report text is not machine-readable from the app, so
 Claude asks for a numbered list in each chat and transcribes it.
