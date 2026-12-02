@@ -2,6 +2,98 @@
 
 Script: [study.py](study.py) · Results: [results.json](results.json) · Diagnostics: [xa1_diagnostics.png](xa1_diagnostics.png) · Pre-registration: [README.md](../README.md)
 
+## Round 2
+
+**Verdict: `reject` (`passes_gate: false`).** Across 20 pre-declared Amendment-1 variants evaluated strictly at the decision size of **USD 3k DV01 per order** (written to `results.json` via `--declare-round2` before any scoring), **zero variants reach the Round 2 development holdout gate (`NW t >= 2.5`)**. The highest development desk-net NW t pick is **`R2-03` (`6J -> ZF`, `L = 15`, `h = 15`, `|z| >= 4.0`, 20-day OLS beta, unfiltered)**, which earns **+0.0367 bp/day (+USD 110/day, NW t = +2.15, annual Sharpe +0.68, 0.61 trades/day)** in development and flips negative to **−0.0271 bp/day (−USD 81/day, NW t = −0.72, annual Sharpe −0.37, 0.43 trades/day)** in validation — failing **both** legs of the holdout gate and falling far below the desk's Sharpe 2–3 bar. Worse, the `beta = 0` contrast proves **99% of `R2-03`'s development net P&L (+0.0363 of +0.0367 bp/day) comes from `ZF`'s own extreme 15-minute reversal**, not from `6J` leading `ZF`; the leader-only signal (`beta * r_6J`) loses money even *before* costs in both windows. Do not run the holdout; retire XA-1.
+
+### Pre-Declared Scope, Expected Outcome, and Causality
+
+- **Expected outcome stated in advance (before scoring)**: **rejected**. Even with larger gaps (`|z| 3.0–4.0`), 15–30 minute holds, non-equity or multi-leader OLS signals, and the lowest-cost-per-bp targets (`ZF`, `UB`), minute-bar cross-asset catch-up was expected to fall short of `NW t >= 2.5` in development and fail to stay positive in 2019–2022 validation, because sub-minute arbitrage absorbs true cross-asset news before the next minute open, higher `|z|` compresses trade count, and the remaining gross edge is mostly own-return mean reversion that weakened post-2018.
+- **Pre-declared 20-variant grid** (`study.py::ROUND2_VARIANTS`, all strictly at **USD 3k DV01 per order**, selected strictly on development 2010–2018 desk-net daily NW t):
+  - **Block A (`R2-01..R2-12`)**: Single non-equity leaders that cleared zero in Round 1 (`6J`, `GC`, `6E`) on lowest-cost targets (`ZF`, `UB`, plus `GC -> ZN`), `L in {15, 30}`, `h in {15, 30}`, `|z| in {3.0, 3.5, 4.0}`, 20-day rolling OLS beta.
+  - **Block B (`R2-13..R2-16`)**: Causal 20-day Ridge-OLS multi-leader implied moves — `FX_GC_OLS3` (`6J, GC, 6E`) and `ALL6_OLS6` (all 6 leaders) — on `ZF` and `UB`, `L in {15, 30}`, `h = 30`, `|z| in {3.0, 3.5}`.
+  - **Block C (`R2-17..R2-20`)**: Causal 60-day beta smoothing (`R2-17`, `R2-18`), causal `high_corr` regime (`|corr|` above trailing 60-day median, `R2-19`), and causal `leader_confirmed` filter (`sign(beta * r_X) == sign(g)`, `R2-20`).
+- **Causal self-check on the pick (`R2-03`)**: Both future-corruption (`9e7` from `(d, k)` onward) and panel-truncation checks at three interior cut points pass (`corruption_passed: true`, `truncation_passed: true`, `all_passed: true`, tolerance `1e-12`).
+- **Multiple testing across the 20 declared variants**: `R2-03` has one-sided development `p = 0.0159`, Holm-adjusted `p = 0.318`, and Bailey–Lopez de Prado Deflated Sharpe `0.763` (cross-sectional daily SR variance `2.03e-4`).
+
+### Round 2 Pick (`R2-03`: `6J -> ZF`, `L = 15`, `h = 15`, `|z| >= 4.0`, 20d Beta, USD 3k DV01)
+
+| Series / Cost Basis | Window | Days | Trades | Trades/Day | Mean/Tr (bp) | Hit Rate | Daily Net (bp) | USD/Day (3k) | NW t | Annual Sharpe |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| **Desk Cost (Decision)** | Dev (2010–18) | 2,142 | 1,304 | 0.61 | +0.0603 | 47.9% | **+0.0367** | **+110** | **+2.15** | **+0.68** |
+| **Desk Cost (Decision)** | Val (2019–22) | 1,001 | 431 | 0.43 | −0.0630 | 46.6% | **−0.0271** | **−81** | **−0.72** | **−0.37** |
+| One-Tick Stress (1 tick + $2.50) | Dev (2010–18) | 2,142 | 1,304 | 0.61 | — | — | **−0.0668** | **−200** | −3.34 | — |
+| One-Tick Stress (1 tick + $2.50) | Val (2019–22) | 1,001 | 431 | 0.43 | — | — | **−0.1014** | **−304** | −2.52 | — |
+| Gross (zero cost) | Dev (2010–18) | 2,142 | 1,304 | 0.61 | +0.0999 | 47.9% | +0.0608 | +182 | +3.56 | — |
+| Gross (zero cost) | Val (2019–22) | 1,001 | 431 | 0.43 | −0.0234 | 46.6% | −0.0101 | −30 | −0.27 | — |
+| 1-Min-Later Entry (shifted 15m hold) | Dev (2010–18) | 2,142 | 1,154 | 0.54 | +0.0572 | 50.2% | +0.0308 | +92 | +2.01 | +0.66 |
+| 1-Min-Later Entry (shifted 15m hold) | Val (2019–22) | 1,001 | 425 | 0.42 | −0.0818 | 47.3% | −0.0347 | −104 | −1.13 | −0.57 |
+| 1-Min-Later Entry (same exit clock) | Dev (2010–18) | 2,142 | 1,301 | 0.61 | +0.0342 | 49.1% | +0.0208 | +62 | +1.25 | +0.41 |
+| 1-Min-Later Entry (same exit clock) | Val (2019–22) | 1,001 | 431 | 0.43 | −0.0795 | 47.6% | −0.0342 | −103 | −0.99 | −0.51 |
+| Exact-Minute Marks (Desk, C3) | Dev (2010–18) | 2,142 | 1,304 | 0.61 | +0.0698 | 48.8% | +0.0425 | +128 | +2.47 | +0.79 |
+| Exact-Minute Marks (Desk, C3) | Val (2019–22) | 1,001 | 431 | 0.43 | −0.0486 | 48.5% | −0.0209 | −63 | −0.56 | −0.28 |
+| `beta = 0` Twin (`-r_ZF`, Desk) | Dev (2010–18) | 2,142 | 847 | 0.40 | +0.0917 | 53.1% | +0.0363 | +109 | +1.97 | +0.65 |
+| `beta = 0` Twin (`-r_ZF`, Desk) | Val (2019–22) | 1,001 | 464 | 0.46 | +0.0126 | 47.6% | +0.0059 | +18 | +0.14 | +0.08 |
+| Leader-Only (`beta * r_6J`, Desk) | Dev (2010–18) | 2,142 | 2,516 | 1.17 | −0.0486 | 43.0% | −0.0570 | −171 | −3.07 | −1.01 |
+| Leader-Only (`beta * r_6J`, Desk) | Val (2019–22) | 1,001 | 656 | 0.66 | −0.1134 | 41.2% | −0.0743 | −223 | −2.03 | −1.09 |
+
+- **Holdout gate**: **FAILS** (`passes_gate: false`). Development desk-net NW t is `+2.15` (required `>= 2.5`) and validation desk-net daily P&L is `−0.0271 bp/day` (required `> 0`).
+- **Concentration lines (`R2-03` Desk Cost)**:
+  - *Development*: median day `0.0000 bp`, 5% winsorised mean `+0.0395 bp/day`, largest `|day|` `2011-08-09` (`−8.594 bp`, mean without it `+0.0407 bp/day`), top-20 leave-one-out NW t range **`[+1.97, +2.38]`** (never reaches 2.5 even after dropping the worst day).
+  - *Validation*: median day `0.0000 bp`, 5% winsorised mean `−0.0024 bp/day`, largest `|day|` `2021-02-25` (`−14.368 bp`, mean without it `−0.0128 bp/day`), top-20 LOO NW t range **`[−0.93, −0.35]`**.
+- **Mechanism check (`beta = 0` contrast & latency)**: Paired daily net difference `R2-03 − beta0` is **+0.0004 bp/day (NW t = +0.03, p = 0.98)** in development and **−0.0330 bp/day (NW t = −0.97, p = 0.33)** in validation; the leader-only signal (`beta * r_6J`) earns **−0.0105 bp/day gross (t = −0.57)** in dev and **−0.0483 bp/day gross (t = −1.34)** in val. Delaying entry by 1 minute with the same exit clock drops development daily net by 43% (from `+0.0367` to `+0.0208 bp/day`, t = `+1.25`), and shifting the 15-minute hold by 1 minute cuts dev to `+0.0308 bp/day` (t = `+2.01`) and worsens val to `−0.0347 bp/day` (t = `−1.13`). Multi-size desk views are stored privately in `desk_view_private.json`.
+
+### Round 2 Pick (`R2-03`) by Calendar Year
+
+| Year | Days | Trades/Day | Daily Gross (bp) | Daily Net (bp) | NW t (Net) | Annual Sharpe | Mean `beta` (bp/pbps) | `% beta > 0` |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| 2010 | 143 | 0.79 | +0.0945 | +0.0631 | +0.73 | +0.91 | +0.0493 | 100.0% |
+| 2011 | 251 | 0.57 | +0.1252 | +0.1027 | +1.56 | +1.49 | +0.0422 | 89.6% |
+| 2012 | 249 | 0.74 | +0.0025 | −0.0268 | −0.61 | −0.56 | +0.0233 | 94.4% |
+| 2013 | 250 | 0.92 | +0.0240 | −0.0125 | −0.21 | −0.20 | +0.0276 | 100.0% |
+| 2014 | 249 | 0.94 | +0.0248 | −0.0126 | −0.24 | −0.23 | +0.0650 | 100.0% |
+| 2015 | 250 | 0.67 | +0.1040 | +0.0775 | +1.70 | +1.60 | +0.0602 | 100.0% |
+| 2016 | 251 | 0.32 | +0.1040 | +0.0912 | +2.15 | +1.96 | +0.0516 | 100.0% |
+| 2017 | 250 | 0.27 | +0.0380 | +0.0274 | +0.77 | +0.73 | +0.0579 | 100.0% |
+| 2018 | 249 | 0.34 | +0.0440 | +0.0305 | +0.69 | +0.62 | +0.0565 | 100.0% |
+| 2019 | 250 | 0.33 | −0.0652 | −0.0784 | −1.40 | −1.56 | +0.1001 | 100.0% |
+| 2020 | 250 | 0.41 | −0.0817 | −0.0979 | −1.41 | −1.48 | +0.0364 | 99.2% |
+| 2021 | 251 | 0.43 | −0.0518 | −0.0690 | −1.11 | −0.99 | +0.0716 | 100.0% |
+| 2022 | 250 | 0.55 | +0.1587 | +0.1370 | +1.35 | +1.37 | +0.1074 | 100.0% |
+
+Even though `6J–ZF` 15-minute `beta` remained stably positive (99–100% of days throughout 2019–2022), `R2-03` lost money both gross and net across three consecutive validation years (2019–2021), with only high-volatility 2022 positive.
+
+### All 20 Pre-Declared Round 2 Variants (Development Only, USD 3k DV01 per Order)
+
+| ID | Leader -> Target | L, h, `|z|` | Beta / Filter | Dev Tr/d | Dev Gross/Tr (bp) | Dev Net/Tr (bp) | Dev Daily Net (bp) | USD/Day (3k) | Dev NW t | Dev Sharpe | Stress Daily (bp) | Holm p |
+|---|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| **R2-03 (Pick)** | `6J -> ZF` | 15, 15, 4.0 | 20d / all | 0.61 | +0.0999 | +0.0603 | **+0.0367** | **+110** | **+2.15** | +0.68 | −0.0668 | 0.32 |
+| R2-10 | `GC -> ZN` | 15, 30, 3.5 | 20d / all | 0.48 | +0.1635 | +0.1092 | +0.0527 | +158 | +2.07 | +0.67 | −0.0308 | 0.36 |
+| R2-16 | `ALL6_OLS6 -> UB` | 30, 30, 3.5 | 20d / all | 0.42 | +0.1464 | +0.0989 | +0.0413 | +124 | +1.95 | +0.68 | +0.0111 | 0.47 |
+| R2-07 | `6J -> UB` | 30, 30, 3.5 | 20d / all | 0.45 | +0.1216 | +0.0741 | +0.0337 | +101 | +1.68 | +0.60 | +0.0009 | 0.79 |
+| R2-17 | `6J -> ZF` | 15, 30, 3.0 | 60d / all | 0.98 | +0.0854 | +0.0457 | +0.0447 | +134 | +1.57 | +0.54 | −0.1219 | 0.94 |
+| R2-01 | `6J -> ZF` | 15, 15, 3.0 | 20d / all | 1.28 | +0.0647 | +0.0250 | +0.0320 | +96 | +1.29 | +0.46 | −0.1858 | 1.00 |
+| R2-02 | `6J -> ZF` | 15, 15, 3.5 | 20d / all | 0.86 | +0.0675 | +0.0279 | +0.0239 | +72 | +1.27 | +0.41 | −0.1217 | 1.00 |
+| R2-08 | `GC -> ZF` | 15, 30, 3.0 | 20d / all | 0.82 | +0.0811 | +0.0415 | +0.0341 | +102 | +1.25 | +0.42 | −0.1063 | 1.00 |
+| R2-09 | `GC -> UB` | 15, 30, 3.0 | 20d / all | 0.81 | +0.0889 | +0.0414 | +0.0335 | +100 | +1.19 | +0.43 | −0.0235 | 1.00 |
+| R2-15 | `ALL6_OLS6 -> ZF` | 15, 30, 3.5 | 20d / all | 0.61 | +0.0757 | +0.0360 | +0.0220 | +66 | +0.89 | +0.30 | −0.0819 | 1.00 |
+| R2-12 | `6E -> UB` | 30, 30, 3.0 | 20d / all | 0.58 | +0.0793 | +0.0317 | +0.0186 | +56 | +0.88 | +0.29 | −0.0227 | 1.00 |
+| R2-13 | `FX_GC_OLS3 -> ZF` | 15, 30, 3.0 | 20d / all | 0.99 | +0.0632 | +0.0235 | +0.0234 | +70 | +0.81 | +0.29 | −0.1459 | 1.00 |
+| R2-11 | `6E -> ZF` | 15, 30, 3.0 | 20d / all | 0.88 | +0.0627 | +0.0230 | +0.0203 | +61 | +0.76 | +0.26 | −0.1300 | 1.00 |
+| R2-04 | `6J -> ZF` | 15, 30, 3.0 | 20d / all | 0.98 | +0.0619 | +0.0223 | +0.0218 | +66 | +0.74 | +0.26 | −0.1451 | 1.00 |
+| R2-06 | `6J -> UB` | 15, 30, 3.0 | 20d / all | 0.94 | +0.0637 | +0.0161 | +0.0152 | +45 | +0.56 | +0.19 | −0.0518 | 1.00 |
+| R2-05 | `6J -> ZF` | 30, 30, 3.0 | 20d / all | 0.80 | +0.0548 | +0.0151 | +0.0121 | +36 | +0.47 | +0.16 | −0.1238 | 1.00 |
+| R2-20 | `FX_GC_OLS3 -> ZF` | 15, 30, 3.0 | 20d / leader_conf | 0.67 | +0.0516 | +0.0119 | +0.0080 | +24 | +0.34 | +0.12 | −0.1062 | 1.00 |
+| R2-14 | `FX_GC_OLS3 -> UB` | 15, 30, 3.0 | 20d / all | 0.96 | +0.0557 | +0.0082 | +0.0078 | +24 | +0.30 | +0.10 | −0.0606 | 1.00 |
+| R2-18 | `6J -> UB` | 15, 30, 3.5 | 60d / all | 0.57 | +0.0528 | +0.0053 | +0.0030 | +9 | +0.15 | +0.05 | −0.0377 | 1.00 |
+| R2-19 | `6J -> ZF` | 15, 30, 3.0 | 20d / high_corr | 0.51 | +0.0254 | −0.0143 | −0.0073 | −22 | −0.39 | −0.14 | −0.0939 | 1.00 |
+
+Notice the structural confirmation inside Block C: isolating genuine cross-asset linkage (`R2-19`, `high_corr`) flips development P&L negative (`−0.0073 bp/day`, `t = −0.39`), and requiring the cross-asset leaders to actually move in the trade direction (`R2-20`, `leader_confirmed`) cuts `R2-13`'s development t more than in half (`+0.81` to `+0.34`). Multi-leader OLS composites (`FX_GC_OLS3`, `ALL6_OLS6`) and 60-day beta smoothing likewise cap below `NW t = 1.95` and Sharpe `0.68`. **Conclusion**: XA-1 cannot reach the holdout gate, let alone the desk's Sharpe 2–3 bar, after realistic execution costs on 1-minute bars. **Final recommendation: reject XA-1 and do not spend the holdout.**
+
+---
+
+## Round 1 Summary
+
 **Verdict: `reject`.** Both kill criteria fire decisively on H1 (`ES -> ZN`, L = 5, h = 5, `|z| >= 2.0`): net daily P&L at the desk cost (USD 3k DV01 per order) is **−0.239 bp/day (−USD 717/day, NW t = −6.43, Sharpe −2.28)** in development and **−0.380 bp/day (−USD 1,140/day, NW t = −5.75, Sharpe −2.93)** in validation. Gross per-trade returns are positive in development (+0.025 bp, t = +5.51), but the `beta = 0` contrast proves **over 90% of that gross edge is ZN's own 5-minute mean reversion**, not ES leading ZN; the leader-only signal (`beta * r_ES`) earns −0.001 bp/trade gross in development and −0.013 bp/trade in validation. Across the 324-cell pre-registered family, **0 cells are positive in both development and validation** at the desk cost. An extensive development-only exploratory search (1,584 variants in `study.py`; 10,865 cumulative variants including preliminary development probes) fails to reach the desk's Sharpe 2–3 / USD 3k/day bar and decays sharply on validation.
 
 ---
@@ -112,6 +204,7 @@ H1 net is negative in **12 of 13 calendar years** (flat +0.027 bp/day only in pa
 | `GC -> ZF` | 15, 15, 2.5 | 1.74 | +0.0428 | +0.0031 | +0.0054 | +0.19 (+0.07) | 1.00 / 1.00 | −0.0120 | −0.22 |
 
 - **Multiple testing on the 324-cell family**: Every cell has Holm-adjusted one-sided `p = 1.00` (both within the 324 strategy cells and across the 330/331 combined family with conditioners). Cross-sectional variance of the 324 development daily Sharpes is `0.0610` (`sd = 0.247` daily, reflecting high-frequency cells losing multiple Sharpes to costs), giving a Bailey–Lopez de Prado Deflated Sharpe of **0.00** (`1.8e-229`) for the best cell (`6J -> ZF`). Even on `6J -> ZF`, one-tick stress loses −0.327 bp/day (t = −9.38) in dev and −0.440 bp/day (t = −7.06) in val; concentration in dev is median 0.000 bp, winsorised mean +0.027 bp, largest `|day|` `2011-08-05` (+9.652 bp), LOO t [+1.00, +1.29]; its `beta = 0` twin earns −0.003 bp/day (t = −0.11) in dev and −0.097 bp/day (t = −1.68) in val.
+- **Desk view**: Because **0 cells** are positive in both development and validation, the pre-registered positive-in-both desk view is **empty**. All multi-size desk views (for sizes other than the USD 3k DV01 decision size) are stored exclusively in `desk_view_private.json`.
 
 ### Conditioners on H1 (Development Trades, Two-Sided Welch Contrasts)
 
@@ -177,8 +270,8 @@ Inside [study.py](study.py), we evaluated **1,584 exploratory variants** spannin
 
 Key diagnostics on the exploratory winners:
 
-1. **Best overall (`6J -> ZF`, `08:35 -> 15:00`, `lead_fade`) completely fails validation**: In development it looked unusually clean — balanced long/short (1,043 long +0.362 bp t = +3.11; 990 short +0.117 bp t = +1.23), strong concentration (winsorised mean +0.197 bp, mean without `2011-08-09` +0.220 bp, LOO t [+3.14, +3.42]), max-P&L desk size the largest fitted size (+USD 2,159/day in dev), and double its own-return twin. Yet its Bailey–Lopez de Prado Deflated Sharpe was already **0.00002** over the 1,584-variant script grid (`~0.0` over all 10,865 variants) — and in validation it lost money in **every single year** (`2019: −0.244`, `2020: −0.130`, `2021: −0.188`, `2022: −0.162 bp/day`; winsorised mean −0.262 bp, LOO t [−1.79, −1.36]; desk view at the largest fitted size: **−USD 2,376/day**), even though the `6J–ZF` morning `beta` stayed positive 99.6–100% of days. Notably, fading `ZF`'s *own* morning move stayed positive in validation (+0.165 bp/day), showing that it was specifically the `6J` cross-asset rule that broke down post-2018.
-2. **Best continuous intraday (`ES -> ZB`, L=30, h=60, `high_corr`, `gap_catch`) is mostly own-return reversal and fragile out of sample**: In development, **83%** of its daily net (+0.0519 of +0.0626 bp/day) is reproduced by the `beta = 0` twin (`-r_ZB` on the same `high_corr` days), DSR is **0.000001** (script grid), and it breaks even at 1-tick stress (−0.0003 bp/day). In validation, although headline daily net is positive (+0.0377 bp/day, t = +0.76, +USD 113/day; desk view max-P&L size the largest fitted size earns +USD 592/day dev / +USD 191/day val), its **5% winsorised mean is negative (−0.0217 bp/day)** and removing a single COVID day (`2020-03-06`, +27.24 bp) collapses validation daily net to **+0.0105 bp/day (t = +0.26)**; two of four validation years are negative (`2020: −0.010`, `2021: −0.007`).
+1. **Best overall (`6J -> ZF`, `08:35 -> 15:00`, `lead_fade`) completely fails validation**: In development it looked unusually clean — balanced long/short (1,043 long +0.362 bp t = +3.11; 990 short +0.117 bp t = +1.23), strong concentration (winsorised mean +0.197 bp, mean without `2011-08-09` +0.220 bp, LOO t [+3.14, +3.42]), and double its own-return twin (multi-size desk view in `desk_view_private.json`). Yet its Bailey–Lopez de Prado Deflated Sharpe was already **0.00002** over the 1,584-variant script grid (`~0.0` over all 10,865 variants) — and in validation it lost money in **every single year** (`2019: −0.244`, `2020: −0.130`, `2021: −0.188`, `2022: −0.162 bp/day`; winsorised mean −0.262 bp, LOO t [−1.79, −1.36]), even though the `6J–ZF` morning `beta` stayed positive 99.6–100% of days. Notably, fading `ZF`'s *own* morning move stayed positive in validation (+0.165 bp/day), showing that it was specifically the `6J` cross-asset rule that broke down post-2018.
+2. **Best continuous intraday (`ES -> ZB`, L=30, h=60, `high_corr`, `gap_catch`) is mostly own-return reversal and fragile out of sample**: In development, **83%** of its daily net (+0.0519 of +0.0626 bp/day) is reproduced by the `beta = 0` twin (`-r_ZB` on the same `high_corr` days), DSR is **0.000001** (script grid), and it breaks even at 1-tick stress (−0.0003 bp/day). In validation, although headline daily net is positive (+0.0377 bp/day, t = +0.76, +USD 113/day at USD 3k DV01; multi-size desk view in `desk_view_private.json`), its **5% winsorised mean is negative (−0.0217 bp/day)** and removing a single COVID day (`2020-03-06`, +27.24 bp) collapses validation daily net to **+0.0105 bp/day (t = +0.26)**; two of four validation years are negative (`2020: −0.010`, `2021: −0.007`).
 3. **Pure continuous leader-only signals (`lead_follow` / `lead_fade`) have zero edge**: Even the best continuous leader-only variant across the entire search reaches only dev t = +1.49 (SR 0.50) and falls to −0.002 bp/day (t = −0.05) in validation. Combining all 6 leaders via causal Ridge-OLS (`MULTI_OLS6`) raises contemporaneous 60-minute `R^2` to 0.484 on ZN, yet still yields no durable predictive alpha after costs. Neither signal-strength sizing, baskets, curves, nor regime/event filters lift any cross-asset rule remotely close to the desk's Sharpe 2–3 / USD 3k/day target.
 
 ### What Would Have to Change

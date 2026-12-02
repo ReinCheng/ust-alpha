@@ -12,6 +12,7 @@ only, reporting validation (2019-01-01..2022-12-31) once as confirmation. Holdou
 
 from __future__ import annotations
 
+import argparse
 import datetime as dt
 import json
 import math
@@ -286,6 +287,22 @@ class RateGrid:
             1e4 * (self.ffclose[:, h:N_MIN] / self.ffclose[:, 0 : N_MIN - h] - 1.0) / self.duration
         )
         return out
+
+    def forward_bp_delayed(self, h: int, delay: int = 1, *, keep_exit_clock: bool = False) -> F64:
+        """Yield bp per unit long entering at open[k + delay].
+
+        If ``keep_exit_clock`` is False (default), holds for ``h`` minutes to open[k + delay + h]
+        (else last close before it). If True, exits at the original clock open[k + h].
+        """
+        ent = np.full(self.ffclose.shape, np.nan)
+        ent[:, : N_MIN - delay] = self.open[:, delay:]
+        exit_shift = h if keep_exit_clock else delay + h
+        nxt = np.full(self.ffclose.shape, np.nan)
+        prv = np.full(self.ffclose.shape, np.nan)
+        nxt[:, : N_MIN - exit_shift] = self.open[:, exit_shift:]
+        prv[:, : N_MIN - exit_shift] = self.ffclose[:, exit_shift - 1 : N_MIN - 1]
+        ex = np.where(np.isfinite(nxt), nxt, prv)
+        return 1e4 * (ex / ent - 1.0) / self.duration
 
     def stress_bp(self) -> F64:
         """One tick + USD 2.50 per contract round trip, yield bp per unit, at entry open."""
@@ -2215,8 +2232,636 @@ def make_diagnostics_figure(
     plt.close(fig)
 
 
-def main() -> int:
-    """Execute the full XA-1 pre-registered and exploratory study and write results.json."""
+ROUND2_EXPECTED_OUTCOME = (
+    "Expected outcome stated in advance (before scoring): rejected. Even with larger gaps "
+    "(|z| 3-4), 15-30 minute holds, non-equity leaders (6J, GC, 6E, or causal multi-leader OLS), "
+    "and the lowest-cost-per-bp targets (ZF, UB), minute-bar cross-asset lead-lag catch-up is "
+    "unlikely to reach development desk-net NW t >= 2.5 or remain positive in 2019-2022 "
+    "validation (and cannot reach the desk's Sharpe 2-3 target), because sub-minute arbitrage "
+    "absorbs cross-asset news before the next minute open, higher |z| sharply reduces trade "
+    "count, and the remaining gross edge is mostly own-return mean reversion that weakened in "
+    "2019-2022."
+)
+
+ROUND2_GATE_DEV_T = 2.5
+
+# Pre-declared Round 2 variants (Amendment 1: at most 20 variants, USD 3k DV01 per order only).
+# Declared in code and written to results.json BEFORE any Round 2 scoring.
+ROUND2_VARIANTS: list[dict[str, Any]] = [
+    # Block A: Single non-equity leaders (6J, GC, 6E) on lowest-cost targets (ZF, UB) + GC->ZN
+    {
+        "id": "R2-01",
+        "leader": "6J",
+        "target": "ZF",
+        "L": 15,
+        "h": 15,
+        "z": 3.0,
+        "beta_window": 20,
+        "filter": "all",
+    },
+    {
+        "id": "R2-02",
+        "leader": "6J",
+        "target": "ZF",
+        "L": 15,
+        "h": 15,
+        "z": 3.5,
+        "beta_window": 20,
+        "filter": "all",
+    },
+    {
+        "id": "R2-03",
+        "leader": "6J",
+        "target": "ZF",
+        "L": 15,
+        "h": 15,
+        "z": 4.0,
+        "beta_window": 20,
+        "filter": "all",
+    },
+    {
+        "id": "R2-04",
+        "leader": "6J",
+        "target": "ZF",
+        "L": 15,
+        "h": 30,
+        "z": 3.0,
+        "beta_window": 20,
+        "filter": "all",
+    },
+    {
+        "id": "R2-05",
+        "leader": "6J",
+        "target": "ZF",
+        "L": 30,
+        "h": 30,
+        "z": 3.0,
+        "beta_window": 20,
+        "filter": "all",
+    },
+    {
+        "id": "R2-06",
+        "leader": "6J",
+        "target": "UB",
+        "L": 15,
+        "h": 30,
+        "z": 3.0,
+        "beta_window": 20,
+        "filter": "all",
+    },
+    {
+        "id": "R2-07",
+        "leader": "6J",
+        "target": "UB",
+        "L": 30,
+        "h": 30,
+        "z": 3.5,
+        "beta_window": 20,
+        "filter": "all",
+    },
+    {
+        "id": "R2-08",
+        "leader": "GC",
+        "target": "ZF",
+        "L": 15,
+        "h": 30,
+        "z": 3.0,
+        "beta_window": 20,
+        "filter": "all",
+    },
+    {
+        "id": "R2-09",
+        "leader": "GC",
+        "target": "UB",
+        "L": 15,
+        "h": 30,
+        "z": 3.0,
+        "beta_window": 20,
+        "filter": "all",
+    },
+    {
+        "id": "R2-10",
+        "leader": "GC",
+        "target": "ZN",
+        "L": 15,
+        "h": 30,
+        "z": 3.5,
+        "beta_window": 20,
+        "filter": "all",
+    },
+    {
+        "id": "R2-11",
+        "leader": "6E",
+        "target": "ZF",
+        "L": 15,
+        "h": 30,
+        "z": 3.0,
+        "beta_window": 20,
+        "filter": "all",
+    },
+    {
+        "id": "R2-12",
+        "leader": "6E",
+        "target": "UB",
+        "L": 30,
+        "h": 30,
+        "z": 3.0,
+        "beta_window": 20,
+        "filter": "all",
+    },
+    # Block B: Causal multi-leader Ridge-OLS implied move on ZF and UB
+    {
+        "id": "R2-13",
+        "leader": "FX_GC_OLS3",
+        "target": "ZF",
+        "L": 15,
+        "h": 30,
+        "z": 3.0,
+        "beta_window": 20,
+        "filter": "all",
+    },
+    {
+        "id": "R2-14",
+        "leader": "FX_GC_OLS3",
+        "target": "UB",
+        "L": 15,
+        "h": 30,
+        "z": 3.0,
+        "beta_window": 20,
+        "filter": "all",
+    },
+    {
+        "id": "R2-15",
+        "leader": "ALL6_OLS6",
+        "target": "ZF",
+        "L": 15,
+        "h": 30,
+        "z": 3.5,
+        "beta_window": 20,
+        "filter": "all",
+    },
+    {
+        "id": "R2-16",
+        "leader": "ALL6_OLS6",
+        "target": "UB",
+        "L": 30,
+        "h": 30,
+        "z": 3.5,
+        "beta_window": 20,
+        "filter": "all",
+    },
+    # Block C: Causal beta-smoothing (60d), high-correlation regime, and leader confirmation
+    {
+        "id": "R2-17",
+        "leader": "6J",
+        "target": "ZF",
+        "L": 15,
+        "h": 30,
+        "z": 3.0,
+        "beta_window": 60,
+        "filter": "all",
+    },
+    {
+        "id": "R2-18",
+        "leader": "6J",
+        "target": "UB",
+        "L": 15,
+        "h": 30,
+        "z": 3.5,
+        "beta_window": 60,
+        "filter": "all",
+    },
+    {
+        "id": "R2-19",
+        "leader": "6J",
+        "target": "ZF",
+        "L": 15,
+        "h": 30,
+        "z": 3.0,
+        "beta_window": 20,
+        "filter": "high_corr",
+    },
+    {
+        "id": "R2-20",
+        "leader": "FX_GC_OLS3",
+        "target": "ZF",
+        "L": 15,
+        "h": 30,
+        "z": 3.0,
+        "beta_window": 20,
+        "filter": "leader_confirmed",
+    },
+]
+
+FX_GC_LEADERS = ("6J", "GC", "6E")
+
+
+def _past_ret_from_close(close: F64, lb: int, duration: float | None) -> F64:
+    """Compute causal L-minute return from raw close array (pbps if duration is None else bp)."""
+    ff = pd.DataFrame(close).ffill(axis=1).to_numpy(dtype=np.float64)
+    out = np.full(ff.shape, np.nan)
+    scale = 1e4 if duration is None else 1e4 / duration
+    out[:, lb + 1 :] = scale * (ff[:, lb:-1] / ff[:, : -lb - 1] - 1.0)
+    return out
+
+
+def _round2_signal_arrays(
+    spec: dict[str, Any],
+    leader_closes: dict[str, F64],
+    target_close: F64,
+    target_open: F64,
+    excl: BOOL_ARR,
+) -> tuple[F64, F64, F64, F64, F64 | None]:
+    """Build (pos, z, gap, imp, beta_or_none) strictly causally for a Round 2 variant."""
+    lx = str(spec["leader"])
+    rt = str(spec["target"])
+    lb = int(spec["L"])
+    zmin = float(spec["z"])
+    bwin = int(spec["beta_window"])
+    flt = str(spec["filter"])
+
+    ry = _past_ret_from_close(target_close, lb, DURATION[rt])
+    beta_1d: F64 | None = None
+    corr_1d: F64 | None = None
+    if lx == "FX_GC_OLS3":
+        xs = np.stack([_past_ret_from_close(leader_closes[m], lb, None) for m in FX_GC_LEADERS])
+        imp, _ = multi_leader_ols(xs, ry, lb, excl, window=bwin)
+    elif lx == "ALL6_OLS6":
+        xs = np.stack([_past_ret_from_close(leader_closes[m], lb, None) for m in CROSS_ROOTS])
+        imp, _ = multi_leader_ols(xs, ry, lb, excl, window=bwin)
+    else:
+        rx = _past_ret_from_close(leader_closes[lx], lb, None)
+        beta_1d, corr_1d = rolling_beta_and_corr(rx, ry, lb, excl, window=bwin)
+        imp = beta_1d[:, None] * rx
+
+    gap = imp - ry
+    sd = rolling_gap_sd(gap, excl, window=20)
+    z = gap / sd[:, None]
+
+    cond = (np.abs(z) >= zmin) & np.isfinite(target_open) & np.isfinite(gap)
+    if flt == "high_corr" and corr_1d is not None:
+        abs_c = pd.Series(np.abs(corr_1d))
+        hi_corr = (abs_c > abs_c.shift(1).rolling(60, min_periods=20).median()).to_numpy()
+        cond = cond & hi_corr[:, None]
+    elif flt == "leader_confirmed":
+        cond = cond & np.isfinite(imp) & (np.sign(imp) == np.sign(gap)) & (imp != 0.0)
+
+    pos = np.where(cond, np.sign(gap), 0.0)
+    pos[:, :K0] = 0.0
+    pos[:, K1 + 1 :] = 0.0
+    pos[excl] = 0.0
+    return pos, z, gap, imp, beta_1d
+
+
+def _round2_causal_selfcheck(ctx: StudyContext, spec: dict[str, Any]) -> dict[str, bool]:
+    """Prove causality of the Round 2 pick via future-corruption and truncation tests."""
+    rt = str(spec["target"])
+    rg = ctx.rates[rt]
+    l_closes = {m: ctx.leaders[m].close for m in CROSS_ROOTS}
+    pos_ref, z_ref, _, _, _ = _round2_signal_arrays(spec, l_closes, rg.close, rg.open, ctx.excl)
+
+    corrupt_ok = True
+    trunc_ok = True
+    for d_idx, k_clk in ((400, 150), (1600, 300), (2600, 470)):
+        lc_c = {m: arr.copy() for m, arr in l_closes.items()}
+        for arr in lc_c.values():
+            arr[d_idx, k_clk:] = 9e7
+            arr[d_idx + 1 :, :] = 9e7
+        tc_c = rg.close.copy()
+        tc_c[d_idx, k_clk:] = 9e7
+        tc_c[d_idx + 1 :, :] = 9e7
+        to_c = rg.open.copy()
+        to_c[d_idx, k_clk + 1 :] = 9e7
+        to_c[d_idx + 1 :, :] = 9e7
+        p_c, z_c, _, _, _ = _round2_signal_arrays(spec, lc_c, tc_c, to_c, ctx.excl)
+        corrupt_ok &= bool(
+            np.isclose(z_c[d_idx, k_clk], z_ref[d_idx, k_clk], atol=1e-12, equal_nan=True)
+        )
+        corrupt_ok &= bool(
+            np.isclose(p_c[d_idx, k_clk], pos_ref[d_idx, k_clk], atol=1e-12, equal_nan=True)
+        )
+
+        lc_t = {m: arr[: d_idx + 1].copy() for m, arr in l_closes.items()}
+        for arr in lc_t.values():
+            arr[d_idx, k_clk:] = np.nan
+        tc_t = rg.close[: d_idx + 1].copy()
+        tc_t[d_idx, k_clk:] = np.nan
+        to_t = rg.open[: d_idx + 1].copy()
+        to_t[d_idx, k_clk + 1 :] = np.nan
+        p_t, z_t, _, _, _ = _round2_signal_arrays(spec, lc_t, tc_t, to_t, ctx.excl[: d_idx + 1])
+        trunc_ok &= bool(
+            np.isclose(z_t[d_idx, k_clk], z_ref[d_idx, k_clk], atol=1e-12, equal_nan=True)
+        )
+        trunc_ok &= bool(
+            np.isclose(p_t[d_idx, k_clk], pos_ref[d_idx, k_clk], atol=1e-12, equal_nan=True)
+        )
+
+    res = {
+        "corruption_passed": corrupt_ok,
+        "truncation_passed": trunc_ok,
+        "all_passed": corrupt_ok and trunc_ok,
+    }
+    if not res["all_passed"]:
+        msg = f"Round 2 causality self-check failed: {res}"
+        raise RuntimeError(msg)
+    return res
+
+
+def _format_round2_window(
+    desk_st: dict[str, float],
+    gross_st: dict[str, float],
+    stress_st: dict[str, float],
+) -> dict[str, Any]:
+    """Pack required Round 2 window metrics with exact schema keys."""
+    return {
+        "n_days": int(desk_st["n_days"]),
+        "n_trades": int(desk_st["n_trades"]),
+        "trades_per_day": float(desk_st["trades_per_day"]),
+        "mean_net_per_trade_bp": float(desk_st["mean_net_per_trade_bp"]),
+        "hit_rate": float(desk_st["hit_rate"]),
+        "daily_net_bp": float(desk_st["daily_net_bp"]),
+        "nw_t": float(desk_st["nw_t"]),
+        "sharpe_annual": float(desk_st["sharpe_annual"]),
+        "usd_per_day": float(desk_st["usd_per_day_3k"]),
+        "daily_gross_bp": float(gross_st["daily_net_bp"]),
+        "mean_gross_per_trade_bp": float(gross_st["mean_net_per_trade_bp"]),
+        "gross_nw_t": float(gross_st["nw_t"]),
+        "stress_daily_net_bp": float(stress_st["daily_net_bp"]),
+        "stress_nw_t": float(stress_st["nw_t"]),
+        "stress_usd_per_day": float(stress_st["usd_per_day_3k"]),
+    }
+
+
+ROUND2_GATE_RULE = "development desk-net daily NW t >= 2.5 and validation desk-net daily_net_bp > 0"
+
+
+def _score_round2_dev(
+    ctx: StudyContext,
+) -> tuple[
+    list[dict[str, Any]],
+    list[F64],
+    list[float],
+    list[tuple[F64, F64, F64 | None]],
+]:
+    """Score all pre-declared Round 2 variants strictly on the development window."""
+    l_closes = {m: ctx.leaders[m].close for m in CROSS_ROOTS}
+    dev_m = ctx.dev_mask
+    summaries: list[dict[str, Any]] = []
+    dev_daily_list: list[F64] = []
+    dev_pvals: list[float] = []
+    dev_srs: list[float] = []
+    cache: list[tuple[F64, F64, F64 | None]] = []
+
+    for spec in ROUND2_VARIANTS:
+        rt = str(spec["target"])
+        h = int(spec["h"])
+        rg = ctx.rates[rt]
+        c_rt = ctx.cost_tbl[rt].round_trip_bp(SIZE_K)
+        fw = rg.forward_bp(h)
+        st = rg.stress_bp()
+        pos, _z, _gap, imp, beta_1d = _round2_signal_arrays(
+            spec, l_closes, rg.close, rg.open, ctx.excl
+        )
+        tk_d = simulate_one_at_a_time(pos[dev_m], h)
+        gr_d = tk_d * fw[dev_m]
+        nt_d = gr_d - np.abs(tk_d) * c_rt
+        st_d = gr_d - np.abs(tk_d) * st[dev_m]
+        ok_d = (tk_d != 0) & np.isfinite(nt_d)
+        dn_d = np.where(ok_d, nt_d, 0.0).sum(axis=1)
+        dg_d = np.where(ok_d, gr_d, 0.0).sum(axis=1)
+        ds_d = np.where(ok_d, st_d, 0.0).sum(axis=1)
+        st_desk = summarize_window(dn_d, nt_d[ok_d])
+        st_gross = summarize_window(dg_d, gr_d[ok_d])
+        st_stress = summarize_window(ds_d, st_d[ok_d])
+        t_dev = float(st_desk["nw_t"])
+        p_one = float(1.0 - stats.norm.cdf(t_dev)) if np.isfinite(t_dev) else 1.0
+
+        dev_daily_list.append(dn_d)
+        dev_pvals.append(p_one)
+        dev_srs.append(daily_sharpe_obs(dn_d))
+        cache.append((pos, imp, beta_1d))
+        summaries.append(
+            {
+                "spec": spec,
+                "development": _format_round2_window(st_desk, st_gross, st_stress),
+                "p_one_sided_dev": p_one,
+            }
+        )
+
+    for rec, hp in zip(summaries, holm(dev_pvals), strict=True):
+        rec["holm_p_20"] = hp
+    return summaries, dev_daily_list, dev_srs, cache
+
+
+def _round2_pick_sensitivities(
+    ctx: StudyContext,
+    pick_spec: dict[str, Any],
+    pick_pos: F64,
+    pick_imp: F64,
+) -> dict[str, Any]:
+    """Compute 1m-later entry, exact-minute marks, beta=0 contrast, and leader-only checks."""
+    rt_p = str(pick_spec["target"])
+    lb_p = int(pick_spec["L"])
+    h_p = int(pick_spec["h"])
+    z_p = float(pick_spec["z"])
+    rg_p = ctx.rates[rt_p]
+    c_p = ctx.cost_tbl[rt_p].round_trip_bp(SIZE_K)
+    fw_p = rg_p.forward_bp(h_p)
+
+    r_exact = evaluate_positions(pick_pos, rg_p.exact_minute_forward_bp(h_p), c_p, h_p, ctx=ctx)
+
+    open_p1 = np.zeros_like(rg_p.open, dtype=bool)
+    open_p1[:, :-1] = np.isfinite(rg_p.open[:, 1:])
+    pos_late = np.where(open_p1, pick_pos, 0.0)
+    r_late_shift = evaluate_positions(
+        pos_late,
+        rg_p.forward_bp_delayed(h_p, delay=1, keep_exit_clock=False),
+        c_p,
+        h_p + 1,
+        ctx=ctx,
+    )
+    r_late_same_exit = evaluate_positions(
+        pos_late, rg_p.forward_bp_delayed(h_p, delay=1, keep_exit_clock=True), c_p, h_p, ctx=ctx
+    )
+
+    g0 = -rg_p.past_bp(lb_p)
+    z0 = g0 / rolling_gap_sd(g0, ctx.excl, window=20)[:, None]
+    pos_b0 = np.where((np.abs(z0) >= z_p) & np.isfinite(rg_p.open), np.sign(g0), 0.0)
+    pos_b0[:, :K0] = 0.0
+    pos_b0[:, K1 + 1 :] = 0.0
+    pos_b0[ctx.excl] = 0.0
+    r_b0 = evaluate_positions(pos_b0, fw_p, c_p, h_p, ctx=ctx)
+
+    z_imp = pick_imp / rolling_gap_sd(pick_imp, ctx.excl, window=20)[:, None]
+    pos_imp = np.where((np.abs(z_imp) >= z_p) & np.isfinite(rg_p.open), np.sign(pick_imp), 0.0)
+    pos_imp[:, :K0] = 0.0
+    pos_imp[:, K1 + 1 :] = 0.0
+    pos_imp[ctx.excl] = 0.0
+    r_imp = evaluate_positions(pos_imp, fw_p, c_p, h_p, ctx=ctx)
+
+    return {
+        "exact": r_exact,
+        "late_shift": r_late_shift,
+        "late_same_exit": r_late_same_exit,
+        "beta_zero": r_b0,
+        "leader_only": r_imp,
+    }
+
+
+def _round2_conclusion(
+    pick_spec: dict[str, Any],
+    dev_pkg: dict[str, Any],
+    val_pkg: dict[str, Any],
+    *,
+    passes_gate: bool,
+) -> str:
+    """Format the one-paragraph Round 2 conclusion string."""
+    rt_p = str(pick_spec["target"])
+    lb_p = int(pick_spec["L"])
+    h_p = int(pick_spec["h"])
+    z_p = float(pick_spec["z"])
+    verdict_word = "PASSES" if passes_gate else "FAILS"
+    rec_text = (
+        "Final recommendation: advance this pick to the one-time holdout check (note whether it "
+        "clears the desk's Sharpe 2-3 target)."
+        if passes_gate
+        else "Final recommendation: reject XA-1 and do not run the holdout."
+    )
+    return (
+        f"Across 20 pre-declared Amendment-1 variants targeting larger gaps (|z| 3.0-4.0), "
+        f"15-30 minute holds, non-equity and multi-leader OLS signals, and the lowest-cost-per-bp "
+        f"targets (ZF, UB, plus GC->ZN), the development-selected pick is {pick_spec['id']} "
+        f"({pick_spec['leader']} -> {rt_p}, L={lb_p}, h={h_p}, |z|>={z_p}, "
+        f"beta_window={pick_spec['beta_window']}d, filter={pick_spec['filter']}). "
+        f"At the decision size of USD 3k DV01 per order, it earns {dev_pkg['daily_net_bp']:+.4f} "
+        f"bp/day (USD {dev_pkg['usd_per_day']:+.0f}/day, NW t = {dev_pkg['nw_t']:+.2f}, annual "
+        f"Sharpe {dev_pkg['sharpe_annual']:+.2f}, {dev_pkg['trades_per_day']:.2f} trades/day) in "
+        f"development and {val_pkg['daily_net_bp']:+.4f} bp/day "
+        f"(USD {val_pkg['usd_per_day']:+.0f}/day, NW t = {val_pkg['nw_t']:+.2f}, annual Sharpe "
+        f"{val_pkg['sharpe_annual']:+.2f}, {val_pkg['trades_per_day']:.2f} trades/day) in "
+        f"validation; under the one-tick stress it earns {dev_pkg['stress_daily_net_bp']:+.4f} "
+        f"bp/day in development and {val_pkg['stress_daily_net_bp']:+.4f} bp/day in validation. "
+        f"It {verdict_word} the Round 2 holdout gate (dev NW t >= 2.5 and val net > 0) and falls "
+        f"well short of the desk's Sharpe 2-3 target. {rec_text}"
+    )
+
+
+def run_round2(ctx: StudyContext) -> tuple[dict[str, Any], dict[str, Any]]:
+    """Score the pre-declared Round 2 variants on dev only, then evaluate the pick fully."""
+    if len(ROUND2_VARIANTS) > 20:
+        msg = f"Amendment 1 allows at most 20 variants; got {len(ROUND2_VARIANTS)}"
+        raise ValueError(msg)
+
+    dev_m, val_m = ctx.dev_mask, ctx.val_mask
+    summaries, dev_daily_list, dev_srs, cache = _score_round2_dev(ctx)
+
+    best_idx = int(
+        np.argmax(
+            [
+                s["development"]["nw_t"] if np.isfinite(s["development"]["nw_t"]) else -1e9
+                for s in summaries
+            ]
+        )
+    )
+    pick_spec = ROUND2_VARIANTS[best_idx]
+    pick_pos, pick_imp, pick_beta = cache[best_idx]
+    rt_p = str(pick_spec["target"])
+    h_p = int(pick_spec["h"])
+    rg_p = ctx.rates[rt_p]
+    c_p = ctx.cost_tbl[rt_p].round_trip_bp(SIZE_K)
+    fw_p = rg_p.forward_bp(h_p)
+
+    r_desk = evaluate_positions(pick_pos, fw_p, c_p, h_p, ctx=ctx)
+    r_stress = evaluate_positions(pick_pos, fw_p, rg_p.stress_bp(), h_p, ctx=ctx)
+    sens = _round2_pick_sensitivities(ctx, pick_spec, pick_pos, pick_imp)
+
+    dev_pkg = _format_round2_window(
+        r_desk["stats"]["development"],
+        r_desk["gross_stats"]["development"],
+        r_stress["stats"]["development"],
+    )
+    val_pkg = _format_round2_window(
+        r_desk["stats"]["validation"],
+        r_desk["gross_stats"]["validation"],
+        r_stress["stats"]["validation"],
+    )
+    passes_gate = bool(
+        np.isfinite(dev_pkg["nw_t"])
+        and dev_pkg["nw_t"] >= ROUND2_GATE_DEV_T
+        and np.isfinite(val_pkg["daily_net_bp"])
+        and val_pkg["daily_net_bp"] > 0.0
+    )
+
+    var_sr_20 = float(np.var(dev_srs, ddof=1)) if len(dev_srs) > 1 else math.nan
+    dsr_20 = deflated_sharpe(dev_daily_list[best_idx], len(ROUND2_VARIANTS), var_sr_20)
+    r2_check = _round2_causal_selfcheck(ctx, pick_spec)
+
+    # Multi-size desk view goes ONLY to desk_view_private.json
+    ok_p = r_desk["ok"]
+    private_dv = desk_view_single(
+        rt_p,
+        r_desk["gross_tr"][dev_m][ok_p[dev_m]],
+        r_desk["gross_tr"][val_m][ok_p[val_m]],
+        day_gross_dev=r_desk["day_gross"][dev_m],
+        day_trades_dev=ok_p[dev_m].sum(axis=1).astype(np.float64),
+        ctx=ctx,
+    )
+    r_b0 = sens["beta_zero"]
+    r_imp = sens["leader_only"]
+
+    round2_out: dict[str, Any] = {
+        "spec": pick_spec,
+        "variants_declared": ROUND2_VARIANTS,
+        "n_variants": len(ROUND2_VARIANTS),
+        "expected_outcome_before_scoring": ROUND2_EXPECTED_OUTCOME,
+        "selection_rule": "highest development desk-net daily NW t at USD 3k DV01 per order",
+        "gate_rule": ROUND2_GATE_RULE,
+        "causal_selfcheck": r2_check,
+        "development": dev_pkg,
+        "validation": val_pkg,
+        "concentration": r_desk["concentration"],
+        "one_minute_later_entry": {
+            "shifted_hold_h": {
+                "development": sens["late_shift"]["stats"]["development"],
+                "validation": sens["late_shift"]["stats"]["validation"],
+            },
+            "same_exit_clock": {
+                "development": sens["late_same_exit"]["stats"]["development"],
+                "validation": sens["late_same_exit"]["stats"]["validation"],
+            },
+        },
+        "exact_minute_marks_desk": sens["exact"]["stats"],
+        "beta_zero_contrast": {
+            "desk": r_b0["stats"],
+            "gross": r_b0["gross_stats"],
+            "paired_pick_minus_beta0_net": {
+                "development": paired_diff_stats(r_desk["day_net"][dev_m], r_b0["day_net"][dev_m]),
+                "validation": paired_diff_stats(r_desk["day_net"][val_m], r_b0["day_net"][val_m]),
+            },
+        },
+        "leader_only_diagnostic": {
+            "desk": r_imp["stats"],
+            "gross": r_imp["gross_stats"],
+        },
+        "by_year": by_year_table(
+            ctx.days, r_desk["day_net"], r_desk["day_gross"], r_desk["ok"], pick_beta
+        ),
+        "multiple_testing": {
+            "n_variants_declared": len(ROUND2_VARIANTS),
+            "pick_p_one_sided_dev": summaries[best_idx]["p_one_sided_dev"],
+            "pick_holm_p_20": summaries[best_idx]["holm_p_20"],
+            "cross_sectional_daily_sr_var_20": var_sr_20,
+            "pick_deflated_sharpe_20": dsr_20,
+        },
+        "all_variants_development": summaries,
+        "passes_gate": passes_gate,
+        "conclusion": _round2_conclusion(pick_spec, dev_pkg, val_pkg, passes_gate=passes_gate),
+    }
+    return round2_out, {"round2_pick": {"spec": pick_spec, "desk_view": private_dv}}
+
+
+def _build_context() -> StudyContext:
+    """Load XA-1 extract, calendars, and desk cost table into a shared StudyContext."""
     cost_tbl = desk_cost.load(xa1.study_dir() / "desk_cost.toml")
     rolls = pd.read_parquet(xa1.study_dir() / "rolls.parquet")
     instruments = pd.read_parquet(xa1.study_dir() / "instruments.parquet")
@@ -2225,8 +2870,117 @@ def main() -> int:
     excl = make_fomc_exclusion(days, cal["fomc_scheduled"])
     rates = {r: RateGrid(r, days, rolls, instruments) for r in RATES_ROOTS}
     leaders = {x: LeaderGrid(x, days) for x in CROSS_ROOTS}
-    ctx = StudyContext(days, excl, cal, cost_tbl, rates, leaders)
+    return StudyContext(days, excl, cal, cost_tbl, rates, leaders)
 
+
+def _strip_public_desk_views(results: dict[str, Any]) -> dict[str, Any]:
+    """Extract multi-size desk_view blocks from public results into a private dict."""
+    private: dict[str, Any] = {}
+    if isinstance(results.get("desk_view"), dict) and "note" not in results["desk_view"]:
+        private["round1_family"] = results["desk_view"]
+        results["desk_view"] = {
+            "note": (
+                "Multi-size desk views stored only in desk_view_private.json; "
+                "public results report USD 3k DV01 per order only."
+            )
+        }
+    exp = results.get("exploratory")
+    if isinstance(exp, dict):
+        exp_priv: dict[str, Any] = {}
+        for key in ("best_overall", "best_continuous_intraday", "best_continuous_leader_only"):
+            block = exp.get(key)
+            if isinstance(block, dict) and isinstance(block.get("results"), dict):
+                dv_b = block["results"].pop("desk_view", None)
+                if dv_b is not None:
+                    exp_priv[key] = dv_b
+        if exp_priv:
+            private["round1_exploratory"] = exp_priv
+    return private
+
+
+def declare_round2_in_results() -> int:
+    """Write pre-declared Round 2 variants into results.json BEFORE any scoring."""
+    res_path = HERE / "results.json"
+    results = json.loads(res_path.read_text()) if res_path.is_file() else {}
+    results["round2_followup"] = {
+        "status": "declared_before_scoring",
+        "variants_declared": ROUND2_VARIANTS,
+        "n_variants": len(ROUND2_VARIANTS),
+        "expected_outcome_before_scoring": ROUND2_EXPECTED_OUTCOME,
+        "selection_rule": "highest development desk-net daily NW t at USD 3k DV01 per order",
+        "gate_rule": ROUND2_GATE_RULE,
+    }
+    res_path.write_text(json.dumps(results, indent=1, default=float) + "\n")
+    print(json.dumps({"declared_round2_variants": len(ROUND2_VARIANTS)}))
+    return 0
+
+
+def run_round2_only() -> int:
+    """Score the pre-declared Round 2 variants and update results.json + desk_view_private.json."""
+    res_path = HERE / "results.json"
+    priv_path = HERE / "desk_view_private.json"
+    results = json.loads(res_path.read_text())
+    existing_priv = json.loads(priv_path.read_text()) if priv_path.is_file() else {}
+    stripped = _strip_public_desk_views(results)
+    existing_priv.update(stripped)
+
+    ctx = _build_context()
+    r2_out, r2_priv = run_round2(ctx)
+    results["round2_followup"] = r2_out
+    brk = results.get("n_variants_breakdown")
+    if isinstance(brk, dict):
+        base_script = (
+            int(brk.get("h1_contrasts_placebo_sensitivities", 0))
+            + int(brk.get("prereg_family_cells", 0))
+            + int(brk.get("prereg_conditioners", 0))
+            + int(brk.get("exploratory_in_script", 0))
+        )
+        prior_probes = int(brk.get("prior_dev_only_probes", 0))
+        brk["round2_declared"] = len(ROUND2_VARIANTS)
+        brk["total_in_script"] = base_script + len(ROUND2_VARIANTS)
+        brk["total_cumulative"] = base_script + len(ROUND2_VARIANTS) + prior_probes
+        results["n_variants_evaluated"] = brk["total_cumulative"]
+    existing_priv.update(r2_priv)
+
+    res_path.write_text(json.dumps(results, indent=1, default=float) + "\n")
+    priv_path.write_text(json.dumps(existing_priv, indent=1, default=float) + "\n")
+    print(
+        json.dumps(
+            {
+                "spec": r2_out["spec"],
+                "n_variants": r2_out["n_variants"],
+                "causal_selfcheck": r2_out["causal_selfcheck"],
+                "development": r2_out["development"],
+                "validation": r2_out["validation"],
+                "passes_gate": r2_out["passes_gate"],
+            },
+            indent=1,
+            default=float,
+        )
+    )
+    return 0
+
+
+def main() -> int:
+    """Execute the XA-1 study (full, --declare-round2, or --run-round2)."""
+    parser = argparse.ArgumentParser(description="XA-1 study (Gemini)")
+    parser.add_argument(
+        "--declare-round2",
+        action="store_true",
+        help="Write pre-declared Round 2 variants into results.json before scoring.",
+    )
+    parser.add_argument(
+        "--run-round2",
+        action="store_true",
+        help="Score the pre-declared Round 2 variants and update results.json.",
+    )
+    args = parser.parse_args()
+    if args.declare_round2:
+        return declare_round2_in_results()
+    if args.run_round2:
+        return run_round2_only()
+
+    ctx = _build_context()
     audit = run_data_audit(ctx)
     check = causal_selfcheck(ctx)
     h1_block, h1_desk, h1_beta, h1_series = run_h1_block(ctx)
@@ -2254,7 +3008,9 @@ def main() -> int:
 
     exploratory = run_exploratory(ctx, prereg_srs)
     exp_series: dict[str, F64] = exploratory.pop("_series")
-    make_diagnostics_figure(days, h1_beta, h1_series, exp_series, HERE / "xa1_diagnostics.png")
+    make_diagnostics_figure(ctx.days, h1_beta, h1_series, exp_series, HERE / "xa1_diagnostics.png")
+
+    r2_out, r2_priv = run_round2(ctx)
 
     kd = h1_block["h1"]["desk"]["development"]
     kv = h1_block["h1"]["desk"]["validation"]
@@ -2287,43 +3043,38 @@ def main() -> int:
         "desk_view": dv,
         "kill_criteria": kill,
         "exploratory": exploratory,
-        "n_variants_evaluated": n_total_cumulative,
+        "round2_followup": r2_out,
+        "n_variants_evaluated": n_total_cumulative + len(ROUND2_VARIANTS),
         "n_variants_breakdown": {
             "h1_contrasts_placebo_sensitivities": n_h1_block,
             "prereg_family_cells": int(fam["n_cells"]),
             "prereg_conditioners": len(c_dict),
             "exploratory_in_script": n_exp_script,
-            "total_in_script": n_total_script,
+            "round2_declared": len(ROUND2_VARIANTS),
+            "total_in_script": n_total_script + len(ROUND2_VARIANTS),
             "prior_dev_only_probes": PRIOR_DEV_PROBE_VARIANTS,
-            "total_cumulative": n_total_cumulative,
+            "total_cumulative": n_total_cumulative + len(ROUND2_VARIANTS),
         },
     }
+    priv_all = _strip_public_desk_views(results)
+    priv_all.update(r2_priv)
     (HERE / "results.json").write_text(json.dumps(results, indent=1, default=float) + "\n")
+    (HERE / "desk_view_private.json").write_text(
+        json.dumps(priv_all, indent=1, default=float) + "\n"
+    )
 
     print(
         json.dumps(
             {
                 "causal_selfcheck": check["all_passed"],
+                "round2_causal_selfcheck": r2_out["causal_selfcheck"]["all_passed"],
                 "h1_dev": kd,
                 "h1_val": kv,
                 "kill": kill,
-                "family_pos_dev_and_val": fam["n_positive_dev_and_val"],
-                "family_best": {
-                    k: fam["best_cell"][k] for k in ("leader", "target", "L", "h", "z", "holm_p")
-                },
-                "exploratory_best_overall": {
-                    "spec": exploratory["best_overall"]["specification"],
-                    "dev": exploratory["best_overall"]["results"]["desk"]["development"],
-                    "val": exploratory["best_overall"]["results"]["desk"]["validation"],
-                },
-                "exploratory_best_cont": {
-                    "spec": exploratory["best_continuous_intraday"]["specification"],
-                    "dev": exploratory["best_continuous_intraday"]["results"]["desk"][
-                        "development"
-                    ],
-                    "val": exploratory["best_continuous_intraday"]["results"]["desk"]["validation"],
-                },
-                "n_variants_evaluated": n_total_cumulative,
+                "round2_pick": r2_out["spec"],
+                "round2_dev": r2_out["development"],
+                "round2_val": r2_out["validation"],
+                "round2_passes_gate": r2_out["passes_gate"],
             },
             indent=1,
             default=float,

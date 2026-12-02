@@ -1935,10 +1935,23 @@ def main() -> int:  # noqa: PLR0915
     # 9. Counted exploratory search (105 variants; development selection -> validation confirmed)
     exploratory = run_exploratory_grid(grids, costs)
     exp_series = exploratory.pop("best_daily_series")
+    exp_desk_view = exploratory["best"].pop("desk_view", None)
     diag = cross_window_diagnostics(grids)
     fig_path = save_figure(zn, h1_out, h2_out, exp_series)
 
+    # Confidentiality: multi-size P&L lives ONLY in desk_view_private.json, never in results.json.
+    priv_path = HERE / "desk_view_private.json"
+    priv_existing = json.loads(priv_path.read_text()) if priv_path.is_file() else {}
+    priv_existing["round1_desk_view_positive_cells"] = desk_view_pos
+    if exp_desk_view is not None:
+        priv_existing["round1_exploratory_best_desk_view"] = exp_desk_view
+    priv_path.write_text(json.dumps(priv_existing, indent=1, default=str) + "\n")
+
     n_total_variants = len(family_cells) + 5 + 2 + int(exploratory["n_variants"])
+    out_path = HERE / "results.json"
+    prev_round2 = (
+        json.loads(out_path.read_text()).get("round2_followup") if out_path.is_file() else None
+    )
     results: dict[str, Any] = {
         "study": "SEAS-2",
         "researcher": "gemini",
@@ -1961,12 +1974,12 @@ def main() -> int:  # noqa: PLR0915
         },
         "conditioners": cond_res,
         "kill_criteria": kills,
-        "desk_view_positive_cells": desk_view_pos,
         "exploratory": exploratory,
         "n_variants_evaluated": n_total_variants,
     }
+    if prev_round2 is not None:
+        results["round2_followup"] = prev_round2
 
-    out_path = HERE / "results.json"
     out_path.write_text(json.dumps(results, indent=1, default=str) + "\n")
 
     # Concise stdout summary (never prints raw prices or desk_cost parameters)

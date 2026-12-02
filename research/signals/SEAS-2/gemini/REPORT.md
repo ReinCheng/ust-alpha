@@ -1,8 +1,62 @@
 # SEAS-2 · Time-of-Day Drift Across the 23-Hour CME Session (Gemini)
 
+## Round 2
+
+**Final Verdict: `REJECT` (`passes_gate: false`) — close SEAS-2 without spending the 2023–2026 holdout.**
+
+Following Amendment 1 ([`README.md`](../README.md)) and the round-1 review ([`review_r1.md`](../review_r1.md)), Round 2 tested a narrow follow-up strictly limited to the Globex reopen (`18:00–19:00` NY) at the decision size of **USD 3k DV01 per order**. Expected outcome stated in advance: **`rejected`**.
+
+### Pre-declared variants (declared in [`round2.py`](round2.py) and written to [`results.json`](results.json) before scoring)
+
+We declared `10` variants inside Amendment 1's exact grid (contract in `{ZN, ZF, UB}`, entry `18:00` or `18:05` NY, hold `30`, `45`, or `60` minutes, unconditional or conditioned on the previous full session's `15:00–17:00` NY move `r_post15` measured causally in today's traded contract without splicing across rolls or crossing the `17:00–18:00` halt). Causal corruption self-checks pass (`all_passed: true`: corrupting all validation bars leaves the development pick and t-statistic unchanged; corrupting session `t` bars leaves `r_post15[t]` unchanged).
+
+| # | Variant ID | Spec (`contract`, `entry->exit`, `condition`) | Dev trades | Dev desk bp/d (NW t; SR) | Dev stress bp/d | Val trades | Val desk bp/d (NW t; SR) | Val stress bp/d |
+|---:|---|---|---:|---:|---:|---:|---:|---:|
+| 1 | `R2_ZN_1800_60m_uncond` | `ZN`, `18:00->19:00`, long uncond | 1,606 | −0.0077 (−0.48; −0.19) | −0.1514 | 991 | +0.0393 (+1.36; +0.69) | −0.1306 |
+| 2 | `R2_ZF_1800_60m_uncond` | `ZF`, `18:00->19:00`, long uncond | 1,606 | −0.0201 (−1.20; −0.47) | −0.1625 | 991 | +0.0454 (+1.44; +0.74) | −0.1261 |
+| 3 | `R2_UB_1800_60m_uncond` | `UB`, `18:00->19:00`, long uncond | 1,237 | −0.0214 (−1.99; −0.68) | −0.0638 | 981 | +0.0500 (+1.21; +0.74) | −0.0025 |
+| 4 | `R2_UB_1800_30m_uncond` | `UB`, `18:00->18:30`, long uncond | 1,237 | −0.0390 (−4.04; −1.42) | −0.0814 | 981 | +0.0258 (+0.83; +0.46) | −0.0267 |
+| 5 | `R2_UB_1805_45m_uncond` | `UB`, `18:05->18:50`, long uncond | 1,445 | −0.0139 (−1.74; −0.66) | −0.0638 | 991 | −0.0263 (−1.09; −0.59) | −0.0793 |
+| **6** | **`R2_ZN_1800_60m_post15_neg`** | **`ZN`, `18:00->19:00`, long iff `r_post15 < 0`** | **773** | **+0.0149 (+1.41; +0.55)** | **−0.0543** | **477** | **+0.0771 (+3.76; +1.93)** | **−0.0044** |
+| 7 | `R2_UB_1800_60m_post15_neg` | `UB`, `18:00->19:00`, long iff `r_post15 < 0` | 577 | −0.0062 (−0.85; −0.31) | −0.0261 | 458 | +0.0981 (+4.43; +2.11) | +0.0739 |
+| 8 | `R2_ZN_1800_60m_post15_le_m1bp` | `ZN`, `18:00->19:00`, long iff `r_post15 <= -1 bp` | 240 | +0.0035 (+0.51; +0.20) | −0.0181 | 166 | +0.0466 (+3.10; +1.47) | +0.0177 |
+| 9 | `R2_UB_1800_60m_post15_le_m1bp` | `UB`, `18:00->19:00`, long iff `r_post15 <= -1 bp` | 190 | +0.0023 (+0.47; +0.17) | −0.0042 | 184 | +0.0756 (+3.77; +1.78) | +0.0657 |
+| 10 | `R2_ZN_1800_30m_post15_rev` | `ZN`, `18:00->18:30`, `-sign(r_post15)` | 1,458 | −0.0187 (−1.45; −0.54) | −0.1491 | 913 | +0.0618 (+2.51; +1.27) | −0.0947 |
+
+### Development pick (`R2_ZN_1800_60m_post15_neg`) and holdout gate
+
+Selected strictly by highest development desk-net daily Newey–West t: **`R2_ZN_1800_60m_post15_neg`** (`ZN` long `18:00->19:00` NY iff previous full session's `15:00->17:00` return `< 0 bp`).
+
+| Window / entry check | Days | Trades (t/d) | Gross daily bp (t; SR) | Desk net daily bp (per trade) | Desk NW t (hit; SR) | Desk USD/day (3k) | Stress daily bp (t; SR; USD/d) |
+|---|---:|---:|---|---:|---|---:|---|
+| **Development** (`18:00->19:00`) | 1,926 | 773 (0.401) | +0.0367 (+3.44; +1.35) | **+0.0149** (+0.0372) | **+1.41** (50.5%; **+0.55**) | **+45** | **−0.0543** (−5.08; −1.98; −163) |
+| **Validation** (`18:00->19:00`) | 991 | 477 (0.481) | +0.1033 (+4.98; +2.57) | **+0.0771** (+0.1602) | **+3.76** (57.9%; **+1.93**) | **+231** | **−0.0044** (−0.22; −0.11; −13) |
+| **1m-later entry** (`18:01->19:00`) Dev | 1,926 | 773 (0.401) | +0.0392 (+4.23; +1.67) | +0.0174 (+0.0433) | +1.90 (49.4%; +0.74) | +52 | −0.0518 (−5.59; −2.19; −156) |
+| **1m-later entry** (`18:01->19:00`) Val | 991 | 477 (0.481) | +0.0617 (+2.88; +1.49) | **+0.0355** (+0.0738) | **+1.67** (51.4%; **+0.86**) | **+107** | **−0.0460** (−2.19; −1.11; −138) |
+| **1m-later, same hold** (`18:01->19:01`) Dev | 1,926 | 773 (0.401) | +0.0397 (+4.16; +1.63) | +0.0179 (+0.0445) | +1.89 (49.4%; +0.74) | +54 | −0.0514 (−5.38; −2.10; −154) |
+| **1m-later, same hold** (`18:01->19:01`) Val | 991 | 477 (0.481) | +0.0559 (+2.65; +1.37) | **+0.0297** (+0.0618) | **+1.42** (51.4%; **+0.73**) | **+89** | **−0.0518** (−2.50; −1.27; −155) |
+| Exact-minute bars only Dev | 1,926 | 635 (0.330) | +0.0223 (+2.22; +0.85) | +0.0044 (+0.0132) | +0.44 (48.5%; +0.17) | +13 | −0.0526 (−5.14; −1.98; −158) |
+| Exact-minute bars only Val | 991 | 435 (0.439) | +0.0962 (+4.71; +2.42) | +0.0724 (+0.1649) | +3.58 (57.2%; +1.83) | +217 | −0.0021 (−0.10; −0.05; −6) |
+
+- **Holdout gate (`dev desk-net NW t >= 2.5` AND `val desk-net > 0`)**: **FAILS (`passes_gate: false`)**. Development desk-net NW t is **`+1.41`** (`< 2.5`), and not a single one of the 10 pre-declared variants exceeds development `t = 1.41`.
+- **Concentration lines (desk net, yield bp/day)**:
+  - **Development**: median `0.0000`, 5% winsorised mean `+0.0077 (t = +1.26)`, largest `|day|` `+4.069 (2015-06-29)`, mean without it `+0.0128 (t = +1.24)`, LOO t range `[+1.24, +1.59]`.
+  - **Validation**: median `0.0000`, 5% winsorised mean `+0.0703 (t = +5.47)`, largest `|day|` `+9.257 (2020-03-09)`, mean without it `+0.0678 (t = +3.41)`, LOO t range `[+3.41, +4.01]`.
+- **By year (`R2_ZN_1800_60m_post15_neg`, desk net bp/day, USD/day at 3k, stress bp/day)**:
+  - Development: `2010` (`0` trades — pre-`2011-10-03` `18:30` Globex open), `2011` (`29` tr, `+0.0185 bp, t +0.84, SR +1.00, +$55/d`, stress `-0.0019`), `2012` (`113` tr, `-0.0150 bp, t -0.49, SR -0.53, -$45/d`, stress `-0.1010`), `2013` (`98` tr, `-0.0824 bp, t -2.28, SR -2.61, -$247/d`, stress `-0.1640`), `2014` (`92` tr, `+0.0207 bp, t +0.82, SR +0.87, +$62/d`, stress `-0.0592`), `2015` (`109` tr, `+0.0302 bp, t +0.79, SR +0.91, +$91/d`, stress `-0.0536`), `2016` (`107` tr, `+0.0330 bp, t +1.21, SR +1.28, +$99/d`, stress `-0.0406`), `2017` (`107` tr, `+0.0595 bp, t +1.79, SR +1.82, +$178/d`, stress `-0.0191`), `2018` (`118` tr, `+0.0487 bp, t +1.78, SR +1.79, +$146/d`, stress `-0.0466`). Every single development year is negative at one-tick stress.
+  - Validation: `2019` (`126` tr, `+0.0771 bp, t +2.73, SR +2.90, +$231/d`, stress `-0.0107`), `2020` (`128` tr, `+0.1080 bp, t +2.31, SR +2.01, +$324/d`, stress `+0.0265`), `2021` (`113` tr, `+0.0239 bp, t +0.78, SR +0.84, +$72/d`, stress `-0.0498`), `2022` (`110` tr, `+0.1001 bp, t +1.97, SR +2.24, +$300/d`, stress `+0.0170`).
+
+### Round 2 conclusion
+
+Conditioning the `18:00–19:00` Globex reopen long on a negative previous-session `15:00–17:00` move is the only variant structure that turns positive at desk cost in development, but it still fails the Amendment 1 gate decisively (`dev NW t = +1.41 < 2.5`, `SR = +0.55`, `USD +45/day`) and loses under one-tick stress in **both** windows (`dev -0.0543 bp/day, t = -5.08`; `val -0.0044 bp/day, t = -0.22`). Although the in-bar validation headline looks superficially stronger (`+0.0771 bp/day, t = +3.76, SR = +1.93, USD +231/day`), delaying entry by a single minute to `18:01` destroys more than half of the validation net edge (`+0.0355 bp/day, t = +1.67, SR = +0.86, USD +107/day`, stress `-0.0460 bp/day, t = -2.19`; and the `18:05` entry variant `R2_UB_1805_45m_uncond` loses money in both windows). That first-minute cliff (`+0.0416 bp/day`, or `+0.086 bp/trade` inside `18:00->18:01` alone) shows the validation spike is dominated by opening-print microstructure bounce at the thinnest minute of the 23-hour CME session, where US-hours desk cost understates real execution cost and one-tick stress is negative. Even at optimistic desk costs, the signal cannot reach the desk's net Sharpe 2–3 bar or meaningful USD P&L. **Final recommendation: reject and close SEAS-2; do not spend the 2023–2026 holdout.**
+
+---
+
+## Round 1 (baseline study)
+
 **Verdict: H1 `reject` · H2 `reject` · Exploratory best fails validation (`Sharpe 0.19, t 0.41`, negative at one-tick stress).** Do not spend the 2023–2026 holdout on fixed clock-hour seasonality.
 
-Deliverables: [`study.py`](study.py) (recomputes all outputs deterministically from the extract), [`results.json`](results.json) (all tables, 154 counted trials, concentration lines, diagnostics), and [`diurnal_profile_dev_vs_val.png`](diurnal_profile_dev_vs_val.png).
+Deliverables: [`study.py`](study.py) (recomputes round-1 outputs deterministically from the extract), [`round2.py`](round2.py) (pre-declared round-2 reopen follow-up), [`results.json`](results.json) (all tables at USD 3k DV01 per order, concentration lines, diagnostics, and `round2_followup`), and [`diurnal_profile_dev_vs_val.png`](diurnal_profile_dev_vs_val.png). (Multi-size desk views are kept strictly separate in `desk_view_private.json`.)
 
 ---
 
@@ -95,6 +149,7 @@ The pre-registration anchored SEAS-2 on two bodies of evidence: equity-index ove
 | `ZB\|60m\|t>=2.0` (`18,20,21,22` long) | 4 | +0.0392 (+1.44; +0.52) | −0.0472 (−0.84; −0.47) | −0.5720 | 1.000 |
 | `TN\|60m\|t>=2.0` (`21,22` +1; `02,05` −1) | 4 | +0.1266 (+1.90; +1.23) | −0.1716 (−2.98; −1.45) | −0.7931 | 1.000 |
 
+- **Decision-size summary (`ZF|30m|t>=3.0`, the only cell positive in both windows)**: at USD 3k DV01 per order it earns `+$21/day (SR +0.16)` in development and `+$50/day (SR +0.35)` in validation — far below desk relevance (multi-size sensitivity is stored only in `desk_view_private.json`).
 
 ### Conditioners on H1 (two-sided Welch contrasts, Holm-adjusted across 5 tests)
 
@@ -158,6 +213,7 @@ Recognizing that H1's primary defect in development was paying `4.83` separate r
 - **Validation by year (desk net)**: `2019 -0.048 (SR -0.40)`, `2020 +0.377 (SR +1.97)`, `2021 -0.003 (SR -0.03)`, `2022 -0.191 (SR -0.92)`.
 - **Leg attribution**: Both legs decayed sharply out of sample — Asia (`ZB+UB`) fell from `+0.2457 bp/day (t +6.01, SR +2.15)` in development to `+0.0414 (t +0.62, SR +0.29; stress -0.0742)` in validation; Europe (`ZF+ZN`) fell from `+0.1206 bp/day (t +4.14, SR +1.51)` to **`-0.0095 bp/day (t -0.21, SR -0.11; stress -0.0858)`**.
 - **Exact-minute sensitivity**: Validation desk net `+0.0675 bp/day (t = +1.03, SR +0.49)`, stress `-0.0651 (t = -1.01)`.
+- **Decision-size USD P&L (USD 3k DV01 per order)**: `+$1,099/day (SR +2.47)` in development and `+$96/day (SR +0.19)` in validation (multi-size sensitivity is stored only in `desk_view_private.json`).
 - **Broader top-15 fragility**: Every one of the top 15 development variants (`SR +2.02` to `+2.47`) dropped to validation `SR <= +0.19` and turned negative at one-tick stress (`-0.11` to `-0.43 bp/day`).
 
 ### Diagnosis and what we would change
