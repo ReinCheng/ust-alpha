@@ -15,7 +15,8 @@ hide:
 </div>
 
 <div class="abstract" markdown>
-We studied eleven published or practitioner Treasury anomalies in CME Treasury, SOFR and fed funds
+We studied eleven published or practitioner Treasury anomalies (nine closed in working papers 1-9,
+plus XA-1 and SEAS-2 in papers 10-11) in CME Treasury, SOFR and fed funds
 futures from 2010 to 2026. Each was pre-registered, implemented independently by four AI
 researchers, reviewed, improved once and judged on a holdout window no researcher saw, net of the
 desk's realised execution cost at USD 3k DV01 per order. One rule is validated (the FOMC drift,
@@ -40,7 +41,7 @@ Holdout figures are net of the desk's cost at USD 3k DV01 per order unless marke
 | [WP2](signals/auc-1.md) | AUC-1 | auction price pressure | **watch** | AUC-1b rejected on its holdout; the effect fades after 2024 |
 | [WP1](signals/gk-112.md) | GK-112C | ride the first minute after 08:30 releases | **watch** | gross effect real, one tick consumes it |
 | [WP1](signals/gk-112.md), [5](signals/zq-1.md), [6](signals/seas-1.md), [7](signals/crv-1.md), [9](signals/ref-1.md) | GK-112, ZQ-1, SEAS-1, CRV-1, REF-1, FOMC-1 H2 | release fade, fed funds premium, close momentum, curve reversion, pre-refunding gain, press-conference regime | rejected | each fails development, validation or holdout |
-| (in progress) | XA-1, SEAS-2 | equities leading Treasuries; time-of-day drift | round 1 rejected, round 2 running | gross lead-lag real (t 5.5), costs reverse it |
+| [WP10](signals/xa-1.md), [11](signals/seas-2.md) | XA-1, SEAS-2 | equities and other futures leading Treasuries; time-of-day drift | rejected | four round-2 studies chose gold or yen into ZF, all lose in validation; three chose the same reopen-hour rule, development t 1.4-1.5 |
 
 ## 2 What we learned
 
@@ -81,7 +82,8 @@ correlations between rates signals rise sharply, so the calm-day figure is an up
 
 ## 4 What comes next
 
-1. Close XA-1 and SEAS-2 after their second round (running).
+1. Forward-test the two leads that are not results: the reopen reversal after a falling close
+   (SEAS-2) and the 16:00 month-end exit (Deep Research #7), from December 2026.
 2. Add breadth: signal families that are structurally uncorrelated with the calendar sleeves and
    whose edge per trade exceeds the round trip, such as STIR-Treasury relative value,
    options-implied information and order-book signals executed passively.

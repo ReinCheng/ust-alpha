@@ -17,7 +17,7 @@ USD 3k of DV01 (about 1 bp of yield a day).
 | AUC-1 | auction price pressure | watch (AUC-1b rejected on holdout) | effect gone after 2024 |
 | GK-112C | ride the first minute after 08:30 releases | watch | gross real, one tick consumes it |
 | GK-112, ZQ-1, SEAS-1, CRV-1, REF-1, FOMC-1 H2 | release fade, fed funds premium, close momentum, curve reversion, pre-refunding, press-conference regime | **rejected** | each fails development, validation or holdout |
-| XA-1, SEAS-2 | stocks leading Treasuries; time-of-day drift | rejected in round 1; bounded round 2 running | gross lead-lag real (t 5.5), costs reverse it |
+| XA-1, SEAS-2 | stocks and other futures leading Treasuries; time-of-day drift | **rejected** (round 2 complete: 4 of 4 and 3 of 4 studies) | gross lead-lag real (t 5.5), costs reverse it; the reopen reversal is a lead for a forward test only |
 
 ## 2. What we learned
 
@@ -51,7 +51,8 @@ half the Sharpe target. They are the first sleeves of COMBO-1, not the answer.
 
 ## 4. Next steps (in order)
 
-1. Finish round 2 of XA-1 and SEAS-2 and close them with FINAL notes (running).
+1. Forward-test two leads that are not results: the SEAS-2 reopen reversal after a falling close and
+   the 16:00 month-end exit (EOM-2), from December 2026.
 2. Signal breadth: test the uncorrelated families shortlisted by Gemini Deep Research #12
    (`research/lit/gemini_app/breadth_2026-12-02.md`), in this order: the SOFR-fed funds funding basis
    around quarter end and Treasury cash-balance swings (STIR-1), an attention-conditioned

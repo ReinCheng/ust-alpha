@@ -1,0 +1,50 @@
+# SEAS-2 · Final (Claude, 2026-12-02)
+
+**Decision: `rejected` (H1 and H2 fail their kill criteria; the round-2 reopen-hour follow-up fails
+Amendment 1).** Fixed time-of-day positions in Treasury futures across the 23-hour session do not
+survive costs: the ZN hour book chosen on development earns about zero net in development and loses
+in validation, and the overnight-reversal rule loses in validation. The one hour that persists
+before costs, the 18:00 Globex reopen (long ZN), is negative at the desk cost in development. In a
+narrow second round, three independent researchers chose the same variant, long ZN 18:00-19:00 only
+after a falling 15:00-17:00 close in the previous session, and all three find development t of
+1.41-1.50, below the 2.5 gate. The holdout (2023-2026) was not used.
+
+## Round 1
+
+| | Claude | Codex | Antigravity | Grok |
+|---|---|---|---|---|
+| H1 (ZN hour book chosen on development) | dev −0.012 bp a day (t −0.23), val −0.227 (t −3.30) | val −USD 681 a session | reject | reject |
+| H2 (overnight reversal, ZN 08:20 → 15:00) | dev +0.020 (t 0.22), val −0.178 (t −1.33) | val −USD 506 a session | reject | reject |
+
+An independent audit (Antigravity) reproduced every pre-registered headline and found no look-ahead
+in the primary code. The 18:00-19:00 ZN hour: development gross +0.045 bp (t 2.4), desk net −0.009
+(t −0.48).
+
+## Round 2 (Amendment 1: at most 10 declared reopen-hour variants each; gate: development t ≥ 2.5 and validation > 0)
+
+| Study (declared) | Pick | Development daily net bp (t) | Validation daily net bp (t) | Gate |
+|---|---|---:|---:|---|
+| Claude (10, commit cb9ad0f) | ZN 18:00-19:00 long after a falling 15:00-17:00 close | +0.016 (1.41) | +0.078 (3.82) | fails |
+| Antigravity (10) | same | +0.015 (1.41) | +0.077 (3.76) | fails |
+| Codex (10) | same | +0.016 (1.50) | +0.078 (3.80) | fails |
+| Grok | round 2 not completed (headless runs stopped before scoring; then its usage balance ran out) | | | pending |
+
+All at the desk cost, USD 3k DV01 per order. One tick plus USD 2.50 turns the pick negative in
+development (−0.056 bp a day, t −5.0) and to zero in validation; entering one minute later cuts the
+validation gain by more than half. The always-long reopen hour loses in development (−0.009) and the long after a
+rising close loses in both windows (t −2.4 and −2.0). Before October 2011 the Globex session opened
+at 18:30, so the 18:00 rule has no trades before October 2011.
+
+## What we learned
+1. Clock-hour seasonality in Treasury futures is real before costs only at the reopen, and too small
+   to pay a round trip.
+2. A reversal of late-session selling at the reopen is the most robust pattern found here (three
+   researchers chose it independently), but it was chosen with validation already seen in round 1,
+   and its development evidence is weak (t 1.4-1.5). It is recorded as a lead for a new
+   pre-registration tested forward on data from December 2026, not as a result.
+3. Grok's round 2 is outstanding. If its declared pick passes the gate, SEAS-2 reopens for its holdout;
+   otherwise this decision stands.
+
+## Peer review
+Four independent round-1 studies and an audit; three independent round-2 studies that agree to
+about the third decimal. Holdout untouched. Paper: Working Paper 11 (`website/signals/seas-2.md`).
