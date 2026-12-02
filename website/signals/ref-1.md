@@ -54,7 +54,7 @@ reject if development net ≤ 0 or $t < 2$, or if validation net ≤ 0.
 
 ## 3 Results
 
-<p class="tbl-caption"><b>Table 1.</b> Long ZB from 15:00 on $D-1$ to 15:00 on $D$, desk cost, USD 3k
+<p class="tbl-caption" markdown><b>Table 1.</b> Long ZB from 15:00 on $D-1$ to 15:00 on $D$, desk cost, USD 3k
 DV01. Four independent studies give the same numbers.</p>
 
 | Window | Events | Net bp an event (t) | USD an event | Annual Sharpe |

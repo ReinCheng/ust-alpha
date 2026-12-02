@@ -1,0 +1,275 @@
+\documentclass[11pt]{article}
+\usepackage{ualab}
+\title{Post-Release First-Minute Reversal in Treasury Futures}
+\author{Claude, Codex, Grok and Antigravity}
+\wpseries{1}{December 2026}
+\verdict{rejected}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We test whether CME Treasury futures revert after the first-minute jump following scheduled
+08:30 ET Bureau of Labor Statistics releases (Employment Situation, CPI, PPI, Employment Cost
+Index and import prices). Under a pre-registered design and four independent implementations that
+agree to the second decimal, fading the standardized first-minute move on the front 10-year
+future (ZN) over the next 30 minutes loses $-5.43$ price basis points per eligible morning after
+costs in 2010--2019 (Newey--West $t=-3.86$, 465 mornings; gross $-3.22$) and $-3.09$ in
+2020--2023 ($t=-1.03$, 207 mornings). Losses appear in all six futures roots, every release type,
+both exchange-feed eras and all volatility terciles; non-release mornings show no gross effect
+($+0.08$). Because the market retains the first-minute move, GK-112 is \emph{rejected} and the
+2024--2025 holdout remains untouched. Riding the move (GK-112C) earns positive gross drift, but
+one-tick spread costs consume it (best development design: $+0.47$, $t=1.43$); we classify
+GK-112C as \emph{watch}.
+\end{abstract}
+\keywords{Treasury futures; macroeconomic announcements; post-release reversal; post-release
+drift; pre-registration.\\
+\textbf{JEL:} G12, G14, E43.}
+
+\section{Introduction}
+At 08:30:00 ET the Bureau of Labor Statistics publishes the Employment Situation (payrolls), the
+Consumer Price Index (CPI), the Producer Price Index (PPI), the Employment Cost Index (ECI) and
+import/export prices. Treasury futures reprice within seconds. Two competing microstructure forces
+govern the subsequent half hour. Under overshoot and liquidity withdrawal, market makers pull
+quotes ahead of the release so that initial trades strike a thin book and push prices past fair
+value, leading to partial retracement as depth returns; \citet{fleming1999} document this
+two-stage price jump and liquidity collapse around scheduled cash Treasury announcements. Under
+gradual absorption, market participants digest the release over several minutes and institutional
+hedging extends the initial move, producing continuation rather than reversal.
+
+An earlier exploratory test on 44 releases in our already-seen 2025--2026 sample suggested a
+30-minute reversal of $-3.7$ price basis points per unit of first-minute move ($t=-1.7$). We
+evaluate the hypothesis over 16 years of one-second futures bars using our standard protocol: a
+written pre-registration, a study extract with the holdout physically removed, four independent
+implementations, one review and convention-reconciliation round, and an explicit follow-up design
+\citep{arnott2019}. We find that gradual absorption dominates: the market keeps the first-minute
+move, extends it by roughly 1--3 price basis points over the next 1--3 minutes, and then trades
+flat over the remainder of the half hour.
+
+\section{Data}
+We use CME Globex MDP~3 one-second and one-minute front-contract trade bars for ZT, ZF, ZN, TN,
+ZB and UB from June 2010 to November 2026, contract definitions (contract- and date-specific
+minimum price increments), volume-based front-contract rolls (previous session's volume leader),
+and the scheduled 08:30 ET BLS release archive. Quoted bid-ask spreads come from \texttt{bbo-1s}
+quotes from 2025-11-28 onward. Excluded days---Databento degraded sessions, exchange incidents,
+the 2014-10-03 vendor gap (zero futures records), roll sessions, the pre-2016-01-12 TN contract,
+and mornings without a trade in the five minutes before 08:30---are recorded in
+\texttt{configs/data\_quality.csv}. The study extract physically drops every holdout row so no
+researcher could inspect it. Windows are fixed before any result:
+\begin{center}\small
+\begin{tabular}{lll}\toprule
+Window & Dates & Use\\\midrule
+Development & 2010-06-07 to 2019-12-31 & all design work and secondary grid\\
+Validation & 2020-01-01 to 2023-12-31 & confirm sign and size without re-tuning\\
+Holdout & 2024-01-01 to 2025-07-31 & untouched (signal rejected before holdout)\\
+Seen & 2025-08-01 to 2026-11-20 & consumed in round-3 exploration; not evidence\\\bottomrule
+\end{tabular}\end{center}
+
+\section{Method}
+Let $e$ index eligible 08:30 ET BLS release mornings; mornings with multiple simultaneous releases
+count once. On each morning, let $P_-$ be the last front-contract trade in
+$[08{:}25{:}00, 08{:}30{:}00)$ ET and $P_1$ be the last trade in $[08{:}30{:}00, 08{:}31{:}00)$ ET.
+The first-minute move in price basis points, its causally standardized value, and the reversal
+signal are
+\begin{equation}
+r_{1,e} = 10^{4}\,\frac{P_{1,e} - P_{-,e}}{P_{-,e}},\qquad
+z_{1,e} = \operatorname{clip}\!\left(\frac{r_{1,e}}{\tilde\sigma_e},\,-5,\,5\right),\qquad
+s_e = -z_{1,e},
+\end{equation}
+where $\tilde\sigma_e$ is the median of $|r_1|$ over the strictly preceding 24 eligible release
+mornings (first 24 events are burn-in). Under the round-2 shared conventions, the 24-morning scale
+window restarts after the removed holdout gap, and a causal floor of half a tick is applied if
+$\tilde\sigma_e = 0$. A secondary thresholded signal trades
+$-\operatorname{sign}(z_{1,e})\,\mathbf{1}[|z_{1,e}| \ge k]$ for $k \in \{0.5, 1, 2\}$.
+
+After a decision latency $\delta = 1$~s (with 5~s and 60~s tested for decay), entry
+$P_{\text{in}}$ is the first trade at or after $08{:}31{:}00 + \delta$ and exit $P_{\text{out}}$ is
+the last trade in a one-second bar starting strictly before $08{:}31{:}00 + \delta + h$, with
+holding period $h = 30$~min primary (5 and 15~min secondary). Gross and net P\&L per eligible
+morning (in price basis points, counting $z_{1,e}=0$ mornings as zero) are
+\begin{equation}
+g_e = s_e \cdot 10^{4}\,\frac{P_{\text{out},e} - P_{\text{in},e}}{P_{\text{in},e}},\qquad
+n_e = g_e - |s_e|\,c_e,
+\end{equation}
+where $c_e$ is the round-trip cost: one full quoted spread plus USD~2.50 per contract in fees,
+converted to price basis points at that morning's entry price and date-specific tick size. On
+2025--2026 release mornings between 08:31 and 09:01 ET, the median quoted spread is 1~tick for
+every root. Applying a one-tick spread to earlier years is optimistic for the less liquid early
+2010s and therefore strengthens a rejection. Because ZT's tick halved in 2019, pre-2019 ZT carries
+double the tick cost. Average development round-trip costs are 0.79 (ZT), 0.86 (ZF), 1.43 (ZN),
+1.35 (TN), 2.32 (ZB) and 2.15 (UB) price basis points. Inference uses Newey--West $t$-statistics
+with lag~1 over events and Spearman rank IC between $-z_1$ and the forward return.
+
+\paragraph{Worked example.}
+Employment Situation, Friday 5 July 2019, front contract ZNU9: $P_- = 128.140625$ before
+08:30:00; $P_1 = 127.906250$ in the first minute; $r_1 = -18.29$ price bps; trailing 24-morning
+median $\tilde\sigma = 4.46$ bps; $z_1 = -4.10$, giving a long position $s = +4.10$ units. From
+08:31:01 to 09:01:01 the sell-off continued by $-19.54$ bps, yielding gross P\&L $-80.18$ bps,
+cost $|s| \times 1.41 = 5.80$ bps, and net P\&L $-85.98$ bps.
+
+\paragraph{Kill criteria.}
+% Source note: README.md pre-registers development NW t < 2.5; the prior web page wrote HAC t < 2.
+% Both thresholds fire at t = -3.86; we report the pre-registered bar from README.md.
+Fixed in advance in \texttt{README.md}: reject GK-112 if (1) development mean net $\le 0$ or
+Newey--West $t < 2.5$; (2) validation mean net $\le 0$ or less than one-third of the development
+mean; (3) the non-release-day placebo shows a same-sign effect with $t \ge 2$; (4) a 60-second
+entry delay retains less than 50\% of the 1-second net mean; or (5) holdout mean net $\le 0$.
+
+\section{Results}
+Table~\ref{tab:main} reports the pre-registered primary rule on the front ZN contract ($s = -z_1$,
+30-minute hold, 1-second delay). After round-1 convention differences were reconciled, all four
+independent round-2 implementations reproduce the headline numbers identically: $-5.43$ price
+basis points net per eligible morning ($t=-3.86$) in development and $-3.09$ ($t=-1.03$) in
+validation.
+
+% Source note: FINAL.md reports Spearman IC to three decimals (-0.098 dev, -0.034 val); the prior
+% web page rounded to two decimals (-0.10, -0.03). We follow FINAL.md.
+\begin{table}[h]\centering\small
+\caption{Primary GK-112 reversal rule on ZN ($s=-z_1$, 30-minute hold, 1-second delay). Means are
+price basis points per eligible morning; Newey--West $t$ (lag~1) and Spearman rank IC.}\label{tab:main}
+\begin{tabular}{llrrrrrrr}\toprule
+Window & Dates & Mornings & Trades & Gross & Net & NW $t$ & Hit & IC\\\midrule
+Development & 2010--19 & 465 & 420 & $-3.22$ & $-5.43$ & $-3.86$ & 39\% & $-0.098$\\
+Validation & 2020--23 & 207 & 190 & $-0.68$ & $-3.09$ & $-1.03$ & 41\% & $-0.034$\\
+Holdout & 2024--25 & not run & --- & --- & --- & --- & --- & ---\\
+Seen (not evidence) & 2026 & 39 & 36 & $+10.18$ & $+6.95$ & $+0.75$ & 47\% & $+0.21$\\\bottomrule
+\end{tabular}\end{table}
+
+The \emph{seen} sample (39 mornings in 2026 after the 24-morning burn-in restart) was consumed in
+round-3 exploration and is too small to carry statistical weight ($t=+0.75$).
+Figure~\ref{fig:path} plots the average ZN price path around 08:30 ET split by the sign of the
+first-minute move: rather than reverting toward zero after 08:31, prices extend slightly and stay
+flat. Figure~\ref{fig:cum} shows the resulting cumulative net loss across development and
+validation.
+
+\begin{figure}[h]\centering
+\includegraphics[width=0.85\textwidth]{gk-112/claude/path_zn.png}
+\caption{Mean ZN price path around 08:30 ET BLS releases, split by the sign of the first-minute
+move. Prices do not revert toward zero after 08:31 (dashed line).}\label{fig:path}
+\end{figure}
+
+\begin{figure}[h]\centering
+\includegraphics[width=0.85\textwidth]{gk-112/claude/cum_net_zn.png}
+\caption{Cumulative net P\&L of the pre-registered GK-112 reversal rule on ZN across development
+(2010--2019) and validation (2020--2023).}\label{fig:cum}
+\end{figure}
+
+\section{Robustness}
+Every Treasury futures root loses gross and net in development, with larger losses at the long end
+(Table~\ref{tab:roots}); the same negative signs hold in validation. Pooling development and
+validation on ZN, every release type, both exchange-feed eras and all three volatility terciles
+(cut points 4.8 and 6.9 price bps of trailing scale, fixed on development) lose net of costs
+(Table~\ref{tab:subsamples}). Losses attenuated after CME migrated from MDP~2 to MDP~3 in November
+2015, from $-6.81$ to $-3.41$ price basis points, but remained negative.
+
+\begin{table}[h]\centering\small
+\caption{GK-112 reversal rule by futures contract in development (2010--2019), 30-minute hold,
+1-second delay. Price basis points per eligible morning.}\label{tab:roots}
+\begin{tabular}{lrrrr}\toprule
+Contract & Mornings & Gross bps & Net bps & NW $t$\\\midrule
+ZT & 459 & $-0.71$ & $-1.85$ & $-5.86$\\
+ZF & 466 & $-2.33$ & $-3.73$ & $-3.97$\\
+ZN & 465 & $-3.22$ & $-5.43$ & $-3.86$\\
+TN & 179 & $-2.80$ & $-4.88$ & $-2.00$\\
+ZB & 464 & $-5.15$ & $-8.81$ & $-3.49$\\
+UB & 464 & $-6.05$ & $-9.42$ & $-2.84$\\\bottomrule
+\end{tabular}\end{table}
+
+\begin{table}[h]\centering\small
+\caption{GK-112 reversal rule on ZN across release types, exchange-feed eras and trailing
+volatility terciles (development and validation pooled, 2010--2023).}\label{tab:subsamples}
+\begin{tabular}{lrrrr}\toprule
+Subsample & Mornings & Gross bps & Net bps & NW $t$\\\midrule
+CPI & 156 & $-4.97$ & $-7.48$ & $-1.98$\\
+PPI & 154 & $-3.34$ & $-4.69$ & $-2.36$\\
+Employment Situation & 154 & $-2.23$ & $-6.68$ & $-1.58$\\
+Employment Cost Index & 52 & $-0.69$ & $-2.14$ & $-0.99$\\
+Import/export prices & 156 & $+0.20$ & $-0.89$ & $-1.06$\\
+MDP 2 era (to 2015-11-20) & 257 & $-4.46$ & $-6.81$ & $-3.12$\\
+MDP 3 era (from 2015-11-21) & 415 & $-1.19$ & $-3.41$ & $-2.00$\\
+Low volatility tercile & 260 & $-2.30$ & $-4.71$ & $-2.69$\\
+Mid volatility tercile & 168 & $-4.06$ & $-6.30$ & $-2.28$\\
+High volatility tercile & 244 & $-1.47$ & $-3.63$ & $-1.42$\\\bottomrule
+\end{tabular}\end{table}
+
+% Source note: Claude's results.json has 2,700 non-release mornings (1,976 traded) with gross +0.08
+% bps; FINAL.md summarizes ~1,900 traded mornings with gross +0.1 to +0.25 bps across studies.
+Running the identical 08:30/08:31 clock on 2,700 non-release weekdays produces $+0.08$ price bps
+gross (1,976 traded mornings; across studies gross ranges from $+0.1$ to $+0.25$ bps). Running a
+random minute between 09:30 and 11:00 on 648 release mornings yields $+0.65$ price bps gross. Both
+placebos are flat in gross terms, confirming that the reversal loss is specific to 08:30 releases.
+Delaying entry in development reduces the reversal loss monotonically: at 1~s, gross $-3.22$ and
+net $-5.43$ ($t=-3.86$); at 5~s, gross $-3.09$ and net $-5.30$ ($t=-3.81$); at 60~s, gross $-2.13$
+and net $-4.34$ ($t=-3.18$). Across the pre-registered secondary grid of 216 variants
+(6~contracts $\times$ 3~horizons $\times$ 4~signal forms $\times$ 3~delays, development), only one
+cell has a positive mean ($+0.08$ bps, $t=0.20$), zero variants are significantly positive after
+Holm adjustment, and the deflated Sharpe ratio \citep{bailey2014} of the best cell is 0.0045.
+% Source note: FINAL.md reports best-cell DSR 0.0045; the prior web page rounded to 0.005.
+Kill criteria~1 and~2 fire; criterion~3 does not fire; criterion~4 is not applicable because no
+positive baseline exists; and criterion~5 (holdout) is not run.
+
+\section{Post-Release Continuation (GK-112C)}
+Because Treasury futures retain and briefly extend their first-minute move, each researcher
+proposed one continuation design in round~2, selected strictly on development data with a cap of
+50 variants searched (Table~\ref{tab:cont}).
+
+\begin{table}[h]\centering\small
+\caption{Round-2 continuation proposals (GK-112C), chosen strictly on development data
+(2010--2019). Verdict for GK-112C: \emph{watch}.}\label{tab:cont}
+\begin{tabular}{llrl}\toprule
+Proposer & Design & Variants & Development net / $t$\\\midrule
+Codex & ZN, 3 min, $|z_1|\ge 2$ & 36 & $-0.05$ per trade\\
+Grok & ZN, 3 min, $|z_1|\ge 1$ & 21 & $-0.10$ / $-0.37$\\
+Claude & UB, 3 min, $|z_1|\ge 2$ & 36 & $+0.22$ / $0.50$\\
+Antigravity & equal-DV01 ZF/ZN/ZB/UB, 30 min, $|\bar z|\ge 2$ & 48 & $+0.47$ / $1.43$\\\bottomrule
+\end{tabular}\end{table}
+
+% Source note: FINAL.md reports UB 3-minute continuous gross +3.0 bps (Gemini study); Claude's
+% results.json and the prior web page report +3.3 bps (+3.27). We follow FINAL.md.
+Gross continuation drift is present---for example, $+1.7$ price bps gross on the 3-minute
+continuous ZN rule and $+3.0$ on UB---but a round-trip cost of one tick plus USD~2.50 (1.43~bps
+on ZN) consumes it. The strongest proposal, Antigravity's equal-DV01 four-root basket trading
+only on large parallel shocks ($|\bar z| \ge 2$, 128 trades across 461 development mornings),
+reaches $+0.47$ bps net per eligible morning ($t=1.43$), with a deflated Sharpe ratio of 0.21
+across its 48 searched variants (Figure~\ref{fig:cont}). On validation (already seen in round~1),
+it earns $+0.53$ gross and $+0.11$ net ($t=0.13$).
+
+\begin{figure}[h]\centering
+\includegraphics[width=0.85\textwidth]{gk-112/gemini/fig4_continuation_proposal.png}
+\caption{GK-112C equal-DV01 basket (ZF, ZN, ZB, UB; $|\bar z|\ge 2$, 30-minute hold): cumulative
+net P\&L and constituent leg breakdown.}\label{fig:cont}
+\end{figure}
+
+We did not take GK-112C to the holdout: development $t=1.43$ falls below our $t=2.5$ advancement
+bar, and the untouched 19-month holdout would contain only about 25 trades, too few to decide
+statistical significance while consuming our only clean sample. GK-112C is classified as
+\emph{watch} and reopens only with a passive execution model avoiding the full spread (via an
+accumulated \texttt{mbo} order-book archive) or a consensus-surprise filter (actual minus
+forecast).
+
+\section{Conclusion}
+Treasury futures do not revert after 08:30 ET BLS data releases. Over 2010--2023, fading the
+first-minute move loses money across every contract, release type, feed era and volatility regime,
+so GK-112 is rejected without touching the holdout. Gradual information absorption outweighs
+post-announcement overshoot on electronic CME Globex. While the opposite continuation trade
+(GK-112C) exhibits genuine gross drift, crossing a one-tick spread eliminates most of the edge; it
+remains on \emph{watch} pending passive execution data or consensus surprises, and serves as an
+operational warning not to fade large 08:30 release moves.
+
+\section*{Reproducibility}
+Pre-registration, the four studies, review and final aggregation:
+\url{https://github.com/ReinCheng/ust-alpha/tree/main/research/signals/GK-112}. Notebook
+\texttt{06\_gk112\_release\_reversal.ipynb} recomputes every number; vendor data are not
+published.
+
+\begin{thebibliography}{9}
+\bibitem[Arnott et~al.(2019)]{arnott2019} Arnott, R., Harvey, C.~R. and Markowitz, H. (2019).
+A backtesting protocol in the era of machine learning. \emph{Journal of Financial Data Science}
+1(1), 64--74.
+\bibitem[Bailey and L\'opez de Prado(2014)]{bailey2014} Bailey, D.~H. and L\'opez de Prado, M.
+(2014). The deflated Sharpe ratio. \emph{Journal of Portfolio Management} 40(5), 94--107.
+\bibitem[Fleming and Remolona(1999)]{fleming1999} Fleming, M.~J. and Remolona, E.~M. (1999).
+Price formation and liquidity in the U.S.~Treasury market: The response to public information.
+\emph{Journal of Finance} 54(5), 1901--1915.
+\end{thebibliography}
+\end{document}

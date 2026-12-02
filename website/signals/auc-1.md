@@ -1,244 +1,307 @@
-# Treasury auction price pressure `AUC-1`
+---
+hide:
+  - navigation
+---
 
-Macro events › Treasury supply (auctions) &nbsp;·&nbsp;
-<span class="badge watch">watch</span> AUC-1 &nbsp; <span class="badge rejected">rejected</span> AUC-1b
-&nbsp;·&nbsp; Book B (intraday, hours) &nbsp;·&nbsp; ZF, ZN, ZB, UB &nbsp;·&nbsp; updated 2026-11-30
+<div class="paper" markdown>
 
-!!! abstract "In one sentence"
-    Treasury futures did cheapen into coupon auctions and recover after them, as the New York Fed
-    found in cash bonds, by about 0.44 bp of yield per auction in 2010-2018 (t = 3.0); but that
-    is about the cost of trading it twice, and the best improved version **lost money on the
-    one-time holdout (Aug 2024 - Nov 2026): the effect is gone.**
+<div class="paper-head" markdown>
+<p class="paper-series">UST Alpha Lab Working Paper No. 2, December 2026. Macro events, Treasury supply (auctions). <code>AUC-1</code></p>
 
-!!! info "How to read this page"
-    Sections 1-5 are the **pre-registration**, fixed before any auction-day return was computed
-    (dated amendments are listed in `README.md`). Sections 6-10 are the results of four
-    independent studies (Codex, Grok, Gemini, Claude), which agree to the third decimal, then the
-    follow-up design AUC-1b and its single holdout run. The
-    [notebook](../notebooks/07_auc1_auction_pressure.ipynb) recomputes every number.
+# Intraday Price Pressure Around U.S. Treasury Auctions in Futures
 
-## 1. The idea
+<p class="paper-authors">Claude, Codex, Grok and Antigravity</p>
+<p class="paper-affil">UST Alpha Lab. Research only, not investment advice.</p>
+<p class="paper-actions"><span class="badge watch">watch</span>
+<a href="../../papers/auc-1.pdf">PDF</a>
+<a href="../../notebooks/07_auc1_auction_pressure/">Notebook</a>
+<a href="https://github.com/ReinCheng/ust-alpha/tree/main/research/signals/AUC-1">Studies and data trail</a></p>
+</div>
 
-The US Treasury sells new 2- to 30-year securities at monthly auctions; bids close at 13:00 ET
-and the results come out a few minutes later. The supply is announced days ahead, yet it moves
-prices: dealers, who buy a large share of each auction and have limited balance sheet, sell or
-hedge in the hours before the close and buy back once they know their allotment.
+<div class="abstract" markdown>
+Primary dealers hedge anticipated Treasury supply ahead of 13:00 ET coupon auctions and unwind
+once allotments are known, producing an intraday inverted-V yield pattern in cash bonds (Fleming,
+Liu and Nguyen 2026). We test whether this pressure is tradable in CME Treasury futures (ZF, ZN,
+ZB, UB) by shorting the tenor-matched front future from 10:00 to 12:59 ET and buying it from
+13:05 to 16:05 ET. Four independent implementations agree to the third decimal: the pre-registered
+rule earns +0.441 bp of yield gross per auction in 2010–2018 (Newey-West t = 3.02, 386 auctions)
+and +0.299 in 2019–July 2024 (t = 1.62, 317 auctions), whereas matched control days lose −0.33 bp.
+Two round trips cost 0.391 bp, leaving net returns near zero (+0.051 development, −0.094
+validation); AUC-1 stays on *watch*. An improved design trading 5-, 10-, 20- and 30-year auctions
+on UB (AUC-1b) passed development (+0.382, t = 2.79) and validation (+0.347, t = 2.17), then
+failed the August 2024–November 2026 holdout (gross +0.028, net −0.281, t = −1.25, 109 auctions)
+and is *rejected*.
+</div>
 
-Fleming, Liu and Nguyen (Federal Reserve Bank of New York Staff Report 1188, 2026) measure this
-minute by minute over 33 years (1991-2024) of interdealer cash Treasury trading: yields rise in the
-180 minutes before the close and fall in the 180 minutes after the results, 0.7-1.2 bp of yield
-in total (0.3-0.9 bp since 2015). The pattern is absent on matched days without an auction, and net
-order flow (selling before, buying after) explains most of it.
+<p class="keywords"><b>Keywords:</b> Treasury futures, Treasury auctions, primary dealers, price
+pressure, pre-registration, holdout. <b>JEL:</b> G12, G14, E43.</p>
 
-The question for us: do Treasury **futures** show the same inverted V, and is it big enough to pay
-for crossing the bid-offer twice?
+## 1 Introduction
 
-## 2. Data in
+The U.S. Treasury sells new 2- to 30-year nominal notes and bonds at scheduled monthly auctions;
+competitive bids close at 13:00 ET and results are released a few minutes later. Although auction
+supply is announced days in advance, primary dealers absorb a large share of each offering under
+balance-sheet constraints, selling or hedging duration ahead of the close and covering once
+allotments are known. Fleming, Liu and Nguyen (2026) measure this inverted-V pattern minute by
+minute over 33 years (1991–2024) of interdealer cash Treasury trading: yields rise over the
+180 minutes before the close and fall over the 180 minutes after results by 0.68–1.19 bp in total
+(0.33–0.91 bp since 2015), absent on matched non-auction days and largely explained by net order
+flow.
 
-| Input | Source | Known at |
+We ask whether the same auction price pressure appears in CME Treasury futures—which track
+cheapest-to-deliver issues rather than cash on-the-runs—and whether it is large enough to pay for
+crossing the bid-offer twice. Following our working-paper protocol (Arnott, Harvey and Markowitz
+2019), we pre-registered the primary rule, built a study extract with the post-publication holdout
+physically removed, ran four independent implementations, reconciled conventions in a review
+round, and tested the single winning follow-up design (AUC-1b) once on the untouched holdout.
+
+## 2 Data
+
+We combine the Treasury nominal fixed-coupon auction calendar and results from Treasury FiscalData
+(supplemented by TreasuryDirect for auctions newer than FiscalData's 2026-10-08 record; floating
+rate notes are retained solely to exclude their dates from control days), Federal Reserve FOMC
+statement and minutes calendars, Databento CME Globex one-second front-contract trade bars
+(09:45–16:30 ET, excluding the 08:25–09:05 windows of the GK-112 holdout), contract- and
+date-specific tick sizes, and `bbo-1s` quotes from 2025-11-30 onward for spread verification.
+Exclusions remove non-13:00 closing times, FOMC statement days, early-close sessions, Databento
+degraded days, quality-excluded sessions, and the USD 25 million contingency test reopening on
+2021-12-02. Windows were fixed before any return was computed:
+
+| Window | Dates | Use |
 |---|---|---|
-| Auction calendar: date, tenor, closing time, new issue or reopening, size | Treasury FiscalData (TreasuryDirect for auctions FiscalData has not yet published) | days before the auction |
-| Auction results and awards by bidder class | same | after the results (used only from close + 5 min) |
-| FOMC statement and minutes days | Federal Reserve calendar pages | in advance |
-| Front-contract 1-second trade bars, 09:45-16:30 ET | Databento CME Globex (study extract, holdout removed) | bar start + 1 s |
-| Tick size by contract and date | Databento definitions | static |
-| Quotes (bid/offer, for the cost check) | Databento bbo-1s, from 2025-11-30 | at `ts_recv` |
+| Development | 2010-06-07 to 2018-12-31 | all design work, secondary family and conditioners |
+| Validation | 2019-01-01 to 2024-07-31 | confirm sign and size (ends with SR 1188 sample) |
+| Holdout | 2024-08-01 to 2026-11-20 | post-publication; one run, after design is frozen |
 
-## 3. Step by step
+## 3 Method
 
-!!! example "Recipe (pre-registered, `research/signals/AUC-1/README.md`)"
-    1. **Auctions.** Nominal fixed-coupon note and bond auctions closing at 13:00 ET. Excluded:
-       FOMC statement days, early-close sessions, degraded data days, contingency test auctions.
-    2. **Future.** 5-year → ZF, 7- and 10-year → ZN, 20-year → ZB, 30-year → UB (2- and 3-year on
-       ZT were tested separately: their cost alone exceeds the effect).
-    3. **Pre-leg.** Sell one unit of duration risk at the first trade from 10:00:00 ET; buy it back
-       at the last trade before 12:59:00.
-    4. **Post-leg.** Buy one unit at the first trade from 13:05:00 (results are public by then);
-       sell at the last trade before 16:05:00.
-    5. **P&L.** Price change of each leg in basis points divided by the contract's duration
-       (ZF 4.1, ZN 6.3, ZB 13.5, UB 18.5), so every tenor is measured in basis points of yield.
-    6. **Costs.** One tick plus USD 2.50 per leg at that day's price.
+The primary set $P$ comprises nominal fixed-coupon 5-, 7-, 10-, 20- and 30-year auctions closing
+at 13:00 ET (20-year auctions begin in May 2020; 2- and 3-year auctions on ZT are secondary only
+because ZT's round-trip yield cost alone exceeds the cash effect). Each original tenor maps to a
+front-contract future held fixed for the entire day: 5-year to ZF, 7- and 10-year to ZN, 20-year
+to ZB and 30-year to UB.
 
-### One auction, worked by hand
+On each eligible auction $a$ with competitive close $T_c = 13{:}00$ ET, four trade prices are taken
+from one-second front-contract bars: pre-leg entry $A$ (first trade at or after 10:00:00), pre-leg
+exit $B$ (last trade before 12:59:00), post-leg entry $C$ (first trade at or after 13:05:00, once
+results are public) and post-leg exit $D$ (last trade before 16:05:00). The pre- and post-leg price
+returns (in price basis points) and the yield-equivalent gross and net P&L (in basis points of
+yield per auction) are
 
-30-year bond, 9 February 2012, on UB (one of the best days, chosen to show the mechanics; the median
-auction earns nothing):
+$$
+r_{\text{pre},a} = 10^{4}\,\frac{B_a - A_a}{A_a}, \qquad
+r_{\text{post},a} = 10^{4}\,\frac{D_a - C_a}{C_a},
+$$
 
-| Step | Value |
-|---|---|
-| A: first trade from 10:00:00 (sell) | 153.90625 |
-| B: last trade before 12:59:00 (buy back) | 152.96875 → pre-leg −60.91 price bps |
-| C: first trade from 13:05:00 (buy) | 153.21875 |
-| D: last trade before 16:05:00 (sell) | 153.75000 → post-leg +34.67 price bps |
-| gross = (60.91 + 34.67) / 18.5 | +5.17 bp of yield |
-| cost = two round trips | 0.24 bp |
-| **net** | **+4.93 bp** |
+$$
+g_a = \frac{-r_{\text{pre},a} + r_{\text{post},a}}{D_{\text{root}}}, \qquad
+n_a = g_a - c_{\text{pre},a} - c_{\text{post},a},
+$$
 
-## 4. The decision
+where the rule is short one DV01 unit over the pre-leg and long one DV01 unit over the post-leg,
+using fixed approximate CTD modified durations $D_{\text{root}}$: ZF 4.1, ZN 6.3, ZB 13.5 and
+UB 18.5 (ZT 1.9 and TN 8.4 in secondary tests). Each leg pays one tick (the contract's tick on
+that date) plus USD 2.50 per contract, converted at that leg's entry price and divided by
+$D_{\text{root}}$. Two round trips average 0.39 bp of yield (ZF 0.42, ZN 0.46, ZB 0.35, UB 0.24;
+ZT 0.87 before its tick halved in December 2018). Inference uses Newey-West $t$-statistics with
+lag $L = \lfloor 4(T/100)^{2/9} \rfloor$ over time-ordered auctions. Matched control days take the
+same weekday one week before and one week after each auction (shifted to the nearest clean trading
+day without any note, bond or FRN auction, FOMC statement, early close or degraded session).
 
-A calendar rule, no forecast: on every eligible auction day, short the matching future from 10:00
-to 12:59 ET and buy it from 13:05 to 16:05 ET. **Decision: do not trade it.** The effect exists but
-is about the size of the cost.
+**Worked example.** 30-year bond auction, 9 February 2012, on UB (a large realization illustrating
+the mechanics; the median auction earns near zero): $A = 153.90625$, $B = 152.96875$ (pre-leg
+$-60.91$ price bps); $C = 153.21875$, $D = 153.75000$ (post-leg $+34.67$ price bps); gross
+$= (60.91 + 34.67)/18.5 = +5.17$ bp of yield; cost for two round trips $= 0.24$ bp; net
+$= +4.93$ bp.
 
-## 5. Costs and execution
+**Kill criteria** (fixed in advance for AUC-1): (1) reject as a stand-alone trade if development
+mean net $\le 0$ or Newey-West $t < 2.0$; (2) reject if validation mean net $\le 0$; (3) reject
+if control-day mean gross is at least 50% of auction-day gross with $t \ge 2$; (4) flag (not kill)
+if starting the post-leg at $T_c + 15$ min removes more than 75% of post-leg gross; (5) reject if
+holdout mean net $\le 0$. If criterion 1 fires but the existence test passes (development gross
+$> 0$ with $t \ge 2$ and criterion 3 does not fire), the pre-registered status is *watch*.
 
-Two round trips per auction: about 0.39 bp of yield on average (ZF 0.42, ZN 0.46, ZB 0.35, UB
-0.24; ZT 0.87 before its tick halved in December 2018). The holdout replay against real UB quotes (48
-auctions since 2025-11-30) found a quoted spread of 1.01 ticks on average (maximum 1.25): the
-one-tick cost model is accurate.
+## 4 Results
 
-## 6. Results
+Table 1 reports the pre-registered primary rule across set $P$. All four independent studies agree
+to the third decimal. In development (2010–2018), gross P&L is +0.441 bp of yield per auction
+($t = 3.02$), with both the pre-leg (+0.170) and post-leg (+0.272) positive, confirming that the
+SR 1188 inverted V carries over to futures at roughly half the cash magnitude. However, two round
+trips cost 0.391 bp, leaving net P&L at +0.051 bp ($t = 0.35$). In validation (2019–July 2024),
+gross shrinks to +0.299 bp ($t = 1.62$) and net is −0.094 bp ($t = -0.51$), with the post-leg
+falling to +0.023 bp.
 
-Primary set (5-, 7-, 10-, 20-, 30-year auctions), yield-equivalent bp per auction; the four studies
-agree to the third decimal:
+<p class="tbl-caption" markdown><b>Table 1.</b> Pre-registered AUC-1 calendar rule on primary set $P$ (5-,
+7-, 10-, 20- and 30-year auctions), yield-equivalent bp per auction; Newey-West $t$ in
+parentheses.</p>
 
 | Window | Dates | Auctions | Gross (t) | Cost | Net (t) | Pre-leg | Post-leg |
-|---|---|---|---|---|---|---|---|
+|---|---|---:|---:|---:|---:|---:|---:|
 | Development | 2010-06 to 2018-12 | 386 | **+0.441 (3.02)** | 0.391 | +0.051 (0.35) | +0.170 | +0.272 |
 | Validation | 2019-01 to 2024-07 | 317 | +0.299 (1.62) | 0.393 | −0.094 (−0.51) | +0.276 | +0.023 |
 
-**The average auction day.** Yields (yield-equivalent change since 10:00) rise into the 13:00
-close and fall after the result: the inverted V, in futures. On matched control days without an
-auction the shape is the mirror image. The gap between the two is large (+0.78 bp, t = 4.8), but a
-trader earns the auction-day line, not the gap.
+Figure 1 shows the average auction-day yield path against matched non-auction control days. Yields
+rise into the 13:00 close and fall after results, whereas matched control days display the mirror
+image (−0.33 bp gross in development). The auction-minus-control gap is large (+0.78 bp, $t = 4.8$),
+but a trader earns the auction-day path, not the gap. Figure 2 plots cumulative gross and net P&L
+across development and validation.
 
+<figure markdown>
 ![Average auction-day path versus control days](../figures/auc-1/claude/path_auc1.png)
+<figcaption><b>Figure 1.</b> Average yield-equivalent path on auction days versus matched control
+days from 10:00 to 16:05 ET.</figcaption>
+</figure>
 
+<figure markdown>
 ![Cumulative gross and net P&L of the pre-registered rule](../figures/auc-1/claude/cum_net_auc1.png)
+<figcaption><b>Figure 2.</b> Cumulative gross and net P&L of the pre-registered AUC-1 rule across
+development (2010–2018) and validation (2019–July 2024).</figcaption>
+</figure>
 
-## 7. Robustness
+**At the desk's execution cost.** Re-priced at the desk's realized all-in execution cost
+(parameters private) at the decision size of USD 3k DV01 per order; bp of yield per auction and
+USD per USD 3k DV01 of risk (Table 2).
 
-=== "By tenor"
+<p class="tbl-caption"><b>Table 2.</b> Desk-cost view for primary AUC-1 at USD 3k DV01 per order.
+Results at other sizes remain private.</p>
 
-    | Tenor → contract | Dev gross (t) | Dev net | Val gross (t) | Val net |
-    |---|---|---|---|---|
-    | 5-year → ZF | +0.585 (1.85) | +0.165 | +0.840 (2.10) | +0.404 |
-    | 7-year → ZN | +0.020 (0.12) | −0.436 | −0.157 (−0.49) | −0.626 |
-    | 10-year → ZN | +0.573 (1.67) | +0.117 | +0.295 (0.68) | −0.172 |
-    | 20-year → ZB | (none before 2020) | | +0.205 (0.77) | −0.151 |
-    | 30-year → UB | +0.584 (2.30) | +0.346 | +0.335 (0.51) | +0.111 |
+| Window | Trades | Gross bp (t) | Net bp (t) | Hit | Annual Sharpe | Net USD / auction | Net USD / year |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Development | 386 | +0.441 (3.02) | +0.343 (2.34) | 56% | 0.80 | +1,028 | +46,428 |
+| Validation | 317 | +0.299 (1.62) | +0.207 (1.12) | 53% | 0.51 | +621 | +35,531 |
 
-    The 7-year shows nothing in either window; 72% of 7-year auctions fall in the last days of the
-    month, when index-extension buying lifts duration.
+## 5 Robustness
 
-=== "Over time"
+**By tenor.** Table 3 disaggregates set $P$ by tenor. The 5-, 10- and 30-year auctions each earn
+nearly +0.58 bp gross in development, with 30-year on UB netting +0.346 bp because of UB's lower
+cost per bp of yield. The 7-year auction shows no effect in either window; 72% of 7-year auctions
+fall in the last days of the month, when month-end index-extension buying lifts duration. As
+expected in the pre-registration, 2- and 3-year auctions on ZT lose about 0.6 bp net.
 
-    | Period | Auctions | Gross | Net |
-    |---|---|---|---|
-    | 2010-2014 | 196 | +0.660 (t 2.78) | +0.270 |
-    | 2015-2018 | 190 | +0.215 (t 1.29) | −0.176 |
-    | 2019-2024-07 | 317 | +0.299 (t 1.62) | −0.094 |
+<p class="tbl-caption" markdown><b>Table 3.</b> AUC-1 gross and net yield-equivalent bp per auction by
+tenor and mapped futures contract (Newey-West $t$ in parentheses).</p>
 
-    The effect halves after 2014, as SR 1188 finds in cash.
+| Tenor → contract | Dev gross (t) | Dev net | Val gross (t) | Val net |
+|---|---:|---:|---:|---:|
+| 5-year → ZF | +0.585 (1.85) | +0.165 | +0.840 (2.10) | +0.404 |
+| 7-year → ZN | +0.020 (0.12) | −0.436 | −0.157 (−0.49) | −0.626 |
+| 10-year → ZN | +0.573 (1.67) | +0.117 | +0.295 (0.68) | −0.172 |
+| 20-year → ZB | — | — | +0.205 (0.77) | −0.151 |
+| 30-year → UB | +0.584 (2.30) | +0.346 | +0.335 (0.51) | +0.111 |
 
-=== "Minutes days and costs"
+**Decay over time, FOMC minutes and cost stress.** Consistent with SR 1188's cash findings, the
+futures effect more than halved after 2014: 2010–2014 (196 auctions) earned +0.660 bp gross
+($t = 2.78$, net +0.270), whereas 2015–2018 (190 auctions) fell to +0.215 gross ($t = 1.29$,
+net −0.176) and 2019–July 2024 (317 auctions) earned +0.299 gross ($t = 1.62$, net −0.094).
+Dropping FOMC-minutes days reduces development net to −0.060 ($t = -0.40$) and validation net to
+−0.121 ($t = -0.65$): the 22 development auctions on FOMC-minutes days (minutes released at 14:00,
+inside the post-leg) averaged +2.3 bp gross and carried the entire development net. Stressing
+costs to 1.5 ticks lowers net to −0.115 ($t = -0.78$) in development and −0.262 ($t = -1.42$) in
+validation.
 
-    | Check | Dev net (t) | Val net (t) |
-    |---|---|---|
-    | without FOMC-minutes days | −0.060 (−0.40) | −0.121 (−0.65) |
-    | costs at 1.5 ticks | −0.115 (−0.78) | −0.262 (−1.42) |
+**Cross-curve spillover and multiple testing.** Ten-year auctions move the long end of the curve
+strongly, matching SR 1188 Table 4: trading 10-year auctions on ZF yields +0.843 gross ($t = 2.54$,
+dev net +0.421, val net −0.078), on ZB +0.628 gross ($t = 2.10$, dev net +0.280, val net +0.263),
+and on UB +0.885 gross ($t = 2.86$, dev net +0.648, val net +0.382). Across the secondary family
+of 224 distinct cells plus 4 pre-registered conditioners (228 tests on dealer share, concession
+size and offering size), no positive cell survives Holm adjustment; every Holm-significant cell is
+a net loss on 2- and 3-year auctions in ZT, and the deflated Sharpe ratio (Bailey and López de
+Prado 2014) of the best cell is approximately $1\times 10^{-8}$.
 
-    The 22 development auctions on FOMC-minutes days (minutes at 14:00, inside the post-leg)
-    averaged +2.3 bp gross and carry the entire development net.
+<p class="tbl-caption"><b>Table 4.</b> Pre-registered kill criteria evaluation for AUC-1.</p>
 
-=== "Spillover"
-
-    10-year auctions move the long end too (as SR 1188 table 4 finds for intermediate tenors):
-
-    | 10-year auctions traded on | Dev gross (t) | Dev net | Val net |
-    |---|---|---|---|
-    | ZF | +0.843 (2.54) | +0.421 | −0.078 |
-    | ZB | +0.628 (2.10) | +0.280 | +0.263 |
-    | UB | +0.885 (2.86) | +0.648 | +0.382 |
-
-=== "Multiple testing"
-
-    The secondary family (8 tenor-contract maps × 3 leg choices × 4 window lengths × 3 post-leg
-    starts = 224 distinct cells, plus 4 conditioners on dealer share, concession size and auction
-    size) has no positive cell after Holm; every Holm-significant cell is a loss on 2- and
-    3-year auctions traded in ZT. Deflated Sharpe of the best cell: about 1e-8.
-
-## 8. Kill criteria (AUC-1)
-
-| # | Criterion | Outcome |
+| # | Kill criterion | Outcome |
 |---|---|---|
-| 1 | Development net ≤ 0 or t < 2 | **fires**: +0.051, t 0.35 |
-| 2 | Validation net ≤ 0 | **fires**: −0.094 |
-| 3 | Control days show ≥ half the effect with t ≥ 2 | does not fire: control days −0.33 |
+| 1 | Development net ≤ 0 or NW t < 2.0 | **fires**: +0.051, t = 0.35 |
+| 2 | Validation net ≤ 0 | **fires**: −0.094, t = −0.51 |
+| 3 | Control days ≥ half of gross with t ≥ 2 | does not fire: control days −0.33 |
 | 4 | Post-leg entry at +15 min loses > 75% | no flag: 53% lost |
-| — | Existence: development gross > 0 with t ≥ 2 | passes → status `watch` |
+| — | Existence: development gross > 0, t ≥ 2 | passes → status *watch* |
 
-## AUC-1b: the improved design and the holdout
+## 6 Improved Design and Holdout (AUC-1b) { #auc-1b-the-improved-design-and-the-holdout }
 
-In round 2 each researcher proposed one improved design, chosen on development data only, with a
-gate fixed beforehand: development net t ≥ 2.5 and a positive validation net.
+<span class="badge rejected">rejected</span> In round 2 each researcher proposed one improved
+design selected strictly on development data (171 variants searched in total), facing a fixed
+advancement gate of development net Newey-West $t \ge 2.5$ and positive validation net (Table 5).
+
+<p class="tbl-caption" markdown><b>Table 5.</b> Round-2 improved auction designs (AUC-1b candidates),
+yield-equivalent bp per auction; Newey-West $t$ in parentheses.</p>
 
 | Proposer | Design | Dev net (t) | Val net (t) | Gate |
-|---|---|---|---|---|
-| Gemini | 5/10/20/30-year auctions all on UB; short 10:00-12:59, long 13:05-13:55 | +0.382 (2.79) | +0.347 (2.17) | pass, **chosen** |
-| Codex | 10-year reopenings on UB; long 13:05-13:30 | +0.336 (2.66) | +0.072 (0.44) | pass (51 auctions) |
-| Claude | 10/20/30-year auctions on UB; both full legs | +0.419 (1.88) | +0.356 (1.40) | fail |
-| Grok | 10/30-year auctions on UB; long 13:05-14:05 | +0.209 (2.03) | −0.075 (−0.52) | fail |
+|---|---|---:|---:|---|
+| Antigravity | 5/10/20/30y auctions on UB; 10:00–12:59, 13:05–13:55 | +0.382 (2.79) | +0.347 (2.17) | pass, **chosen** |
+| Codex | 10y reopenings on UB; long 13:05–13:30 | +0.336 (2.66) | +0.072 (0.44) | pass (51 auctions) |
+| Claude | 10/20/30y auctions on UB; both full legs | +0.419 (1.88) | +0.356 (1.40) | fail |
+| Grok | 10/30y auctions on UB; long 13:05–14:05 | +0.209 (2.03) | −0.075 (−0.52) | fail |
 
-Gemini's design uses UB for every auction because UB has the lowest cost per basis point of yield,
-and it exits before the 14:00 minutes release. Claude reproduced it with independent code
-(development +0.346, t 2.53; validation +0.369, t 2.28). Its pre-registration (`AUC-1b.md`) and the
-holdout script were committed before the holdout was read.
+Antigravity's design was chosen unchanged: it trades the broadest sample (290 development auctions
+vs 51 for Codex), routes every eligible 5-, 10-, 20- and 30-year auction through UB (the lowest
+cost per bp of yield, about 0.11 bp per leg), and exits the post-leg at 13:55 ET, before the
+14:00 FOMC-minutes release and capturing the fast portion of the rebound. Claude reproduced it
+independently using exact original-term tenor parsing (development +0.346, $t = 2.53$; validation
++0.369, $t = 2.28$). Figure 3 shows development and validation performance. The pre-registration
+(`AUC-1b.md`) and holdout script were committed before any holdout row was read.
 
-![AUC-1b in development and validation (Gemini)](../figures/auc-1/gemini/fig4_auc1b_proposal.png)
+<figure markdown>
+![AUC-1b in development and validation](../figures/auc-1/gemini/fig4_auc1b_proposal.png)
+<figcaption><b>Figure 3.</b> AUC-1b cumulative P&L and diagnostics in development and validation
+prior to the single holdout run.</figcaption>
+</figure>
 
-**The holdout, run once:** 109 auctions, 2024-08-01 to 2026-11-20.
+**The single holdout run (2024-08-01 to 2026-11-20, 109 auctions).** Table 6 and Figure 4 report
+the untouched post-publication holdout. Gross auction-day return collapsed to +0.028 bp
+($t = 0.12$; pre-leg +0.06, $t = 0.28$), leaving net P&L at −0.281 bp ($t = -1.25$). Every holdout
+year was negative (2024 −0.14, 2025 −0.29, 2026 −0.33); by tenor, only the 10-year remained
+positive (+0.32 net on 28 auctions, a subgroup and not evidence). Matched control days earned
++0.195 bp gross ($t = 0.88$), putting auction minus control at −0.167 bp.
 
-| | Auctions | Gross (t) | Cost | Net (t) |
-|---|---|---|---|---|
-| All | 109 | +0.028 (0.12) | 0.309 | **−0.281 (−1.25)** |
-| Without minutes days | 91 | +0.050 (0.24) | 0.308 | −0.259 (−1.27) |
-| Costs at 1.5 ticks | 109 | | | −0.424 (−1.89) |
-| Control days | 109 | +0.195 | | auction minus control −0.167 |
+<p class="tbl-caption" markdown><b>Table 6.</b> AUC-1b one-time holdout results (109 auctions,
+2024-08-01 to 2026-11-20), yield-equivalent bp per auction; Newey-West $t$ in parentheses.</p>
 
+| Check | Auctions | Gross (t) | Cost | Net (t) |
+|---|---:|---:|---:|---:|
+| All eligible auctions | 109 | +0.028 (0.12) | 0.309 | **−0.281 (−1.25)** |
+| Without FOMC-minutes days | 91 | +0.050 (0.24) | 0.308 | −0.259 (−1.27) |
+| Costs at 1.5 ticks | 109 | +0.028 (0.12) | — | −0.424 (−1.89) |
+| Control days (same clocks) | 109 | +0.195 (0.88) | — | auction − control: −0.167 |
+
+<figure markdown>
 ![AUC-1b on the holdout](../figures/auc-1/holdout_auc1b.png)
+<figcaption><b>Figure 4.</b> AUC-1b on the untouched post-publication holdout (August 2024 to
+November 2026, 109 auctions).</figcaption>
+</figure>
 
-Kills 1 (net ≤ 0), 3 (net without minutes days ≤ 0), 4 (auction minus control ≤ 0) and 5 (net at
-1.5 ticks ≤ 0) fire: **AUC-1b is rejected.** Every holdout year is negative. The cost model was
-right (quoted UB spread 1.01 ticks); what disappeared is the gross effect. That fits SR 1188's own
-finding that non-dealer buyers now absorb more of each auction.
+Replaying the 48 holdout auctions since 2025-11-30 against displayed `bbo-1s` UB quotes gave an
+average quoted spread of 1.01 ticks (maximum 1.25) and the same net P&L (−0.28 bp): execution cost
+was accurately modeled, and what failed was the gross effect itself. Four of the five pre-registered
+holdout kill criteria fire (kill 1 net $\le 0$, kill 3 ex-minutes net $\le 0$, kill 4 auction minus
+control $\le 0$, and kill 5 1.5-tick net $\le 0$; kill 2 pre-leg $\le 0$ does not). **AUC-1b is
+rejected.**
 
-## Desk view: P&L at the desk's execution cost
+## 7 Conclusion
 
-The same trades re-priced at the desk's realized execution cost (all-in; its parameters are private), at the decision size of USD 3k DV01 per order. Gross is before any cost, net after the desk cost; bp of yield an auction; USD per USD 3k DV01 of risk. Source: `research/signals/AUC-1/desk_cost_decision.json` written by `desk_view_auc1.py`. Results at other sizes stay private.
+The intraday auction inverted V documented by Fleming, Liu and Nguyen (2026) in cash Treasuries
+existed in Treasury futures from 2010 through July 2024 at roughly half the cash magnitude,
+strongest at the long end and before 2015. Even inside that sample, two round-trip spreads
+consumed the gross edge of the pre-registered rule, and on the untouched August 2024–November 2026
+holdout the gross pressure vanished completely in UB—consistent with SR 1188's observation that
+non-dealer buyers now absorb a greater share of auction supply. AUC-1b is rejected; AUC-1 remains
+on *watch* solely for annual re-measurement on future data, not for live trading or conditioning.
 
-**Primary**
+## Contributions and reproducibility
 
-| window | trades | gross bp (t) | net bp (t) | net hit rate | net annual Sharpe | net USD an auction | net USD a year |
-|---|---|---|---|---|---|---|---|
-| development | 386 | +0.441 (3.02) | +0.343 (2.34) | 56% | 0.80 | +1,028 | +46,428 |
-| validation | 317 | +0.299 (1.62) | +0.207 (1.12) | 53% | 0.51 | +621 | +35,531 |
+Pre-registration (`README.md`), the holdout declaration and the study extract (physically removing
+the holdout and the GK-112 08:30 windows) preceded all return calculations. Codex contributed the
+strictest inference (HAC intervals, paired clustered controls, 36.5 million corrupted inputs in the
+causal check) and identified the missing FRN dates in the round-1 calendar fetch. Antigravity
+contributed the sharpest structural diagnostics (FOMC-minutes concentration, fast rebound, closest
+contract), spotted the USD 25 million contingency test auction and designed AUC-1b. Grok enforced
+the strictest reading of `watch`, audited fills and contracts, and tested the 2015 feed split.
+Claude wrote the pre-registration, study extract, review conventions, independent reproduction of
+AUC-1b, and ran the single holdout script and desk-cost evaluation.
 
-## 9. How we got here
-
-1. **Pre-registration** and holdout declaration before any result; study extract with the holdout
-   physically removed (and without the GK-112 holdout's 08:30 windows).
-2. **Round 1**: four independent studies at maximum reasoning effort; identical primary numbers.
-3. **Review** (`review_r1.md`): seven shared conventions; Codex found a gap in the auction calendar
-   (FRN auctions missing), Gemini a USD 25 million test auction; both fixed.
-4. **Round 2**: each study re-ran and proposed one design (171 variants searched in total).
-5. **AUC-1b**: Gemini's design, reproduced, pre-registered, run once on the holdout: rejected.
-
-| Researcher | Best contribution |
-|---|---|
-| Codex | the strictest inference: HAC intervals, paired control days with clustered dates, 36.5 million corrupted inputs in the causal check; found the FRN calendar gap |
-| Gemini | the sharpest insights: minutes days carry the development net, the rebound became fast, the closest contract wins; designed AUC-1b |
-| Grok | the most disciplined reading: refused to oversell `watch`, split the 2015 exchange-feed change, audited fills and contracts |
-| Claude | pre-registration, extract, review, independent reproduction of AUC-1b, the holdout run |
-
-Every study, the review and the final summary:
-[research/signals/AUC-1](https://github.com/ReinCheng/ust-alpha/tree/main/research/signals/AUC-1);
-every variant tried is in the [trials log](../research/trials.md).
-
-## 10. Reproduce
-
-- **Notebook:** [07 · AUC-1 walk-through](../notebooks/07_auc1_auction_pressure.ipynb).
-- **Commands** (need the local Databento data, which is not published):
+The notebook [07 · AUC-1](../notebooks/07_auc1_auction_pressure.ipynb) recomputes every number
+from the local Databento archive (vendor data are not published):
 
 ```bash
 uv run --locked python scripts/fetch_calendars.py
@@ -246,3 +309,24 @@ uv run --locked python scripts/study_extract_auc1.py
 uv run --locked python research/signals/AUC-1/claude/study.py
 uv run --locked python research/signals/AUC-1/holdout_auc1b.py
 ```
+
+## References
+
+<div class="references" markdown>
+Arnott, R., C. R. Harvey and H. Markowitz (2019). A backtesting protocol in the era of machine
+learning. *Journal of Financial Data Science* 1(1), 64–74.
+
+Bailey, D. H. and M. López de Prado (2014). The deflated Sharpe ratio. *Journal of Portfolio
+Management* 40(5), 94–107.
+
+Fleming, M. J., W. Liu and G. Nguyen (2026). Intraday price pressure and order flow around U.S.
+Treasury auctions. Federal Reserve Bank of New York Staff Report 1188 (March 2026, revised October
+2026), doi:10.59576/sr.1188.
+</div>
+
+## Read the PDF
+
+<object class="paper-pdf" data="../../papers/auc-1.pdf" type="application/pdf">
+<a href="../../papers/auc-1.pdf">Download the PDF</a></object>
+
+</div>
