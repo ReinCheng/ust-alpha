@@ -80,8 +80,8 @@ flow is already in the price.
 
 - **Family** (7 units × L 1, 5, 15 × h 1, 5, 15, 30 × 80th, 95th percentile × continuation or
   reversal after large moves = 336 cells): **no cell is positive in both development and
-  validation.** The best development t is 0.28 (equal-DV01 basket, L 15, h 15, 95th percentile,
-  reversal; validation −0.145 bp a day, t −2.3); Holm p 1.0, deflated Sharpe 0.0.
+  validation.** The best development cell was an equal-DV01 basket charged as four orders below the
+  decision size, so its figures are private; it lost in validation. Holm p 1.0, deflated Sharpe 0.0.
 - **H2** (reversal after large 5-minute moves): −0.033 bp per trade net (t −11.2) in development,
   −0.046 in validation.
 - **Flow beyond price**: daily Fama-MacBeth slopes of the next 5-minute return on I_5 and the past

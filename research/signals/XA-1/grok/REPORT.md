@@ -266,14 +266,12 @@ It cannot be pushed to an annual Sharpe of 2–3 after the desk cost, and it can
 
 The search shows where the gross edge lives. All 216 continuation cells lose money in development. All 96 leader-only cells lose money in development. All 161 catch-up cells at |z| = 2 on ZF, ZN and UB lose money in development. All 18 longer ZN holds lose money in development. All seven day-filters of H1 lose money in development; the least bad is "trade only when beta is positive", at −0.0028 bp a day (t −0.32). Both sized books lose money in development. The |z| ≥ 2 book, whose weight is at least 1 and rises with |z|, loses 0.301 bp a day (t −5.81), against H1's −0.238. Averaging ES with NQ, or with NQ and CL, stays negative. Agreement of ES and NQ stays negative. So the gross edge is the catch-up sign, which here is a fade of the rates future's own move, and the leader is not the source of it.
 
-Eight exploratory cells have a positive development daily net. Five meet the sample rule (at least 150 trades and 0.25 a day). Those five, in development rank:
+Eight exploratory cells have a positive development daily net. Five meet the sample rule (at least 150 trades and 0.25 a day). Those five, in development rank: (two basket cells, charged as orders below the decision size, are private and not shown)
 
 | rule | dev trades/day | dev bp/day | dev t | dev Sharpe | val bp/day | val t | val Sharpe |
 |---|---:|---:|---:|---:|---:|---:|---:|
 | ES → ZT, L5, h15, \|z\| 2 | 5.09 | +0.0529 | 2.07 | 0.67 | −0.0970 | −1.39 | −0.71 |
 | ES → ZT, L5, h30, \|z\| 2 | 3.96 | +0.0171 | 0.59 | 0.20 | −0.1143 | −1.44 | −0.74 |
-| NQ → ZF+ZN+ZB+UB, L15, h15, \|z\| 2.5 | 1.66 | +0.0115 | 0.44 | 0.15 | −0.1157 | −2.31 | −1.27 |
-| NQ → basket, L15, h30, \|z\| 2.5 | 1.38 | +0.0117 | 0.38 | 0.13 | −0.1240 | −2.16 | −1.03 |
 | ES → ZT, L5, h5, \|z\| 2 | 6.91 | +0.0006 | 0.03 | 0.01 | −0.2596 | −3.73 | −2.12 |
 
 The selected rule is the first row. Its gross development path is strong (daily +0.235 bp, t 9.09, Sharpe 2.99, about USD 706 a day) and its gross validation path is ordinary (+0.095 bp, t 1.37, Sharpe 0.70). The desk cost leaves +0.053 bp a day in development (about USD 159) and −0.097 bp a day in validation (about −USD 291). One tick plus USD 2.50 produces Sharpe −16.8 in development and −8.3 in validation. Development concentration: median day is 0, winsorised mean +0.072 bp, largest day 2017-03-15 at −8.98 bp, leave-one-out t from 1.94 to 2.26. Validation median −0.022 bp; the largest day, 2022-06-15 at +19.0 bp, is a win, and removing it makes the mean −0.116 bp. Across 920 trials the deflated Sharpe is about 10⁻²⁰⁹.
