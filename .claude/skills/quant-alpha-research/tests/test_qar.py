@@ -228,3 +228,13 @@ def test_cli_smoke(tmp_path: Path):
                    "--out", str(tmp_path / "o")])  # fmt: skip
     assert rc == 0
     assert (tmp_path / "o" / "report.md").exists()
+
+
+def test_too_good_result_is_suspicious_until_features_are_shown_causal(tmp_path: Path):
+    d = sim.ts(n=1500, seed=16)
+    d["signal"] = d["fwd_ret"] + 0.001 * np.random.default_rng(0).standard_normal(len(d))
+    res = qar.pipeline(d, "ts", "2015-12-31", "2016-12-31", 1, 252, 1.0, 1, tmp_path, n_perm=10)
+    assert res["decision"]["verdict"] == "SUSPICIOUS"
+    res2 = qar.pipeline(d, "ts", "2015-12-31", "2016-12-31", 1, 252, 1.0, 1, tmp_path / "b",
+                        n_perm=10, features_causal=True)  # fmt: skip
+    assert res2["decision"]["verdict"] != "SUSPICIOUS"

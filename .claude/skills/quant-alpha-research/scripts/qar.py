@@ -743,6 +743,8 @@ class Gates:
     breakeven_multiple_min: float = 2.0
     subperiod_share_min: float = 0.6
     holdout_t_min: float = 1.5
+    suspicious_ic: float = 0.10
+    suspicious_sharpe: float = 3.0
     notes: list[str] = field(default_factory=list)
 
 
@@ -777,12 +779,21 @@ def decide(res: dict[str, Any], g: Gates, cost_bps: float) -> dict[str, Any]:
             rb["subperiods"]["share_positive"], f">= {g.subperiod_share_min}")  # fmt: skip
     if "pbo" in rb:
         add("pbo", rb["pbo"]["pbo"] < g.pbo_max, rb["pbo"]["pbo"], f"< {g.pbo_max}")
+    fc = res["settings"].get("features_causal")
+    add("features_causal", fc, fc, "feature code passed the causality check (qar.py causality)")
     if hard_fail:
         verdict = "REJECT"
     elif any(c["pass"] is False for c in checks):
         verdict = "WATCH"
     else:
         verdict = "PROMISING"
+    # too good to be true: stop and look for look-ahead before believing anything
+    strength = dev["ic"]["mean"] if "ic" in dev else dev["predictive_regression"]["corr"]
+    too_good = abs(strength) > g.suspicious_ic or dev["net"]["sr_annual"] > g.suspicious_sharpe
+    add("plausibility", not too_good, strength,
+        f"|IC or corr| <= {g.suspicious_ic} and net Sharpe <= {g.suspicious_sharpe}")  # fmt: skip
+    if too_good and fc is not True and verdict != "REJECT":
+        return {"verdict": "SUSPICIOUS", "checks": checks}
     ho = res["windows"].get("holdout")
     if ho is not None and verdict != "REJECT":
         ok = ho["net"]["mean"] > 0
@@ -863,7 +874,7 @@ def render_report(res: dict[str, Any], title: str) -> str:
         lines.append(f"- PBO (CSCV, {p['N']} configs, S={p['S']}): {_fmt(p['pbo'], 3)}; degradation "
                  f"slope {_fmt(p['degradation_slope'], 3)}; P(OOS loss) {_fmt(p['prob_oos_loss'], 3)}.")  # fmt: skip
     lines += ["", "## 4. Settings", "", "```", json.dumps(res["settings"], indent=1, default=str), "```",
-          "", "Verdicts: FIX_DATA, REJECT, WATCH (passes dev and validation but fails a robustness "
+          "", "Verdicts: FIX_DATA, SUSPICIOUS (too good to be true and features not shown causal: look for look-ahead first), REJECT, WATCH (passes dev and validation but fails a robustness "
           "gate), PROMISING (eligible for one holdout run), VALIDATED (holdout net > 0 with "
           "t >= the holdout threshold)."]  # fmt: skip
     return "\n".join(lines) + "\n"
@@ -873,7 +884,8 @@ def pipeline(df: pd.DataFrame, mode: str, dev_end: str, val_end: str | None, hor
              periods_per_year: float, cost_bps: float, n_trials: int, out: Path,
              impact_coef: float = 0.0, grid: pd.DataFrame | None = None, holdout_run: bool = False,
              gates: Gates | None = None, quantiles: int = 5, position: str = "zscore",
-             n_perm: int = 200, seed: int = 0, title: str = "Signal study") -> dict[str, Any]:  # fmt: skip
+             n_perm: int = 200, seed: int = 0, title: str = "Signal study",
+             features_causal: bool | None = None) -> dict[str, Any]:  # fmt: skip
     """Run the whole study and write validation.json, results.json and report.md into `out`."""
     out.mkdir(parents=True, exist_ok=True)
     g = gates or Gates()
@@ -884,7 +896,8 @@ def pipeline(df: pd.DataFrame, mode: str, dev_end: str, val_end: str | None, hor
     settings = {"mode": mode, "dev_end": dev_end, "val_end": val_end, "horizon": horizon,
                 "periods_per_year": periods_per_year, "cost_bps_one_way": cost_bps,
                 "impact_coef": impact_coef, "n_trials": n_trials, "quantiles": quantiles,
-                "position": position, "gates": asdict(g), "holdout_run": holdout_run}  # fmt: skip
+                "position": position, "gates": asdict(g), "holdout_run": holdout_run,
+                "features_causal": features_causal}  # fmt: skip
     res: dict[str, Any] = {"settings": settings, "validation": v, "windows": {}}
     if v["ok"]:
         d = d.dropna(subset=["signal", "fwd_ret"]).sort_values(
@@ -990,6 +1003,8 @@ def main(argv: Sequence[str] | None = None) -> int:
     a.add_argument("--quantiles", type=int, default=5)
     a.add_argument("--n-perm", type=int, default=200)
     a.add_argument("--title", default="Signal study")
+    a.add_argument("--features-causal", choices=["yes", "no", "unknown"], default="unknown",
+                   help="result of qar.py causality on the feature code")  # fmt: skip
     a.add_argument("--out", required=True)
 
     a = sub.add_parser("causality", help="look-ahead check of a feature function")
@@ -1037,7 +1052,8 @@ def main(argv: Sequence[str] | None = None) -> int:
         grid = read_table(ns.grid).select_dtypes("number") if ns.grid else None
         res = pipeline(df, ns.mode, ns.dev_end, ns.val_end, ns.horizon, ns.periods_per_year,
                        ns.cost_bps, ns.n_trials, Path(ns.out), ns.impact_coef, grid,
-                       ns.holdout_run, None, ns.quantiles, ns.position, ns.n_perm, 0, ns.title)  # fmt: skip
+                       ns.holdout_run, None, ns.quantiles, ns.position, ns.n_perm, 0, ns.title,
+                       {"yes": True, "no": False}.get(ns.features_causal))  # fmt: skip
         print(f"verdict: {res['decision']['verdict']}  report: {Path(ns.out) / 'report.md'}")
         return 0
     if ns.cmd == "causality":

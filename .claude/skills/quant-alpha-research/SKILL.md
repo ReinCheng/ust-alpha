@@ -40,6 +40,13 @@ for a time-series signal (`--mode ts`), with columns `date`, `asset` (panel), `s
 `date`), `fwd_ret` (decimal return that starts after the decision and lasts `horizon` periods),
 optionally `available_at`, `price`. Build this table first; it forces the timing to be explicit.
 
+## Match the depth to the question
+A quick question ("is this Sharpe real?", "check this data", "why is this backtest so good?")
+needs the one or two checks that decide it: run `validate`, `causality`, `sharpe`/`mtest`/`pbo` or
+the pipeline, then answer. A full study (a new signal for production) needs every stage below.
+Do not run every test by reflex: each extra diagnostic costs time and is one more thing to
+explain. Always state what you did not check.
+
 ## Workflow
 
 ### 1. Frame and pre-register (before any result)
@@ -83,8 +90,11 @@ timing shifts, universe drops; DSR with the honest trial count, Holm/BY haircut,
 grid of configurations (`qar.py pbo grid.csv`). `references/robustness.md`.
 
 ### 8. Decide and report
-The pipeline writes `report.md` with a gate table and a verdict: FIX_DATA, REJECT, WATCH,
-PROMISING (eligible for one holdout run) or VALIDATED. Gates (change them only in the
+The pipeline writes `report.md` with a gate table and a verdict: FIX_DATA, SUSPICIOUS (an IC above
+0.1 or a net Sharpe above 3 while the features are not shown causal: hunt for look-ahead before
+anything else), REJECT, WATCH, PROMISING (eligible for one holdout run) or VALIDATED. Pass
+`--features-causal yes` only after `qar.py causality` passed on the real feature code; the
+statistical gates alone cannot see look-ahead (a leaky feature passes all of them). Gates (change them only in the
 pre-registration): development net t ≥ 2.0, validation net > 0, DSR ≥ 0.95, permutation p ≤ 0.05,
 breakeven ≥ 2× cost, ≥ 60% of years positive, PBO < 0.5, holdout net > 0 with t ≥ 1.5. Add to the
 generated report: what was done and every deviation, the plain-language explanation, what would
