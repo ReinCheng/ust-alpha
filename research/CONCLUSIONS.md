@@ -52,9 +52,10 @@ half the Sharpe target. They are the first sleeves of COMBO-1, not the answer.
 ## 4. Next steps (in order)
 
 1. Finish round 2 of XA-1 and SEAS-2 and close them with FINAL notes (running).
-2. Signal breadth: test the uncorrelated families shortlisted by Gemini Deep Research #12 (running),
-   prioritising ones whose edge per trade exceeds the round trip: STIR-Treasury relative value,
-   options-implied information, order-book signals executed passively.
+2. Signal breadth: test the uncorrelated families shortlisted by Gemini Deep Research #12
+   (`research/lit/gemini_app/breadth_2026-12-02.md`), in this order: the SOFR-fed funds funding basis
+   around quarter end and Treasury cash-balance swings (STIR-1), an attention-conditioned
+   post-release fade or drift, and the weekly Treasury variance premium once option data are complete.
 3. COMBO-1: combine the survivors with shrinkage weights, volatility-adjusted DV01 sizing and
    cross-signal netting; measure realised correlation on synchronised daily P&L.
 4. Forward tests already scheduled: OFI-1F on true aggressor flow (Dec 2026 - Feb 2027), monthly
