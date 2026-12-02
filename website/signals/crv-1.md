@@ -124,12 +124,10 @@ t −2.58; −0.054, t −1.09). The gross fade is positive in both
 windows, about +0.045 bp a trade. Two legs cost about 0.09 bp, about twice the reversion.
 
 <figure markdown>
-![Gross versus net P&L, the 252-cell family, and exploratory regimes](../figures/crv-1/gemini/crv1_summary.png)
-<figcaption><b>Figure 1.</b> Antigravity's summary. Panel A: gross P&amp;L of the fade rises for
-twelve years while net P&amp;L, after both legs' cost, falls. Panel B: all 252 family cells,
-gross t against net t. The strongest gross cells, short holds and butterflies, are the worst
-after cost. Panel C: exploratory curvature portfolios worked in 2010–2015 and broke in the
-2021–2022 hiking cycle.</figcaption>
+![Gross versus net P&L of the 2s10s fade](../figures/crv-1/gemini/crv1_summary.png)
+<figcaption><b>Figure 1.</b> Antigravity's study: cumulative P&amp;L of the pre-registered 2s10s fade
+(H1) at USD 3k DV01 per leg. Gross P&amp;L rises for twelve years while net P&amp;L, after both legs'
+cost, falls; the dashed line separates development from validation.</figcaption>
 </figure>
 
 ### 4.1 The round-2 follow-up (CRV-1b) { #crv-1b }
