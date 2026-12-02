@@ -63,7 +63,7 @@ EFFORT_FLOOR = ["high", "xhigh", "max", "ultra"]
 PRESETS = {
     "research": {
         "effort": {"codex": "max", "grok": "xhigh", "agy": None},
-        "model": {"agy": "gemini-4-neon-xhigh"},
+        "model": {"agy": "gemini-4-neon-high"},  # owner 2026-12-02: Antigravity on Neon High
     }
 }
 
@@ -457,7 +457,7 @@ def main() -> int:
     ap.add_argument(
         "--preset",
         choices=sorted(PRESETS),
-        help="research = highest effort per agent (codex max, grok xhigh, gemini neon-xhigh)",
+        help="research = highest effort per agent (codex max, grok xhigh); Antigravity on Gemini Neon High (owner 2026-12-02)",
     )
     for ag in AGENTS:
         ap.add_argument(f"--{ag}-model")

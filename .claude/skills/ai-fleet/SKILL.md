@@ -33,6 +33,8 @@ Run long jobs with Bash `run_in_background: true`; never poll.
 | grok | `grok-4.7` | `high` (default) | Grok 4.7, effort ≥ high |
 | agy | `gemini-4-neon-high` | in model id | Gemini 4 Neon High or XHigh |
 
+**Names (owner rule, 2026-12-02):** "Antigravity" is the agy CLI (studies, audits; default model Gemini 4 Neon High, also under `--preset research`); "Gemini" or "Gemini app" is the desktop app that runs Deep Research. They have separate quotas; never call Antigravity work "Gemini" in statuses or reports.
+
 `fleet.py` enforces this and **fails closed**: it refuses lower models/effort and never falls back (e.g. to Gemini 4 Hydrogen). fleet checks `agy models` before each agy run; Gemini 4 Neon is offered on the user's Google AI Pro sign-in (checked 2026-11-28). `python3 $F --doctor` shows the status. Owner approval (2026-12-01): Antigravity also offers Claude models from a separate quota pool; `--agy-model claude-opus-5-5-high` (Claude Opus 5.5 High, the best one offered; no GPT model is offered) may be used when Gemini's quota is exhausted or for extra capacity. Use it for verification, audits and build work, not to stand in for Gemini as an independent researcher (it is the same model family as Claude); label its folders `audit/` or `agyclaude`. Verify the model actually used from the run log (`codex.log` header shows `model:` and `reasoning effort:`); don't trust a model's self-report.
 
 ## Who does what

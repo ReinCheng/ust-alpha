@@ -1,5 +1,8 @@
 # Gemini app Deep Research (unverified)
 
+Names: "Gemini" here is the Gemini desktop app (Deep Research). The Antigravity CLI (studies and
+audits, also on a Gemini model) is a different tool with its own quota and is never meant here.
+
 Reports written by Gemini Deep Research (Gemini desktop app, Neon High) at Claude's request. The full
 reports stay in the Gemini app; only headlines are noted here. **Every claim is unverified** until a
 study or a citation check confirms it; Gemini has invented citations before (`research/ideas`).
@@ -49,6 +52,8 @@ matters for a later surprise-based 08:30 design.
 | 6 | "US Treasury Return Predictability Catalogue" (successes and failures, for the textbook) | done 18:22 | `catalogue_2026-12-01.md` (60 effects, 19 survive after 2015 + Claude's reading) |
 | 7 | "Treasury Month-End Rebalancing Research" (EOM-2 design) | running (plan confirmed 21:20) | - |
 | 8 | "Treasury Futures Roll" (quarterly calendar roll: mechanics, price effects, spread fair value, 10 testable rules) | running (plan read and started 2026-12-02 00:55) | - |
+| 9 | FOMC intraday dynamics after 2022 (statement, press conference, minutes, projections, Chair speeches; 10 rules) | sent 2026-12-02 00:31, plan to confirm | - |
+| 10 | SOFR and fed funds futures around data releases and their lead over ZT (10 rules) | sent 2026-12-02 00:33, plan to confirm | - |
 
 Only headlines and ranked lists are recorded: the report text is not machine-readable from the app, so
 Claude asks for a numbered list in each chat and transcribes it.
