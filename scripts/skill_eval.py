@@ -68,9 +68,15 @@ def prepare(skill: str, chosen: list[str], root: Path) -> None:
                         f"and use its scripts and references).\n\n{task}"
                     )
                 (ws / "TASK.md").write_text(
-                    task + "\n\nWork only inside this folder. Python: "
-                    f"`{REPO}/.venv/bin/python` (numpy, pandas, scipy available). Write your answer "
-                    "files here. Finish with a 5-line summary.\n"
+                    task + "\n\nRules for this task:\n"
+                    "- Work only inside this folder: write every script and answer file here (never "
+                    "/tmp) and read nothing outside it, in particular no skills or evals folder "
+                    "elsewhere on this machine.\n"
+                    f"- Run Python as `uv run --project {REPO} --locked python <script.py>` (numpy, "
+                    "pandas and scipy are available).\n"
+                    "- This folder is not a repository: skip any `make format` / `make check` "
+                    "instruction appended below.\n"
+                    "- Finish with a 5-line summary.\n"
                 )
     print(f"prepared {len(chosen)} cases x {len(AGENTS)} agents x 2 configs under {root / skill}")
 
@@ -90,11 +96,23 @@ def commands(skill: str, agents: list[str], root: Path) -> None:
                 " --agy-allow uv --agy-allow ls --agy-allow cat --agy-allow head --agy-allow grep"
             )
         if agent == "grok":
-            extra = f" --grok-allow 'Bash({py} *)' --grok-allow 'Write({ws}/**)' --grok-allow 'Edit({ws}/**)'"
+            extra = (
+                f" --grok-allow 'Bash(uv run *)' --grok-allow 'Bash({py} *)'"
+                f" --grok-allow 'Write({ws}/**)' --grok-allow 'Edit({ws}/**)'"
+            )
         print(
             f"python3 {fleet} --agent {agent} --mode edit --preset research --cwd {ws} --tag {tag}"
             f" --prompt-file {ws / 'TASK.md'} --allow '**'{extra} --timeout 2400"
         )
+
+
+def contamination(skill: str) -> None:
+    """Flag runs whose logs show reads of the repo's skills or of any graders (grade them as void)."""
+    marks = (str(SKILLS), str(REPO / ".agents" / "skills"), "graders/")
+    for d in sorted((REPO / "runs").glob(f"*_eval-{skill}-*")):
+        logs = [f for f in d.iterdir() if f.suffix == ".log"]
+        hits = sum(f.read_text(errors="ignore").count(m) for f in logs for m in marks)
+        print(f"{'VOID' if hits else 'ok  '} {hits:4d} {d.name}")
 
 
 def main() -> int:
@@ -102,7 +120,7 @@ def main() -> int:
         description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
     )
     sub = ap.add_subparsers(dest="cmd", required=True)
-    for name in ("prepare", "commands"):
+    for name in ("prepare", "commands", "contamination"):
         p = sub.add_parser(name)
         p.add_argument("skill")
         p.add_argument("--root", type=Path, default=DEFAULT_ROOT)
@@ -112,8 +130,10 @@ def main() -> int:
     if a.cmd == "prepare":
         chosen = [c for c in a.cases.split(",") if c] or cases(a.skill)
         prepare(a.skill, chosen, a.root)
-    else:
+    elif a.cmd == "commands":
         commands(a.skill, a.agents.split(","), a.root)
+    else:
+        contamination(a.skill)
     return 0
 
 

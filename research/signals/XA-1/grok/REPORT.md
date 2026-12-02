@@ -1,5 +1,104 @@
 # XA-1 · Grok
 
+<!-- ROUND2 -->
+## Round 2
+
+**Verdict: reject.** Round 2 declared 20 variants before scoring and selected R17 (GC leading ZF, L 15, h 15, |z| >= 4) as the highest development desk-net t (2.24). 17 of the 20 have a positive development daily net. The next development t is 2.18 on R09. The pick earns 0.0392 bp a day in development (Sharpe 0.73, 118 USD a day at USD 3k DV01, 0.38 trades a day, t 2.24) and -0.0315 bp a day in validation (Sharpe -0.42, t -0.81, -95 USD a day). Before cost the same trades earn 0.0541 bp a day in development (t 3.07) and -0.0143 bp a day in validation (t -0.38). One tick plus USD 2.50 changes the daily net to -0.0247 bp in development and -0.1057 bp in validation. Entering one minute later, and keeping the original exit, changes the development daily net to 0.0241 bp (t 1.40) and the validation daily net to -0.0311 bp (t -0.92). The rule fails the holdout gate. The holdout stays unspent. This is the outcome written down before the scores.
+
+### Declared before any score
+
+Round 2 of XA-1, written before any round-2 score. Each variant is the pre-registered catch-up: position sign(gap) when |z| is at least the cut, one position at a time. Clocks, beta and z match round 1: 08:35-14:55 New York, 13:59-14:30 removed on scheduled FOMC statement days, OLS with an intercept on the non-overlapping L-minute clocks of the previous 20 sessions, at least 10 sessions, today excluded. L is 15 for every variant, because every development-positive family cell in round 1 had L = 15. Leaders are 6J, GC and 6E. Targets are ZF and UB. Holds are 15 or 30 minutes. Cuts are |z| = 3 or |z| = 4. The grid is every leader-target pair at |z| = 3 for both holds (12), every pair at |z| = 4 with a 15-minute hold (6), and 6J into ZF and into UB at |z| = 4 with a 30-minute hold (2). GC and 6E at |z| = 4 with a 30-minute hold are left out so the list stays at 20. Entry is the open of the decision minute. Exit is the open h minutes later, or the last close before it when that open is missing. A missing entry open drops the signal before it can block a later minute. An exit may fall after 15:00 when the decision is late. That is the round-1 engine, and it is not filtered. P&L is yield bp per unit long at USD 3k DV01 per order. The daily series sums the day's net trades and records zero when the day has no trade. Development is 2010-06-07 through 2018-12-31. Validation is 2019-01-01 through 2022-12-31. The windows are never pooled. The holdout is not in this extract and is not read.
+
+Expected outcome, written in `round2_declared` before the scoring process: Rejected. Round 1's gross H1 edge is about +0.025 yield bp a trade, smaller than the desk round trip, and the best development family cell (6J leading ZF, L 15, h 15, |z| >= 2.5) has a desk-net t near 1.1 and a negative validation mean. These 20 variants ask whether a larger gap or a 30-minute hold raises the edge per trade by enough to clear a development Newey-West t of 2.5 and a positive validation mean. The likely result is that the trade count falls faster than the edge rises, development t stays below 2.5, and the gate fails. Clearing the gate would still sit below the desk's annual Sharpe target of 2-3: on about 2,100 development days a Sharpe of 2 is a t near 6 when days are weakly dependent.
+
+Pick rule: Highest development Newey-West t of the daily desk-net series. Ties break toward the higher development daily net, then the earlier variant id. Validation, the stress, the one-minute delay, concentration and the by-year split are not inputs to the pick. A non-finite t cannot win a tie against a finite t.
+
+Gate: Pass when the development desk-net Newey-West t is at least 2.5 and the validation desk-net daily mean is positive.
+
+One-minute-later entry: Reported for the picked rule only. The position decided at clock k is entered at the open of clock k+1 and exited at the original exit, the open of clock k+h. The hold shortens by one minute. This is a latency check. It is not a searched variant and it does not change the pick or the gate.
+
+The list below is the development score of that frozen list. Validation was summarised only for the pick, after this table was written to `round2_development_locked`. The bold row is the pick. Rows stay in declaration order.
+
+| id | leader | target | h | |z| | trades/day | bp/day | t | Sharpe | USD/day |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| R01 | 6J | ZF | 15 | 3 | 1.28 | 0.0320 | 1.29 | 0.46 | 96 |
+| R02 | 6J | ZF | 30 | 3 | 0.98 | 0.0218 | 0.74 | 0.26 | 66 |
+| R03 | 6J | ZF | 15 | 4 | 0.61 | 0.0358 | 2.10 | 0.66 | 108 |
+| R04 | 6J | ZF | 30 | 4 | 0.45 | 0.0173 | 0.80 | 0.27 | 52 |
+| R05 | 6J | UB | 15 | 3 | 1.20 | 0.0082 | 0.40 | 0.14 | 25 |
+| R06 | 6J | UB | 30 | 3 | 0.94 | 0.0150 | 0.55 | 0.19 | 45 |
+| R07 | 6J | UB | 15 | 4 | 0.53 | 0.0035 | 0.26 | 0.08 | 11 |
+| R08 | 6J | UB | 30 | 4 | 0.41 | -0.0076 | -0.43 | -0.14 | -23 |
+| R09 | GC | ZF | 15 | 3 | 0.97 | 0.0502 | 2.18 | 0.70 | 151 |
+| R10 | GC | ZF | 30 | 3 | 0.82 | 0.0339 | 1.24 | 0.41 | 102 |
+| R11 | GC | UB | 15 | 3 | 0.94 | 0.0128 | 0.63 | 0.23 | 38 |
+| R12 | GC | UB | 30 | 3 | 0.81 | 0.0331 | 1.17 | 0.43 | 99 |
+| R13 | 6E | ZF | 15 | 3 | 1.09 | 0.0307 | 1.29 | 0.43 | 92 |
+| R14 | 6E | ZF | 30 | 3 | 0.88 | 0.0203 | 0.76 | 0.26 | 61 |
+| R15 | 6E | UB | 15 | 3 | 1.02 | 0.0077 | 0.38 | 0.13 | 23 |
+| R16 | 6E | UB | 30 | 3 | 0.85 | 0.0294 | 1.06 | 0.39 | 88 |
+| **R17** | GC | ZF | 15 | 4 | 0.38 | 0.0392 | 2.24 | 0.73 | 118 |
+| R18 | GC | UB | 15 | 4 | 0.29 | -0.0003 | -0.02 | -0.01 | -1 |
+| R19 | 6E | ZF | 15 | 4 | 0.45 | 0.0234 | 1.31 | 0.44 | 70 |
+| R20 | 6E | UB | 15 | 4 | 0.36 | -0.0055 | -0.39 | -0.14 | -17 |
+
+### The pick, desk cost, USD 3k DV01 per order
+
+| window | days | trades | trades/day | daily net bp | t | Sharpe | USD/day | stress bp/day |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| development | 2142 | 804 | 0.38 | 0.0392 | 2.24 | 0.73 | 118 | -0.0247 |
+| validation | 1001 | 435 | 0.43 | -0.0315 | -0.81 | -0.42 | -95 | -0.1057 |
+
+Hit rate (development, validation): 0.522, 0.451. Mean net per trade: 0.1045 bp, -0.0725 bp.
+
+Gross, same trades, zero cost. This is a diagnostic. It was not a variant and it did not enter the pick.
+
+| window | trades | mean bp/trade | daily bp | t | Sharpe | USD/day |
+| --- | --- | --- | --- | --- | --- | --- |
+| development | 804 | 0.1442 | 0.0541 | 3.07 | 1.00 | 162 |
+| validation | 435 | -0.0329 | -0.0143 | -0.38 | -0.19 | -43 |
+
+One-minute-later entry at the desk cost. The exit clock stays the original one.
+
+| window | trades | trades/day | daily net bp | t | Sharpe | USD/day |
+| --- | --- | --- | --- | --- | --- | --- |
+| development | 829 | 0.39 | 0.0241 | 1.40 | 0.47 | 72 |
+| validation | 451 | 0.45 | -0.0311 | -0.92 | -0.46 | -93 |
+
+### Concentration, by year, and how far this goes
+
+Development: median 0.0000 bp, 5% winsorised mean 0.0347 bp, largest absolute day 2010-11-10 at 9.90 bp, mean without that day 0.0346 bp, leave-one-out t on the 20 largest days from 2.07 to 2.45.
+
+Validation: median 0.0000 bp, 5% winsorised mean -0.0013 bp, largest absolute day 2021-02-25 at -14.52 bp, mean without that day -0.0170 bp, leave-one-out t on the 20 largest days from -1.17 to -0.46.
+
+| year | mean daily bp |
+| --- | --- |
+| 2010 | 0.0746 |
+| 2011 | 0.1397 |
+| 2012 | -0.0011 |
+| 2013 | -0.0755 |
+| 2014 | 0.0358 |
+| 2015 | 0.0431 |
+| 2016 | 0.1357 |
+| 2017 | 0.0530 |
+| 2018 | -0.0384 |
+| 2019 | -0.0363 |
+| 2020 | -0.0772 |
+| 2021 | -0.1147 |
+| 2022 | 0.1024 |
+
+Share of trades whose exit is after 15:00: development 0.019, validation 0.028.
+
+Deflated Sharpe of the pick on the 20 development daily Sharpes: 0.7758. The amendment's gate does not use this number. It is the multiple-testing diagnostic for a pick that is the maximum of 20.
+
+Duplicate minutes (ZF, UB, 6J, GC, 6E): {'ZF': 0, 'UB': 0, '6J': 0, 'GC': 0, '6E': 0}. Tick fallbacks (ZF, UB): {'ZF': 0, 'UB': 0}.
+
+Every figure in this section is at USD 3k DV01 per order. Desk-cost parameters are not written. The holdout was not read.
+<!-- /ROUND2 -->
+
+
+## Round 1
+
 **Verdict: reject.** H1 (ES leading ZN, 5-minute gap, |z| ≥ 2, hold 5 minutes) loses money after the desk cost in development and in validation. Kill rule 1 fires (development daily net below zero, Newey-West t below 2). Kill rule 2 fires as well (validation daily net below zero). The holdout was not run. No family cell and no exploratory variant is positive in both windows. The deflated Sharpe of the best cell in each search is numerically zero.
 
 The gross H1 path is positive in development (annual Sharpe 1.92, t 5.55) and weaker in validation (Sharpe 0.75, t 1.51). The desk cost reverses the sign in both windows. One tick plus USD 2.50 reverses it by a wide margin. The cumulative paths are in `h1_cumulative_usd.png`: gross rises through both windows, net falls throughout, and the vertical line is the first validation day.

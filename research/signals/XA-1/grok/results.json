@@ -23545,5 +23545,1104 @@
    "x6E": 0,
    "x6J": 0
   }
+ },
+ "round2_declared": {
+  "spec": "Round 2 of XA-1, written before any round-2 score. Each variant is the pre-registered catch-up: position sign(gap) when |z| is at least the cut, one position at a time. Clocks, beta and z match round 1: 08:35-14:55 New York, 13:59-14:30 removed on scheduled FOMC statement days, OLS with an intercept on the non-overlapping L-minute clocks of the previous 20 sessions, at least 10 sessions, today excluded. L is 15 for every variant, because every development-positive family cell in round 1 had L = 15. Leaders are 6J, GC and 6E. Targets are ZF and UB. Holds are 15 or 30 minutes. Cuts are |z| = 3 or |z| = 4. The grid is every leader-target pair at |z| = 3 for both holds (12), every pair at |z| = 4 with a 15-minute hold (6), and 6J into ZF and into UB at |z| = 4 with a 30-minute hold (2). GC and 6E at |z| = 4 with a 30-minute hold are left out so the list stays at 20. Entry is the open of the decision minute. Exit is the open h minutes later, or the last close before it when that open is missing. A missing entry open drops the signal before it can block a later minute. An exit may fall after 15:00 when the decision is late. That is the round-1 engine, and it is not filtered. P&L is yield bp per unit long at USD 3k DV01 per order. The daily series sums the day's net trades and records zero when the day has no trade. Development is 2010-06-07 through 2018-12-31. Validation is 2019-01-01 through 2022-12-31. The windows are never pooled. The holdout is not in this extract and is not read.",
+  "expected_outcome": "Rejected. Round 1's gross H1 edge is about +0.025 yield bp a trade, smaller than the desk round trip, and the best development family cell (6J leading ZF, L 15, h 15, |z| >= 2.5) has a desk-net t near 1.1 and a negative validation mean. These 20 variants ask whether a larger gap or a 30-minute hold raises the edge per trade by enough to clear a development Newey-West t of 2.5 and a positive validation mean. The likely result is that the trade count falls faster than the edge rises, development t stays below 2.5, and the gate fails. Clearing the gate would still sit below the desk's annual Sharpe target of 2-3: on about 2,100 development days a Sharpe of 2 is a t near 6 when days are weakly dependent.",
+  "pick_rule": "Highest development Newey-West t of the daily desk-net series. Ties break toward the higher development daily net, then the earlier variant id. Validation, the stress, the one-minute delay, concentration and the by-year split are not inputs to the pick. A non-finite t cannot win a tie against a finite t.",
+  "delay_definition": "Reported for the picked rule only. The position decided at clock k is entered at the open of clock k+1 and exited at the original exit, the open of clock k+h. The hold shortens by one minute. This is a latency check. It is not a searched variant and it does not change the pick or the gate.",
+  "gate": "Pass when the development desk-net Newey-West t is at least 2.5 and the validation desk-net daily mean is positive.",
+  "variants": [
+   {
+    "id": "R01",
+    "leader": "6J",
+    "target": "ZF",
+    "L": 15,
+    "h": 15,
+    "z": 3.0
+   },
+   {
+    "id": "R02",
+    "leader": "6J",
+    "target": "ZF",
+    "L": 15,
+    "h": 30,
+    "z": 3.0
+   },
+   {
+    "id": "R03",
+    "leader": "6J",
+    "target": "ZF",
+    "L": 15,
+    "h": 15,
+    "z": 4.0
+   },
+   {
+    "id": "R04",
+    "leader": "6J",
+    "target": "ZF",
+    "L": 15,
+    "h": 30,
+    "z": 4.0
+   },
+   {
+    "id": "R05",
+    "leader": "6J",
+    "target": "UB",
+    "L": 15,
+    "h": 15,
+    "z": 3.0
+   },
+   {
+    "id": "R06",
+    "leader": "6J",
+    "target": "UB",
+    "L": 15,
+    "h": 30,
+    "z": 3.0
+   },
+   {
+    "id": "R07",
+    "leader": "6J",
+    "target": "UB",
+    "L": 15,
+    "h": 15,
+    "z": 4.0
+   },
+   {
+    "id": "R08",
+    "leader": "6J",
+    "target": "UB",
+    "L": 15,
+    "h": 30,
+    "z": 4.0
+   },
+   {
+    "id": "R09",
+    "leader": "GC",
+    "target": "ZF",
+    "L": 15,
+    "h": 15,
+    "z": 3.0
+   },
+   {
+    "id": "R10",
+    "leader": "GC",
+    "target": "ZF",
+    "L": 15,
+    "h": 30,
+    "z": 3.0
+   },
+   {
+    "id": "R11",
+    "leader": "GC",
+    "target": "UB",
+    "L": 15,
+    "h": 15,
+    "z": 3.0
+   },
+   {
+    "id": "R12",
+    "leader": "GC",
+    "target": "UB",
+    "L": 15,
+    "h": 30,
+    "z": 3.0
+   },
+   {
+    "id": "R13",
+    "leader": "6E",
+    "target": "ZF",
+    "L": 15,
+    "h": 15,
+    "z": 3.0
+   },
+   {
+    "id": "R14",
+    "leader": "6E",
+    "target": "ZF",
+    "L": 15,
+    "h": 30,
+    "z": 3.0
+   },
+   {
+    "id": "R15",
+    "leader": "6E",
+    "target": "UB",
+    "L": 15,
+    "h": 15,
+    "z": 3.0
+   },
+   {
+    "id": "R16",
+    "leader": "6E",
+    "target": "UB",
+    "L": 15,
+    "h": 30,
+    "z": 3.0
+   },
+   {
+    "id": "R17",
+    "leader": "GC",
+    "target": "ZF",
+    "L": 15,
+    "h": 15,
+    "z": 4.0
+   },
+   {
+    "id": "R18",
+    "leader": "GC",
+    "target": "UB",
+    "L": 15,
+    "h": 15,
+    "z": 4.0
+   },
+   {
+    "id": "R19",
+    "leader": "6E",
+    "target": "ZF",
+    "L": 15,
+    "h": 15,
+    "z": 4.0
+   },
+   {
+    "id": "R20",
+    "leader": "6E",
+    "target": "UB",
+    "L": 15,
+    "h": 15,
+    "z": 4.0
+   }
+  ],
+  "n_variants": 20,
+  "sha256": "7336f72341aebc50e4db876d714618bdf3efd4c942446b58d573e579cde613ff"
+ },
+ "round2_development_locked": {
+  "pick_id": "R17",
+  "pick_rule": "Highest development Newey-West t of the daily desk-net series. Ties break toward the higher development daily net, then the earlier variant id. Validation, the stress, the one-minute delay, concentration and the by-year split are not inputs to the pick. A non-finite t cannot win a tie against a finite t.",
+  "rows": [
+   {
+    "id": "R01",
+    "leader": "6J",
+    "target": "ZF",
+    "L": 15,
+    "h": 15,
+    "z": 3.0,
+    "n_days": 2142,
+    "n_trades": 2740,
+    "trades_per_day": 1.2791783380018673,
+    "daily_net_bp": 0.0319752311416423,
+    "nw_t": 1.2920358733650346,
+    "sharpe_annual": 0.4616725947901865,
+    "usd_per_day": 95.9256934249269
+   },
+   {
+    "id": "R02",
+    "leader": "6J",
+    "target": "ZF",
+    "L": 15,
+    "h": 30,
+    "z": 3.0,
+    "n_days": 2142,
+    "n_trades": 2099,
+    "trades_per_day": 0.9799253034547152,
+    "daily_net_bp": 0.021834573154575144,
+    "nw_t": 0.7403028239061781,
+    "sharpe_annual": 0.2613402556406453,
+    "usd_per_day": 65.50371946372543
+   },
+   {
+    "id": "R03",
+    "leader": "6J",
+    "target": "ZF",
+    "L": 15,
+    "h": 15,
+    "z": 4.0,
+    "n_days": 2142,
+    "n_trades": 1303,
+    "trades_per_day": 0.6083099906629318,
+    "daily_net_bp": 0.03584044938602284,
+    "nw_t": 2.1019425866264685,
+    "sharpe_annual": 0.6640907190072135,
+    "usd_per_day": 107.52134815806852
+   },
+   {
+    "id": "R04",
+    "leader": "6J",
+    "target": "ZF",
+    "L": 15,
+    "h": 30,
+    "z": 4.0,
+    "n_days": 2142,
+    "n_trades": 962,
+    "trades_per_day": 0.44911297852474324,
+    "daily_net_bp": 0.017267969085727565,
+    "nw_t": 0.7989729912843014,
+    "sharpe_annual": 0.27257314764965407,
+    "usd_per_day": 51.80390725718269
+   },
+   {
+    "id": "R05",
+    "leader": "6J",
+    "target": "UB",
+    "L": 15,
+    "h": 15,
+    "z": 3.0,
+    "n_days": 2142,
+    "n_trades": 2578,
+    "trades_per_day": 1.203548085901027,
+    "daily_net_bp": 0.008225400638397827,
+    "nw_t": 0.4016943886426272,
+    "sharpe_annual": 0.13548623385210976,
+    "usd_per_day": 24.67620191519348
+   },
+   {
+    "id": "R06",
+    "leader": "6J",
+    "target": "UB",
+    "L": 15,
+    "h": 30,
+    "z": 3.0,
+    "n_days": 2142,
+    "n_trades": 2012,
+    "trades_per_day": 0.9393090569561158,
+    "daily_net_bp": 0.01500809597656836,
+    "nw_t": 0.5500918164634306,
+    "sharpe_annual": 0.19296708054563386,
+    "usd_per_day": 45.02428792970508
+   },
+   {
+    "id": "R07",
+    "leader": "6J",
+    "target": "UB",
+    "L": 15,
+    "h": 15,
+    "z": 4.0,
+    "n_days": 2142,
+    "n_trades": 1127,
+    "trades_per_day": 0.5261437908496732,
+    "daily_net_bp": 0.0035243143149192423,
+    "nw_t": 0.26425500255638745,
+    "sharpe_annual": 0.08360590976534947,
+    "usd_per_day": 10.572942944757727
+   },
+   {
+    "id": "R08",
+    "leader": "6J",
+    "target": "UB",
+    "L": 15,
+    "h": 30,
+    "z": 4.0,
+    "n_days": 2142,
+    "n_trades": 868,
+    "trades_per_day": 0.40522875816993464,
+    "daily_net_bp": -0.00759322842340604,
+    "nw_t": -0.43183100459212853,
+    "sharpe_annual": -0.1351172593970644,
+    "usd_per_day": -22.77968527021812
+   },
+   {
+    "id": "R09",
+    "leader": "GC",
+    "target": "ZF",
+    "L": 15,
+    "h": 15,
+    "z": 3.0,
+    "n_days": 2142,
+    "n_trades": 2068,
+    "trades_per_day": 0.965452847805789,
+    "daily_net_bp": 0.05019170290246649,
+    "nw_t": 2.1806273561057203,
+    "sharpe_annual": 0.7048568687309509,
+    "usd_per_day": 150.57510870739947
+   },
+   {
+    "id": "R10",
+    "leader": "GC",
+    "target": "ZF",
+    "L": 15,
+    "h": 30,
+    "z": 3.0,
+    "n_days": 2142,
+    "n_trades": 1760,
+    "trades_per_day": 0.8216619981325863,
+    "daily_net_bp": 0.03389410191568281,
+    "nw_t": 1.2426229314974402,
+    "sharpe_annual": 0.414694774404531,
+    "usd_per_day": 101.68230574704843
+   },
+   {
+    "id": "R11",
+    "leader": "GC",
+    "target": "UB",
+    "L": 15,
+    "h": 15,
+    "z": 3.0,
+    "n_days": 2142,
+    "n_trades": 2003,
+    "trades_per_day": 0.9351073762838469,
+    "daily_net_bp": 0.012750474525516612,
+    "nw_t": 0.6342014946312003,
+    "sharpe_annual": 0.22502757809316204,
+    "usd_per_day": 38.25142357654984
+   },
+   {
+    "id": "R12",
+    "leader": "GC",
+    "target": "UB",
+    "L": 15,
+    "h": 30,
+    "z": 3.0,
+    "n_days": 2142,
+    "n_trades": 1731,
+    "trades_per_day": 0.8081232492997199,
+    "daily_net_bp": 0.033143557481516865,
+    "nw_t": 1.1741730238452917,
+    "sharpe_annual": 0.42812408027852206,
+    "usd_per_day": 99.4306724445506
+   },
+   {
+    "id": "R13",
+    "leader": "6E",
+    "target": "ZF",
+    "L": 15,
+    "h": 15,
+    "z": 3.0,
+    "n_days": 2142,
+    "n_trades": 2339,
+    "trades_per_day": 1.091970121381886,
+    "daily_net_bp": 0.030734052603226012,
+    "nw_t": 1.2923046260496545,
+    "sharpe_annual": 0.4305784804925812,
+    "usd_per_day": 92.20215780967803
+   },
+   {
+    "id": "R14",
+    "leader": "6E",
+    "target": "ZF",
+    "L": 15,
+    "h": 30,
+    "z": 3.0,
+    "n_days": 2142,
+    "n_trades": 1888,
+    "trades_per_day": 0.8814192343604108,
+    "daily_net_bp": 0.02029215708730345,
+    "nw_t": 0.7597069130613642,
+    "sharpe_annual": 0.255559728266398,
+    "usd_per_day": 60.87647126191035
+   },
+   {
+    "id": "R15",
+    "leader": "6E",
+    "target": "UB",
+    "L": 15,
+    "h": 15,
+    "z": 3.0,
+    "n_days": 2142,
+    "n_trades": 2193,
+    "trades_per_day": 1.0238095238095237,
+    "daily_net_bp": 0.007655552339374859,
+    "nw_t": 0.3839584370868314,
+    "sharpe_annual": 0.13010359781865877,
+    "usd_per_day": 22.96665701812458
+   },
+   {
+    "id": "R16",
+    "leader": "6E",
+    "target": "UB",
+    "L": 15,
+    "h": 30,
+    "z": 3.0,
+    "n_days": 2142,
+    "n_trades": 1813,
+    "trades_per_day": 0.8464052287581699,
+    "daily_net_bp": 0.029357467176965926,
+    "nw_t": 1.058443630872479,
+    "sharpe_annual": 0.3859900292858001,
+    "usd_per_day": 88.07240153089778
+   },
+   {
+    "id": "R17",
+    "leader": "GC",
+    "target": "ZF",
+    "L": 15,
+    "h": 15,
+    "z": 4.0,
+    "n_days": 2142,
+    "n_trades": 804,
+    "trades_per_day": 0.3753501400560224,
+    "daily_net_bp": 0.03922392659293056,
+    "nw_t": 2.242095945343721,
+    "sharpe_annual": 0.7307838008084726,
+    "usd_per_day": 117.67177977879169
+   },
+   {
+    "id": "R18",
+    "leader": "GC",
+    "target": "UB",
+    "L": 15,
+    "h": 15,
+    "z": 4.0,
+    "n_days": 2142,
+    "n_trades": 620,
+    "trades_per_day": 0.28944911297852477,
+    "daily_net_bp": -0.00027517766412276675,
+    "nw_t": -0.0221707788845848,
+    "sharpe_annual": -0.0074296879412666765,
+    "usd_per_day": -0.8255329923683001
+   },
+   {
+    "id": "R19",
+    "leader": "6E",
+    "target": "ZF",
+    "L": 15,
+    "h": 15,
+    "z": 4.0,
+    "n_days": 2142,
+    "n_trades": 965,
+    "trades_per_day": 0.4505135387488329,
+    "daily_net_bp": 0.023427962791006687,
+    "nw_t": 1.3114062433457396,
+    "sharpe_annual": 0.43517617733376823,
+    "usd_per_day": 70.28388837302006
+   },
+   {
+    "id": "R20",
+    "leader": "6E",
+    "target": "UB",
+    "L": 15,
+    "h": 15,
+    "z": 4.0,
+    "n_days": 2142,
+    "n_trades": 773,
+    "trades_per_day": 0.36087768440709617,
+    "daily_net_bp": -0.005503275414483363,
+    "nw_t": -0.3905611435599493,
+    "sharpe_annual": -0.13695233499524054,
+    "usd_per_day": -16.50982624345009
+   }
+  ],
+  "validation": "computed after the lock, for the pick only"
+ },
+ "round2_followup": {
+  "spec": {
+   "text": "Round 2 of XA-1, written before any round-2 score. Each variant is the pre-registered catch-up: position sign(gap) when |z| is at least the cut, one position at a time. Clocks, beta and z match round 1: 08:35-14:55 New York, 13:59-14:30 removed on scheduled FOMC statement days, OLS with an intercept on the non-overlapping L-minute clocks of the previous 20 sessions, at least 10 sessions, today excluded. L is 15 for every variant, because every development-positive family cell in round 1 had L = 15. Leaders are 6J, GC and 6E. Targets are ZF and UB. Holds are 15 or 30 minutes. Cuts are |z| = 3 or |z| = 4. The grid is every leader-target pair at |z| = 3 for both holds (12), every pair at |z| = 4 with a 15-minute hold (6), and 6J into ZF and into UB at |z| = 4 with a 30-minute hold (2). GC and 6E at |z| = 4 with a 30-minute hold are left out so the list stays at 20. Entry is the open of the decision minute. Exit is the open h minutes later, or the last close before it when that open is missing. A missing entry open drops the signal before it can block a later minute. An exit may fall after 15:00 when the decision is late. That is the round-1 engine, and it is not filtered. P&L is yield bp per unit long at USD 3k DV01 per order. The daily series sums the day's net trades and records zero when the day has no trade. Development is 2010-06-07 through 2018-12-31. Validation is 2019-01-01 through 2022-12-31. The windows are never pooled. The holdout is not in this extract and is not read.",
+   "expected_outcome": "Rejected. Round 1's gross H1 edge is about +0.025 yield bp a trade, smaller than the desk round trip, and the best development family cell (6J leading ZF, L 15, h 15, |z| >= 2.5) has a desk-net t near 1.1 and a negative validation mean. These 20 variants ask whether a larger gap or a 30-minute hold raises the edge per trade by enough to clear a development Newey-West t of 2.5 and a positive validation mean. The likely result is that the trade count falls faster than the edge rises, development t stays below 2.5, and the gate fails. Clearing the gate would still sit below the desk's annual Sharpe target of 2-3: on about 2,100 development days a Sharpe of 2 is a t near 6 when days are weakly dependent.",
+   "pick_rule": "Highest development Newey-West t of the daily desk-net series. Ties break toward the higher development daily net, then the earlier variant id. Validation, the stress, the one-minute delay, concentration and the by-year split are not inputs to the pick. A non-finite t cannot win a tie against a finite t.",
+   "delay_definition": "Reported for the picked rule only. The position decided at clock k is entered at the open of clock k+1 and exited at the original exit, the open of clock k+h. The hold shortens by one minute. This is a latency check. It is not a searched variant and it does not change the pick or the gate.",
+   "gate": "Pass when the development desk-net Newey-West t is at least 2.5 and the validation desk-net daily mean is positive.",
+   "pick_id": "R17",
+   "leader": "GC",
+   "target": "ZF",
+   "L": 15,
+   "h": 15,
+   "z": 4.0
+  },
+  "variants_declared": [
+   {
+    "id": "R01",
+    "leader": "6J",
+    "target": "ZF",
+    "L": 15,
+    "h": 15,
+    "z": 3.0
+   },
+   {
+    "id": "R02",
+    "leader": "6J",
+    "target": "ZF",
+    "L": 15,
+    "h": 30,
+    "z": 3.0
+   },
+   {
+    "id": "R03",
+    "leader": "6J",
+    "target": "ZF",
+    "L": 15,
+    "h": 15,
+    "z": 4.0
+   },
+   {
+    "id": "R04",
+    "leader": "6J",
+    "target": "ZF",
+    "L": 15,
+    "h": 30,
+    "z": 4.0
+   },
+   {
+    "id": "R05",
+    "leader": "6J",
+    "target": "UB",
+    "L": 15,
+    "h": 15,
+    "z": 3.0
+   },
+   {
+    "id": "R06",
+    "leader": "6J",
+    "target": "UB",
+    "L": 15,
+    "h": 30,
+    "z": 3.0
+   },
+   {
+    "id": "R07",
+    "leader": "6J",
+    "target": "UB",
+    "L": 15,
+    "h": 15,
+    "z": 4.0
+   },
+   {
+    "id": "R08",
+    "leader": "6J",
+    "target": "UB",
+    "L": 15,
+    "h": 30,
+    "z": 4.0
+   },
+   {
+    "id": "R09",
+    "leader": "GC",
+    "target": "ZF",
+    "L": 15,
+    "h": 15,
+    "z": 3.0
+   },
+   {
+    "id": "R10",
+    "leader": "GC",
+    "target": "ZF",
+    "L": 15,
+    "h": 30,
+    "z": 3.0
+   },
+   {
+    "id": "R11",
+    "leader": "GC",
+    "target": "UB",
+    "L": 15,
+    "h": 15,
+    "z": 3.0
+   },
+   {
+    "id": "R12",
+    "leader": "GC",
+    "target": "UB",
+    "L": 15,
+    "h": 30,
+    "z": 3.0
+   },
+   {
+    "id": "R13",
+    "leader": "6E",
+    "target": "ZF",
+    "L": 15,
+    "h": 15,
+    "z": 3.0
+   },
+   {
+    "id": "R14",
+    "leader": "6E",
+    "target": "ZF",
+    "L": 15,
+    "h": 30,
+    "z": 3.0
+   },
+   {
+    "id": "R15",
+    "leader": "6E",
+    "target": "UB",
+    "L": 15,
+    "h": 15,
+    "z": 3.0
+   },
+   {
+    "id": "R16",
+    "leader": "6E",
+    "target": "UB",
+    "L": 15,
+    "h": 30,
+    "z": 3.0
+   },
+   {
+    "id": "R17",
+    "leader": "GC",
+    "target": "ZF",
+    "L": 15,
+    "h": 15,
+    "z": 4.0
+   },
+   {
+    "id": "R18",
+    "leader": "GC",
+    "target": "UB",
+    "L": 15,
+    "h": 15,
+    "z": 4.0
+   },
+   {
+    "id": "R19",
+    "leader": "6E",
+    "target": "ZF",
+    "L": 15,
+    "h": 15,
+    "z": 4.0
+   },
+   {
+    "id": "R20",
+    "leader": "6E",
+    "target": "UB",
+    "L": 15,
+    "h": 15,
+    "z": 4.0
+   }
+  ],
+  "n_variants": 20,
+  "pick_id": "R17",
+  "development": {
+   "n_days": 2142,
+   "n_trades": 804,
+   "trades_per_day": 0.3753501400560224,
+   "daily_net_bp": 0.03922392659293056,
+   "nw_t": 2.242095945343721,
+   "sharpe_annual": 0.7307838008084726,
+   "usd_per_day": 117.67177977879169,
+   "stress_daily_net_bp": -0.02470544568989123
+  },
+  "validation": {
+   "n_days": 1001,
+   "n_trades": 435,
+   "trades_per_day": 0.43456543456543456,
+   "daily_net_bp": -0.031518444826858956,
+   "nw_t": -0.8140065034446192,
+   "sharpe_annual": -0.424655342459753,
+   "usd_per_day": -94.55533448057687,
+   "stress_daily_net_bp": -0.10568497824430899
+  },
+  "concentration": {
+   "development": {
+    "median_bp": 0.0,
+    "winsorised_mean_bp": 0.03467610974643901,
+    "largest_abs_day": "2010-11-10",
+    "largest_abs_day_bp": 9.895655944687816,
+    "mean_without_it": 0.0346202684807891,
+    "loo_t_range_top20": [
+     2.0653509412598035,
+     2.451842266923965
+    ]
+   },
+   "validation": {
+    "median_bp": 0.0,
+    "winsorised_mean_bp": -0.0012595820949286348,
+    "largest_abs_day": "2021-02-25",
+    "largest_abs_day_bp": -14.519039524636678,
+    "mean_without_it": -0.017030923747049138,
+    "loo_t_range_top20": [
+     -1.1712222021084415,
+     -0.46041726305990116
+    ]
+   }
+  },
+  "by_year": {
+   "2010": 0.0746107150144474,
+   "2011": 0.13965602121848905,
+   "2012": -0.001054631691131969,
+   "2013": -0.07549431987660228,
+   "2014": 0.03576106907507314,
+   "2015": 0.043100742656595796,
+   "2016": 0.13567822080254877,
+   "2017": 0.05298218988991931,
+   "2018": -0.03835193698140063,
+   "2019": -0.036279505927808896,
+   "2020": -0.07716893687197636,
+   "2021": -0.11470014325512876,
+   "2022": 0.10240753354119127
+  },
+  "passes_gate": false,
+  "conclusion": "Round 2 declared 20 variants before scoring and selected R17 (GC leading ZF, L 15, h 15, |z| >= 4) as the highest development desk-net t (2.24). 17 of the 20 have a positive development daily net. The next development t is 2.18 on R09. The pick earns 0.0392 bp a day in development (Sharpe 0.73, 118 USD a day at USD 3k DV01, 0.38 trades a day, t 2.24) and -0.0315 bp a day in validation (Sharpe -0.42, t -0.81, -95 USD a day). Before cost the same trades earn 0.0541 bp a day in development (t 3.07) and -0.0143 bp a day in validation (t -0.38). One tick plus USD 2.50 changes the daily net to -0.0247 bp in development and -0.1057 bp in validation. Entering one minute later, and keeping the original exit, changes the development daily net to 0.0241 bp (t 1.40) and the validation daily net to -0.0311 bp (t -0.92). The rule fails the holdout gate. The holdout stays unspent. This is the outcome written down before the scores.",
+  "development_grid": [
+   {
+    "id": "R01",
+    "leader": "6J",
+    "target": "ZF",
+    "L": 15,
+    "h": 15,
+    "z": 3.0,
+    "n_days": 2142,
+    "n_trades": 2740,
+    "trades_per_day": 1.2791783380018673,
+    "daily_net_bp": 0.0319752311416423,
+    "nw_t": 1.2920358733650346,
+    "sharpe_annual": 0.4616725947901865,
+    "usd_per_day": 95.9256934249269
+   },
+   {
+    "id": "R02",
+    "leader": "6J",
+    "target": "ZF",
+    "L": 15,
+    "h": 30,
+    "z": 3.0,
+    "n_days": 2142,
+    "n_trades": 2099,
+    "trades_per_day": 0.9799253034547152,
+    "daily_net_bp": 0.021834573154575144,
+    "nw_t": 0.7403028239061781,
+    "sharpe_annual": 0.2613402556406453,
+    "usd_per_day": 65.50371946372543
+   },
+   {
+    "id": "R03",
+    "leader": "6J",
+    "target": "ZF",
+    "L": 15,
+    "h": 15,
+    "z": 4.0,
+    "n_days": 2142,
+    "n_trades": 1303,
+    "trades_per_day": 0.6083099906629318,
+    "daily_net_bp": 0.03584044938602284,
+    "nw_t": 2.1019425866264685,
+    "sharpe_annual": 0.6640907190072135,
+    "usd_per_day": 107.52134815806852
+   },
+   {
+    "id": "R04",
+    "leader": "6J",
+    "target": "ZF",
+    "L": 15,
+    "h": 30,
+    "z": 4.0,
+    "n_days": 2142,
+    "n_trades": 962,
+    "trades_per_day": 0.44911297852474324,
+    "daily_net_bp": 0.017267969085727565,
+    "nw_t": 0.7989729912843014,
+    "sharpe_annual": 0.27257314764965407,
+    "usd_per_day": 51.80390725718269
+   },
+   {
+    "id": "R05",
+    "leader": "6J",
+    "target": "UB",
+    "L": 15,
+    "h": 15,
+    "z": 3.0,
+    "n_days": 2142,
+    "n_trades": 2578,
+    "trades_per_day": 1.203548085901027,
+    "daily_net_bp": 0.008225400638397827,
+    "nw_t": 0.4016943886426272,
+    "sharpe_annual": 0.13548623385210976,
+    "usd_per_day": 24.67620191519348
+   },
+   {
+    "id": "R06",
+    "leader": "6J",
+    "target": "UB",
+    "L": 15,
+    "h": 30,
+    "z": 3.0,
+    "n_days": 2142,
+    "n_trades": 2012,
+    "trades_per_day": 0.9393090569561158,
+    "daily_net_bp": 0.01500809597656836,
+    "nw_t": 0.5500918164634306,
+    "sharpe_annual": 0.19296708054563386,
+    "usd_per_day": 45.02428792970508
+   },
+   {
+    "id": "R07",
+    "leader": "6J",
+    "target": "UB",
+    "L": 15,
+    "h": 15,
+    "z": 4.0,
+    "n_days": 2142,
+    "n_trades": 1127,
+    "trades_per_day": 0.5261437908496732,
+    "daily_net_bp": 0.0035243143149192423,
+    "nw_t": 0.26425500255638745,
+    "sharpe_annual": 0.08360590976534947,
+    "usd_per_day": 10.572942944757727
+   },
+   {
+    "id": "R08",
+    "leader": "6J",
+    "target": "UB",
+    "L": 15,
+    "h": 30,
+    "z": 4.0,
+    "n_days": 2142,
+    "n_trades": 868,
+    "trades_per_day": 0.40522875816993464,
+    "daily_net_bp": -0.00759322842340604,
+    "nw_t": -0.43183100459212853,
+    "sharpe_annual": -0.1351172593970644,
+    "usd_per_day": -22.77968527021812
+   },
+   {
+    "id": "R09",
+    "leader": "GC",
+    "target": "ZF",
+    "L": 15,
+    "h": 15,
+    "z": 3.0,
+    "n_days": 2142,
+    "n_trades": 2068,
+    "trades_per_day": 0.965452847805789,
+    "daily_net_bp": 0.05019170290246649,
+    "nw_t": 2.1806273561057203,
+    "sharpe_annual": 0.7048568687309509,
+    "usd_per_day": 150.57510870739947
+   },
+   {
+    "id": "R10",
+    "leader": "GC",
+    "target": "ZF",
+    "L": 15,
+    "h": 30,
+    "z": 3.0,
+    "n_days": 2142,
+    "n_trades": 1760,
+    "trades_per_day": 0.8216619981325863,
+    "daily_net_bp": 0.03389410191568281,
+    "nw_t": 1.2426229314974402,
+    "sharpe_annual": 0.414694774404531,
+    "usd_per_day": 101.68230574704843
+   },
+   {
+    "id": "R11",
+    "leader": "GC",
+    "target": "UB",
+    "L": 15,
+    "h": 15,
+    "z": 3.0,
+    "n_days": 2142,
+    "n_trades": 2003,
+    "trades_per_day": 0.9351073762838469,
+    "daily_net_bp": 0.012750474525516612,
+    "nw_t": 0.6342014946312003,
+    "sharpe_annual": 0.22502757809316204,
+    "usd_per_day": 38.25142357654984
+   },
+   {
+    "id": "R12",
+    "leader": "GC",
+    "target": "UB",
+    "L": 15,
+    "h": 30,
+    "z": 3.0,
+    "n_days": 2142,
+    "n_trades": 1731,
+    "trades_per_day": 0.8081232492997199,
+    "daily_net_bp": 0.033143557481516865,
+    "nw_t": 1.1741730238452917,
+    "sharpe_annual": 0.42812408027852206,
+    "usd_per_day": 99.4306724445506
+   },
+   {
+    "id": "R13",
+    "leader": "6E",
+    "target": "ZF",
+    "L": 15,
+    "h": 15,
+    "z": 3.0,
+    "n_days": 2142,
+    "n_trades": 2339,
+    "trades_per_day": 1.091970121381886,
+    "daily_net_bp": 0.030734052603226012,
+    "nw_t": 1.2923046260496545,
+    "sharpe_annual": 0.4305784804925812,
+    "usd_per_day": 92.20215780967803
+   },
+   {
+    "id": "R14",
+    "leader": "6E",
+    "target": "ZF",
+    "L": 15,
+    "h": 30,
+    "z": 3.0,
+    "n_days": 2142,
+    "n_trades": 1888,
+    "trades_per_day": 0.8814192343604108,
+    "daily_net_bp": 0.02029215708730345,
+    "nw_t": 0.7597069130613642,
+    "sharpe_annual": 0.255559728266398,
+    "usd_per_day": 60.87647126191035
+   },
+   {
+    "id": "R15",
+    "leader": "6E",
+    "target": "UB",
+    "L": 15,
+    "h": 15,
+    "z": 3.0,
+    "n_days": 2142,
+    "n_trades": 2193,
+    "trades_per_day": 1.0238095238095237,
+    "daily_net_bp": 0.007655552339374859,
+    "nw_t": 0.3839584370868314,
+    "sharpe_annual": 0.13010359781865877,
+    "usd_per_day": 22.96665701812458
+   },
+   {
+    "id": "R16",
+    "leader": "6E",
+    "target": "UB",
+    "L": 15,
+    "h": 30,
+    "z": 3.0,
+    "n_days": 2142,
+    "n_trades": 1813,
+    "trades_per_day": 0.8464052287581699,
+    "daily_net_bp": 0.029357467176965926,
+    "nw_t": 1.058443630872479,
+    "sharpe_annual": 0.3859900292858001,
+    "usd_per_day": 88.07240153089778
+   },
+   {
+    "id": "R17",
+    "leader": "GC",
+    "target": "ZF",
+    "L": 15,
+    "h": 15,
+    "z": 4.0,
+    "n_days": 2142,
+    "n_trades": 804,
+    "trades_per_day": 0.3753501400560224,
+    "daily_net_bp": 0.03922392659293056,
+    "nw_t": 2.242095945343721,
+    "sharpe_annual": 0.7307838008084726,
+    "usd_per_day": 117.67177977879169
+   },
+   {
+    "id": "R18",
+    "leader": "GC",
+    "target": "UB",
+    "L": 15,
+    "h": 15,
+    "z": 4.0,
+    "n_days": 2142,
+    "n_trades": 620,
+    "trades_per_day": 0.28944911297852477,
+    "daily_net_bp": -0.00027517766412276675,
+    "nw_t": -0.0221707788845848,
+    "sharpe_annual": -0.0074296879412666765,
+    "usd_per_day": -0.8255329923683001
+   },
+   {
+    "id": "R19",
+    "leader": "6E",
+    "target": "ZF",
+    "L": 15,
+    "h": 15,
+    "z": 4.0,
+    "n_days": 2142,
+    "n_trades": 965,
+    "trades_per_day": 0.4505135387488329,
+    "daily_net_bp": 0.023427962791006687,
+    "nw_t": 1.3114062433457396,
+    "sharpe_annual": 0.43517617733376823,
+    "usd_per_day": 70.28388837302006
+   },
+   {
+    "id": "R20",
+    "leader": "6E",
+    "target": "UB",
+    "L": 15,
+    "h": 15,
+    "z": 4.0,
+    "n_days": 2142,
+    "n_trades": 773,
+    "trades_per_day": 0.36087768440709617,
+    "daily_net_bp": -0.005503275414483363,
+    "nw_t": -0.3905611435599493,
+    "sharpe_annual": -0.13695233499524054,
+    "usd_per_day": -16.50982624345009
+   }
+  ],
+  "diagnostics": {
+   "gross": {
+    "development": {
+     "n_days": 2142,
+     "n_trades": 804,
+     "trades_per_day": 0.3753501400560224,
+     "mean_net_per_trade_bp": 0.14415956562444934,
+     "hit_rate": 0.5223880597014925,
+     "daily_net_bp": 0.05411031314755242,
+     "nw_t": 3.0713018638815166,
+     "sharpe_annual": 1.0011900791938249,
+     "usd_per_day_3k": 162.33093944265727
+    },
+    "validation": {
+     "n_days": 1001,
+     "n_trades": 435,
+     "trades_per_day": 0.43456543456543456,
+     "mean_net_per_trade_bp": -0.03286865119927773,
+     "hit_rate": 0.45057471264367815,
+     "daily_net_bp": -0.014283579691993823,
+     "nw_t": -0.37507732707803365,
+     "sharpe_annual": -0.19455475780425,
+     "usd_per_day_3k": -42.85073907598147
+    }
+   },
+   "delay_1m": {
+    "development": {
+     "n_days": 2142,
+     "n_trades": 829,
+     "trades_per_day": 0.3870214752567694,
+     "mean_net_per_trade_bp": 0.06217256552836142,
+     "hit_rate": 0.5078407720144753,
+     "daily_net_bp": 0.024062118031284607,
+     "nw_t": 1.3957084899337233,
+     "sharpe_annual": 0.47298282136631814,
+     "usd_per_day_3k": 72.18635409385382
+    },
+    "validation": {
+     "n_days": 1001,
+     "n_trades": 451,
+     "trades_per_day": 0.45054945054945056,
+     "mean_net_per_trade_bp": -0.06908084132996564,
+     "hit_rate": 0.4611973392461197,
+     "daily_net_bp": -0.031124335104709796,
+     "nw_t": -0.9179222171674538,
+     "sharpe_annual": -0.46271047585295466,
+     "usd_per_day_3k": -93.37300531412939
+    }
+   },
+   "hit_rate": {
+    "development": 0.5223880597014925,
+    "validation": 0.45057471264367815
+   },
+   "mean_net_per_trade_bp": {
+    "development": 0.10449956562444933,
+    "validation": -0.07252865119927776
+   },
+   "exit_after_1500_share": {
+    "development": 0.018656716417910446,
+    "validation": 0.027586206896551724
+   },
+   "deflated_sharpe_development": 0.7757735236322747,
+   "n_positive_development": 17,
+   "second_id": "R09",
+   "second_nw_t": 2.1806273561057203,
+   "data": {
+    "n_dup": {
+     "ZF": 0,
+     "UB": 0,
+     "6J": 0,
+     "GC": 0,
+     "6E": 0
+    },
+    "n_fallback_tick": {
+     "ZF": 0,
+     "UB": 0
+    }
+   }
+  }
  }
 }

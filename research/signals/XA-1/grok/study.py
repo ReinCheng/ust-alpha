@@ -921,11 +921,24 @@ def write(
         pos,
         slim,
     )
+    payload = _preserve_round2(payload)
     text = json.dumps(metrics.clean(payload), indent=1)
     for bad in ("c1_bp", "c2_bp", "cost1", "cost2", "round_trip", "dv01_min", "dv01_max"):
         if bad in text:
             raise RuntimeError(f"refusing to write {bad}")
     (HERE / "results.json").write_text(text + "\n")
+
+
+def _preserve_round2(payload: dict[str, object]) -> dict[str, object]:
+    """Keep round-2 keys when this round-1 writer replaces results.json."""
+    path = HERE / "results.json"
+    if not path.is_file():
+        return payload
+    old = json.loads(path.read_text())
+    for key in ("round2_declared", "round2_development_locked", "round2_followup"):
+        if key in old and key not in payload:
+            payload[key] = old[key]
+    return payload
 
 
 def _payload(
