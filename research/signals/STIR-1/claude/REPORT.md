@@ -1,3 +1,40 @@
+# STIR-1 round 2 · Claude (2026-12-03)
+
+Ten variants declared before scoring (`round2_declared.json`, committed 70f8cc5), scored with
+`round2.py` (results `round2.json`). All use one exchange spread order: CME's SR1-ZQ
+intercommodity spread is in the instrument definitions from 2018 with a 0.25 bp tick at every
+first-seen date, and quarter-bp settlements occur in every year 2018-2026 (Gemini's claim that the
+tick fell to 0.25 bp only in June 2026 does not match our data). Cost 0.37 bp per round trip
+(0.25 spread tick + USD 2.50 per contract per leg), stress 0.495 bp.
+
+| id | rule | dev n | dev gross | dev net (t) | val n | val net (t) |
+|---|---|---:|---:|---:|---:|---:|
+| V01 | H1, all months | 54 | +0.255 | −0.115 (−0.52) | 24 | −0.152 (−0.76) |
+| **V02** | **H1, quarter-end months** | 18 | +0.935 | **+0.565 (1.15)** | 8 | **−0.616 (−4.20)** |
+| V03 | H1, quarter-end, RRP < USD 100 bn | 12 | +0.762 | +0.392 (0.64) | 0 | – |
+| V04 | H2, k ≥ 1 | 18 | +0.319 | −0.051 (−0.16) | 7 | −0.691 (−5.45) |
+| V05 | H2, RRP < USD 100 bn | 13 | +0.327 | −0.043 (−0.10) | 0 | – |
+| V06 | H3 | 22 | +0.420 | +0.050 (0.08) | 10 | −0.295 (−1.57) |
+| V07 | H3, RRP < USD 100 bn | 14 | +1.018 | +0.648 (0.74) | 0 | – |
+| V08 | H3, RRP gate, entry 3 days before | 15 | +0.867 | +0.497 (0.63) | 0 | – |
+| V09 | H3, RRP gate, entry 10 days before | 13 | +1.500 | +1.130 (1.08) | 0 | – |
+| V10 | H3, RRP gate, exit 3 days after | 14 | +0.768 | +0.398 (0.35) | 0 | – |
+
+**Pick V02** (highest development t with at least 12 development trades). It fails the gate:
+validation net −0.616 bp a trade (t −4.20, 8 trades). Holm p is 1.00 for every variant. STIR-1 stays
+rejected for Claude; the holdout is not used.
+
+**A design limit found here.** RRP stayed above USD 100 billion from December 2022 through November
+2024, so every RRP-gated variant has no validation trades: a rule conditioned on a scarce-reserve
+regime can only be checked on 2018-2019 (development) and on 2025-2026 (the holdout). Gated rules
+were therefore not eligible as picks in practice; if the scarce-reserve story is pursued, it needs
+a forward test from 2026-12, not this sample.
+
+**Cheaper execution does not rescue the unconditional rules**: at 0.37 bp, H1, H2 and H3 earn
+−0.115, −0.051 and +0.050 bp a trade in development and lose in validation.
+
+---
+
 # STIR-1 round 1 · Claude
 
 Run: `uv run --locked python research/signals/STIR-1/claude/study.py` on the extract built by
