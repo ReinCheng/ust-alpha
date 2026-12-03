@@ -1,0 +1,37 @@
+{
+  "study": "REB-1",
+  "round": 2,
+  "registration": "../README.md#amendment-2-2026-12-03-after-round-1-of-claude-and-codex",
+  "review": "../review_r1.md",
+  "windows_inclusive_mark_dates": {
+    "development": ["2010-06-07", "2018-12-31"],
+    "validation": ["2019-01-01", "2023-03-17"]
+  },
+  "order_dv01_usd": 3000,
+  "shared_rules": {
+    "feature": "Use the round-one ES and ZN simulated books, dated contracts, and 14:58 close snapshot at the 14:59 New York decision. Blend is round-one w, and Threshold is the signed Threshold component -Threshold/0.015. The futures target is minus the sign of the selected weight. Missing weights and zero weights request flat at decision dates.",
+    "fills": "Target orders use the 15:00 New York mark with the round-one executable-bar check. An unfilled change carries existing inventory. Each split starts flat and liquidates at its final mark. The terminal mark is exit only.",
+    "c1": "Date P&L by the 15:00 exit mark. Use the contract active on that exit session at both endpoints; apply the direction held from the preceding decision and never splice prices. A switch with exposure continuing across the mark closes the old and opens the new in two orders at the switch mark, even if direction flips. Attribute both roll orders to the interval ending at the switch. On other dates attribute opening costs to the next interval and closing costs to the preceding interval. A missing executable old-contract exit can be modeled at an executable new-contract mark when the old contract has no own-date mark, as in round one; use the new mark as the stress price proxy for that order. Count and disclose modeled exits. A missing same-contract endpoint for an active return is unpriced.",
+    "sizing_and_cost": "One unit of signed exposure. Each order uses USD 3k DV01. Opens and closes use one order each. Flips use two orders. Evaluate separate desk and registered stress net streams.",
+    "abs_weight_dev_median": "Fit a separate median of finite absolute weights for each weight definition, using only the first 252 scheduled development decision sessions. Its variants target flat on those 252 sessions, then require strict exceedance of the frozen median in development and validation. Include calibration-period flat days in the daily evaluation.",
+    "hold_one": "Re-evaluate on every decision session and keep an unchanged dated position without an order.",
+    "hold_two": "Split each window into consecutive nonoverlapping pairs of scheduled return intervals, anchored to its first interval. Take the signal at each complete pair's first decision, carry the actual side through its midpoint, allow a roll at either mark, and re-evaluate at the next pair boundary. The midpoint can roll existing exposure and cannot initiate exposure from flat. Request flat for an incomplete terminal pair.",
+    "skip_scheduled_events": "For a one-day hold, request flat when the interval (entry 15:00, exit 15:00] contains a scheduled FOMC statement in configs/calendars/fomc_events.csv (scheduled=1) or a BLS release at 08:30 New York in configs/events/us_bls_0830_2009_2026.csv. Measure any exposure carried through blocked intervals when a close cannot fill.",
+    "sample": "Use each full registered split. Priced flat days have zero gross return if the start session has a valuation mark. Summarize on priced daily observations in chronological order, including priced flat days. Track unpriced observations and any orders charged to them.",
+    "selection": "Select the largest finite development desk-net Newey-West t among variants with at least 20 filled inventory changes or at least 250 priced daily observations. An inventory change at one mark counts once, with a flip or roll counting as one change and two orders. Break exact ties by declaration order. Freeze the pick before calculating validation performance.",
+    "inference": "Use the registered Bartlett lag floor(4*(n/100)^(2/9)). Use the one-sided normal tail and Holm over all declared development desk-net t statistics. Compute development desk-net DSR with ordinary daily Sharpe dispersion across the declared variants and across these variants plus the archived original H1 and 10 round-one desk-net secondary trials. The C1 restatement adds no candidate to this family.",
+    "gate": "Development desk net greater than zero and Newey-West t at least 2.0, plus validation desk net greater than zero. Stress is informational."
+  },
+  "variants": [
+    {"id": "zb_threshold_1d", "root": "ZB", "weight": "threshold", "cut": "none", "hold_sessions": 1, "event_filter": "none"},
+    {"id": "zb_blend_median_1d", "root": "ZB", "weight": "blend", "cut": "dev_median", "hold_sessions": 1, "event_filter": "none"},
+    {"id": "zb_threshold_median_1d", "root": "ZB", "weight": "threshold", "cut": "dev_median", "hold_sessions": 1, "event_filter": "none"},
+    {"id": "zb_threshold_2d", "root": "ZB", "weight": "threshold", "cut": "none", "hold_sessions": 2, "event_filter": "none"},
+    {"id": "zb_threshold_1d_skip_events", "root": "ZB", "weight": "threshold", "cut": "none", "hold_sessions": 1, "event_filter": "scheduled_fomc_or_bls_0830"},
+    {"id": "ub_threshold_1d", "root": "UB", "weight": "threshold", "cut": "none", "hold_sessions": 1, "event_filter": "none"},
+    {"id": "ub_blend_median_1d", "root": "UB", "weight": "blend", "cut": "dev_median", "hold_sessions": 1, "event_filter": "none"},
+    {"id": "ub_threshold_median_1d", "root": "UB", "weight": "threshold", "cut": "dev_median", "hold_sessions": 1, "event_filter": "none"},
+    {"id": "ub_threshold_2d", "root": "UB", "weight": "threshold", "cut": "none", "hold_sessions": 2, "event_filter": "none"},
+    {"id": "ub_threshold_1d_skip_events", "root": "UB", "weight": "threshold", "cut": "none", "hold_sessions": 1, "event_filter": "scheduled_fomc_or_bls_0830"}
+  ]
+}

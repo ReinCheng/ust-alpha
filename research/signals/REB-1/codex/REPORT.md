@@ -1,5 +1,78 @@
 # REB-1 · Front-running 60/40 rebalancing in Treasury futures
 
+## Round 2
+
+**Verdict `reject`.** The development pick was **UB, one session, blended weight above its
+frozen median in absolute value**. It earned **+0.071 bp/day (USD +214/day)** at the desk cost,
+with a Newey–West t of **1.17** against the 2.0 gate. Validation earned **−0.033 bp/day
+(USD −99/day)**, so it also failed the positive-mean gate. The holdout was left untouched.
+All results below use USD 3k DV01 per order. [Round-two rules](../review_r1.md) ·
+[Declaration](round2_declared.json) · [Full trial results](round2.json)
+
+| Pick window | Priced days | Trades | Rolled days | Desk-net bp/day (NW t) | Stress net bp/day (NW t) |
+|---|---:|---:|---:|---:|---:|
+| Development | 2,201 | 590 | 31 | +0.071 (1.17) | +0.060 (0.99) |
+| Validation | 1,087 | 355 | 17 | −0.033 (−0.28) | −0.043 (−0.37) |
+
+All ten cells qualified for development ranking. The pick's one-sided p was 0.120 and its
+Holm-adjusted p was 1.000. The deflated Sharpe probability was 0.780 across the ten and 0.498
+across both rounds. The latter uses the archived H1 and all ten original secondary desk-net
+trials, for 21 trials altogether. The probabilities use daily Sharpe dispersion and the
+return distribution's skew and kurtosis. They use nominal trial counts for rules with shared
+signals and market exposures. [Deflated Sharpe method](https://doi.org/10.3905/jpm.2014.40.5.094)
+
+### Round-one H1 under convention C1
+
+| Window | Priced days, original / C1 | Original desk-net bp/day (NW t) | C1 desk-net bp/day (NW t) | Original stress bp/day (NW t) | C1 stress bp/day (NW t) | C1 rolled days |
+|---|---:|---:|---:|---:|---:|---:|
+| Development | 2,194 / 2,200 | +0.071 (0.70) | +0.069 (0.67) | +0.036 (0.35) | +0.034 (0.33) | 34 |
+| Validation | 1,067 / 1,087 | +0.028 (0.17) | +0.005 (0.03) | −0.009 (−0.06) | −0.033 (−0.20) | 17 |
+
+The original H1 reproduced in both windows. For C1 I used the contract active on the exit
+session at both 15:00 endpoints, applied the side held from the preceding decision, and
+booked both roll orders at the switch. The extract lacked an old-contract closing mark for
+5 development exits and 17 validation exits. Those exits were modeled using the new
+contract's mark as a price proxy for stress. C1 P&L on a switch is a marking convention,
+and those modeled exits leave executable roll P&L uncertain. Three development intervals
+and zero validation intervals remained unpriced. C1 leaves the validation estimate near zero.
+The review's −0.055 bp/day validation estimate remains unreconciled. [Archived results](results.json) ·
+[C1 review](../review_r1.md)
+
+### Declared cells
+
+Each root used the same five rules. The table reports daily desk net in bp with Newey–West t
+in parentheses. The validation results for all cells were computed after fixing the development
+pick. The UB Threshold-only rule had the highest validation mean, +0.172 bp/day, with a
+development t of 0.87.
+
+| Rule | ZB development | ZB validation | UB development | UB validation |
+|---|---:|---:|---:|---:|
+| Threshold, one session | +0.086 (0.92) | +0.074 (0.50) | +0.077 (0.87) | +0.172 (1.10) |
+| Blend above median, one session | +0.055 (0.89) | −0.061 (−0.58) | **+0.071 (1.17)** | **−0.033 (−0.28)** |
+| Threshold above median, one session | +0.038 (0.69) | −0.015 (−0.14) | +0.052 (0.96) | +0.030 (0.26) |
+| Threshold, two sessions | +0.042 (0.48) | +0.024 (0.16) | +0.048 (0.56) | +0.092 (0.55) |
+| Threshold, one session, skip scheduled releases | +0.044 (0.56) | +0.036 (0.27) | +0.034 (0.45) | +0.105 (0.76) |
+
+The median rules stayed flat through the first 252 scheduled development decisions, through
+May 26, 2011. Each cutoff used 246 finite weights and was frozen for all later decisions.
+Daily returns include priced flat days. A trade is a filled inventory change. Flips and rolls
+each count as one change and two orders. Two-session holds use consecutive nonoverlapping
+blocks and carry the actual side through the midpoint. The event filter screened scheduled
+FOMC statements and the local 08:30 BLS releases during each holding interval. I treated the
+archived schedules as known at the preceding decision. Each event-filtered rule carried
+exposure through one blocked validation interval when a close could not fill.
+[FOMC calendar source](https://www.frbsf.org/research-and-insights/data-and-indicators/us-monetary-policy-event-study-database/) ·
+[Local BLS calendar](../../../../configs/events/us_bls_0830_2009_2026.csv)
+
+The run checks the 14:58 snapshot boundary, same-contract switch marks, order counts, missing
+bridge prices, event endpoints and two-session scheduling. It also tests both the original
+weight construction and the frozen magnitude filter by perturbing and truncating future
+inputs at 12 cutoffs each. Reproduce from the repository root with
+`UV_OFFLINE=1 uv run --locked --no-sync .venv/bin/python research/signals/REB-1/codex/round2.py`
+and the restricted REB-1 extract selected through `USTALPHA_DATA_DIR`. [Runner](round2.py)
+
+## Round 1
+
 **Verdict `reject`.** H1 earned **+0.071 bp per day after desk costs** in development ($214 per
 day at USD 3k DV01 per order), with a Newey–West t of **0.70** against the registered minimum of
 2.0. Validation earned +0.028 bp per day ($84), with t = 0.17. Its mean falls to −0.001 bp without

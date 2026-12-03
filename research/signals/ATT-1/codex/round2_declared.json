@@ -1,0 +1,43 @@
+{
+  "study": "ATT-1",
+  "researcher": "Codex",
+  "round": 2,
+  "declared_on": "2026-12-03",
+  "authority": "../README.md, Amendment 1 and ../review_r1.md",
+  "hypothesis": "A large immediate reaction to an 08:30 BLS release partly reverses over the next few sessions. The divergence between the Round 1 fades and follows motivates one low-attention filter. A recently changing policy rate may distinguish periods of persistent repricing from periods of reversal. Shorter or later holding intervals, separate releases and adjacent contracts check the sensitivity of the same fade.",
+  "common": {
+    "sessions": "Observed weekday CME trade dates in the ATT-1 extract. T is the release session. The development and validation windows and exit-based reassignment are those in the study registration.",
+    "release_universe": "Distinct 08:30 New York CPI, Employment Situation or PPI dates. 'all' takes the union; 'cpi' or 'empsit' requires that listed release on the date. Both expanding reference histories are pooled over the three primary releases for each root, before release or regime filters.",
+    "reaction": "On the traded root, the yield-bp proxy from the 08:29 close to the 08:35 open on T, using the registered as-of mark fallback. Fixed duration is 6.3 for ZN, 4.1 for ZF and 13.5 for ZB. Large means absolute reaction at or above the median of absolute reactions from earlier events, with at least 24 usable earlier reactions. Zero reaction stays flat.",
+    "direction": "Take minus the sign of the yield-bp reaction. Attention and regime may only allow or veto the fade.",
+    "attention": "When 'low', same-root volume in bars starting at 06:00 through 08:24 New York divided by the median volume over the last 20 preceding sessions with finite positive volume in that window and no 08:30 BLS release of any kind, including import prices and ECI (C1). Require all 20 controls and at least 24 earlier usable event ratios. Low means at or below the expanding prior 30th percentile. 'any' does not require an attention observation or cutoff.",
+    "policy_regime": "At the named entry time, 'changed' means the FOMC announced at least one federal funds target-range change in the preceding six calendar months, open at the lower bound and inclusive of the entry time. 'unchanged' is the complement; 'any' disables this filter. Compare announcement timestamps from the local FOMC calendar in New York time. Use only announcements available by entry.",
+    "policy_announcement_calendar": "configs/calendars/fomc_events.csv",
+    "policy_target_history_reference": "https://www.federalreserve.gov/monetarypolicy/openmarket.htm",
+    "policy_change_announcement_dates": [
+      "2015-12-16", "2016-12-14", "2017-03-15", "2017-06-14", "2017-12-13",
+      "2018-03-21", "2018-06-13", "2018-09-26", "2018-12-19",
+      "2019-07-31", "2019-09-18", "2019-10-30", "2020-03-03", "2020-03-15",
+      "2022-03-16", "2022-05-04", "2022-06-15", "2022-07-27", "2022-09-21",
+      "2022-11-02", "2022-12-14", "2023-02-01", "2023-03-22", "2023-05-03", "2023-07-26"
+    ],
+    "marks_and_rolls": "All times 15:00 New York on the specified entry and exit sessions. Use the named minute open or the last completed same-session close. Select the extract's prior-session-volume front with the first-notice override. Apply the registered same-contract close at the last 15:00 before a switch, with shortened and same-mark paths counted and reported. Overlapping trades remain separate.",
+    "size_and_cost": "USD 3000 DV01 per order, two orders per trade under the registered desk model. Apply the registered round-trip stress to the identical trades.",
+    "eligible_events": "A release in the specified cohort with available required inputs and a priced path. Known vetoes and subthreshold moves count as flat with zero P&L. Report both per-eligible-event and per-completed-trade means.",
+    "selection": "Before scoring validation, select the highest full-precision development desk-net Newey-West t among variants with at least 20 completed development trades and a defined t. Break exact ties by declaration order. This is an event-trade study; the 250-day alternative applies to daily-return studies.",
+    "gate": "Using per-trade desk-net means, development mean > 0 and Newey-West t >= 1.5 and validation mean > 0. Stress and multiplicity adjustments are diagnostics. Score no holdout.",
+    "statistics": "Use Round 1 trade-ordered Bartlett Newey-West, lag max(floor(4*(n/100)^(2/9)), 4). Holm adjusts one-sided positive desk-net mean p-values across all ten variants separately in development and validation. Deflate per-trade net Sharpes using the development cross-trial sample standard deviation with N=10 and with N=24 (14 original Round 1 trials and ten Round 2 trials). Use the same development-derived benchmarks in validation. The C1 primary recalculations reconcile old rules and do not enter the selection family."
+  },
+  "variants": [
+    {"id": "R2-01", "root": "ZN", "releases": "all", "attention": "any", "regime": "any", "entry_sessions": 1, "exit_sessions": 5},
+    {"id": "R2-02", "root": "ZN", "releases": "all", "attention": "any", "regime": "any", "entry_sessions": 1, "exit_sessions": 3},
+    {"id": "R2-03", "root": "ZN", "releases": "all", "attention": "any", "regime": "any", "entry_sessions": 2, "exit_sessions": 5},
+    {"id": "R2-04", "root": "ZN", "releases": "all", "attention": "low", "regime": "any", "entry_sessions": 1, "exit_sessions": 5},
+    {"id": "R2-05", "root": "ZN", "releases": "all", "attention": "any", "regime": "changed", "entry_sessions": 1, "exit_sessions": 5},
+    {"id": "R2-06", "root": "ZN", "releases": "all", "attention": "any", "regime": "unchanged", "entry_sessions": 1, "exit_sessions": 5},
+    {"id": "R2-07", "root": "ZN", "releases": "cpi", "attention": "any", "regime": "any", "entry_sessions": 1, "exit_sessions": 5},
+    {"id": "R2-08", "root": "ZN", "releases": "empsit", "attention": "any", "regime": "any", "entry_sessions": 1, "exit_sessions": 5},
+    {"id": "R2-09", "root": "ZF", "releases": "all", "attention": "any", "regime": "any", "entry_sessions": 1, "exit_sessions": 5},
+    {"id": "R2-10", "root": "ZB", "releases": "all", "attention": "any", "regime": "any", "entry_sessions": 1, "exit_sessions": 5}
+  ]
+}

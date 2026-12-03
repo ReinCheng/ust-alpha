@@ -1,5 +1,79 @@
 # ATT-1 · Pre-release attention after BLS releases
 
+## Round 2
+
+**Reject R2-04.** The low-attention ZN fade ranked first by development desk-net Newey–West t.
+It passed the development gate and lost money in validation at both cost assumptions. The
+rule fades a large 08:30–08:35 release reaction on low-attention mornings, entering at 15:00
+New York on T+1 and exiting at 15:00 on T+5, subject to the registered early roll close.
+The holdout remains reserved.
+
+Results use USD 3k DV01 per order. Eligible-event means include flats at zero. The t-statistics
+use completed trades in chronological event order.
+
+| Window | Eligible events | Trades | Desk net bp/event | Desk net bp/trade | NW t | Stress bp/event | Stress bp/trade | Stress NW t |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| Development | 279 | 35 | +0.262 | +2.09 | +2.18 | +0.241 | +1.92 | +2.00 |
+| Validation | 179 | 25 | −0.039 | −0.28 | −0.21 | −0.065 | −0.46 | −0.34 |
+
+All ten declarations cleared the 20-trade minimum. Selection used development returns
+through 2018. The 2019–2023 validation results were scored after the pick. The unfiltered
+ZN parent had development t +0.33 and validation net −0.48 bp per trade. Its T+3 exit made
++0.79 bp per trade in validation with development t +0.05. The CPI-only fade also passed
+the development gate (t +1.65) and lost 0.16 bp per trade in validation. Neither of the two
+development passes cleared validation. [Declaration](round2_declared.json) · [All trial results](round2.json)
+
+R2-04's one-sided development Holm p was 0.147. Its deflated Sharpe probabilities were
+0.787 across the ten Round 2 trials and 0.543 across all 24 trials. The latter family uses
+the 14 originally scored Round 1 cells plus Round 2. Both benchmarks use development
+Sharpe dispersion. Sparse, overlapping trades make these per-trade Sharpe diagnostics
+approximate. The development desk-net t ranged from +1.75 to +3.29 on single-trade deletions.
+Validation reached a mean of +0.34 bp per trade after deleting its worst trade, with a
+maximum leave-one-out t of +0.26. [Results](round2.json)
+
+### Round 1 under convention C1
+
+C1 takes the last 20 sessions before each event with positive 06:00–08:25 volume and no
+08:30 BLS release of any type. It reproduces every Round 1 primary attention value and
+trade in this extract. The side-by-side figures use desk net at USD 3k DV01 per order.
+
+| Rule | Window | Original eligible / trades | C1 eligible / trades | Original net bp/event | C1 net bp/event | Original net bp/trade (NW t) | C1 net bp/trade (NW t) |
+|---|---|---:|---:|---:|---:|---:|---:|
+| H1 | Development | 279 / 43 | 279 / 43 | +0.044 | +0.044 | +0.28 (+0.21) | +0.28 (+0.21) |
+| H1 | Validation | 179 / 29 | 179 / 29 | −0.440 | −0.440 | −2.72 (−1.45) | −2.72 (−1.45) |
+| H2 | Development | 279 / 35 | 279 / 35 | −0.332 | −0.332 | −2.65 (−1.80) | −2.65 (−1.80) |
+| H2 | Validation | 179 / 25 | 179 / 25 | −0.107 | −0.107 | −0.76 (−0.35) | −0.76 (−0.35) |
+
+The September 14, 2011 H1 trade still qualifies. Its 20 positive-volume controls span
+August 10 to September 12. Its attention ratio was 1.306 against a high cutoff of 1.246.
+The absolute reaction was 1.908 bp against a large-move cutoff of 1.878 bp. The source of
+the difference documented in the Round 1 review remains open. Both primary rules still
+fail the development and validation gates. [Round 1 review](../review_r1.md) · [C1 comparison](round2.json)
+
+### Timing and verification
+
+The low-attention filter uses C1 and the prior-event 30th percentile. The policy variants
+use target-range change announcements published by the named entry time, over the preceding
+six calendar months. The benchmark histories pool CPI, payrolls and PPI on each root before
+applying release or regime filters. [Federal Reserve target history](https://www.federalreserve.gov/monetarypolicy/openmarket.htm) ·
+[Repository FOMC statement calendar](../../../../configs/calendars/fomc_events.csv)
+
+An independent event-by-event replay matched all 1,595 Round 2 trades, desk and stress means,
+Newey–West t-statistics, Holm p-values and deflated Sharpe calculations. The shortened trades
+all used May 28, 2015 exits ahead of scheduled first notice on May 29. The selected rule had
+one development entry and two development exits marked at earlier closes, 105–120 minutes
+old under the registered fallback. All 25 validation trades used named-minute opens. These
+are bar-mark returns with limited evidence of executable fills on early-close sessions.
+[Runner](round2.py) · [Results](round2.json)
+
+Run from the repo root with `USTALPHA_DATA_DIR` set to the permitted extract.
+
+```sh
+uv run --locked python research/signals/ATT-1/codex/round2.py
+```
+
+## Round 1
+
 **Reject H1 and H2.** The high-attention fade made 0.28 bp per trade in development with a
 Newey–West t of 0.21. It lost 2.72 bp per trade in validation. The low-attention follow lost money
 in both windows. All 12 secondary cells fell short of the development t hurdle. The holdout remains

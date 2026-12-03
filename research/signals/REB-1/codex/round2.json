@@ -1,0 +1,1203 @@
+{
+  "study": "REB-1",
+  "round": 2,
+  "declaration_sha256": "9c93380586be2ea7bf8d5621146f75bcda979a098dfc5c7a0ae569aa79ffe447",
+  "round1_archive_sha256": "edff9f567a21b938432cccd54ee00c765f2855e6b48742c09134177ae1a06a6a",
+  "order_dv01_usd": 3000.0,
+  "windows_inclusive_mark_dates": {
+    "development": [
+      "2010-06-07",
+      "2018-12-31"
+    ],
+    "validation": [
+      "2019-01-01",
+      "2023-03-17"
+    ]
+  },
+  "calibration": {
+    "scheduled_development_decisions": 252,
+    "last_calibration_decision_utc": "2011-05-26T18:59:00+00:00",
+    "weights": {
+      "blend": {
+        "minimum_abs_weight": 0.18898433346820429,
+        "n_finite_calibration_weights": 246
+      },
+      "threshold": {
+        "minimum_abs_weight": 0.2883013696997101,
+        "n_finite_calibration_weights": 246
+      }
+    }
+  },
+  "checks": {
+    "clock_and_switch_fixtures_passed": true,
+    "two_session_and_event_fixture_passed": true,
+    "weight_causality_cut_points": 12,
+    "magnitude_filter_causality_cut_points": 12
+  },
+  "h1_round1_comparison": {
+    "development": {
+      "original": {
+        "desk_net": {
+          "n": 2194,
+          "mean_bp": 0.07120287006383401,
+          "sd_bp": 4.730228288538266,
+          "nw_lag": 7,
+          "nw_t": 0.6957584578026031,
+          "daily_sharpe": 0.015052734396850244,
+          "sharpe_annual": 0.23895475059344157,
+          "hit_rate": 0.49544211485870554,
+          "mean_usd": 213.60861019150204
+        },
+        "stress": {
+          "n": 2194,
+          "mean_bp": 0.0361029274386054,
+          "sd_bp": 4.726181459276394,
+          "nw_lag": 7,
+          "nw_t": 0.3540332529827529,
+          "daily_sharpe": 0.007638921135316072,
+          "sharpe_annual": 0.12126411365328905,
+          "hit_rate": 0.4936189608021878,
+          "mean_usd": 108.3087823158162
+        },
+        "scheduled_intervals": 2203,
+        "trades": 489,
+        "orders": 898,
+        "unpriced_intervals": 9,
+        "orders_booked_to_unpriced_intervals": 7,
+        "modeled_old_contract_exit_days": 5
+      },
+      "c1": {
+        "desk_net": {
+          "n": 2200,
+          "mean_bp": 0.06887235236059652,
+          "sd_bp": 4.728507709583101,
+          "nw_lag": 7,
+          "nw_t": 0.6741242269763345,
+          "daily_sharpe": 0.01456534631867372,
+          "sharpe_annual": 0.23121770471244482,
+          "hit_rate": 0.4959090909090909,
+          "mean_usd": 206.61705708178957
+        },
+        "stress": {
+          "n": 2200,
+          "mean_bp": 0.033672372421844364,
+          "sd_bp": 4.724147606557827,
+          "nw_lag": 7,
+          "nw_t": 0.330768725047109,
+          "daily_sharpe": 0.007127713870561971,
+          "sharpe_annual": 0.11314894990759562,
+          "hit_rate": 0.49318181818181817,
+          "mean_usd": 101.01711726553309
+        },
+        "scheduled_intervals": 2203,
+        "priced_exposed_intervals": 2153,
+        "priced_flat_intervals": 47,
+        "unpriced_intervals": 3,
+        "trades": 489,
+        "orders": 898,
+        "orders_booked_to_unpriced_intervals": 2,
+        "rolled_days": 34,
+        "modeled_old_contract_exit_days": 5,
+        "carried_or_unfilled_exit_mark_days": 9,
+        "held_switch_return_days": 34,
+        "unpriced_held_switch_return_days": 0
+      },
+      "archived_headline_reproduced": true
+    },
+    "validation": {
+      "original": {
+        "desk_net": {
+          "n": 1067,
+          "mean_bp": 0.028099905926204406,
+          "sd_bp": 5.761134208055746,
+          "nw_lag": 6,
+          "nw_t": 0.1705491479345801,
+          "daily_sharpe": 0.004877495456868986,
+          "sharpe_annual": 0.07742783999833623,
+          "hit_rate": 0.492970946579194,
+          "mean_usd": 84.29971777861321
+        },
+        "stress": {
+          "n": 1067,
+          "mean_bp": -0.009087020954506812,
+          "sd_bp": 5.75587205106927,
+          "nw_lag": 6,
+          "nw_t": -0.055261077780015676,
+          "daily_sharpe": -0.001578739220379076,
+          "sharpe_annual": -0.02506170817288218,
+          "hit_rate": 0.49203373945641987,
+          "mean_usd": -27.261062863520436
+        },
+        "scheduled_intervals": 1087,
+        "trades": 258,
+        "orders": 480,
+        "unpriced_intervals": 20,
+        "orders_booked_to_unpriced_intervals": 19,
+        "modeled_old_contract_exit_days": 17
+      },
+      "c1": {
+        "desk_net": {
+          "n": 1087,
+          "mean_bp": 0.004602176484983541,
+          "sd_bp": 5.7762060076336805,
+          "nw_lag": 6,
+          "nw_t": 0.02740907064311421,
+          "daily_sharpe": 0.0007967472903323438,
+          "sharpe_annual": 0.012647971127903751,
+          "hit_rate": 0.49402023919043236,
+          "mean_usd": 13.806529454950622
+        },
+        "stress": {
+          "n": 1087,
+          "mean_bp": -0.033406321036384856,
+          "sd_bp": 5.770894523205563,
+          "nw_lag": 6,
+          "nw_t": -0.19927112211884201,
+          "daily_sharpe": -0.0057887595938642495,
+          "sharpe_annual": -0.0918937097094244,
+          "hit_rate": 0.49310027598896045,
+          "mean_usd": -100.21896310915457
+        },
+        "scheduled_intervals": 1087,
+        "priced_exposed_intervals": 1070,
+        "priced_flat_intervals": 17,
+        "unpriced_intervals": 0,
+        "trades": 258,
+        "orders": 480,
+        "orders_booked_to_unpriced_intervals": 0,
+        "rolled_days": 17,
+        "modeled_old_contract_exit_days": 17,
+        "carried_or_unfilled_exit_mark_days": 8,
+        "held_switch_return_days": 17,
+        "unpriced_held_switch_return_days": 0
+      },
+      "archived_headline_reproduced": true
+    }
+  },
+  "selection": {
+    "pick": "ub_blend_median_1d",
+    "eligible_development_ranking": [
+      "ub_blend_median_1d",
+      "ub_threshold_median_1d",
+      "zb_threshold_1d",
+      "zb_blend_median_1d",
+      "ub_threshold_1d",
+      "zb_threshold_median_1d",
+      "ub_threshold_2d",
+      "zb_threshold_1d_skip_events",
+      "zb_threshold_2d",
+      "ub_threshold_1d_skip_events"
+    ],
+    "gates": {
+      "development_net_positive": true,
+      "development_nw_t_at_least_2": false,
+      "validation_net_positive": false
+    },
+    "passes_round2_gate": false
+  },
+  "trial_counts": {
+    "round1_desk_net": 11,
+    "round2": 10,
+    "both": 21
+  },
+  "variants": {
+    "zb_threshold_1d": {
+      "eligible_for_selection": true,
+      "development": {
+        "desk_net": {
+          "n": 2200,
+          "mean_bp": 0.08579472762397708,
+          "sd_bp": 4.404209679988196,
+          "nw_lag": 7,
+          "nw_t": 0.9202063979297566,
+          "daily_sharpe": 0.019480164174246813,
+          "sharpe_annual": 0.3092380194226019,
+          "hit_rate": 0.5122727272727273,
+          "mean_usd": 257.3841828719312
+        },
+        "stress": {
+          "n": 2200,
+          "mean_bp": 0.06410107747959382,
+          "sd_bp": 4.39781398667117,
+          "nw_lag": 7,
+          "nw_t": 0.6915487827791704,
+          "daily_sharpe": 0.014575668201035882,
+          "sharpe_annual": 0.2313815595151989,
+          "hit_rate": 0.5109090909090909,
+          "mean_usd": 192.30323243878144
+        },
+        "scheduled_intervals": 2203,
+        "priced_exposed_intervals": 2154,
+        "priced_flat_intervals": 46,
+        "unpriced_intervals": 3,
+        "trades": 373,
+        "orders": 668,
+        "orders_booked_to_unpriced_intervals": 2,
+        "rolled_days": 34,
+        "modeled_old_contract_exit_days": 5,
+        "carried_or_unfilled_exit_mark_days": 4,
+        "held_switch_return_days": 34,
+        "unpriced_held_switch_return_days": 0
+      },
+      "validation": {
+        "desk_net": {
+          "n": 1087,
+          "mean_bp": 0.07350681567801817,
+          "sd_bp": 5.116613875359184,
+          "nw_lag": 6,
+          "nw_t": 0.49541771758013753,
+          "daily_sharpe": 0.014366301125831588,
+          "sharpe_annual": 0.22805796023290578,
+          "hit_rate": 0.49862005519779207,
+          "mean_usd": 220.5204470340545
+        },
+        "stress": {
+          "n": 1087,
+          "mean_bp": 0.04893005727526,
+          "sd_bp": 5.111125531705044,
+          "nw_lag": 6,
+          "nw_t": 0.3304297516995757,
+          "daily_sharpe": 0.00957324506544397,
+          "sharpe_annual": 0.15197055409824606,
+          "hit_rate": 0.49678012879484823,
+          "mean_usd": 146.79017182578
+        },
+        "scheduled_intervals": 1087,
+        "priced_exposed_intervals": 1070,
+        "priced_flat_intervals": 17,
+        "unpriced_intervals": 0,
+        "trades": 218,
+        "orders": 400,
+        "orders_booked_to_unpriced_intervals": 0,
+        "rolled_days": 17,
+        "modeled_old_contract_exit_days": 17,
+        "carried_or_unfilled_exit_mark_days": 4,
+        "held_switch_return_days": 17,
+        "unpriced_held_switch_return_days": 0
+      },
+      "development_multiple_testing": {
+        "p_one_sided": 0.17873245578295782,
+        "p_holm_one_sided": 1.0,
+        "dsr_round2": {
+          "n": 2200,
+          "sr": 0.019480164174246813,
+          "n_trials": 10,
+          "sr0": 0.008157288544665046,
+          "psr0": 0.818721308688177,
+          "dsr": 0.7016774586115898,
+          "sr_trials_std": 0.005180552105062807,
+          "sr_trials_std_assumed": false
+        },
+        "dsr_both_rounds": {
+          "n": 2200,
+          "sr": 0.019480164174246813,
+          "n_trials": 21,
+          "sr0": 0.024711558737166146,
+          "psr0": 0.818721308688177,
+          "dsr": 0.403415848304809,
+          "sr_trials_std": 0.012856501978822618,
+          "sr_trials_std_assumed": false
+        }
+      }
+    },
+    "zb_blend_median_1d": {
+      "eligible_for_selection": true,
+      "development": {
+        "desk_net": {
+          "n": 2201,
+          "mean_bp": 0.05527424046203199,
+          "sd_bp": 2.9643991557048186,
+          "nw_lag": 7,
+          "nw_t": 0.8852070484541711,
+          "daily_sharpe": 0.018646018150308752,
+          "sharpe_annual": 0.2959963618038812,
+          "hit_rate": 0.21808268968650613,
+          "mean_usd": 165.82272138609596
+        },
+        "stress": {
+          "n": 2201,
+          "mean_bp": 0.03154850000124722,
+          "sd_bp": 2.9596773930324156,
+          "nw_lag": 7,
+          "nw_t": 0.5061984493431999,
+          "daily_sharpe": 0.01065943878732113,
+          "sharpe_annual": 0.1692133448806058,
+          "hit_rate": 0.2162653339391186,
+          "mean_usd": 94.64550000374166
+        },
+        "scheduled_intervals": 2203,
+        "priced_exposed_intervals": 923,
+        "priced_flat_intervals": 1278,
+        "unpriced_intervals": 2,
+        "trades": 590,
+        "orders": 738,
+        "orders_booked_to_unpriced_intervals": 0,
+        "rolled_days": 31,
+        "modeled_old_contract_exit_days": 5,
+        "carried_or_unfilled_exit_mark_days": 17,
+        "held_switch_return_days": 31,
+        "unpriced_held_switch_return_days": 0
+      },
+      "validation": {
+        "desk_net": {
+          "n": 1087,
+          "mean_bp": -0.06138622884211949,
+          "sd_bp": 3.5715150013116297,
+          "nw_lag": 6,
+          "nw_t": -0.581605973645113,
+          "daily_sharpe": -0.017187728126460498,
+          "sharpe_annual": -0.27284672534882765,
+          "hit_rate": 0.24011039558417663,
+          "mean_usd": -184.15868652635848
+        },
+        "stress": {
+          "n": 1087,
+          "mean_bp": -0.08756153814296228,
+          "sd_bp": 3.5705730251211594,
+          "nw_lag": 6,
+          "nw_t": -0.8296686407307698,
+          "daily_sharpe": -0.024523105262632478,
+          "sharpe_annual": -0.38929222739990904,
+          "hit_rate": 0.24011039558417663,
+          "mean_usd": -262.68461442888685
+        },
+        "scheduled_intervals": 1087,
+        "priced_exposed_intervals": 526,
+        "priced_flat_intervals": 561,
+        "unpriced_intervals": 0,
+        "trades": 356,
+        "orders": 436,
+        "orders_booked_to_unpriced_intervals": 0,
+        "rolled_days": 17,
+        "modeled_old_contract_exit_days": 17,
+        "carried_or_unfilled_exit_mark_days": 16,
+        "held_switch_return_days": 17,
+        "unpriced_held_switch_return_days": 0
+      },
+      "development_multiple_testing": {
+        "p_one_sided": 0.18802248574616415,
+        "p_holm_one_sided": 1.0,
+        "dsr_round2": {
+          "n": 2201,
+          "sr": 0.018646018150308752,
+          "n_trials": 10,
+          "sr0": 0.008157288544665046,
+          "psr0": 0.8089244890390169,
+          "dsr": 0.6885015078985683,
+          "sr_trials_std": 0.005180552105062807,
+          "sr_trials_std_assumed": false
+        },
+        "dsr_both_rounds": {
+          "n": 2201,
+          "sr": 0.018646018150308752,
+          "n_trials": 21,
+          "sr0": 0.024711558737166146,
+          "psr0": 0.8089244890390169,
+          "dsr": 0.3880932317256811,
+          "sr_trials_std": 0.012856501978822618,
+          "sr_trials_std_assumed": false
+        }
+      }
+    },
+    "zb_threshold_median_1d": {
+      "eligible_for_selection": true,
+      "development": {
+        "desk_net": {
+          "n": 2201,
+          "mean_bp": 0.03826078256102963,
+          "sd_bp": 2.811764973477815,
+          "nw_lag": 7,
+          "nw_t": 0.6947907402826798,
+          "daily_sharpe": 0.013607389992381065,
+          "sharpe_annual": 0.21601061947505637,
+          "hit_rate": 0.20536119945479328,
+          "mean_usd": 114.7823476830889
+        },
+        "stress": {
+          "n": 2201,
+          "mean_bp": 0.021563622125946265,
+          "sd_bp": 2.8040846724826385,
+          "nw_lag": 7,
+          "nw_t": 0.3930351004659576,
+          "daily_sharpe": 0.007690075245429229,
+          "sharpe_annual": 0.12207615997667842,
+          "hit_rate": 0.20536119945479328,
+          "mean_usd": 64.69086637783879
+        },
+        "scheduled_intervals": 2203,
+        "priced_exposed_intervals": 870,
+        "priced_flat_intervals": 1331,
+        "unpriced_intervals": 2,
+        "trades": 500,
+        "orders": 516,
+        "orders_booked_to_unpriced_intervals": 0,
+        "rolled_days": 11,
+        "modeled_old_contract_exit_days": 5,
+        "carried_or_unfilled_exit_mark_days": 14,
+        "held_switch_return_days": 19,
+        "unpriced_held_switch_return_days": 0
+      },
+      "validation": {
+        "desk_net": {
+          "n": 1087,
+          "mean_bp": -0.014843085473859353,
+          "sd_bp": 3.5300639113968946,
+          "nw_lag": 6,
+          "nw_t": -0.14492189679185175,
+          "daily_sharpe": -0.0042047639494395845,
+          "sharpe_annual": -0.06674855839168144,
+          "hit_rate": 0.2575896964121435,
+          "mean_usd": -44.52925642157806
+        },
+        "stress": {
+          "n": 1087,
+          "mean_bp": -0.03565039663300364,
+          "sd_bp": 3.5260309271905093,
+          "nw_lag": 6,
+          "nw_t": -0.34834931259832713,
+          "daily_sharpe": -0.010110630725922012,
+          "sharpe_annual": -0.1605012869927886,
+          "hit_rate": 0.25574977000919963,
+          "mean_usd": -106.95118989901093
+        },
+        "scheduled_intervals": 1087,
+        "priced_exposed_intervals": 556,
+        "priced_flat_intervals": 531,
+        "unpriced_intervals": 0,
+        "trades": 329,
+        "orders": 344,
+        "orders_booked_to_unpriced_intervals": 0,
+        "rolled_days": 8,
+        "modeled_old_contract_exit_days": 12,
+        "carried_or_unfilled_exit_mark_days": 7,
+        "held_switch_return_days": 12,
+        "unpriced_held_switch_return_days": 0
+      },
+      "development_multiple_testing": {
+        "p_one_sided": 0.24359322599620437,
+        "p_holm_one_sided": 1.0,
+        "dsr_round2": {
+          "n": 2201,
+          "sr": 0.013607389992381065,
+          "n_trials": 10,
+          "sr0": 0.008157288544665046,
+          "psr0": 0.738184747936735,
+          "dsr": 0.6008077960848053,
+          "sr_trials_std": 0.005180552105062807,
+          "sr_trials_std_assumed": false
+        },
+        "dsr_both_rounds": {
+          "n": 2201,
+          "sr": 0.013607389992381065,
+          "n_trials": 21,
+          "sr0": 0.024711558737166146,
+          "psr0": 0.738184747936735,
+          "dsr": 0.30137962895903725,
+          "sr_trials_std": 0.012856501978822618,
+          "sr_trials_std_assumed": false
+        }
+      }
+    },
+    "zb_threshold_2d": {
+      "eligible_for_selection": true,
+      "development": {
+        "desk_net": {
+          "n": 2200,
+          "mean_bp": 0.041935700397297944,
+          "sd_bp": 4.4087336316753145,
+          "nw_lag": 7,
+          "nw_t": 0.47533039889408274,
+          "daily_sharpe": 0.009511960553934037,
+          "sharpe_annual": 0.1509976926381939,
+          "hit_rate": 0.5095454545454545,
+          "mean_usd": 125.80710119189384
+        },
+        "stress": {
+          "n": 2200,
+          "mean_bp": 0.027883931552822122,
+          "sd_bp": 4.406252177227496,
+          "nw_lag": 7,
+          "nw_t": 0.3170469269856325,
+          "daily_sharpe": 0.006328265026893504,
+          "sharpe_annual": 0.10045809295000611,
+          "hit_rate": 0.5086363636363637,
+          "mean_usd": 83.65179465846637
+        },
+        "scheduled_intervals": 2203,
+        "priced_exposed_intervals": 2156,
+        "priced_flat_intervals": 44,
+        "unpriced_intervals": 3,
+        "trades": 234,
+        "orders": 428,
+        "orders_booked_to_unpriced_intervals": 0,
+        "rolled_days": 34,
+        "modeled_old_contract_exit_days": 5,
+        "carried_or_unfilled_exit_mark_days": 4,
+        "held_switch_return_days": 34,
+        "unpriced_held_switch_return_days": 0
+      },
+      "validation": {
+        "desk_net": {
+          "n": 1087,
+          "mean_bp": 0.024396352611728945,
+          "sd_bp": 5.053851796809091,
+          "nw_lag": 6,
+          "nw_t": 0.15774859384919374,
+          "daily_sharpe": 0.004827278992853006,
+          "sharpe_annual": 0.07663067834529239,
+          "hit_rate": 0.49586016559337626,
+          "mean_usd": 73.18905783518683
+        },
+        "stress": {
+          "n": 1087,
+          "mean_bp": 0.008286524484286078,
+          "sd_bp": 5.052261917064724,
+          "nw_lag": 6,
+          "nw_t": 0.053627677034137226,
+          "daily_sharpe": 0.0016401613020689165,
+          "sharpe_annual": 0.026036753491837452,
+          "hit_rate": 0.49586016559337626,
+          "mean_usd": 24.859573452858235
+        },
+        "scheduled_intervals": 1087,
+        "priced_exposed_intervals": 1066,
+        "priced_flat_intervals": 21,
+        "unpriced_intervals": 0,
+        "trades": 142,
+        "orders": 264,
+        "orders_booked_to_unpriced_intervals": 0,
+        "rolled_days": 17,
+        "modeled_old_contract_exit_days": 17,
+        "carried_or_unfilled_exit_mark_days": 4,
+        "held_switch_return_days": 17,
+        "unpriced_held_switch_return_days": 0
+      },
+      "development_multiple_testing": {
+        "p_one_sided": 0.3172757475395265,
+        "p_holm_one_sided": 1.0,
+        "dsr_round2": {
+          "n": 2200,
+          "sr": 0.009511960553934037,
+          "n_trials": 10,
+          "sr0": 0.008157288544665046,
+          "psr0": 0.6720421495834421,
+          "dsr": 0.5252981173860231,
+          "sr_trials_std": 0.005180552105062807,
+          "sr_trials_std_assumed": false
+        },
+        "dsr_both_rounds": {
+          "n": 2200,
+          "sr": 0.009511960553934037,
+          "n_trials": 21,
+          "sr0": 0.024711558737166146,
+          "psr0": 0.6720421495834421,
+          "dsr": 0.23823874779662524,
+          "sr_trials_std": 0.012856501978822618,
+          "sr_trials_std_assumed": false
+        }
+      }
+    },
+    "zb_threshold_1d_skip_events": {
+      "eligible_for_selection": true,
+      "development": {
+        "desk_net": {
+          "n": 2201,
+          "mean_bp": 0.043594323217661955,
+          "sd_bp": 3.823679678816642,
+          "nw_lag": 7,
+          "nw_t": 0.5569379922806047,
+          "daily_sharpe": 0.011401144154196931,
+          "sharpe_annual": 0.18098755256161755,
+          "hit_rate": 0.400726942298955,
+          "mean_usd": 130.78296965298586
+        },
+        "stress": {
+          "n": 2201,
+          "mean_bp": 0.008458573909386657,
+          "sd_bp": 3.8193724868996184,
+          "nw_lag": 7,
+          "nw_t": 0.10839869738174891,
+          "daily_sharpe": 0.002214650165282234,
+          "sharpe_annual": 0.0351564814700693,
+          "hit_rate": 0.3993639254884144,
+          "mean_usd": 25.37572172815997
+        },
+        "scheduled_intervals": 2203,
+        "priced_exposed_intervals": 1681,
+        "priced_flat_intervals": 520,
+        "unpriced_intervals": 2,
+        "trades": 874,
+        "orders": 1074,
+        "orders_booked_to_unpriced_intervals": 0,
+        "rolled_days": 31,
+        "modeled_old_contract_exit_days": 5,
+        "carried_or_unfilled_exit_mark_days": 4,
+        "held_switch_return_days": 34,
+        "unpriced_held_switch_return_days": 0,
+        "event_intervals_blocked": 497,
+        "event_intervals_with_carried_exposure": 0
+      },
+      "validation": {
+        "desk_net": {
+          "n": 1087,
+          "mean_bp": 0.0356950858653714,
+          "sd_bp": 4.417356680365733,
+          "nw_lag": 6,
+          "nw_t": 0.27489845496419685,
+          "daily_sharpe": 0.008080643798593154,
+          "sharpe_annual": 0.12827624354624276,
+          "hit_rate": 0.3891444342226311,
+          "mean_usd": 107.0852575961142
+        },
+        "stress": {
+          "n": 1087,
+          "mean_bp": 0.0021079937766681307,
+          "sd_bp": 4.412667454594571,
+          "nw_lag": 6,
+          "nw_t": 0.016267644002960397,
+          "daily_sharpe": 0.0004777141713847571,
+          "sharpe_annual": 0.007583477371532134,
+          "hit_rate": 0.38822447102115915,
+          "mean_usd": 6.323981330004392
+        },
+        "scheduled_intervals": 1087,
+        "priced_exposed_intervals": 837,
+        "priced_flat_intervals": 250,
+        "unpriced_intervals": 0,
+        "trades": 434,
+        "orders": 548,
+        "orders_booked_to_unpriced_intervals": 0,
+        "rolled_days": 17,
+        "modeled_old_contract_exit_days": 17,
+        "carried_or_unfilled_exit_mark_days": 6,
+        "held_switch_return_days": 17,
+        "unpriced_held_switch_return_days": 0,
+        "event_intervals_blocked": 245,
+        "event_intervals_with_carried_exposure": 1
+      },
+      "development_multiple_testing": {
+        "p_one_sided": 0.28878489789480555,
+        "p_holm_one_sided": 1.0,
+        "dsr_round2": {
+          "n": 2201,
+          "sr": 0.011401144154196931,
+          "n_trials": 10,
+          "sr0": 0.008157288544665046,
+          "psr0": 0.7031711799596734,
+          "dsr": 0.5603291567734816,
+          "sr_trials_std": 0.005180552105062807,
+          "sr_trials_std_assumed": false
+        },
+        "dsr_both_rounds": {
+          "n": 2201,
+          "sr": 0.011401144154196931,
+          "n_trials": 21,
+          "sr0": 0.024711558737166146,
+          "psr0": 0.7031711799596734,
+          "dsr": 0.26667777015923266,
+          "sr_trials_std": 0.012856501978822618,
+          "sr_trials_std_assumed": false
+        }
+      }
+    },
+    "ub_threshold_1d": {
+      "eligible_for_selection": true,
+      "development": {
+        "desk_net": {
+          "n": 2200,
+          "mean_bp": 0.07721250212320123,
+          "sd_bp": 4.314287186940045,
+          "nw_lag": 7,
+          "nw_t": 0.8669412954013798,
+          "daily_sharpe": 0.017896931469220303,
+          "sharpe_annual": 0.2841049793923365,
+          "hit_rate": 0.514090909090909,
+          "mean_usd": 231.6375063696037
+        },
+        "stress": {
+          "n": 2200,
+          "mean_bp": 0.06661906019248678,
+          "sd_bp": 4.311250707927017,
+          "nw_lag": 7,
+          "nw_t": 0.7501511322320682,
+          "daily_sharpe": 0.015452374428143451,
+          "sharpe_annual": 0.24529883941392894,
+          "hit_rate": 0.5131818181818182,
+          "mean_usd": 199.85718057746035
+        },
+        "scheduled_intervals": 2203,
+        "priced_exposed_intervals": 2154,
+        "priced_flat_intervals": 46,
+        "unpriced_intervals": 3,
+        "trades": 373,
+        "orders": 668,
+        "orders_booked_to_unpriced_intervals": 2,
+        "rolled_days": 34,
+        "modeled_old_contract_exit_days": 5,
+        "carried_or_unfilled_exit_mark_days": 4,
+        "held_switch_return_days": 34,
+        "unpriced_held_switch_return_days": 0
+      },
+      "validation": {
+        "desk_net": {
+          "n": 1087,
+          "mean_bp": 0.17217849111098063,
+          "sd_bp": 5.550407211975506,
+          "nw_lag": 6,
+          "nw_t": 1.0981233857129975,
+          "daily_sharpe": 0.031020875502519876,
+          "sharpe_annual": 0.49244113218698043,
+          "hit_rate": 0.49402023919043236,
+          "mean_usd": 516.5354733329419
+        },
+        "stress": {
+          "n": 1087,
+          "mean_bp": 0.16203722759387063,
+          "sd_bp": 5.548269238278552,
+          "nw_lag": 6,
+          "nw_t": 1.0343579330485713,
+          "daily_sharpe": 0.02920500441397929,
+          "sharpe_annual": 0.46361507230759724,
+          "hit_rate": 0.49402023919043236,
+          "mean_usd": 486.1116827816119
+        },
+        "scheduled_intervals": 1087,
+        "priced_exposed_intervals": 1070,
+        "priced_flat_intervals": 17,
+        "unpriced_intervals": 0,
+        "trades": 218,
+        "orders": 400,
+        "orders_booked_to_unpriced_intervals": 0,
+        "rolled_days": 17,
+        "modeled_old_contract_exit_days": 17,
+        "carried_or_unfilled_exit_mark_days": 4,
+        "held_switch_return_days": 17,
+        "unpriced_held_switch_return_days": 0
+      },
+      "development_multiple_testing": {
+        "p_one_sided": 0.19298708781000745,
+        "p_holm_one_sided": 1.0,
+        "dsr_round2": {
+          "n": 2200,
+          "sr": 0.017896931469220303,
+          "n_trials": 10,
+          "sr0": 0.008157288544665046,
+          "psr0": 0.7986688882782197,
+          "dsr": 0.6756015439006572,
+          "sr_trials_std": 0.005180552105062807,
+          "sr_trials_std_assumed": false
+        },
+        "dsr_both_rounds": {
+          "n": 2200,
+          "sr": 0.017896931469220303,
+          "n_trials": 21,
+          "sr0": 0.024711558737166146,
+          "psr0": 0.7986688882782197,
+          "dsr": 0.3749929712429201,
+          "sr_trials_std": 0.012856501978822618,
+          "sr_trials_std_assumed": false
+        }
+      }
+    },
+    "ub_blend_median_1d": {
+      "eligible_for_selection": true,
+      "development": {
+        "desk_net": {
+          "n": 2201,
+          "mean_bp": 0.07138234165623723,
+          "sd_bp": 2.900830024965924,
+          "nw_lag": 7,
+          "nw_t": 1.1738102826230978,
+          "daily_sharpe": 0.024607557506605635,
+          "sharpe_annual": 0.390632865211195,
+          "hit_rate": 0.2153566560654248,
+          "mean_usd": 214.1470249687117
+        },
+        "stress": {
+          "n": 2201,
+          "mean_bp": 0.05994373007634096,
+          "sd_bp": 2.8980944300260254,
+          "nw_lag": 7,
+          "nw_t": 0.9868122424481056,
+          "daily_sharpe": 0.020683842960839152,
+          "sharpe_annual": 0.32834582778896576,
+          "hit_rate": 0.2149023171285779,
+          "mean_usd": 179.8311902290229
+        },
+        "scheduled_intervals": 2203,
+        "priced_exposed_intervals": 923,
+        "priced_flat_intervals": 1278,
+        "unpriced_intervals": 2,
+        "trades": 590,
+        "orders": 738,
+        "orders_booked_to_unpriced_intervals": 0,
+        "rolled_days": 31,
+        "modeled_old_contract_exit_days": 5,
+        "carried_or_unfilled_exit_mark_days": 17,
+        "held_switch_return_days": 31,
+        "unpriced_held_switch_return_days": 0
+      },
+      "validation": {
+        "desk_net": {
+          "n": 1087,
+          "mean_bp": -0.03289617936316733,
+          "sd_bp": 3.8390195398988762,
+          "nw_lag": 6,
+          "nw_t": -0.28441298386930625,
+          "daily_sharpe": -0.008568901257541879,
+          "sharpe_annual": -0.13602709041914668,
+          "hit_rate": 0.24471021159153633,
+          "mean_usd": -98.68853808950198
+        },
+        "stress": {
+          "n": 1087,
+          "mean_bp": -0.04332380948505668,
+          "sd_bp": 3.8384959811378656,
+          "nw_lag": 6,
+          "nw_t": -0.374680062235741,
+          "daily_sharpe": -0.011286662718405133,
+          "sharpe_annual": -0.17917021610858533,
+          "hit_rate": 0.24471021159153633,
+          "mean_usd": -129.97142845517004
+        },
+        "scheduled_intervals": 1087,
+        "priced_exposed_intervals": 526,
+        "priced_flat_intervals": 561,
+        "unpriced_intervals": 0,
+        "trades": 355,
+        "orders": 434,
+        "orders_booked_to_unpriced_intervals": 0,
+        "rolled_days": 17,
+        "modeled_old_contract_exit_days": 17,
+        "carried_or_unfilled_exit_mark_days": 16,
+        "held_switch_return_days": 17,
+        "unpriced_held_switch_return_days": 0
+      },
+      "development_multiple_testing": {
+        "p_one_sided": 0.12023551221038603,
+        "p_holm_one_sided": 1.0,
+        "dsr_round2": {
+          "n": 2201,
+          "sr": 0.024607557506605635,
+          "n_trials": 10,
+          "sr0": 0.008157288544665046,
+          "psr0": 0.8757926903634242,
+          "dsr": 0.7798225321059179,
+          "sr_trials_std": 0.005180552105062807,
+          "sr_trials_std_assumed": false
+        },
+        "dsr_both_rounds": {
+          "n": 2201,
+          "sr": 0.024607557506605635,
+          "n_trials": 21,
+          "sr0": 0.024711558737166146,
+          "psr0": 0.8757926903634242,
+          "dsr": 0.4980539111976361,
+          "sr_trials_std": 0.012856501978822618,
+          "sr_trials_std_assumed": false
+        }
+      }
+    },
+    "ub_threshold_median_1d": {
+      "eligible_for_selection": true,
+      "development": {
+        "desk_net": {
+          "n": 2201,
+          "mean_bp": 0.05200501114046441,
+          "sd_bp": 2.7511751643678726,
+          "nw_lag": 7,
+          "nw_t": 0.9573545817448221,
+          "daily_sharpe": 0.01890283534615049,
+          "sharpe_annual": 0.3000732083994945,
+          "hit_rate": 0.20581553839164016,
+          "mean_usd": 156.0150334213932
+        },
+        "stress": {
+          "n": 2201,
+          "mean_bp": 0.043941834043210844,
+          "sd_bp": 2.747295347898673,
+          "nw_lag": 7,
+          "nw_t": 0.8105888484252662,
+          "daily_sharpe": 0.015994579569619513,
+          "sharpe_annual": 0.2539060791974865,
+          "hit_rate": 0.20581553839164016,
+          "mean_usd": 131.82550212963253
+        },
+        "scheduled_intervals": 2203,
+        "priced_exposed_intervals": 870,
+        "priced_flat_intervals": 1331,
+        "unpriced_intervals": 2,
+        "trades": 500,
+        "orders": 516,
+        "orders_booked_to_unpriced_intervals": 0,
+        "rolled_days": 11,
+        "modeled_old_contract_exit_days": 5,
+        "carried_or_unfilled_exit_mark_days": 14,
+        "held_switch_return_days": 19,
+        "unpriced_held_switch_return_days": 0
+      },
+      "validation": {
+        "desk_net": {
+          "n": 1087,
+          "mean_bp": 0.03003034588382992,
+          "sd_bp": 3.884597019899682,
+          "nw_lag": 6,
+          "nw_t": 0.25881101753351204,
+          "daily_sharpe": 0.0077306206358067585,
+          "sharpe_annual": 0.12271979809517226,
+          "hit_rate": 0.25666973321067155,
+          "mean_usd": 90.09103765148976
+        },
+        "stress": {
+          "n": 1087,
+          "mean_bp": 0.021518659445025554,
+          "sd_bp": 3.8829110113538396,
+          "nw_lag": 6,
+          "nw_t": 0.18552251761077154,
+          "daily_sharpe": 0.005541888387888325,
+          "sharpe_annual": 0.087974750808175,
+          "hit_rate": 0.25666973321067155,
+          "mean_usd": 64.55597833507666
+        },
+        "scheduled_intervals": 1087,
+        "priced_exposed_intervals": 556,
+        "priced_flat_intervals": 531,
+        "unpriced_intervals": 0,
+        "trades": 330,
+        "orders": 346,
+        "orders_booked_to_unpriced_intervals": 0,
+        "rolled_days": 9,
+        "modeled_old_contract_exit_days": 11,
+        "carried_or_unfilled_exit_mark_days": 7,
+        "held_switch_return_days": 11,
+        "unpriced_held_switch_return_days": 0
+      },
+      "development_multiple_testing": {
+        "p_one_sided": 0.1691941572508161,
+        "p_holm_one_sided": 1.0,
+        "dsr_round2": {
+          "n": 2201,
+          "sr": 0.01890283534615049,
+          "n_trials": 10,
+          "sr0": 0.008157288544665046,
+          "psr0": 0.8121321948965292,
+          "dsr": 0.692705181561726,
+          "sr_trials_std": 0.005180552105062807,
+          "sr_trials_std_assumed": false
+        },
+        "dsr_both_rounds": {
+          "n": 2201,
+          "sr": 0.01890283534615049,
+          "n_trials": 21,
+          "sr0": 0.024711558737166146,
+          "psr0": 0.8121321948965292,
+          "dsr": 0.39273606545450673,
+          "sr_trials_std": 0.012856501978822618,
+          "sr_trials_std_assumed": false
+        }
+      }
+    },
+    "ub_threshold_2d": {
+      "eligible_for_selection": true,
+      "development": {
+        "desk_net": {
+          "n": 2200,
+          "mean_bp": 0.04845731955713983,
+          "sd_bp": 4.316046010748476,
+          "nw_lag": 7,
+          "nw_t": 0.5613135340375872,
+          "daily_sharpe": 0.011227248142504512,
+          "sharpe_annual": 0.1782270389560728,
+          "hit_rate": 0.5104545454545455,
+          "mean_usd": 145.3719586714195
+        },
+        "stress": {
+          "n": 2200,
+          "mean_bp": 0.041572116065435934,
+          "sd_bp": 4.314792614024371,
+          "nw_lag": 7,
+          "nw_t": 0.4823347998264154,
+          "daily_sharpe": 0.009634788919011792,
+          "sharpe_annual": 0.15294753248583623,
+          "hit_rate": 0.51,
+          "mean_usd": 124.7163481963078
+        },
+        "scheduled_intervals": 2203,
+        "priced_exposed_intervals": 2156,
+        "priced_flat_intervals": 44,
+        "unpriced_intervals": 3,
+        "trades": 234,
+        "orders": 428,
+        "orders_booked_to_unpriced_intervals": 0,
+        "rolled_days": 34,
+        "modeled_old_contract_exit_days": 5,
+        "carried_or_unfilled_exit_mark_days": 4,
+        "held_switch_return_days": 34,
+        "unpriced_held_switch_return_days": 0
+      },
+      "validation": {
+        "desk_net": {
+          "n": 1087,
+          "mean_bp": 0.09205827191436979,
+          "sd_bp": 5.437859540365581,
+          "nw_lag": 6,
+          "nw_t": 0.545712244577281,
+          "daily_sharpe": 0.01692913750916428,
+          "sharpe_annual": 0.2687417265603848,
+          "hit_rate": 0.49034038638454464,
+          "mean_usd": 276.1748157431094
+        },
+        "stress": {
+          "n": 1087,
+          "mean_bp": 0.08549009644206032,
+          "sd_bp": 5.437223400462831,
+          "nw_lag": 6,
+          "nw_t": 0.5069623340088264,
+          "daily_sharpe": 0.015723116404373447,
+          "sharpe_annual": 0.24959673504535332,
+          "hit_rate": 0.49034038638454464,
+          "mean_usd": 256.470289326181
+        },
+        "scheduled_intervals": 1087,
+        "priced_exposed_intervals": 1066,
+        "priced_flat_intervals": 21,
+        "unpriced_intervals": 0,
+        "trades": 142,
+        "orders": 264,
+        "orders_booked_to_unpriced_intervals": 0,
+        "rolled_days": 17,
+        "modeled_old_contract_exit_days": 17,
+        "carried_or_unfilled_exit_mark_days": 4,
+        "held_switch_return_days": 17,
+        "unpriced_held_switch_return_days": 0
+      },
+      "development_multiple_testing": {
+        "p_one_sided": 0.28729190844625163,
+        "p_holm_one_sided": 1.0,
+        "dsr_round2": {
+          "n": 2200,
+          "sr": 0.011227248142504512,
+          "n_trials": 10,
+          "sr0": 0.008157288544665046,
+          "psr0": 0.7005984225406567,
+          "dsr": 0.557195285080847,
+          "sr_trials_std": 0.005180552105062807,
+          "sr_trials_std_assumed": false
+        },
+        "dsr_both_rounds": {
+          "n": 2200,
+          "sr": 0.011227248142504512,
+          "n_trials": 21,
+          "sr0": 0.024711558737166146,
+          "psr0": 0.7005984225406567,
+          "dsr": 0.2637290229078084,
+          "sr_trials_std": 0.012856501978822618,
+          "sr_trials_std_assumed": false
+        }
+      }
+    },
+    "ub_threshold_1d_skip_events": {
+      "eligible_for_selection": true,
+      "development": {
+        "desk_net": {
+          "n": 2201,
+          "mean_bp": 0.03400226961783696,
+          "sd_bp": 3.7402213548358865,
+          "nw_lag": 7,
+          "nw_t": 0.4536498955082112,
+          "daily_sharpe": 0.009090977883935671,
+          "sharpe_annual": 0.144314799931692,
+          "hit_rate": 0.4002726033621081,
+          "mean_usd": 102.00680885351088
+        },
+        "stress": {
+          "n": 2201,
+          "mean_bp": 0.01680540555731406,
+          "sd_bp": 3.7382667878025697,
+          "nw_lag": 7,
+          "nw_t": 0.2245110585521532,
+          "daily_sharpe": 0.004495507279509235,
+          "sharpe_annual": 0.07136396567197183,
+          "hit_rate": 0.39845524761472056,
+          "mean_usd": 50.41621667194217
+        },
+        "scheduled_intervals": 2203,
+        "priced_exposed_intervals": 1681,
+        "priced_flat_intervals": 520,
+        "unpriced_intervals": 2,
+        "trades": 874,
+        "orders": 1074,
+        "orders_booked_to_unpriced_intervals": 0,
+        "rolled_days": 31,
+        "modeled_old_contract_exit_days": 5,
+        "carried_or_unfilled_exit_mark_days": 4,
+        "held_switch_return_days": 34,
+        "unpriced_held_switch_return_days": 0,
+        "event_intervals_blocked": 497,
+        "event_intervals_with_carried_exposure": 0
+      },
+      "validation": {
+        "desk_net": {
+          "n": 1087,
+          "mean_bp": 0.10465897584072338,
+          "sd_bp": 4.801474890701133,
+          "nw_lag": 6,
+          "nw_t": 0.7589191395488174,
+          "daily_sharpe": 0.02179725568146012,
+          "sharpe_annual": 0.3460207067809993,
+          "hit_rate": 0.3891444342226311,
+          "mean_usd": 313.9769275221701
+        },
+        "stress": {
+          "n": 1087,
+          "mean_bp": 0.09085860177504095,
+          "sd_bp": 4.79980692879748,
+          "nw_lag": 6,
+          "nw_t": 0.6593486484058896,
+          "daily_sharpe": 0.018929636779745265,
+          "sharpe_annual": 0.3004986679679252,
+          "hit_rate": 0.3891444342226311,
+          "mean_usd": 272.5758053251228
+        },
+        "scheduled_intervals": 1087,
+        "priced_exposed_intervals": 837,
+        "priced_flat_intervals": 250,
+        "unpriced_intervals": 0,
+        "trades": 434,
+        "orders": 548,
+        "orders_booked_to_unpriced_intervals": 0,
+        "rolled_days": 17,
+        "modeled_old_contract_exit_days": 17,
+        "carried_or_unfilled_exit_mark_days": 6,
+        "held_switch_return_days": 17,
+        "unpriced_held_switch_return_days": 0,
+        "event_intervals_blocked": 245,
+        "event_intervals_with_carried_exposure": 1
+      },
+      "development_multiple_testing": {
+        "p_one_sided": 0.3250404175139237,
+        "p_holm_one_sided": 1.0,
+        "dsr_round2": {
+          "n": 2201,
+          "sr": 0.009090977883935671,
+          "n_trials": 10,
+          "sr0": 0.008157288544665046,
+          "psr0": 0.6648175032740526,
+          "dsr": 0.5174346510848442,
+          "sr_trials_std": 0.005180552105062807,
+          "sr_trials_std_assumed": false
+        },
+        "dsr_both_rounds": {
+          "n": 2201,
+          "sr": 0.009090977883935671,
+          "n_trials": 21,
+          "sr0": 0.024711558737166146,
+          "psr0": 0.6648175032740526,
+          "dsr": 0.23227703243919495,
+          "sr_trials_std": 0.012856501978822618,
+          "sr_trials_std_assumed": false
+        }
+      }
+    }
+  }
+}
