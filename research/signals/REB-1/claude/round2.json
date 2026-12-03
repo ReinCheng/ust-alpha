@@ -1,0 +1,559 @@
+{
+ "declared": [
+  {
+   "id": "V01",
+   "instrument": "ZB",
+   "weight": "combined"
+  },
+  {
+   "id": "V02",
+   "instrument": "UB",
+   "weight": "combined"
+  },
+  {
+   "id": "V03",
+   "instrument": "ZN",
+   "weight": "threshold_only"
+  },
+  {
+   "id": "V04",
+   "instrument": "ZB",
+   "weight": "threshold_only"
+  },
+  {
+   "id": "V05",
+   "instrument": "UB",
+   "weight": "threshold_only"
+  },
+  {
+   "id": "V06",
+   "instrument": "ZN",
+   "weight": "combined",
+   "filter": "|w| >= 75th percentile of development |w|, else flat"
+  },
+  {
+   "id": "V07",
+   "instrument": "ZB",
+   "weight": "combined",
+   "filter": "|w| >= 75th percentile of development |w|, else flat"
+  },
+  {
+   "id": "V08",
+   "instrument": "ZN",
+   "weight": "combined",
+   "filter": "flat when session t+1 has a scheduled FOMC statement or an 08:30 BLS release"
+  },
+  {
+   "id": "V09",
+   "instrument": "ZB",
+   "weight": "combined",
+   "filter": "flat when session t+1 has a scheduled FOMC statement or an 08:30 BLS release"
+  },
+  {
+   "id": "V10",
+   "instrument": "ZN",
+   "weight": "combined",
+   "hold": "two sessions: decide on alternate sessions, hold to the 15:00 price two sessions later"
+  }
+ ],
+ "abs_w_cut_dev_75pct": 0.38685541508965854,
+ "variants": {
+  "V01": {
+   "development": {
+    "n_days": 2128,
+    "mean_net_bp": 0.09601710167595257,
+    "nw_t": 0.9959258956566327,
+    "sharpe": 0.33581851676535823,
+    "mean_gross_bp": 0.10193540524738118,
+    "gross_nw_t": 1.0565187909662983,
+    "mean_stress_bp": 0.0913249795724629,
+    "stress_nw_t": 0.9477501983913212,
+    "hit_rate_active": 0.5249060150375939,
+    "orders_per_year": 101.25,
+    "usd_per_day_3k": 288.0513050278577,
+    "best_day": "2016-06-24",
+    "best_bp": 17.281627817846125,
+    "mean_without_best": 0.08793735991940806,
+    "worst_day": "2016-11-09",
+    "worst_bp": -23.143683702989406,
+    "mean_without_worst": 0.10694314812854558,
+    "t_without_best_and_worst": [
+     0.9103529313032054,
+     1.1231156036929613
+    ]
+   },
+   "validation": {
+    "n_days": 1051,
+    "mean_net_bp": 0.04416138133800133,
+    "nw_t": 0.2887894887964508,
+    "sharpe": 0.13213940630485113,
+    "mean_gross_bp": 0.05030004927330105,
+    "gross_nw_t": 0.3287931679745995,
+    "mean_stress_bp": 0.03989873261785642,
+    "stress_nw_t": 0.2609838422676689,
+    "hit_rate_active": 0.5099904852521409,
+    "orders_per_year": 105.01998097050428,
+    "usd_per_day_3k": 132.484144014004,
+    "best_day": "2020-03-17",
+    "best_bp": 28.928749203841406,
+    "mean_without_best": 0.016652250078474234,
+    "worst_day": "2022-11-10",
+    "worst_bp": -27.70080951042996,
+    "mean_without_worst": 0.07058516313968509,
+    "t_without_best_and_worst": [
+     0.11194269641196765,
+     0.46092052084794427
+    ]
+   },
+   "holm_p": 1.0
+  },
+  "V02": {
+   "development": {
+    "n_days": 2128,
+    "mean_net_bp": 0.08950205597987318,
+    "nw_t": 0.9581906098465002,
+    "sharpe": 0.31948284493926155,
+    "mean_gross_bp": 0.09905250240844463,
+    "gross_nw_t": 1.0592247368751215,
+    "mean_stress_bp": 0.0918297582468795,
+    "stress_nw_t": 0.9828062314679958,
+    "hit_rate_active": 0.525375939849624,
+    "orders_per_year": 101.25,
+    "usd_per_day_3k": 268.50616793961956,
+    "best_day": "2011-11-01",
+    "best_bp": 17.52624777455483,
+    "mean_without_best": 0.08130424417048208,
+    "worst_day": "2016-11-09",
+    "worst_bp": -23.295828016858074,
+    "mean_without_worst": 0.10049656941327138,
+    "t_without_best_and_worst": [
+     0.8791915215702452,
+     1.0897463463162258
+    ]
+   },
+   "validation": {
+    "n_days": 1051,
+    "mean_net_bp": 0.14773458761125877,
+    "nw_t": 0.9036462035938706,
+    "sharpe": 0.409134534123199,
+    "mean_gross_bp": 0.15768587210221974,
+    "gross_nw_t": 0.9638625963295456,
+    "mean_stress_bp": 0.15109425578327584,
+    "stress_nw_t": 0.9240025777962659,
+    "hit_rate_active": 0.5128449096098954,
+    "orders_per_year": 105.49952426260704,
+    "usd_per_day_3k": 443.2037628337763,
+    "best_day": "2020-03-10",
+    "best_bp": 31.194729315481016,
+    "mean_without_best": 0.11816602120376377,
+    "worst_day": "2020-03-06",
+    "worst_bp": -36.302331955117644,
+    "mean_without_worst": 0.182448936699572,
+    "t_without_best_and_worst": [
+     0.7351716223512937,
+     1.1187710653122451
+    ]
+   },
+   "holm_p": 1.0
+  },
+  "V03": {
+   "development": {
+    "n_days": 2128,
+    "mean_net_bp": 0.1323863506826955,
+    "nw_t": 1.2611610282688592,
+    "sharpe": 0.4322474369972342,
+    "mean_gross_bp": 0.13993215425412409,
+    "gross_nw_t": 1.330466385883503,
+    "mean_stress_bp": 0.12201338678606645,
+    "stress_nw_t": 1.1653986783954562,
+    "hit_rate_active": 0.5220864661654135,
+    "orders_per_year": 69.98684210526315,
+    "usd_per_day_3k": 397.1590520480865,
+    "best_day": "2016-06-24",
+    "best_bp": 19.151530321044014,
+    "mean_without_best": 0.12344458106804516,
+    "worst_day": "2010-12-07",
+    "worst_bp": -24.738734824898092,
+    "mean_without_worst": 0.14407940248127607,
+    "t_without_best_and_worst": [
+     1.1763193327896424,
+     1.3930919519258094
+    ]
+   },
+   "validation": {
+    "n_days": 1051,
+    "mean_net_bp": 0.03202189523091446,
+    "nw_t": 0.19092963215804704,
+    "sharpe": 0.08516423294419226,
+    "mean_gross_bp": 0.041535272966404475,
+    "gross_nw_t": 0.24729538896004036,
+    "mean_stress_bp": 0.018882176982584955,
+    "stress_nw_t": 0.11278208178888546,
+    "hit_rate_active": 0.5099904852521409,
+    "orders_per_year": 88.2359657469077,
+    "usd_per_day_3k": 96.06568569274339,
+    "best_day": "2022-09-28",
+    "best_bp": 27.733605301591723,
+    "mean_without_best": 0.005639434843904171,
+    "worst_day": "2022-11-10",
+    "worst_bp": -31.072128027133875,
+    "mean_without_worst": 0.06164489515697615,
+    "t_without_best_and_worst": [
+     0.033785778137689286,
+     0.3699645641904611
+    ]
+   },
+   "holm_p": 0.9821188161419572
+  },
+  "V04": {
+   "development": {
+    "n_days": 2128,
+    "mean_net_bp": 0.12572797908297195,
+    "nw_t": 1.2918076563764387,
+    "sharpe": 0.43981271539934264,
+    "mean_gross_bp": 0.12981887663936295,
+    "gross_nw_t": 1.3322154065508065,
+    "mean_stress_bp": 0.1225072490649653,
+    "stress_nw_t": 1.2598778930055308,
+    "hit_rate_active": 0.5333646616541353,
+    "orders_per_year": 69.98684210526315,
+    "usd_per_day_3k": 377.18393724891587,
+    "best_day": "2016-06-24",
+    "best_bp": 17.281627817846125,
+    "mean_without_best": 0.11766220576902595,
+    "worst_day": "2016-11-09",
+    "worst_bp": -23.143683702989406,
+    "mean_without_worst": 0.1366679939781635,
+    "t_without_best_and_worst": [
+     1.2078438182970885,
+     1.4209802853201585
+    ]
+   },
+   "validation": {
+    "n_days": 1051,
+    "mean_net_bp": 0.08450821599179772,
+    "nw_t": 0.5587796120552018,
+    "sharpe": 0.25289392227940166,
+    "mean_gross_bp": 0.08966581827533728,
+    "gross_nw_t": 0.5924337403989358,
+    "mean_stress_bp": 0.0809194289363852,
+    "stress_nw_t": 0.5352625859719444,
+    "hit_rate_active": 0.5090390104662227,
+    "orders_per_year": 88.2359657469077,
+    "usd_per_day_3k": 253.5246479753932,
+    "best_day": "2020-03-17",
+    "best_bp": 28.928749203841406,
+    "mean_without_best": 0.05703751028908381,
+    "worst_day": "2022-11-10",
+    "worst_bp": -27.70080951042996,
+    "mean_without_worst": 0.11097042335029461,
+    "t_without_best_and_worst": [
+     0.38781339145914007,
+     0.733319684493845
+    ]
+   },
+   "holm_p": 0.9821188161419572
+  },
+  "V05": {
+   "development": {
+    "n_days": 2128,
+    "mean_net_bp": 0.10667558595964108,
+    "nw_t": 1.153445736751126,
+    "sharpe": 0.3808194465922029,
+    "mean_gross_bp": 0.11327712261377643,
+    "gross_nw_t": 1.2224283234499829,
+    "mean_stress_bp": 0.10829866437332195,
+    "stress_nw_t": 1.1704189968433287,
+    "hit_rate_active": 0.5352443609022557,
+    "orders_per_year": 69.98684210526315,
+    "usd_per_day_3k": 320.0267578789232,
+    "best_day": "2011-09-02",
+    "best_bp": 17.571931457830274,
+    "mean_without_best": 0.09846437022298353,
+    "worst_day": "2016-11-09",
+    "worst_bp": -23.295828016858074,
+    "mean_without_worst": 0.117678173455089,
+    "t_without_best_and_worst": [
+     1.073980124120289,
+     1.2884499901632418
+    ]
+   },
+   "validation": {
+    "n_days": 1051,
+    "mean_net_bp": 0.18314044737300472,
+    "nw_t": 1.1213915967095072,
+    "sharpe": 0.5072965261735655,
+    "mean_gross_bp": 0.19146333985635391,
+    "gross_nw_t": 1.17106991910658,
+    "mean_stress_bp": 0.1859450373890538,
+    "stress_nw_t": 1.1380630753410845,
+    "hit_rate_active": 0.5033301617507137,
+    "orders_per_year": 88.2359657469077,
+    "usd_per_day_3k": 549.4213421190142,
+    "best_day": "2020-03-10",
+    "best_bp": 31.194729315481016,
+    "mean_without_best": 0.15360560083194946,
+    "worst_day": "2020-03-06",
+    "worst_bp": -36.302331955117644,
+    "mean_without_worst": 0.21788851632775774,
+    "t_without_best_and_worst": [
+     0.9564422693685699,
+     1.3379160902984146
+    ]
+   },
+   "holm_p": 0.9949099115700444
+  },
+  "V06": {
+   "development": {
+    "n_days": 2128,
+    "mean_net_bp": 0.02386009425923365,
+    "nw_t": 0.44783072563797066,
+    "sharpe": 0.14894088416251394,
+    "mean_gross_bp": 0.029107683544947922,
+    "gross_nw_t": 0.5458568226351125,
+    "mean_stress_bp": 0.016617103354515207,
+    "stress_nw_t": 0.312233595744985,
+    "hit_rate_active": 0.5150375939849624,
+    "orders_per_year": 48.671052631578945,
+    "usd_per_day_3k": 71.58028277770096,
+    "best_day": "2018-05-29",
+    "best_bp": 17.57694566449126,
+    "mean_without_best": 0.015607585763590948,
+    "worst_day": "2010-12-01",
+    "worst_bp": -16.045289122796525,
+    "mean_without_worst": 0.03141493639231112,
+    "t_without_best_and_worst": [
+     0.3001342417454672,
+     0.5952415557599436
+    ]
+   },
+   "validation": {
+    "n_days": 1051,
+    "mean_net_bp": 0.07442623545658625,
+    "nw_t": 0.7932799012157454,
+    "sharpe": 0.3757789853694981,
+    "mean_gross_bp": 0.07990676828246637,
+    "gross_nw_t": 0.8513141277044288,
+    "mean_stress_bp": 0.06705220318005564,
+    "stress_nw_t": 0.7150952556667327,
+    "hit_rate_active": 0.5214285714285715,
+    "orders_per_year": 50.83158896289248,
+    "usd_per_day_3k": 223.27870636975874,
+    "best_day": "2022-09-28",
+    "best_bp": 27.733605301591723,
+    "mean_without_best": 0.048084160155505165,
+    "worst_day": "2023-03-17",
+    "worst_bp": -22.371656197600533,
+    "mean_without_worst": 0.09580345682140257,
+    "t_without_best_and_worst": [
+     0.5057107651768677,
+     1.0368901912806499
+    ]
+   },
+   "holm_p": 1.0
+  },
+  "V07": {
+   "development": {
+    "n_days": 2128,
+    "mean_net_bp": 0.038755342351944694,
+    "nw_t": 0.7985370762051546,
+    "sharpe": 0.2517577081219889,
+    "mean_gross_bp": 0.04160028126171915,
+    "gross_nw_t": 0.8566483667130262,
+    "mean_stress_bp": 0.036475397407046375,
+    "stress_nw_t": 0.7518928057322137,
+    "hit_rate_active": 0.543233082706767,
+    "orders_per_year": 48.671052631578945,
+    "usd_per_day_3k": 116.26602705583409,
+    "best_day": "2015-06-29",
+    "best_bp": 17.102465736229696,
+    "mean_without_best": 0.030732911513262164,
+    "worst_day": "2011-10-27",
+    "worst_bp": -18.013960819635226,
+    "mean_without_worst": 0.04724275004446336,
+    "t_without_best_and_worst": [
+     0.6387300415871701,
+     0.9579677343034108
+    ]
+   },
+   "validation": {
+    "n_days": 1051,
+    "mean_net_bp": 0.0839757654149982,
+    "nw_t": 1.0945889542762037,
+    "sharpe": 0.5133867513827115,
+    "mean_gross_bp": 0.08694699281747204,
+    "gross_nw_t": 1.1328780279813386,
+    "mean_stress_bp": 0.08200620802876984,
+    "stress_nw_t": 1.069267932532686,
+    "hit_rate_active": 0.5285714285714286,
+    "orders_per_year": 50.83158896289248,
+    "usd_per_day_3k": 251.9272962449946,
+    "best_day": "2020-03-10",
+    "best_bp": 25.16696465325307,
+    "mean_without_best": 0.060087204569438134,
+    "worst_day": "2020-02-28",
+    "worst_bp": -13.749447527284081,
+    "mean_without_worst": 0.09715045426518781,
+    "t_without_best_and_worst": [
+     0.843998295650007,
+     1.2893740991331581
+    ]
+   },
+   "holm_p": 1.0
+  },
+  "V08": {
+   "development": {
+    "n_days": 2128,
+    "mean_net_bp": 0.06668329688429395,
+    "nw_t": 0.7676678883426923,
+    "sharpe": 0.2596721078599121,
+    "mean_gross_bp": 0.08252820759857965,
+    "gross_nw_t": 0.9494462790672693,
+    "mean_stress_bp": 0.04481116932866928,
+    "stress_nw_t": 0.5162849667707661,
+    "hit_rate_active": 0.5091575091575091,
+    "orders_per_year": 146.96052631578948,
+    "usd_per_day_3k": 200.04989065288183,
+    "best_day": "2016-06-24",
+    "best_bp": 19.151530321044014,
+    "mean_without_best": 0.05771063725845485,
+    "worst_day": "2010-12-07",
+    "worst_bp": -24.738734824898092,
+    "mean_without_worst": 0.07834545867168576,
+    "t_without_best_and_worst": [
+     0.6643379447049661,
+     0.9093225100761098
+    ]
+   },
+   "validation": {
+    "n_days": 1051,
+    "mean_net_bp": 0.01801207502363677,
+    "nw_t": 0.12084489370935773,
+    "sharpe": 0.05612235385910755,
+    "mean_gross_bp": 0.03367812640327522,
+    "gross_nw_t": 0.22579561668138923,
+    "mean_stress_bp": -0.0032987328228520495,
+    "stress_nw_t": -0.022152995742629144,
+    "hit_rate_active": 0.5024752475247525,
+    "orders_per_year": 145.30161750713606,
+    "usd_per_day_3k": 54.036225070910305,
+    "best_day": "2022-09-28",
+    "best_bp": 27.733605301591723,
+    "mean_without_best": -0.0083837280492852,
+    "worst_day": "2023-03-17",
+    "worst_bp": -22.398826197600535,
+    "mean_without_worst": 0.03936144480708836,
+    "t_without_best_and_worst": [
+     -0.05589816192559953,
+     0.2686004103105858
+    ]
+   },
+   "holm_p": 1.0
+  },
+  "V09": {
+   "development": {
+    "n_days": 2128,
+    "mean_net_bp": 0.07495106382109712,
+    "nw_t": 0.9224364014779083,
+    "sharpe": 0.3019009457285771,
+    "mean_gross_bp": 0.08352741250530768,
+    "gross_nw_t": 1.0275848042071425,
+    "mean_stress_bp": 0.06806001557435314,
+    "stress_nw_t": 0.8378095144601898,
+    "hit_rate_active": 0.5238095238095238,
+    "orders_per_year": 146.7236842105263,
+    "usd_per_day_3k": 224.85319146329135,
+    "best_day": "2016-06-24",
+    "best_bp": 17.281627817846125,
+    "mean_without_best": 0.06686141795648733,
+    "worst_day": "2016-11-09",
+    "worst_bp": -23.143683702989406,
+    "mean_without_worst": 0.08586720616562485,
+    "t_without_best_and_worst": [
+     0.8203500558932135,
+     1.0739899997182423
+    ]
+   },
+   "validation": {
+    "n_days": 1051,
+    "mean_net_bp": 0.08002467349225581,
+    "nw_t": 0.6183889102888555,
+    "sharpe": 0.2771907492162481,
+    "mean_gross_bp": 0.08851789899178009,
+    "gross_nw_t": 0.6837816915588419,
+    "mean_stress_bp": 0.07424062727792226,
+    "stress_nw_t": 0.5738919618907561,
+    "hit_rate_active": 0.5086633663366337,
+    "orders_per_year": 145.30161750713606,
+    "usd_per_day_3k": 240.07402047676743,
+    "best_day": "2020-03-17",
+    "best_bp": 28.928749203841406,
+    "mean_without_best": 0.052549697749066156,
+    "worst_day": "2020-03-09",
+    "worst_bp": -24.615926571288774,
+    "mean_without_worst": 0.10354462705871394,
+    "t_without_best_and_worst": [
+     0.41054382439538617,
+     0.7778779316155744
+    ]
+   },
+   "holm_p": 1.0
+  },
+  "V10": {
+   "development": {
+    "n_days": 2128,
+    "mean_net_bp": 0.10260787485764614,
+    "nw_t": 0.9485335303472402,
+    "sharpe": 0.3349400136736708,
+    "mean_gross_bp": 0.10905564271478893,
+    "gross_nw_t": 1.007367529991469,
+    "mean_stress_bp": 0.09373154851661183,
+    "stress_nw_t": 0.8673585283998569,
+    "hit_rate_active": 0.5079887218045113,
+    "orders_per_year": 59.80263157894737,
+    "usd_per_day_3k": 307.82362457293846,
+    "best_day": "2016-06-24",
+    "best_bp": 19.151530321044014,
+    "mean_without_best": 0.09365210501928865,
+    "worst_day": "2010-12-07",
+    "worst_bp": -24.738734824898092,
+    "mean_without_worst": 0.11428692643251953,
+    "t_without_best_and_worst": [
+     0.871377701547679,
+     1.0712212276314552
+    ]
+   },
+   "validation": {
+    "n_days": 1051,
+    "mean_net_bp": 0.1248147709733853,
+    "nw_t": 0.7453587043239398,
+    "sharpe": 0.33203601073657124,
+    "mean_gross_bp": 0.13215661683446997,
+    "gross_nw_t": 0.7888785686251567,
+    "mean_stress_bp": 0.11469515127201328,
+    "stress_nw_t": 0.6853002360910043,
+    "hit_rate_active": 0.5156993339676499,
+    "orders_per_year": 68.09514747859181,
+    "usd_per_day_3k": 374.4443129201559,
+    "best_day": "2022-11-10",
+    "best_bp": 31.017788027133875,
+    "mean_without_best": 0.0953928916818039,
+    "worst_day": "2020-03-17",
+    "worst_bp": -22.840165600192805,
+    "mean_without_worst": 0.14668618085068644,
+    "t_without_best_and_worst": [
+     0.5748338971839769,
+     0.8527631767138135
+    ]
+   },
+   "holm_p": 1.0
+  }
+ },
+ "pick": "V04",
+ "gate": {
+  "dev_mean_positive": true,
+  "dev_t_at_least_2": false,
+  "val_mean_positive": true,
+  "passes": false
+ }
+}

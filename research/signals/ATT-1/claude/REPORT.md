@@ -1,3 +1,27 @@
+# ATT-1 round 2 · Claude (2026-12-03)
+
+Ten fade variants declared before scoring (`round2_declared.json`), scored with `round2.py`
+(`round2.json`). Per trade, bp of yield (NW t):
+
+| id | rule (fade large reactions) | dev trades, net (t) | val trades, net (t) |
+|---|---|---:|---:|
+| V01 | ZN, T+1 → T+5 | 129, +0.45 (0.66) | 94, −0.52 (−0.37) |
+| V02 | ZN, T+2 → T+5 | 130, −0.05 (−0.09) | 94, −0.65 (−0.67) |
+| V03 | ZN, T+1 → T+3 | 129, +0.22 (0.43) | 94, +0.55 (0.56) |
+| V04 | ZN, attention below 70th pct | 87, +0.35 (0.40) | 65, +0.47 (0.37) |
+| V05 | ZN, policy rate not moving | 94, +0.61 (0.71) | 30, +0.54 (0.37) |
+| V06 | ZN, policy rate moving | 35, +0.04 (0.03) | 64, −1.01 (−0.53) |
+| **V07** | **ZN, CPI days only** | **36, +1.80 (1.88)** | **35, −0.16 (−0.08)** |
+| V08 | ZN, payroll days only | 75, +0.72 (1.08) | 41, −0.79 (−0.40) |
+| V09 | ZF | 137, +0.18 (0.26) | 94, −0.13 (−0.09) |
+| V10 | ZB | 132, +0.03 (0.04) | 95, +0.21 (0.17) |
+
+**Pick V07 fails the gate** (validation −0.16). A general fade of large release-day moves earns
+nothing reliable: small positive numbers when the policy rate is not moving, losses when it is. ATT-1
+stays rejected for Claude; the holdout (2024-01..2025-07) is not used.
+
+---
+
 # ATT-1 round 1 · Claude (2026-12-03)
 
 Run: `uv run --locked python research/signals/ATT-1/claude/study.py` on the extract built by

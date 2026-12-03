@@ -1,3 +1,28 @@
+# REB-1 round 2 · Claude (2026-12-03)
+
+Ten variants declared before scoring (`round2_declared.json`), scored with `round2.py`
+(`round2.json`). Daily desk net, bp of yield (NW t):
+
+| id | rule | development | validation |
+|---|---|---:|---:|
+| V01 | ZB, combined weight | +0.096 (1.00) | +0.044 (0.29) |
+| V02 | UB, combined | +0.090 (0.96) | +0.148 (0.90) |
+| V03 | ZN, Threshold only | +0.132 (1.26) | +0.032 (0.19) |
+| **V04** | **ZB, Threshold only** | **+0.126 (1.29)** | **+0.085 (0.56)** |
+| V05 | UB, Threshold only | +0.107 (1.15) | +0.183 (1.12) |
+| V06 | ZN, \|w\| above development 75th pct | +0.024 (0.45) | +0.074 (0.79) |
+| V07 | ZB, same filter | +0.039 (0.80) | +0.084 (1.09) |
+| V08 | ZN, flat before FOMC and 08:30 release days | +0.067 (0.77) | +0.018 (0.12) |
+| V09 | ZB, same | +0.075 (0.92) | +0.080 (0.62) |
+| V10 | ZN, two-session hold | +0.103 (0.95) | +0.125 (0.75) |
+
+**Pick V04 fails the gate** (development t 1.29 < 2.0); Holm p 0.98 or more for every variant.
+All ten are positive in both windows but small: the bond leg of the rebalancing flow is real in sign
+and about a tenth of a basis point a day, too small and too noisy to clear the bar. REB-1 stays
+rejected for Claude; the holdout is not used.
+
+---
+
 # REB-1 round 1 · Claude (2026-12-03)
 
 Run: `uv run --locked python research/signals/REB-1/claude/study.py` on the extract built by
