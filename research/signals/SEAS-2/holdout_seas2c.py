@@ -36,6 +36,27 @@ st = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(st)
 
 
+_READ = pd.read_parquet
+
+
+def grid(root: str, days: list[dt.date]) -> object:
+    """Claude's SEAS-2 grid for ``root``, with the instrument table cut to that root first.
+
+    Speed only: the grid looks up each session's tick in the instrument table, which also holds
+    every option; filtering to the root's rows first gives the same ticks.
+    """
+
+    def read(path: object, *args: object, **kwargs: object) -> pd.DataFrame:
+        x = _READ(path, *args, **kwargs)  # type: ignore[arg-type]
+        return x[x["root"] == root] if str(path).endswith("instruments.parquet") else x
+
+    st.pd.read_parquet = read
+    try:
+        return st.Grid(root, days)
+    finally:
+        st.pd.read_parquet = _READ
+
+
 def rule(g: object, k0: int, rt: float) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
     """Daily gross, desk net and stress of a long held from minute k0 to k0 + 360; and validity."""
     p0, p1 = g.price_at(k0), g.price_at(k0 + 360)  # type: ignore[attr-defined]
@@ -76,7 +97,7 @@ def main() -> int:
         ("ZB 18:00-00:00", "ZB", 0),
         ("UB 18:30-00:30", "UB", 30),
     ):
-        g = st.Grid(root, days)
+        g = grid(root, days)
         rt = costs[root].round_trip_bp(3.0)
         gross, net, stress, ok = rule(g, k0, rt)
         d = np.array(g.days)
