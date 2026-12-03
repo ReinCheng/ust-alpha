@@ -50,6 +50,7 @@ development, validation and one holdout run keep the search honest.
 | 12 | **REB-1**: pension and 60/40 rebalancing flows (mid-month threshold and month-end), ES against ZN | Calendar and flows › Rebalancing | Harvey, Mazzoleni and Melone (NBER w33554): next-day t −3.5 to −3.7; the mid-month part is not the EOM-1 month-end bid; ES and ZN 1-minute bars since 2010 |
 | 13 | **VOL-1**: weekly Treasury variance premium and option-implied skew | Volatility › Options | Uncorrelated with direction and calendar; waits for complete weekly-option data |
 | 14 | **COMBO-1**: a book combining the survivors | Portfolio | Uncorrelated small edges are how a Sharpe of 2-3 is reached |
+| 15 | **CARRY-1**: 2s10s futures curve carry, weekly, always in (Fed GSW curve + EFFR) | Curve and relative value › Carry | First weekly, calendar-free sleeve; Koijen et al. (JFE 2018); scout proposal 2026-12-03 ranked it first; 16-19 (TSM-1, HLW-1, XMOM-1, ANN-1) in `QUEUE_proposal_2026-12-03.md` |
 | later | GK-401 (short-rate impulse), 08:30 second design, AUC-1 5-year pre-leg (paper trading), repo, basis, cash relative value | | Lower frequency or missing data |
 
 The order can change when a study teaches something new; every change is dated here.
@@ -74,3 +75,7 @@ The order can change when a study teaches something new; every change is dated h
   2022-2024 release moves kept going. SEAS-2c (long UB 18:00-00:00, found by the reconciled trial
   ledger, SEAS-2 Amendment 2) goes to its one holdout run. Next after these: VOL-1 (Codex is building
   the ZN option implied-volatility panel), then COMBO-1.
+- 2026-12-03: while Grok and Antigravity were out of quota, Claude helper agents joined: a stand-in
+  third VOL-1 study (claude-b), a scout for signals 15-19 (`QUEUE_proposal_2026-12-03.md`), literature
+  notes (CARRY-1, HLW-1, XMOM-1). CARRY-1 pre-registered (07ef327) and its round 1 started (Codex,
+  Claude; Grok and Antigravity after their VOL-1).
