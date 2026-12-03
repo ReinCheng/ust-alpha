@@ -119,4 +119,7 @@ by Claude; FINAL, trials, registry, paper and page.
 
 ## Amendments
 
-(none yet)
+### Amendment 1 (2026-12-03, after round 1 of Claude and Codex)
+Convention C1 (attention baseline) and the round-2 rules in `review_r1.md`: at most ten variants per
+researcher, declared before scoring, picked on development; the holdout needs development net > 0
+with NW t >= 1.5 and validation net > 0.
