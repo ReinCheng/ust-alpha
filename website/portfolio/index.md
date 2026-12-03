@@ -25,12 +25,15 @@ flowchart LR
    coefficient, shrunk towards equal weights (ridge), refit only on past data.
 3. **Risk.** Covariance of yield changes from an exponentially weighted estimate, regularised with a
    level-slope-curvature factor model.
-4. **Optimizer.** Positions \(x\) in DV01 maximise expected P&L minus risk and trading cost:
-   \[
-   \max_x \; -\alpha^\top x \;-\; \tfrac{\lambda}{2}\, x^\top \Sigma x \;-\; \text{cost}(x - x_{\text{prev}})
-   \]
-   (the minus sign: a forecast of higher yields means lower prices, so a short duration position
-   earns money), subject to DV01, curve and gross limits.
+4. **Optimizer.** Positions $x$ in DV01 maximise expected P&L minus risk and trading cost:
+
+    $$
+    \max_x \; -\alpha^\top x \;-\; \tfrac{\lambda}{2}\, x^\top \Sigma x \;-\; \text{cost}(x - x_{\text{prev}})
+    $$
+
+    (the minus sign: a forecast of higher yields means lower prices, so a short duration position
+    earns money), subject to DV01, curve and gross limits.
+
 5. **Backtest.** Walk-forward: every input is refit on past data only; costs are charged on every
    trade; results are reported per signal and combined.
 

@@ -36,15 +36,15 @@ flowchart TB
     P --> RM
 ```
 
-### 1 · Sources and the $0 rule
-Only data that quotes exactly $0 under the subscription is downloaded; every request is quoted
+### 1 · Sources and the USD 0 rule
+Only data that quotes exactly USD 0 under the subscription is downloaded; every request is quoted
 first and refused otherwise (`ustalpha.data.databento_ingest`). Bar data, settlements and contract
 definitions go back to 2010 for every CME product; trade-by-trade data and quotes cover the last 12
 months and keep growing as we download each month; the full order book covers the last month.
 [What is in the plan](plan.md).
 
 ### 2 · Raw files never change
-Files are stored exactly as delivered, with a manifest line per file (what was asked, the $0 quote,
+Files are stored exactly as delivered, with a manifest line per file (what was asked, the USD 0 quote,
 size, SHA-256). Everything downstream can be rebuilt from them.
 
 ### 3 · Normalised records

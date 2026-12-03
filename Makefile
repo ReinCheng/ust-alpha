@@ -54,6 +54,7 @@ clean:
 site:
 	$(UV) run --locked python scripts/build_site.py
 	NO_MKDOCS_2_WARNING=1 $(UV) run --locked mkdocs build --strict
+	python3 scripts/check_math.py site
 
 site-serve:
 	$(UV) run --locked python scripts/build_site.py
