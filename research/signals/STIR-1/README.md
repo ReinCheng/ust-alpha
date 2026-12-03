@@ -186,3 +186,10 @@ SR1 began trading on 2018-05-07. The extract holds two earlier SR1 settlements (
 before 2018-05-07 are excluded, so H1's first trade is the 2018-06 contract (development: 54 trades).
 This was found because the 2018-05 trade, entered on 2018-04-27, lost 40.7 bp gross; the result with
 the row kept is reported beside the amended one, and no verdict depends on it.
+
+### Amendment 3 (2026-12-03, after round 1 of Claude and Codex)
+Convention C1 (missing settlement: the last common settlement within the previous three business
+days for entries, the first within the next three for exits) and the round-2 rules in
+`review_r1.md`: at most ten variants per researcher, declared before scoring, selected on
+development; a pick reaches the holdout only if development mean net > 0 with NW t >= 1.0,
+validation mean net > 0, and development net at the stress > 0.
