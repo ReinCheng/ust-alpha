@@ -325,7 +325,9 @@ def run(window: tuple[dt.date, dt.date], *, full: bool) -> dict[str, object]:  #
     out["concentration"] = concentration(x.set_index(x["date"].astype(str))["net_pbps"])
     out["non_overlapping"] = summary(x[~x["month_end_overlap"]], 6.3)
     out["overlapping"] = summary(x[x["month_end_overlap"]], 6.3)
-    out["cost_1_5_ticks"] = summary(x.assign(net_pbps=x["net_pbps_1_5_ticks"]), 6.3)
+    stressed = x.assign(net_pbps=x["net_pbps_1_5_ticks"],
+                        cost_pbps=x["gross_pbps"] - x["net_pbps_1_5_ticks"])  # fmt: skip
+    out["cost_1_5_ticks"] = summary(stressed, 6.3)
     out["by_year"] = {
         str(y): summary(g, 6.3) for y, g in x.groupby(pd.to_datetime(x["date"]).dt.year)
     }

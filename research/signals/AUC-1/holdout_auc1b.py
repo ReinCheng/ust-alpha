@@ -198,7 +198,7 @@ def summary(x: pd.DataFrame, net: str = "net_bp") -> dict[str, float]:
         "pre_leg_nw_t": nw_t(x["pre_leg_bp"]),
         "mean_post_leg_bp": float(x["post_leg_bp"].mean()),
         "post_leg_nw_t": nw_t(x["post_leg_bp"]),
-        "mean_cost_bp": float(x["cost_bp"].mean()),
+        "mean_cost_bp": float(x["cost15_bp" if net == "net15_bp" else "cost_bp"].mean()),
     }
 
 

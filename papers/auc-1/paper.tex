@@ -254,14 +254,16 @@ Control days (same clocks) & 109 & $+0.195$ (0.88) & --- & diff $-0.167$\\\botto
 
 \begin{figure}[h]\centering
 \includegraphics[width=0.85\textwidth]{auc-1/holdout_auc1b.png}
-\caption{AUC-1b on the untouched post-sample holdout (August 2024 to November 2026, 109
+\caption{AUC-1b on the post-sample holdout (August 2024 to November 2026, 109
 auctions).}\label{fig:holdout}
 \end{figure}
 
 Replaying the 48 holdout auctions from 9 December 2025 against displayed \texttt{bbo-1s} UB quotes
 gave an average quoted spread of 1.01 ticks and net P\&L of $-0.281$ bp against $-0.334$ from trade
 bars on the same auctions: the one-tick cost is about right (quote age and depth unchecked), and the
-gross effect itself disappeared. Mean holdout stress cost is 0.452 bp. Kills~1 (net $\le 0$), 3
+gross effect itself disappeared. Mean holdout stress cost is 0.452 bp. Seven of the 109 holdout
+auctions (7 October to 18 November 2026) fall in a date range an earlier project had used; it
+tested no auction rule. Kills~1 (net $\le 0$), 3
 (ex-minutes net $\le 0$), 4 (auction minus control $\le 0$) and 5 (1.5-tick net $\le 0$) fire;
 kill~2 (pre-leg $\le 0$) does not. AUC-1b is \emph{rejected}.
 

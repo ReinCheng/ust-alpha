@@ -80,7 +80,9 @@ takes $-\mathrm{sign}(z_{60})$ at the next minute's open, and holds 60 minutes, 
 a time, at USD~3k DV01 per leg. A butterfly weights the belly at USD~6k DV01. The daily series
 includes zeros. The Newey--West lag is $\lfloor 4(T/100)^{2/9}\rfloor$.
 
-The placebo borrows the signal of a random earlier day. The family is 252 cells. Kill criteria:
+The placebo borrows the signal of a random earlier day. The family is 252 cells over 7 structures:
+the curves 2s5s, 2s10s, 5s10s, 10s30s (ZN--ZB) and 5s30s (ZF--UB), and the flies 2s5s10s and
+5s10s30s. Kill criteria:
 reject if development daily net is not positive or $t<2$, or if validation daily net is not
 positive. A follow-up needs development $t\ge 2.5$ and a positive validation mean before the
 holdout, where \emph{validated} requires $t\ge 1.5$.
@@ -145,8 +147,23 @@ from 3,106 round-1 trials and seen on validation before round~2. Its deflated Sh
 CRV-1b is rejected.
 
 \section{Robustness}
-A placebo that borrows another day's signal earns nothing gross, and fading beats following in
-every structure. Claude's family has two cells positive in both windows: a 5s30s follow at
+A placebo that borrows another day's signal earns about nothing gross ($-0.012$ and $+0.015$~bp
+a trade against H1's $+0.043$ and $+0.052$, neither significant), and fading beats following in
+every structure. Table~\ref{tab:robust} adds the stress and a one-minute entry delay.
+
+\begin{table}[h]\centering\small
+\caption{H1 robustness at USD 3k DV01 per leg. Daily yield basis points and Newey--West $t$. The
+placebo trades about four times a day, H1 about 1.5.}\label{tab:robust}
+\begin{tabular}{llrr}\toprule
+Row & Study & Development & Validation\\\midrule
+H1 gross & Grok & $+0.069$ ($+2.47$) & $+0.073$ ($+1.52$)\\
+H1, one tick + USD 2.50 per leg & Grok & $-0.986$ ($-25.4$) & $-0.593$ ($-10.0$)\\
+Entry one minute later, gross & Codex & $+0.045$ ($+1.68$) & $+0.074$ ($+1.56$)\\
+Entry one minute later, desk cost & Codex & $-0.098$ ($-3.64$) & $-0.053$ ($-1.09$)\\
+Placebo, gross & Grok & $-0.050$ ($-1.21$) & $+0.063$ ($+0.93$)\\\bottomrule
+\end{tabular}
+\end{table}
+ Claude's family has two cells positive in both windows: a 5s30s follow at
 $+0.014$ / $+0.049$~bp a day ($t$ 0.35 / 0.66) and a slow 5s30s fade at $+0.005$ / $+0.000$.
 The best development $t$ in the family is 1.70, and that cell is $-0.095$ a day in validation
 ($t=-1.74$). Holm $p$ is 1.0 and the deflated Sharpe is 0.
@@ -167,9 +184,14 @@ size. The holdout remains clean. The remaining lead is an exchange spread order,
 fill. The desk's cost table does not yet price those orders.
 
 \section*{Reproducibility}
+\begin{sloppypar}
 Pre-registration and the four studies:
 \url{https://github.com/ReinCheng/ust-alpha/tree/main/research/signals/CRV-1}.
 Notebook \texttt{12\_crv1\_curve\_reversion.ipynb} recomputes the main H1 numbers; vendor data
-are not published. Claude, Codex, Antigravity and Grok each implemented H1. The round-2 audit of
-the three-structure book is \texttt{research/signals/CRV-1/audit/}.
+are not published. Claude, Codex, Antigravity and Grok each implemented H1. Commands:
+\texttt{scripts/study\_extract\_seas1.py} (extract), \texttt{CRV-1/claude/study.py} (H1 and the
+family), \texttt{CRV-1/claude/round2.py} (round~2), \texttt{CRV-1/audit/audit.py} (the audit of the
+three-structure book), each run with \texttt{uv run --locked python}. Table~\ref{tab:robust} comes
+from the Codex and Grok \texttt{results.json} files.
+\end{sloppypar}
 \end{document}

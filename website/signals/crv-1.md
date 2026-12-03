@@ -110,7 +110,9 @@ is flat. Statistics use that daily series. The Newey–West lag is
 \(\lfloor 4(T/100)^{2/9}\rfloor\).
 
 The placebo repeats H1 with the signal taken from a random earlier day, one to twenty sessions
-back, at the same clock. The registered family is 7 structures × three lookbacks (15, 60, 180
+back, at the same clock. The registered family is 7 structures (the curves 2s5s, 2s10s, 5s10s,
+10s30s and 5s30s, with ZF–UB for 5s30s and ZN–ZB for 10s30s; the flies 2s5s10s and 5s10s30s)
+× three lookbacks (15, 60, 180
 minutes) × three holds (15 minutes, 60 minutes, to 15:00) × two thresholds (1.5 and 2.5) × fade
 or follow, 252 cells.
 
@@ -190,8 +192,23 @@ across the full search is zero. **Verdict: rejected.** No CRV-1b design may use 
 
 ## 5 Robustness
 
-The reversion is in the gross numbers, and the cost removes it. A placebo that borrows another
-day's signal earns nothing gross. In every structure, fading beats following. Claude's 252-cell
+The reversion is in the gross numbers, and the cost removes it (Table 3). A placebo that
+borrows another day's signal earns about nothing gross: −0.012 and +0.015 bp a trade against
+H1's +0.043 and +0.052, neither significant. Entering one minute later keeps the gross sign in
+both windows. At one tick plus USD 2.50 per leg H1 loses about 1 bp a day. In every structure,
+fading beats following.
+
+<p class="tbl-caption"><b>Table 3.</b> H1 robustness at USD 3k DV01 per leg. Daily basis points
+of yield and Newey–West t. The placebo trades about 4 times a day, H1 about 1.5.</p>
+
+| Row | Study | Development 2010–2018 | Validation 2019–2022 |
+|---|---|---|---|
+| H1 gross | Grok | +0.069 (+2.47) | +0.073 (+1.52) |
+| H1 at the stress (one tick + USD 2.50 per leg) | Grok | −0.986 (−25.4) | −0.593 (−10.0) |
+| Entry one minute later, gross | Codex | +0.045 (+1.68) | +0.074 (+1.56) |
+| Entry one minute later, desk cost | Codex | −0.098 (−3.64) | −0.053 (−1.09) |
+| Placebo (random earlier day's signal), gross | Grok | −0.050 (−1.21) | +0.063 (+0.93) |
+ Claude's 252-cell
 family has two cells positive in both windows, both small: a 5s30s follow at +0.014 / +0.049 bp
 a day (t 0.35 / 0.66), and a slow 5s30s fade at +0.005 / +0.000. The best development t in that
 family is 1.70, and that cell is −0.095 a day in validation (t −1.74). Holm p is 1.0 and the
@@ -244,7 +261,14 @@ data are not published):
 ```bash
 uv run --locked python scripts/study_extract_seas1.py
 uv run --locked python research/signals/CRV-1/claude/study.py
+uv run --locked python research/signals/CRV-1/claude/round2.py
+uv run --locked python research/signals/CRV-1/audit/audit.py
 ```
+
+The second command is H1 and the 252-cell family, the third Claude's twenty round-2 fades, the
+fourth the audit of the round-2 three-structure book at the decision size. Table 3 comes from the
+Codex and Grok studies (`research/signals/CRV-1/codex/results.json`, keys
+`h1.one_minute_later_entry`; `grok/results.json`, keys `h1.*.stress` and `h1.placebo`).
 
 ## References
 

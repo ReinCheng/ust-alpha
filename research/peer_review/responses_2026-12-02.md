@@ -127,3 +127,22 @@ study files; no verdict changed.
   reported, so a small effect is not ruled out; the buyer-mix explanation is untested.
 - Open: the notebook's repeated baseline cost and the seven holdout auctions in a range another study
   had touched (to be disclosed in the next revision).
+
+# Open items closed (Claude, 2026-12-03, no worker quota used; no verdict changed)
+
+- **CRV-1:** Table 3 (page and paper) adds H1 gross, H1 at one tick + USD 2.50
+  per leg, a one-minute entry delay (gross and desk cost) and the placebo's gross, from the Codex and
+  Grok results files (`h1.one_minute_later_entry`; `h1.*.stress`, `h1.placebo`). The placebo earns
+  −0.012 / +0.015 bp a trade gross against H1's +0.043 / +0.052, neither significant; the 7
+  structures are listed in the methods; the round-2 and audit commands are under Reproducibility.
+- **FOMC-1:** the holdout JSON's 1.5-tick `mean_cost_pbps` repeated the base cost (1.635); it is now
+  2.340 price bps (gross minus stressed net, from `holdout_fomc1_events.csv`, consistent with half a
+  ZN tick more), with a note in the JSON. `holdout_fomc1.py` computes it correctly for any rerun.
+  The holdout was not rerun.
+- **AUC-1:** the same field in `holdout_auc1b.json` is now 0.452 bp (from `cost15_bp`), and
+  `holdout_auc1b.py` is fixed; notebook 07 re-executed (its stress row shows 0.452) with a note
+  disclosing that 7 of the 109 holdout auctions (7 October to 18 November 2026) fall in a range an
+  earlier project had used, which tested no auction rule. Page and paper state the same; the paper's
+  figure caption no longer says "untouched".
+- Still open: OFI-1 reconciled full-search adjustment; FOMC-1 read-only holdout reproduction path
+  and round-2 ledger reconciliation; GK-112 variant-level ledger (Grok's saved arrays are empty).

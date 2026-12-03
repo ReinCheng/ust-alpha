@@ -293,7 +293,10 @@ displayed `bbo-1s` UB quotes gave an average quoted spread of 1.01 ticks (the la
 auction average 1.25) and net P&L of −0.281 bp against −0.334 from trade bars on the same auctions:
 the one-tick cost assumption is about right (the replay does not check quote age or depth), and what
 failed was the gross effect itself. The mean stress cost on the holdout is 0.452 bp, and the
-control row counts the 109 auctions with matched controls. Four of the five pre-registered
+control row counts the 109 auctions with matched controls. Seven of the 109 holdout auctions
+(7 October to 18 November 2026) fall in a date range an earlier project had already used; it
+tested no auction rule, so the holdout is fresh for this rule but not for every price in it.
+Four of the five pre-registered
 holdout kill criteria fire (kill 1 net $\le 0$, kill 3 ex-minutes net $\le 0$, kill 4 auction minus
 control $\le 0$, and kill 5 1.5-tick net $\le 0$; kill 2 pre-leg $\le 0$ does not). **AUC-1b is
 rejected.**
