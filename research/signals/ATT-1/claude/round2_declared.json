@@ -1,0 +1,20 @@
+{
+ "study": "ATT-1 round 2 (Claude)",
+ "declared": "2026-12-03, before any variant was scored",
+ "base": "fade a large release-day reaction (|S| >= expanding median of |S|, at least 24 earlier events) in the instrument, regardless of attention unless stated; position -sign(S); desk cost two orders at USD 3k DV01; stress one tick + USD 2.50 per round trip; events Employment Situation, CPI, PPI; convention C1",
+ "selection": "highest development NW t among variants with at least 20 development trades",
+ "gate": "development mean net > 0 with NW t >= 1.5 and validation mean net > 0",
+ "regime_definition": "moving = |EFFR 20-session mean at T-1 minus the same 126 sessions earlier| >= 0.20 percentage points (FRED EFFR, public, lagged one session)",
+ "variants": [
+  {"id": "V01", "instrument": "ZN", "entry": "T+1 15:00", "exit": "T+5 15:00", "filter": "none"},
+  {"id": "V02", "instrument": "ZN", "entry": "T+2 15:00", "exit": "T+5 15:00", "filter": "none"},
+  {"id": "V03", "instrument": "ZN", "entry": "T+1 15:00", "exit": "T+3 15:00", "filter": "none"},
+  {"id": "V04", "instrument": "ZN", "entry": "T+1 15:00", "exit": "T+5 15:00", "filter": "attention below the expanding 70th percentile"},
+  {"id": "V05", "instrument": "ZN", "entry": "T+1 15:00", "exit": "T+5 15:00", "filter": "policy rate not moving"},
+  {"id": "V06", "instrument": "ZN", "entry": "T+1 15:00", "exit": "T+5 15:00", "filter": "policy rate moving"},
+  {"id": "V07", "instrument": "ZN", "entry": "T+1 15:00", "exit": "T+5 15:00", "filter": "CPI days only"},
+  {"id": "V08", "instrument": "ZN", "entry": "T+1 15:00", "exit": "T+5 15:00", "filter": "Employment Situation days only"},
+  {"id": "V09", "instrument": "ZF", "entry": "T+1 15:00", "exit": "T+5 15:00", "filter": "none"},
+  {"id": "V10", "instrument": "ZB", "entry": "T+1 15:00", "exit": "T+5 15:00", "filter": "none"}
+ ]
+}
