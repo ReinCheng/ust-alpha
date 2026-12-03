@@ -179,3 +179,10 @@ values differ by more than 0.5 bp are listed, and if more than two differ the st
 review before any return is computed. RRP balances (FRED RRPONTSYD, USD billion) are in the extract
 for the secondary gates. The research cost uses each contract's tick from its definition: 0.0025
 (0.25 bp) for every SR1 month; 0.0025 or 0.005 for ZQ.
+
+### Amendment 2 (2026-12-03, after Claude's round-1 run; verdicts unchanged)
+SR1 began trading on 2018-05-07. The extract holds two earlier SR1 settlements (2018-04-27 and
+2018-05-04) with no open interest and no volume: placeholders, not tradable prices. SR1 settlements
+before 2018-05-07 are excluded, so H1's first trade is the 2018-06 contract (development: 54 trades).
+This was found because the 2018-05 trade, entered on 2018-04-27, lost 40.7 bp gross; the result with
+the row kept is reported beside the amended one, and no verdict depends on it.
