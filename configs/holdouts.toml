@@ -105,3 +105,11 @@ holdout = ["2024-12-01", "2026-10-31"]       # SR1/ZQ settlements after 2024-11-
 # The ZQ-1 holdout read outright ZQ settlements of 2023-2026 (no SR1, no SR1-ZQ spread). Gemini Deep
 # Research #13 described the 2025-2026 funding episodes before this declaration; no SR1-ZQ return was
 # ever computed by this project.
+
+[reb1]
+declared = "2026-12-03"
+development = ["2010-06-07", "2018-12-31"]   # inside Harvey, Mazzoleni and Melone's sample (1997-09-10..2023-03-17)
+validation = ["2019-01-01", "2023-03-17"]    # still inside the paper's sample
+holdout = ["2023-03-20", "2026-11-20"]       # after the paper's sample; bars from 2023-03-18 removed from the extract
+# ZN 15:00 prices of some 2023-2026 days were read by the EOM-1, FOMC-1 and SEAS-1 holdout runs; no
+# rebalancing signal or equity-conditioned statistic was computed. ES bars of 2023-2026 were never read.
