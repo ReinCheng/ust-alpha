@@ -36,6 +36,7 @@ tables. CRV-1 reads the SEAS-1 extract and REF-1 reads the SEAS-2 extract.
 | XA-1 | [study_extract_xa1.py](../scripts/study_extract_xa1.py) |
 | ZQ-1 | [study_extract_zq1.py](../scripts/study_extract_zq1.py) |
 | STIR-1 | [study_extract_stir1.py](../scripts/study_extract_stir1.py) |
+| REB-1 | [study_extract_reb1.py](../scripts/study_extract_reb1.py) |
 
 ## Ideas, notebooks and website
 

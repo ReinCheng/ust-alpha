@@ -126,4 +126,8 @@ before scoring; one holdout run by Claude; FINAL, trials, registry, paper and pa
 
 ## Amendments
 
-(none yet)
+### Amendment 1 (2026-12-03, before the extract was built; no data read)
+The ES contract each day is the previous New York day's most traded outright (07:00-16:00 volume),
+the XA-1 extract's causal rule, instead of "eight calendar days before expiry"; the extract reuses
+the XA-1 builder (`scripts/study_extract_reb1.py`), so ES bars cover 07:00-16:00 New York only,
+which contains the 15:00 decision clock.
