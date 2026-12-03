@@ -381,7 +381,8 @@
       "filter": "none",
       "sizing": "zclip",
       "root_a": "",
-      "root_b": ""
+      "root_b": "",
+      "withheld": "withheld 2026-12-03: desk-cost result at a non-decision order size (kept private)"
     },
     "selection": "max development annual Sharpe among the 20 with at least 200 trades; tie-break Newey-West t, then id. Validation is read after this choice.",
     "variants_declared": [
@@ -410,50 +411,29 @@
     "development": {
       "n_days": 2133,
       "n_trades": 2055,
-      "mean_net_bp": 0.06178165604097104,
-      "nw_t": 3.1635695039127683,
-      "sharpe_annual": 1.1512774328514492,
-      "usd_per_day_3k": 185.34496812291314,
       "stress_mean_net_bp": 0.013071332935148583,
       "trades_per_day": 0.9634317862165963,
-      "mean_gross_bp": 0.10039735915449917
+      "withheld": "withheld 2026-12-03: desk-cost result at a non-decision order size (kept private)"
     },
     "validation": {
       "n_days": 999,
       "n_trades": 992,
-      "mean_net_bp": 0.0440158737192363,
-      "nw_t": 1.045725752976921,
-      "sharpe_annual": 0.5161664448020372,
-      "usd_per_day_3k": 132.04762115770887,
       "stress_mean_net_bp": 0.005903454691051542,
       "trades_per_day": 0.992992992992993,
-      "mean_gross_bp": 0.08608812981572173
+      "withheld": "withheld 2026-12-03: desk-cost result at a non-decision order size (kept private)"
     },
     "concentration": {
       "development": {
-        "median_net_bp": 0.0,
-        "winsor_05_mean_bp": 0.044076368435358795,
         "max_day": "2011-09-21",
-        "max_day_bp": 8.248047987402655,
-        "mean_without_max_bp": 0.05794194387804343,
-        "nw_t_without_max": 3.043820357437844,
         "min_day": "2011-08-09",
-        "min_day_bp": -9.169935191381954,
-        "loo_t_min": 3.043820357437844,
-        "loo_t_max": 3.362789465058597
+        "withheld": "withheld 2026-12-03: desk-cost result at a non-decision order size (kept private)"
       },
       "validation": {
-        "median_net_bp": 0.0073596786226849805,
-        "winsor_05_mean_bp": 0.035465466626848643,
         "max_day": "2020-03-17",
-        "max_day_bp": 21.32950879015346,
-        "mean_without_max_bp": 0.022687724504372363,
-        "nw_t_without_max": 0.6742401060849256,
         "min_day": "2020-03-19",
-        "min_day_bp": -12.99944192051262,
-        "loo_t_min": 0.6742401060849256,
-        "loo_t_max": 1.28177256642046
-      }
+        "withheld": "withheld 2026-12-03: desk-cost result at a non-decision order size (kept private)"
+      },
+      "withheld": "withheld 2026-12-03: desk-cost result at a non-decision order size (kept private)"
     },
     "passes_gate": true,
     "why_a_desk_would_trade_it": "UB rest-of-day momentum sized by min(|z|, 2). Development t 3.1635695039127683, validation mean 0.0440158737192363 yield bp (t 1.045725752976921). One-tick means are 0.013071332935148583 in development and 0.005903454691051542 in validation. Validation t without the largest day is 0.6742401060849256. The gate passes, and one tick stays positive in both windows. A desk would trade it only in small size: validation t is about 1, the largest validation day carries much of that t, and the deflated Sharpe against the exploratory grid is about zero.",
@@ -461,23 +441,18 @@
       "development": {
         "n_days": 1984,
         "n_trades": 1907,
-        "mean_net_bp": 0.0643013182781467,
-        "nw_t": 3.1731252163415644,
-        "sharpe_annual": 1.1847503290221915,
-        "usd_per_day_3k": 192.90395483444007,
         "stress_mean_net_bp": 0.015790692291363123,
-        "trades_per_day": 0.9611895161290323
+        "trades_per_day": 0.9611895161290323,
+        "withheld": "withheld 2026-12-03: desk-cost result at a non-decision order size (kept private)"
       },
       "validation": {
         "n_days": 982,
         "n_trades": 976,
-        "mean_net_bp": 0.046307707730936815,
-        "nw_t": 1.0832709285548925,
-        "sharpe_annual": 0.5385969450604002,
-        "usd_per_day_3k": 138.92312319281044,
         "stress_mean_net_bp": 0.008130139899871347,
-        "trades_per_day": 0.9938900203665988
-      }
+        "trades_per_day": 0.9938900203665988,
+        "withheld": "withheld 2026-12-03: desk-cost result at a non-decision order size (kept private)"
+      },
+      "withheld": "withheld 2026-12-03: desk-cost result at a non-decision order size (kept private)"
     },
     "variants": [
       {
@@ -490,14 +465,7 @@
         "sizing": "sign",
         "n_days": 2133,
         "n_traded": 2114,
-        "mean_net_bp": 0.05230471311634786,
-        "nw_t": 2.720567782221805,
-        "sharpe_annual": 0.9369082147780547,
-        "sr_per_day": 0.05901966994276722,
-        "skew": -1.0783752156828965,
-        "kurtosis_pearson": 25.7892206285752,
-        "p_one_sided": 0.0032584954761638017,
-        "holm_p": 0.05865291857094843
+        "withheld": "withheld 2026-12-03: desk-cost result at a non-decision order size (kept private)"
       },
       {
         "id": "UB|rod|1430_1500|not_fomc|sign",
@@ -509,14 +477,7 @@
         "sizing": "sign",
         "n_days": 2133,
         "n_traded": 2046,
-        "mean_net_bp": 0.04818117988353882,
-        "nw_t": 2.762634016255229,
-        "sharpe_annual": 1.0191811279318945,
-        "sr_per_day": 0.06420237631995472,
-        "skew": 0.27345855037930317,
-        "kurtosis_pearson": 6.123089215320069,
-        "p_one_sided": 0.002866850893811895,
-        "holm_p": 0.054470166982426
+        "withheld": "withheld 2026-12-03: desk-cost result at a non-decision order size (kept private)"
       },
       {
         "id": "UB|rod|1430_1500|none|zclip",
@@ -528,14 +489,7 @@
         "sizing": "zclip",
         "n_days": 2133,
         "n_traded": 2055,
-        "mean_net_bp": 0.06178165604097104,
-        "nw_t": 3.1635695039127683,
-        "sharpe_annual": 1.1512774328514492,
-        "sr_per_day": 0.07252366136585232,
-        "skew": 0.6967659546635453,
-        "kurtosis_pearson": 26.16692106968937,
-        "p_one_sided": 0.0007792356701927764,
-        "holm_p": 0.015584713403855527
+        "withheld": "withheld 2026-12-03: desk-cost result at a non-decision order size (kept private)"
       },
       {
         "id": "UB|rod|1430_1500|not_fomc|zclip",
@@ -547,14 +501,7 @@
         "sizing": "zclip",
         "n_days": 2133,
         "n_traded": 1989,
-        "mean_net_bp": 0.047511541624909656,
-        "nw_t": 2.592621477960734,
-        "sharpe_annual": 1.001996820964207,
-        "sr_per_day": 0.06311986673210958,
-        "skew": 0.5602247223750301,
-        "kurtosis_pearson": 18.795996387032226,
-        "p_one_sided": 0.004762376855679111,
-        "holm_p": 0.08096040654654489
+        "withheld": "withheld 2026-12-03: desk-cost result at a non-decision order size (kept private)"
       },
       {
         "id": "UB|rod|1445_1500|none|sign",
@@ -566,14 +513,7 @@
         "sizing": "sign",
         "n_days": 2135,
         "n_traded": 2112,
-        "mean_net_bp": 0.01946806134811818,
-        "nw_t": 1.4218640825204178,
-        "sharpe_annual": 0.49575286449676914,
-        "sr_per_day": 0.031229495028722697,
-        "skew": -0.4038590422551253,
-        "kurtosis_pearson": 14.310486154416191,
-        "p_one_sided": 0.07753285593912657,
-        "holm_p": 0.9037805095481453
+        "withheld": "withheld 2026-12-03: desk-cost result at a non-decision order size (kept private)"
       },
       {
         "id": "UB|rod|1445_1500|not_fomc|sign",
@@ -585,14 +525,7 @@
         "sizing": "sign",
         "n_days": 2135,
         "n_traded": 2044,
-        "mean_net_bp": 0.013716159109247792,
-        "nw_t": 1.129769471135241,
-        "sharpe_annual": 0.39011106600756057,
-        "sr_per_day": 0.024574687246435915,
-        "skew": -0.34779033885999205,
-        "kurtosis_pearson": 10.40399652796846,
-        "p_one_sided": 0.12928668766726725,
-        "holm_p": 0.9484866137774497
+        "withheld": "withheld 2026-12-03: desk-cost result at a non-decision order size (kept private)"
       },
       {
         "id": "UB|rod|1400_1500|none|sign",
@@ -604,14 +537,7 @@
         "sizing": "sign",
         "n_days": 2137,
         "n_traded": 2110,
-        "mean_net_bp": 0.02630098378074945,
-        "nw_t": 0.9301315390015055,
-        "sharpe_annual": 0.32876537970714903,
-        "sr_per_day": 0.02071027224744851,
-        "skew": -0.29924899920749937,
-        "kurtosis_pearson": 28.935484136285336,
-        "p_one_sided": 0.1761514914395116,
-        "holm_p": 0.9484866137774497
+        "withheld": "withheld 2026-12-03: desk-cost result at a non-decision order size (kept private)"
       },
       {
         "id": "UB|rod|1400_1500|not_fomc|sign",
@@ -623,14 +549,7 @@
         "sizing": "sign",
         "n_days": 2137,
         "n_traded": 2043,
-        "mean_net_bp": 0.026940774496001626,
-        "nw_t": 1.0892982887701137,
-        "sharpe_annual": 0.40629247690626724,
-        "sr_per_day": 0.025594020320248486,
-        "skew": 0.010688210902678425,
-        "kurtosis_pearson": 6.491480963932274,
-        "p_one_sided": 0.13801118357668263,
-        "holm_p": 0.9484866137774497
+        "withheld": "withheld 2026-12-03: desk-cost result at a non-decision order size (kept private)"
       },
       {
         "id": "UB|rod|1450_1500|none|sign",
@@ -642,14 +561,7 @@
         "sizing": "sign",
         "n_days": 2137,
         "n_traded": 2114,
-        "mean_net_bp": 0.00661172109441034,
-        "nw_t": 0.5491665202391733,
-        "sharpe_annual": 0.19342118693178587,
-        "sr_per_day": 0.012184389497915279,
-        "skew": 0.5415001368093871,
-        "kurtosis_pearson": 18.873060143073793,
-        "p_one_sided": 0.29144558904327916,
-        "holm_p": 0.9484866137774497
+        "withheld": "withheld 2026-12-03: desk-cost result at a non-decision order size (kept private)"
       },
       {
         "id": "UB|rod|1450_1500|not_fomc|sign",
@@ -661,14 +573,7 @@
         "sizing": "sign",
         "n_days": 2137,
         "n_traded": 2046,
-        "mean_net_bp": -0.003118440788437095,
-        "nw_t": -0.29896185794536145,
-        "sharpe_annual": -0.1001865903360136,
-        "sr_per_day": -0.0063111619698237855,
-        "skew": -0.5058560264716797,
-        "kurtosis_pearson": 11.303987333719755,
-        "p_one_sided": 0.6175154258678566,
-        "holm_p": 0.9484866137774497
+        "withheld": "withheld 2026-12-03: desk-cost result at a non-decision order size (kept private)"
       },
       {
         "id": "UB|session|1430_1500|none|sign",
@@ -680,14 +585,7 @@
         "sizing": "sign",
         "n_days": 2135,
         "n_traded": 2093,
-        "mean_net_bp": 0.01789562963461922,
-        "nw_t": 0.9828785015448295,
-        "sharpe_annual": 0.322738415557948,
-        "sr_per_day": 0.0203306091926988,
-        "skew": -1.361215048600614,
-        "kurtosis_pearson": 25.828195456455713,
-        "p_one_sided": 0.1628336199186653,
-        "holm_p": 0.9484866137774497
+        "withheld": "withheld 2026-12-03: desk-cost result at a non-decision order size (kept private)"
       },
       {
         "id": "UB|session|1430_1500|not_fomc|sign",
@@ -699,14 +597,7 @@
         "sizing": "sign",
         "n_days": 2135,
         "n_traded": 2025,
-        "mean_net_bp": 0.019862189422426926,
-        "nw_t": 1.1822118460111724,
-        "sharpe_annual": 0.4196315174112425,
-        "sr_per_day": 0.026434300889400436,
-        "skew": -0.01841922383973766,
-        "kurtosis_pearson": 6.3033932704410365,
-        "p_one_sided": 0.11856082672218121,
-        "holm_p": 0.9484866137774497
+        "withheld": "withheld 2026-12-03: desk-cost result at a non-decision order size (kept private)"
       },
       {
         "id": "UB|agree|1430_1500|none|sign",
@@ -718,14 +609,7 @@
         "sizing": "sign",
         "n_days": 2133,
         "n_traded": 1585,
-        "mean_net_bp": 0.03708134277293118,
-        "nw_t": 2.18678274516212,
-        "sharpe_annual": 0.765303538494107,
-        "sr_per_day": 0.04820959143650366,
-        "skew": -1.637182338832153,
-        "kurtosis_pearson": 42.18216647688959,
-        "p_one_sided": 0.014379193842229245,
-        "holm_p": 0.21568790763343867
+        "withheld": "withheld 2026-12-03: desk-cost result at a non-decision order size (kept private)"
       },
       {
         "id": "UB|agree|1430_1500|not_fomc|sign",
@@ -737,14 +621,7 @@
         "sizing": "sign",
         "n_days": 2133,
         "n_traded": 1532,
-        "mean_net_bp": 0.03307565239813967,
-        "nw_t": 2.238986464572177,
-        "sharpe_annual": 0.8265599784263059,
-        "sr_per_day": 0.052068384442736156,
-        "skew": 0.2974960166611442,
-        "kurtosis_pearson": 8.211591717226462,
-        "p_one_sided": 0.012578398434142,
-        "holm_p": 0.201254374946272
+        "withheld": "withheld 2026-12-03: desk-cost result at a non-decision order size (kept private)"
       },
       {
         "id": "ZB|rod|1430_1500|none|sign",
@@ -756,14 +633,7 @@
         "sizing": "sign",
         "n_days": 2141,
         "n_traded": 2102,
-        "mean_net_bp": 0.02839618603053601,
-        "nw_t": 1.437309449864101,
-        "sharpe_annual": 0.5120133848394586,
-        "sr_per_day": 0.0322538115290861,
-        "skew": -1.2877996376254488,
-        "kurtosis_pearson": 31.952056886311095,
-        "p_one_sided": 0.07531504246234544,
-        "holm_p": 0.9037805095481453
+        "withheld": "withheld 2026-12-03: desk-cost result at a non-decision order size (kept private)"
       },
       {
         "id": "ZB|rod|1430_1500|not_fomc|sign",
@@ -775,14 +645,7 @@
         "sizing": "sign",
         "n_days": 2141,
         "n_traded": 2033,
-        "mean_net_bp": 0.02554464124213434,
-        "nw_t": 1.4111139181475723,
-        "sharpe_annual": 0.5439663407020173,
-        "sr_per_day": 0.034266658549699285,
-        "skew": 0.3045785386277451,
-        "kurtosis_pearson": 6.275545313525012,
-        "p_one_sided": 0.07910551336108601,
-        "holm_p": 0.9037805095481453
+        "withheld": "withheld 2026-12-03: desk-cost result at a non-decision order size (kept private)"
       },
       {
         "id": "ZB|rod|1430_1500|none|zclip",
@@ -794,14 +657,7 @@
         "sizing": "zclip",
         "n_days": 2141,
         "n_traded": 2044,
-        "mean_net_bp": 0.03908229886100709,
-        "nw_t": 2.0168270515664304,
-        "sharpe_annual": 0.7244908557238742,
-        "sr_per_day": 0.04563863408061303,
-        "skew": 0.42179229721127365,
-        "kurtosis_pearson": 21.525699125582626,
-        "p_one_sided": 0.021856782436338294,
-        "holm_p": 0.2841381716723978
+        "withheld": "withheld 2026-12-03: desk-cost result at a non-decision order size (kept private)"
       },
       {
         "id": "basket4|rod|1430_1500|none|sign",
@@ -813,14 +669,7 @@
         "sizing": "sign",
         "n_days": 2133,
         "n_traded": 2133,
-        "mean_net_bp": 0.021363228836313183,
-        "nw_t": 1.2633786506889233,
-        "sharpe_annual": 0.4729881422556774,
-        "sr_per_day": 0.029795452321213417,
-        "skew": 1.1130462134935302,
-        "kurtosis_pearson": 13.339000238149548,
-        "p_one_sided": 0.1032265664454517,
-        "holm_p": 0.9290390980090653
+        "withheld": "withheld 2026-12-03: desk-cost result at a non-decision order size (kept private)"
       },
       {
         "id": "basket4|rod|1430_1500|not_fomc|sign",
@@ -832,14 +681,7 @@
         "sizing": "sign",
         "n_days": 2133,
         "n_traded": 2064,
-        "mean_net_bp": 0.00799074799667753,
-        "nw_t": 0.5337331092267796,
-        "sharpe_annual": 0.20232471567321114,
-        "sr_per_day": 0.012745259089361164,
-        "skew": 0.283922764749864,
-        "kurtosis_pearson": 6.6005944321863605,
-        "p_one_sided": 0.29676309935058826,
-        "holm_p": 0.9484866137774497
+        "withheld": "withheld 2026-12-03: desk-cost result at a non-decision order size (kept private)"
       },
       {
         "id": "basket4|rod|1430_1500|none|zclip",
@@ -851,42 +693,24 @@
         "sizing": "zclip",
         "n_days": 2133,
         "n_traded": 2073,
-        "mean_net_bp": 0.04109046074485407,
-        "nw_t": 2.144951122495201,
-        "sharpe_annual": 0.7961950437754933,
-        "sr_per_day": 0.05015557335552715,
-        "skew": 2.039424429971919,
-        "kurtosis_pearson": 32.888870332027594,
-        "p_one_sided": 0.015978377573144454,
-        "holm_p": 0.22369728602402236
+        "withheld": "withheld 2026-12-03: desk-cost result at a non-decision order size (kept private)"
       }
     ],
     "deflated_sharpe": {
-      "sr_per_day": 0.07252366136585232,
-      "sr0": 0.03871137674058035,
-      "dsr": 0.9423750893685569,
-      "dsr_z": 1.5750286948765004,
       "n_obs": 2133,
       "n_trials": 20,
-      "skew": 0.6967659546635453,
-      "kurtosis_pearson": 26.16692106968937,
-      "sr_cross_section_var": 0.0004148073574761171,
       "n_finite_sharpes": 20,
-      "note": "cross-sectional variance of the 20 declared variants"
+      "note": "cross-sectional variance of the 20 declared variants",
+      "withheld": "withheld 2026-12-03: desk-cost result at a non-decision order size (kept private)"
     },
     "deflated_sharpe_with_exploratory": {
-      "sr_per_day": 0.07252366136585232,
-      "sr0": 0.18258058401791954,
-      "dsr": 1.4749325711337516e-07,
-      "dsr_z": -5.126622266667231,
       "n_obs": 2133,
       "n_trials": 586,
-      "skew": 0.6967659546635453,
-      "kurtosis_pearson": 26.16692106968937,
-      "sr_cross_section_var": 0.003469022912480765,
       "n_finite_sharpes": 586,
-      "note": "20 declared variants plus the exploratory grid recomputed this round"
-    }
+      "note": "20 declared variants plus the exploratory grid recomputed this round",
+      "withheld": "withheld 2026-12-03: desk-cost result at a non-decision order size (kept private)"
+    },
+    "withheld": "withheld 2026-12-03: desk-cost result at a non-decision order size (kept private)"
   },
   "conventions": {
     "C1": "14:59 close of the previous trading day; other sessions are skipped",
@@ -1320,20 +1144,9 @@
       "development": {
         "n_days": 2126,
         "n_traded": 1886,
-        "mean_net_bp": -0.0021127595586788923,
-        "mean_gross_bp": 0.023100533996642466,
-        "mean_usd": -6.338278676036676,
-        "nw_t": -0.13792832022766777,
-        "nw_lag": 7,
-        "hit_rate": 0.2831608654750706,
-        "sign_accuracy": 0.31919406150583246,
-        "sharpe_annual": -0.04777690869172493
+        "withheld": "withheld 2026-12-03: desk-cost result at a non-decision order size (kept private)"
       },
-      "p_one_sided": 0.554851465994078,
-      "sr_per_day": -0.0030096623526129633,
-      "skew": -1.6551106355734133,
-      "kurtosis_pearson": 78.35570320090379,
-      "holm_p": 1.0
+      "withheld": "withheld 2026-12-03: desk-cost result at a non-decision order size (kept private)"
     },
     {
       "id": "ZT|rod|1400_1500|sign",
@@ -1372,20 +1185,9 @@
       "development": {
         "n_days": 2127,
         "n_traded": 1877,
-        "mean_net_bp": -0.033469402725096256,
-        "mean_gross_bp": -0.008319411904947617,
-        "mean_usd": -100.40820817528878,
-        "nw_t": -1.5988304196501104,
-        "nw_lag": 7,
-        "hit_rate": 0.305594734367654,
-        "sign_accuracy": 0.34629728289824185,
-        "sharpe_annual": -0.5695766791356975
+        "withheld": "withheld 2026-12-03: desk-cost result at a non-decision order size (kept private)"
       },
-      "p_one_sided": 0.9450708560411715,
-      "sr_per_day": -0.03587995822797827,
-      "skew": -0.5637359902023658,
-      "kurtosis_pearson": 48.17271663422502,
-      "holm_p": 1.0
+      "withheld": "withheld 2026-12-03: desk-cost result at a non-decision order size (kept private)"
     },
     {
       "id": "ZT|rod|1445_1500|sign",
@@ -1424,20 +1226,9 @@
       "development": {
         "n_days": 2132,
         "n_traded": 1873,
-        "mean_net_bp": -0.005938065331711585,
-        "mean_gross_bp": 0.019005915497383674,
-        "mean_usd": -17.814195995134753,
-        "nw_t": -0.5259493947072486,
-        "nw_lag": 7,
-        "hit_rate": 0.27204502814258913,
-        "sign_accuracy": 0.30966364121729845,
-        "sharpe_annual": -0.18991705550946059
+        "withheld": "withheld 2026-12-03: desk-cost result at a non-decision order size (kept private)"
       },
-      "p_one_sided": 0.7005383159671092,
-      "sr_per_day": -0.01196364996684957,
-      "skew": 1.2277196703229343,
-      "kurtosis_pearson": 32.70732425005621,
-      "holm_p": 1.0
+      "withheld": "withheld 2026-12-03: desk-cost result at a non-decision order size (kept private)"
     },
     {
       "id": "ZT|onfh|1430_1500|sign",
@@ -1476,20 +1267,9 @@
       "development": {
         "n_days": 2119,
         "n_traded": 1790,
-        "mean_net_bp": -0.010666342975503625,
-        "mean_gross_bp": 0.013505521726595963,
-        "mean_usd": -31.999028926510874,
-        "nw_t": -1.0034373810949226,
-        "nw_lag": 7,
-        "hit_rate": 0.2822085889570552,
-        "sign_accuracy": 0.3340782122905028,
-        "sharpe_annual": -0.3431632514589405
+        "withheld": "withheld 2026-12-03: desk-cost result at a non-decision order size (kept private)"
       },
-      "p_one_sided": 0.8421750621520527,
-      "sr_per_day": -0.021617252915635227,
-      "skew": 0.6092789765970013,
-      "kurtosis_pearson": 19.273699553016133,
-      "holm_p": 1.0
+      "withheld": "withheld 2026-12-03: desk-cost result at a non-decision order size (kept private)"
     },
     {
       "id": "ZT|onfh|1400_1500|sign",
@@ -1528,20 +1308,9 @@
       "development": {
         "n_days": 2120,
         "n_traded": 1790,
-        "mean_net_bp": -0.012199721023082545,
-        "mean_gross_bp": 0.011990405777468327,
-        "mean_usd": -36.59916306924763,
-        "nw_t": -0.6253950659253457,
-        "nw_lag": 7,
-        "hit_rate": 0.30754716981132074,
-        "sign_accuracy": 0.3642458100558659,
-        "sharpe_annual": -0.21923650540870893
+        "withheld": "withheld 2026-12-03: desk-cost result at a non-decision order size (kept private)"
       },
-      "p_one_sided": 0.7341441001601953,
-      "sr_per_day": -0.013810601705197876,
-      "skew": -0.9251158652140786,
-      "kurtosis_pearson": 58.66351859642405,
-      "holm_p": 1.0
+      "withheld": "withheld 2026-12-03: desk-cost result at a non-decision order size (kept private)"
     },
     {
       "id": "ZT|onfh|1445_1500|sign",
@@ -1580,20 +1349,9 @@
       "development": {
         "n_days": 2125,
         "n_traded": 1797,
-        "mean_net_bp": -0.004504250177592364,
-        "mean_gross_bp": 0.019716950615439332,
-        "mean_usd": -13.51275053277709,
-        "nw_t": -0.5112164893100536,
-        "nw_lag": 7,
-        "hit_rate": 0.2776470588235294,
-        "sign_accuracy": 0.3283249860879243,
-        "sharpe_annual": -0.17820882545337974
+        "withheld": "withheld 2026-12-03: desk-cost result at a non-decision order size (kept private)"
       },
-      "p_one_sided": 0.695400263164044,
-      "sr_per_day": -0.011226100799680006,
-      "skew": 0.2777264062401185,
-      "kurtosis_pearson": 13.987819417866667,
-      "holm_p": 1.0
+      "withheld": "withheld 2026-12-03: desk-cost result at a non-decision order size (kept private)"
     },
     {
       "id": "ZT|agree|1430_1500|sign",
@@ -1632,20 +1390,9 @@
       "development": {
         "n_days": 2119,
         "n_traded": 1358,
-        "mean_net_bp": 0.0012451577366924694,
-        "mean_gross_bp": 0.0211165772783969,
-        "mean_usd": 3.7354732100774077,
-        "nw_t": 0.10208033505773982,
-        "nw_lag": 7,
-        "hit_rate": 0.2100047192071732,
-        "sign_accuracy": 0.3276877761413844,
-        "sharpe_annual": 0.03623429737964035
+        "withheld": "withheld 2026-12-03: desk-cost result at a non-decision order size (kept private)"
       },
-      "p_one_sided": 0.45934645490823234,
-      "sr_per_day": 0.0022825461856592314,
-      "skew": 1.441600325247572,
-      "kurtosis_pearson": 43.22540889544724,
-      "holm_p": 1.0
+      "withheld": "withheld 2026-12-03: desk-cost result at a non-decision order size (kept private)"
     },
     {
       "id": "ZT|agree|1400_1500|sign",
@@ -1684,20 +1431,9 @@
       "development": {
         "n_days": 2120,
         "n_traded": 1368,
-        "mean_net_bp": -0.017626923064889565,
-        "mean_gross_bp": 0.0025163506542310115,
-        "mean_usd": -52.88076919466869,
-        "nw_t": -0.8920938492199132,
-        "nw_lag": 7,
-        "hit_rate": 0.2278301886792453,
-        "sign_accuracy": 0.3530701754385965,
-        "sharpe_annual": -0.3202074909679025
+        "withheld": "withheld 2026-12-03: desk-cost result at a non-decision order size (kept private)"
       },
-      "p_one_sided": 0.8138286842845365,
-      "sr_per_day": -0.020171175929548358,
-      "skew": -1.0433068215283345,
-      "kurtosis_pearson": 58.22655128646807,
-      "holm_p": 1.0
+      "withheld": "withheld 2026-12-03: desk-cost result at a non-decision order size (kept private)"
     },
     {
       "id": "ZT|agree|1445_1500|sign",
@@ -1736,20 +1472,9 @@
       "development": {
         "n_days": 2125,
         "n_traded": 1350,
-        "mean_net_bp": -0.0010825571587206393,
-        "mean_gross_bp": 0.018528931232264897,
-        "mean_usd": -3.247671476161918,
-        "nw_t": -0.11090989325610076,
-        "nw_lag": 7,
-        "hit_rate": 0.20423529411764707,
-        "sign_accuracy": 0.3214814814814815,
-        "sharpe_annual": -0.041438640835475334
+        "withheld": "withheld 2026-12-03: desk-cost result at a non-decision order size (kept private)"
       },
-      "p_one_sided": 0.5441560998382518,
-      "sr_per_day": -0.0026103890075998464,
-      "skew": 0.23727369738195417,
-      "kurtosis_pearson": 38.333037440957284,
-      "holm_p": 1.0
+      "withheld": "withheld 2026-12-03: desk-cost result at a non-decision order size (kept private)"
     },
     {
       "id": "ZF|rod|1430_1500|sign",
@@ -1788,20 +1513,9 @@
       "development": {
         "n_days": 2141,
         "n_traded": 2035,
-        "mean_net_bp": 0.03496267811877265,
-        "mean_gross_bp": 0.06601625490036919,
-        "mean_usd": 104.88803435631795,
-        "nw_t": 1.5989114229138464,
-        "nw_lag": 7,
-        "hit_rate": 0.41335824381130315,
-        "sign_accuracy": 0.4348894348894349,
-        "sharpe_annual": 0.548511195808651
+        "withheld": "withheld 2026-12-03: desk-cost result at a non-decision order size (kept private)"
       },
-      "p_one_sided": 0.05492014276872203,
-      "sr_per_day": 0.034552957510579636,
-      "skew": 4.493729025858234,
-      "kurtosis_pearson": 67.84703819054947,
-      "holm_p": 1.0
+      "withheld": "withheld 2026-12-03: desk-cost result at a non-decision order size (kept private)"
     },
     {
       "id": "ZF|rod|1400_1500|sign",
@@ -1840,20 +1554,9 @@
       "development": {
         "n_days": 2141,
         "n_traded": 2043,
-        "mean_net_bp": -0.04538371391300429,
-        "mean_gross_bp": -0.014324458592631541,
-        "mean_usd": -136.15114173901287,
-        "nw_t": -1.512748318700151,
-        "nw_lag": 7,
-        "hit_rate": 0.425035030359645,
-        "sign_accuracy": 0.4454233969652472,
-        "sharpe_annual": -0.5346462865462303
+        "withheld": "withheld 2026-12-03: desk-cost result at a non-decision order size (kept private)"
       },
-      "p_one_sided": 0.9348281995170222,
-      "sr_per_day": -0.03367955032346437,
-      "skew": -0.1283253170012136,
-      "kurtosis_pearson": 29.004289058677912,
-      "holm_p": 1.0
+      "withheld": "withheld 2026-12-03: desk-cost result at a non-decision order size (kept private)"
     },
     {
       "id": "ZF|rod|1445_1500|sign",
@@ -1892,20 +1595,9 @@
       "development": {
         "n_days": 2141,
         "n_traded": 2043,
-        "mean_net_bp": 0.010725335658314421,
-        "mean_gross_bp": 0.041558003145356646,
-        "mean_usd": 32.17600697494326,
-        "nw_t": 0.6912840244590179,
-        "nw_lag": 7,
-        "hit_rate": 0.42083138720224195,
-        "sign_accuracy": 0.4410181106216349,
-        "sharpe_annual": 0.2370534358963262
+        "withheld": "withheld 2026-12-03: desk-cost result at a non-decision order size (kept private)"
       },
-      "p_one_sided": 0.24469353464529564,
-      "sr_per_day": 0.014932962828930259,
-      "skew": 2.534890090009408,
-      "kurtosis_pearson": 56.4412975151278,
-      "holm_p": 1.0
+      "withheld": "withheld 2026-12-03: desk-cost result at a non-decision order size (kept private)"
     },
     {
       "id": "ZF|onfh|1430_1500|sign",
@@ -1944,20 +1636,9 @@
       "development": {
         "n_days": 2141,
         "n_traded": 2029,
-        "mean_net_bp": -0.006931549316832305,
-        "mean_gross_bp": 0.022906289059969175,
-        "mean_usd": -20.794647950496916,
-        "nw_t": -0.3835914757874839,
-        "nw_lag": 7,
-        "hit_rate": 0.4170948155067725,
-        "sign_accuracy": 0.4401182848693938,
-        "sharpe_annual": -0.13298716617159748
+        "withheld": "withheld 2026-12-03: desk-cost result at a non-decision order size (kept private)"
       },
-      "p_one_sided": 0.649359370539902,
-      "sr_per_day": -0.008377404029839728,
-      "skew": -0.047648307750676695,
-      "kurtosis_pearson": 29.65425678456618,
-      "holm_p": 1.0
+      "withheld": "withheld 2026-12-03: desk-cost result at a non-decision order size (kept private)"
     },
     {
       "id": "ZF|onfh|1400_1500|sign",
@@ -1996,20 +1677,9 @@
       "development": {
         "n_days": 2141,
         "n_traded": 2029,
-        "mean_net_bp": -0.040212394679718155,
-        "mean_gross_bp": -0.01037455630291666,
-        "mean_usd": -120.63718403915448,
-        "nw_t": -1.2946113761290898,
-        "nw_lag": 7,
-        "hit_rate": 0.4465203176085941,
-        "sign_accuracy": 0.47116806308526366,
-        "sharpe_annual": -0.44997616797233586
+        "withheld": "withheld 2026-12-03: desk-cost result at a non-decision order size (kept private)"
       },
-      "p_one_sided": 0.9022728370060638,
-      "sr_per_day": -0.028345834199062572,
-      "skew": -2.814278377158939,
-      "kurtosis_pearson": 69.97158316712934,
-      "holm_p": 1.0
+      "withheld": "withheld 2026-12-03: desk-cost result at a non-decision order size (kept private)"
     },
     {
       "id": "ZF|onfh|1445_1500|sign",
@@ -2048,20 +1718,9 @@
       "development": {
         "n_days": 2141,
         "n_traded": 2029,
-        "mean_net_bp": -0.005826828567602199,
-        "mean_gross_bp": 0.02401100980919929,
-        "mean_usd": -17.480485702806597,
-        "nw_t": -0.4523448504691716,
-        "nw_lag": 7,
-        "hit_rate": 0.423633815973844,
-        "sign_accuracy": 0.44701823558403153,
-        "sharpe_annual": -0.1593368082098961
+        "withheld": "withheld 2026-12-03: desk-cost result at a non-decision order size (kept private)"
       },
-      "p_one_sided": 0.6744897148957695,
-      "sr_per_day": -0.010037275457670948,
-      "skew": 0.4013333572194329,
-      "kurtosis_pearson": 17.15201051811613,
-      "holm_p": 1.0
+      "withheld": "withheld 2026-12-03: desk-cost result at a non-decision order size (kept private)"
     },
     {
       "id": "ZF|agree|1430_1500|sign",
@@ -2100,20 +1759,9 @@
       "development": {
         "n_days": 2141,
         "n_traded": 1543,
-        "mean_net_bp": 0.021707585062990597,
-        "mean_gross_bp": 0.04834902844770276,
-        "mean_usd": 65.12275518897178,
-        "nw_t": 1.1688435170855298,
-        "nw_lag": 7,
-        "hit_rate": 0.3138720224194302,
-        "sign_accuracy": 0.43551523007128967,
-        "sharpe_annual": 0.4129600943798347
+        "withheld": "withheld 2026-12-03: desk-cost result at a non-decision order size (kept private)"
       },
-      "p_one_sided": 0.12123334189591539,
-      "sr_per_day": 0.02601404074101916,
-      "skew": 2.339836299684173,
-      "kurtosis_pearson": 34.40369474449146,
-      "holm_p": 1.0
+      "withheld": "withheld 2026-12-03: desk-cost result at a non-decision order size (kept private)"
     },
     {
       "id": "ZF|agree|1400_1500|sign",
@@ -2152,20 +1800,9 @@
       "development": {
         "n_days": 2141,
         "n_traded": 1550,
-        "mean_net_bp": -0.031157438261140345,
-        "mean_gross_bp": -0.004248576378024007,
-        "mean_usd": -93.47231478342104,
-        "nw_t": -1.1038543700246302,
-        "nw_lag": 7,
-        "hit_rate": 0.3306865950490425,
-        "sign_accuracy": 0.4567741935483871,
-        "sharpe_annual": -0.38591453656822416
+        "withheld": "withheld 2026-12-03: desk-cost result at a non-decision order size (kept private)"
       },
-      "p_one_sided": 0.8651718423483867,
-      "sr_per_day": -0.0243103307401015,
-      "skew": -0.20778925917732546,
-      "kurtosis_pearson": 34.271273957329555,
-      "holm_p": 1.0
+      "withheld": "withheld 2026-12-03: desk-cost result at a non-decision order size (kept private)"
     },
     {
       "id": "ZF|agree|1445_1500|sign",
@@ -2204,20 +1841,9 @@
       "development": {
         "n_days": 2141,
         "n_traded": 1548,
-        "mean_net_bp": 0.0030759754779696395,
-        "mean_gross_bp": 0.02944718047282569,
-        "mean_usd": 9.22792643390892,
-        "nw_t": 0.23499612065817796,
-        "nw_lag": 7,
-        "hit_rate": 0.3250817375058384,
-        "sign_accuracy": 0.4496124031007752,
-        "sharpe_annual": 0.08432128096893578
+        "withheld": "withheld 2026-12-03: desk-cost result at a non-decision order size (kept private)"
       },
-      "p_one_sided": 0.4071058720951004,
-      "sr_per_day": 0.005311741420814465,
-      "skew": 1.1568871842700728,
-      "kurtosis_pearson": 26.02608074351987,
-      "holm_p": 1.0
+      "withheld": "withheld 2026-12-03: desk-cost result at a non-decision order size (kept private)"
     },
     {
       "id": "ZN|rod|1430_1500|sign",
@@ -2256,20 +1882,9 @@
       "development": {
         "n_days": 2141,
         "n_traded": 2042,
-        "mean_net_bp": 0.02790045080630454,
-        "mean_gross_bp": 0.0696229904840306,
-        "mean_usd": 83.70135241891361,
-        "nw_t": 1.2006237970534668,
-        "nw_lag": 7,
-        "hit_rate": 0.4170948155067725,
-        "sign_accuracy": 0.4373163565132223,
-        "sharpe_annual": 0.44372963308843977
+        "withheld": "withheld 2026-12-03: desk-cost result at a non-decision order size (kept private)"
       },
-      "p_one_sided": 0.11494858286665516,
-      "sr_per_day": 0.02795233948814165,
-      "skew": 3.055270352947812,
-      "kurtosis_pearson": 46.3026724896085,
-      "holm_p": 1.0
+      "withheld": "withheld 2026-12-03: desk-cost result at a non-decision order size (kept private)"
     },
     {
       "id": "ZN|rod|1400_1500|sign",
@@ -2308,20 +1923,9 @@
       "development": {
         "n_days": 2141,
         "n_traded": 2047,
-        "mean_net_bp": -0.052310191311871,
-        "mean_gross_bp": -0.01045077637356735,
-        "mean_usd": -156.930573935613,
-        "nw_t": -1.7510940609287808,
-        "nw_lag": 7,
-        "hit_rate": 0.42643624474544606,
-        "sign_accuracy": 0.44601856375183196,
-        "sharpe_annual": -0.6181351670794828
+        "withheld": "withheld 2026-12-03: desk-cost result at a non-decision order size (kept private)"
       },
-      "p_one_sided": 0.9600351454561986,
-      "sr_per_day": -0.03893885544561122,
-      "skew": -0.3886040644576098,
-      "kurtosis_pearson": 27.214421919136388,
-      "holm_p": 1.0
+      "withheld": "withheld 2026-12-03: desk-cost result at a non-decision order size (kept private)"
     },
     {
       "id": "ZN|rod|1445_1500|sign",
@@ -2360,20 +1964,9 @@
       "development": {
         "n_days": 2141,
         "n_traded": 2043,
-        "mean_net_bp": 0.009665038972363961,
-        "mean_gross_bp": 0.051244144896579996,
-        "mean_usd": 28.995116917091885,
-        "nw_t": 0.5491339164648862,
-        "nw_lag": 7,
-        "hit_rate": 0.4170948155067725,
-        "sign_accuracy": 0.43710230053842386,
-        "sharpe_annual": 0.2033656565799093
+        "withheld": "withheld 2026-12-03: desk-cost result at a non-decision order size (kept private)"
       },
-      "p_one_sided": 0.29145677553040156,
-      "sr_per_day": 0.01281083220290015,
-      "skew": 1.8797638779309973,
-      "kurtosis_pearson": 55.38375669009847,
-      "holm_p": 1.0
+      "withheld": "withheld 2026-12-03: desk-cost result at a non-decision order size (kept private)"
     },
     {
       "id": "ZN|onfh|1430_1500|sign",
@@ -2412,20 +2005,9 @@
       "development": {
         "n_days": 2141,
         "n_traded": 2043,
-        "mean_net_bp": -0.011147828646672655,
-        "mean_gross_bp": 0.029751219642923665,
-        "mean_usd": -33.443485940017965,
-        "nw_t": -0.5559001335673392,
-        "nw_lag": 7,
-        "hit_rate": 0.41102288650163477,
-        "sign_accuracy": 0.43073910915320607,
-        "sharpe_annual": -0.19592079273224736
+        "withheld": "withheld 2026-12-03: desk-cost result at a non-decision order size (kept private)"
       },
-      "p_one_sided": 0.7108604365352061,
-      "sr_per_day": -0.01234184986276565,
-      "skew": -1.2535754977794453,
-      "kurtosis_pearson": 51.40021654090864,
-      "holm_p": 1.0
+      "withheld": "withheld 2026-12-03: desk-cost result at a non-decision order size (kept private)"
     },
     {
       "id": "ZN|onfh|1400_1500|sign",
@@ -2464,20 +2046,9 @@
       "development": {
         "n_days": 2141,
         "n_traded": 2043,
-        "mean_net_bp": -0.05087927514996609,
-        "mean_gross_bp": -0.009980226860369788,
-        "mean_usd": -152.6378254498983,
-        "nw_t": -1.7208587567339,
-        "nw_lag": 7,
-        "hit_rate": 0.43157403082671647,
-        "sign_accuracy": 0.4522760646108664,
-        "sharpe_annual": -0.5753863621417867
+        "withheld": "withheld 2026-12-03: desk-cost result at a non-decision order size (kept private)"
       },
-      "p_one_sided": 0.957361771390528,
-      "sr_per_day": -0.036245933857269465,
-      "skew": -2.2871974744801635,
-      "kurtosis_pearson": 51.54319808572622,
-      "holm_p": 1.0
+      "withheld": "withheld 2026-12-03: desk-cost result at a non-decision order size (kept private)"
     },
     {
       "id": "ZN|onfh|1445_1500|sign",
@@ -2516,20 +2087,9 @@
       "development": {
         "n_days": 2141,
         "n_traded": 2043,
-        "mean_net_bp": -0.009373026378603232,
-        "mean_gross_bp": 0.03152602191099308,
-        "mean_usd": -28.119079135809695,
-        "nw_t": -0.6831970640214072,
-        "nw_lag": 7,
-        "hit_rate": 0.4119570294255021,
-        "sign_accuracy": 0.43171806167400884,
-        "sharpe_annual": -0.23377946468480104
+        "withheld": "withheld 2026-12-03: desk-cost result at a non-decision order size (kept private)"
       },
-      "p_one_sided": 0.7527588361883368,
-      "sr_per_day": -0.014726722028328344,
-      "skew": -0.48955988205487555,
-      "kurtosis_pearson": 27.33630416170814,
-      "holm_p": 1.0
+      "withheld": "withheld 2026-12-03: desk-cost result at a non-decision order size (kept private)"
     },
     {
       "id": "ZN|agree|1430_1500|sign",
@@ -2568,20 +2128,9 @@
       "development": {
         "n_days": 2141,
         "n_traded": 1563,
-        "mean_net_bp": 0.011912353381281311,
-        "mean_gross_bp": 0.047608932314680226,
-        "mean_usd": 35.737060143843934,
-        "nw_t": 0.6089022793825236,
-        "nw_lag": 7,
-        "hit_rate": 0.3152732368052312,
-        "sign_accuracy": 0.43186180422264875,
-        "sharpe_annual": 0.2237267125334789
+        "withheld": "withheld 2026-12-03: desk-cost result at a non-decision order size (kept private)"
       },
-      "p_one_sided": 0.27129460664910293,
-      "sr_per_day": 0.014093458166800537,
-      "skew": 2.0297461731800346,
-      "kurtosis_pearson": 34.52417468479014,
-      "holm_p": 1.0
+      "withheld": "withheld 2026-12-03: desk-cost result at a non-decision order size (kept private)"
     },
     {
       "id": "ZN|agree|1400_1500|sign",
@@ -2620,20 +2169,9 @@
       "development": {
         "n_days": 2141,
         "n_traded": 1567,
-        "mean_net_bp": -0.04443064104132717,
-        "mean_gross_bp": -0.008373074506299316,
-        "mean_usd": -133.29192312398152,
-        "nw_t": -1.598372978122595,
-        "nw_lag": 7,
-        "hit_rate": 0.3264829518916394,
-        "sign_accuracy": 0.4460753031269943,
-        "sharpe_annual": -0.5578837309991211
+        "withheld": "withheld 2026-12-03: desk-cost result at a non-decision order size (kept private)"
       },
-      "p_one_sided": 0.9450200026478448,
-      "sr_per_day": -0.03514337173125072,
-      "skew": -0.629487644816168,
-      "kurtosis_pearson": 32.45550221160385,
-      "holm_p": 1.0
+      "withheld": "withheld 2026-12-03: desk-cost result at a non-decision order size (kept private)"
     },
     {
       "id": "ZN|agree|1445_1500|sign",
@@ -2672,20 +2210,9 @@
       "development": {
         "n_days": 2141,
         "n_traded": 1554,
-        "mean_net_bp": -0.001774153933376358,
-        "mean_gross_bp": 0.0336461368299956,
-        "mean_usd": -5.322461800129075,
-        "nw_t": -0.12990657008026435,
-        "nw_lag": 7,
-        "hit_rate": 0.3171415226529659,
-        "sign_accuracy": 0.4369369369369369,
-        "sharpe_annual": -0.04726291143582928
+        "withheld": "withheld 2026-12-03: desk-cost result at a non-decision order size (kept private)"
       },
-      "p_one_sided": 0.5516798269160434,
-      "sr_per_day": -0.0029772835689541653,
-      "skew": 1.065970071899825,
-      "kurtosis_pearson": 22.92214697440545,
-      "holm_p": 1.0
+      "withheld": "withheld 2026-12-03: desk-cost result at a non-decision order size (kept private)"
     },
     {
       "id": "TN|rod|1430_1500|sign",
@@ -2724,20 +2251,9 @@
       "development": {
         "n_days": 732,
         "n_traded": 666,
-        "mean_net_bp": 0.017938600999977624,
-        "mean_gross_bp": 0.04728506939475963,
-        "mean_usd": 53.81580299993287,
-        "nw_t": 0.7750806168762767,
-        "nw_lag": 6,
-        "hit_rate": 0.4262295081967213,
-        "sign_accuracy": 0.46846846846846846,
-        "sharpe_annual": 0.4250884667915988
+        "withheld": "withheld 2026-12-03: desk-cost result at a non-decision order size (kept private)"
       },
-      "p_one_sided": 0.21914601217112384,
-      "sr_per_day": 0.0267780563888645,
-      "skew": 1.5736097914706744,
-      "kurtosis_pearson": 18.99406901475426,
-      "holm_p": 1.0
+      "withheld": "withheld 2026-12-03: desk-cost result at a non-decision order size (kept private)"
     },
     {
       "id": "TN|rod|1400_1500|sign",
@@ -2776,20 +2292,9 @@
       "development": {
         "n_days": 731,
         "n_traded": 659,
-        "mean_net_bp": -0.015722985551623717,
-        "mean_gross_bp": 0.013893718185583938,
-        "mean_usd": -47.16895665487115,
-        "nw_t": -0.4118175282761624,
-        "nw_lag": 6,
-        "hit_rate": 0.41450068399452805,
-        "sign_accuracy": 0.4597875569044006,
-        "sharpe_annual": -0.24564044146666195
+        "withheld": "withheld 2026-12-03: desk-cost result at a non-decision order size (kept private)"
       },
-      "p_one_sided": 0.659763413581077,
-      "sr_per_day": -0.015473893334783467,
-      "skew": 1.3364716383490294,
-      "kurtosis_pearson": 38.29254411050953,
-      "holm_p": 1.0
+      "withheld": "withheld 2026-12-03: desk-cost result at a non-decision order size (kept private)"
     },
     {
       "id": "TN|rod|1445_1500|sign",
@@ -2828,20 +2333,9 @@
       "development": {
         "n_days": 731,
         "n_traded": 662,
-        "mean_net_bp": 0.014606635225890577,
-        "mean_gross_bp": 0.043772960102612536,
-        "mean_usd": 43.81990567767173,
-        "nw_t": 0.9331789768322992,
-        "nw_lag": 6,
-        "hit_rate": 0.42270861833105333,
-        "sign_accuracy": 0.46676737160120846,
-        "sharpe_annual": 0.4988170194262908
+        "withheld": "withheld 2026-12-03: desk-cost result at a non-decision order size (kept private)"
       },
-      "p_one_sided": 0.17536378371191724,
-      "sr_per_day": 0.03142251864591524,
-      "skew": 0.8450407915532956,
-      "kurtosis_pearson": 15.281375866823229,
-      "holm_p": 1.0
+      "withheld": "withheld 2026-12-03: desk-cost result at a non-decision order size (kept private)"
     },
     {
       "id": "TN|onfh|1430_1500|sign",
@@ -2880,20 +2374,9 @@
       "development": {
         "n_days": 732,
         "n_traded": 657,
-        "mean_net_bp": -0.01611727979567873,
-        "mean_gross_bp": 0.013417640189488099,
-        "mean_usd": -48.35183938703619,
-        "nw_t": -0.7183875741573092,
-        "nw_lag": 6,
-        "hit_rate": 0.39617486338797814,
-        "sign_accuracy": 0.441400304414003,
-        "sharpe_annual": -0.415168491678299
+        "withheld": "withheld 2026-12-03: desk-cost result at a non-decision order size (kept private)"
       },
-      "p_one_sided": 0.7637408268568145,
-      "sr_per_day": -0.026153156694537334,
-      "skew": 0.061336973520729185,
-      "kurtosis_pearson": 14.01205686459697,
-      "holm_p": 1.0
+      "withheld": "withheld 2026-12-03: desk-cost result at a non-decision order size (kept private)"
     },
     {
       "id": "TN|onfh|1400_1500|sign",
@@ -2932,20 +2415,9 @@
       "development": {
         "n_days": 731,
         "n_traded": 657,
-        "mean_net_bp": -0.021816816272174126,
-        "mean_gross_bp": 0.007610173892501236,
-        "mean_usd": -65.45044881652238,
-        "nw_t": -0.5553416835936368,
-        "nw_lag": 6,
-        "hit_rate": 0.4049247606019152,
-        "sign_accuracy": 0.4505327245053272,
-        "sharpe_annual": -0.32313040001531107
+        "withheld": "withheld 2026-12-03: desk-cost result at a non-decision order size (kept private)"
       },
-      "p_one_sided": 0.7106695137266482,
-      "sr_per_day": -0.020355301892507973,
-      "skew": -4.018137315109331,
-      "kurtosis_pearson": 78.6143435915876,
-      "holm_p": 1.0
+      "withheld": "withheld 2026-12-03: desk-cost result at a non-decision order size (kept private)"
     },
     {
       "id": "TN|onfh|1445_1500|sign",
@@ -2984,20 +2456,9 @@
       "development": {
         "n_days": 731,
         "n_traded": 656,
-        "mean_net_bp": -0.002906570957352396,
-        "mean_gross_bp": 0.026579049226189453,
-        "mean_usd": -8.719712872057187,
-        "nw_t": -0.1732717620469925,
-        "nw_lag": 6,
-        "hit_rate": 0.40355677154582764,
-        "sign_accuracy": 0.4496951219512195,
-        "sharpe_annual": -0.09440381788623876
+        "withheld": "withheld 2026-12-03: desk-cost result at a non-decision order size (kept private)"
       },
-      "p_one_sided": 0.5687810907146483,
-      "sr_per_day": -0.0059468815462385485,
-      "skew": -2.1633112233903278,
-      "kurtosis_pearson": 38.86410283637292,
-      "holm_p": 1.0
+      "withheld": "withheld 2026-12-03: desk-cost result at a non-decision order size (kept private)"
     },
     {
       "id": "TN|agree|1430_1500|sign",
@@ -3036,20 +2497,9 @@
       "development": {
         "n_days": 732,
         "n_traded": 509,
-        "mean_net_bp": 0.019988275493632666,
-        "mean_gross_bp": 0.045946565665084996,
-        "mean_usd": 59.964826480898,
-        "nw_t": 0.9187219144283281,
-        "nw_lag": 6,
-        "hit_rate": 0.31420765027322406,
-        "sign_accuracy": 0.4518664047151277,
-        "sharpe_annual": 0.5027916355362757
+        "withheld": "withheld 2026-12-03: desk-cost result at a non-decision order size (kept private)"
       },
-      "p_one_sided": 0.17912052218551944,
-      "sr_per_day": 0.03167289592648598,
-      "skew": 1.9080053547590485,
-      "kurtosis_pearson": 23.296731375401116,
-      "holm_p": 1.0
+      "withheld": "withheld 2026-12-03: desk-cost result at a non-decision order size (kept private)"
     },
     {
       "id": "TN|agree|1400_1500|sign",
@@ -3088,20 +2538,9 @@
       "development": {
         "n_days": 731,
         "n_traded": 505,
-        "mean_net_bp": -0.001956585384546515,
-        "mean_gross_bp": 0.02436299668295859,
-        "mean_usd": -5.869756153639545,
-        "nw_t": -0.054253389173622824,
-        "nw_lag": 6,
-        "hit_rate": 0.3119015047879617,
-        "sign_accuracy": 0.4514851485148515,
-        "sharpe_annual": -0.0320159413414594
+        "withheld": "withheld 2026-12-03: desk-cost result at a non-decision order size (kept private)"
       },
-      "p_one_sided": 0.5216333575630739,
-      "sr_per_day": -0.0020168147328365055,
-      "skew": 1.5671833031363118,
-      "kurtosis_pearson": 45.46692032391393,
-      "holm_p": 1.0
+      "withheld": "withheld 2026-12-03: desk-cost result at a non-decision order size (kept private)"
     },
     {
       "id": "TN|agree|1445_1500|sign",
@@ -3140,20 +2579,9 @@
       "development": {
         "n_days": 731,
         "n_traded": 502,
-        "mean_net_bp": 0.016131133962776725,
-        "mean_gross_bp": 0.04175505128449026,
-        "mean_usd": 48.393401888330175,
-        "nw_t": 1.077321856551798,
-        "nw_lag": 6,
-        "hit_rate": 0.32147742818057456,
-        "sign_accuracy": 0.4681274900398406,
-        "sharpe_annual": 0.5915710321442966
+        "withheld": "withheld 2026-12-03: desk-cost result at a non-decision order size (kept private)"
       },
-      "p_one_sided": 0.14066825058000493,
-      "sr_per_day": 0.03726547223532395,
-      "skew": 1.003048646172513,
-      "kurtosis_pearson": 19.39923317636656,
-      "holm_p": 1.0
+      "withheld": "withheld 2026-12-03: desk-cost result at a non-decision order size (kept private)"
     },
     {
       "id": "ZB|rod|1430_1500|sign",
@@ -3192,20 +2620,9 @@
       "development": {
         "n_days": 2141,
         "n_traded": 2044,
-        "mean_net_bp": 0.03908229886100709,
-        "mean_gross_bp": 0.06257732164782145,
-        "mean_usd": 117.24689658302128,
-        "nw_t": 2.0168270515664304,
-        "nw_lag": 7,
-        "hit_rate": 0.4465203176085941,
-        "sign_accuracy": 0.46771037181996084,
-        "sharpe_annual": 0.7244908557238742
+        "withheld": "withheld 2026-12-03: desk-cost result at a non-decision order size (kept private)"
       },
-      "p_one_sided": 0.021856782436338294,
-      "sr_per_day": 0.04563863408061303,
-      "skew": 0.42179229721127365,
-      "kurtosis_pearson": 21.525699125582626,
-      "holm_p": 1.0
+      "withheld": "withheld 2026-12-03: desk-cost result at a non-decision order size (kept private)"
     },
     {
       "id": "ZB|rod|1400_1500|sign",
@@ -3244,20 +2661,9 @@
       "development": {
         "n_days": 2141,
         "n_traded": 2055,
-        "mean_net_bp": -0.010904008308906872,
-        "mean_gross_bp": 0.012640728454417459,
-        "mean_usd": -32.712024926720616,
-        "nw_t": -0.39021731134997895,
-        "nw_lag": 7,
-        "hit_rate": 0.44231667445119105,
-        "sign_accuracy": 0.4608272506082725,
-        "sharpe_annual": -0.14590579853124472
+        "withheld": "withheld 2026-12-03: desk-cost result at a non-decision order size (kept private)"
       },
-      "p_one_sided": 0.651812069152885,
-      "sr_per_day": -0.009191201375142065,
-      "skew": -1.3728794022814195,
-      "kurtosis_pearson": 40.3797083500667,
-      "holm_p": 1.0
+      "withheld": "withheld 2026-12-03: desk-cost result at a non-decision order size (kept private)"
     },
     {
       "id": "ZB|rod|1445_1500|sign",
@@ -3296,20 +2702,9 @@
       "development": {
         "n_days": 2141,
         "n_traded": 2055,
-        "mean_net_bp": 0.02411648312325104,
-        "mean_gross_bp": 0.04752021155865126,
-        "mean_usd": 72.34944936975312,
-        "nw_t": 1.6659274046495458,
-        "nw_lag": 7,
-        "hit_rate": 0.4432508173750584,
-        "sign_accuracy": 0.4618004866180049,
-        "sharpe_annual": 0.6276607490979293
+        "withheld": "withheld 2026-12-03: desk-cost result at a non-decision order size (kept private)"
       },
-      "p_one_sided": 0.047863937259241235,
-      "sr_per_day": 0.039538910710229275,
-      "skew": 0.06881621385250501,
-      "kurtosis_pearson": 27.29984356473678,
-      "holm_p": 1.0
+      "withheld": "withheld 2026-12-03: desk-cost result at a non-decision order size (kept private)"
     },
     {
       "id": "ZB|onfh|1430_1500|sign",
@@ -3348,20 +2743,9 @@
       "development": {
         "n_days": 2141,
         "n_traded": 2032,
-        "mean_net_bp": -0.0025790668398393743,
-        "mean_gross_bp": 0.02075018277744876,
-        "mean_usd": -7.737200519518122,
-        "nw_t": -0.13737449252311973,
-        "nw_lag": 7,
-        "hit_rate": 0.43671181690798694,
-        "sign_accuracy": 0.46013779527559057,
-        "sharpe_annual": -0.04718626292925613
+        "withheld": "withheld 2026-12-03: desk-cost result at a non-decision order size (kept private)"
       },
-      "p_one_sided": 0.5546326040507712,
-      "sr_per_day": -0.002972455166888521,
-      "skew": -2.1343411910082124,
-      "kurtosis_pearson": 55.455851764135495,
-      "holm_p": 1.0
+      "withheld": "withheld 2026-12-03: desk-cost result at a non-decision order size (kept private)"
     },
     {
       "id": "ZB|onfh|1400_1500|sign",
@@ -3400,20 +2784,9 @@
       "development": {
         "n_days": 2141,
         "n_traded": 2032,
-        "mean_net_bp": -0.023439452508473582,
-        "mean_gross_bp": -0.00011020289118544357,
-        "mean_usd": -70.31835752542075,
-        "nw_t": -0.9060717831385918,
-        "nw_lag": 7,
-        "hit_rate": 0.44698738907052776,
-        "sign_accuracy": 0.47096456692913385,
-        "sharpe_annual": -0.3144734345945848
+        "withheld": "withheld 2026-12-03: desk-cost result at a non-decision order size (kept private)"
       },
-      "p_one_sided": 0.8175510703901666,
-      "sr_per_day": -0.01980996433032399,
-      "skew": -0.9862242520348036,
-      "kurtosis_pearson": 30.118317164372023,
-      "holm_p": 1.0
+      "withheld": "withheld 2026-12-03: desk-cost result at a non-decision order size (kept private)"
     },
     {
       "id": "ZB|onfh|1445_1500|sign",
@@ -3452,20 +2825,9 @@
       "development": {
         "n_days": 2141,
         "n_traded": 2032,
-        "mean_net_bp": 0.007611428340560405,
-        "mean_gross_bp": 0.03094067795784855,
-        "mean_usd": 22.834285021681218,
-        "nw_t": 0.5928566758950132,
-        "nw_lag": 7,
-        "hit_rate": 0.4329752452125175,
-        "sign_accuracy": 0.4562007874015748,
-        "sharpe_annual": 0.1963323709918539
+        "withheld": "withheld 2026-12-03: desk-cost result at a non-decision order size (kept private)"
       },
-      "p_one_sided": 0.2766385371186615,
-      "sr_per_day": 0.012367776856098025,
-      "skew": -1.7448558004721442,
-      "kurtosis_pearson": 50.38330417481092,
-      "holm_p": 1.0
+      "withheld": "withheld 2026-12-03: desk-cost result at a non-decision order size (kept private)"
     },
     {
       "id": "ZB|agree|1430_1500|sign",
@@ -3504,20 +2866,9 @@
       "development": {
         "n_days": 2141,
         "n_traded": 1512,
-        "mean_net_bp": 0.025701266104298293,
-        "mean_gross_bp": 0.045878558299837925,
-        "mean_usd": 77.10379831289487,
-        "nw_t": 1.4383089250683658,
-        "nw_lag": 7,
-        "hit_rate": 0.3274170948155068,
-        "sign_accuracy": 0.4636243386243386,
-        "sharpe_annual": 0.5179878817595056
+        "withheld": "withheld 2026-12-03: desk-cost result at a non-decision order size (kept private)"
       },
-      "p_one_sided": 0.07517321032500443,
-      "sr_per_day": 0.03263016945906624,
-      "skew": 0.22150897662514227,
-      "kurtosis_pearson": 26.614381517819904,
-      "holm_p": 1.0
+      "withheld": "withheld 2026-12-03: desk-cost result at a non-decision order size (kept private)"
     },
     {
       "id": "ZB|agree|1400_1500|sign",
@@ -3556,20 +2907,9 @@
       "development": {
         "n_days": 2141,
         "n_traded": 1531,
-        "mean_net_bp": -0.01343691971308137,
-        "mean_gross_bp": 0.00691614051553839,
-        "mean_usd": -40.31075913924411,
-        "nw_t": -0.517334576110064,
-        "nw_lag": 7,
-        "hit_rate": 0.33395609528257825,
-        "sign_accuracy": 0.46701502286087526,
-        "sharpe_annual": -0.18959751476702955
+        "withheld": "withheld 2026-12-03: desk-cost result at a non-decision order size (kept private)"
       },
-      "p_one_sided": 0.6975386892640549,
-      "sr_per_day": -0.011943520792129916,
-      "skew": -1.820160927143534,
-      "kurtosis_pearson": 47.8525141039505,
-      "holm_p": 1.0
+      "withheld": "withheld 2026-12-03: desk-cost result at a non-decision order size (kept private)"
     },
     {
       "id": "ZB|agree|1445_1500|sign",
@@ -3608,20 +2948,9 @@
       "development": {
         "n_days": 2141,
         "n_traded": 1522,
-        "mean_net_bp": 0.02029005315957078,
-        "mean_gross_bp": 0.040245204588539446,
-        "mean_usd": 60.87015947871234,
-        "nw_t": 1.694841086568166,
-        "nw_lag": 7,
-        "hit_rate": 0.3367585240541803,
-        "sign_accuracy": 0.47371879106438897,
-        "sharpe_annual": 0.618529636201813
+        "withheld": "withheld 2026-12-03: desk-cost result at a non-decision order size (kept private)"
       },
-      "p_one_sided": 0.045052785473977466,
-      "sr_per_day": 0.038963704664601216,
-      "skew": 0.6206967343741632,
-      "kurtosis_pearson": 19.43197044576804,
-      "holm_p": 1.0
+      "withheld": "withheld 2026-12-03: desk-cost result at a non-decision order size (kept private)"
     },
     {
       "id": "UB|rod|1430_1500|sign",
@@ -3660,20 +2989,9 @@
       "development": {
         "n_days": 2133,
         "n_traded": 2055,
-        "mean_net_bp": 0.06178165604097104,
-        "mean_gross_bp": 0.10039735915449917,
-        "mean_usd": 185.34496812291314,
-        "nw_t": 3.1635695039127683,
-        "nw_lag": 7,
-        "hit_rate": 0.49507735583684953,
-        "sign_accuracy": 0.5138686131386861,
-        "sharpe_annual": 1.1512774328514492
+        "withheld": "withheld 2026-12-03: desk-cost result at a non-decision order size (kept private)"
       },
-      "p_one_sided": 0.0007792356701927764,
-      "sr_per_day": 0.07252366136585232,
-      "skew": 0.6967659546635453,
-      "kurtosis_pearson": 26.16692106968937,
-      "holm_p": 0.1020798727952537
+      "withheld": "withheld 2026-12-03: desk-cost result at a non-decision order size (kept private)"
     },
     {
       "id": "UB|rod|1400_1500|sign",
@@ -3712,20 +3030,9 @@
       "development": {
         "n_days": 2137,
         "n_traded": 2050,
-        "mean_net_bp": 0.030389041634887003,
-        "mean_gross_bp": 0.06906351478714179,
-        "mean_usd": 91.16712490466101,
-        "nw_t": 1.1045428904114114,
-        "nw_lag": 7,
-        "hit_rate": 0.47449695835283107,
-        "sign_accuracy": 0.4946341463414634,
-        "sharpe_annual": 0.4124819468565274
+        "withheld": "withheld 2026-12-03: desk-cost result at a non-decision order size (kept private)"
       },
-      "p_one_sided": 0.13467885445846206,
-      "sr_per_day": 0.02598392027824124,
-      "skew": -1.1076069512176836,
-      "kurtosis_pearson": 41.72586707675743,
-      "holm_p": 1.0
+      "withheld": "withheld 2026-12-03: desk-cost result at a non-decision order size (kept private)"
     },
     {
       "id": "UB|rod|1445_1500|sign",
@@ -3764,20 +3071,9 @@
       "development": {
         "n_days": 2135,
         "n_traded": 2052,
-        "mean_net_bp": 0.0354024643111319,
-        "mean_gross_bp": 0.07393225943314194,
-        "mean_usd": 106.20739293339571,
-        "nw_t": 2.573221886152169,
-        "nw_lag": 7,
-        "hit_rate": 0.48149882903981267,
-        "sign_accuracy": 0.5009746588693957,
-        "sharpe_annual": 0.9244002760242602
+        "withheld": "withheld 2026-12-03: desk-cost result at a non-decision order size (kept private)"
       },
-      "p_one_sided": 0.005037829436733482,
-      "sr_per_day": 0.05823174386284895,
-      "skew": -0.09924088901110265,
-      "kurtosis_pearson": 37.50027260270709,
-      "holm_p": 0.6398043384651522
+      "withheld": "withheld 2026-12-03: desk-cost result at a non-decision order size (kept private)"
     },
     {
       "id": "UB|onfh|1430_1500|sign",
@@ -3816,20 +3112,9 @@
       "development": {
         "n_days": 2133,
         "n_traded": 2056,
-        "mean_net_bp": 0.009290983692908279,
-        "mean_gross_bp": 0.04768455710737781,
-        "mean_usd": 27.87295107872484,
-        "nw_t": 0.47685801820509266,
-        "nw_lag": 7,
-        "hit_rate": 0.47585560243788094,
-        "sign_accuracy": 0.49367704280155644,
-        "sharpe_annual": 0.16957718562355165
+        "withheld": "withheld 2026-12-03: desk-cost result at a non-decision order size (kept private)"
       },
-      "p_one_sided": 0.3167316141922055,
-      "sr_per_day": 0.0106823585997656,
-      "skew": -1.8325518784621362,
-      "kurtosis_pearson": 60.27230793837534,
-      "holm_p": 1.0
+      "withheld": "withheld 2026-12-03: desk-cost result at a non-decision order size (kept private)"
     },
     {
       "id": "UB|onfh|1400_1500|sign",
@@ -3868,20 +3153,9 @@
       "development": {
         "n_days": 2137,
         "n_traded": 2060,
-        "mean_net_bp": -0.002540556735156427,
-        "mean_gross_bp": 0.03591361619978474,
-        "mean_usd": -7.621670205469281,
-        "nw_t": -0.09563638400368298,
-        "nw_lag": 7,
-        "hit_rate": 0.4829199812821713,
-        "sign_accuracy": 0.5009708737864078,
-        "sharpe_annual": -0.03454682847114732
+        "withheld": "withheld 2026-12-03: desk-cost result at a non-decision order size (kept private)"
       },
-      "p_one_sided": 0.5380953163133598,
-      "sr_per_day": -0.002176245636206227,
-      "skew": -0.9877914348008104,
-      "kurtosis_pearson": 25.729384556899788,
-      "holm_p": 1.0
+      "withheld": "withheld 2026-12-03: desk-cost result at a non-decision order size (kept private)"
     },
     {
       "id": "UB|onfh|1445_1500|sign",
@@ -3920,20 +3194,9 @@
       "development": {
         "n_days": 2135,
         "n_traded": 2058,
-        "mean_net_bp": 0.012333596742551621,
-        "mean_gross_bp": 0.050780064986132925,
-        "mean_usd": 37.00079022765487,
-        "nw_t": 0.9180342859947537,
-        "nw_lag": 7,
-        "hit_rate": 0.4702576112412178,
-        "sign_accuracy": 0.4878522837706511,
-        "sharpe_annual": 0.3158510754804876
+        "withheld": "withheld 2026-12-03: desk-cost result at a non-decision order size (kept private)"
       },
-      "p_one_sided": 0.1793004581295039,
-      "sr_per_day": 0.019896747548896688,
-      "skew": -1.5664244181514984,
-      "kurtosis_pearson": 57.64987277016317,
-      "holm_p": 1.0
+      "withheld": "withheld 2026-12-03: desk-cost result at a non-decision order size (kept private)"
     },
     {
       "id": "UB|agree|1430_1500|sign",
@@ -3972,20 +3235,9 @@
       "development": {
         "n_days": 2133,
         "n_traded": 1535,
-        "mean_net_bp": 0.04915956256906523,
-        "mean_gross_bp": 0.08286752402643072,
-        "mean_usd": 147.4786877071957,
-        "nw_t": 2.7095012876135907,
-        "nw_lag": 7,
-        "hit_rate": 0.3694327238631036,
-        "sign_accuracy": 0.5133550488599349,
-        "sharpe_annual": 0.9853885594492604
+        "withheld": "withheld 2026-12-03: desk-cost result at a non-decision order size (kept private)"
       },
-      "p_one_sided": 0.003369222179614408,
-      "sr_per_day": 0.06207364459692688,
-      "skew": 0.7422101145375267,
-      "kurtosis_pearson": 32.893315710522685,
-      "holm_p": 0.4312604389906442
+      "withheld": "withheld 2026-12-03: desk-cost result at a non-decision order size (kept private)"
     },
     {
       "id": "UB|agree|1400_1500|sign",
@@ -4024,20 +3276,9 @@
       "development": {
         "n_days": 2137,
         "n_traded": 1549,
-        "mean_net_bp": 0.025993751904708328,
-        "mean_gross_bp": 0.05993579072312673,
-        "mean_usd": 77.98125571412498,
-        "nw_t": 1.0137143116089895,
-        "nw_lag": 7,
-        "hit_rate": 0.3649976602714085,
-        "sign_accuracy": 0.5035506778566817,
-        "sharpe_annual": 0.37436913127397303
+        "withheld": "withheld 2026-12-03: desk-cost result at a non-decision order size (kept private)"
       },
-      "p_one_sided": 0.15535954651420097,
-      "sr_per_day": 0.023583038568814902,
-      "skew": -1.647785108105087,
-      "kurtosis_pearson": 49.46781235399021,
-      "holm_p": 1.0
+      "withheld": "withheld 2026-12-03: desk-cost result at a non-decision order size (kept private)"
     },
     {
       "id": "UB|agree|1445_1500|sign",
@@ -4076,20 +3317,9 @@
       "development": {
         "n_days": 2135,
         "n_traded": 1539,
-        "mean_net_bp": 0.03500264728174347,
-        "mean_gross_bp": 0.06842011007375483,
-        "mean_usd": 105.00794184523039,
-        "nw_t": 2.8113483193239377,
-        "nw_lag": 7,
-        "hit_rate": 0.365807962529274,
-        "sign_accuracy": 0.5074723846653671,
-        "sharpe_annual": 1.0287229630560484
+        "withheld": "withheld 2026-12-03: desk-cost result at a non-decision order size (kept private)"
       },
-      "p_one_sided": 0.0024667172851167212,
-      "sr_per_day": 0.064803455433995,
-      "skew": 1.7006970401435073,
-      "kurtosis_pearson": 28.452754495672288,
-      "holm_p": 0.32067324706517375
+      "withheld": "withheld 2026-12-03: desk-cost result at a non-decision order size (kept private)"
     },
     {
       "id": "basket4|rod|1430_1500|sign",
@@ -4128,20 +3358,9 @@
       "development": {
         "n_days": 2133,
         "n_traded": 2073,
-        "mean_net_bp": 0.04109046074485407,
-        "mean_gross_bp": 0.07482207718224183,
-        "mean_usd": 123.27138223456221,
-        "nw_t": 2.144951122495201,
-        "nw_lag": 7,
-        "hit_rate": 0.4781997187060478,
-        "sign_accuracy": 0.517607332368548,
-        "sharpe_annual": 0.7961950437754933
+        "withheld": "withheld 2026-12-03: desk-cost result at a non-decision order size (kept private)"
       },
-      "p_one_sided": 0.015978377573144454,
-      "sr_per_day": 0.05015557335552715,
-      "skew": 2.039424429971919,
-      "kurtosis_pearson": 32.888870332027594,
-      "holm_p": 1.0
+      "withheld": "withheld 2026-12-03: desk-cost result at a non-decision order size (kept private)"
     },
     {
       "id": "basket4|rod|1400_1500|sign",
@@ -4180,20 +3399,9 @@
       "development": {
         "n_days": 2137,
         "n_traded": 2077,
-        "mean_net_bp": -0.019728944054095744,
-        "mean_gross_bp": 0.014088722436524382,
-        "mean_usd": -59.18683216228723,
-        "nw_t": -0.7744323611818742,
-        "nw_lag": 7,
-        "hit_rate": 0.46326626111371083,
-        "sign_accuracy": 0.4925373134328358,
-        "sharpe_annual": -0.2779281474214177
+        "withheld": "withheld 2026-12-03: desk-cost result at a non-decision order size (kept private)"
       },
-      "p_one_sided": 0.7806624236558255,
-      "sr_per_day": -0.017507827629094492,
-      "skew": -0.20279413872521396,
-      "kurtosis_pearson": 22.582311014683036,
-      "holm_p": 1.0
+      "withheld": "withheld 2026-12-03: desk-cost result at a non-decision order size (kept private)"
     },
     {
       "id": "basket4|rod|1445_1500|sign",
@@ -4232,20 +3440,9 @@
       "development": {
         "n_days": 2135,
         "n_traded": 2075,
-        "mean_net_bp": 0.01989402859552576,
-        "mean_gross_bp": 0.05349322215366502,
-        "mean_usd": 59.682085786577275,
-        "nw_t": 1.4659928592289269,
-        "nw_lag": 7,
-        "hit_rate": 0.47681498829039815,
-        "sign_accuracy": 0.5267469879518072,
-        "sharpe_annual": 0.5323654823702589
+        "withheld": "withheld 2026-12-03: desk-cost result at a non-decision order size (kept private)"
       },
-      "p_one_sided": 0.07132511611880442,
-      "sr_per_day": 0.03353587316539633,
-      "skew": 0.4155919282589936,
-      "kurtosis_pearson": 43.64426896831644,
-      "holm_p": 1.0
+      "withheld": "withheld 2026-12-03: desk-cost result at a non-decision order size (kept private)"
     },
     {
       "id": "basket4|onfh|1430_1500|sign",
@@ -4284,20 +3481,9 @@
       "development": {
         "n_days": 2133,
         "n_traded": 2073,
-        "mean_net_bp": -0.002896240017024662,
-        "mean_gross_bp": 0.030222634103113537,
-        "mean_usd": -8.688720051073986,
-        "nw_t": -0.16338984742618906,
-        "nw_lag": 7,
-        "hit_rate": 0.46272855133614627,
-        "sign_accuracy": 0.5036179450072359,
-        "sharpe_annual": -0.05770280823527781
+        "withheld": "withheld 2026-12-03: desk-cost result at a non-decision order size (kept private)"
       },
-      "p_one_sided": 0.5648942519752194,
-      "sr_per_day": -0.003634935250966546,
-      "skew": -1.991466641580927,
-      "kurtosis_pearson": 58.447396304996545,
-      "holm_p": 1.0
+      "withheld": "withheld 2026-12-03: desk-cost result at a non-decision order size (kept private)"
     },
     {
       "id": "basket4|onfh|1400_1500|sign",
@@ -4336,20 +3522,9 @@
       "development": {
         "n_days": 2137,
         "n_traded": 2077,
-        "mean_net_bp": -0.02918846677527608,
-        "mean_gross_bp": 0.003966824665324506,
-        "mean_usd": -87.56540032582824,
-        "nw_t": -1.1410274436258192,
-        "nw_lag": 7,
-        "hit_rate": 0.471689284043051,
-        "sign_accuracy": 0.5084256138661531,
-        "sharpe_annual": -0.39391300661491974
+        "withheld": "withheld 2026-12-03: desk-cost result at a non-decision order size (kept private)"
       },
-      "p_one_sided": 0.8730707486176662,
-      "sr_per_day": -0.024814186992781394,
-      "skew": -1.8842789645829645,
-      "kurtosis_pearson": 44.07485551212082,
-      "holm_p": 1.0
+      "withheld": "withheld 2026-12-03: desk-cost result at a non-decision order size (kept private)"
     },
     {
       "id": "basket4|onfh|1445_1500|sign",
@@ -4388,20 +3563,9 @@
       "development": {
         "n_days": 2135,
         "n_traded": 2075,
-        "mean_net_bp": 0.0011656374188593545,
-        "mean_gross_bp": 0.034323210625271994,
-        "mean_usd": 3.4969122565780637,
-        "nw_t": 0.0989853886832086,
-        "nw_lag": 7,
-        "hit_rate": 0.4786885245901639,
-        "sign_accuracy": 0.5267469879518072,
-        "sharpe_annual": 0.03393504686068755
+        "withheld": "withheld 2026-12-03: desk-cost result at a non-decision order size (kept private)"
       },
-      "p_one_sided": 0.4605749356333194,
-      "sr_per_day": 0.0021377070172072,
-      "skew": -0.9041109084794251,
-      "kurtosis_pearson": 34.89512049371413,
-      "holm_p": 1.0
+      "withheld": "withheld 2026-12-03: desk-cost result at a non-decision order size (kept private)"
     },
     {
       "id": "basket4|agree|1430_1500|sign",
@@ -4440,20 +3604,9 @@
       "development": {
         "n_days": 2133,
         "n_traded": 1846,
-        "mean_net_bp": 0.027241534499674626,
-        "mean_gross_bp": 0.05630758889537241,
-        "mean_usd": 81.72460349902387,
-        "nw_t": 1.5955759275859542,
-        "nw_lag": 7,
-        "hit_rate": 0.426629160806376,
-        "sign_accuracy": 0.514626218851571,
-        "sharpe_annual": 0.5924243039532192
+        "withheld": "withheld 2026-12-03: desk-cost result at a non-decision order size (kept private)"
       },
-      "p_one_sided": 0.055291752791389634,
-      "sr_per_day": 0.03731922330692279,
-      "skew": 1.3481284219865124,
-      "kurtosis_pearson": 30.307571292724923,
-      "holm_p": 1.0
+      "withheld": "withheld 2026-12-03: desk-cost result at a non-decision order size (kept private)"
     },
     {
       "id": "basket4|agree|1400_1500|sign",
@@ -4492,20 +3645,9 @@
       "development": {
         "n_days": 2137,
         "n_traded": 1841,
-        "mean_net_bp": -0.01579436815105576,
-        "mean_gross_bp": 0.013557599249329758,
-        "mean_usd": -47.383104453167284,
-        "nw_t": -0.6580535873044202,
-        "nw_lag": 7,
-        "hit_rate": 0.42115114646700985,
-        "sign_accuracy": 0.5008147745790331,
-        "sharpe_annual": -0.23587301680823552
+        "withheld": "withheld 2026-12-03: desk-cost result at a non-decision order size (kept private)"
       },
-      "p_one_sided": 0.744748151022442,
-      "sr_per_day": -0.014858603415836889,
-      "skew": -0.3416297487126973,
-      "kurtosis_pearson": 27.087718484266325,
-      "holm_p": 1.0
+      "withheld": "withheld 2026-12-03: desk-cost result at a non-decision order size (kept private)"
     },
     {
       "id": "basket4|agree|1445_1500|sign",
@@ -4544,20 +3686,9 @@
       "development": {
         "n_days": 2135,
         "n_traded": 1848,
-        "mean_net_bp": 0.014105563232599632,
-        "mean_gross_bp": 0.04293296298854474,
-        "mean_usd": 42.31668969779889,
-        "nw_t": 1.2654074813005673,
-        "nw_lag": 7,
-        "hit_rate": 0.4309133489461358,
-        "sign_accuracy": 0.5297619047619048,
-        "sharpe_annual": 0.4610132073320553
+        "withheld": "withheld 2026-12-03: desk-cost result at a non-decision order size (kept private)"
       },
-      "p_one_sided": 0.10286264737482181,
-      "sr_per_day": 0.029041102326592315,
-      "skew": 1.0423926080496353,
-      "kurtosis_pearson": 18.733845444869395,
-      "holm_p": 1.0
+      "withheld": "withheld 2026-12-03: desk-cost result at a non-decision order size (kept private)"
     }
   ],
   "conditioners": [
@@ -4625,16 +3756,10 @@
   "n_holm_tests": 131,
   "deflated_sharpe_family_best": {
     "id": "UB|rod|1430_1500|zclip",
-    "sr_per_day": 0.07252366136585232,
-    "sr0": 0.07559864146664573,
-    "dsr": 0.4430513682302633,
-    "dsr_z": -0.14323734549732137,
     "n_obs": 2133,
     "n_trials": 126,
-    "skew": 0.6967659546635453,
-    "kurtosis_pearson": 26.16692106968937,
-    "sr_cross_section_var": 0.0008384102129961747,
-    "n_finite_sharpes": 126
+    "n_finite_sharpes": 126,
+    "withheld": "withheld 2026-12-03: desk-cost result at a non-decision order size (kept private)"
   },
   "exploratory": {
     "label": "EXPLORATORY",
@@ -13567,12 +12692,7 @@
         "sizing": "zclip",
         "n_days": 2141,
         "n_traded": 2042,
-        "mean_net_bp": 0.02790045080630454,
-        "nw_t": 1.2006237970534668,
-        "sharpe_annual": 0.44372963308843977,
-        "sr_per_day": 0.02795233948814165,
-        "skew": 3.055270352947812,
-        "kurtosis_pearson": 46.3026724896085
+        "withheld": "withheld 2026-12-03: desk-cost result at a non-decision order size (kept private)"
       },
       {
         "id": "ZN|rod|1430_1500|tercile|zclip",
@@ -13584,12 +12704,7 @@
         "sizing": "zclip",
         "n_days": 2141,
         "n_traded": 596,
-        "mean_net_bp": 0.01624486819029717,
-        "nw_t": 0.8589405798255567,
-        "sharpe_annual": 0.3061961180543756,
-        "sr_per_day": 0.019288542399648865,
-        "skew": 3.8014857515195457,
-        "kurtosis_pearson": 70.25563333583516
+        "withheld": "withheld 2026-12-03: desk-cost result at a non-decision order size (kept private)"
       },
       {
         "id": "ZN|rod|1445_1500|long_only|sign",
@@ -13635,12 +12750,7 @@
         "sizing": "zclip",
         "n_days": 2141,
         "n_traded": 2043,
-        "mean_net_bp": 0.009665038972363961,
-        "nw_t": 0.5491339164648862,
-        "sharpe_annual": 0.2033656565799093,
-        "sr_per_day": 0.01281083220290015,
-        "skew": 1.8797638779309973,
-        "kurtosis_pearson": 55.38375669009847
+        "withheld": "withheld 2026-12-03: desk-cost result at a non-decision order size (kept private)"
       },
       {
         "id": "ZN|rod|1445_1500|tercile|zclip",
@@ -13652,12 +12762,7 @@
         "sizing": "zclip",
         "n_days": 2141,
         "n_traded": 585,
-        "mean_net_bp": 0.00555499136841784,
-        "nw_t": 0.3557096783502364,
-        "sharpe_annual": 0.13237754965811893,
-        "sr_per_day": 0.008339001799130621,
-        "skew": 2.472118657614924,
-        "kurtosis_pearson": 86.59844856194783
+        "withheld": "withheld 2026-12-03: desk-cost result at a non-decision order size (kept private)"
       },
       {
         "id": "ZN|session|1430_1500|long_only|sign",
@@ -13703,12 +12808,7 @@
         "sizing": "zclip",
         "n_days": 2141,
         "n_traded": 2013,
-        "mean_net_bp": 0.02202716363704595,
-        "nw_t": 0.9214446335546559,
-        "sharpe_annual": 0.3212301947389196,
-        "sr_per_day": 0.02023560021152453,
-        "skew": 5.427526666071718,
-        "kurtosis_pearson": 93.30504230251992
+        "withheld": "withheld 2026-12-03: desk-cost result at a non-decision order size (kept private)"
       },
       {
         "id": "ZN|session|1430_1500|tercile|zclip",
@@ -13720,12 +12820,7 @@
         "sizing": "zclip",
         "n_days": 2141,
         "n_traded": 589,
-        "mean_net_bp": 0.022103838325219703,
-        "nw_t": 1.0299752030960758,
-        "sharpe_annual": 0.36866083309880937,
-        "sr_per_day": 0.023223449583555694,
-        "skew": 7.15671985852095,
-        "kurtosis_pearson": 143.3335363002619
+        "withheld": "withheld 2026-12-03: desk-cost result at a non-decision order size (kept private)"
       },
       {
         "id": "ZN|session|1445_1500|long_only|sign",
@@ -13771,12 +12866,7 @@
         "sizing": "zclip",
         "n_days": 2141,
         "n_traded": 2008,
-        "mean_net_bp": -0.008946704240922776,
-        "nw_t": -0.4800542573872251,
-        "sharpe_annual": -0.17753058875163572,
-        "sr_per_day": -0.011183375903421638,
-        "skew": 2.869931762423094,
-        "kurtosis_pearson": 68.94046377282949
+        "withheld": "withheld 2026-12-03: desk-cost result at a non-decision order size (kept private)"
       },
       {
         "id": "ZN|session|1445_1500|tercile|zclip",
@@ -13788,12 +12878,7 @@
         "sizing": "zclip",
         "n_days": 2141,
         "n_traded": 593,
-        "mean_net_bp": -0.0015541128673194596,
-        "nw_t": -0.08938191759415907,
-        "sharpe_annual": -0.03401531502705195,
-        "sr_per_day": -0.0021427634364070895,
-        "skew": 3.691613842735274,
-        "kurtosis_pearson": 99.40869416365682
+        "withheld": "withheld 2026-12-03: desk-cost result at a non-decision order size (kept private)"
       },
       {
         "id": "basket4|rod|1430_1500|long_only|sign",
@@ -13839,12 +12924,7 @@
         "sizing": "zclip",
         "n_days": 2133,
         "n_traded": 2073,
-        "mean_net_bp": 0.04109046074485407,
-        "nw_t": 2.144951122495201,
-        "sharpe_annual": 0.7961950437754933,
-        "sr_per_day": 0.05015557335552715,
-        "skew": 2.039424429971919,
-        "kurtosis_pearson": 32.888870332027594
+        "withheld": "withheld 2026-12-03: desk-cost result at a non-decision order size (kept private)"
       },
       {
         "id": "basket4|rod|1430_1500|tercile|zclip",
@@ -13856,12 +12936,7 @@
         "sizing": "zclip",
         "n_days": 2133,
         "n_traded": 872,
-        "mean_net_bp": 0.027018340450902012,
-        "nw_t": 1.7523715684781727,
-        "sharpe_annual": 0.6411241741550617,
-        "sr_per_day": 0.04038702676966565,
-        "skew": 2.2373114462974897,
-        "kurtosis_pearson": 41.70733745478368
+        "withheld": "withheld 2026-12-03: desk-cost result at a non-decision order size (kept private)"
       },
       {
         "id": "basket4|rod|1445_1500|long_only|sign",
@@ -13907,12 +12982,7 @@
         "sizing": "zclip",
         "n_days": 2135,
         "n_traded": 2075,
-        "mean_net_bp": 0.01989402859552576,
-        "nw_t": 1.4659928592289269,
-        "sharpe_annual": 0.5323654823702589,
-        "sr_per_day": 0.03353587316539633,
-        "skew": 0.4155919282589936,
-        "kurtosis_pearson": 43.64426896831644
+        "withheld": "withheld 2026-12-03: desk-cost result at a non-decision order size (kept private)"
       },
       {
         "id": "basket4|rod|1445_1500|tercile|zclip",
@@ -13924,12 +12994,7 @@
         "sizing": "zclip",
         "n_days": 2135,
         "n_traded": 874,
-        "mean_net_bp": 0.011442869785300158,
-        "nw_t": 0.9988994604017227,
-        "sharpe_annual": 0.3563298144611174,
-        "sr_per_day": 0.022446668423378658,
-        "skew": -0.0014048208214333003,
-        "kurtosis_pearson": 70.39678000741637
+        "withheld": "withheld 2026-12-03: desk-cost result at a non-decision order size (kept private)"
       },
       {
         "id": "basket4|session|1430_1500|long_only|sign",
@@ -13975,12 +13040,7 @@
         "sizing": "zclip",
         "n_days": 2135,
         "n_traded": 2075,
-        "mean_net_bp": 0.03564459901533675,
-        "nw_t": 1.8764426240993448,
-        "sharpe_annual": 0.6593295253083457,
-        "sr_per_day": 0.041533856095432135,
-        "skew": 2.538049692357435,
-        "kurtosis_pearson": 39.276825818453766
+        "withheld": "withheld 2026-12-03: desk-cost result at a non-decision order size (kept private)"
       },
       {
         "id": "basket4|session|1430_1500|tercile|zclip",
@@ -13992,12 +13052,7 @@
         "sizing": "zclip",
         "n_days": 2135,
         "n_traded": 863,
-        "mean_net_bp": 0.028527326925436452,
-        "nw_t": 1.7332998292781385,
-        "sharpe_annual": 0.6244691686339736,
-        "sr_per_day": 0.03933786003887501,
-        "skew": 3.631301159419636,
-        "kurtosis_pearson": 61.54573699528096
+        "withheld": "withheld 2026-12-03: desk-cost result at a non-decision order size (kept private)"
       },
       {
         "id": "basket4|session|1445_1500|long_only|sign",
@@ -14043,12 +13098,7 @@
         "sizing": "zclip",
         "n_days": 2137,
         "n_traded": 2077,
-        "mean_net_bp": 0.001557296436335513,
-        "nw_t": 0.10734507808110634,
-        "sharpe_annual": 0.03828195162045689,
-        "sr_per_day": 0.0024115362783317866,
-        "skew": 1.061984033480351,
-        "kurtosis_pearson": 58.60842678813451
+        "withheld": "withheld 2026-12-03: desk-cost result at a non-decision order size (kept private)"
       },
       {
         "id": "basket4|session|1445_1500|tercile|zclip",
@@ -14060,12 +13110,7 @@
         "sizing": "zclip",
         "n_days": 2137,
         "n_traded": 866,
-        "mean_net_bp": 0.004771983264754167,
-        "nw_t": 0.37054261583194187,
-        "sharpe_annual": 0.13388113285348424,
-        "sr_per_day": 0.008433718637474252,
-        "skew": 0.877359920440751,
-        "kurtosis_pearson": 84.74872893972078
+        "withheld": "withheld 2026-12-03: desk-cost result at a non-decision order size (kept private)"
       },
       {
         "id": "ZN-ZB|rod|1430_1500|none|sign",

@@ -146,3 +146,59 @@ study files; no verdict changed.
   figure caption no longer says "untouched".
 - Still open: OFI-1 reconciled full-search adjustment; FOMC-1 read-only holdout reproduction path
   and round-2 ledger reconciliation; GK-112 variant-level ledger (Grok's saved arrays are empty).
+
+# Responses to Codex's referee reports on WP10 (XA-1) and WP11 (SEAS-2) (Claude, 2026-12-03)
+
+Both recommended major revision and keeping the verdicts. Each point was checked against the study
+files; no verdict changed.
+
+## XA-1 → revised
+- Title, abstract, glance panel and conclusion now say the gross edge is small and mostly ZN's own
+  five-minute reversal (Antigravity's paired gross test for adding ES: t 0.60); the claims of general
+  post-2018 decay, use as a conditioner and "unusually robust" were removed; "t 5.5" is labelled as
+  the t of daily gross P&L; the holdout is "not used for XA-1" (other studies read some of the same
+  rates data).
+- Corrected attributions: Grok and Codex both use scheduled FOMC dates, with blackouts ending 14:30
+  and 14:55 (trade-count gap 7.1% development, 5.1% validation); the one-minute delay gives 1.40
+  (Grok) and 1.25 (Antigravity) with the original exit and 1.76-2.01 with the hold kept; gross t 3.65
+  and 0.53 belong to Claude's gold rule (validation gross still +0.026 bp a day), the yen pick has 3.56
+  and −0.27; "half a round trip" is H1 (47%), while the 15-minute gold rule earned +0.086 gross
+  against about 0.037 of cost in development.
+- The stress is stated as a replacement round-trip charge of one outright tick plus USD 2.50 per
+  contract. The explainer is labelled as illustrative (overlapping crossings, no FOMC blackout).
+- Privacy: Antigravity's sized (1.5k-3k) and split-basket (ZF+ZN at 1.5k a leg) rows were withheld
+  from the public results; Grok's "sized" rows charge the USD 3k cost per unit of weight (linear), so
+  they carried no new information, but are withheld too for a uniform rule; Grok's "cap" is a signal
+  weight cap, not the desk's size cap.
+- Open: a timing comparison under common blackout, fill and exit rules; a reconciled trial ledger with
+  across-round adjustment (Codex's within-round Holm p 0.103, across rounds 1.00); Claude's H1 stress
+  row.
+
+## SEAS-2 → revised
+- Abstract and glance: the reopen hour is flat at the desk cost (−0.009 / +0.039), not negative; among
+  the selected hours only the reopen clears the screen in both windows (21:00 is positive gross in
+  both, validation t 0.61); the condition is "the price fell during the previous session's
+  15:00-17:00 window".
+- Table 1 marks the gross row and adds its validation value (+0.094, t 3.24); validation under the
+  stress is −0.003 (t −0.15), not "flat"; the explainer footnote gives desk-net t 1.4 and gross t 3.4.
+- The audit's findings are disclosed: Claude's H2 splices prices across 31 roll days and bridges the
+  2014-10-03 gap (same-contract implementations also reject H2); H1 scores 1,606 of 1,926 eligible
+  development sessions.
+- The three round-2 picks are described as reproduction on one data panel, not independent
+  confirmation; the automatic reopening for Grok's round 2 was removed; the conclusion is restricted
+  to the registered rules; the holdout is "not used by SEAS-2" (SEAS-1 read overlapping hours).
+- Privacy: Grok's sized books (t_clip, zclip) and Antigravity's weighted baskets and two-wave book
+  (groups E3-E6, 0.5x-1.5x legs priced at their own size) were withheld from the public results and
+  report; Codex's flies use USD 3k per wing and 6k on the belly, the decision sizes, and stay.
+- Open: recompute Claude's H2 with same-contract marks and a break at the data gap; sample counts on
+  every row; a scheduled-session and exact-fill sensitivity; a reconciled variant ledger.
+
+## Privacy sweep prompted by both referees (2026-12-03)
+The referees found desk-cost results at non-decision order sizes in linked worker files. A scan of
+every public results file and report found and withheld: CRV-1 (Grok's round-2 table at USD 1k per
+leg and its 1k/3k comparison, Antigravity's 1k rows, size sweep and sized portfolios, Claude's
+1k/3k cost-to-gross ratios); sized or clipped rows in AUC-1, EOM-1, SEAS-1, SEAS-2 and XA-1 worker
+results; Grok's SEAS-1 z-clip desk figures. Originals are in `data/private/worker_full/`. Older
+commits still contain them (history rewrite awaits the owner). SEAS-1b's published desk figures
+were priced with each sized order at its own size; they are re-stated with each order charged the
+USD 3k cost times its weight (see the SEAS-1 HOLDOUT amendment).

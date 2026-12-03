@@ -22,9 +22,9 @@ We test whether CME Treasury futures earn predictable returns at fixed clock hou
 Globex session. A pre-registered book that holds the 10-year future (ZN) in each hour whose
 development mean is significant earns about zero after the desk's costs in 2010-2018 (−0.012 bp of
 yield a day, t −0.23) and loses in 2019-2022 (−0.227, t −3.30); an overnight-reversal rule also loses
-in validation. One hour persists before costs, the 18:00 reopen, but it is negative at the desk cost.
+in validation. Of the selected hours only the 18:00 reopen clears the same-direction screen before costs in both windows, and at the desk cost it is flat (−0.009 bp a day in development, +0.039 in validation).
 In a narrow second round, three independent researchers chose the same variant, long ZN from 18:00
-to 19:00 only after the previous session closed lower, and all three find development t of 1.41-1.50,
+to 19:00 only after the price fell during the previous session's 15:00-17:00 window, and all three find development t of 1.41-1.50,
 below the pre-registered gate of 2.5. We reject SEAS-2, keep its holdout unused, and record the
 reopen reversal as a lead for a forward test only.
 </div>
@@ -40,7 +40,7 @@ transaction costs, pre-registration. <b>JEL:</b> G12, G14.</p>
 
 <small>Click the chart for full size.</small>
 
-- **What drives it.** Some hours of the 23-hour session drift; only the 18:00 reopen repeats, and only before costs.
+- **What drives it.** Some hours of the 23-hour session drift; among the selected hours only the 18:00 reopen clears the screen in both windows, and only before costs.
 - **Long:** ZN 18:00-19:00 after the previous session sold off from 15:00 to 17:00 (a lead, not a result).
 - **Short:** in the registered hour book, the hours whose development mean was negative.
 - **Verdict.** Rejected; the reopen reversal is carried as a lead for a forward test.
@@ -81,17 +81,21 @@ reaching the holdout only if development $t \ge 2.5$ and validation net > 0.
 
 ## 4 Results
 
-<p class="tbl-caption"><b>Table 1.</b> Round 1, desk cost at USD 3k DV01 per order. Daily net basis
-points of yield (Newey-West t). Codex, Antigravity and Grok reject both hypotheses as well.</p>
+<p class="tbl-caption"><b>Table 1.</b> Round 1, desk cost at USD 3k DV01 per order unless marked
+gross. Daily basis points of yield (Newey-West t). Codex, Antigravity and Grok reject both hypotheses
+as well.</p>
 
 | Rule (Claude's study) | Development 2010-18 | Validation 2019-22 |
 |---|---:|---:|
 | H1: ZN hour book chosen on development | −0.012 (−0.23) | −0.227 (−3.30) |
 | H2: overnight reversal, 08:20-15:00 | +0.020 (0.22) | −0.178 (−1.33) |
-| 18:00-19:00 long, gross | +0.045 (2.4) | |
+| 18:00-19:00 long, gross | +0.045 (2.4) | +0.094 (3.24) |
 | 18:00-19:00 long, desk cost | −0.009 (−0.48) | +0.039 (1.36) |
 
-An independent audit reproduced every headline and found no look-ahead in the primary code.
+An independent audit reproduced every headline. It also found that Claude's H2 splices prices
+across 31 ZN roll days and bridges the 2014-10-03 data gap; same-contract implementations reject H2
+too, and a same-contract recomputation of Claude's H2 is pending. Claude's H1 scores 1,606 of 1,926
+eligible development sessions (sessions missing the first or last hour are dropped).
 
 <p class="tbl-caption"><b>Table 2.</b> Round 2: each researcher's development pick among ten declared
 reopen-hour variants, desk cost at USD 3k DV01 per order. Daily net basis points of yield (t).</p>
@@ -103,24 +107,27 @@ reopen-hour variants, desk cost at USD 3k DV01 per order. Daily net basis points
 | Codex | same | +0.016 (1.50) | +0.078 (3.80) |
 
 Grok's round 2 did not complete (its runs stopped before scoring and its usage balance then ran
-out). The gate requires development t ≥ 2.5, so no design reaches the holdout.
+out). The gate requires development t ≥ 2.5, so no design reaches the holdout. The three picks are
+the same rule on the same data panel, so their agreement shows the result reproduces; it is not three
+independent confirmations.
 
 ## 5 Robustness
 
-Under one tick plus USD 2.50 the pick loses in development (−0.056 bp a day, t −5.0) and is flat in
-validation; entering one minute later cuts the validation gain by more than half. The unconditional
+Under one tick plus USD 2.50 the pick loses in development (−0.056 bp a day, t −5.0) and is slightly
+negative in validation (−0.003, t −0.15); entering one minute later cuts the validation gain by more than half. The unconditional
 reopen hour loses in development, and the same hour after a rising close loses in both windows
 (t −2.4 and −2.0). The validation strength of the pick does not count as evidence: the condition was
 chosen after round 1 had shown validation results.
 
 ## 6 Conclusion
 
-Fixed clock-hour positions in Treasury futures do not survive the cost of trading them. The most
-robust pattern, a partial reversal of late-session selling at the evening reopen, was found
+The registered fixed clock-hour book and the overnight-reversal rule in ZN do not survive the cost of
+trading them; this does not rule out every fixed-clock trade in Treasury futures. The most robust
+pattern, a partial reversal of late-session selling at the evening reopen, was found
 independently by three researchers but rests on weak development evidence and on a validation window
-already seen. SEAS-2 is rejected and its holdout stays clean; the reopen reversal is carried as a
-lead for a new pre-registration tested forward from December 2026. If Grok's outstanding round 2
-were to pass the gate, the study would reopen for its holdout.
+already seen. SEAS-2 is rejected and its holdout was not used by SEAS-2 (SEAS-1 had already read some of the
+same US hours); the reopen reversal is carried as a lead for a new pre-registration tested forward
+from December 2026.
 
 ## Contributions and reproducibility
 

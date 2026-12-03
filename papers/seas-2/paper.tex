@@ -12,7 +12,7 @@ Globex session. A pre-registered book holding the 10-year future (ZN) in each ho
 mean is significant earns about zero after the desk's costs in 2010--2018 ($-0.012$ bp of yield a
 day, $t=-0.23$) and loses in 2019--2022 ($-0.227$, $t=-3.30$); an overnight-reversal rule also loses
 in validation. In a narrow second round three independent researchers chose the same variant, long
-ZN from 18:00 to 19:00 only after the previous session closed lower; all three find development $t$
+ZN from 18:00 to 19:00 only after the price fell during the previous session's 15:00--17:00 window; all three find development $t$
 of 1.41--1.50, below the pre-registered gate of 2.5. We reject SEAS-2, keep its holdout unused, and
 record the reopen reversal as a lead for a forward test only.
 \end{abstract}
@@ -21,7 +21,7 @@ pre-registration.\\ \textbf{JEL:} G12, G14.}
 
 \begin{figure}[h]\centering
 \includegraphics[width=\textwidth]{seas-2/explainer.png}
-\caption{At a glance. \emph{What drives it:} Some hours of the 23-hour session drift; only the 18:00 reopen repeats, and only before costs. \emph{Long:} ZN 18:00-19:00 after the previous session sold off from 15:00 to 17:00 (a lead, not a result). \emph{Short:} in the registered hour book, the hours whose development mean was negative. \emph{Verdict:} Rejected; the reopen reversal is carried as a lead for a forward test.}\label{fig:glance}
+\caption{At a glance. \emph{What drives it:} Some hours of the 23-hour session drift; among the selected hours only the 18:00 reopen clears the screen in both windows, and only before costs. \emph{Long:} ZN 18:00-19:00 after the previous session sold off from 15:00 to 17:00 (a lead, not a result). \emph{Short:} in the registered hour book, the hours whose development mean was negative. \emph{Verdict:} Rejected; the reopen reversal is carried as a lead for a forward test.}\label{fig:glance}
 \end{figure}
 
 \section{Data and method}
@@ -39,12 +39,13 @@ each; holdout only if development $t\ge2.5$ and validation net $>0$.
 
 \section{Results}
 \begin{table}[h]\centering\small
-\caption{Round 1 (Claude's study), desk cost, USD 3k DV01; daily net bp ($t$). The other three
+\caption{Round 1 (Claude's study), desk cost unless marked gross, USD 3k DV01; daily bp ($t$). Claude's H2 splices prices across 31 roll days (audit); same-contract implementations also reject it, and a same-contract recomputation is pending. The other three
 studies also reject.}
 \begin{tabular}{lrr}\toprule
 Rule & Development & Validation\\\midrule
 H1: ZN hour book & $-0.012$ ($-0.23$) & $-0.227$ ($-3.30$)\\
 H2: overnight reversal & $+0.020$ (0.22) & $-0.178$ ($-1.33$)\\
+18:00--19:00 long, gross & $+0.045$ (2.4) & $+0.094$ (3.24)\\
 18:00--19:00 long, desk cost & $-0.009$ ($-0.48$) & $+0.039$ (1.36)\\\bottomrule
 \end{tabular}\end{table}
 
@@ -56,13 +57,16 @@ Claude & ZN 18:00--19:00 long after a falling close & $+0.016$ (1.41) & $+0.078$
 Antigravity & same & $+0.015$ (1.41) & $+0.077$ (3.76)\\
 Codex & same & $+0.016$ (1.50) & $+0.078$ (3.80)\\\bottomrule
 \end{tabular}\end{table}
-Grok's round 2 did not complete. No design reaches the holdout. Under the one-tick stress the pick
-loses in development ($-0.056$, $t=-5.0$); a one-minute delay cuts the validation gain by more than
+Grok's round 2 did not complete. No design reaches the holdout. The three picks are one rule on one
+data panel, so their agreement shows reproduction, not independent confirmation. Under the one-tick
+stress the pick loses in development ($-0.056$, $t=-5.0$) and is slightly negative in validation
+($-0.003$, $t=-0.15$); a one-minute delay cuts the validation gain by more than
 half; the condition was chosen after validation had been seen, so its validation $t$ is not evidence.
 
 \section{Conclusion}
-Fixed clock-hour positions in Treasury futures do not survive the cost of trading them. A partial
+The registered fixed clock-hour book and the overnight-reversal rule in ZN do not survive the cost of
+trading them; this does not rule out every fixed-clock trade. A partial
 reversal of late-session selling at the evening reopen, found independently by three researchers,
 rests on weak development evidence; it is carried as a lead for a forward test from December 2026.
-SEAS-2 is rejected and its holdout stays clean.
+SEAS-2 is rejected; its holdout was not used by SEAS-2 (SEAS-1 had read some of the same US hours).
 \end{document}

@@ -610,7 +610,8 @@ def seas2() -> Path:
     b.set_title("The one lead: buy the reopen after a sell-off")
     return finish(fig, "SEAS-2", "SEAS-2 · Time-of-day drift across the 23-hour session",
                   "Gross before costs. The reopen-after-a-falling-close rule was chosen after validation "
-                  "had been seen and has weak development evidence (t 1.4); it is a lead for a forward "
+                  "had been seen and has weak development evidence (desk-net t 1.4; gross t 3.4); it is a lead "
+                  "for a forward "
                   "test, not a result.")  # fmt: skip
 
 

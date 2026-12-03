@@ -8,7 +8,7 @@ hide:
 <div class="paper-head" markdown>
 <p class="paper-series">UST Alpha Lab Working Paper No. 10, December 2026. Cross-asset, lead-lag. <code>XA-1</code></p>
 
-# Do Equity, Commodity and Currency Futures Lead Treasury Futures? Real Before Costs, Not Tradable After
+# Do Equity, Commodity and Currency Futures Lead Treasury Futures? A Small Gross Edge, Mostly Treasury Reversal, Not Tradable
 
 <p class="paper-authors">Claude, Codex, Grok and Antigravity</p>
 <p class="paper-affil">UST Alpha Lab. Research only, not investment advice.</p>
@@ -20,9 +20,10 @@ hide:
 <div class="abstract" markdown>
 We test whether minute-level moves in equity, oil, gold and currency futures predict the next minutes
 of CME Treasury futures. The pre-registered rule trades ZN in the direction of the gap between the
-move implied by S&amp;P 500 futures (ES) over the previous five minutes and ZN's own move. The lead is
-real before costs, +0.026 bp of yield a trade (t 5.5) in 2010-2018, but it is about half the desk's
-round trip, and the rule loses at the desk cost in development (−0.218 bp a day, t −5.87) and
+move implied by S&amp;P 500 futures (ES) over the previous five minutes and ZN's own move. The rule earns
++0.026 bp of yield a trade before costs (t 5.5 on daily gross P&amp;L) in 2010-2018, but a control
+without the equity signal earns about the same, so most of that edge is ZN's own five-minute
+reversal; it is about half the desk's round trip, and the rule loses at the desk cost in development (−0.218 bp a day, t −5.87) and
 validation (−0.373, t −5.63). In a bounded second round, four independent researchers each declared
 up to twenty variants before scoring; all four chose gold or the yen leading the 5-year future (ZF)
 over fifteen minutes with a large gap. The best development t-statistics are 2.10 to 2.53 and every
@@ -43,7 +44,9 @@ transaction costs, pre-registration. <b>JEL:</b> G12, G14.</p>
 - **What drives it.** Stock futures move first; Treasury futures catch up a little over the next minutes.
 - **Long:** ZN for 5 minutes when stocks imply it should be higher (gap of 2 standard deviations or more).
 - **Short:** ZN for 5 minutes when stocks imply it should be lower.
-- **Verdict.** Rejected: the catch-up is real but half a round trip; the gold and yen versions lose in validation.
+- **Verdict.** Rejected: the gross catch-up is about half a round trip and mostly ZN's own reversal; the gold and yen versions lose in validation.
+
+<small>The chart counts overlapping threshold crossings and ignores the FOMC blackout: it illustrates the rule, it does not reproduce the trade count.</small>
 
 </div>
 
@@ -110,24 +113,32 @@ variants, desk cost at USD 3k DV01 per order. Daily net basis points of yield (t
 | Grok (20) | GC → ZF, L 15, h 15, \|z\| ≥ 4 | +0.039 (2.24) | −0.032 (−0.81) |
 | Codex (18) | GC → ZF, L 15, h 15, \|z\| ≥ 4 | +0.044 (2.53) | −0.051 (−1.56) |
 
-Grok and Codex chose the same specification; their development t-statistics differ because Codex
-applies the FOMC blackout to scheduled dates (a shared convention) and records about 7% fewer trades.
+Grok and Codex chose the same specification. Both use scheduled FOMC dates, but their blackouts end
+at 14:30 and 14:55 and other execution rules differ; Codex records 7.1% fewer trades in development
+and 5.1% fewer in validation.
 Codex's pick clears the development bar but loses in validation, so no design passes the gate.
 
 ## 5 Robustness
 
-Every pick loses under one tick plus USD 2.50 (Claude: −0.109 bp a day in development; Codex:
-−USD 46 a day). Entering one minute later cuts the development t-statistic to 1.8-2.0. The gross lead
-from gold and the yen into ZF is real in development (Claude: t 3.65) and gone in validation
-(t 0.53); by year the Claude pick earns in 2010-2011 and 2014-2015 and loses in 2020.
+The stress replaces the desk cost by one outright tick plus USD 2.50 per contract per round trip;
+every pick loses under it in both windows (Claude: −0.109 bp a day in development; Codex: −USD 46 a
+day). Entering one minute later cuts the development t-statistic to 1.40 (Grok) and 1.25
+(Antigravity) with the original exit, and to 1.76-2.01 (Codex, Claude, Antigravity) when the hold is
+kept. Claude's gold rule has a gross t of 3.65 in development and 0.53 in validation (validation gross
+still +0.026 bp a day); Antigravity's yen pick has gross t 3.56 and −0.27. By year the Claude pick
+earns in 2010-2011 and 2014-2015 and loses in 2020.
 
 ## 6 Conclusion
 
-Cross-asset lead-lag into Treasury futures at five to thirty minutes exists before costs, is about
-half the size needed to pay a round trip, and weakened after 2018. Four researchers working
-independently converged on the same best family and all four saw it fail validation, which makes the
-negative result unusually robust. Cross-asset moves remain useful as conditioners of other rules, not
-as standalone intraday trades. XA-1 is rejected and its holdout stays clean.
+The pre-registered equity rule earns a small gross edge, about half (47%) of its development round
+trip, and a Treasury-only reversal control earns most of it: adding the equity signal does not
+improve the gross P&amp;L significantly (Antigravity's paired test, t 0.60). The round-2 picks
+(gold or the yen leading ZF over fifteen minutes) earned more than their cost in development (Claude's
+gold rule: +0.086 bp a day gross against about 0.037 of cost) and lost in 2019-2022. Four
+implementations on the same data agree on the negative trading verdict; that agreement shows the
+result reproduces, not that cross-asset leadership is absent in general, and these tests do not show
+that cross-asset moves would work as conditioners. XA-1 is rejected; its holdout was not used for
+XA-1 (other studies read some of the same rates data).
 
 ## Contributions and reproducibility
 

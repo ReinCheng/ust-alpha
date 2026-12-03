@@ -204,17 +204,13 @@ Recognizing that H1's primary defect in development was paying `4.83` separate r
 - **Wave 1 (Asia Long, `18:30 -> 00:00` NY)**: Equal-DV01 `ZB+UB` (100% `ZB` if `UB` has no bar at/before `18:30`), base weight `1.5x` when equal-weighted `CORE4` (`ZF, ZN, ZB, UB`) prior-session `15:00->15:00` return is negative and `0.5x` otherwise, multiplied by causal 60-day volatility-parity leg weight (clipped `[0.5, 1.5]`).
 - **Wave 2 (Europe Short, `00:00 -> 08:00` NY)**: Equal-DV01 `ZF+ZN`, base weight `-1.0x` when the 5-minute-gapped `CORE4` Asia return (`18:30->23:55`) is positive and flat otherwise, multiplied by causal 60-day volatility-parity leg weight.
 
-| Exploratory best (`E5_2W_ZBUB_volpar_soft_ZFZN_hard`) | Days | Leg-trades/d | Gross bp/d (t; SR) | Desk net bp/d (t; SR) | Desk USD/d (3k) | Stress bp/d (t; SR) | DSR (105 trials) |
-|---|---:|---:|---|---|---:|---|---:|
-| **Development** (2010–2018) | 1,926 | 2.93 | +0.4245 (+7.93; +2.85) | **+0.3663 (+6.87; +2.47)** | **+1,099** | **+0.1493 (+2.84; +1.02)** | **0.970** |
-| **Validation** (2019–2022) | 991 | 3.02 | +0.0883 (+1.12; +0.53) | **+0.0320 (+0.41; +0.19)** | **+96** | **−0.1600 (−2.05; −0.98)** | **0.006** |
-
-- **Concentration**: Development is genuinely broad (`9/9` positive years `2010..2018`; 5% winsorised mean `+0.3127 bp/day, t = +8.22`; excluding Brexit `2016-06-24` `+44.99 bp` yields `+0.3431 bp/day, t = +7.14`, LOO t `[6.74, 7.14]`). Validation collapses completely without a single COVID panic day (`2020-03-16`, `+23.30 bp`): mean without it is `+0.0085 bp/day (t = +0.11)`, 5% winsorised mean is **`-0.0055 bp/day (t = -0.10)`**, median `-0.2242 bp/day`, LOO t `[0.11, 0.75]`.
-- **Validation by year (desk net)**: `2019 -0.048 (SR -0.40)`, `2020 +0.377 (SR +1.97)`, `2021 -0.003 (SR -0.03)`, `2022 -0.191 (SR -0.92)`.
-- **Leg attribution**: Both legs decayed sharply out of sample — Asia (`ZB+UB`) fell from `+0.2457 bp/day (t +6.01, SR +2.15)` in development to `+0.0414 (t +0.62, SR +0.29; stress -0.0742)` in validation; Europe (`ZF+ZN`) fell from `+0.1206 bp/day (t +4.14, SR +1.51)` to **`-0.0095 bp/day (t -0.21, SR -0.11; stress -0.0858)`**.
-- **Exact-minute sensitivity**: Validation desk net `+0.0675 bp/day (t = +1.03, SR +0.49)`, stress `-0.0651 (t = -1.01)`.
-- **Decision-size USD P&L (USD 3k DV01 per order)**: `+$1,099/day (SR +2.47)` in development and `+$96/day (SR +0.19)` in validation (multi-size sensitivity is stored only in `desk_view_private.json`).
-- **Broader top-15 fragility**: Every one of the top 15 development variants (`SR +2.02` to `+2.47`) dropped to validation `SR <= +0.19` and turned negative at one-tick stress (`-0.11` to `-0.43 bp/day`).
+The selected book weights its legs (0.5x to 1.5x, volatility-parity), so its orders are not all
+at the decision size, USD 3k DV01. Its desk-cost results, by-year desk figures and leg attribution
+are kept private (withheld 2026-12-03 after peer review): results of sized orders reveal the desk's
+private cost curve. Before costs it earned +0.4245 bp a day in development (t +7.93) and +0.0883 in
+validation (t +1.12); at one tick plus USD 2.50 per contract it earned +0.1493 (t +2.84) and
+−0.1600 (t −2.05). Every one of the top 15 development variants turned negative at the one-tick
+stress in validation.
 
 ### Diagnosis and what we would change
 
