@@ -1,9 +1,10 @@
 # Portfolio: combining signals
 
 !!! info "Status"
-    No signal has passed the gates yet, so there is nothing to combine. This page describes the
-    method fixed in advance (from the `ust-portfolio-optimizer` skill); the combined backtest appears
-    here once at least two signals are validated.
+    One signal is validated (FOMC-1) and three are on watch (EOM-1, OFI-1b, AUC-1); their combined
+    holdout arithmetic is on the [Findings](../findings.md) page. This page describes the method fixed
+    in advance (from the `ust-portfolio-optimizer` skill); the combined backtest (COMBO-1) appears
+    here once it is run.
 
 ## From signals to positions
 
@@ -39,4 +40,4 @@ flowchart LR
 
 ## Combined backtest
 
-*Pending: appears when two or more signals are validated.*
+*Pending: COMBO-1.*

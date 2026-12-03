@@ -85,6 +85,61 @@ def assemble() -> tuple[list[str], list[str], list[str]]:
     return done, stale, todo
 
 
+GEN_LABELS = {
+    "<span>working papers</span>": "<span>篇工作论文</span>",
+    "<span>validated</span>": "<span>已验证</span>",
+    "<span>on watch</span>": "<span>观察中</span>",
+    "<span>rejected, kept on record</span>": "<span>否决（保留记录）</span>",
+    "<span>trials logged, failures included</span>": "<span>次试验已记录（含失败）</span>",
+    "<span>sourced ideas in the library</span>": "<span>个有出处的想法</span>",
+    'class="badge validated">validated<': 'class="badge validated">已验证<',
+    'class="badge watch">watch<': 'class="badge watch">观察<',
+    'class="badge rejected">rejected<': 'class="badge rejected">否决<',
+    ">Read</a>": ">阅读</a>",
+    ">Notebook</a>": ">笔记本</a>",
+    "Follow-up: ": "后续研究：",
+    ". Book ": "。策略簿 ",
+    "| Signal | Book | Status | Net per event | t | Events | Holdout | Updated |": "| 信号 | 策略簿 | 判定 | 每次净收益 | t | 次数 | 留出样本 | 更新 |",
+    "*Site built ": "*网站构建于 ",
+}
+
+
+def registry_text() -> dict[str, tuple[str, str]]:
+    """id -> (English title, English summary) from the registry (regex: runs on python 3.9)."""
+    out: dict[str, tuple[str, str]] = {}
+    text = (REPO / "research" / "signals" / "registry.toml").read_text()
+    for block in text.split("[[signal]]")[1:]:
+        f = dict(re.findall(r'^(\w+) = "(.*)"$', block, re.MULTILINE))
+        if "id" in f:
+            out[f["id"]] = (f.get("title", ""), f.get("summary", "").replace('\\"', '"'))
+    return out
+
+
+def localise_generated() -> None:
+    """Chinese titles, summaries and labels in the generated snippets."""
+    zh = {}
+    tsv = ZH / "signals_zh.tsv"
+    if tsv.is_file():
+        for line in tsv.read_text().splitlines():
+            parts = line.split("\t")
+            if len(parts) == 3 and not line.startswith("#"):
+                zh[parts[0]] = (parts[1], parts[2])
+    reg = registry_text()
+    labels = {**dict(nav_labels().items()), **GEN_LABELS}
+    for gen in (OUT / "_gen").glob("*.md"):
+        text = gen.read_text()
+        for sid, (title_en, summary_en) in reg.items():
+            if sid in zh:
+                title_zh, summary_zh = zh[sid]
+                text = text.replace(f">{title_en}<", f">{title_zh}<")
+                text = text.replace(f"[{title_en}]", f"[{title_zh}]")
+                text = text.replace(summary_en.replace("'", "&#x27;"), summary_zh)
+                text = text.replace(summary_en, summary_zh)
+        for en, cn in sorted(labels.items(), key=lambda kv: -len(kv[0])):
+            text = text.replace(en, cn)
+        gen.write_text(text)
+
+
 def nav_labels() -> dict[str, str]:
     """English nav label -> Chinese label, from website_zh/nav.tsv."""
     tsv = ZH / "nav.tsv"
@@ -133,6 +188,7 @@ def write_config() -> None:
 def main() -> int:
     """Assemble, write the config and report."""
     done, stale, todo = assemble()
+    localise_generated()
     write_config()
     print(f"zh: {len(done)} translated ({len(stale)} stale), {len(todo)} English fallback")
     for s in stale:
