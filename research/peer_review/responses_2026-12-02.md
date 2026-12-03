@@ -170,9 +170,9 @@ files; no verdict changed.
   from the public results; Grok's "sized" rows charge the USD 3k cost per unit of weight (linear), so
   they carried no new information, but are withheld too for a uniform rule; Grok's "cap" is a signal
   weight cap, not the desk's size cap.
-- Open: a timing comparison under common blackout, fill and exit rules; a reconciled trial ledger with
-  across-round adjustment (Codex's within-round Holm p 0.103, across rounds 1.00); Claude's H1 stress
-  row.
+- Closed 2026-12-03 (Codex, `research/peer_review/recompute/`): the common-timing comparison (all four
+  picks lose in validation), H1's stress row (−1.53 / −1.82 bp a day) and the reconciled trial ledger
+  (best development cell Holm p 1.00 across rounds; deflated Sharpe about zero).
 
 ## SEAS-2 → revised
 - Abstract and glance: the reopen hour is flat at the desk cost (−0.009 / +0.039), not negative; among
@@ -190,8 +190,12 @@ files; no verdict changed.
 - Privacy: Grok's sized books (t_clip, zclip) and Antigravity's weighted baskets and two-wave book
   (groups E3-E6, 0.5x-1.5x legs priced at their own size) were withheld from the public results and
   report; Codex's flies use USD 3k per wing and 6k on the belly, the decision sizes, and stay.
-- Open: recompute Claude's H2 with same-contract marks and a break at the data gap; sample counts on
-  every row; a scheduled-session and exact-fill sensitivity; a reconciled variant ledger.
+- Closed 2026-12-03 (Codex, `research/peer_review/recompute/`): same-contract H2 (+0.016, t 0.17;
+  −0.182, t −1.35), eligible/scored/traded counts for every table row, the exact-fill and
+  scheduled-session sensitivities of the reopen pick (unchanged), and the reconciled ledger. The ledger
+  surfaces one lead: Antigravity's round-1 exploratory ZB book of 6-hour blocks (development t 4.0-4.9,
+  validation +0.03 to +0.10 bp a day, Holm p 0.003 within the ledger but with its block signs chosen on
+  development); it was never a declared round-2 candidate and is assessed separately.
 
 ## Privacy sweep prompted by both referees (2026-12-03)
 The referees found desk-cost results at non-decision order sizes in linked worker files. A scan of

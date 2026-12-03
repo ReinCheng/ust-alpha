@@ -124,7 +124,11 @@ The stress replaces the desk cost by one outright tick plus USD 2.50 per contrac
 every pick loses under it in both windows (Claude: −0.109 bp a day in development; Codex: −USD 46 a
 day). Entering one minute later cuts the development t-statistic to 1.40 (Grok) and 1.25
 (Antigravity) with the original exit, and to 1.76-2.01 (Codex, Claude, Antigravity) when the hold is
-kept. Claude's gold rule has a gross t of 3.65 in development and 0.53 in validation (validation gross
+kept. Re-run under one common timing rule (13:59-14:30 FOMC blackout, entry at the next minute's open,
+exit h minutes later, nothing past 15:00), all four picks again lose in validation at the desk cost
+(−0.041 to −0.063 bp a day), and H1 at the stress loses −1.53 bp a day in development and −1.82 in
+validation (`research/peer_review/recompute/`). Claude's gold rule has a gross t of 3.65 in
+development and 0.53 in validation (validation gross
 still +0.026 bp a day); Antigravity's yen pick has gross t 3.56 and −0.27. By year the Claude pick
 earns in 2010-2011 and 2014-2015 and loses in 2020.
 

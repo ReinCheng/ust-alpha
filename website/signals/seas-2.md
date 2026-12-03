@@ -94,7 +94,8 @@ as well.</p>
 
 An independent audit reproduced every headline. It also found that Claude's H2 splices prices
 across 31 ZN roll days and bridges the 2014-10-03 data gap; same-contract implementations reject H2
-too, and a same-contract recomputation of Claude's H2 is pending. Claude's H1 scores 1,606 of 1,926
+too, and a same-contract recomputation (Codex, `research/peer_review/recompute/`) gives +0.016 bp a
+day in development (t 0.17) and −0.182 in validation (t −1.35), so the verdict is unchanged. Claude's H1 scores 1,606 of 1,926
 eligible development sessions (sessions missing the first or last hour are dropped).
 
 <p class="tbl-caption"><b>Table 2.</b> Round 2: each researcher's development pick among ten declared
