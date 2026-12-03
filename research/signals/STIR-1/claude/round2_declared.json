@@ -1,0 +1,24 @@
+{
+ "study": "STIR-1 round 2 (Claude)",
+ "declared": "2026-12-03, before any variant was scored",
+ "evidence_for_spread_cost": "CME SR1-ZQ intercommodity spread instruments (e.g. SR1U9-ZQU9) are in the instrument definitions from 2018 with min_price_increment 0.25 (bp of the spread) at every first-seen date 2018-2026, and 2-7% of their daily settlements sit on quarter-bp values in every year 2018-2026.",
+ "costs": {
+  "legs": "one tick of each leg + USD 2.50 per contract per leg (0.62 bp); stress 1.5 ticks per leg (0.87 bp)",
+  "spread_order": "one spread tick (0.25 bp) + USD 2.50 per contract per leg (0.12 bp) = 0.37 bp per round trip; stress 1.5 spread ticks + fees = 0.495 bp"
+ },
+ "selection": "highest development NW t among variants with at least 12 development trades; report on validation and at the stress",
+ "gate": "development mean net > 0 and NW t >= 1.0, validation mean net > 0, development stress net > 0",
+ "variants": [
+  {"id": "V01", "hyp": "H1", "ahead": 1, "months": "all", "condition": "none", "cost": "spread_order"},
+  {"id": "V02", "hyp": "H1", "ahead": 1, "months": "quarter_end", "condition": "none", "cost": "spread_order"},
+  {"id": "V03", "hyp": "H1", "ahead": 1, "months": "quarter_end", "condition": "rrp_below_100bn", "cost": "spread_order"},
+  {"id": "V04", "hyp": "H2", "k_min": 1, "entry_bd_before": 5, "exit_bd": 2, "condition": "none", "cost": "spread_order"},
+  {"id": "V05", "hyp": "H2", "k_min": 1, "entry_bd_before": 5, "exit_bd": 2, "condition": "rrp_below_100bn", "cost": "spread_order"},
+  {"id": "V06", "hyp": "H3", "entry_bd_before": 5, "exit_bd_after": 1, "condition": "none", "cost": "spread_order"},
+  {"id": "V07", "hyp": "H3", "entry_bd_before": 5, "exit_bd_after": 1, "condition": "rrp_below_100bn", "cost": "spread_order"},
+  {"id": "V08", "hyp": "H3", "entry_bd_before": 3, "exit_bd_after": 1, "condition": "rrp_below_100bn", "cost": "spread_order"},
+  {"id": "V09", "hyp": "H3", "entry_bd_before": 10, "exit_bd_after": 1, "condition": "rrp_below_100bn", "cost": "spread_order"},
+  {"id": "V10", "hyp": "H3", "entry_bd_before": 5, "exit_bd_after": 3, "condition": "rrp_below_100bn", "cost": "spread_order"}
+ ],
+ "notes": "rrp_below_100bn uses the RRP balance of the last business day before entry. Windows and C1 as in README Amendments 1-3. Positions: H1 long the spread, H2 and H3 short, as registered."
+}
