@@ -17,8 +17,8 @@ in every structure); two legs of desk cost are about twice the edge.
 ## 2. What each study found (the leads for round 2)
 
 - **Claude**: the strongest fades are long-lookback ones (L 180): 2s5s10s fly to 15:00 (gross +0.21 /
-  +0.09 bp a trade), 5s30s h 60 (+0.08 / +0.12), 2s5s h 60 (+0.09 / +0.08). The desk cost per unit
-  falls with smaller orders; 5s30s and 2s5s clear it at USD 1k per leg. Skipping 13:59-14:30 on FOMC
+  +0.09 bp a trade), 5s30s h 60 (+0.08 / +0.12), 2s5s h 60 (+0.09 / +0.08). (Comparisons at other order
+  sizes are private, withheld 2026-12-03.) Skipping 13:59-14:30 on FOMC
   days matters (H1 −0.071 with, −0.055 without): FOMC afternoons are where the fade loses most.
 - **Codex**: 4,847 exploratory trials; best a long-UB/short-TN fade on 08:30 release mornings, held to
   15:00, sized by signal strength: Sharpe 1.49 development, −0.96 validation. Exact-minute marks cut

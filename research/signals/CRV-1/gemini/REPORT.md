@@ -13,7 +13,7 @@ Script [`study.py`](study.py) (recomputes every pre-registered, exploratory, and
 - **Convention C3 (desk cost & 1-tick stress)**: Every headline reports both the size-dependent per-leg desk cost (each leg at its own DV01) and the one-tick + USD 2.50/contract round-trip stress across every leg.
 - **Convention C4 (Holm & full-trial deflated Sharpe)**: Retained joint 257-test Holm (`one-sided` for the 252 strategy cells, `two-sided` for the 5 H1 conditioners) and updated Bailey & López de Prado (2014) deflated Sharpe to include H1, all 252 family cells, all 3,106 Round 1 exploratory trials, and all 20 Round 2 CRV-1b declared variants (`3,379` cumulative strategy trials; `3,385` total tests including placebo and 5 conditioners), alongside DSR within the 20-variant CRV-1b family.
 - **Follow-up CRV-1b (Part B)**: Pre-declared exactly `20` variants (`V01`–`V20`) and a deterministic development-only selection rule into `results.json` **before** running any CRV-1b backtest. Extended the causal self-check (`crv1b_ols_pca_volfloor_strict_unchanged: true`) to verify causal rolling OLS-fly weights, beta-hedged curve weights, PCA curvature weights, `max(sd_20, sd_126)` vol-floor normalization, and strict cross-day non-overlap for `to_next15`.
-- **Desk-view cleanup**: Restricted the Round 1 `desk_view` size sweep to `1k`–`5k` DV01/leg (where Sharpe already turns negative by `4k`) so no cost-model size boundary is ever referenced or exposed.
+- **Desk-view cleanup**: Desk views at sizes other than USD 3k DV01 per leg are kept private (withheld 2026-12-03).
 
 ### 2. Part A: H1 results per window (C1–C4 applied) and kill verdicts
 
@@ -46,14 +46,18 @@ Script [`study.py`](study.py) (recomputes every pre-registered, exploratory, and
 
 #### Declared 20 variants (recorded in `results.json` before execution; development results only)
 
-| ID | Variant Spec | Dev Trades (per d) | Dev Net bp/d | Dev USD/d | Dev NW `t` | Dev SR | Dev 1-tick bp/d | Dev `+1m` NW `t` | Qualifies? |
-|---|---|---:|---:|---:|---:|---:|---:|---:|---|
+The specifications are in `results.json`; their desk-cost results at USD 1k per wing are private.
 
-*Key Round 2 structural findings on development*:
-1. **Minimum-variance OLS/PCA hedges amplify 1-minute bar-boundary bounce**: across every OLS/PCA/beta-hedged variant (`V01`, `V03`–`V05`, `V12`–`V17`, `V20`), shrinking the fundamental variance of the residual made asynchronous-print / bid-ask noise a much larger share of `sd_20`, so a `+1m` entry delay erased most or all of their development edge (`V17` fell from `t = +2.03` to `+0.49`; `V01` from `+1.62` to `+0.53`; `V14` from `+0.91` to `-0.44`). Fixed-DV01 curvature (`V18`, `V19`) avoided this trap, retaining `89.4%` (`V18`) and `83.6%` (`V19`) of base NW `t` at `+1m`.
-2. **Overnight holds (`to_next15`, `V09`–`V11`) lose on development** (`t = -0.27` to `-1.20`) once strict cross-day non-overlap is enforced: overnight macro repricing swamps intraday flow reversion.
-3. **Skipping leg-tenor auction days (`V15` vs `V14`) slightly reduces edge** (`t = +0.71` vs `+0.91`), consistent with auction concessions being supply-driven flow dislocations rather than policy news.
-4. **Vol-floor normalization (`V19`) was the strongest development signal** (`t = +3.63`, `+1m t = +3.03`, 1-tick stress nearly flat at `-0.019` bp/d), failing only the pre-declared `>= 0.15` trades/day activity floor (`0.122`/d); we strictly keep our pre-declared selection rule and advance **`V18`**.
+*Key Round 2 structural findings on development* (all twenty variants run at USD 1k per wing, a
+non-decision size; their desk-cost numbers are kept private, withheld 2026-12-03):
+1. **Minimum-variance OLS/PCA hedges amplify 1-minute bar-boundary bounce**: in every OLS-, PCA- or
+   beta-hedged variant a one-minute entry delay erased most or all of the development edge; the
+   fixed-DV01 curvature variants (`V18`, `V19`) kept most of it.
+2. **Overnight holds (`to_next15`, `V09`–`V11`) lose on development** once strict cross-day
+   non-overlap is enforced.
+3. **Skipping leg-tenor auction days (`V15` vs `V14`) slightly reduces the edge.**
+4. **Vol-floor normalization (`V19`) was the strongest development signal** but failed the
+   pre-declared activity floor (0.15 trades a day); the pre-declared rule advances **`V18`**.
 
 #### CRV-1b (`V18`) results
 
@@ -114,7 +118,7 @@ The pre-registration noted weak prior evidence and flagged naive intraday curve/
 
 - **Desk view (cells positive in BOTH development and validation)**:
   - Exactly **1 of 252 cells** is positive in both windows: `5s30s | L=180 | h=to_1500 | |z|>=2.5 | fade` — dev `+0.0018` bp/d (`NW t = +0.10`, `SR = +0.03`), val `+0.0034` bp/d (`NW t = +0.08`, `SR = +0.04`), `holm_p = 1.000`.
-  - Annualized Sharpe by leg size (`1k`–`5k` DV01/leg; turns negative at `4k` in dev and `5k` in val):
+  - Its desk view at other leg sizes is kept private.
   - Economically negligible noise.
 
 - **Conditioners on H1 (development, daily net bp, two-sided Welch `t`, joint 257-test Holm)**:
@@ -154,10 +158,9 @@ Selected strictly on development (`2010-06-08`..`2018-12-31`), counted in full (
 
 | Round 1 Exploratory Winner (dev-selected) | Dev trades (per d) | Dev net USD/d (`t`; SR) | Val trades (per d) | Val net USD/d (`t`; SR) | Val gross SR | Val 1-tick SR | +1m Val SR | DSR (all / exp var) |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
-| **Best single (`1k`)**: `ZB_UB \| mday \| z_tod \| 08:35-13:00 \| bls_only \| to_1500 \| thr=2.0 \| fade \| unit` | 157 (0.07) | +18 (+4.26; +1.54) | 64 (0.06) | **-1 (-0.04; -0.02)** | +0.10 | -0.54 | -0.04 | 0.00 / 0.00 |
-| **Best single (`3k`)**: same rule at `3k`/leg | 157 (0.07) | +49 (+3.85; +1.39) | 64 (0.06) | **-7 (-0.17; -0.09)** | +0.10 | -0.54 | -0.09 | 0.00 / 0.00 |
-| **Best portfolio (`1k`)**: `Port3_CurvRV \| mday \| z_pool \| 08:35-14:55 \| ex_fomc \| to_1500 \| thr=2.5 \| scaled` | 781 (0.36) | +93 (+4.24; +1.55) | 363 (0.36) | **+28 (+0.42; +0.27)** | +0.72 | -1.52 | +0.29 | 0.00 / 0.00 |
-| **Best portfolio (`3k`)**: `Port4_CurvSlope \| mday \| z_tod \| 08:35-10:30 \| ex_fomc \| to_1500 \| thr=2.5 \| scaled` | 872 (0.41) | +383 (+3.68; +1.28) | 397 (0.40) | **-128 (-0.63; -0.27)** | +0.20 | -1.47 | -0.23 | 0.00 / 0.00 |
+| **Best single (`3k`)**: `ZB_UB \| mday \| z_tod \| 08:35-13:00 \| bls_only \| to_1500 \| thr=2.0 \| fade \| unit` at `3k`/leg | 157 (0.07) | +49 (+3.85; +1.39) | 64 (0.06) | **-7 (-0.17; -0.09)** | +0.10 | -0.54 | -0.09 | 0.00 / 0.00 |
+
+The same rule at USD 1k per leg and the two curvature portfolios (sized orders, one at USD 1k per leg) are kept private: results of one rule at two order sizes reveal the desk's cost curve (withheld 2026-12-03).
 
 ## (g) Plain-language explanation
 
