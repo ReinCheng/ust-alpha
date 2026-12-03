@@ -113,3 +113,11 @@ validation = ["2019-01-01", "2023-03-17"]    # still inside the paper's sample
 holdout = ["2023-03-20", "2026-11-20"]       # after the paper's sample; bars from 2023-03-18 removed from the extract
 # ZN 15:00 prices of some 2023-2026 days were read by the EOM-1, FOMC-1 and SEAS-1 holdout runs; no
 # rebalancing signal or equity-conditioned statistic was computed. ES bars of 2023-2026 were never read.
+
+[att1]
+declared = "2026-12-03"
+development = ["2010-06-07", "2018-12-31"]
+validation = ["2019-01-01", "2023-12-31"]
+holdout = ["2024-01-01", "2025-07-31"]       # the 08:30 holdout declared for GK-112 ([gk112]), never run
+# GK-112's extract removed only 08:25-09:05 of 2024-01..2025-07; other holdout runs read some 2024-2025
+# prices (EOM-1, FOMC-1, SEAS-1, AUC-1b, REF-1 days); no post-release multi-day statistic was computed.
