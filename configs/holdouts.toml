@@ -128,3 +128,11 @@ development = ["2010-07-01", "2018-12-31"]   # month-ends (entry month)
 validation = ["2019-01-01", "2022-12-31"]
 holdout = ["2023-01-01", "2026-10-31"]       # option rows and futures bars after 2022-12-31 removed (one exit price kept)
 # EOM-1's holdout read ZN 15:00 month-end prices 2022-07..2026-10; no option-conditioned statistic was computed.
+
+[carry1]
+declared = "2026-12-03"
+development = ["2010-06-07", "2018-12-31"]
+validation = ["2019-01-01", "2022-12-31"]
+holdout = ["2023-01-01", "2026-11-20"]
+# Same window as CRV-1, which never ran it. Earlier holdout runs read some 2023-2026 single-contract
+# ZN prices; no curve-carry or 2s10s statistic of 2023-2026 was ever computed.
