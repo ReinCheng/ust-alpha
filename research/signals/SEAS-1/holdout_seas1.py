@@ -80,7 +80,19 @@ def zsize(sig: pd.Series) -> pd.Series:
 
 
 def net(pos: pd.Series, gross: pd.Series, dc: desk_cost.DeskCost, k: float = UNIT_K) -> pd.Series:
-    """Net yield bp per unit (USD k DV01) with the desk's size-dependent cost per order."""
+    """Net yield bp per unit (USD k DV01), each order at the decision-size cost times its weight.
+
+    Public convention since 2026-12-03 (HOLDOUT.md amendment): a size-dependent charge for sized
+    orders would publish the cost at sizes other than USD 3k; that view is kept in the private
+    file (``net_size_dependent``).
+    """
+    return pos * gross - 2.0 * pos.abs() * dc.order_cost_bp(k)
+
+
+def net_size_dependent(
+    pos: pd.Series, gross: pd.Series, dc: desk_cost.DeskCost, k: float = UNIT_K
+) -> pd.Series:
+    """The plan's convention (private): each order at its own size."""
     order = pos.abs().map(lambda a: dc.order_cost_bp(k * a, extrapolate=True) if a > 0 else 0.0)
     return pos * gross - 2.0 * pos.abs() * order
 
@@ -130,7 +142,7 @@ def desk_view(pos: pd.Series, g: pd.Series, dc: desk_cost.DeskCost) -> list[dict
     """Mean USD per day and annual Sharpe at several unit sizes (USD k DV01)."""
     rows = []
     for k in (1, 2, 3, 5, 8, 10, 15, 20):
-        usd = net(pos, g, dc, float(k)) * 1000 * k
+        usd = net_size_dependent(pos, g, dc, float(k)) * 1000 * k
         sd = float(usd.std(ddof=1))
         rows.append({"unit_k": k, "usd_per_day": float(usd.mean()),
                      "sharpe": float(usd.mean() / sd * math.sqrt(252)) if sd > 0 else math.nan,
@@ -177,6 +189,10 @@ def main() -> int:
         if not name.endswith("|stress"):
             root = "TN" if "TN" in name else "ZN" if "ZN" in name else "UB"
             private[name] = desk_view(part(pos, win), part(g, win), cost[root])
+            sd = net_size_dependent(pos, g, cost[root])
+            private[f"{name}|size_dependent"] = {
+                w: st.summary(part(sd, w)) for w in ("development", "validation", "holdout")
+            }
         rr[name] = e
     res["rules"] = rr
     h = rr["SEAS-1b"]["holdout"]  # type: ignore[index]

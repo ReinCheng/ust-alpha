@@ -39,3 +39,15 @@ Codex's 16 variants had no volatility sizing; its pick is reported below. The me
 5. H1 (ZN, sign, 14:30 → 15:00; already rejected) for context.
 6. Concentration lines, by year, the one-tick stress, the 11:00 → 11:30 placebo on UB.
 7. Desk view: net P&L and Sharpe at USD 1k-20k DV01 per order, and the max-P&L size.
+
+## Amendment (2026-12-03, after the run; verdict unchanged)
+
+The published desk-cost figures of the sized rule (SEAS-1b and its variants) priced each order at
+its own size (USD 0-6k DV01 for weights 0-2). Results of one rule at several order sizes reveal the
+desk's private cost curve, so the public figures are restated with each order charged the cost of a
+USD 3k order times its weight (`holdout_seas1.py` `net`, rerun 2026-12-03 on the same data and
+positions; the size-dependent figures stay in `data/private/desk_view/holdout_seas1.json`). SEAS-1b:
+development +0.069 bp a day (t 3.37), validation +0.048 (t 1.15), holdout −0.034 (t −1.62; was
+−0.037, t −1.76). Unit-size rules (H1, the Codex pick, SEAS-1c, the placebo) are unchanged. The
+Amendment-2 gate was passed under both conventions, and the holdout verdict (reject) is the same.
+Item 7 above (desk views by size) is private.

@@ -26,9 +26,9 @@ on CME contracts: trade the sign of the move from the previous 15:00 to 14:30, a
 15:00. On the 10-year note the gross Sharpe is about 1 over 2010–2022, but the desk's cost at
 USD 3k DV01 per order leaves +0.009 basis points of yield a day in 2010–2018 (t = 0.42). That
 rule fails its development bar and is rejected before the holdout. The best follow-up, an Ultra
-bond position sized by the strength of the same signal, earns +0.065 a day in development
-(t = 3.21) and +0.044 in 2019–2022, then −0.037 a day in 2023–2026 (t = −1.76), about −USD 111 a
-day. The holdout loss is broad: the 5 percent winsorised mean is −0.034 (t = −2.8). We reject
+bond position sized by the strength of the same signal, earns +0.069 a day in development
+(t = 3.37) and +0.048 in 2019–2022, then −0.034 a day in 2023–2026 (t = −1.62), about −USD 102 a
+day. The holdout loss is broad: the 5 percent winsorised mean is −0.031 (t = −2.5). We reject
 the signal.
 </div>
 
@@ -125,8 +125,9 @@ holdout that is reached, reject if net is not positive, *validated* if t ≥ 1.5
 
 ## 4 Results
 
-<p class="tbl-caption"><b>Table 1.</b> Desk-cost view per unit of USD 3k DV01 (a sized rule's
-weight scales the order, and its cost is taken at that order size). Basis points of yield per
+<p class="tbl-caption"><b>Table 1.</b> Desk-cost view per unit of USD 3k DV01 (a sized rule
+pays the cost of a USD 3k order times its weight; restated 2026-12-03, see the SEAS-1 HOLDOUT
+amendment). Basis points of yield per
 trading day; Newey–West t in parentheses. The last column is the holdout at one tick plus USD 2.50.
 The Codex row is recomputed at the common 14:30 clock; Codex's own 14:29 decision gives +0.055
 (3.02) and +0.041 (1.13).</p>
@@ -134,14 +135,14 @@ The Codex row is recomputed at the common 14:30 clock; Codex's own 14:29 decisio
 | Rule | Development 2010–2018 | Validation 2019–2022 | Holdout 2023–2026 | Holdout, one tick |
 |---|---|---|---|---|
 | H1: ZN, sign, 14:30 to 15:00 | +0.009 (0.42) | +0.015 (0.43) | +0.057 (1.81) | −0.146 (−4.6) |
-| SEAS-1b: UB, sized, 14:30 to 15:00 | **+0.065 (3.21)** | +0.044 (1.05) | **−0.037 (−1.76)** | −0.112 (−5.2) |
+| SEAS-1b: UB, sized, 14:30 to 15:00 | **+0.069 (3.37)** | +0.048 (1.15) | **−0.034 (−1.62)** | −0.112 (−5.2) |
 | Codex: UB, sign, scheduled FOMC skipped | +0.049 (2.84) | +0.038 (1.06) | −0.053 (−2.98) | −0.150 (−8.3) |
 | SEAS-1c: TN, 14:55 to 15:00, filtered | +0.023 (3.42) | +0.044 (3.62) | +0.011 (1.38) | −0.028 (−3.5) |
 | Placebo: UB, sign, 11:00 to 11:30 | −0.029 (−1.60) | −0.061 (−1.83) | −0.076 (−2.78) | −0.176 (−6.4) |
 
 H1's holdout row is context. The rule had already failed development, so it did not decide the
-study. In dollars at USD 3k DV01, SEAS-1b earned about +USD 195 a day in development, +USD 132 in
-validation and −USD 111 in the holdout. H1's holdout was +USD 171 a day. SEAS-1c, an exploratory
+study. In dollars at USD 3k DV01, SEAS-1b earned about +USD 206 a day in development, +USD 145 in
+validation and −USD 102 in the holdout. H1's holdout was +USD 171 a day. SEAS-1c, an exploratory
 five-minute rule, stayed at +USD 34 a day (t 1.38).
 
 Round 1 rejected H1 in all three studies. Claude's copy records a ZN gross mean of +0.062 bp a
@@ -149,7 +150,7 @@ day in development (annual Sharpe 1.08, 2,141 days) and +0.068 in validation (Sh
 11:00 placebo earns nothing, so the gross effect sits at the close. After the review fixed the
 previous-close contract, the FOMC calendar, the clock and the trial count, round 2 ran. Claude
 and Grok each picked the Ultra bond rule. Their copies, scored before the merge, had development
-t 3.37 and 3.16. The merged rule in Table 1 is t 3.21.
+t 3.37 and 3.16. The merged rule in Table 1 is t 3.37.
 
 <figure markdown>
 ![Cumulative desk-net P&L of three SEAS-1 rules](../figures/seas-1/seas1_cumulative.png)
@@ -162,13 +163,13 @@ flattened in 2025–2026.</figcaption>
 ### 4.1 The Ultra bond follow-up (SEAS-1b) { #seas-1b }
 
 SEAS-1b passed Amendment 2 on development and validation and was the one rule allowed to see the
-holdout. It then lost −0.037 bp a day (t −1.76). By holdout year: 2023 +0.046, 2024 +0.030,
-2025 −0.101, 2026 −0.134 bp a day. The median holdout day is −0.021. The 5 percent winsorised
-mean is −0.034 (t −2.8): no single day accounts for the loss. One tick of cost makes the same
+holdout. It then lost −0.034 bp a day (t −1.62). By holdout year: 2023 +0.049, 2024 +0.033,
+2025 −0.098, 2026 −0.130 bp a day. The median holdout day is −0.024. The 5 percent winsorised
+mean is −0.031 (t −2.5): no single day accounts for the loss. One tick of cost makes the same
 path −0.112 (t −5.2).
 
 One minute of latency, a signal from the 14:29 price filled at 14:30, leaves the path almost
-unchanged: +0.067 (t 3.27), +0.045 (1.06) and −0.036 (−1.72). **Verdict: rejected.** Holdout net
+unchanged: +0.071 (t 3.43), +0.049 (1.16) and −0.033 (−1.58). **Verdict: rejected.** Holdout net
 is below zero.
 
 <p class="tbl-caption"><b>Table 2.</b> Where the SEAS-1b positions earn their P&amp;L. Same units
@@ -177,12 +178,12 @@ of the 14:30–15:00 trade.</p>
 
 | Slice | Development | Validation | Holdout | Holdout, one tick |
 |---|---|---|---|---|
-| Same positions, exit 14:55 | +0.016 (0.89) | −0.037 (−0.99) | −0.058 (−2.71) | −0.133 (−6.1) |
-| 14:55 to 15:00 only | +0.009 (0.99) | +0.039 (1.40) | −0.019 (−1.88) | −0.094 (−8.9) |
-| Signal from 14:29, fill at 14:30 | +0.067 (3.27) | +0.045 (1.06) | −0.036 (−1.72) | −0.111 (−5.2) |
+| Same positions, exit 14:55 | +0.020 (1.08) | −0.032 (−0.87) | −0.055 (−2.58) | −0.133 (−6.1) |
+| 14:55 to 15:00 only | +0.013 (1.39) | +0.043 (1.55) | −0.016 (−1.57) | −0.094 (−8.9) |
+| Signal from 14:29, fill at 14:30 | +0.071 (3.43) | +0.049 (1.16) | −0.033 (−1.58) | −0.111 (−5.2) |
 
 About three quarters of the Ultra bond's development net sat in the last five minutes: the same
-positions, closed at 14:55, earned +0.016. In the holdout the 10-year still continued into the close
+positions, closed at 14:55, earned +0.020. In the holdout the 10-year still continued into the close
 on balance (2023 +0.228, 2024 +0.133 bp a day), but it too lost in 2025 (−0.045) and 2026 (−0.104),
 while the Ultra bond reversed throughout.
 
@@ -200,8 +201,8 @@ and the press conference falls inside the traded half hour.
 
 The registered family is 126 cells: six contracts and a DV01 basket, three predictors, three
 windows and two sizing rules, plus five conditioners. The best cell inside that family, the sized
-Ultra bond, had a Holm p of 0.048 at the round-1 fixed cost (t 3.37); at the size-dependent desk
-cost of Table 1 (t 3.21) it is 0.09-0.10. Across all trials its deflated Sharpe is near zero. Codex
+Ultra bond, had a Holm p of 0.048 at the desk cost of Table 1
+(t 3.37). Across all trials its deflated Sharpe is near zero. Codex
 logged 8,598 exploratory rules, Grok 566 and Claude 2, and the three researchers declared 52
 follow-ups (16, 20 and 16). The 2019-2022 validation results of the registered family had been seen
 in round 1, so validation was not unseen for the round-2 pick; only the holdout was.
@@ -210,8 +211,8 @@ in round 1, so validation was not unseen for the round-2 pick; only the holdout 
 |---|---|---|
 | 1 | H1 development net ≤ 0 or t < 2.0 | **fires**: +0.009, t 0.42 |
 | 2 | H1 validation net ≤ 0 | does not fire: +0.015 |
-| A2 | SEAS-1b may use the holdout if development t ≥ 2.5 and validation > 0 | passes: t 3.21, +0.044 |
-| 3 | SEAS-1b holdout net ≤ 0 | **fires**: −0.037 (t −1.76) |
+| A2 | SEAS-1b may use the holdout if development t ≥ 2.5 and validation > 0 | passes: t 3.37, +0.048 |
+| 3 | SEAS-1b holdout net ≤ 0 | **fires**: −0.034 (t −1.62) |
 
 ## 6 Conclusion
 
