@@ -45,7 +45,7 @@ development, validation and one holdout run keep the search honest.
 | 7 | **OFI-1**: order-book imbalance and trade flow (12 months of trades and quotes, 1 month of order book) | Order flow and microstructure › Trade flow | The highest-frequency candidate and the desk's own execution signal; its holdout is data collected from December 2026 on |
 | 8 | **CRV-1**: intraday curve and butterfly mean reversion (DV01-neutral ZF/ZN/ZB/UB) | Curve and relative value › Curve and butterfly | Low-volatility spreads revert within minutes to hours; many trades; uncorrelated with outright duration |
 | 9 | **XA-1**: equity and cross-asset moves leading Treasury futures (1-minute, 2010 onward) | Cross-asset › Lead-lag | Many trades a day, 16 years of history; cross-asset 1-minute bars still need their symbol mapping |
-| 10 | **STIR-1**: SOFR and Fed funds futures leading the 2-year | Cross-asset › Lead-lag | Front-end price discovery; data in hand (SR3 1-minute since 2018) |
+| 10 | **STIR-1**: the SOFR-EFFR funding basis in SR1-ZQ futures (redefined 2026-12-03) | Rates and funding › STIR basis | Uncorrelated with duration and calendar signals; no published backtest; settlements in hand since 2018 |
 | 11 | **COMBO-1**: an intraday book combining 6-10 | Portfolio | Uncorrelated small edges are how a Sharpe of 2-3 is reached |
 | later | ROLL-1 (futures roll), GK-401 (short-rate impulse), 08:30 second design, AUC-1 5-year pre-leg (paper trading), repo, basis, cash relative value | | Lower frequency or missing data |
 
@@ -54,3 +54,6 @@ The order can change when a study teaches something new; every change is dated h
 - 2026-12-01: SEAS-1 moved first (its data and holdout were ready; XA-1 waits for the cross-asset
   symbol mapping); OFI-1 second, because SEAS-1 showed the money sits in the last minutes before
   the settlement, where order flow is the natural next question.
+- 2026-12-03: STIR-1 redefined from "SOFR futures leading the 2-year" (Deep Research #10: no evidence,
+  edges far below the cost) to the SR1-ZQ funding basis (Deep Research #13), pre-registered in
+  `research/signals/STIR-1/README.md`.

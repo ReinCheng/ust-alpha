@@ -94,3 +94,14 @@ validation = ["2019-01-01", "2022-12-31"]
 holdout = ["2023-01-01", "2026-11-20"]       # the SEAS-2 extract has no bar from 2023-01-01 on
 # Wang and Zhao's sample runs to 2023Q4, so 2023 overlaps it; 2024-2026 is after it. No pre-TRA
 # return of 2023-2026 was ever computed by this project.
+
+[stir1]
+declared = "2026-12-03"
+# Windows by CONTRACT MONTH for H1; by month of entry for H2 and H3 (an event whose exit falls after a
+# window's last day belongs to the next window). research/signals/STIR-1/README.md section 2.
+development = ["2018-05-01", "2022-11-30"]
+validation = ["2022-12-01", "2024-11-30"]
+holdout = ["2024-12-01", "2026-10-31"]       # SR1/ZQ settlements after 2024-11-29 removed from the extract
+# The ZQ-1 holdout read outright ZQ settlements of 2023-2026 (no SR1, no SR1-ZQ spread). Gemini Deep
+# Research #13 described the 2025-2026 funding episodes before this declaration; no SR1-ZQ return was
+# ever computed by this project.
