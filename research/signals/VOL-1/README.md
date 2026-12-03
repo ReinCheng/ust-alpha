@@ -107,4 +107,7 @@ by Claude; FINAL, trials, registry, paper and page.
 
 ## Amendments
 
-(none yet)
+### Amendment 1 (2026-12-03, before the extract was built; no data read)
+The December 2022 trade (it exits at the January 2023 month-end) belongs to the holdout, so the
+extract ends at 2022-12-31 with no exception: every option row available after 2022-12-31 23:59 UTC
+and every futures bar after that date are removed. Validation is month-ends 2019-01 .. 2022-11.

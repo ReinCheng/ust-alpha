@@ -6,7 +6,7 @@ import pandas as pd
 import pytest
 from pandas.testing import assert_frame_equal
 
-from ustalpha.studies import _extract, att1, auc1, fomc1, gk112, reb1, stir1, zq1
+from ustalpha.studies import _extract, att1, auc1, fomc1, gk112, reb1, stir1, vol1, zq1
 
 
 def test_unknown_root_is_refused() -> None:
@@ -39,6 +39,11 @@ def test_zq1_unknown_root_and_series_are_refused() -> None:
         zq1.settle("ZN")
     with pytest.raises(ValueError, match="unknown series"):
         zq1.macro("cpi")
+
+
+def test_vol1_unknown_root_is_refused() -> None:
+    with pytest.raises(ValueError, match="unknown root"):
+        vol1.bars_1m("ZB")
 
 
 def test_att1_unknown_root_is_refused() -> None:
