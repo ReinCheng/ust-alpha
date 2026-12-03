@@ -1,5 +1,24 @@
 # VOL-1 round 1 · Claude (2026-12-03)
 
+## Postscript after Codex's study (2026-12-03, same day)
+
+1. **Protocol slip, disclosed.** Section 5 of the pre-registration makes the secondary family
+   development-only. My script also printed and saved the secondary cells' validation numbers, and I
+   read them (S4 validation +7.25, t 2.01). The validation window is therefore no longer blind for
+   S4-type rules; any round-2 rule built on residualised skew needs the holdout, not validation, to
+   carry its evidence, and the review must weigh that.
+2. **S4 is fragile.** Codex residualises out of sample (OLS on earlier months only, z = residual over
+   the fit's residual s.d.) and gets S4 development +2.96 bp (t 1.22, 31 of 33 trades priced). On my
+   data and P&L code the two constructions give z-scores correlated 0.98 in development, yet
+   different ±0.84 crossings: 2014-07..2018-12, mine 20 trades +9.10 (t 3.51), Codex's 23 trades
+   +2.30 (t 0.99); from 2012-07 Codex's version gives 32 trades +2.60 (t 1.58). The strong S4 number
+   comes from which months cross the cut, not from a robust effect. Section (c) below is
+   superseded on this point.
+3. H1 agrees across both studies: Codex +2.32 (t 0.82) on 36 priced development trades; Codex
+   could not price 3 development and 7 validation trades (missing 15:00 marks at contract changes),
+   which my roll rule handles.
+
+
 Run: `uv run --locked python research/signals/VOL-1/claude/study.py` on the extract built by
 `scripts/study_extract_vol1.py` (ZF and ZN sessions to 2022-12-31; option rows available before
 2023-01-01). Outputs: `results.json`, `trades.csv` (month-ends, z-scores, positions, returns in bp
@@ -81,7 +100,7 @@ about 4% of rows; at the 30-day expiry this never removed a month-end signal.
 
 ## (f) What I would change
 
-Promote S4 to round 2: residualised skew, ZN, one month; at most ten variants declared before
+~~Promote S4 to round 2~~ (see the postscript: S4 is threshold-fragile). Residualised skew, ZN, one month; at most ten variants declared before
 scoring (for example the regression on both level and slope of implied vol, ZF, the 0.5 and 1.0 z
 cuts, a 3-month tranche version). With 21 development trades, a pass would still be thin.
 
@@ -92,5 +111,5 @@ Journal of Finance paper finds that when that skew is high, bonds do worse over 
 built the skew from CME settlements of one-month 10-year note options and traded ZN for one month
 after each month-end. The rule as written earned +3.2 bp a trade in 2012-2018 (t 1.2, not enough)
 and +2.2 bp in 2019-2022: rejected. Measuring the skew relative to the level of volatility works
-much better (+8.3 bp, t 3.2 in development; +7.3 bp, t 2.0 in validation): a candidate for the
-improvement round.
+better in one construction (+8.3 bp, t 3.2 in development) but not in an equally reasonable one
+(+3.0 bp, t 1.2): a threshold artefact, not a robust effect.
