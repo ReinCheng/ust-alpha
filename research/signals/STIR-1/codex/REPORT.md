@@ -2,6 +2,56 @@
 
 Independent study by Codex · 3 December 2026
 
+## Round 2
+
+**Reject.** The selected rule buys the SR1–ZQ spread three contract months ahead and holds it to
+final settlement when the preceding SOFR business day's overnight reverse repo balance is below
+$100 billion. It earned +0.538 bp net per trade in development, with a Newey–West t of 0.705
+against the required 1.0. The filter kept it flat on all 24 validation opportunities, leaving
+the per-trade mean undefined and P&L per opportunity at zero. The holdout remains untouched.
+
+| Selected H1 rule | Trades | Net bp per trade | NW t | Gate |
+|---|---:|---:|---:|---|
+| Development | 33 | +0.538 | +0.705 | Mean passed, t failed |
+| Development, 1.5 ticks per leg | 33 | +0.288 | +0.378 | Passed |
+| Validation | 0 | — | — | Positive mean unestablished |
+
+The pick had the highest development t of the nine variants with at least 12 trades. Its
+33 trades came from 52 evaluable development opportunities, for +0.342 bp per opportunity with
+flats at zero. The neighboring two-month rule earned +0.318 bp net per trade with t = 0.566
+and was also flat throughout validation. Holm p was 1.000 for all ten candidates. The pick's
+deflated Sharpe probability was 0.044 across the ten Round 2 variants and 0.025 across the 28
+trials from both rounds. [Frozen declaration](round2_declared.json) · [All scores](round2.json)
+
+The extract contains 92 SR1 and 235 ZQ definitions first seen by November 29, 2024. All 327
+symbols are dated outrights, and the extract builder keeps only outright symbols. The extract
+has no SR1–ZQ spread instrument or historical spread tick. Every candidate paid one tick per
+leg plus $2.50 per contract per leg, totaling 0.620 bp per trade, or 0.870 bp at the stress.
+Settlement marks model entry and exit prices at $3,000 DV01 per leg.
+[Extract builder](../../../../scripts/study_extract_stir1.py) · [Instrument audit](round2.json)
+
+### Round 1 primaries under C1
+
+C1 made **one substitution** across the primary rows. The July 2020 H1 trade used the June 29
+common mark because ZQ's June 30 settlement was missing. A prior mark is a pricing proxy for
+the scheduled entry. The same outage led to a prior-mark substitution in each of the Round 2
+H1 variants, for the August and September contracts. [C1 rules](../review_r1.md) · [Replay](round2.json)
+
+| Primary rule | Dev n | Dev gross bp | Dev net bp | Dev NW t | Dev stress bp | Val n | Val net bp | Val NW t | Val stress bp |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| H1, C1 | 54 | +0.254 | −0.366 | −1.65 | −0.616 | 24 | −0.402 | −2.00 | −0.652 |
+| H1, original drop | 53 | +0.284 | −0.336 | −1.50 | −0.586 | 24 | −0.402 | −2.00 | −0.652 |
+| H2, C1 | 18 | +0.319 | −0.301 | −0.93 | −0.551 | 7 | −0.941 | −7.41 | −1.191 |
+| H3, C1 | 22 | +0.420 | −0.200 | −0.31 | −0.450 | 10 | −0.545 | −2.90 | −0.795 |
+
+The H1 C1 calculation reproduces the archived Codex sensitivity. The review reports Claude's
+development net as −0.365 bp and t as −1.64. The source of the 0.0014 bp difference in mean
+remains unresolved. With the extract configured, reproduce the tables using
+`uv run --locked .venv/bin/python research/signals/STIR-1/codex/round2.py`.
+[Round 1 review](../review_r1.md) · [Round 2 script](round2.py)
+
+## Round 1
+
 **Reject H1, H2 and H3.** All three lost money after registered costs in both development and
 validation. H1 earned +0.284 and +0.218 rate bp gross per trade in the two windows, below the
 0.620 bp cost. H2 and H3 also earned less than cost in both windows. All three failed the

@@ -1,0 +1,3041 @@
+{
+  "study": "STIR-1",
+  "researcher": "Codex",
+  "round": 2,
+  "declaration_sha256": "2fcc478ae828f9c25235f4f33ac4e60abfb40cd3c35163057477585ad1b0547d",
+  "instrument_audit": {
+    "source": "STIR-1 extract instruments.parquet and scripts/study_extract_stir1.py (outright symbol filter)",
+    "definition_rows_first_seen_through_2024_11_29": {
+      "SR1": 92,
+      "ZQ": 235
+    },
+    "non_outright_definition_rows_in_scope": 0,
+    "sr1_zq_tick_history_established": false,
+    "first_seen_date_cutoff": "2024-11-29",
+    "outright_min_price_increments_price_points": {
+      "SR1": [
+        0.0025
+      ],
+      "ZQ": [
+        0.0025,
+        0.005
+      ]
+    },
+    "spread_order_cost_used": false
+  },
+  "fixing_audit": {
+    "status": "pass",
+    "checked_contracts_by_root": {
+      "SR1": 33,
+      "ZQ": 33
+    },
+    "max_abs_leg_difference_bp": 0.0483870968
+  },
+  "n_trials_round2": 10,
+  "n_trials_both_rounds": 28,
+  "round1_development_trial_sharpes": {
+    "h1_1m_all": -0.12455706890174448,
+    "h1_1m_quarter_end": 0.08388155379388852,
+    "h1_1m_other": -0.34798642456209994,
+    "h1_2m_all": -0.010767441734097067,
+    "h1_2m_quarter_end": 0.02804637442030574,
+    "h1_2m_other": -0.03691198829834652,
+    "h1_3m_all": 0.064366956770213,
+    "h1_3m_quarter_end": -0.08747025749619056,
+    "h1_3m_other": 0.17571647443394114,
+    "h2_k1_all": -0.20953956963551534,
+    "h2_k1_rrp": -0.1727270307729744,
+    "h2_k2_all": -0.6640783086353595,
+    "h2_k2_rrp": -0.6500979223186298,
+    "h3_exit1_all": -0.055517251105832374,
+    "h3_exit1_rrp": 0.09175270672737137,
+    "h3_exit3_all": -0.09965926456168608,
+    "h3_exit3_rrp": 0.026804572190741328,
+    "h1_1m_all_june_2020_previous_session": -0.136631405337911
+  },
+  "primary_round1_c1": {
+    "h1": {
+      "c1": {
+        "development": {
+          "n_trades": 54,
+          "mean_gross_bp": 0.2536329804034716,
+          "mean_cost_bp": 0.62,
+          "mean_net_bp": -0.36636701959652856,
+          "median_net_bp": -0.6568279569892476,
+          "net_sd_bp": 2.6814261237410624,
+          "nw_t": -1.6472694359817084,
+          "nw_lag": 3,
+          "nw_se_bp": 0.22240867923236135,
+          "nw_ci_95_bp": [
+            -0.8022800207410783,
+            0.06954598154802116
+          ],
+          "hit_rate": 0.3888888888888889,
+          "skew": -0.7597399125393642,
+          "per_trade_sharpe": -0.136631405337911,
+          "usd_per_trade": -1099.1010587895857,
+          "worst_trade": {
+            "hypothesis": "h1",
+            "window": "development",
+            "contract_month": "2019-09",
+            "entry_date": "2019-08-30",
+            "exit_date": "2019-10-01",
+            "anchor_date": "2019-09-30",
+            "inherited_days": 0,
+            "net_bp": -10.686666666666662
+          },
+          "best_trade": {
+            "hypothesis": "h1",
+            "window": "development",
+            "contract_month": "2019-12",
+            "entry_date": "2019-11-29",
+            "exit_date": "2020-01-02",
+            "anchor_date": "2019-12-31",
+            "inherited_days": 0,
+            "net_bp": 6.3316129032257935
+          },
+          "mean_without_worst_bp": -0.17164438474614854,
+          "mean_without_best_bp": -0.4927439992724213,
+          "leave_one_out_nw_t_range": [
+            -2.539871381635962,
+            -0.6725211042509454
+          ],
+          "annualized_mean_net_bp": -4.316469612700917,
+          "trades_per_year": 11.781818181818183,
+          "stress": {
+            "n_trades": 54,
+            "mean_gross_bp": 0.2536329804034716,
+            "mean_cost_bp": 0.87,
+            "mean_net_bp": -0.6163670195965286,
+            "median_net_bp": -0.9068279569892476,
+            "net_sd_bp": 2.6814261237410624,
+            "nw_t": -2.771326288721761,
+            "nw_lag": 3,
+            "nw_se_bp": 0.22240867923236138,
+            "nw_ci_95_bp": [
+              -1.0522800207410783,
+              -0.18045401845197884
+            ],
+            "hit_rate": 0.35185185185185186,
+            "skew": -0.7597399125393642,
+            "per_trade_sharpe": -0.2298653743018614,
+            "usd_per_trade": -1849.1010587895857,
+            "worst_trade": {
+              "hypothesis": "h1",
+              "window": "development",
+              "contract_month": "2019-09",
+              "entry_date": "2019-08-30",
+              "exit_date": "2019-10-01",
+              "anchor_date": "2019-09-30",
+              "inherited_days": 0,
+              "net_bp": -10.936666666666662
+            },
+            "best_trade": {
+              "hypothesis": "h1",
+              "window": "development",
+              "contract_month": "2019-12",
+              "entry_date": "2019-11-29",
+              "exit_date": "2020-01-02",
+              "anchor_date": "2019-12-31",
+              "inherited_days": 0,
+              "net_bp": 6.0816129032257935
+            },
+            "mean_without_worst_bp": -0.4216443847461485,
+            "mean_without_best_bp": -0.742743999272421,
+            "leave_one_out_nw_t_range": [
+              -3.8285077655322115,
+              -1.652047910859799
+            ],
+            "ticks_per_leg": 1.5,
+            "annualized_mean_net_bp": -7.2619241581554625
+          },
+          "n_calendar_opportunities": 55,
+          "n_evaluable_opportunities": 54,
+          "n_flat_opportunities": 0,
+          "mean_net_bp_per_evaluable_opportunity": -0.36636701959652845,
+          "stress_mean_net_bp_per_evaluable_opportunity": -0.6163670195965284,
+          "exclusions": {
+            "entry_outside_trading_sample": 1
+          },
+          "entry_substitutions": 1,
+          "exit_substitutions": 0,
+          "substitutions": [
+            {
+              "contract_month": "2020-07",
+              "side": "entry",
+              "scheduled_session": "2020-06-30",
+              "mark_session": "2020-06-29"
+            }
+          ]
+        },
+        "validation": {
+          "n_trades": 24,
+          "mean_gross_bp": 0.21752399050092208,
+          "mean_cost_bp": 0.62,
+          "mean_net_bp": -0.40247600949907797,
+          "median_net_bp": -0.48908602150541014,
+          "net_sd_bp": 0.9303596718371886,
+          "nw_t": -1.9991849613304058,
+          "nw_lag": 2,
+          "nw_se_bp": 0.20132004656099484,
+          "nw_ci_95_bp": [
+            -0.7970560501245546,
+            -0.007895968873601333
+          ],
+          "hit_rate": 0.375,
+          "skew": 0.035155096089060936,
+          "per_trade_sharpe": -0.43260259626721076,
+          "usd_per_trade": -1207.428028497234,
+          "worst_trade": {
+            "hypothesis": "h1",
+            "window": "validation",
+            "contract_month": "2024-07",
+            "entry_date": "2024-06-28",
+            "exit_date": "2024-08-01",
+            "anchor_date": "2024-07-31",
+            "inherited_days": 0,
+            "net_bp": -2.2490322580645126
+          },
+          "best_trade": {
+            "hypothesis": "h1",
+            "window": "validation",
+            "contract_month": "2024-01",
+            "entry_date": "2023-12-29",
+            "exit_date": "2024-02-01",
+            "anchor_date": "2024-01-31",
+            "inherited_days": 0,
+            "net_bp": 1.5977419354839002
+          },
+          "mean_without_worst_bp": -0.3221909552136242,
+          "mean_without_best_bp": -0.4894420071070334,
+          "leave_one_out_nw_t_range": [
+            -2.5710221069095356,
+            -1.7281147270849042
+          ],
+          "annualized_mean_net_bp": -4.829712113988935,
+          "trades_per_year": 12.0,
+          "stress": {
+            "n_trades": 24,
+            "mean_gross_bp": 0.21752399050092208,
+            "mean_cost_bp": 0.87,
+            "mean_net_bp": -0.652476009499078,
+            "median_net_bp": -0.7390860215054101,
+            "net_sd_bp": 0.9303596718371886,
+            "nw_t": -3.2409887671141306,
+            "nw_lag": 2,
+            "nw_se_bp": 0.20132004656099484,
+            "nw_ci_95_bp": [
+              -1.0470560501245547,
+              -0.2578959688736014
+            ],
+            "hit_rate": 0.2916666666666667,
+            "skew": 0.03515509608906113,
+            "per_trade_sharpe": -0.7013158773430371,
+            "usd_per_trade": -1957.428028497234,
+            "worst_trade": {
+              "hypothesis": "h1",
+              "window": "validation",
+              "contract_month": "2024-07",
+              "entry_date": "2024-06-28",
+              "exit_date": "2024-08-01",
+              "anchor_date": "2024-07-31",
+              "inherited_days": 0,
+              "net_bp": -2.4990322580645126
+            },
+            "best_trade": {
+              "hypothesis": "h1",
+              "window": "validation",
+              "contract_month": "2024-01",
+              "entry_date": "2023-12-29",
+              "exit_date": "2024-02-01",
+              "anchor_date": "2024-01-31",
+              "inherited_days": 0,
+              "net_bp": 1.3477419354839002
+            },
+            "mean_without_worst_bp": -0.5721909552136242,
+            "mean_without_best_bp": -0.7394420071070339,
+            "leave_one_out_nw_t_range": [
+              -3.8842635479671785,
+              -2.938677040976559
+            ],
+            "ticks_per_leg": 1.5,
+            "annualized_mean_net_bp": -7.829712113988935
+          },
+          "n_calendar_opportunities": 24,
+          "n_evaluable_opportunities": 24,
+          "n_flat_opportunities": 0,
+          "mean_net_bp_per_evaluable_opportunity": -0.40247600949907797,
+          "stress_mean_net_bp_per_evaluable_opportunity": -0.6524760094990779,
+          "exclusions": {},
+          "entry_substitutions": 0,
+          "exit_substitutions": 0,
+          "substitutions": []
+        }
+      },
+      "original_drop": {
+        "development": {
+          "n_trades": 53,
+          "mean_gross_bp": 0.2839815028578281,
+          "mean_cost_bp": 0.62,
+          "mean_net_bp": -0.33601849714217197,
+          "median_net_bp": -0.6533333333333332,
+          "net_sd_bp": 2.6977071643138664,
+          "nw_t": -1.501350901660952,
+          "nw_lag": 3,
+          "nw_se_bp": 0.22381076720334533,
+          "nw_ci_95_bp": [
+            -0.7746795402130071,
+            0.10264254592866318
+          ],
+          "hit_rate": 0.39622641509433965,
+          "skew": -0.7905086820708793,
+          "per_trade_sharpe": -0.12455706890174448,
+          "usd_per_trade": -1008.0554914265159,
+          "worst_trade": {
+            "hypothesis": "h1",
+            "window": "development",
+            "contract_month": "2019-09",
+            "entry_date": "2019-08-30",
+            "exit_date": "2019-10-01",
+            "anchor_date": "2019-09-30",
+            "inherited_days": 0,
+            "net_bp": -10.686666666666662
+          },
+          "best_trade": {
+            "hypothesis": "h1",
+            "window": "development",
+            "contract_month": "2019-12",
+            "entry_date": "2019-11-29",
+            "exit_date": "2020-01-02",
+            "anchor_date": "2019-12-31",
+            "inherited_days": 0,
+            "net_bp": 6.3316129032257935
+          },
+          "mean_without_worst_bp": -0.13696757080516256,
+          "mean_without_best_bp": -0.46424217791847905,
+          "leave_one_out_nw_t_range": [
+            -2.3693124608186102,
+            -0.5358574873877784
+          ],
+          "annualized_mean_net_bp": -3.8855957124076617,
+          "trades_per_year": 11.563636363636364,
+          "stress": {
+            "n_trades": 53,
+            "mean_gross_bp": 0.2839815028578281,
+            "mean_cost_bp": 0.87,
+            "mean_net_bp": -0.586018497142172,
+            "median_net_bp": -0.9033333333333332,
+            "net_sd_bp": 2.6977071643138664,
+            "nw_t": -2.6183659725795922,
+            "nw_lag": 3,
+            "nw_se_bp": 0.22381076720334533,
+            "nw_ci_95_bp": [
+              -1.0246795402130071,
+              -0.14735745407133688
+            ],
+            "hit_rate": 0.3584905660377358,
+            "skew": -0.7905086820708793,
+            "per_trade_sharpe": -0.21722835780481003,
+            "usd_per_trade": -1758.055491426516,
+            "worst_trade": {
+              "hypothesis": "h1",
+              "window": "development",
+              "contract_month": "2019-09",
+              "entry_date": "2019-08-30",
+              "exit_date": "2019-10-01",
+              "anchor_date": "2019-09-30",
+              "inherited_days": 0,
+              "net_bp": -10.936666666666662
+            },
+            "best_trade": {
+              "hypothesis": "h1",
+              "window": "development",
+              "contract_month": "2019-12",
+              "entry_date": "2019-11-29",
+              "exit_date": "2020-01-02",
+              "anchor_date": "2019-12-31",
+              "inherited_days": 0,
+              "net_bp": 6.0816129032257935
+            },
+            "mean_without_worst_bp": -0.3869675708051626,
+            "mean_without_best_bp": -0.7142421779184788,
+            "leave_one_out_nw_t_range": [
+              -3.645215735830096,
+              -1.513931136934429
+            ],
+            "ticks_per_leg": 1.5,
+            "annualized_mean_net_bp": -6.776504803316753
+          },
+          "n_calendar_opportunities": 55,
+          "n_evaluable_opportunities": 53,
+          "n_flat_opportunities": 0,
+          "mean_net_bp_per_evaluable_opportunity": -0.33601849714217197,
+          "stress_mean_net_bp_per_evaluable_opportunity": -0.586018497142172,
+          "exclusions": {
+            "entry_missing_ZQ_settlement": 1,
+            "entry_outside_trading_sample": 1
+          },
+          "entry_substitutions": 0,
+          "exit_substitutions": 0,
+          "substitutions": []
+        },
+        "validation": {
+          "n_trades": 24,
+          "mean_gross_bp": 0.21752399050092208,
+          "mean_cost_bp": 0.62,
+          "mean_net_bp": -0.40247600949907797,
+          "median_net_bp": -0.48908602150541014,
+          "net_sd_bp": 0.9303596718371886,
+          "nw_t": -1.9991849613304058,
+          "nw_lag": 2,
+          "nw_se_bp": 0.20132004656099484,
+          "nw_ci_95_bp": [
+            -0.7970560501245546,
+            -0.007895968873601333
+          ],
+          "hit_rate": 0.375,
+          "skew": 0.035155096089060936,
+          "per_trade_sharpe": -0.43260259626721076,
+          "usd_per_trade": -1207.428028497234,
+          "worst_trade": {
+            "hypothesis": "h1",
+            "window": "validation",
+            "contract_month": "2024-07",
+            "entry_date": "2024-06-28",
+            "exit_date": "2024-08-01",
+            "anchor_date": "2024-07-31",
+            "inherited_days": 0,
+            "net_bp": -2.2490322580645126
+          },
+          "best_trade": {
+            "hypothesis": "h1",
+            "window": "validation",
+            "contract_month": "2024-01",
+            "entry_date": "2023-12-29",
+            "exit_date": "2024-02-01",
+            "anchor_date": "2024-01-31",
+            "inherited_days": 0,
+            "net_bp": 1.5977419354839002
+          },
+          "mean_without_worst_bp": -0.3221909552136242,
+          "mean_without_best_bp": -0.4894420071070334,
+          "leave_one_out_nw_t_range": [
+            -2.5710221069095356,
+            -1.7281147270849042
+          ],
+          "annualized_mean_net_bp": -4.829712113988935,
+          "trades_per_year": 12.0,
+          "stress": {
+            "n_trades": 24,
+            "mean_gross_bp": 0.21752399050092208,
+            "mean_cost_bp": 0.87,
+            "mean_net_bp": -0.652476009499078,
+            "median_net_bp": -0.7390860215054101,
+            "net_sd_bp": 0.9303596718371886,
+            "nw_t": -3.2409887671141306,
+            "nw_lag": 2,
+            "nw_se_bp": 0.20132004656099484,
+            "nw_ci_95_bp": [
+              -1.0470560501245547,
+              -0.2578959688736014
+            ],
+            "hit_rate": 0.2916666666666667,
+            "skew": 0.03515509608906113,
+            "per_trade_sharpe": -0.7013158773430371,
+            "usd_per_trade": -1957.428028497234,
+            "worst_trade": {
+              "hypothesis": "h1",
+              "window": "validation",
+              "contract_month": "2024-07",
+              "entry_date": "2024-06-28",
+              "exit_date": "2024-08-01",
+              "anchor_date": "2024-07-31",
+              "inherited_days": 0,
+              "net_bp": -2.4990322580645126
+            },
+            "best_trade": {
+              "hypothesis": "h1",
+              "window": "validation",
+              "contract_month": "2024-01",
+              "entry_date": "2023-12-29",
+              "exit_date": "2024-02-01",
+              "anchor_date": "2024-01-31",
+              "inherited_days": 0,
+              "net_bp": 1.3477419354839002
+            },
+            "mean_without_worst_bp": -0.5721909552136242,
+            "mean_without_best_bp": -0.7394420071070339,
+            "leave_one_out_nw_t_range": [
+              -3.8842635479671785,
+              -2.938677040976559
+            ],
+            "ticks_per_leg": 1.5,
+            "annualized_mean_net_bp": -7.829712113988935
+          },
+          "n_calendar_opportunities": 24,
+          "n_evaluable_opportunities": 24,
+          "n_flat_opportunities": 0,
+          "mean_net_bp_per_evaluable_opportunity": -0.40247600949907797,
+          "stress_mean_net_bp_per_evaluable_opportunity": -0.6524760094990779,
+          "exclusions": {},
+          "entry_substitutions": 0,
+          "exit_substitutions": 0,
+          "substitutions": []
+        }
+      }
+    },
+    "h2": {
+      "c1": {
+        "development": {
+          "n_trades": 18,
+          "mean_gross_bp": 0.3194444444444444,
+          "mean_cost_bp": 0.62,
+          "mean_net_bp": -0.3005555555555557,
+          "median_net_bp": -0.37,
+          "net_sd_bp": 1.4343618061178542,
+          "nw_t": -0.9334183511956845,
+          "nw_lag": 2,
+          "nw_se_bp": 0.3219944788642219,
+          "nw_ci_95_bp": [
+            -0.9316531373501742,
+            0.3305420262390628
+          ],
+          "hit_rate": 0.3333333333333333,
+          "skew": 0.23660445867021646,
+          "per_trade_sharpe": -0.20953956963551534,
+          "usd_per_trade": -901.6666666666671,
+          "worst_trade": {
+            "hypothesis": "h2",
+            "window": "development",
+            "contract_month": "2020-01",
+            "entry_date": "2019-12-23",
+            "exit_date": "2020-01-03",
+            "anchor_date": "2019-12-31",
+            "inherited_days": 1,
+            "net_bp": -3.37
+          },
+          "best_trade": {
+            "hypothesis": "h2",
+            "window": "development",
+            "contract_month": "2019-01",
+            "entry_date": "2018-12-21",
+            "exit_date": "2019-01-03",
+            "anchor_date": "2018-12-31",
+            "inherited_days": 1,
+            "net_bp": 3.13
+          },
+          "mean_without_worst_bp": -0.1200000000000001,
+          "mean_without_best_bp": -0.5023529411764707,
+          "leave_one_out_nw_t_range": [
+            -1.936249735458922,
+            -0.5319225912287338
+          ],
+          "annualized_mean_net_bp": -1.1803636363636365,
+          "trades_per_year": 3.9272727272727277,
+          "stress": {
+            "n_trades": 18,
+            "mean_gross_bp": 0.3194444444444444,
+            "mean_cost_bp": 0.87,
+            "mean_net_bp": -0.5505555555555556,
+            "median_net_bp": -0.62,
+            "net_sd_bp": 1.4343618061178542,
+            "nw_t": -1.7098291793621496,
+            "nw_lag": 2,
+            "nw_se_bp": 0.3219944788642219,
+            "nw_ci_95_bp": [
+              -1.1816531373501742,
+              0.08054202623906292
+            ],
+            "hit_rate": 0.2777777777777778,
+            "skew": 0.2366044586702164,
+            "per_trade_sharpe": -0.38383311184620267,
+            "usd_per_trade": -1651.6666666666667,
+            "worst_trade": {
+              "hypothesis": "h2",
+              "window": "development",
+              "contract_month": "2020-01",
+              "entry_date": "2019-12-23",
+              "exit_date": "2020-01-03",
+              "anchor_date": "2019-12-31",
+              "inherited_days": 1,
+              "net_bp": -3.62
+            },
+            "best_trade": {
+              "hypothesis": "h2",
+              "window": "development",
+              "contract_month": "2019-01",
+              "entry_date": "2018-12-21",
+              "exit_date": "2019-01-03",
+              "anchor_date": "2018-12-31",
+              "inherited_days": 1,
+              "net_bp": 2.88
+            },
+            "mean_without_worst_bp": -0.3700000000000001,
+            "mean_without_best_bp": -0.7523529411764707,
+            "leave_one_out_nw_t_range": [
+              -2.89984006048239,
+              -1.3351244181218904
+            ],
+            "ticks_per_leg": 1.5,
+            "annualized_mean_net_bp": -2.162181818181818
+          },
+          "n_calendar_opportunities": 18,
+          "n_evaluable_opportunities": 18,
+          "n_flat_opportunities": 0,
+          "mean_net_bp_per_evaluable_opportunity": -0.3005555555555556,
+          "stress_mean_net_bp_per_evaluable_opportunity": -0.5505555555555556,
+          "exclusions": {},
+          "entry_substitutions": 0,
+          "exit_substitutions": 0,
+          "substitutions": []
+        },
+        "validation": {
+          "n_trades": 7,
+          "mean_gross_bp": -0.32142857142857145,
+          "mean_cost_bp": 0.62,
+          "mean_net_bp": -0.9414285714285715,
+          "median_net_bp": -0.62,
+          "net_sd_bp": 0.5146658647908878,
+          "nw_t": -7.414488884959527,
+          "nw_lag": 2,
+          "nw_se_bp": 0.12697147248251764,
+          "nw_ci_95_bp": [
+            -1.1902880845583246,
+            -0.6925690582988184
+          ],
+          "hit_rate": 0.0,
+          "skew": -0.4547720360199605,
+          "per_trade_sharpe": -1.8292034421421755,
+          "usd_per_trade": -2824.2857142857147,
+          "worst_trade": {
+            "hypothesis": "h2",
+            "window": "validation",
+            "contract_month": "2023-07",
+            "entry_date": "2023-06-23",
+            "exit_date": "2023-07-05",
+            "anchor_date": "2023-06-30",
+            "inherited_days": 2,
+            "net_bp": -1.62
+          },
+          "best_trade": {
+            "hypothesis": "h2",
+            "window": "validation",
+            "contract_month": "2023-04",
+            "entry_date": "2023-03-24",
+            "exit_date": "2023-04-04",
+            "anchor_date": "2023-03-31",
+            "inherited_days": 2,
+            "net_bp": -0.37
+          },
+          "mean_without_worst_bp": -0.8283333333333335,
+          "mean_without_best_bp": -1.0366666666666668,
+          "leave_one_out_nw_t_range": [
+            -9.37897671446765,
+            -4.856115083238603
+          ],
+          "annualized_mean_net_bp": -3.295,
+          "trades_per_year": 3.5,
+          "stress": {
+            "n_trades": 7,
+            "mean_gross_bp": -0.32142857142857145,
+            "mean_cost_bp": 0.87,
+            "mean_net_bp": -1.1914285714285715,
+            "median_net_bp": -0.87,
+            "net_sd_bp": 0.5146658647908878,
+            "nw_t": -9.383435098719644,
+            "nw_lag": 2,
+            "nw_se_bp": 0.12697147248251764,
+            "nw_ci_95_bp": [
+              -1.4402880845583246,
+              -0.9425690582988184
+            ],
+            "hit_rate": 0.0,
+            "skew": -0.4547720360199605,
+            "per_trade_sharpe": -2.3149554943043618,
+            "usd_per_trade": -3574.2857142857147,
+            "worst_trade": {
+              "hypothesis": "h2",
+              "window": "validation",
+              "contract_month": "2023-07",
+              "entry_date": "2023-06-23",
+              "exit_date": "2023-07-05",
+              "anchor_date": "2023-06-30",
+              "inherited_days": 2,
+              "net_bp": -1.87
+            },
+            "best_trade": {
+              "hypothesis": "h2",
+              "window": "validation",
+              "contract_month": "2023-04",
+              "entry_date": "2023-03-24",
+              "exit_date": "2023-04-04",
+              "anchor_date": "2023-03-31",
+              "inherited_days": 2,
+              "net_bp": -0.62
+            },
+            "mean_without_worst_bp": -1.0783333333333334,
+            "mean_without_best_bp": -1.2866666666666668,
+            "leave_one_out_nw_t_range": [
+              -11.640787819242806,
+              -6.321743377978623
+            ],
+            "ticks_per_leg": 1.5,
+            "annualized_mean_net_bp": -4.17
+          },
+          "n_calendar_opportunities": 7,
+          "n_evaluable_opportunities": 7,
+          "n_flat_opportunities": 0,
+          "mean_net_bp_per_evaluable_opportunity": -0.9414285714285714,
+          "stress_mean_net_bp_per_evaluable_opportunity": -1.1914285714285715,
+          "exclusions": {},
+          "entry_substitutions": 0,
+          "exit_substitutions": 0,
+          "substitutions": []
+        }
+      }
+    },
+    "h3": {
+      "c1": {
+        "development": {
+          "n_trades": 22,
+          "mean_gross_bp": 0.42045454545454547,
+          "mean_cost_bp": 0.62,
+          "mean_net_bp": -0.19954545454545458,
+          "median_net_bp": -0.87,
+          "net_sd_bp": 3.5942963776261485,
+          "nw_t": -0.30818288498736396,
+          "nw_lag": 2,
+          "nw_se_bp": 0.6474903840089508,
+          "nw_ci_95_bp": [
+            -1.4686032875390076,
+            1.0695123784480982
+          ],
+          "hit_rate": 0.22727272727272727,
+          "skew": 3.1174855052231414,
+          "per_trade_sharpe": -0.055517251105832374,
+          "usd_per_trade": -598.6363636363637,
+          "worst_trade": {
+            "hypothesis": "h3",
+            "window": "development",
+            "contract_month": "2022-06",
+            "entry_date": "2022-06-08",
+            "exit_date": "2022-06-16",
+            "anchor_date": "2022-06-15",
+            "inherited_days": 0,
+            "net_bp": -4.62
+          },
+          "best_trade": {
+            "hypothesis": "h3",
+            "window": "development",
+            "contract_month": "2019-09",
+            "entry_date": "2019-09-09",
+            "exit_date": "2019-09-17",
+            "anchor_date": "2019-09-16",
+            "inherited_days": 0,
+            "net_bp": 14.38
+          },
+          "mean_without_worst_bp": 0.010952380952380941,
+          "mean_without_best_bp": -0.8938095238095238,
+          "leave_one_out_nw_t_range": [
+            -2.4972447626521888,
+            0.01750536285763146
+          ],
+          "annualized_mean_net_bp": -0.957818181818182,
+          "trades_per_year": 4.800000000000001,
+          "stress": {
+            "n_trades": 22,
+            "mean_gross_bp": 0.42045454545454547,
+            "mean_cost_bp": 0.87,
+            "mean_net_bp": -0.44954545454545447,
+            "median_net_bp": -1.12,
+            "net_sd_bp": 3.5942963776261485,
+            "nw_t": -0.6942890051309859,
+            "nw_lag": 2,
+            "nw_se_bp": 0.6474903840089508,
+            "nw_ci_95_bp": [
+              -1.7186032875390074,
+              0.8195123784480984
+            ],
+            "hit_rate": 0.22727272727272727,
+            "skew": 3.1174855052231414,
+            "per_trade_sharpe": -0.12507189372133987,
+            "usd_per_trade": -1348.6363636363635,
+            "worst_trade": {
+              "hypothesis": "h3",
+              "window": "development",
+              "contract_month": "2022-06",
+              "entry_date": "2022-06-08",
+              "exit_date": "2022-06-16",
+              "anchor_date": "2022-06-15",
+              "inherited_days": 0,
+              "net_bp": -4.87
+            },
+            "best_trade": {
+              "hypothesis": "h3",
+              "window": "development",
+              "contract_month": "2019-09",
+              "entry_date": "2019-09-09",
+              "exit_date": "2019-09-17",
+              "anchor_date": "2019-09-16",
+              "inherited_days": 0,
+              "net_bp": 14.13
+            },
+            "mean_without_worst_bp": -0.23904761904761906,
+            "mean_without_best_bp": -1.143809523809524,
+            "leave_one_out_nw_t_range": [
+              -3.1957282471446766,
+              -0.38207357193613056
+            ],
+            "ticks_per_leg": 1.5,
+            "annualized_mean_net_bp": -2.157818181818182
+          },
+          "n_calendar_opportunities": 22,
+          "n_evaluable_opportunities": 22,
+          "n_flat_opportunities": 0,
+          "mean_net_bp_per_evaluable_opportunity": -0.19954545454545458,
+          "stress_mean_net_bp_per_evaluable_opportunity": -0.4495454545454546,
+          "exclusions": {},
+          "entry_substitutions": 0,
+          "exit_substitutions": 0,
+          "substitutions": []
+        },
+        "validation": {
+          "n_trades": 10,
+          "mean_gross_bp": 0.075,
+          "mean_cost_bp": 0.62,
+          "mean_net_bp": -0.5450000000000002,
+          "median_net_bp": -0.62,
+          "net_sd_bp": 0.589844612306213,
+          "nw_t": -2.8978363533310114,
+          "nw_lag": 2,
+          "nw_se_bp": 0.18807135170815714,
+          "nw_ci_95_bp": [
+            -0.9136130758717538,
+            -0.17638692412824658
+          ],
+          "hit_rate": 0.3,
+          "skew": 0.2643148784368059,
+          "per_trade_sharpe": -0.9239721591575171,
+          "usd_per_trade": -1635.0000000000005,
+          "worst_trade": {
+            "hypothesis": "h3",
+            "window": "validation",
+            "contract_month": "2023-06",
+            "entry_date": "2023-06-08",
+            "exit_date": "2023-06-16",
+            "anchor_date": "2023-06-15",
+            "inherited_days": 0,
+            "net_bp": -1.37
+          },
+          "best_trade": {
+            "hypothesis": "h3",
+            "window": "validation",
+            "contract_month": "2023-03",
+            "entry_date": "2023-03-08",
+            "exit_date": "2023-03-16",
+            "anchor_date": "2023-03-15",
+            "inherited_days": 0,
+            "net_bp": 0.38
+          },
+          "mean_without_worst_bp": -0.4533333333333334,
+          "mean_without_best_bp": -0.6477777777777779,
+          "leave_one_out_nw_t_range": [
+            -4.129341792430082,
+            -2.429098193319258
+          ],
+          "annualized_mean_net_bp": -2.725,
+          "trades_per_year": 5.0,
+          "stress": {
+            "n_trades": 10,
+            "mean_gross_bp": 0.075,
+            "mean_cost_bp": 0.8699999999999999,
+            "mean_net_bp": -0.7950000000000002,
+            "median_net_bp": -0.87,
+            "net_sd_bp": 0.589844612306213,
+            "nw_t": -4.227119084216796,
+            "nw_lag": 2,
+            "nw_se_bp": 0.18807135170815714,
+            "nw_ci_95_bp": [
+              -1.1636130758717538,
+              -0.4263869241282466
+            ],
+            "hit_rate": 0.1,
+            "skew": 0.2643148784368059,
+            "per_trade_sharpe": -1.3478125991380292,
+            "usd_per_trade": -2385.0000000000005,
+            "worst_trade": {
+              "hypothesis": "h3",
+              "window": "validation",
+              "contract_month": "2023-06",
+              "entry_date": "2023-06-08",
+              "exit_date": "2023-06-16",
+              "anchor_date": "2023-06-15",
+              "inherited_days": 0,
+              "net_bp": -1.62
+            },
+            "best_trade": {
+              "hypothesis": "h3",
+              "window": "validation",
+              "contract_month": "2023-03",
+              "entry_date": "2023-03-08",
+              "exit_date": "2023-03-16",
+              "anchor_date": "2023-03-15",
+              "inherited_days": 0,
+              "net_bp": 0.13
+            },
+            "mean_without_worst_bp": -0.7033333333333335,
+            "mean_without_best_bp": -0.8977777777777778,
+            "leave_one_out_nw_t_range": [
+              -5.722998573385087,
+              -3.560665674679161
+            ],
+            "ticks_per_leg": 1.5,
+            "annualized_mean_net_bp": -3.975
+          },
+          "n_calendar_opportunities": 10,
+          "n_evaluable_opportunities": 10,
+          "n_flat_opportunities": 0,
+          "mean_net_bp_per_evaluable_opportunity": -0.545,
+          "stress_mean_net_bp_per_evaluable_opportunity": -0.795,
+          "exclusions": {},
+          "entry_substitutions": 0,
+          "exit_substitutions": 0,
+          "substitutions": []
+        }
+      }
+    }
+  },
+  "development_selection_order": [
+    "h1_3m_rrp_lt100",
+    "h1_2m_rrp_lt100",
+    "h3_pre5_post2_rrp_lt100",
+    "h3_pre3_post1_rrp_lt100",
+    "h3_pre10_post1",
+    "h3_pre5_post2",
+    "h3_pre3_post1",
+    "h2_pre3_k1",
+    "h2_pre10_k1"
+  ],
+  "selected_variant_id": "h1_3m_rrp_lt100",
+  "gate": {
+    "status": "reject",
+    "passed": false,
+    "checks": {
+      "development_mean_net": true,
+      "validation_mean_net": false,
+      "development_stress_mean_net": true,
+      "development_nw_t": false
+    }
+  },
+  "causality_checks": {
+    "synthetic": "pass",
+    "lagged_rrp": "pass",
+    "entries_perturbed": 393
+  },
+  "variants": {
+    "h1_2m_rrp_lt100": {
+      "development": {
+        "n_trades": 33,
+        "mean_gross_bp": 0.9380330397571832,
+        "mean_cost_bp": 0.62,
+        "mean_net_bp": 0.3180330397571832,
+        "median_net_bp": 0.4133333333333883,
+        "net_sd_bp": 3.136276105744121,
+        "nw_t": 0.5661204825355635,
+        "nw_lag": 3,
+        "nw_se_bp": 0.5617762465204649,
+        "nw_ci_95_bp": [
+          -0.7830281707930228,
+          1.4190942503073893
+        ],
+        "hit_rate": 0.6666666666666666,
+        "skew": -0.6448632579279893,
+        "per_trade_sharpe": 0.10140466879644382,
+        "usd_per_trade": 954.0991192715496,
+        "worst_trade": {
+          "hypothesis": "h1",
+          "window": "development",
+          "contract_month": "2019-09",
+          "entry_date": "2019-07-31",
+          "exit_date": "2019-10-01",
+          "anchor_date": "2019-09-30",
+          "inherited_days": 0,
+          "net_bp": -8.686666666666662
+        },
+        "best_trade": {
+          "hypothesis": "h1",
+          "window": "development",
+          "contract_month": "2019-12",
+          "entry_date": "2019-10-31",
+          "exit_date": "2020-01-02",
+          "anchor_date": "2019-12-31",
+          "inherited_days": 0,
+          "net_bp": 6.8316129032257935
+        },
+        "mean_without_worst_bp": 0.5994299055829283,
+        "mean_without_best_bp": 0.11448366902378918,
+        "leave_one_out_nw_t_range": [
+          0.2538267646124771,
+          1.0914492895916021
+        ],
+        "annualized_mean_net_bp": 2.2898378862517186,
+        "trades_per_year": 7.2,
+        "stress": {
+          "n_trades": 33,
+          "mean_gross_bp": 0.9380330397571832,
+          "mean_cost_bp": 0.87,
+          "mean_net_bp": 0.0680330397571832,
+          "median_net_bp": 0.1633333333333883,
+          "net_sd_bp": 3.136276105744121,
+          "nw_t": 0.12110344675227351,
+          "nw_lag": 3,
+          "nw_se_bp": 0.5617762465204649,
+          "nw_ci_95_bp": [
+            -1.033028170793023,
+            1.1690942503073891
+          ],
+          "hit_rate": 0.5454545454545454,
+          "skew": -0.6448632579279893,
+          "per_trade_sharpe": 0.021692299231110424,
+          "usd_per_trade": 204.0991192715496,
+          "worst_trade": {
+            "hypothesis": "h1",
+            "window": "development",
+            "contract_month": "2019-09",
+            "entry_date": "2019-07-31",
+            "exit_date": "2019-10-01",
+            "anchor_date": "2019-09-30",
+            "inherited_days": 0,
+            "net_bp": -8.936666666666662
+          },
+          "best_trade": {
+            "hypothesis": "h1",
+            "window": "development",
+            "contract_month": "2019-12",
+            "entry_date": "2019-10-31",
+            "exit_date": "2020-01-02",
+            "anchor_date": "2019-12-31",
+            "inherited_days": 0,
+            "net_bp": 6.5816129032257935
+          },
+          "mean_without_worst_bp": 0.3494299055829283,
+          "mean_without_best_bp": -0.13551633097621096,
+          "leave_one_out_nw_t_range": [
+            -0.3004592020604927,
+            0.5934811907044889
+          ],
+          "ticks_per_leg": 1.5,
+          "annualized_mean_net_bp": 0.4898378862517187
+        },
+        "n_calendar_opportunities": 55,
+        "n_evaluable_opportunities": 53,
+        "n_flat_opportunities": 20,
+        "mean_net_bp_per_evaluable_opportunity": 0.19802057192428385,
+        "stress_mean_net_bp_per_evaluable_opportunity": 0.042360194565793284,
+        "exclusions": {
+          "entry_outside_trading_sample": 2,
+          "rrp_at_or_above_cut": 20
+        },
+        "entry_substitutions": 1,
+        "exit_substitutions": 0,
+        "substitutions": [
+          {
+            "contract_month": "2020-08",
+            "side": "entry",
+            "scheduled_session": "2020-06-30",
+            "mark_session": "2020-06-29"
+          }
+        ]
+      },
+      "eligible_for_development_selection": true,
+      "validation_role": "descriptive",
+      "validation": {
+        "n_trades": 0,
+        "mean_gross_bp": null,
+        "mean_cost_bp": null,
+        "mean_net_bp": null,
+        "median_net_bp": null,
+        "net_sd_bp": null,
+        "nw_t": null,
+        "nw_lag": 1,
+        "nw_se_bp": null,
+        "nw_ci_95_bp": null,
+        "hit_rate": null,
+        "skew": null,
+        "per_trade_sharpe": null,
+        "usd_per_trade": null,
+        "worst_trade": null,
+        "best_trade": null,
+        "mean_without_worst_bp": null,
+        "mean_without_best_bp": null,
+        "leave_one_out_nw_t_range": null,
+        "annualized_mean_net_bp": 0.0,
+        "trades_per_year": 0.0,
+        "stress": {
+          "n_trades": 0,
+          "mean_gross_bp": null,
+          "mean_cost_bp": null,
+          "mean_net_bp": null,
+          "median_net_bp": null,
+          "net_sd_bp": null,
+          "nw_t": null,
+          "nw_lag": 1,
+          "nw_se_bp": null,
+          "nw_ci_95_bp": null,
+          "hit_rate": null,
+          "skew": null,
+          "per_trade_sharpe": null,
+          "usd_per_trade": null,
+          "worst_trade": null,
+          "best_trade": null,
+          "mean_without_worst_bp": null,
+          "mean_without_best_bp": null,
+          "leave_one_out_nw_t_range": null,
+          "ticks_per_leg": 1.5,
+          "annualized_mean_net_bp": 0.0
+        },
+        "n_calendar_opportunities": 24,
+        "n_evaluable_opportunities": 24,
+        "n_flat_opportunities": 24,
+        "mean_net_bp_per_evaluable_opportunity": 0.0,
+        "stress_mean_net_bp_per_evaluable_opportunity": 0.0,
+        "exclusions": {
+          "rrp_at_or_above_cut": 24
+        },
+        "entry_substitutions": 0,
+        "exit_substitutions": 0,
+        "substitutions": []
+      },
+      "development_one_sided_p": 0.28565594016150886,
+      "development_one_sided_holm_p_within_round2": 1.0,
+      "development_dsr_within_round2": {
+        "n_trials": 10,
+        "n_finite_trial_sharpes": 10,
+        "trial_per_trade_sharpe_std": 0.2965114880312736,
+        "null_max_sharpe": 0.4668864853835441,
+        "probability": 0.023056604268601146
+      },
+      "development_dsr_both_rounds": {
+        "n_trials": 28,
+        "n_finite_trial_sharpes": 28,
+        "trial_per_trade_sharpe_std": 0.2515943824683904,
+        "null_max_sharpe": 0.5144596220378264,
+        "probability": 0.012099595454641184
+      }
+    },
+    "h1_3m_rrp_lt100": {
+      "development": {
+        "n_trades": 33,
+        "mean_gross_bp": 1.1581373082485475,
+        "mean_cost_bp": 0.62,
+        "mean_net_bp": 0.5381373082485478,
+        "median_net_bp": 0.7466666666666671,
+        "net_sd_bp": 3.682978410616862,
+        "nw_t": 0.7052274536510945,
+        "nw_lag": 3,
+        "nw_se_bp": 0.7630691423915933,
+        "nw_ci_95_bp": [
+          -0.9574507285528412,
+          2.0337253450499366
+        ],
+        "hit_rate": 0.5757575757575758,
+        "skew": -0.7641813756890752,
+        "per_trade_sharpe": 0.14611470615664432,
+        "usd_per_trade": 1614.4119247456433,
+        "worst_trade": {
+          "hypothesis": "h1",
+          "window": "development",
+          "contract_month": "2019-09",
+          "entry_date": "2019-06-28",
+          "exit_date": "2019-10-01",
+          "anchor_date": "2019-09-30",
+          "inherited_days": 0,
+          "net_bp": -11.186666666666662
+        },
+        "best_trade": {
+          "hypothesis": "h1",
+          "window": "development",
+          "contract_month": "2019-12",
+          "entry_date": "2019-09-30",
+          "exit_date": "2020-01-02",
+          "anchor_date": "2019-12-31",
+          "inherited_days": 0,
+          "net_bp": 8.331612903225794
+        },
+        "mean_without_worst_bp": 0.904537432464648,
+        "mean_without_best_bp": 0.2945911959055087,
+        "leave_one_out_nw_t_range": [
+          0.44105143650757966,
+          1.122504880276066
+        ],
+        "annualized_mean_net_bp": 3.8745886193895434,
+        "trades_per_year": 7.2,
+        "stress": {
+          "n_trades": 33,
+          "mean_gross_bp": 1.1581373082485475,
+          "mean_cost_bp": 0.87,
+          "mean_net_bp": 0.28813730824854766,
+          "median_net_bp": 0.49666666666666714,
+          "net_sd_bp": 3.682978410616862,
+          "nw_t": 0.37760314530014216,
+          "nw_lag": 3,
+          "nw_se_bp": 0.7630691423915933,
+          "nw_ci_95_bp": [
+            -1.2074507285528413,
+            1.7837253450499366
+          ],
+          "hit_rate": 0.5151515151515151,
+          "skew": -0.764181375689075,
+          "per_trade_sharpe": 0.07823486214796668,
+          "usd_per_trade": 864.411924745643,
+          "worst_trade": {
+            "hypothesis": "h1",
+            "window": "development",
+            "contract_month": "2019-09",
+            "entry_date": "2019-06-28",
+            "exit_date": "2019-10-01",
+            "anchor_date": "2019-09-30",
+            "inherited_days": 0,
+            "net_bp": -11.436666666666662
+          },
+          "best_trade": {
+            "hypothesis": "h1",
+            "window": "development",
+            "contract_month": "2019-12",
+            "entry_date": "2019-09-30",
+            "exit_date": "2020-01-02",
+            "anchor_date": "2019-12-31",
+            "inherited_days": 0,
+            "net_bp": 8.081612903225794
+          },
+          "mean_without_worst_bp": 0.6545374324646479,
+          "mean_without_best_bp": 0.04459119590550864,
+          "leave_one_out_nw_t_range": [
+            0.06676034885992914,
+            0.8122620865595281
+          ],
+          "ticks_per_leg": 1.5,
+          "annualized_mean_net_bp": 2.074588619389543
+        },
+        "n_calendar_opportunities": 55,
+        "n_evaluable_opportunities": 52,
+        "n_flat_opportunities": 19,
+        "mean_net_bp_per_evaluable_opportunity": 0.34151021485003985,
+        "stress_mean_net_bp_per_evaluable_opportunity": 0.1828563686961937,
+        "exclusions": {
+          "entry_outside_trading_sample": 3,
+          "rrp_at_or_above_cut": 19
+        },
+        "entry_substitutions": 1,
+        "exit_substitutions": 0,
+        "substitutions": [
+          {
+            "contract_month": "2020-09",
+            "side": "entry",
+            "scheduled_session": "2020-06-30",
+            "mark_session": "2020-06-29"
+          }
+        ]
+      },
+      "eligible_for_development_selection": true,
+      "validation_role": "selected",
+      "validation": {
+        "n_trades": 0,
+        "mean_gross_bp": null,
+        "mean_cost_bp": null,
+        "mean_net_bp": null,
+        "median_net_bp": null,
+        "net_sd_bp": null,
+        "nw_t": null,
+        "nw_lag": 1,
+        "nw_se_bp": null,
+        "nw_ci_95_bp": null,
+        "hit_rate": null,
+        "skew": null,
+        "per_trade_sharpe": null,
+        "usd_per_trade": null,
+        "worst_trade": null,
+        "best_trade": null,
+        "mean_without_worst_bp": null,
+        "mean_without_best_bp": null,
+        "leave_one_out_nw_t_range": null,
+        "annualized_mean_net_bp": 0.0,
+        "trades_per_year": 0.0,
+        "stress": {
+          "n_trades": 0,
+          "mean_gross_bp": null,
+          "mean_cost_bp": null,
+          "mean_net_bp": null,
+          "median_net_bp": null,
+          "net_sd_bp": null,
+          "nw_t": null,
+          "nw_lag": 1,
+          "nw_se_bp": null,
+          "nw_ci_95_bp": null,
+          "hit_rate": null,
+          "skew": null,
+          "per_trade_sharpe": null,
+          "usd_per_trade": null,
+          "worst_trade": null,
+          "best_trade": null,
+          "mean_without_worst_bp": null,
+          "mean_without_best_bp": null,
+          "leave_one_out_nw_t_range": null,
+          "ticks_per_leg": 1.5,
+          "annualized_mean_net_bp": 0.0
+        },
+        "n_calendar_opportunities": 24,
+        "n_evaluable_opportunities": 24,
+        "n_flat_opportunities": 24,
+        "mean_net_bp_per_evaluable_opportunity": 0.0,
+        "stress_mean_net_bp_per_evaluable_opportunity": 0.0,
+        "exclusions": {
+          "rrp_at_or_above_cut": 24
+        },
+        "entry_substitutions": 0,
+        "exit_substitutions": 0,
+        "substitutions": []
+      },
+      "development_one_sided_p": 0.24033434949086946,
+      "development_one_sided_holm_p_within_round2": 1.0,
+      "development_dsr_within_round2": {
+        "n_trials": 10,
+        "n_finite_trial_sharpes": 10,
+        "trial_per_trade_sharpe_std": 0.2965114880312736,
+        "null_max_sharpe": 0.4668864853835441,
+        "probability": 0.04401491468164448
+      },
+      "development_dsr_both_rounds": {
+        "n_trials": 28,
+        "n_finite_trial_sharpes": 28,
+        "trial_per_trade_sharpe_std": 0.2515943824683904,
+        "null_max_sharpe": 0.5144596220378264,
+        "probability": 0.025063424763491382
+      }
+    },
+    "h2_pre3_k1": {
+      "development": {
+        "n_trades": 18,
+        "mean_gross_bp": 0.3472222222222222,
+        "mean_cost_bp": 0.62,
+        "mean_net_bp": -0.2727777777777779,
+        "median_net_bp": -0.62,
+        "net_sd_bp": 1.4275104019629483,
+        "nw_t": -0.9236890839262125,
+        "nw_lag": 2,
+        "nw_se_bp": 0.2953134150057449,
+        "nw_ci_95_bp": [
+          -0.8515814353405682,
+          0.3060258797850124
+        ],
+        "hit_rate": 0.3888888888888889,
+        "skew": 0.5154091386933383,
+        "per_trade_sharpe": -0.19108636784900848,
+        "usd_per_trade": -818.3333333333337,
+        "worst_trade": {
+          "hypothesis": "h2",
+          "window": "development",
+          "contract_month": "2020-01",
+          "entry_date": "2019-12-26",
+          "exit_date": "2020-01-03",
+          "anchor_date": "2019-12-31",
+          "inherited_days": 1,
+          "net_bp": -3.37
+        },
+        "best_trade": {
+          "hypothesis": "h2",
+          "window": "development",
+          "contract_month": "2019-01",
+          "entry_date": "2018-12-26",
+          "exit_date": "2019-01-03",
+          "anchor_date": "2018-12-31",
+          "inherited_days": 1,
+          "net_bp": 3.13
+        },
+        "mean_without_worst_bp": -0.09058823529411775,
+        "mean_without_best_bp": -0.4729411764705883,
+        "leave_one_out_nw_t_range": [
+          -2.135646725032426,
+          -0.4091519951382801
+        ],
+        "annualized_mean_net_bp": -1.0712727272727274,
+        "trades_per_year": 3.9272727272727277,
+        "stress": {
+          "n_trades": 18,
+          "mean_gross_bp": 0.3472222222222222,
+          "mean_cost_bp": 0.87,
+          "mean_net_bp": -0.5227777777777778,
+          "median_net_bp": -0.87,
+          "net_sd_bp": 1.4275104019629483,
+          "nw_t": -1.7702473074838403,
+          "nw_lag": 2,
+          "nw_se_bp": 0.2953134150057449,
+          "nw_ci_95_bp": [
+            -1.101581435340568,
+            0.0560258797850125
+          ],
+          "hit_rate": 0.2222222222222222,
+          "skew": 0.5154091386933382,
+          "per_trade_sharpe": -0.3662164402157167,
+          "usd_per_trade": -1568.3333333333333,
+          "worst_trade": {
+            "hypothesis": "h2",
+            "window": "development",
+            "contract_month": "2020-01",
+            "entry_date": "2019-12-26",
+            "exit_date": "2020-01-03",
+            "anchor_date": "2019-12-31",
+            "inherited_days": 1,
+            "net_bp": -3.62
+          },
+          "best_trade": {
+            "hypothesis": "h2",
+            "window": "development",
+            "contract_month": "2019-01",
+            "entry_date": "2018-12-26",
+            "exit_date": "2019-01-03",
+            "anchor_date": "2018-12-31",
+            "inherited_days": 1,
+            "net_bp": 2.88
+          },
+          "mean_without_worst_bp": -0.34058823529411775,
+          "mean_without_best_bp": -0.7229411764705883,
+          "leave_one_out_nw_t_range": [
+            -3.264564459035885,
+            -1.3659862856977716
+          ],
+          "ticks_per_leg": 1.5,
+          "annualized_mean_net_bp": -2.0530909090909093
+        },
+        "n_calendar_opportunities": 18,
+        "n_evaluable_opportunities": 18,
+        "n_flat_opportunities": 0,
+        "mean_net_bp_per_evaluable_opportunity": -0.2727777777777778,
+        "stress_mean_net_bp_per_evaluable_opportunity": -0.5227777777777778,
+        "exclusions": {},
+        "entry_substitutions": 0,
+        "exit_substitutions": 0,
+        "substitutions": []
+      },
+      "eligible_for_development_selection": true,
+      "validation_role": "descriptive",
+      "validation": {
+        "n_trades": 7,
+        "mean_gross_bp": -0.10714285714285714,
+        "mean_cost_bp": 0.62,
+        "mean_net_bp": -0.7271428571428572,
+        "median_net_bp": -0.62,
+        "net_sd_bp": 0.4045867968563436,
+        "nw_t": -7.476927887989948,
+        "nw_lag": 2,
+        "nw_se_bp": 0.09725155411901905,
+        "nw_ci_95_bp": [
+          -0.9177524006566825,
+          -0.5365333136290319
+        ],
+        "hit_rate": 0.0,
+        "skew": 0.24443313651568818,
+        "per_trade_sharpe": -1.79724811287167,
+        "usd_per_trade": -2181.4285714285716,
+        "worst_trade": {
+          "hypothesis": "h2",
+          "window": "validation",
+          "contract_month": "2023-07",
+          "entry_date": "2023-06-27",
+          "exit_date": "2023-07-05",
+          "anchor_date": "2023-06-30",
+          "inherited_days": 2,
+          "net_bp": -1.12
+        },
+        "best_trade": {
+          "hypothesis": "h2",
+          "window": "validation",
+          "contract_month": "2023-10",
+          "entry_date": "2023-09-26",
+          "exit_date": "2023-10-03",
+          "anchor_date": "2023-09-29",
+          "inherited_days": 1,
+          "net_bp": -0.12
+        },
+        "mean_without_worst_bp": -0.6616666666666667,
+        "mean_without_best_bp": -0.8283333333333335,
+        "leave_one_out_nw_t_range": [
+          -8.872057063150121,
+          -4.652882177706464
+        ],
+        "annualized_mean_net_bp": -2.545,
+        "trades_per_year": 3.5,
+        "stress": {
+          "n_trades": 7,
+          "mean_gross_bp": -0.10714285714285714,
+          "mean_cost_bp": 0.87,
+          "mean_net_bp": -0.9771428571428572,
+          "median_net_bp": -0.87,
+          "net_sd_bp": 0.4045867968563436,
+          "nw_t": -10.047580894666256,
+          "nw_lag": 2,
+          "nw_se_bp": 0.09725155411901905,
+          "nw_ci_95_bp": [
+            -1.1677524006566824,
+            -0.7865333136290319
+          ],
+          "hit_rate": 0.0,
+          "skew": 0.24443313651568818,
+          "per_trade_sharpe": -2.4151624935249947,
+          "usd_per_trade": -2931.4285714285716,
+          "worst_trade": {
+            "hypothesis": "h2",
+            "window": "validation",
+            "contract_month": "2023-07",
+            "entry_date": "2023-06-27",
+            "exit_date": "2023-07-05",
+            "anchor_date": "2023-06-30",
+            "inherited_days": 2,
+            "net_bp": -1.37
+          },
+          "best_trade": {
+            "hypothesis": "h2",
+            "window": "validation",
+            "contract_month": "2023-10",
+            "entry_date": "2023-09-26",
+            "exit_date": "2023-10-03",
+            "anchor_date": "2023-09-29",
+            "inherited_days": 1,
+            "net_bp": -0.37
+          },
+          "mean_without_worst_bp": -0.9116666666666666,
+          "mean_without_best_bp": -1.0783333333333334,
+          "leave_one_out_nw_t_range": [
+            -12.224219681468806,
+            -6.410898113867596
+          ],
+          "ticks_per_leg": 1.5,
+          "annualized_mean_net_bp": -3.42
+        },
+        "n_calendar_opportunities": 7,
+        "n_evaluable_opportunities": 7,
+        "n_flat_opportunities": 0,
+        "mean_net_bp_per_evaluable_opportunity": -0.7271428571428571,
+        "stress_mean_net_bp_per_evaluable_opportunity": -0.9771428571428571,
+        "exclusions": {},
+        "entry_substitutions": 0,
+        "exit_substitutions": 0,
+        "substitutions": []
+      },
+      "development_one_sided_p": 0.8221758914181594,
+      "development_one_sided_holm_p_within_round2": 1.0,
+      "development_dsr_within_round2": {
+        "n_trials": 10,
+        "n_finite_trial_sharpes": 10,
+        "trial_per_trade_sharpe_std": 0.2965114880312736,
+        "null_max_sharpe": 0.4668864853835441,
+        "probability": 0.005319011880136817
+      },
+      "development_dsr_both_rounds": {
+        "n_trials": 28,
+        "n_finite_trial_sharpes": 28,
+        "trial_per_trade_sharpe_std": 0.2515943824683904,
+        "null_max_sharpe": 0.5144596220378264,
+        "probability": 0.0030807823713903584
+      }
+    },
+    "h2_pre10_k1": {
+      "development": {
+        "n_trades": 18,
+        "mean_gross_bp": 0.09722222222222222,
+        "mean_cost_bp": 0.62,
+        "mean_net_bp": -0.5227777777777779,
+        "median_net_bp": -0.495,
+        "net_sd_bp": 1.7344665413338292,
+        "nw_t": -1.2879972162605553,
+        "nw_lag": 2,
+        "nw_se_bp": 0.4058842450727957,
+        "nw_ci_95_bp": [
+          -1.3182962800126863,
+          0.2727407244571305
+        ],
+        "hit_rate": 0.3333333333333333,
+        "skew": 0.34026328008687323,
+        "per_trade_sharpe": -0.30140551306095215,
+        "usd_per_trade": -1568.3333333333337,
+        "worst_trade": {
+          "hypothesis": "h2",
+          "window": "development",
+          "contract_month": "2020-01",
+          "entry_date": "2019-12-16",
+          "exit_date": "2020-01-03",
+          "anchor_date": "2019-12-31",
+          "inherited_days": 1,
+          "net_bp": -4.37
+        },
+        "best_trade": {
+          "hypothesis": "h2",
+          "window": "development",
+          "contract_month": "2019-01",
+          "entry_date": "2018-12-14",
+          "exit_date": "2019-01-03",
+          "anchor_date": "2018-12-31",
+          "inherited_days": 1,
+          "net_bp": 3.63
+        },
+        "mean_without_worst_bp": -0.2964705882352942,
+        "mean_without_best_bp": -0.7670588235294118,
+        "leave_one_out_nw_t_range": [
+          -2.348143916071965,
+          -0.9149887889104875
+        ],
+        "annualized_mean_net_bp": -2.0530909090909093,
+        "trades_per_year": 3.9272727272727277,
+        "stress": {
+          "n_trades": 18,
+          "mean_gross_bp": 0.09722222222222222,
+          "mean_cost_bp": 0.87,
+          "mean_net_bp": -0.7727777777777779,
+          "median_net_bp": -0.745,
+          "net_sd_bp": 1.7344665413338292,
+          "nw_t": -1.9039363738771864,
+          "nw_lag": 2,
+          "nw_se_bp": 0.4058842450727957,
+          "nw_ci_95_bp": [
+            -1.5682962800126863,
+            0.02274072445713049
+          ],
+          "hit_rate": 0.2222222222222222,
+          "skew": 0.34026328008687323,
+          "per_trade_sharpe": -0.4455420495938197,
+          "usd_per_trade": -2318.3333333333335,
+          "worst_trade": {
+            "hypothesis": "h2",
+            "window": "development",
+            "contract_month": "2020-01",
+            "entry_date": "2019-12-16",
+            "exit_date": "2020-01-03",
+            "anchor_date": "2019-12-31",
+            "inherited_days": 1,
+            "net_bp": -4.62
+          },
+          "best_trade": {
+            "hypothesis": "h2",
+            "window": "development",
+            "contract_month": "2019-01",
+            "entry_date": "2018-12-14",
+            "exit_date": "2019-01-03",
+            "anchor_date": "2018-12-31",
+            "inherited_days": 1,
+            "net_bp": 3.38
+          },
+          "mean_without_worst_bp": -0.5464705882352942,
+          "mean_without_best_bp": -1.017058823529412,
+          "leave_one_out_nw_t_range": [
+            -3.113451557429776,
+            -1.5767584439191369
+          ],
+          "ticks_per_leg": 1.5,
+          "annualized_mean_net_bp": -3.0349090909090912
+        },
+        "n_calendar_opportunities": 18,
+        "n_evaluable_opportunities": 18,
+        "n_flat_opportunities": 0,
+        "mean_net_bp_per_evaluable_opportunity": -0.5227777777777778,
+        "stress_mean_net_bp_per_evaluable_opportunity": -0.7727777777777778,
+        "exclusions": {},
+        "entry_substitutions": 0,
+        "exit_substitutions": 0,
+        "substitutions": []
+      },
+      "eligible_for_development_selection": true,
+      "validation_role": "descriptive",
+      "validation": {
+        "n_trades": 7,
+        "mean_gross_bp": -0.32142857142857145,
+        "mean_cost_bp": 0.62,
+        "mean_net_bp": -0.9414285714285715,
+        "median_net_bp": -0.87,
+        "net_sd_bp": 0.5536674263920708,
+        "nw_t": -8.968136561506341,
+        "nw_lag": 2,
+        "nw_se_bp": 0.10497482559191133,
+        "nw_ci_95_bp": [
+          -1.1471754488720913,
+          -0.7356816939850517
+        ],
+        "hit_rate": 0.0,
+        "skew": -0.010146597295508802,
+        "per_trade_sharpe": -1.7003502943333961,
+        "usd_per_trade": -2824.2857142857147,
+        "worst_trade": {
+          "hypothesis": "h2",
+          "window": "validation",
+          "contract_month": "2024-01",
+          "entry_date": "2023-12-14",
+          "exit_date": "2024-01-03",
+          "anchor_date": "2023-12-29",
+          "inherited_days": 1,
+          "net_bp": -1.62
+        },
+        "best_trade": {
+          "hypothesis": "h2",
+          "window": "validation",
+          "contract_month": "2024-06",
+          "entry_date": "2024-05-16",
+          "exit_date": "2024-06-04",
+          "anchor_date": "2024-05-31",
+          "inherited_days": 2,
+          "net_bp": -0.12
+        },
+        "mean_without_worst_bp": -0.8283333333333335,
+        "mean_without_best_bp": -1.0783333333333334,
+        "leave_one_out_nw_t_range": [
+          -9.135199144771512,
+          -6.160482122286667
+        ],
+        "annualized_mean_net_bp": -3.295,
+        "trades_per_year": 3.5,
+        "stress": {
+          "n_trades": 7,
+          "mean_gross_bp": -0.32142857142857145,
+          "mean_cost_bp": 0.87,
+          "mean_net_bp": -1.1914285714285715,
+          "median_net_bp": -1.12,
+          "net_sd_bp": 0.5536674263920708,
+          "nw_t": -11.34965992761197,
+          "nw_lag": 2,
+          "nw_se_bp": 0.10497482559191133,
+          "nw_ci_95_bp": [
+            -1.3971754488720913,
+            -0.9856816939850517
+          ],
+          "hit_rate": 0.0,
+          "skew": -0.010146597295508805,
+          "per_trade_sharpe": -2.1518848944978033,
+          "usd_per_trade": -3574.2857142857147,
+          "worst_trade": {
+            "hypothesis": "h2",
+            "window": "validation",
+            "contract_month": "2024-01",
+            "entry_date": "2023-12-14",
+            "exit_date": "2024-01-03",
+            "anchor_date": "2023-12-29",
+            "inherited_days": 1,
+            "net_bp": -1.87
+          },
+          "best_trade": {
+            "hypothesis": "h2",
+            "window": "validation",
+            "contract_month": "2024-06",
+            "entry_date": "2024-05-16",
+            "exit_date": "2024-06-04",
+            "anchor_date": "2024-05-31",
+            "inherited_days": 2,
+            "net_bp": -0.37
+          },
+          "mean_without_worst_bp": -1.0783333333333334,
+          "mean_without_best_bp": -1.3283333333333334,
+          "leave_one_out_nw_t_range": [
+            -11.430475311799524,
+            -7.5887237271444725
+          ],
+          "ticks_per_leg": 1.5,
+          "annualized_mean_net_bp": -4.17
+        },
+        "n_calendar_opportunities": 7,
+        "n_evaluable_opportunities": 7,
+        "n_flat_opportunities": 0,
+        "mean_net_bp_per_evaluable_opportunity": -0.9414285714285714,
+        "stress_mean_net_bp_per_evaluable_opportunity": -1.1914285714285715,
+        "exclusions": {},
+        "entry_substitutions": 0,
+        "exit_substitutions": 0,
+        "substitutions": []
+      },
+      "development_one_sided_p": 0.9011265338971537,
+      "development_one_sided_holm_p_within_round2": 1.0,
+      "development_dsr_within_round2": {
+        "n_trials": 10,
+        "n_finite_trial_sharpes": 10,
+        "trial_per_trade_sharpe_std": 0.2965114880312736,
+        "null_max_sharpe": 0.4668864853835441,
+        "probability": 0.001736533320402359
+      },
+      "development_dsr_both_rounds": {
+        "n_trials": 28,
+        "n_finite_trial_sharpes": 28,
+        "trial_per_trade_sharpe_std": 0.2515943824683904,
+        "null_max_sharpe": 0.5144596220378264,
+        "probability": 0.0009565752957364117
+      }
+    },
+    "h2_pre3_k2": {
+      "development": {
+        "n_trades": 10,
+        "mean_gross_bp": 0.1,
+        "mean_cost_bp": 0.62,
+        "mean_net_bp": -0.5200000000000001,
+        "median_net_bp": -0.62,
+        "net_sd_bp": 0.6146362971528592,
+        "nw_t": -3.334658178572916,
+        "nw_lag": 2,
+        "nw_se_bp": 0.15593802187621425,
+        "nw_ci_95_bp": [
+          -0.8256329066977992,
+          -0.2143670933022011
+        ],
+        "hit_rate": 0.3,
+        "skew": -0.15699686654589942,
+        "per_trade_sharpe": -0.8460287854927593,
+        "usd_per_trade": -1560.0000000000005,
+        "worst_trade": {
+          "hypothesis": "h2",
+          "window": "development",
+          "contract_month": "2020-08",
+          "entry_date": "2020-07-28",
+          "exit_date": "2020-08-04",
+          "anchor_date": "2020-07-31",
+          "inherited_days": 2,
+          "net_bp": -1.62
+        },
+        "best_trade": {
+          "hypothesis": "h2",
+          "window": "development",
+          "contract_month": "2019-09",
+          "entry_date": "2019-08-27",
+          "exit_date": "2019-09-04",
+          "anchor_date": "2019-08-30",
+          "inherited_days": 2,
+          "net_bp": 0.38
+        },
+        "mean_without_worst_bp": -0.39777777777777784,
+        "mean_without_best_bp": -0.6200000000000001,
+        "leave_one_out_nw_t_range": [
+          -4.604815388911638,
+          -2.6846615932513394
+        ],
+        "annualized_mean_net_bp": -1.1345454545454547,
+        "trades_per_year": 2.181818181818182,
+        "stress": {
+          "n_trades": 10,
+          "mean_gross_bp": 0.1,
+          "mean_cost_bp": 0.8699999999999999,
+          "mean_net_bp": -0.7700000000000001,
+          "median_net_bp": -0.87,
+          "net_sd_bp": 0.6146362971528592,
+          "nw_t": -4.9378592259637415,
+          "nw_lag": 2,
+          "nw_se_bp": 0.15593802187621422,
+          "nw_ci_95_bp": [
+            -1.0756329066977992,
+            -0.46436709330220116
+          ],
+          "hit_rate": 0.1,
+          "skew": -0.15699686654589942,
+          "per_trade_sharpe": -1.2527733939027397,
+          "usd_per_trade": -2310.0000000000005,
+          "worst_trade": {
+            "hypothesis": "h2",
+            "window": "development",
+            "contract_month": "2020-08",
+            "entry_date": "2020-07-28",
+            "exit_date": "2020-08-04",
+            "anchor_date": "2020-07-31",
+            "inherited_days": 2,
+            "net_bp": -1.87
+          },
+          "best_trade": {
+            "hypothesis": "h2",
+            "window": "development",
+            "contract_month": "2019-09",
+            "entry_date": "2019-08-27",
+            "exit_date": "2019-09-04",
+            "anchor_date": "2019-08-30",
+            "inherited_days": 2,
+            "net_bp": 0.13
+          },
+          "mean_without_worst_bp": -0.6477777777777779,
+          "mean_without_best_bp": -0.8700000000000001,
+          "leave_one_out_nw_t_range": [
+            -7.49890327300415,
+            -4.079693598982406
+          ],
+          "ticks_per_leg": 1.5,
+          "annualized_mean_net_bp": -1.6800000000000002
+        },
+        "n_calendar_opportunities": 18,
+        "n_evaluable_opportunities": 18,
+        "n_flat_opportunities": 8,
+        "mean_net_bp_per_evaluable_opportunity": -0.2888888888888889,
+        "stress_mean_net_bp_per_evaluable_opportunity": -0.4277777777777778,
+        "exclusions": {
+          "inherited_days_below_cut": 8
+        },
+        "entry_substitutions": 0,
+        "exit_substitutions": 0,
+        "substitutions": []
+      },
+      "eligible_for_development_selection": false,
+      "validation_role": "descriptive",
+      "validation": {
+        "n_trades": 5,
+        "mean_gross_bp": -0.15,
+        "mean_cost_bp": 0.62,
+        "mean_net_bp": -0.7700000000000001,
+        "median_net_bp": -0.62,
+        "net_sd_bp": 0.3354101966249685,
+        "nw_t": -7.149270519816497,
+        "nw_lag": 2,
+        "nw_se_bp": 0.1077032961426901,
+        "nw_ci_95_bp": [
+          -0.9810945814559244,
+          -0.5589054185440758
+        ],
+        "hit_rate": 0.0,
+        "skew": -0.11111111111111027,
+        "per_trade_sharpe": -2.295696456899784,
+        "usd_per_trade": -2310.0000000000005,
+        "worst_trade": {
+          "hypothesis": "h2",
+          "window": "validation",
+          "contract_month": "2023-07",
+          "entry_date": "2023-06-27",
+          "exit_date": "2023-07-05",
+          "anchor_date": "2023-06-30",
+          "inherited_days": 2,
+          "net_bp": -1.12
+        },
+        "best_trade": {
+          "hypothesis": "h2",
+          "window": "validation",
+          "contract_month": "2023-04",
+          "entry_date": "2023-03-28",
+          "exit_date": "2023-04-04",
+          "anchor_date": "2023-03-31",
+          "inherited_days": 2,
+          "net_bp": -0.37
+        },
+        "mean_without_worst_bp": -0.6825,
+        "mean_without_best_bp": -0.8700000000000001,
+        "leave_one_out_nw_t_range": [
+          -13.919999999999998,
+          -4.737497832641795
+        ],
+        "annualized_mean_net_bp": -1.925,
+        "trades_per_year": 2.5,
+        "stress": {
+          "n_trades": 5,
+          "mean_gross_bp": -0.15,
+          "mean_cost_bp": 0.8699999999999999,
+          "mean_net_bp": -1.02,
+          "median_net_bp": -0.87,
+          "net_sd_bp": 0.3354101966249685,
+          "nw_t": -9.470462247029644,
+          "nw_lag": 2,
+          "nw_se_bp": 0.1077032961426901,
+          "nw_ci_95_bp": [
+            -1.2310945814559244,
+            -0.8089054185440757
+          ],
+          "hit_rate": 0.0,
+          "skew": -0.11111111111111135,
+          "per_trade_sharpe": -3.0410524493997135,
+          "usd_per_trade": -3060.0,
+          "worst_trade": {
+            "hypothesis": "h2",
+            "window": "validation",
+            "contract_month": "2023-07",
+            "entry_date": "2023-06-27",
+            "exit_date": "2023-07-05",
+            "anchor_date": "2023-06-30",
+            "inherited_days": 2,
+            "net_bp": -1.37
+          },
+          "best_trade": {
+            "hypothesis": "h2",
+            "window": "validation",
+            "contract_month": "2023-04",
+            "entry_date": "2023-03-28",
+            "exit_date": "2023-04-04",
+            "anchor_date": "2023-03-31",
+            "inherited_days": 2,
+            "net_bp": -0.62
+          },
+          "mean_without_worst_bp": -0.9325,
+          "mean_without_best_bp": -1.12,
+          "leave_one_out_nw_t_range": [
+            -17.919999999999998,
+            -6.204215427886933
+          ],
+          "ticks_per_leg": 1.5,
+          "annualized_mean_net_bp": -2.5500000000000003
+        },
+        "n_calendar_opportunities": 7,
+        "n_evaluable_opportunities": 7,
+        "n_flat_opportunities": 2,
+        "mean_net_bp_per_evaluable_opportunity": -0.55,
+        "stress_mean_net_bp_per_evaluable_opportunity": -0.7285714285714286,
+        "exclusions": {
+          "inherited_days_below_cut": 2
+        },
+        "entry_substitutions": 0,
+        "exit_substitutions": 0,
+        "substitutions": []
+      },
+      "development_one_sided_p": 0.9995729784421095,
+      "development_one_sided_holm_p_within_round2": 1.0,
+      "development_dsr_within_round2": {
+        "n_trials": 10,
+        "n_finite_trial_sharpes": 10,
+        "trial_per_trade_sharpe_std": 0.2965114880312736,
+        "null_max_sharpe": 0.4668864853835441,
+        "probability": 8.314572082444055e-05
+      },
+      "development_dsr_both_rounds": {
+        "n_trials": 28,
+        "n_finite_trial_sharpes": 28,
+        "trial_per_trade_sharpe_std": 0.2515943824683904,
+        "null_max_sharpe": 0.5144596220378264,
+        "probability": 4.773516287049215e-05
+      }
+    },
+    "h3_pre3_post1": {
+      "development": {
+        "n_trades": 22,
+        "mean_gross_bp": 0.4659090909090909,
+        "mean_cost_bp": 0.62,
+        "mean_net_bp": -0.1540909090909091,
+        "median_net_bp": -0.745,
+        "net_sd_bp": 3.4669317560150796,
+        "nw_t": -0.2605578153262495,
+        "nw_lag": 2,
+        "nw_se_bp": 0.591388551895743,
+        "nw_ci_95_bp": [
+          -1.3131911716758622,
+          1.005009353494044
+        ],
+        "hit_rate": 0.22727272727272727,
+        "skew": 3.5063375027435195,
+        "per_trade_sharpe": -0.044445902006453826,
+        "usd_per_trade": -462.2727272727273,
+        "worst_trade": {
+          "hypothesis": "h3",
+          "window": "development",
+          "contract_month": "2019-12",
+          "entry_date": "2019-12-11",
+          "exit_date": "2019-12-17",
+          "anchor_date": "2019-12-16",
+          "inherited_days": 0,
+          "net_bp": -3.12
+        },
+        "best_trade": {
+          "hypothesis": "h3",
+          "window": "development",
+          "contract_month": "2019-09",
+          "entry_date": "2019-09-11",
+          "exit_date": "2019-09-17",
+          "anchor_date": "2019-09-16",
+          "inherited_days": 0,
+          "net_bp": 14.38
+        },
+        "mean_without_worst_bp": -0.012857142857142874,
+        "mean_without_best_bp": -0.8461904761904762,
+        "leave_one_out_nw_t_range": [
+          -2.8934790407453885,
+          -0.019541735078496176
+        ],
+        "annualized_mean_net_bp": -0.7396363636363636,
+        "trades_per_year": 4.800000000000001,
+        "stress": {
+          "n_trades": 22,
+          "mean_gross_bp": 0.4659090909090909,
+          "mean_cost_bp": 0.87,
+          "mean_net_bp": -0.40409090909090906,
+          "median_net_bp": -0.9950000000000001,
+          "net_sd_bp": 3.4669317560150796,
+          "nw_t": -0.6832917339971556,
+          "nw_lag": 2,
+          "nw_se_bp": 0.591388551895743,
+          "nw_ci_95_bp": [
+            -1.5631911716758622,
+            0.7550093534940441
+          ],
+          "hit_rate": 0.22727272727272727,
+          "skew": 3.5063375027435195,
+          "per_trade_sharpe": -0.11655577251839953,
+          "usd_per_trade": -1212.2727272727273,
+          "worst_trade": {
+            "hypothesis": "h3",
+            "window": "development",
+            "contract_month": "2019-12",
+            "entry_date": "2019-12-11",
+            "exit_date": "2019-12-17",
+            "anchor_date": "2019-12-16",
+            "inherited_days": 0,
+            "net_bp": -3.37
+          },
+          "best_trade": {
+            "hypothesis": "h3",
+            "window": "development",
+            "contract_month": "2019-09",
+            "entry_date": "2019-09-11",
+            "exit_date": "2019-09-17",
+            "anchor_date": "2019-09-16",
+            "inherited_days": 0,
+            "net_bp": 14.13
+          },
+          "mean_without_worst_bp": -0.2628571428571429,
+          "mean_without_best_bp": -1.0961904761904766,
+          "leave_one_out_nw_t_range": [
+            -3.748333568821546,
+            -0.3995199171603658
+          ],
+          "ticks_per_leg": 1.5,
+          "annualized_mean_net_bp": -1.9396363636363638
+        },
+        "n_calendar_opportunities": 22,
+        "n_evaluable_opportunities": 22,
+        "n_flat_opportunities": 0,
+        "mean_net_bp_per_evaluable_opportunity": -0.15409090909090908,
+        "stress_mean_net_bp_per_evaluable_opportunity": -0.4040909090909091,
+        "exclusions": {},
+        "entry_substitutions": 0,
+        "exit_substitutions": 0,
+        "substitutions": []
+      },
+      "eligible_for_development_selection": true,
+      "validation_role": "descriptive",
+      "validation": {
+        "n_trades": 10,
+        "mean_gross_bp": 0.15,
+        "mean_cost_bp": 0.62,
+        "mean_net_bp": -0.47000000000000003,
+        "median_net_bp": -0.62,
+        "net_sd_bp": 0.45946829173634074,
+        "nw_t": -2.9935698499028653,
+        "nw_lag": 2,
+        "nw_se_bp": 0.15700318468107582,
+        "nw_ci_95_bp": [
+          -0.7777205874329993,
+          -0.16227941256700068
+        ],
+        "hit_rate": 0.3,
+        "skew": 0.2852603532995802,
+        "per_trade_sharpe": -1.0229215126551165,
+        "usd_per_trade": -1410.0,
+        "worst_trade": {
+          "hypothesis": "h3",
+          "window": "validation",
+          "contract_month": "2023-06",
+          "entry_date": "2023-06-12",
+          "exit_date": "2023-06-16",
+          "anchor_date": "2023-06-15",
+          "inherited_days": 0,
+          "net_bp": -1.12
+        },
+        "best_trade": {
+          "hypothesis": "h3",
+          "window": "validation",
+          "contract_month": "2022-12",
+          "entry_date": "2022-12-12",
+          "exit_date": "2022-12-16",
+          "anchor_date": "2022-12-15",
+          "inherited_days": 0,
+          "net_bp": 0.13
+        },
+        "mean_without_worst_bp": -0.3977777777777778,
+        "mean_without_best_bp": -0.5366666666666667,
+        "leave_one_out_nw_t_range": [
+          -3.8783911112651217,
+          -2.5545313640701597
+        ],
+        "annualized_mean_net_bp": -2.35,
+        "trades_per_year": 5.0,
+        "stress": {
+          "n_trades": 10,
+          "mean_gross_bp": 0.15,
+          "mean_cost_bp": 0.8699999999999999,
+          "mean_net_bp": -0.7200000000000001,
+          "median_net_bp": -0.87,
+          "net_sd_bp": 0.45946829173634074,
+          "nw_t": -4.585894238149071,
+          "nw_lag": 2,
+          "nw_se_bp": 0.15700318468107582,
+          "nw_ci_95_bp": [
+            -1.0277205874329995,
+            -0.41227941256700074
+          ],
+          "hit_rate": 0.0,
+          "skew": 0.2852603532995804,
+          "per_trade_sharpe": -1.5670287002376253,
+          "usd_per_trade": -2160.0000000000005,
+          "worst_trade": {
+            "hypothesis": "h3",
+            "window": "validation",
+            "contract_month": "2023-06",
+            "entry_date": "2023-06-12",
+            "exit_date": "2023-06-16",
+            "anchor_date": "2023-06-15",
+            "inherited_days": 0,
+            "net_bp": -1.37
+          },
+          "best_trade": {
+            "hypothesis": "h3",
+            "window": "validation",
+            "contract_month": "2022-12",
+            "entry_date": "2022-12-12",
+            "exit_date": "2022-12-16",
+            "anchor_date": "2022-12-15",
+            "inherited_days": 0,
+            "net_bp": -0.12
+          },
+          "mean_without_worst_bp": -0.6477777777777779,
+          "mean_without_best_bp": -0.7866666666666667,
+          "leave_one_out_nw_t_range": [
+            -5.685095045084276,
+            -3.963280278079439
+          ],
+          "ticks_per_leg": 1.5,
+          "annualized_mean_net_bp": -3.6
+        },
+        "n_calendar_opportunities": 10,
+        "n_evaluable_opportunities": 10,
+        "n_flat_opportunities": 0,
+        "mean_net_bp_per_evaluable_opportunity": -0.47000000000000003,
+        "stress_mean_net_bp_per_evaluable_opportunity": -0.72,
+        "exclusions": {},
+        "entry_substitutions": 0,
+        "exit_substitutions": 0,
+        "substitutions": []
+      },
+      "development_one_sided_p": 0.6027832376846761,
+      "development_one_sided_holm_p_within_round2": 1.0,
+      "development_dsr_within_round2": {
+        "n_trials": 10,
+        "n_finite_trial_sharpes": 10,
+        "trial_per_trade_sharpe_std": 0.2965114880312736,
+        "null_max_sharpe": 0.4668864853835441,
+        "probability": 0.014896969212742167
+      },
+      "development_dsr_both_rounds": {
+        "n_trials": 28,
+        "n_finite_trial_sharpes": 28,
+        "trial_per_trade_sharpe_std": 0.2515943824683904,
+        "null_max_sharpe": 0.5144596220378264,
+        "probability": 0.008775118835764506
+      }
+    },
+    "h3_pre10_post1": {
+      "development": {
+        "n_trades": 22,
+        "mean_gross_bp": 0.6590909090909091,
+        "mean_cost_bp": 0.62,
+        "mean_net_bp": 0.039090909090909114,
+        "median_net_bp": -0.62,
+        "net_sd_bp": 4.021923147061092,
+        "nw_t": 0.05189170290095542,
+        "nw_lag": 2,
+        "nw_se_bp": 0.7533171375300806,
+        "nw_ci_95_bp": [
+          -1.4373835494048555,
+          1.5155653675866736
+        ],
+        "hit_rate": 0.2727272727272727,
+        "skew": 2.478870057772741,
+        "per_trade_sharpe": 0.009719457001428209,
+        "usd_per_trade": 117.27272727272734,
+        "worst_trade": {
+          "hypothesis": "h3",
+          "window": "development",
+          "contract_month": "2022-06",
+          "entry_date": "2022-06-01",
+          "exit_date": "2022-06-16",
+          "anchor_date": "2022-06-15",
+          "inherited_days": 0,
+          "net_bp": -5.37
+        },
+        "best_trade": {
+          "hypothesis": "h3",
+          "window": "development",
+          "contract_month": "2019-09",
+          "entry_date": "2019-08-30",
+          "exit_date": "2019-09-17",
+          "anchor_date": "2019-09-16",
+          "inherited_days": 0,
+          "net_bp": 15.13
+        },
+        "mean_without_worst_bp": 0.2966666666666667,
+        "mean_without_best_bp": -0.6795238095238096,
+        "leave_one_out_nw_t_range": [
+          -1.7785679065787257,
+          0.4084981620615243
+        ],
+        "annualized_mean_net_bp": 0.18763636363636352,
+        "trades_per_year": 4.800000000000001,
+        "stress": {
+          "n_trades": 22,
+          "mean_gross_bp": 0.6590909090909091,
+          "mean_cost_bp": 0.87,
+          "mean_net_bp": -0.21090909090909093,
+          "median_net_bp": -0.87,
+          "net_sd_bp": 4.021923147061092,
+          "nw_t": -0.2799738389074803,
+          "nw_lag": 2,
+          "nw_se_bp": 0.7533171375300806,
+          "nw_ci_95_bp": [
+            -1.6873835494048555,
+            1.2655653675866736
+          ],
+          "hit_rate": 0.2727272727272727,
+          "skew": 2.478870057772741,
+          "per_trade_sharpe": -0.05243986103096148,
+          "usd_per_trade": -632.7272727272727,
+          "worst_trade": {
+            "hypothesis": "h3",
+            "window": "development",
+            "contract_month": "2022-06",
+            "entry_date": "2022-06-01",
+            "exit_date": "2022-06-16",
+            "anchor_date": "2022-06-15",
+            "inherited_days": 0,
+            "net_bp": -5.62
+          },
+          "best_trade": {
+            "hypothesis": "h3",
+            "window": "development",
+            "contract_month": "2019-09",
+            "entry_date": "2019-08-30",
+            "exit_date": "2019-09-17",
+            "anchor_date": "2019-09-16",
+            "inherited_days": 0,
+            "net_bp": 14.88
+          },
+          "mean_without_worst_bp": 0.04666666666666665,
+          "mean_without_best_bp": -0.9295238095238096,
+          "leave_one_out_nw_t_range": [
+            -2.4329113900782566,
+            0.06425813785237458
+          ],
+          "ticks_per_leg": 1.5,
+          "annualized_mean_net_bp": -1.0123636363636366
+        },
+        "n_calendar_opportunities": 22,
+        "n_evaluable_opportunities": 22,
+        "n_flat_opportunities": 0,
+        "mean_net_bp_per_evaluable_opportunity": 0.039090909090909065,
+        "stress_mean_net_bp_per_evaluable_opportunity": -0.21090909090909093,
+        "exclusions": {},
+        "entry_substitutions": 0,
+        "exit_substitutions": 0,
+        "substitutions": []
+      },
+      "eligible_for_development_selection": true,
+      "validation_role": "descriptive",
+      "validation": {
+        "n_trades": 10,
+        "mean_gross_bp": 0.125,
+        "mean_cost_bp": 0.62,
+        "mean_net_bp": -0.4950000000000001,
+        "median_net_bp": -0.62,
+        "net_sd_bp": 0.8680277773333192,
+        "nw_t": -2.6036108820943724,
+        "nw_lag": 2,
+        "nw_se_bp": 0.19012057577583052,
+        "nw_ci_95_bp": [
+          -0.8676294812406462,
+          -0.12237051875935401
+        ],
+        "hit_rate": 0.3,
+        "skew": -0.6463494336685238,
+        "per_trade_sharpe": -0.5702582485559354,
+        "usd_per_trade": -1485.0000000000002,
+        "worst_trade": {
+          "hypothesis": "h3",
+          "window": "validation",
+          "contract_month": "2023-06",
+          "entry_date": "2023-06-01",
+          "exit_date": "2023-06-16",
+          "anchor_date": "2023-06-15",
+          "inherited_days": 0,
+          "net_bp": -2.37
+        },
+        "best_trade": {
+          "hypothesis": "h3",
+          "window": "validation",
+          "contract_month": "2023-03",
+          "entry_date": "2023-03-01",
+          "exit_date": "2023-03-16",
+          "anchor_date": "2023-03-15",
+          "inherited_days": 0,
+          "net_bp": 0.63
+        },
+        "mean_without_worst_bp": -0.2866666666666667,
+        "mean_without_best_bp": -0.6200000000000001,
+        "leave_one_out_nw_t_range": [
+          -4.162052320439081,
+          -2.023670406326
+        ],
+        "annualized_mean_net_bp": -2.475,
+        "trades_per_year": 5.0,
+        "stress": {
+          "n_trades": 10,
+          "mean_gross_bp": 0.125,
+          "mean_cost_bp": 0.8699999999999999,
+          "mean_net_bp": -0.7450000000000001,
+          "median_net_bp": -0.87,
+          "net_sd_bp": 0.8680277773333192,
+          "nw_t": -3.918565873051126,
+          "nw_lag": 2,
+          "nw_se_bp": 0.19012057577583052,
+          "nw_ci_95_bp": [
+            -1.1176294812406462,
+            -0.372370518759354
+          ],
+          "hit_rate": 0.2,
+          "skew": -0.6463494336685238,
+          "per_trade_sharpe": -0.8582674649983271,
+          "usd_per_trade": -2235.0000000000005,
+          "worst_trade": {
+            "hypothesis": "h3",
+            "window": "validation",
+            "contract_month": "2023-06",
+            "entry_date": "2023-06-01",
+            "exit_date": "2023-06-16",
+            "anchor_date": "2023-06-15",
+            "inherited_days": 0,
+            "net_bp": -2.62
+          },
+          "best_trade": {
+            "hypothesis": "h3",
+            "window": "validation",
+            "contract_month": "2023-03",
+            "entry_date": "2023-03-01",
+            "exit_date": "2023-03-16",
+            "anchor_date": "2023-03-15",
+            "inherited_days": 0,
+            "net_bp": 0.38
+          },
+          "mean_without_worst_bp": -0.5366666666666666,
+          "mean_without_best_bp": -0.8700000000000001,
+          "leave_one_out_nw_t_range": [
+            -7.791749111519673,
+            -3.1396651156969555
+          ],
+          "ticks_per_leg": 1.5,
+          "annualized_mean_net_bp": -3.725
+        },
+        "n_calendar_opportunities": 10,
+        "n_evaluable_opportunities": 10,
+        "n_flat_opportunities": 0,
+        "mean_net_bp_per_evaluable_opportunity": -0.495,
+        "stress_mean_net_bp_per_evaluable_opportunity": -0.745,
+        "exclusions": {},
+        "entry_substitutions": 0,
+        "exit_substitutions": 0,
+        "substitutions": []
+      },
+      "development_one_sided_p": 0.47930749274804285,
+      "development_one_sided_holm_p_within_round2": 1.0,
+      "development_dsr_within_round2": {
+        "n_trials": 10,
+        "n_finite_trial_sharpes": 10,
+        "trial_per_trade_sharpe_std": 0.2965114880312736,
+        "null_max_sharpe": 0.4668864853835441,
+        "probability": 0.01698324952291605
+      },
+      "development_dsr_both_rounds": {
+        "n_trials": 28,
+        "n_finite_trial_sharpes": 28,
+        "trial_per_trade_sharpe_std": 0.2515943824683904,
+        "null_max_sharpe": 0.5144596220378264,
+        "probability": 0.009612819545100185
+      }
+    },
+    "h3_pre5_post2": {
+      "development": {
+        "n_trades": 22,
+        "mean_gross_bp": 0.45454545454545453,
+        "mean_cost_bp": 0.62,
+        "mean_net_bp": -0.16545454545454563,
+        "median_net_bp": -0.87,
+        "net_sd_bp": 4.271051757691905,
+        "nw_t": -0.21734564678999443,
+        "nw_lag": 2,
+        "nw_se_bp": 0.7612507906100946,
+        "nw_ci_95_bp": [
+          -1.6574786782529731,
+          1.3265695873438816
+        ],
+        "hit_rate": 0.22727272727272727,
+        "skew": 3.2578990913714763,
+        "per_trade_sharpe": -0.038738595278451506,
+        "usd_per_trade": -496.3636363636369,
+        "worst_trade": {
+          "hypothesis": "h3",
+          "window": "development",
+          "contract_month": "2022-06",
+          "entry_date": "2022-06-08",
+          "exit_date": "2022-06-17",
+          "anchor_date": "2022-06-15",
+          "inherited_days": 0,
+          "net_bp": -5.12
+        },
+        "best_trade": {
+          "hypothesis": "h3",
+          "window": "development",
+          "contract_month": "2019-09",
+          "entry_date": "2019-09-09",
+          "exit_date": "2019-09-18",
+          "anchor_date": "2019-09-16",
+          "inherited_days": 0,
+          "net_bp": 17.38
+        },
+        "mean_without_worst_bp": 0.07047619047619029,
+        "mean_without_best_bp": -1.000952380952381,
+        "leave_one_out_nw_t_range": [
+          -2.2908754196379806,
+          0.09510984206092836
+        ],
+        "annualized_mean_net_bp": -0.7941818181818188,
+        "trades_per_year": 4.800000000000001,
+        "stress": {
+          "n_trades": 22,
+          "mean_gross_bp": 0.45454545454545453,
+          "mean_cost_bp": 0.87,
+          "mean_net_bp": -0.4154545454545456,
+          "median_net_bp": -1.12,
+          "net_sd_bp": 4.271051757691905,
+          "nw_t": -0.5457525306759746,
+          "nw_lag": 2,
+          "nw_se_bp": 0.7612507906100946,
+          "nw_ci_95_bp": [
+            -1.907478678252973,
+            1.0765695873438819
+          ],
+          "hit_rate": 0.22727272727272727,
+          "skew": 3.2578990913714763,
+          "per_trade_sharpe": -0.09727218704534245,
+          "usd_per_trade": -1246.3636363636367,
+          "worst_trade": {
+            "hypothesis": "h3",
+            "window": "development",
+            "contract_month": "2022-06",
+            "entry_date": "2022-06-08",
+            "exit_date": "2022-06-17",
+            "anchor_date": "2022-06-15",
+            "inherited_days": 0,
+            "net_bp": -5.37
+          },
+          "best_trade": {
+            "hypothesis": "h3",
+            "window": "development",
+            "contract_month": "2019-09",
+            "entry_date": "2019-09-09",
+            "exit_date": "2019-09-18",
+            "anchor_date": "2019-09-16",
+            "inherited_days": 0,
+            "net_bp": 17.13
+          },
+          "mean_without_worst_bp": -0.17952380952380972,
+          "mean_without_best_bp": -1.2509523809523813,
+          "leave_one_out_nw_t_range": [
+            -2.86304934699761,
+            -0.24227304362817653
+          ],
+          "ticks_per_leg": 1.5,
+          "annualized_mean_net_bp": -1.9941818181818187
+        },
+        "n_calendar_opportunities": 22,
+        "n_evaluable_opportunities": 22,
+        "n_flat_opportunities": 0,
+        "mean_net_bp_per_evaluable_opportunity": -0.16545454545454555,
+        "stress_mean_net_bp_per_evaluable_opportunity": -0.4154545454545456,
+        "exclusions": {},
+        "entry_substitutions": 0,
+        "exit_substitutions": 0,
+        "substitutions": []
+      },
+      "eligible_for_development_selection": true,
+      "validation_role": "descriptive",
+      "validation": {
+        "n_trades": 10,
+        "mean_gross_bp": 0.05,
+        "mean_cost_bp": 0.62,
+        "mean_net_bp": -0.5700000000000001,
+        "median_net_bp": -0.62,
+        "net_sd_bp": 0.674948557710553,
+        "nw_t": -2.693999288565379,
+        "nw_lag": 2,
+        "nw_se_bp": 0.21158134763411132,
+        "nw_ci_95_bp": [
+          -0.9846918211633072,
+          -0.1553081788366929
+        ],
+        "hit_rate": 0.3,
+        "skew": 0.4556655186810857,
+        "per_trade_sharpe": -0.8445088051353992,
+        "usd_per_trade": -1710.0000000000002,
+        "worst_trade": {
+          "hypothesis": "h3",
+          "window": "validation",
+          "contract_month": "2023-06",
+          "entry_date": "2023-06-08",
+          "exit_date": "2023-06-20",
+          "anchor_date": "2023-06-15",
+          "inherited_days": 0,
+          "net_bp": -1.37
+        },
+        "best_trade": {
+          "hypothesis": "h3",
+          "window": "validation",
+          "contract_month": "2023-03",
+          "entry_date": "2023-03-08",
+          "exit_date": "2023-03-17",
+          "anchor_date": "2023-03-15",
+          "inherited_days": 0,
+          "net_bp": 0.63
+        },
+        "mean_without_worst_bp": -0.4811111111111112,
+        "mean_without_best_bp": -0.7033333333333335,
+        "leave_one_out_nw_t_range": [
+          -4.375839337944713,
+          -2.2478073514009123
+        ],
+        "annualized_mean_net_bp": -2.85,
+        "trades_per_year": 5.0,
+        "stress": {
+          "n_trades": 10,
+          "mean_gross_bp": 0.05,
+          "mean_cost_bp": 0.8699999999999999,
+          "mean_net_bp": -0.8200000000000001,
+          "median_net_bp": -0.87,
+          "net_sd_bp": 0.6749485577105531,
+          "nw_t": -3.8755779239010715,
+          "nw_lag": 2,
+          "nw_se_bp": 0.21158134763411132,
+          "nw_ci_95_bp": [
+            -1.2346918211633073,
+            -0.4053081788366929
+          ],
+          "hit_rate": 0.1,
+          "skew": 0.45566551868108535,
+          "per_trade_sharpe": -1.214907403878995,
+          "usd_per_trade": -2460.0,
+          "worst_trade": {
+            "hypothesis": "h3",
+            "window": "validation",
+            "contract_month": "2023-06",
+            "entry_date": "2023-06-08",
+            "exit_date": "2023-06-20",
+            "anchor_date": "2023-06-15",
+            "inherited_days": 0,
+            "net_bp": -1.62
+          },
+          "best_trade": {
+            "hypothesis": "h3",
+            "window": "validation",
+            "contract_month": "2023-03",
+            "entry_date": "2023-03-08",
+            "exit_date": "2023-03-17",
+            "anchor_date": "2023-03-15",
+            "inherited_days": 0,
+            "net_bp": 0.38
+          },
+          "mean_without_worst_bp": -0.7311111111111113,
+          "mean_without_best_bp": -0.9533333333333334,
+          "leave_one_out_nw_t_range": [
+            -5.931232467545914,
+            -3.243391316096198
+          ],
+          "ticks_per_leg": 1.5,
+          "annualized_mean_net_bp": -4.1000000000000005
+        },
+        "n_calendar_opportunities": 10,
+        "n_evaluable_opportunities": 10,
+        "n_flat_opportunities": 0,
+        "mean_net_bp_per_evaluable_opportunity": -0.5700000000000001,
+        "stress_mean_net_bp_per_evaluable_opportunity": -0.8200000000000001,
+        "exclusions": {},
+        "entry_substitutions": 0,
+        "exit_substitutions": 0,
+        "substitutions": []
+      },
+      "development_one_sided_p": 0.5860305068927245,
+      "development_one_sided_holm_p_within_round2": 1.0,
+      "development_dsr_within_round2": {
+        "n_trials": 10,
+        "n_finite_trial_sharpes": 10,
+        "trial_per_trade_sharpe_std": 0.2965114880312736,
+        "null_max_sharpe": 0.4668864853835441,
+        "probability": 0.014682868895137327
+      },
+      "development_dsr_both_rounds": {
+        "n_trials": 28,
+        "n_finite_trial_sharpes": 28,
+        "trial_per_trade_sharpe_std": 0.2515943824683904,
+        "null_max_sharpe": 0.5144596220378264,
+        "probability": 0.008574075677423437
+      }
+    },
+    "h3_pre5_post2_rrp_lt100": {
+      "development": {
+        "n_trades": 14,
+        "mean_gross_bp": 1.1428571428571428,
+        "mean_cost_bp": 0.62,
+        "mean_net_bp": 0.5228571428571427,
+        "median_net_bp": -0.8700000000000001,
+        "net_sd_bp": 5.1764205461235155,
+        "nw_t": 0.5063792851073722,
+        "nw_lag": 2,
+        "nw_se_bp": 1.032540544675473,
+        "nw_ci_95_bp": [
+          -1.500885137284155,
+          2.5465994229984403
+        ],
+        "hit_rate": 0.35714285714285715,
+        "skew": 2.6522918240139264,
+        "per_trade_sharpe": 0.1010074699685474,
+        "usd_per_trade": 1568.571428571428,
+        "worst_trade": {
+          "hypothesis": "h3",
+          "window": "development",
+          "contract_month": "2019-12",
+          "entry_date": "2019-12-09",
+          "exit_date": "2019-12-18",
+          "anchor_date": "2019-12-16",
+          "inherited_days": 0,
+          "net_bp": -3.87
+        },
+        "best_trade": {
+          "hypothesis": "h3",
+          "window": "development",
+          "contract_month": "2019-09",
+          "entry_date": "2019-09-09",
+          "exit_date": "2019-09-18",
+          "anchor_date": "2019-09-16",
+          "inherited_days": 0,
+          "net_bp": 17.38
+        },
+        "mean_without_worst_bp": 0.8607692307692306,
+        "mean_without_best_bp": -0.7738461538461541,
+        "leave_one_out_nw_t_range": [
+          -1.2246878895358595,
+          0.7764153356370949
+        ],
+        "annualized_mean_net_bp": 1.5970909090909087,
+        "trades_per_year": 3.0545454545454547,
+        "stress": {
+          "n_trades": 14,
+          "mean_gross_bp": 1.1428571428571428,
+          "mean_cost_bp": 0.87,
+          "mean_net_bp": 0.27285714285714263,
+          "median_net_bp": -1.12,
+          "net_sd_bp": 5.1764205461235155,
+          "nw_t": 0.264258042228164,
+          "nw_lag": 2,
+          "nw_se_bp": 1.032540544675473,
+          "nw_ci_95_bp": [
+            -1.750885137284155,
+            2.2965994229984403
+          ],
+          "hit_rate": 0.35714285714285715,
+          "skew": 2.6522918240139264,
+          "per_trade_sharpe": 0.052711548535498746,
+          "usd_per_trade": 818.5714285714279,
+          "worst_trade": {
+            "hypothesis": "h3",
+            "window": "development",
+            "contract_month": "2019-12",
+            "entry_date": "2019-12-09",
+            "exit_date": "2019-12-18",
+            "anchor_date": "2019-12-16",
+            "inherited_days": 0,
+            "net_bp": -4.12
+          },
+          "best_trade": {
+            "hypothesis": "h3",
+            "window": "development",
+            "contract_month": "2019-09",
+            "entry_date": "2019-09-09",
+            "exit_date": "2019-09-18",
+            "anchor_date": "2019-09-16",
+            "inherited_days": 0,
+            "net_bp": 17.13
+          },
+          "mean_without_worst_bp": 0.6107692307692306,
+          "mean_without_best_bp": -1.023846153846154,
+          "leave_one_out_nw_t_range": [
+            -1.6203375556383985,
+            0.5509149030347213
+          ],
+          "ticks_per_leg": 1.5,
+          "annualized_mean_net_bp": 0.8334545454545451
+        },
+        "n_calendar_opportunities": 22,
+        "n_evaluable_opportunities": 22,
+        "n_flat_opportunities": 8,
+        "mean_net_bp_per_evaluable_opportunity": 0.3327272727272726,
+        "stress_mean_net_bp_per_evaluable_opportunity": 0.17363636363636356,
+        "exclusions": {
+          "rrp_at_or_above_cut": 8
+        },
+        "entry_substitutions": 0,
+        "exit_substitutions": 0,
+        "substitutions": []
+      },
+      "eligible_for_development_selection": true,
+      "validation_role": "descriptive",
+      "validation": {
+        "n_trades": 0,
+        "mean_gross_bp": null,
+        "mean_cost_bp": null,
+        "mean_net_bp": null,
+        "median_net_bp": null,
+        "net_sd_bp": null,
+        "nw_t": null,
+        "nw_lag": 1,
+        "nw_se_bp": null,
+        "nw_ci_95_bp": null,
+        "hit_rate": null,
+        "skew": null,
+        "per_trade_sharpe": null,
+        "usd_per_trade": null,
+        "worst_trade": null,
+        "best_trade": null,
+        "mean_without_worst_bp": null,
+        "mean_without_best_bp": null,
+        "leave_one_out_nw_t_range": null,
+        "annualized_mean_net_bp": 0.0,
+        "trades_per_year": 0.0,
+        "stress": {
+          "n_trades": 0,
+          "mean_gross_bp": null,
+          "mean_cost_bp": null,
+          "mean_net_bp": null,
+          "median_net_bp": null,
+          "net_sd_bp": null,
+          "nw_t": null,
+          "nw_lag": 1,
+          "nw_se_bp": null,
+          "nw_ci_95_bp": null,
+          "hit_rate": null,
+          "skew": null,
+          "per_trade_sharpe": null,
+          "usd_per_trade": null,
+          "worst_trade": null,
+          "best_trade": null,
+          "mean_without_worst_bp": null,
+          "mean_without_best_bp": null,
+          "leave_one_out_nw_t_range": null,
+          "ticks_per_leg": 1.5,
+          "annualized_mean_net_bp": 0.0
+        },
+        "n_calendar_opportunities": 10,
+        "n_evaluable_opportunities": 10,
+        "n_flat_opportunities": 10,
+        "mean_net_bp_per_evaluable_opportunity": 0.0,
+        "stress_mean_net_bp_per_evaluable_opportunity": 0.0,
+        "exclusions": {
+          "rrp_at_or_above_cut": 10
+        },
+        "entry_substitutions": 0,
+        "exit_substitutions": 0,
+        "substitutions": []
+      },
+      "development_one_sided_p": 0.30629520687063216,
+      "development_one_sided_holm_p_within_round2": 1.0,
+      "development_dsr_within_round2": {
+        "n_trials": 10,
+        "n_finite_trial_sharpes": 10,
+        "trial_per_trade_sharpe_std": 0.2965114880312736,
+        "null_max_sharpe": 0.4668864853835441,
+        "probability": 0.06428999715153008
+      },
+      "development_dsr_both_rounds": {
+        "n_trials": 28,
+        "n_finite_trial_sharpes": 28,
+        "trial_per_trade_sharpe_std": 0.2515943824683904,
+        "null_max_sharpe": 0.5144596220378264,
+        "probability": 0.04295975990788135
+      }
+    },
+    "h3_pre3_post1_rrp_lt100": {
+      "development": {
+        "n_trades": 15,
+        "mean_gross_bp": 0.8666666666666667,
+        "mean_cost_bp": 0.62,
+        "mean_net_bp": 0.24666666666666673,
+        "median_net_bp": -0.87,
+        "net_sd_bp": 4.146714132326715,
+        "nw_t": 0.3120300924874882,
+        "nw_lag": 2,
+        "nw_se_bp": 0.7905220445254253,
+        "nw_ci_95_bp": [
+          -1.3027280695881358,
+          1.7960614029214694
+        ],
+        "hit_rate": 0.3333333333333333,
+        "skew": 2.82932458943584,
+        "per_trade_sharpe": 0.05948484964124171,
+        "usd_per_trade": 740.0000000000002,
+        "worst_trade": {
+          "hypothesis": "h3",
+          "window": "development",
+          "contract_month": "2019-12",
+          "entry_date": "2019-12-11",
+          "exit_date": "2019-12-17",
+          "anchor_date": "2019-12-16",
+          "inherited_days": 0,
+          "net_bp": -3.12
+        },
+        "best_trade": {
+          "hypothesis": "h3",
+          "window": "development",
+          "contract_month": "2019-09",
+          "entry_date": "2019-09-11",
+          "exit_date": "2019-09-17",
+          "anchor_date": "2019-09-16",
+          "inherited_days": 0,
+          "net_bp": 14.38
+        },
+        "mean_without_worst_bp": 0.48714285714285743,
+        "mean_without_best_bp": -0.7628571428571427,
+        "leave_one_out_nw_t_range": [
+          -1.8440998754057636,
+          0.5528086941767538
+        ],
+        "annualized_mean_net_bp": 0.8072727272727274,
+        "trades_per_year": 3.272727272727273,
+        "stress": {
+          "n_trades": 15,
+          "mean_gross_bp": 0.8666666666666667,
+          "mean_cost_bp": 0.87,
+          "mean_net_bp": -0.0033333333333333214,
+          "median_net_bp": -1.12,
+          "net_sd_bp": 4.146714132326715,
+          "nw_t": -0.004216622871452527,
+          "nw_lag": 2,
+          "nw_se_bp": 0.7905220445254253,
+          "nw_ci_95_bp": [
+            -1.552728069588136,
+            1.5460614029214692
+          ],
+          "hit_rate": 0.3333333333333333,
+          "skew": 2.82932458943584,
+          "per_trade_sharpe": -0.0008038493194762362,
+          "usd_per_trade": -9.999999999999964,
+          "worst_trade": {
+            "hypothesis": "h3",
+            "window": "development",
+            "contract_month": "2019-12",
+            "entry_date": "2019-12-11",
+            "exit_date": "2019-12-17",
+            "anchor_date": "2019-12-16",
+            "inherited_days": 0,
+            "net_bp": -3.37
+          },
+          "best_trade": {
+            "hypothesis": "h3",
+            "window": "development",
+            "contract_month": "2019-09",
+            "entry_date": "2019-09-11",
+            "exit_date": "2019-09-17",
+            "anchor_date": "2019-09-16",
+            "inherited_days": 0,
+            "net_bp": 14.13
+          },
+          "mean_without_worst_bp": 0.23714285714285724,
+          "mean_without_best_bp": -1.012857142857143,
+          "leave_one_out_nw_t_range": [
+            -2.448439722214769,
+            0.2691092176930825
+          ],
+          "ticks_per_leg": 1.5,
+          "annualized_mean_net_bp": -0.010909090909090943
+        },
+        "n_calendar_opportunities": 22,
+        "n_evaluable_opportunities": 22,
+        "n_flat_opportunities": 7,
+        "mean_net_bp_per_evaluable_opportunity": 0.16818181818181818,
+        "stress_mean_net_bp_per_evaluable_opportunity": -0.00227272727272728,
+        "exclusions": {
+          "rrp_at_or_above_cut": 7
+        },
+        "entry_substitutions": 0,
+        "exit_substitutions": 0,
+        "substitutions": []
+      },
+      "eligible_for_development_selection": true,
+      "validation_role": "descriptive",
+      "validation": {
+        "n_trades": 0,
+        "mean_gross_bp": null,
+        "mean_cost_bp": null,
+        "mean_net_bp": null,
+        "median_net_bp": null,
+        "net_sd_bp": null,
+        "nw_t": null,
+        "nw_lag": 1,
+        "nw_se_bp": null,
+        "nw_ci_95_bp": null,
+        "hit_rate": null,
+        "skew": null,
+        "per_trade_sharpe": null,
+        "usd_per_trade": null,
+        "worst_trade": null,
+        "best_trade": null,
+        "mean_without_worst_bp": null,
+        "mean_without_best_bp": null,
+        "leave_one_out_nw_t_range": null,
+        "annualized_mean_net_bp": 0.0,
+        "trades_per_year": 0.0,
+        "stress": {
+          "n_trades": 0,
+          "mean_gross_bp": null,
+          "mean_cost_bp": null,
+          "mean_net_bp": null,
+          "median_net_bp": null,
+          "net_sd_bp": null,
+          "nw_t": null,
+          "nw_lag": 1,
+          "nw_se_bp": null,
+          "nw_ci_95_bp": null,
+          "hit_rate": null,
+          "skew": null,
+          "per_trade_sharpe": null,
+          "usd_per_trade": null,
+          "worst_trade": null,
+          "best_trade": null,
+          "mean_without_worst_bp": null,
+          "mean_without_best_bp": null,
+          "leave_one_out_nw_t_range": null,
+          "ticks_per_leg": 1.5,
+          "annualized_mean_net_bp": 0.0
+        },
+        "n_calendar_opportunities": 10,
+        "n_evaluable_opportunities": 10,
+        "n_flat_opportunities": 10,
+        "mean_net_bp_per_evaluable_opportunity": 0.0,
+        "stress_mean_net_bp_per_evaluable_opportunity": 0.0,
+        "exclusions": {
+          "rrp_at_or_above_cut": 10
+        },
+        "entry_substitutions": 0,
+        "exit_substitutions": 0,
+        "substitutions": []
+      },
+      "development_one_sided_p": 0.37750882687838117,
+      "development_one_sided_holm_p_within_round2": 1.0,
+      "development_dsr_within_round2": {
+        "n_trials": 10,
+        "n_finite_trial_sharpes": 10,
+        "trial_per_trade_sharpe_std": 0.2965114880312736,
+        "null_max_sharpe": 0.4668864853835441,
+        "probability": 0.048136776994150865
+      },
+      "development_dsr_both_rounds": {
+        "n_trials": 28,
+        "n_finite_trial_sharpes": 28,
+        "trial_per_trade_sharpe_std": 0.2515943824683904,
+        "null_max_sharpe": 0.5144596220378264,
+        "probability": 0.03162649869539777
+      }
+    }
+  }
+}

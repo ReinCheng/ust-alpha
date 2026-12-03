@@ -1,0 +1,143 @@
+{
+  "study": "STIR-1",
+  "round": 2,
+  "declared_on": "2026-12-03",
+  "conventions": {
+    "spread": "100 times SR1 price minus ZQ price for the same dated contract month, in rate bp",
+    "business_calendar": "Use SOFR business days. H1 month-end anchors are the listed last trading sessions, as in round 1. T for H2 is the last SOFR business day of the event month. T for H3 is the first SOFR business day on or after the 15th in March, April, June, September and December.",
+    "c1": "Use the scheduled session mark when both legs settled. Otherwise use the last common mark up to three preceding SOFR business days for entry or the first common mark up to three following SOFR business days for a daily exit. A prior entry mark is a historical price proxy for the scheduled decision. Rebuilt H1 finals are unchanged. Exclude pre-launch entries or marks before 2018-05-07.",
+    "rrp": "Use the balance on the preceding SOFR business day relative to the C1 entry mark, in USD billion, with no fill across a missing observation. The cut is strict.",
+    "inherited_days": "Calendar days of the contract month before its first SOFR business day. H2's minimum is inclusive.",
+    "h1_final": "Calendar-day-weighted FRED fixings for the contract month under Amendment 1, with non-business days carrying the last business-day fixing.",
+    "window_assignment": "Use the registered contract month for H1 and the event entry month for H2 and H3. A scheduled or substituted H2/H3 exit beyond a window moves the event to the next window. Use development and validation only.",
+    "cost": {
+      "id": "two_outright_legs",
+      "base_ticks_per_leg": 1.0,
+      "stress_ticks_per_leg": 1.5,
+      "fee_usd_per_contract_per_leg": 2.5,
+      "contracts_per_leg": 72,
+      "dv01_usd_per_leg": 3000,
+      "application": "Use each outright leg's tick on the C1 entry mark date. Charge the per-leg cost once per completed spread trade, including trades held to settlement."
+    }
+  },
+  "selection": {
+    "minimum_development_trades": 12,
+    "rank": "Highest unrounded development base-cost Newey-West t among variants with at least 12 development trades and a finite t. Break exact ties in declaration order.",
+    "gate": {
+      "minimum_development_nw_t": 1.0,
+      "development_mean_net_bp_strictly_above": 0.0,
+      "validation_mean_net_bp_strictly_above": 0.0,
+      "development_stress_mean_net_bp_strictly_above": 0.0
+    },
+    "validation": "Freeze the development pick before measuring validation returns for round 2. Only that pick uses validation for the gate. The other validation rows are descriptive.",
+    "multiplicity": "Use one-sided normal p-values from the baseline development Newey-West t and Holm over all ten cells. Use baseline development per-trade Sharpe and the sample standard deviation of the finite cell Sharpes in each DSR family. The across-round family adds the archived round-1 distinct strategy cells and its explored prior-session alternative. Prescribed C1 replays, stresses and data-quality diagnostics do not count as additional strategy cells."
+  },
+  "spread_order_evidence": {
+    "source": "STIR-1 extract instruments.parquet and scripts/study_extract_stir1.py (outright symbol filter)",
+    "definition_rows_first_seen_through_2024_11_29": {"SR1": 92, "ZQ": 235},
+    "non_outright_definition_rows_in_scope": 0,
+    "sr1_zq_tick_history_established": false
+  },
+  "variants": [
+    {
+      "id": "h1_2m_rrp_lt100",
+      "hypothesis": "h1",
+      "side": "long",
+      "contract_months_ahead": 2,
+      "condition": {"rrp_previous_business_day_lt_usd_bn": 100.0},
+      "entry": {"anchor": "lead_month_last_trading_session", "business_days_before": 0},
+      "exit": {"anchor": "rebuilt_final_settlement", "business_days_after": 0},
+      "cost": "two_outright_legs"
+    },
+    {
+      "id": "h1_3m_rrp_lt100",
+      "hypothesis": "h1",
+      "side": "long",
+      "contract_months_ahead": 3,
+      "condition": {"rrp_previous_business_day_lt_usd_bn": 100.0},
+      "entry": {"anchor": "lead_month_last_trading_session", "business_days_before": 0},
+      "exit": {"anchor": "rebuilt_final_settlement", "business_days_after": 0},
+      "cost": "two_outright_legs"
+    },
+    {
+      "id": "h2_pre3_k1",
+      "hypothesis": "h2",
+      "side": "short",
+      "contract_months_ahead": 1,
+      "condition": {"minimum_inherited_days": 1},
+      "entry": {"anchor": "event_month_last_business_day", "business_days_before": 3},
+      "exit": {"anchor": "first_business_day_of_contract_month", "business_days_after": 1},
+      "cost": "two_outright_legs"
+    },
+    {
+      "id": "h2_pre10_k1",
+      "hypothesis": "h2",
+      "side": "short",
+      "contract_months_ahead": 1,
+      "condition": {"minimum_inherited_days": 1},
+      "entry": {"anchor": "event_month_last_business_day", "business_days_before": 10},
+      "exit": {"anchor": "first_business_day_of_contract_month", "business_days_after": 1},
+      "cost": "two_outright_legs"
+    },
+    {
+      "id": "h2_pre3_k2",
+      "hypothesis": "h2",
+      "side": "short",
+      "contract_months_ahead": 1,
+      "condition": {"minimum_inherited_days": 2},
+      "entry": {"anchor": "event_month_last_business_day", "business_days_before": 3},
+      "exit": {"anchor": "first_business_day_of_contract_month", "business_days_after": 1},
+      "cost": "two_outright_legs"
+    },
+    {
+      "id": "h3_pre3_post1",
+      "hypothesis": "h3",
+      "side": "short",
+      "contract_months_ahead": 0,
+      "condition": {},
+      "entry": {"anchor": "tax_event_on_or_after_15", "business_days_before": 3},
+      "exit": {"anchor": "tax_event_on_or_after_15", "business_days_after": 1},
+      "cost": "two_outright_legs"
+    },
+    {
+      "id": "h3_pre10_post1",
+      "hypothesis": "h3",
+      "side": "short",
+      "contract_months_ahead": 0,
+      "condition": {},
+      "entry": {"anchor": "tax_event_on_or_after_15", "business_days_before": 10},
+      "exit": {"anchor": "tax_event_on_or_after_15", "business_days_after": 1},
+      "cost": "two_outright_legs"
+    },
+    {
+      "id": "h3_pre5_post2",
+      "hypothesis": "h3",
+      "side": "short",
+      "contract_months_ahead": 0,
+      "condition": {},
+      "entry": {"anchor": "tax_event_on_or_after_15", "business_days_before": 5},
+      "exit": {"anchor": "tax_event_on_or_after_15", "business_days_after": 2},
+      "cost": "two_outright_legs"
+    },
+    {
+      "id": "h3_pre5_post2_rrp_lt100",
+      "hypothesis": "h3",
+      "side": "short",
+      "contract_months_ahead": 0,
+      "condition": {"rrp_previous_business_day_lt_usd_bn": 100.0},
+      "entry": {"anchor": "tax_event_on_or_after_15", "business_days_before": 5},
+      "exit": {"anchor": "tax_event_on_or_after_15", "business_days_after": 2},
+      "cost": "two_outright_legs"
+    },
+    {
+      "id": "h3_pre3_post1_rrp_lt100",
+      "hypothesis": "h3",
+      "side": "short",
+      "contract_months_ahead": 0,
+      "condition": {"rrp_previous_business_day_lt_usd_bn": 100.0},
+      "entry": {"anchor": "tax_event_on_or_after_15", "business_days_before": 3},
+      "exit": {"anchor": "tax_event_on_or_after_15", "business_days_after": 1},
+      "cost": "two_outright_legs"
+    }
+  ]
+}
