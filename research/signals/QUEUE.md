@@ -65,3 +65,12 @@ The order can change when a study teaches something new; every change is dated h
   WP12), then ATT-1, REB-1, VOL-1, COMBO-1. ROLL-1 was dropped as a stand-alone study (Deep Research
   #8: no roll drift; its month-end part folds into EOM-2, its spread relative value into the basis
   book).
+- 2026-12-03 (later): STIR-1 rounds 1-2 by Claude and Codex: rejected (gross edges +0.26 to +0.42 bp a
+  trade below the 0.62 bp two-leg cost; one exchange spread order at 0.37 bp does not rescue it); Grok
+  and Antigravity round 1 queued for their quota resets. REB-1 (pre-registered, extract, round 1 by
+  Claude and Codex): rejected; the rebalancing effect is in equities, the ZN leg is +0.7 price bp per
+  one-s.d. signal (t 0.9). ATT-1 (pre-registered after Deep Research #14, round 1 by Claude and
+  Codex): rejected; neither fade-after-high-attention nor drift-after-low-attention holds, and
+  2022-2024 release moves kept going. SEAS-2c (long UB 18:00-00:00, found by the reconciled trial
+  ledger, SEAS-2 Amendment 2) goes to its one holdout run. Next after these: VOL-1 (Codex is building
+  the ZN option implied-volatility panel), then COMBO-1.
