@@ -18,6 +18,7 @@ defines the Databento waves.
 | [fetch_calendars.py](../scripts/fetch_calendars.py) | Refresh the Treasury auction and FOMC calendars in `configs/calendars/`. |
 | [fetch_macro.py](../scripts/fetch_macro.py) | Fetch FRED series used by study extracts into `data/macro/`. |
 | [fetch_gsw_curve.py](../scripts/fetch_gsw_curve.py) | Refresh the Fed nominal Treasury curve CSV and download metadata in `data/curves/`. |
+| [build_combo1_panel.py](../scripts/build_combo1_panel.py) | Build the COMBO-1 daily P&L panel of surviving rules (gross and desk net at USD 3k DV01) into `$USTALPHA_DATA_DIR/combo1/`. |
 
 ## Study extracts
 
