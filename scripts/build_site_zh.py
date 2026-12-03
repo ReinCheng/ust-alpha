@@ -176,9 +176,11 @@ def write_config() -> None:
         elif in_nav and line and not line.startswith(" "):
             in_nav = False
         if in_nav:
-            m = re.match(r'^(\s*- )("?)([^":]+?)("?):(.*)$', line)
-            if m and m.group(3).strip() in labels:
-                out_lines.append(f'{m.group(1)}"{labels[m.group(3).strip()]}":{m.group(5)}')
+            # quoted labels may contain a colon ("... 15:00 ..."); unquoted ones may not
+            m = re.match(r'^(\s*- )(?:"([^"]+)"|([^":]+?)):(.*)$', line)
+            label = m and (m.group(2) or m.group(3) or "").strip()
+            if m and label in labels:
+                out_lines.append(f'{m.group(1)}"{labels[label]}":{m.group(4)}')
                 continue
         out_lines.append(line)
     CFG.parent.mkdir(parents=True, exist_ok=True)
