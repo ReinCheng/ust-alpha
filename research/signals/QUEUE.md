@@ -46,8 +46,11 @@ development, validation and one holdout run keep the search honest.
 | 8 | **CRV-1**: intraday curve and butterfly mean reversion (DV01-neutral ZF/ZN/ZB/UB) | Curve and relative value › Curve and butterfly | Low-volatility spreads revert within minutes to hours; many trades; uncorrelated with outright duration |
 | 9 | **XA-1**: equity and cross-asset moves leading Treasury futures (1-minute, 2010 onward) | Cross-asset › Lead-lag | Many trades a day, 16 years of history; cross-asset 1-minute bars still need their symbol mapping |
 | 10 | **STIR-1**: the SOFR-EFFR funding basis in SR1-ZQ futures (redefined 2026-12-03) | Rates and funding › STIR basis | Uncorrelated with duration and calendar signals; no published backtest; settlements in hand since 2018 |
-| 11 | **COMBO-1**: an intraday book combining 6-10 | Portfolio | Uncorrelated small edges are how a Sharpe of 2-3 is reached |
-| later | ROLL-1 (futures roll), GK-401 (short-rate impulse), 08:30 second design, AUC-1 5-year pre-leg (paper trading), repo, basis, cash relative value | | Lower frequency or missing data |
+| 11 | **ATT-1**: attention-conditioned reaction after 08:30 releases (fade after high pre-release attention, drift after low) | Macro events › Releases | Kroner (FEDS 2025-022); the 08:30 holdout 2024-01..2025-07 is still unused (GK-112 never ran it); attention proxies from futures volume and volatility we hold since 2010 |
+| 12 | **REB-1**: pension and 60/40 rebalancing flows (mid-month threshold and month-end), ES against ZN | Calendar and flows › Rebalancing | Harvey, Mazzoleni and Melone (NBER w33554): next-day t −3.5 to −3.7; the mid-month part is not the EOM-1 month-end bid; ES and ZN 1-minute bars since 2010 |
+| 13 | **VOL-1**: weekly Treasury variance premium and option-implied skew | Volatility › Options | Uncorrelated with direction and calendar; waits for complete weekly-option data |
+| 14 | **COMBO-1**: a book combining the survivors | Portfolio | Uncorrelated small edges are how a Sharpe of 2-3 is reached |
+| later | GK-401 (short-rate impulse), 08:30 second design, AUC-1 5-year pre-leg (paper trading), repo, basis, cash relative value | | Lower frequency or missing data |
 
 The order can change when a study teaches something new; every change is dated here.
 
@@ -57,3 +60,8 @@ The order can change when a study teaches something new; every change is dated h
 - 2026-12-03: STIR-1 redefined from "SOFR futures leading the 2-year" (Deep Research #10: no evidence,
   edges far below the cost) to the SR1-ZQ funding basis (Deep Research #13), pre-registered in
   `research/signals/STIR-1/README.md`.
+- 2026-12-03: next three fixed after STIR-1 round 1 (owner: study each signal one by one, fully):
+  STIR-1 is finished first (round 2; Grok and Antigravity round 1 when their quotas return; FINAL;
+  WP12), then ATT-1, REB-1, VOL-1, COMBO-1. ROLL-1 was dropped as a stand-alone study (Deep Research
+  #8: no roll drift; its month-end part folds into EOM-2, its spread relative value into the basis
+  book).
