@@ -1,0 +1,19 @@
+{
+ "study": "REB-1 round 2 (Claude)",
+ "declared": "2026-12-03, before any variant was scored",
+ "base": "position -sign(weight) from the 15:00 price of session t to the 15:00 price of t+1 (signal through the 14:58 bar); desk cost per order at USD 3k DV01, a flip or a roll is two orders; stress one tick + USD 2.50 per contract per round trip; convention C1",
+ "selection": "highest development NW t among the ten",
+ "gate": "development desk net > 0 with NW t >= 2.0 and validation net > 0",
+ "variants": [
+  {"id": "V01", "instrument": "ZB", "weight": "combined"},
+  {"id": "V02", "instrument": "UB", "weight": "combined"},
+  {"id": "V03", "instrument": "ZN", "weight": "threshold_only"},
+  {"id": "V04", "instrument": "ZB", "weight": "threshold_only"},
+  {"id": "V05", "instrument": "UB", "weight": "threshold_only"},
+  {"id": "V06", "instrument": "ZN", "weight": "combined", "filter": "|w| >= 75th percentile of development |w|, else flat"},
+  {"id": "V07", "instrument": "ZB", "weight": "combined", "filter": "|w| >= 75th percentile of development |w|, else flat"},
+  {"id": "V08", "instrument": "ZN", "weight": "combined", "filter": "flat when session t+1 has a scheduled FOMC statement or an 08:30 BLS release"},
+  {"id": "V09", "instrument": "ZB", "weight": "combined", "filter": "flat when session t+1 has a scheduled FOMC statement or an 08:30 BLS release"},
+  {"id": "V10", "instrument": "ZN", "weight": "combined", "hold": "two sessions: decide on alternate sessions, hold to the 15:00 price two sessions later"}
+ ]
+}
