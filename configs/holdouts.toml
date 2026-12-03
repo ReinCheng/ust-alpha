@@ -121,3 +121,10 @@ validation = ["2019-01-01", "2023-12-31"]
 holdout = ["2024-01-01", "2025-07-31"]       # the 08:30 holdout declared for GK-112 ([gk112]), never run
 # GK-112's extract removed only 08:25-09:05 of 2024-01..2025-07; other holdout runs read some 2024-2025
 # prices (EOM-1, FOMC-1, SEAS-1, AUC-1b, REF-1 days); no post-release multi-day statistic was computed.
+
+[vol1]
+declared = "2026-12-03"
+development = ["2010-07-01", "2018-12-31"]   # month-ends (entry month)
+validation = ["2019-01-01", "2022-12-31"]
+holdout = ["2023-01-01", "2026-10-31"]       # option rows and futures bars after 2022-12-31 removed (one exit price kept)
+# EOM-1's holdout read ZN 15:00 month-end prices 2022-07..2026-10; no option-conditioned statistic was computed.
