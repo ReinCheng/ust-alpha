@@ -17,6 +17,7 @@ defines the Databento waves.
 | [build_tickflow.py](../scripts/build_tickflow.py) | Build tick-rule minute flow from 1-second OHLCV. Pass roots such as `ZN ZF` or omit them for the default universe. |
 | [fetch_calendars.py](../scripts/fetch_calendars.py) | Refresh the Treasury auction and FOMC calendars in `configs/calendars/`. |
 | [fetch_macro.py](../scripts/fetch_macro.py) | Fetch FRED series used by study extracts into `data/macro/`. |
+| [fetch_gsw_curve.py](../scripts/fetch_gsw_curve.py) | Refresh the Fed nominal Treasury curve CSV and download metadata in `data/curves/`. |
 
 ## Study extracts
 
