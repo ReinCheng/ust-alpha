@@ -4,7 +4,7 @@ line by line, critiques each one, and you revise once. Work at your maximum rigo
 published on the desk's website with your name on it.
 
 SIGNAL: STIR-1, the SOFR-EFFR funding basis in SR1-ZQ futures. The pre-registration is attached
-(`research/signals/STIR-1/README.md`, including Amendment 1): it fixes three hypotheses, each with
+(`research/signals/STIR-1/README.md`, including Amendments 1 and 2): it fixes three hypotheses, each with
 its own kill criteria. The spread S(m) = 100 x (SR1 price - ZQ price) of the same contract month m,
 in bp, prices the month's average EFFR minus average SOFR.
 - H1: long S(m) (one SR1, one ZQ) at the settlement on the last trading day of month m-1, held to
