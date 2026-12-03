@@ -55,6 +55,10 @@ site:
 	$(UV) run --locked python scripts/build_site.py
 	NO_MKDOCS_2_WARNING=1 $(UV) run --locked mkdocs build --strict
 	python3 scripts/check_math.py site
+	python3 scripts/check_translation.py
+	python3 scripts/build_site_zh.py
+	NO_MKDOCS_2_WARNING=1 $(UV) run --locked mkdocs build --strict -f build/mkdocs.zh.yml
+	python3 scripts/check_math.py site/zh
 
 site-serve:
 	$(UV) run --locked python scripts/build_site.py

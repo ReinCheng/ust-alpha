@@ -25,6 +25,13 @@ jobs:
       - run: uv run --no-sync mkdocs build --strict
         env:
           NO_MKDOCS_2_WARNING: "1"
+      - run: python3 scripts/check_math.py site
+      - run: python3 scripts/check_translation.py
+      - run: python3 scripts/build_site_zh.py
+      - run: uv run --no-sync mkdocs build --strict -f build/mkdocs.zh.yml
+        env:
+          NO_MKDOCS_2_WARNING: "1"
+      - run: python3 scripts/check_math.py site/zh
       - name: refuse to publish vendor data or local paths
         run: |
           if find site -type f \( -name '*.parquet' -o -name '*.dbn*' -o -name '*.zst' \) | grep -q .; then echo "vendor data in site/"; exit 1; fi
