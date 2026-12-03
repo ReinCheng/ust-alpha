@@ -48,3 +48,23 @@ at 18:30, so the 18:00 rule has no trades before October 2011.
 ## Peer review
 Four independent round-1 studies and an audit; three independent round-2 studies that agree to
 about the third decimal. Holdout untouched. Paper: Working Paper 11 (`website/signals/seas-2.md`).
+
+## SEAS-2c: the evening long in the Ultra bond, one holdout run (2026-12-03)
+
+Found by the reconciled trial ledger of the peer review, fixed in README Amendment 2 before the run:
+long UB from the 18:00 reopen to 00:00 every session (development +0.088 bp a day, t 3.50;
+validation +0.119, t 1.70; both chosen after validation was seen). Holdout 2023-01-01..2026-11-20
+(`holdout_seas2c.py`, `holdout_seas2c.json`), run once:
+
+| | holdout |
+|---|---:|
+| sessions | 964 |
+| desk net, bp a day | **−0.050 (t −1.08)** |
+| gross | −0.003 (t −0.07) |
+| stress | −0.151 (t −3.23) |
+| USD a day at USD 3k DV01 | −151 |
+| by year | 2023 +0.015, 2024 −0.025, 2025 −0.098, 2026 −0.100 |
+
+Reported beside it: ZB 18:00-00:00 −0.033 (t −0.67); UB 18:30-00:30 +0.006 (t 0.13), stress
+−0.096. **Verdict: SEAS-2c rejected.** The evening drift in the long end that ran through 2010-2022
+is gone before costs in 2023-2026. The SEAS-2 holdout is now used.

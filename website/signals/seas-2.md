@@ -120,15 +120,24 @@ reopen hour loses in development, and the same hour after a rising close loses i
 (t −2.4 and −2.0). The validation strength of the pick does not count as evidence: the condition was
 chosen after round 1 had shown validation results.
 
+### 5.1 SEAS-2c, the evening long in the Ultra bond { #seas-2c }
+
+The reconciled trial ledger of the peer review surfaced one more rule: long the Ultra bond (UB) from
+the 18:00 reopen to midnight, every session. It earned +0.088 bp of yield a day at the desk cost in
+development (t 3.50) and +0.119 in validation (t 1.70), with the one-tick stress positive in both;
+it was chosen after validation had been seen, so it was fixed in Amendment 2 and sent to the unused
+SEAS-2 holdout once. In 2023-2026 it lost −0.050 bp a day (t −1.08, about −USD 151 a day), and its
+gross return was −0.003: the evening drift is gone. **SEAS-2c is rejected**, and the SEAS-2 holdout is
+now used.
+
 ## 6 Conclusion
 
 The registered fixed clock-hour book and the overnight-reversal rule in ZN do not survive the cost of
 trading them; this does not rule out every fixed-clock trade in Treasury futures. The most robust
 pattern, a partial reversal of late-session selling at the evening reopen, was found
 independently by three researchers but rests on weak development evidence and on a validation window
-already seen. SEAS-2 is rejected and its holdout was not used by SEAS-2 (SEAS-1 had already read some of the
-same US hours); the reopen reversal is carried as a lead for a new pre-registration tested forward
-from December 2026.
+already seen. SEAS-2 is rejected; its holdout was used once, for SEAS-2c, which failed it. The reopen reversal is
+carried as a lead for a new pre-registration tested forward from December 2026.
 
 ## Contributions and reproducibility
 
