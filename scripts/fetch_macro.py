@@ -27,7 +27,7 @@ from pathlib import Path
 REPO = Path(__file__).resolve().parents[1]
 OUT = REPO / "data" / "macro"
 UA = {"User-Agent": "research-client"}
-SERIES = {"payems": "PAYEMS", "effr": "EFFR", "sofr": "SOFR"}
+SERIES = {"payems": "PAYEMS", "effr": "EFFR", "sofr": "SOFR", "rrp": "RRPONTSYD"}
 URL = "https://fred.stlouisfed.org/graph/fredgraph.csv?id={}"
 
 

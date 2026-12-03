@@ -170,4 +170,12 @@ before scoring, one holdout run by Claude; FINAL, trials, registry, paper and pa
 
 ## Amendments
 
-(none yet)
+### Amendment 1 (2026-12-03, when the extract was built; no return computed)
+The data hold exchange final settlements for only 33 SR1 and 81 ZQ contract months up to 2024-11
+(the first settlement after the last trading day is often absent from the daily statistics). Final
+values are therefore **rebuilt from the FRED fixings** for every contract (section 1, item 2), and
+the exchange final is used only as a check where it exists: contracts whose rebuilt and exchange
+values differ by more than 0.5 bp are listed, and if more than two differ the study stops for a
+review before any return is computed. RRP balances (FRED RRPONTSYD, USD billion) are in the extract
+for the secondary gates. The research cost uses each contract's tick from its definition: 0.0025
+(0.25 bp) for every SR1 month; 0.0025 or 0.005 for ZQ.
