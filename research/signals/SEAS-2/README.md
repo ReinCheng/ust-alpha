@@ -115,3 +115,36 @@ variants in code before scoring (contract ZN, ZF or UB; entry 18:00 or 18:05; ho
 minutes; optional condition on the sign or size of the previous session's 15:00-17:00 move). Pick:
 highest development desk-net t. Holdout gate: development desk-net NW t ≥ 2.5 and validation desk
 net > 0; otherwise rejected and the signal is closed.
+
+## Amendment 2 (2026-12-03): SEAS-2c, the evening long in the Ultra bond, one holdout run
+
+**Where it comes from.** The reconciled trial ledger of the peer review
+(`research/peer_review/recompute/`) flagged Antigravity's round-1 exploratory family E2 (one-sided
+books of 2-6-hour blocks, signs chosen on development): its ZB 6-hour book had the best development
+t of the whole SEAS-2 search (Holm p 0.003 within the ledger). Claude rebuilt the family
+independently on the extract (identical numbers): in every 6-hour book only the first block
+qualifies, **long from the 18:00 reopen to midnight** (development t 4.0-5.9). Claude then checked the
+four variants (ZB, UB; 18:00 or 18:30 start) against SEAS-2's own gate (section 7: validation net
+and validation one-tick stress both positive). Only the two UB variants pass; UB 18:00-00:00 is the
+cleaner one (stress positive in both windows):
+
+| UB, long 18:00 → 00:00, every session | development | validation |
+|---|---:|---:|
+| days | 1,237 | 981 |
+| gross, bp a day | +0.118 | +0.166 |
+| desk net (USD 3k DV01 per order) | +0.088 (t 3.50) | +0.119 (t 1.70) |
+| stress (one tick + USD 2.50) | +0.045 (t 1.82) | +0.066 (t 0.94) |
+
+**Disclosure.** The rule was chosen after validation had been seen, out of a large search (deflated
+Sharpe about zero across all SEAS-2 trials), so neither window is evidence for it. The only test is
+the SEAS-2 holdout, 2023-01-01 .. 2026-11-20, whose overnight hours no study has read (SEAS-1's
+holdout read UB 14:30-15:00 only; EOM-1, FOMC-1 and REF-1 read 15:00 prices).
+
+**SEAS-2c, fixed now.** Every holdout session: long UB (front, or second from the front's first
+notice day) at the open of the 18:00 bar (else the first trade before 18:05), exit at the open of the
+00:00 bar (else the last close before it); USD 3k DV01 per order, the desk cost on two orders;
+sessions as in section 1. **Verdict:** holdout mean daily net ≤ 0 → reject; holdout NW t ≥ 1.5 and
+stress net > 0 → `validated`; otherwise `watch` (overnight fills may cost more than the desk model,
+which is fitted mostly on US hours). Reported beside it, not decisive: ZB 18:00-00:00, UB
+18:30-00:30, by year, and the 2025-2026 sub-period. The holdout is run once, by Claude, with
+`research/signals/SEAS-2/holdout_seas2c.py`, committed before the run.
