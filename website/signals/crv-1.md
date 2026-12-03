@@ -34,6 +34,21 @@ signal.
 <p class="keywords"><b>Keywords:</b> Treasury futures, curve, butterfly, mean reversion,
 execution cost, pre-registration. <b>JEL:</b> G12, G13, G14.</p>
 
+<div class="glance" markdown>
+
+**At a glance**
+
+[![How CRV-1 works](../figures/crv-1/explainer.png)](../figures/crv-1/explainer.png){ title="Open the full-size chart" }
+
+<small>Click the chart for full size.</small>
+
+- **What drives it.** Large 60-minute moves in the 2s10s curve partly retrace over the next hour.
+- **Long:** a flattener (long ZN, short ZT) after the curve steepens by 2 standard deviations.
+- **Short:** a steepener after it flattens by 2 standard deviations.
+- **Verdict.** Rejected: the retrace is real but half the cost of trading two legs.
+
+</div>
+
 ## 1 Introduction
 
 A large one-sided flow in one tenor, from a hedger, an auction, an index rebalance or a

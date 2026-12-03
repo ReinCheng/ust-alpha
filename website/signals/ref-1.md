@@ -33,6 +33,21 @@ bid (Working Paper 3). We reject REF-1 and leave its holdout unused.
 <p class="keywords"><b>Keywords:</b> Treasury refunding, supply announcements, month-end effect,
 replication. <b>JEL:</b> G12, G14, H63.</p>
 
+<div class="glance" markdown>
+
+**At a glance**
+
+[![How REF-1 works](../figures/ref-1/explainer.png)](../figures/ref-1/explainer.png){ title="Open the full-size chart" }
+
+<small>Click the chart for full size.</small>
+
+- **What drives it.** The day before the Treasury's refunding estimates is usually a month-end day, so the trade earns the month-end bid.
+- **Long:** the long bond (ZB) for the day before the refunding estimates.
+- **Short:** never.
+- **Verdict.** Rejected: away from month end there is nothing; it is EOM-1 in disguise.
+
+</div>
+
 ## 1 Introduction
 
 The Treasury announces its borrowing estimates on the Monday before each quarterly refunding.

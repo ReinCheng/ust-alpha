@@ -33,6 +33,21 @@ loses −10.6 (t = −3.1): the effect is specific to month end. We classify the
 <p class="keywords"><b>Keywords:</b> Treasury futures, month-end effect, index rebalancing,
 pre-registration, holdout. <b>JEL:</b> G12, G14, E43.</p>
 
+<div class="glance" markdown>
+
+**At a glance**
+
+[![How EOM-1 works](../figures/eom-1/explainer.png)](../figures/eom-1/explainer.png){ title="Open the full-size chart" }
+
+<small>Click the chart for full size.</small>
+
+- **What drives it.** Index funds extend duration at month end, so long Treasuries are bid on the last trading days of the month.
+- **Long:** ZN from 15:00 three trading days before the last trading day to 15:00 on that day.
+- **Short:** never.
+- **Verdict.** Watch: strong in 2010-2022, smaller and noisy since.
+
+</div>
+
 ## 1 Introduction
 
 Fixed-income indices rebalance at the end of every month: newly issued longer bonds enter, aged

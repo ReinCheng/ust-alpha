@@ -73,7 +73,9 @@ def main() -> int:
     site = Path(sys.argv[1] if len(sys.argv) > 1 else "site")
     bad = 0
     for page in sorted(site.rglob("*.html")):
-        if "/notebooks/" in str(page) or "/assets/" in str(page):
+        if any(
+            s in str(page) for s in ("/notebooks/", "/assets/", "/updates/")
+        ):  # changelog = commit text
             continue
         for problem in check(page):
             print(f"{page.relative_to(site)}: {problem}")

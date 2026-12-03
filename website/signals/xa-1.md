@@ -32,6 +32,21 @@ pick loses in 2019-2022. We reject XA-1 and leave its holdout unused.
 <p class="keywords"><b>Keywords:</b> lead-lag, cross-asset predictability, Treasury futures,
 transaction costs, pre-registration. <b>JEL:</b> G12, G14.</p>
 
+<div class="glance" markdown>
+
+**At a glance**
+
+[![How XA-1 works](../figures/xa-1/explainer.png)](../figures/xa-1/explainer.png){ title="Open the full-size chart" }
+
+<small>Click the chart for full size.</small>
+
+- **What drives it.** Stock futures move first; Treasury futures catch up a little over the next minutes.
+- **Long:** ZN for 5 minutes when stocks imply it should be higher (gap of 2 standard deviations or more).
+- **Short:** ZN for 5 minutes when stocks imply it should be lower.
+- **Verdict.** Rejected: the catch-up is real but half a round trip; the gold and yen versions lose in validation.
+
+</div>
+
 ## 1 Introduction
 
 Information reaches different futures markets at different speeds. If equity, commodity or currency

@@ -35,6 +35,21 @@ We reject the signal.
 <p class="keywords"><b>Keywords:</b> Fed funds futures, risk premium, monetary-policy forecasts,
 pre-registration. <b>JEL:</b> G12, G13, E43, E52.</p>
 
+<div class="glance" markdown>
+
+**At a glance**
+
+[![How ZQ-1 works](../figures/zq-1/explainer.png)](../figures/zq-1/explainer.png){ title="Open the full-size chart" }
+
+<small>Click the chart for full size.</small>
+
+- **What drives it.** Whether the Fed moves faster or slower than the fed funds futures curve prices.
+- **Long:** the fed funds future six months ahead, at every month end, held to settlement.
+- **Short:** never.
+- **Verdict.** Rejected: it earned a little at the zero lower bound and lost when the Fed hiked faster than priced.
+
+</div>
+
 ## 1 Introduction
 
 A 30-day Fed funds future settles at 100 minus the average overnight effective federal funds rate

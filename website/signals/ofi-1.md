@@ -34,6 +34,21 @@ classify the fade as *watch*: a small, fragile sleeve worth combining, not a str
 <p class="keywords"><b>Keywords:</b> order-flow imbalance, Treasury futures, liquidity provision,
 reversal, pre-registration, holdout. <b>JEL:</b> G12, G14.</p>
 
+<div class="glance" markdown>
+
+**At a glance**
+
+[![How OFI-1 works](../figures/ofi-1/explainer.png)](../figures/ofi-1/explainer.png){ title="Open the full-size chart" }
+
+<small>Click the chart for full size.</small>
+
+- **What drives it.** When buyers or sellers rush all five Treasury futures at once, the price overshoots and partly comes back.
+- **Long:** ZF for 10 minutes after a strip-wide selling rush (score S of -3 or below).
+- **Short:** ZF for 10 minutes after a strip-wide buying rush (S of +3 or above).
+- **Verdict.** Watch: positive on unseen data but fragile; a one-minute delay or a full tick of cost removes it.
+
+</div>
+
 ## 1 Introduction
 
 Order flow moves Treasury prices: Brandt and Kavajecz (2004) find that order-flow imbalances explain

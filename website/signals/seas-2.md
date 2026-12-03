@@ -32,6 +32,21 @@ reopen reversal as a lead for a forward test only.
 <p class="keywords"><b>Keywords:</b> intraday seasonality, Treasury futures, Globex reopen,
 transaction costs, pre-registration. <b>JEL:</b> G12, G14.</p>
 
+<div class="glance" markdown>
+
+**At a glance**
+
+[![How SEAS-2 works](../figures/seas-2/explainer.png)](../figures/seas-2/explainer.png){ title="Open the full-size chart" }
+
+<small>Click the chart for full size.</small>
+
+- **What drives it.** Some hours of the 23-hour session drift; only the 18:00 reopen repeats, and only before costs.
+- **Long:** ZN 18:00-19:00 after the previous session sold off from 15:00 to 17:00 (a lead, not a result).
+- **Short:** in the registered hour book, the hours whose development mean was negative.
+- **Verdict.** Rejected; the reopen reversal is carried as a lead for a forward test.
+
+</div>
+
 ## 1 Introduction
 
 Treasury futures trade almost around the clock, and order flow differs by hour: Asian and European

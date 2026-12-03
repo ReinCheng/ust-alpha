@@ -35,6 +35,21 @@ loses in validation (−2.42) and is *rejected*.
 <p class="keywords"><b>Keywords:</b> Treasury futures, FOMC announcements, monetary policy drift,
 press conferences, pre-registration, holdout. <b>JEL:</b> E43, E52, G12, G14.</p>
 
+<div class="glance" markdown>
+
+**At a glance**
+
+[![How FOMC-1 works](../figures/fomc-1/explainer.png)](../figures/fomc-1/explainer.png){ title="Open the full-size chart" }
+
+<small>Click the chart for full size.</small>
+
+- **What drives it.** Duration rallies into and just after scheduled FOMC announcements.
+- **Long:** ZN from 15:00 two trading days before each scheduled statement to 15:00 the day after.
+- **Short:** never.
+- **Verdict.** Validated by a thin margin; returns are noisy and concentrated in a few meetings.
+
+</div>
+
 ## 1 Introduction
 
 Long-term U.S. interest rates declined by roughly five percentage points between 1989 and 2023.

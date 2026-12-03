@@ -35,6 +35,21 @@ the signal.
 <p class="keywords"><b>Keywords:</b> Treasury futures, intraday momentum, settlement, execution
 cost, pre-registration, holdout. <b>JEL:</b> G12, G13, G14.</p>
 
+<div class="glance" markdown>
+
+**At a glance**
+
+[![How SEAS-1 works](../figures/seas-1/explainer.png)](../figures/seas-1/explainer.png){ title="Open the full-size chart" }
+
+<small>Click the chart for full size.</small>
+
+- **What drives it.** The day's move into 14:30 tends to continue into the 15:00 settlement.
+- **Long:** ZN 14:30-15:00 if it is up since yesterday's 15:00.
+- **Short:** ZN 14:30-15:00 if it is down.
+- **Verdict.** Rejected: about the size of the round trip; the sized Ultra-bond version lost on its holdout.
+
+</div>
+
 ## 1 Introduction
 
 Baltussen, Da, Lammers and Martens (2021) studied more than 60 futures markets from 1974 to 2020.

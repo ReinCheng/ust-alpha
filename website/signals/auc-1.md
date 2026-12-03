@@ -36,6 +36,21 @@ and is *rejected*.
 <p class="keywords"><b>Keywords:</b> Treasury futures, Treasury auctions, primary dealers, price
 pressure, pre-registration, holdout. <b>JEL:</b> G12, G14, E43.</p>
 
+<div class="glance" markdown>
+
+**At a glance**
+
+[![How AUC-1 works](../figures/auc-1/explainer.png)](../figures/auc-1/explainer.png){ title="Open the full-size chart" }
+
+<small>Click the chart for full size.</small>
+
+- **What drives it.** Dealers absorb new Treasury supply: yields drift up before the 13:00 auction close and ease afterwards.
+- **Long:** 13:05-13:55 after a coupon auction.
+- **Short:** 10:00-12:59 before the auction.
+- **Verdict.** Watch: the pattern was real before costs, but two round trips cost about as much as it earned, and the follow-up failed its holdout.
+
+</div>
+
 ## 1 Introduction
 
 The U.S. Treasury sells new 2- to 30-year nominal notes and bonds at scheduled monthly auctions;
