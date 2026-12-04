@@ -280,11 +280,31 @@ def ledger(rows: list[dict[str, str]]) -> str:
         (str(st.count("validated")), "validated"),
         (str(st.count("watch")), "on watch"),
         (str(st.count("rejected")), "rejected, kept on record"),
+        (str(len(in_study())), "in study now"),
         (f"{trials:,}", "trials logged, failures included"),
         (f"{ideas:,}", "sourced ideas in the library"),
     ]
     inner = "".join(f"<div><b>{v}</b><span>{k}</span></div>" for v, k in cells)
     return f'<div class="lab-ledger">{inner}</div>\n'
+
+
+def in_study() -> list[dict[str, str]]:
+    """Studies between pre-registration and FINAL (research/signals/in_study.toml)."""
+    path = REPO / "research" / "signals" / "in_study.toml"
+    return list(tomllib.loads(path.read_text()).get("study", [])) if path.is_file() else []
+
+
+def in_study_index() -> str:
+    """The "Studies in progress" list: what each open study asks and where it stands."""
+    items = [
+        f'<li><span class="wp-no">{html.escape(s["id"])}</span><div>'
+        f'<p class="wp-title"><a href="{BLOB}{s["folder"]}">{html.escape(s["title"])}</a></p>'
+        f'<p class="wp-meta">{html.escape(s["area"])}</p>'
+        f'<p class="wp-abstract">{html.escape(s["note"])}</p></div>'
+        '<div class="wp-side"><span class="badge researching">in study</span></div></li>'
+        for s in in_study()
+    ]
+    return '<ul class="wp-index wp-study">\n' + "\n".join(items) + "\n</ul>\n" if items else ""
 
 
 def trials_table() -> str:
@@ -335,6 +355,7 @@ def main() -> int:
     (GEN / "papers_index.md").write_text(papers_index(rows))
     (GEN / "papers_index_home.md").write_text(papers_index(rows, prefix="signals/"))
     (GEN / "ledger.md").write_text(ledger(rows))
+    (GEN / "in_study.md").write_text(in_study_index())
     (GEN / "trials.md").write_text(trials_table())
     (GEN / "updates.md").write_text(changelog())
     stamp = dt.datetime.now(dt.UTC).strftime("%Y-%m-%d %H:%M UTC")

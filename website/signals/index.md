@@ -8,6 +8,15 @@ keep their paper, so the same idea is not tested twice. The code after each titl
 
 --8<-- "_gen/papers_index.md"
 
+## Studies in progress
+
+Pre-registered and under study; each becomes a working paper when its four studies, review and
+holdout are done. The order and the reasons for it are on the [research order](queue.md) page.
+
+--8<-- "_gen/in_study.md"
+
+## By research direction
+
 The same signals grouped by research direction:
 
 --8<-- "_gen/signals_table.md"

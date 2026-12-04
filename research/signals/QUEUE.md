@@ -28,6 +28,11 @@ the reason for each place. Statuses live in `registry.toml`.
 | 4 | [FOMC-1](https://reincheng.github.io/ust-alpha/signals/fomc-1/) FOMC-window drift (H1) and statement vs press conference (H2) | C + A | FOMC holdout untouched; moves of several bp against a 1.4 cost; shortlist #1 | H1 validated (holdout +21.2, t 1.22, thin); H2 rejected |
 | 5 | [ZQ-1](https://reincheng.github.io/ust-alpha/signals/zq-1/) risk premium in Fed funds futures | E, STIR | Rotate to the STIR book; a published premium (Piazzesi and Swanson 2008) with settlement data since 2010 | rejected (holdout clean) |
 | 6 | [SEAS-1](https://reincheng.github.io/ust-alpha/signals/seas-1/) intraday momentum into the 15:00 settlement | A/B | First of the five re-planned signals: daily trades, 16 years of history, a published effect, an unused holdout | rejected (SEAS-1b lost in the holdout, −0.037 bp a day, t −1.76) |
+| 7 | [OFI-1](https://reincheng.github.io/ust-alpha/signals/ofi-1/) order-book imbalance and trade flow | A | The highest-frequency candidate and the desk's own execution signal | watch (OFI-1b fade of extreme strip-wide flow: holdout +0.031 bp a day, t 0.84; H1 rejected) |
+| 8 | [CRV-1](https://reincheng.github.io/ust-alpha/signals/crv-1/) intraday curve and butterfly reversion | A/B | Spreads revert within minutes to hours; uncorrelated with outright duration | rejected (gross +0.045 bp a trade, about half the legs' cost) |
+| 9 | [XA-1](https://reincheng.github.io/ust-alpha/signals/xa-1/) equity and macro futures leading Treasury futures | A | Many trades a day, 16 years of history | rejected (gross edge about half the round trip) |
+| + | [REF-1](https://reincheng.github.io/ust-alpha/signals/ref-1/) pre-refunding gain in the long bond | C | A published effect around the quarterly refunding announcement | rejected (lost in 2019-2022; without month-end days nothing is left) |
+| + | [SEAS-2](https://reincheng.github.io/ust-alpha/signals/seas-2/) time-of-day drift across the 23-hour session | B/C | Follow-up to SEAS-1 over the whole session | rejected (SEAS-2c lost in the holdout, −0.050 bp a day, t −1.08) |
 
 ## Next, in order (re-planned 2026-12-01)
 
@@ -40,18 +45,23 @@ combined across uncorrelated signals. Every study now pushes its signal to its l
 contracts, directions, horizons, filters and sizes, every variant counted) and reports the desk view;
 development, validation and one holdout run keep the search honest.
 
+Status on 2026-12-03 (late): 7-9 are done (table above); 10-15 are in study (pre-registered, Claude and
+Codex studies in, Grok and Antigravity queued for their quota resets); the home page lists where each
+stands. 16-19 come next, in this order.
+
 | # | Signal | Category › subcategory | Why here |
 |---|---|---|---|
-| 7 | **OFI-1**: order-book imbalance and trade flow (12 months of trades and quotes, 1 month of order book) | Order flow and microstructure › Trade flow | The highest-frequency candidate and the desk's own execution signal; its holdout is data collected from December 2026 on |
-| 8 | **CRV-1**: intraday curve and butterfly mean reversion (DV01-neutral ZF/ZN/ZB/UB) | Curve and relative value › Curve and butterfly | Low-volatility spreads revert within minutes to hours; many trades; uncorrelated with outright duration |
-| 9 | **XA-1**: equity and cross-asset moves leading Treasury futures (1-minute, 2010 onward) | Cross-asset › Lead-lag | Many trades a day, 16 years of history; cross-asset 1-minute bars still need their symbol mapping |
 | 10 | **STIR-1**: the SOFR-EFFR funding basis in SR1-ZQ futures (redefined 2026-12-03) | Rates and funding › STIR basis | Uncorrelated with duration and calendar signals; no published backtest; settlements in hand since 2018 |
 | 11 | **ATT-1**: attention-conditioned reaction after 08:30 releases (fade after high pre-release attention, drift after low) | Macro events › Releases | Kroner (FEDS 2025-022); the 08:30 holdout 2024-01..2025-07 is still unused (GK-112 never ran it); attention proxies from futures volume and volatility we hold since 2010 |
 | 12 | **REB-1**: pension and 60/40 rebalancing flows (mid-month threshold and month-end), ES against ZN | Calendar and flows › Rebalancing | Harvey, Mazzoleni and Melone (NBER w33554): next-day t −3.5 to −3.7; the mid-month part is not the EOM-1 month-end bid; ES and ZN 1-minute bars since 2010 |
 | 13 | **VOL-1**: weekly Treasury variance premium and option-implied skew | Volatility › Options | Uncorrelated with direction and calendar; waits for complete weekly-option data |
 | 14 | **COMBO-1**: a book combining the survivors | Portfolio | Uncorrelated small edges are how a Sharpe of 2-3 is reached |
-| 15 | **CARRY-1**: 2s10s futures curve carry, weekly, always in (Fed GSW curve + EFFR) | Curve and relative value › Carry | First weekly, calendar-free sleeve; Koijen et al. (JFE 2018); scout proposal 2026-12-03 ranked it first; 16-19 (TSM-1, HLW-1, XMOM-1, ANN-1) in `QUEUE_proposal_2026-12-03.md` |
-| later | GK-401 (short-rate impulse), 08:30 second design, AUC-1 5-year pre-leg (paper trading), repo, basis, cash relative value | | Lower frequency or missing data |
+| 15 | **CARRY-1**: 2s10s futures curve carry, weekly, always in (Fed GSW curve + EFFR) | Curve and relative value › Carry | First weekly, calendar-free sleeve; Koijen et al. (JFE 2018); scout proposal 2026-12-03 ranked it first |
+| 16 | **TSM-1**: front-end time-series momentum (ZT/ZF, weekly) | Momentum › Policy-path trend | Scout proposal `QUEUE_proposal_2026-12-03.md` |
+| 17 | **HLW-1** (= GK-401): fade the long end's overreaction to 2-year impulses (ZT-ZN curve) | Curve and relative value › Short-rate pass-through | Hanson, Lucca and Wright (2021); literature note in `research/lit/` |
+| 18 | **XMOM-1**: equity-to-bond cross-asset momentum (ZN, weekly) | Cross-asset › Equity-to-bond | Pitkäjärvi, Suominen and Vaittinen (JFE 2020), checked against the full text (`research/lit/xmom1_psv_2020.md`) |
+| 19 | **ANN-1**: the macro-announcement premium on release days | Macro events › Announcement premium | Scout proposal |
+| later | 08:30 second design, AUC-1 5-year pre-leg (paper trading), repo, basis, cash relative value | | Lower frequency or missing data |
 
 The order can change when a study teaches something new; every change is dated here.
 
@@ -79,3 +89,5 @@ The order can change when a study teaches something new; every change is dated h
   third VOL-1 study (claude-b), a scout for signals 15-19 (`QUEUE_proposal_2026-12-03.md`), literature
   notes (CARRY-1, HLW-1, XMOM-1). CARRY-1 pre-registered (07ef327) and its round 1 started (Codex,
   Claude; Grok and Antigravity after their VOL-1).
+- 2026-12-03 (late): Done table brought up to date (OFI-1, CRV-1, XA-1, REF-1, SEAS-2); 10-15 marked in
+  study; 16-19 (TSM-1, HLW-1, XMOM-1, ANN-1) added from the scout proposal; GK-401 is HLW-1.

@@ -2,8 +2,8 @@
    Subject: a working-paper series from a Treasury rates desk. The palette is the paper and inks of a
    Treasury security: cool green-grey stock, green-black ink, intaglio green for structure, seal blue
    for links, three muted verdict inks. Type: Public Sans (the US government's typeface) for the
-   interface; Source Serif 4 for the papers, set like a journal. One memorable element: the yield
-   curve drawn across the top of the home page. */
+   interface; Source Serif 4 for the papers, set like a journal. The home page is the first page of
+   a working paper: text-scale title, run-in abstract, numbered sections; nothing louder. */
 @import url("https://fonts.googleapis.com/css2?family=Public+Sans:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;0,8..60,700;1,8..60,400&family=JetBrains+Mono:wght@400;500&display=swap");
 
 :root {
@@ -76,7 +76,7 @@ body, .md-typeset { font-family: var(--sans); font-feature-settings: "kern", "tn
 .md-search__input::placeholder { color: var(--ink-3); }
 
 /* Headings: weight and size do the work; no ornaments */
-.md-typeset h1 { font-weight: 800; letter-spacing: -0.025em; color: var(--ink); font-size: 1.9em; line-height: 1.12; }
+.md-typeset h1 { font-weight: 700; letter-spacing: -0.015em; color: var(--ink); font-size: 1.6em; line-height: 1.18; }
 .md-typeset h2 { font-weight: 700; letter-spacing: -0.012em; margin-top: 2.2em; color: var(--ink); }
 .md-typeset h3 { font-weight: 650; color: var(--ink); }
 .md-typeset a { text-underline-offset: 0.18em; }
@@ -111,33 +111,41 @@ body, .md-typeset { font-family: var(--sans); font-feature-settings: "kern", "tn
 }
 .md-typeset .admonition-title, .md-typeset summary { background: transparent !important; font-weight: 650; }
 
-/* ------------------------------------------------------------------ home */
-.lab-masthead { margin: 0.4rem 0 2.4rem; }
-.lab-curve { display: block; width: 100%; height: auto; margin: 0 0 0.6rem; overflow: visible; }
-.lab-curve .curve { fill: none; stroke: var(--intaglio); stroke-width: 2.2; }
-.lab-curve .curve-old { fill: none; stroke: var(--ink-3); stroke-width: 1; stroke-dasharray: 3 4; }
-.lab-curve .axis { stroke: var(--rule-strong); stroke-width: 1; }
-.lab-curve text { font: 500 11px var(--sans); fill: var(--ink-2); }
-.lab-curve .node { fill: var(--stock); stroke: var(--intaglio); stroke-width: 2; }
-.md-typeset .lab-masthead h1 {
-  font-size: clamp(2.4rem, 6vw, 4.2rem); line-height: 0.98; letter-spacing: -0.045em; margin: 0.2em 0 0.25em;
-}
-.lab-masthead .lede { font-family: var(--serif); font-size: 1.08rem; line-height: 1.5; max-width: 38rem; color: var(--ink-2); margin: 0; }
-.lab-masthead .lede strong { color: var(--ink); font-weight: 600; }
+/* ------------------------------------------------------------------ home
+   The front page is set like the first page of a working paper: a centred title block at text
+   scale, a run-in abstract, numbered sections, the paper list as a table of contents. */
+.md-content:has(.home-head) .md-typeset { max-width: 42rem; font-family: var(--serif); font-size: 0.86rem; line-height: 1.62; counter-reset: sec; }
+.md-content:has(.home-head) .md-content__button { display: none; }
+@media (min-width: 48rem) { .md-content:has(.home-head) .md-typeset { margin-left: auto; margin-right: auto; } }
+@media (max-width: 30rem) { .md-content .md-typeset .home-abstract, .md-content .lab-ledger { margin-left: 0; margin-right: 0; } }
+.paper-actions a { display: inline-block; white-space: nowrap; }
+.md-typeset .home-head { margin: 1.4rem 0 1.2rem; }
+.md-typeset .home-head h1 { font-size: 1.6rem; margin: 0 0 0.35rem; }
+.md-typeset .home-sub { font-style: italic; color: var(--ink-2); font-size: 0.95rem; line-height: 1.45; margin: 0 auto 0.9rem; max-width: 30rem; }
+.md-typeset .home-abstract { margin: 0.6rem 1.6rem 0.8rem; font-size: 0.82rem; }
+.md-typeset .home-abstract p:first-child::before { content: "Abstract. "; font-weight: 700; }
+html[lang^="zh"] .md-typeset .home-abstract p:first-child::before { content: "摘要　"; }
+.md-content:has(.home-head) .md-typeset h2 { counter-increment: sec; font-family: var(--serif); font-size: 1.02rem; font-weight: 700; letter-spacing: 0; margin: 2.2em 0 0.5em; }
+.md-content:has(.home-head) .md-typeset h2::before { content: counter(sec) "\2002"; color: var(--ink-3); font-weight: 600; }
+.md-content:has(.home-head) .md-typeset h2 .headerlink { display: none; }
+.md-content:has(.home-head) .md-typeset p, .md-content:has(.home-head) .md-typeset li { hyphens: auto; }
+.md-typeset .home-foot { margin-top: 2.4rem !important; line-height: 1.5; }
 
-.lab-ledger { display: grid; grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); margin: 1.6rem 0 0; border-top: 1px solid var(--rule); }
-.lab-ledger div { padding: 0.7rem 0.9rem 0.2rem 0; }
-.lab-ledger b { display: block; font-size: 1.15rem; font-weight: 700; color: var(--ink); font-variant-numeric: tabular-nums; }
-.lab-ledger span { font-size: 0.72rem; color: var(--ink-2); }
+/* the count line under the abstract: one sentence, not a dashboard */
+.lab-ledger { display: flex; flex-wrap: wrap; justify-content: center; margin: 0 1.6rem 0.4rem; font: 0.72rem/1.7 var(--sans); color: var(--ink-2); }
+.lab-ledger div { white-space: nowrap; }
+.lab-ledger div:not(:last-child)::after { content: ";\00a0"; white-space: pre; }
+html[lang^="zh"] .lab-ledger div:not(:last-child)::after { content: "；"; }
+.lab-ledger b { font-weight: 600; color: var(--ink); font-variant-numeric: tabular-nums; margin-right: 0.25em; }
 
 /* the working-paper index (home and Signals) */
 .wp-index { list-style: none; margin: 0.4rem 0 1.8rem !important; padding: 0; counter-reset: none; }
-.md-typeset .wp-index li { margin: 0; padding: 1rem 0 1.05rem; border-bottom: 1px solid var(--rule); display: grid; grid-template-columns: 4.2rem 1fr auto; gap: 0 1.1rem; }
-.wp-index .wp-no { font: 500 0.74rem var(--sans); color: var(--ink-3); padding-top: 0.25rem; font-variant-numeric: tabular-nums; }
-.wp-index .wp-title { font: 600 1.02rem/1.3 var(--serif); color: var(--ink); margin: 0; }
+.md-typeset .wp-index li { margin: 0; padding: 0.8rem 0 0.85rem; border-bottom: 1px solid var(--rule); display: grid; grid-template-columns: 3.6rem 1fr auto; gap: 0 1rem; }
+.wp-index .wp-no { font: 500 0.7rem var(--sans); color: var(--ink-3); padding-top: 0.25rem; font-variant-numeric: tabular-nums; }
+.wp-index .wp-title { font: 600 0.94rem/1.35 var(--serif); color: var(--ink); margin: 0; }
 .wp-index .wp-title a { color: inherit; }
-.wp-index .wp-meta { font-size: 0.72rem; color: var(--ink-2); margin: 0.2rem 0 0.35rem; }
-.wp-index .wp-abstract { font: 0.84rem/1.5 var(--serif); color: var(--ink-2); margin: 0; max-width: 46rem; }
+.wp-index .wp-meta { font-size: 0.68rem; color: var(--ink-2); margin: 0.2rem 0 0.35rem; }
+.wp-index .wp-abstract { font: 0.8rem/1.5 var(--serif); color: var(--ink-2); margin: 0; max-width: 46rem; }
 .wp-index .wp-side { text-align: right; padding-top: 0.2rem; white-space: nowrap; }
 .wp-index .wp-links { display: block; margin-top: 0.5rem; font-size: 0.72rem; }
 .wp-index .wp-links a { margin-left: 0.7rem; }
@@ -183,3 +191,22 @@ html[lang^="zh"] .paper .abstract p:first-child::before { content: "摘要　"; 
 .jupyter-wrapper table { font-size: 0.68rem; }
 
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+
+/* ------------------------------------------------------------------ interface
+   Smooth, quiet motion that answers the reader: hover underline, anchor scroll, a one-click
+   language switch in the header (lang.js). */
+html { scroll-behavior: smooth; }
+.md-typeset a { transition: color 120ms ease; }
+.wp-index .wp-title a { background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat; transition: background-size 180ms ease; text-decoration: none; }
+.wp-index .wp-title a:hover { background-size: 100% 1px; text-decoration: none; }
+.md-typeset .wp-study .badge { color: var(--ink-3); }
+.lang-toggle {
+  align-self: center; margin: 0 0.4rem; padding: 0.15rem 0.55rem; border: 1px solid var(--rule);
+  border-radius: 3px; font: 600 0.7rem/1.4 var(--sans); color: var(--ink-2) !important; white-space: nowrap;
+  transition: border-color 120ms ease, color 120ms ease;
+}
+.lang-toggle:hover, .lang-toggle:focus-visible { border-color: var(--intaglio); color: var(--intaglio) !important; }
+.md-header__option:has(> .md-select) { display: none; }
+:focus-visible { outline: 2px solid var(--seal); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+[dir] .md-typeset .wp-index li { margin-left: 0; }

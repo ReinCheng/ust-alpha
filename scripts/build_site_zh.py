@@ -18,6 +18,7 @@ translated from. This script:
 
 from __future__ import annotations
 
+import html
 import re
 import shutil
 import subprocess
@@ -90,11 +91,25 @@ GEN_LABELS = {
     "<span>validated</span>": "<span>已验证</span>",
     "<span>on watch</span>": "<span>观察中</span>",
     "<span>rejected, kept on record</span>": "<span>否决（保留记录）</span>",
+    "<span>in study now</span>": "<span>项研究进行中</span>",
+    'class="badge researching">in study<': 'class="badge researching">研究中<',
     "<span>trials logged, failures included</span>": "<span>次试验已记录（含失败）</span>",
     "<span>sourced ideas in the library</span>": "<span>个有出处的想法</span>",
     'class="badge validated">validated<': 'class="badge validated">已验证<',
     'class="badge watch">watch<': 'class="badge watch">观察<',
     'class="badge rejected">rejected<': 'class="badge rejected">否决<',
+    "A (intraday 10 min)": "A（日内 10 分钟）",
+    "A (intraday 5-30 min)": "A（日内 5-30 分钟）",
+    "A (intraday 5-60 min)": "A（日内 5-60 分钟）",
+    "A/B (intraday, 30 minutes)": "A/B（日内，30 分钟）",
+    "A/B (minutes to hours)": "A/B（几分钟到几小时）",
+    "B (intraday hours)": "B（日内数小时）",
+    "B/C (hours, overnight)": "B/C（数小时，隔夜）",
+    "C (overnight to days)": "C（隔夜到数天）",
+    "C (overnight)": "C（隔夜）",
+    "E (weeks to months), STIR": "E（数周到数月），短端利率",
+    "A (intraday)": "A（日内）",
+    "(leaders ES, NQ, CL, GC, 6E, 6J)": "（领先品种 ES、NQ、CL、GC、6E、6J）",
     ">Read</a>": ">阅读</a>",
     ">Notebook</a>": ">笔记本</a>",
     "Follow-up: ": "后续研究：",
@@ -113,6 +128,18 @@ def registry_text() -> dict[str, tuple[str, str]]:
         if "id" in f:
             out[f["id"]] = (f.get("title", ""), f.get("summary", "").replace('\\"', '"'))
     return out
+
+
+def in_study_text() -> list[tuple[str, str]]:
+    """(English, Chinese) pairs for title, area and note of each open study (in_study.toml)."""
+    path = REPO / "research" / "signals" / "in_study.toml"
+    pairs: list[tuple[str, str]] = []
+    if not path.is_file():
+        return pairs
+    for block in path.read_text().split("[[study]]")[1:]:
+        f = dict(re.findall(r'^(\w+) = "(.*)"$', block, re.MULTILINE))
+        pairs += [(f[k], f[k + "_zh"]) for k in ("title", "area", "note") if k + "_zh" in f]
+    return pairs
 
 
 def localise_generated() -> None:
@@ -135,6 +162,8 @@ def localise_generated() -> None:
                 text = text.replace(f"[{title_en}]", f"[{title_zh}]")
                 text = text.replace(summary_en.replace("'", "&#x27;"), summary_zh)
                 text = text.replace(summary_en, summary_zh)
+        for en, cn in in_study_text():
+            text = text.replace(f">{html.escape(en)}<", f">{html.escape(cn)}<")
         for en, cn in sorted(labels.items(), key=lambda kv: -len(kv[0])):
             text = text.replace(en, cn)
         gen.write_text(text)
@@ -162,6 +191,8 @@ def write_config() -> None:
         r"^site_dir: .*$": f"site_dir: {REPO / 'site' / 'zh'}",
         r"^  language: en$": "  language: zh",
         r"^edit_uri: .*$": "edit_uri: edit/main/website_zh/",
+        # snippets (_gen/*.md) must come from the Chinese tree, where they are localised
+        r"^      base_path: \[website\]$": f"      base_path: [{OUT}]",
     }
     for pat, rep in subs.items():
         text = re.sub(pat, rep, text, count=1, flags=re.MULTILINE)
