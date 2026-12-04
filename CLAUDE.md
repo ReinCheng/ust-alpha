@@ -53,6 +53,11 @@ starts). Model floors and flags: `.claude/skills/ai-fleet/SKILL.md`.
   non-decision size). Survivors combine to about
   USD 600 a day at Sharpe about 1.1: breadth is the route (next: STIR-1 funding basis, Gemini Deep
   Research #12 and #13).
+- 2026-12-03: VOL-1 (option skew) H1 rejected by three studies (Grok and Antigravity queued);
+  CARRY-1 (2s10s carry) pre-registered, first study rejects, Codex study running; COMBO-1 panel
+  part 1 done (survivors uncorrelated), part 2 adds OFI-1b; Gemini DR#16 on combining weak signals
+  (`research/lit/gemini_app/combining_2026-12-03.md`): equal risk on shrunk correlations, breadth
+  over weighting. Candidate queue: `research/signals/QUEUE_proposal_2026-12-03.md`.
 - Skill evaluations: `research/skills_eval/` (run with `scripts/skill_eval.py`; always run its
   `contamination` check before grading).
 - Claude keeps a fuller checkpoint (running jobs, schedules, pending questions) in its own memory and
