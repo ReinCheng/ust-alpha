@@ -86,11 +86,15 @@ evidence for a combination (`research/signals/PROCESS.md`, section 8):
 | Kind | Figure | Sample | What it is not |
 |---|---|---|---|
 | Sum of single sleeves | about USD 600 a day, Sharpe about 1.08 | each sleeve's own holdout, added | not a book: assumes zero correlation and ignores the USD 3k gross limit |
-| Historical combination baseline (COMBO-1 cap book, at most USD 3k gross DV01) | USD 455 a session, Sharpe 1.05 | validation; holdout figures reuse the sleeves' spent holdouts | not yet replayed trade by trade: sizes come from activity flags, P&L is booked on exit dates |
+| Historical combination baseline (COMBO-1 cap book, at most USD 3k gross DV01) | USD 447 a session, Sharpe 1.06 (USD 423, Sharpe 1.00 with OFI-1b one minute late) | validation, replayed trade by trade with 15:00 daily marks and sizes from the published schedule; holdout figures reuse the sleeves' spent holdouts | development and validation only; no forward evidence yet |
 | Forward | none yet | after the combination rule is frozen | — |
 
-The next COMBO-1 step is a trade-level replay with daily marks and sizes from the schedule known
-before entry; only then does a forward window start.
+The trade-level replay (Codex, 2026-12-04; [report](https://github.com/ReinCheng/ust-alpha/blob/main/research/signals/COMBO-1/codex/REPLAY.md))
+reproduces every sleeve's published figures, keeps gross DV01 at or below USD 3k after every
+order, and reconciles daily marks to exit booking to 1e-9 bp. Marking daily changes little: the
+validation Sharpe moves from 1.05 to 1.06. On 2026-12-04 the owner allowed research above USD 3k
+DV01; the next step replays the same rules at larger book limits to show money against risk, and
+then the combination is frozen for a forward window.
 
 ## 4 What comes next
 

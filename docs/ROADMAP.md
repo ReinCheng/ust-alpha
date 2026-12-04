@@ -18,15 +18,17 @@ owner's decision and action.
 
 1. **Now: breadth.** Finish the open studies; then TSM-1 (L1), HLW-1 (L2), ANN-1 (L1) as carded in
    the [queue](../research/signals/QUEUE.md).
-2. **COMBO-1 replay.** Trade log, planned sizes from the schedule, daily marks, actual OFI-1b delay;
-   then freeze the combination and start a forward window.
+2. **COMBO-1.** Trade-level replay at 3k done (2026-12-04, validation USD 447 a session, Sharpe
+   1.06). Next: the same replay at larger book limits (money against risk), then freeze the
+   combination and start a forward window.
 3. **Forward and paper trading.** At least four weeks per frozen rule or book, with drift monitoring
    and per-signal attribution.
 
-## Open decisions (owner)
+## Owner decisions
 
-- Whether the risk budget may go above USD 3k DV01 (the dollar target is reachable near 50k DV01 at
-  a Sharpe about 1.1) or research stays at 3k and hunts breadth. Asked 2026-12-03.
+- 2026-12-04: research may use more than USD 3k DV01 of risk (PROCESS.md section 3, risk budget).
+  Verdicts stay at 3k per order; sizing above it is a portfolio-use question. Breadth is still the
+  route to the Sharpe; size is the route to the dollars.
 
 ## Where to find things
 

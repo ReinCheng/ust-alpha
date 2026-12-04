@@ -90,6 +90,11 @@ Rules:
   never print or write the parameters. New extracts should give workers only the fixed 3k
   per-order cost per root, not the whole table.
 - A change to the desk table is a new cost ID (`desk-v2`), recorded here with its date.
+- **Risk budget** (owner, 2026-12-04): research may size rules and combinations above USD 3k DV01.
+  The 3k per-order gate stays the decision size for verdicts and kill criteria (frozen studies keep
+  theirs); a sized result is a *use* question and always states the order size, the book's gross
+  DV01 limit, the cost at that size, and whether the size lies inside the fitted range of the
+  cost table. Sizes are chosen on development only; validation and holdouts report them.
 
 ## 4. Windows and holdout identity
 
@@ -192,4 +197,5 @@ log (rule ID, decision and fill time, dated contract, side, size, fill price, US
 sizes come from the schedule known before entry; risk statistics use daily marks (exit-date booking
 stays as the reconciliation layer); the gross-DV01 limit is checked after every position change.
 The combination rule, sleeve versions, limits, priorities, netting, costs and stop conditions are
-frozen before a forward window starts.
+frozen before a forward window starts. A book above USD 3k gross DV01 (section 3, risk budget) is
+replayed under the same rules at each declared limit before any of them is frozen.
