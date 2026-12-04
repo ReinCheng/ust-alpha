@@ -6,7 +6,10 @@ Usage: uv run --locked python scripts/fetch_macro.py
 - ``payems.csv``: total nonfarm payrolls (BLS via FRED ``PAYEMS``, thousands, monthly, LATEST
   vintage: revised values, so a study must lag it and treat revisions as a small look-ahead);
 - ``effr.csv``: effective federal funds rate (NY Fed via FRED ``EFFR``, percent, daily);
-- ``sofr.csv``: secured overnight financing rate (NY Fed via FRED ``SOFR``, percent, daily).
+- ``sofr.csv``: secured overnight financing rate (NY Fed via FRED ``SOFR``, percent, daily);
+- ``rrp.csv``: overnight reverse repo (FRED ``RRPONTSYD``, USD bn, daily);
+- ``core_cpi.csv``: CPI less food and energy (BLS via FRED ``CPILFESL``, index, monthly, seasonally
+  adjusted, LATEST vintage: a month's value is published about mid next month).
 Columns: ``date`` (observation date) and the series value; each file carries its source URL in the
 header comment. Standard library only; no API key (FRED's public CSV endpoint). Kept out of the
 repository so that study workspaces see these series only through a study extract that stops
@@ -27,7 +30,13 @@ from pathlib import Path
 REPO = Path(__file__).resolve().parents[1]
 OUT = REPO / "data" / "macro"
 UA = {"User-Agent": "research-client"}
-SERIES = {"payems": "PAYEMS", "effr": "EFFR", "sofr": "SOFR", "rrp": "RRPONTSYD"}
+SERIES = {
+    "payems": "PAYEMS",
+    "effr": "EFFR",
+    "sofr": "SOFR",
+    "rrp": "RRPONTSYD",
+    "core_cpi": "CPILFESL",
+}
 URL = "https://fred.stlouisfed.org/graph/fredgraph.csv?id={}"
 
 

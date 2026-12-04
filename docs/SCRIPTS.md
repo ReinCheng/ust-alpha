@@ -43,6 +43,7 @@ tables. CRV-1 reads the SEAS-1 extract and REF-1 reads the SEAS-2 extract.
 | ATT-1 | [study_extract_att1.py](../scripts/study_extract_att1.py) |
 | VOL-1 | [study_extract_vol1.py](../scripts/study_extract_vol1.py) |
 | CARRY-1 | [study_extract_carry1.py](../scripts/study_extract_carry1.py) |
+| CYCLE-1 | [study_extract_cycle1.py](../scripts/study_extract_cycle1.py) (the CARRY-1 extract plus core CPI) |
 
 ## Ideas, notebooks and website
 
