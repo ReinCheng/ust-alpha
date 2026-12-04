@@ -1,0 +1,11 @@
+{"id": "HLW-1", "stage": "in review", "verdict": "rejected", "use": "none",
+ "candidate_id": "HLW-1/H1/base",
+ "gate": "development: mean monthly net <= 0 or NW t < 1.5 (both Claude and Codex reject; Grok and Antigravity pending, fast track)",
+ "cost_id": "desk-v1", "decision_size_dv01_usd": 3000,
+ "metrics": [
+  {"sample": "development", "metric": "net_bp_per_month", "value": -0.60, "unit": "bp", "n_obs": 97, "study": "claude", "nw_t": -0.43},
+  {"sample": "development", "metric": "net_bp_per_month", "value": -0.333, "unit": "bp", "n_obs": 91, "study": "codex", "nw_t": -0.22},
+  {"sample": "validation", "metric": "net_bp_per_month", "value": 0.23, "unit": "bp", "n_obs": 48, "study": "claude", "nw_t": 0.12},
+  {"sample": "validation", "metric": "net_bp_per_month", "value": 2.442, "unit": "bp", "n_obs": 47, "study": "codex", "nw_t": 1.59}],
+ "evidence": ["research/signals/HLW-1/review_r1.md", "research/signals/HLW-1/claude/REPORT.md", "research/signals/HLW-1/codex/REPORT.md"],
+ "date": "2026-12-04"}
