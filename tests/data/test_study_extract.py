@@ -8,6 +8,7 @@ from pandas.testing import assert_frame_equal
 
 from ustalpha.studies import (
     _extract,
+    ann1,
     att1,
     auc1,
     carry1,
@@ -81,6 +82,12 @@ def test_xmom1_reads_the_reb1_extract() -> None:
     assert xmom1.ROOTS == reb1.ROOTS
     with pytest.raises(ValueError, match="unknown root"):
         xmom1.xbars_1m("NQ")
+
+
+def test_ann1_reads_the_att1_extract() -> None:
+    assert ann1.EXTRACT == "att1"
+    assert ann1.study_dir() == att1.study_dir()
+    assert ann1.ROOTS == att1.ROOTS
 
 
 def test_hlw1_reads_the_carry1_extract() -> None:

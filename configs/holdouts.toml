@@ -163,3 +163,12 @@ holdout = ["2023-01-01", "2026-11-20"]       # L2: run once after four studies; 
 # Family curve.short_rate_passthrough_reversal; footprint ZT, ZF, ZN 15:00 New York marks and GSW.
 # CARRY-1 (same dates, never run) would read ZT and ZN as a carry-signed 2s10s; no curve statistic
 # conditioned on past short-rate changes was ever computed, and none of 2023-2026.
+
+[ann1]
+declared = "2026-12-04"
+development = ["2010-06-07", "2018-12-31"]   # release days
+validation = ["2019-01-01", "2023-12-31"]
+holdout = ["2024-01-01", "2025-07-31"]       # the 08:30 holdout of [gk112] and [att1]: L1, not run
+# Family macro_event.announcement_premium; footprint ZN/ZF/ZB 15:00 marks around BLS release days.
+# GK-112 read 08:25-09:05 reactions and ATT-1 post-release 15:00 returns before 2024; no long
+# close-to-close release-day mean was computed, and no 2024-2025 release-day statistic.
