@@ -11,7 +11,9 @@ Usage: uv run --locked python scripts/fetch_macro.py
 - ``core_cpi.csv``: CPI less food and energy (BLS via FRED ``CPILFESL``, index, monthly, seasonally
   adjusted, LATEST vintage: a month's value is published about mid next month);
 - ``vix.csv``: CBOE VIX close (FRED ``VIXCLS``, index points, daily; the close is after 16:00 New
-  York, so it is usable from the next session).
+  York, so it is usable from the next session);
+- ``gdp.csv``: US nominal GDP (BEA via FRED ``GDP``, USD bn, quarterly, seasonally adjusted annual
+  rate, LATEST vintage: a quarter's advance estimate is published about four weeks after it ends).
 Columns: ``date`` (observation date) and the series value; each file carries its source URL in the
 header comment. Standard library only; no API key (FRED's public CSV endpoint). Kept out of the
 repository so that study workspaces see these series only through a study extract that stops
@@ -39,6 +41,7 @@ SERIES = {
     "rrp": "RRPONTSYD",
     "core_cpi": "CPILFESL",
     "vix": "VIXCLS",
+    "gdp": "GDP",
 }
 URL = "https://fred.stlouisfed.org/graph/fredgraph.csv?id={}"
 
