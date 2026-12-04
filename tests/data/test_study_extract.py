@@ -17,6 +17,7 @@ from ustalpha.studies import (
     fomc1,
     gk112,
     hlw1,
+    intl1,
     inv1,
     reb1,
     stir1,
@@ -97,6 +98,12 @@ def test_cycle1_has_its_own_extract() -> None:
     assert cycle1.NAME == "cycle1"
     assert cycle1.ROOTS == carry1.ROOTS
     assert cycle1.study_dir() != carry1.study_dir()
+
+
+def test_intl1_refuses_unknown_series() -> None:
+    assert intl1.NAME == "intl1"
+    with pytest.raises(ValueError, match="unknown series"):
+        intl1.foreign_yield("oat10")
 
 
 def test_fly1_reads_the_carry1_extract() -> None:

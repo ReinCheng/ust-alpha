@@ -199,3 +199,12 @@ holdout = ["2023-01-01", "2026-11-20"]       # L1: declared, not run; CARRY-1 ex
 # Family risk_premia.duration_value_cycle; footprint ZF and ZN month-end 15:00 marks, GSW, core CPI.
 # EOM-1's holdout read month-end prices; XMOM-1 computed a 12-month ZF trend before 2023-03; TSM-1
 # computed ZT/ZF trend before 2023. No yield-versus-trend-inflation statistic was ever computed.
+
+[intl1]
+declared = "2026-12-04"
+development = ["2010-06-07", "2018-12-31"]   # weekly decisions; inside Kim and Ochoa's 2000-2019 sample
+validation = ["2019-01-01", "2022-12-31"]
+holdout = ["2023-01-01", "2026-11-20"]       # L1: declared, not run; CARRY-1 extract plus foreign yields
+# Family cross_market.us_foreign_spread; footprint ZN weekly 15:00 marks, GSW, Bund/Gilt/JGB 10y.
+# EOM-1, FOMC-1 and SEAS-1 holdouts read some 2023-2026 ZN prices; no foreign-yield-conditioned
+# statistic of any year was computed.
