@@ -27,6 +27,11 @@ execution-cost table (`ustalpha.eval.desk_cost.load`). FOMC statement dates:
 `configs/calendars/fomc_dates.csv` (exclusions). Run Python with `.venv/bin/python <file>` (or
 `uv run --locked python`).
 
+SHARED CONVENTIONS (added 2026-12-04 after the Claude and Codex round-1 review, review_r1.md):
+- C1 coverage: "the session before the release day" is the last session with a 15:00 mark (a CME
+  holiday half-session such as July 4 has none and is skipped); never drop an event for that reason.
+- Look up a contract's tick by instrument id AND symbol AND date (ids and symbols are reused).
+
 CONVENTIONS:
 - Desk cost: report desk-cost results ONLY at USD 3k DV01 per order. Never print or write the cost
   parameters, results at any other order size, a by-size view, a size cap or a max-P&L size. Two
