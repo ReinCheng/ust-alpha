@@ -149,3 +149,9 @@ The order can change when a study teaches something new; every change is dated h
   section 2b. A scout proposed candidates 20-24 (`QUEUE_proposal_2026-12-04.md`): FLY-1 (L2,
   curvature value and carry), INTL-1, TAIL-1, INV-1, CYCLE-1 (L1). FLY-1 pre-registered and started;
   INV-1 next (data held), then INTL-1 and CYCLE-1 (small free downloads), TAIL-1 (ES option panel).
+- 2026-12-04 (evening): a second scout proposed candidates 25-29 (`QUEUE_proposal_2026-12-04b.md`):
+  EVP-1 (event-day variance premium in ZN weekly options; needs the desk's answer on ZN options and
+  their cost), POL-1, COI-1, VVR-1, SUP-1. TAIL-1 pre-registered (Codex building the ES option
+  panel); COI-1 and VVR-1 pre-registered (Codex building both extracts; CFTC open-interest history
+  fetched); POL-1 pre-registered (published abstract confirms the sign: short-maturity premia fall
+  and long-maturity premia rise with policy uncertainty) and its round 1 started. SUP-1 next.
