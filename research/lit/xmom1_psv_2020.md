@@ -6,7 +6,74 @@ No market data was read.
 - Journal: *JFE* 136(1), 2020, 63-85, DOI 10.1016/j.jfineco.2019.02.011 (https://research.vu.nl/en/publications/cross-asset-signals-and-time-series-momentum/).
 - First version: SSRN 2891434, December 2016 (https://papers.ssrn.com/sol3/papers.cfm?abstract_id=2891434).
 
-**Access caveat: the full text could NOT be read.**
+**Full text read on 2026-12-03** (the owner downloaded the ScienceDirect PDF; kept locally, not in the
+repository). The section "Verified against the full text" below supersedes the findings where they
+differ. The earlier caveat and secondary sources are kept for the record.
+
+## Verified against the full text (JFE 136(1), 63-85)
+
+Corrections to the findings further down:
+
+- The JFE abstract says the XTSMOM Sharpe is **45% higher** than TSMOM (not "over 40%"). Footnote 1:
+  annualised gross Sharpe, Jan 1980 to Dec 2016: diversified XTSMOM **0.89**, TSMOM **0.61**,
+  buy-and-hold **0.52**.
+- XTSMOM beats TSMOM in **19 of 20 countries** (Fig. 6; "all but one"), not 18. It also has the higher
+  Sharpe in every decade.
+- Sample: monthly, **Jan 1980 to Dec 2016**, MSCI equity and Datastream Benchmark Government Bond total
+  return indexes at the **five-year** maturity, 20 developed countries (§2.1). USD returns for the
+  portfolios; excess over local one-month rates for country signals.
+
+Confirmed:
+
+- **Rule (§4.2).** Take a long (short) position only when the asset's own past k-month excess return
+  and the cross-asset predictor agree. For a **bond** index that means own bond return > 0 **and** the
+  same country's equity return < 0 for a long, the mirror for a short; otherwise hold the risk-free
+  asset. Excess returns, signs only.
+- **Scaling (§4.2).** Because XTSMOM is often flat, its weights are **scaled up each month** so that the
+  capital in active positions equals TSMOM's. We must declare our own analogue (a fixed DV01 when
+  active is the natural one).
+- **No volatility scaling** in the main results (§2.4); the Internet Appendix says vol-scaled results are
+  qualitatively similar.
+- **Grid (Table 2).** Lookbacks and holds of 1, 3, 6, 9, 12, 24, 36, 48 months. Alpha t-statistics
+  over TSMOM, the bond and equity markets and Fama-French-Carhart: 2.07-5.04, all significant. The
+  headline is k = 12, h = 1 (t 3.27). Holds longer than one month average overlapping positions.
+- **Alpha (Table 3).** 0.54% a month (t 4.32) with factor controls; 0.25% (t 3.16) after also controlling
+  for TSMOM. TSMOM is spanned by XTSMOM (alpha −0.02%, t −0.38, Table 4).
+- **Futures.** The Internet Appendix reruns both strategies on futures for the five countries of
+  Moskowitz et al. (2012): "qualitatively similar" (§2.1, footnote 3). No futures figures in the paper.
+
+**There is no US bond-leg Sharpe or t-statistic in the paper.** Fig. 6 shows US XTSMOM and TSMOM
+Sharpes for the US bond and equity legs combined, as a chart only; bond-only results are in the
+Internet Appendix, which we do not have. The US-specific sections (5-7) study flows, margin debt and
+the economy, not the bond-leg trading result.
+
+**The most useful number for us is Table 1 Panel B** (pooled over 20 countries, monthly bond excess
+return by regime, gross):
+
+| regime | index-months | bond return / month | bond Sharpe (annual) |
+|---|---:|---:|---:|
+| bond +, equity − (XTSMOM long bond) | 1,856 | +0.31% | 0.29 |
+| bond −, equity + (XTSMOM short bond) | 1,357 | −0.07% | −0.09 |
+| bond +, equity + (flat) | 2,980 | +0.20% | 0.24 |
+| bond −, equity − (flat) | 711 | +0.36% | 0.32 |
+
+Reading: past equity returns carry more of the bond signal than past bond returns do. Bonds earned
+about 0.32% a month after negative equity years and about 0.11% after positive ones (Panel A); the
+own-bond split is 0.24% vs 0.07%. The "flat" bond-down/equity-down regime has the **highest** bond
+return. And the short side is weak: in the one regime where XTSMOM shorts bonds, bonds lost only
+0.07% a month, in a 1980-2016 bull market. For XMOM-1 this means:
+
+1. The proposal's equity-only rule (H1b: long ZN after a negative 12-month ES return, short after a
+   positive one) has at least as much support in Table 1 as the paper's agreement rule; both stay
+   declared, and both are counted.
+2. A long-only variant (long after negative equity years, flat otherwise) should be declared, since the
+   short leg earned almost nothing even in the paper's sample.
+3. Most of the paper's 45% gain comes from equity legs and from diversification across 20 countries;
+   a single US bond leg should be expected to be weak.
+
+## Findings from secondary sources (2026-12-03, before the full text)
+
+**Original access caveat (before the PDF arrived): the full text could NOT be read.**
 
 - ScienceDirect (bronze open access) returned HTTP 403 to automated and in-app browsers.
 - SSRN, Wiley and ResearchGate showed bot-verification pages, which were not bypassed. Claude in Chrome was not connected.
@@ -14,7 +81,7 @@ No market data was read.
 
 Below, "verified" means confirmed from the published abstract or from **two independent secondary sources** that describe the
 method. **Every page or table reference to the paper itself, and every number not listed as verified, is unverified.**
-The owner should download the ScienceDirect PDF by hand and check findings 3-8 before pre-registering.
+
 
 Sources used:
 
@@ -24,13 +91,12 @@ Sources used:
 - (D) Bouyahia, Aalto MSc thesis 2021, supervised by Suominen, which re-implements the rule
   (https://aaltodoc.aalto.fi/server/api/core/bitstreams/6cdbb811-7dee-4a27-bdea-ecf50b9006a4/content), §2.1.2 p. 9 and §5.2.1 p. 38.
 
-## Findings
 
 1. **Core claim (A, verified).**
    - Past *bond* market returns positively predict future *equity* returns.
    - Past *equity* returns **negatively** predict future *bond* returns.
    - A diversified cross-asset TSMOM (XTSMOM) portfolio has a Sharpe ratio "over 40% higher" than standard TSMOM.
-   - The JFE abstract says "over 40%"; the SSRN abstract and the proposal say 45%. Cite "over 40%".
+   - (Corrected above: the JFE text says 45%.)
    - The proposed cause is slow-moving capital in bond and equity markets.
 2. **Data (B; C confirms "twenty countries").**
    - Monthly total-return indices for equities and **constant 5-year-maturity government bond indices** in 20 developed countries.
@@ -49,7 +115,7 @@ Sources used:
    - C and D's summaries of the paper both say "past twelve months".
 5. **Weighting (D, p. 9; unverified in the paper).** The main portfolios are *not* volatility-scaled, to isolate the momentum effect. D reports that results "remained consistent" with volatility scaling. B's comparison chart scales each portfolio to 10% volatility only after the fact.
 6. **Results (B; numbers unverified).**
-   - XTSMOM beats TSMOM on gross Sharpe ratio in **18 of 20** countries.
+   - XTSMOM beats TSMOM on gross Sharpe ratio in **18 of 20** countries (B; the JFE text says 19 of 20).
    - For the **US** (and UK, Canada) the improvement is "modest". For Japan there is none.
    - XTSMOM has significant alpha after controlling for TSMOM and standard factors, and TSMOM and cross-sectional momentum do not span it (D, p. 9).
    - Lag regressions show continuation for the first 12 months and reversal at longer lags (B).
