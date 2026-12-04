@@ -1,0 +1,339 @@
+{
+ "study": "OFI-1",
+ "researcher": "gemini",
+ "note": "PRIVATE per C5 (kept out of public repo by Claude). Contains multi-size USD/day, Sharpe, and max_pnl_size; never exposes raw cost parameters c1/c2.",
+ "round1_exploratory_locked": {
+  "development": {
+   "legs": [
+    "ZF"
+   ],
+   "size_basis": "per_order_dv01_k",
+   "max_pnl_size_k_dv01_per_order": 11.0,
+   "max_pnl_usd_per_trade_per_leg_equiv": 695.3130377483869,
+   "max_pnl_usd_per_day_per_leg_equiv": 429.8417372196876,
+   "by_size_dv01": {
+    "1k": {
+     "usd_per_day": 66.77183113390646,
+     "nw_t": 5.023320990783797,
+     "sharpe_annual": 1.733920015944972
+    },
+    "2k": {
+     "usd_per_day": 128.00460035411686,
+     "nw_t": 4.821127207652612,
+     "sharpe_annual": 1.6636109512088502
+    },
+    "3k": {
+     "usd_per_day": 183.69830766063114,
+     "nw_t": 4.617958296944909,
+     "sharpe_annual": 1.5930702831923897
+    },
+    "5k": {
+     "usd_per_day": 278.46853653257165,
+     "nw_t": 4.208917756703502,
+     "sharpe_annual": 1.4513414620127238
+    },
+    "7k": {
+     "usd_per_day": 351.08251774972786,
+     "nw_t": 3.796656306488173,
+     "sharpe_annual": 1.3088299628414641
+    },
+    "9k": {
+     "usd_per_day": 401.5402513121,
+     "nw_t": 3.3816477243725798,
+     "sharpe_annual": 1.165634792600348
+    },
+    "10k": {
+     "usd_per_day": 418.4605252227418,
+     "nw_t": 3.1732652759294515,
+     "sharpe_annual": 1.0938123993805842
+    }
+   }
+  },
+  "validation": {
+   "legs": [
+    "ZF"
+   ],
+   "size_basis": "per_order_dv01_k",
+   "max_pnl_size_k_dv01_per_order": 3.6970535668933304,
+   "max_pnl_usd_per_trade_per_leg_equiv": 61.233558742624545,
+   "max_pnl_usd_per_day_per_leg_equiv": 33.88950204137263,
+   "by_size_dv01": {
+    "1k": {
+     "usd_per_day": 15.85380856891887,
+     "nw_t": 0.7079241676904375,
+     "sharpe_annual": 0.3543174742447365
+    },
+    "2k": {
+     "usd_per_day": 26.748736018956606,
+     "nw_t": 0.5978214702330759,
+     "sharpe_annual": 0.2990115588265821
+    },
+    "3k": {
+     "usd_per_day": 32.6847823501132,
+     "nw_t": 0.4874689575037386,
+     "sharpe_annual": 0.24365607169148348
+    },
+    "5k": {
+     "usd_per_day": 29.68023165578311,
+     "nw_t": 0.2660761813315142,
+     "sharpe_annual": 0.1328231407321635
+    },
+    "7k": {
+     "usd_per_day": 6.840156485928561,
+     "nw_t": 0.043871096648513144,
+     "sharpe_annual": 0.021872450618852766
+    },
+    "9k": {
+     "usd_per_day": -35.83544315945046,
+     "nw_t": -0.17901828488337532,
+     "sharpe_annual": -0.08914191671811707
+    },
+    "10k": {
+     "usd_per_day": -64.61156466046174,
+     "nw_t": -0.29067891544615254,
+     "sharpe_annual": -0.14465602553745766
+    }
+   }
+  },
+  "calibration": {
+   "legs": [
+    "ZF"
+   ],
+   "size_basis": "per_order_dv01_k",
+   "max_pnl_size_k_dv01_per_order": 5.023406701482289,
+   "max_pnl_usd_per_trade_per_leg_equiv": 113.05107470046731,
+   "max_pnl_usd_per_day_per_leg_equiv": 62.22559153681184,
+   "by_size_dv01": {
+    "1k": {
+     "usd_per_day": 22.308377520722058,
+     "nw_t": 0.46124098635529237,
+     "sharpe_annual": 0.48401529157970835
+    },
+    "2k": {
+     "usd_per_day": 39.68499033556177,
+     "nw_t": 0.4104382532480393,
+     "sharpe_annual": 0.43053460883479944
+    },
+    "3k": {
+     "usd_per_day": 52.12983844451912,
+     "nw_t": 0.359577883338847,
+     "sharpe_annual": 0.3770373241996605
+    },
+    "5k": {
+     "usd_per_day": 62.22424054478673,
+     "nw_t": 0.2577056132345959,
+     "sharpe_annual": 0.270012537699044
+    },
+    "7k": {
+     "usd_per_day": 52.59158382152499,
+     "nw_t": 0.1556672119355961,
+     "sharpe_annual": 0.16298012819651836
+    },
+    "9k": {
+     "usd_per_day": 23.231868274733692,
+     "nw_t": 0.05350609330746926,
+     "sharpe_annual": 0.05597927236778357
+    },
+    "10k": {
+     "usd_per_day": 1.1543634425147191,
+     "nw_t": 0.0023931627006143668,
+     "sharpe_annual": 0.0025028968498557024
+    }
+   }
+  }
+ },
+ "round2_ofi1b_winner": {
+  "spec": "B13:ZF|csvz5_broad|L10|h10|z3.0|c1_nosettle|d0|fade",
+  "development": {
+   "legs": [
+    "ZF"
+   ],
+   "size_basis": "per_order_dv01_k",
+   "max_pnl_size_k_dv01_per_order": 11.0,
+   "max_pnl_usd_per_trade_per_leg_equiv": 1013.5370834788914,
+   "max_pnl_usd_per_day_per_leg_equiv": 467.31095359275344,
+   "by_size_dv01": {
+    "1k": {
+     "usd_per_day": 63.13872390669241,
+     "nw_t": 5.161318488376023,
+     "sharpe_annual": 1.7745422544648386
+    },
+    "2k": {
+     "usd_per_day": 122.14626582464187,
+     "nw_t": 4.995623880002489,
+     "sharpe_annual": 1.7178101715841547
+    },
+    "3k": {
+     "usd_per_day": 177.02262575384833,
+     "nw_t": 4.829458223335099,
+     "sharpe_annual": 1.6609174431802354
+    },
+    "5k": {
+     "usd_per_day": 274.3817996460324,
+     "nw_t": 4.495816958853262,
+     "sharpe_annual": 1.5466782179422986
+    },
+    "7k": {
+     "usd_per_day": 355.21624558324453,
+     "nw_t": 4.160603994155938,
+     "sharpe_annual": 1.4318818010922398
+    },
+    "9k": {
+     "usd_per_day": 419.525963565485,
+     "nw_t": 3.824032832052563,
+     "sharpe_annual": 1.3165867356643732
+    },
+    "10k": {
+     "usd_per_day": 445.48404957349067,
+     "nw_t": 3.6553056313789694,
+     "sharpe_annual": 1.258770830224264
+    }
+   }
+  },
+  "validation": {
+   "legs": [
+    "ZF"
+   ],
+   "size_basis": "per_order_dv01_k",
+   "max_pnl_size_k_dv01_per_order": 5.833490299593692,
+   "max_pnl_usd_per_trade_per_leg_equiv": 152.45264865803264,
+   "max_pnl_usd_per_day_per_leg_equiv": 77.82547798626842,
+   "by_size_dv01": {
+    "1k": {
+     "usd_per_day": 24.395310036071628,
+     "nw_t": 1.1244058656164597,
+     "sharpe_annual": 0.5607111342850983
+    },
+    "2k": {
+     "usd_per_day": 44.21663405815724,
+     "nw_t": 1.0198156994513004,
+     "sharpe_annual": 0.5083776031125581
+    },
+    "3k": {
+     "usd_per_day": 59.463972066256815,
+     "nw_t": 0.9150149768384476,
+     "sharpe_annual": 0.45597918023839434
+    },
+    "5k": {
+     "usd_per_day": 76.23669004049796,
+     "nw_t": 0.7048376970188915,
+     "sharpe_annual": 0.35101097258485386
+    },
+    "7k": {
+     "usd_per_day": 74.71346395879509,
+     "nw_t": 0.4939870811489054,
+     "sharpe_annual": 0.2458534590557031
+    },
+    "9k": {
+     "usd_per_day": 54.894293821148196,
+     "nw_t": 0.2825781952091721,
+     "sharpe_annual": 0.14055402864003705
+    },
+    "10k": {
+     "usd_per_day": 38.123729731345634,
+     "nw_t": 0.17670083448560986,
+     "sharpe_annual": 0.08786599832318032
+    }
+   }
+  },
+  "calibration_trueflow": {
+   "legs": [
+    "ZF"
+   ],
+   "size_basis": "per_order_dv01_k",
+   "max_pnl_size_k_dv01_per_order": 0.0,
+   "max_pnl_usd_per_trade_per_leg_equiv": 0.0,
+   "max_pnl_usd_per_day_per_leg_equiv": 0.0,
+   "by_size_dv01": {
+    "1k": {
+     "usd_per_day": -2.0891507814118473,
+     "nw_t": -0.04700340284655054,
+     "sharpe_annual": -0.05311904837699896
+    },
+    "2k": {
+     "usd_per_day": -7.9806545040001735,
+     "nw_t": -0.0898398629632707,
+     "sharpe_annual": -0.10143285979364552
+    },
+    "3k": {
+     "usd_per_day": -17.674511167764983,
+     "nw_t": -0.1327309798383737,
+     "sharpe_annual": -0.14971758575336302
+    },
+    "5k": {
+     "usd_per_day": -48.46928331882394,
+     "nw_t": -0.21865893322005128,
+     "sharpe_annual": -0.2461823388359461
+    },
+    "7k": {
+     "usd_per_day": -94.47346723458881,
+     "nw_t": -0.3047504358867109,
+     "sharpe_annual": -0.34247860397453805
+    },
+    "9k": {
+     "usd_per_day": -155.68706291505953,
+     "nw_t": -0.3909681928393263,
+     "sharpe_annual": -0.43857201038201415
+    },
+    "10k": {
+     "usd_per_day": -191.99739016705968,
+     "nw_t": -0.43411265323977716,
+     "sharpe_annual": -0.4865320065159927
+    }
+   }
+  }
+ },
+ "round2_ofi1f_winner": {
+  "spec": "F14:basket_ZF_ZB_UB|cimb5_z|L5|h15|z2.5|c1_nosettle|d0|fade",
+  "calibration_trueflow": {
+   "legs": [
+    "ZF",
+    "ZB",
+    "UB"
+   ],
+   "size_basis": "per_order_dv01_k",
+   "max_pnl_size_k_dv01_per_order": 2.776720085076808,
+   "max_pnl_usd_per_trade_per_leg_equiv": 46.466651236703576,
+   "max_pnl_usd_per_day_per_leg_equiv": 112.84758157485153,
+   "by_size_dv01": {
+    "1k": {
+     "usd_per_day": 66.6450176523055,
+     "nw_t": 1.456486929468643,
+     "sharpe_annual": 1.6181366574281715,
+     "usd_per_day_all_legs_at_k_each": 199.93505295691648
+    },
+    "2k": {
+     "usd_per_day": 104.01765435223002,
+     "nw_t": 1.143018548158776,
+     "sharpe_annual": 1.2656389798501322,
+     "usd_per_day_all_legs_at_k_each": 312.0529630566901
+    },
+    "3k": {
+     "usd_per_day": 112.11791009977362,
+     "nw_t": 0.8252833467964394,
+     "sharpe_annual": 0.9110777469405971,
+     "usd_per_day_all_legs_at_k_each": 336.3537302993209
+    },
+    "5k": {
+     "usd_per_day": 40.50127873771787,
+     "nw_t": 0.18011939074383013,
+     "sharpe_annual": 0.1978702838570298,
+     "usd_per_day_all_legs_at_k_each": 121.5038362131536
+    },
+    "7k": {
+     "usd_per_day": -148.2048764338615,
+     "nw_t": -0.47236371012442363,
+     "sharpe_annual": -0.5171799912718403,
+     "usd_per_day_all_legs_at_k_each": -444.6146293015845
+    },
+    "9k": {
+     "usd_per_day": -454.00055541496494,
+     "nw_t": -1.1250780524082173,
+     "sharpe_annual": -1.2297076531513353,
+     "usd_per_day_all_legs_at_k_each": -1362.0016662448947
+    }
+   },
+   "max_pnl_usd_per_day_all_legs": 338.5427447245546
+  }
+ }
+}

@@ -75,4 +75,4 @@ price bps (+1.41 bp of yield) per month, t 1.22.
 
 ## Desk view (PROCESS.md step 6, added 2026-11-30)
 
-Re-priced at the desk's realized execution cost (parameters private). Results by order size and the P&L-maximising size are kept private, because together with the gross they reveal the private cost curve.
+Re-priced at the desk's realized execution cost (parameters private). Results by order size and the P&L-maximising size were kept private until 2026-12-03, when the owner allowed them in public files; they are in `desk_view_eom1.json` and in Table 2b of the web page. Size barely matters for a trade this large per month: from USD 1k to 20.5k DV01 per order the ZN development Sharpe moves only from 1.35 to 1.32. The P&L-maximising size sits at the largest order the cost model was fitted on (ZN 20.5k, ZF 11k DV01 per order), where the expected P&L is about USD 705k a year for ZN on development and USD 267k on the holdout (ZF: USD 418k and 207k). The unconstrained optimum is far larger, so capacity is set by liquidity, not by cost.

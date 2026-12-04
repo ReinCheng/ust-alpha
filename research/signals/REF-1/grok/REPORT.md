@@ -177,7 +177,7 @@ variance of the trial Sharpes and the full trial count, is 0.057.
 Validation of the selected cell was not used to choose it. Cells with fewer than 12
 development events stay in the ranking and in the deflated-Sharpe count, and the rule
 bars them from selection, which is why a four-event coupon-up cell can lead the t table.
-Sizing variants on H1 are inside the count; their results at other order sizes are private.
+Sizing variants on H1 are inside the count; their results at other order sizes were not kept.
 Annual Sharpe still scales with the square root of four events
 a year. USD 3k a day on USD 3k of DV01 would require a much larger edge per event than
 this quarterly trade has shown.

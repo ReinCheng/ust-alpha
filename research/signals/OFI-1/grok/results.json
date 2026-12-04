@@ -24642,6 +24642,7 @@
   "sided": "one",
   "holm_p": 1.0
  },
+ "desk_view_positive_cells": [],
  "exploratory": {
   "label": "EXPLORATORY",
   "selection": "max development annual Sharpe among rules with at least 250 trades",
@@ -25841,6 +25842,14 @@
    "development": "reject",
    "validation": "reject",
    "holdout": "not eligible"
+  },
+  "desk_view": {
+   "development": {
+    "note": "Mean gross yield bp per trade is not positive, so every size loses. No size grid is published."
+   },
+   "validation": {
+    "note": "Mean gross yield bp per trade is not positive, so every size loses. No size grid is published."
+   }
   },
   "status": "complete"
  },
@@ -27042,6 +27051,47 @@
     "note": "legs use the headline entry price and add to the headline gross"
    }
   },
+  "desk_view": {
+   "development": {
+    "decision_3k": {
+     "sharpe_annual": 1.117812273299818,
+     "usd_per_day": 119.69666383532162,
+     "nw_t": 3.3093842726578426
+    },
+    "interior": {
+     "dv01_k": 7,
+     "sharpe_annual": 0.8139670581428342,
+     "usd_per_day": 203.3523281861069,
+     "nw_t": 2.414822805256602
+    },
+    "largest_fitted_size": {
+     "sharpe_annual": 0.258584582281662,
+     "usd_per_day": 132.29958298088664,
+     "nw_t": 0.7684985379709762
+    },
+    "closed_form_usd_per_trade": 335.64566129379597,
+    "closed_form_dv01_k": 8.855613105813672
+   },
+   "validation": {
+    "decision_3k": {
+     "sharpe_annual": -0.31131643913480045,
+     "usd_per_day": -35.02428711572911,
+     "nw_t": -0.5738973438654278
+    },
+    "interior": {
+     "dv01_k": 7,
+     "sharpe_annual": -0.5662957014458397,
+     "usd_per_day": -148.83373660336792,
+     "nw_t": -1.0484026811892324
+    },
+    "largest_fitted_size": {
+     "sharpe_annual": -1.0278550977636531,
+     "usd_per_day": -554.2480139183087,
+     "nw_t": -1.9174231147072547
+    },
+    "closed_form_usd_per_trade": 0.0
+   }
+  },
   "one_minute_later": {
    "development": {
     "n_days": 2132,
@@ -27847,6 +27897,28 @@
     "daily_gross_1_h_bp": 0.03259143772466497,
     "add_up_residual_bp": 5.551115123125783e-17,
     "note": "legs use the headline entry price and add to the headline gross"
+   }
+  },
+  "desk_view": {
+   "calibration": {
+    "decision_3k": {
+     "sharpe_annual": 0.744957131080461,
+     "usd_per_day": 57.64234782482495,
+     "nw_t": 0.647084738072387
+    },
+    "interior": {
+     "dv01_k": 7,
+     "sharpe_annual": 0.5305072835576938,
+     "usd_per_day": 95.39847260820736,
+     "nw_t": 0.46259137115758037
+    },
+    "largest_fitted_size": {
+     "sharpe_annual": 0.13444132175322349,
+     "usd_per_day": 49.11100881245651,
+     "nw_t": 0.11807198347470137
+    },
+    "closed_form_usd_per_trade": 300.53711670412247,
+    "closed_form_dv01_k": 8.379674963920928
    }
   },
   "one_minute_later": {

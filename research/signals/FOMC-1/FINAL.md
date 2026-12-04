@@ -71,7 +71,7 @@ WP 2025-30 found for policy surprises).
 
 ## Desk view (PROCESS.md step 6)
 
-Re-priced at the desk's realized execution cost (parameters private). Results by order size and the P&L-maximising size are kept private, because together with the gross they reveal the private cost curve.
+Re-priced at the desk's realized execution cost (parameters private). Results by order size and the P&L-maximising size were kept private until 2026-12-03, when the owner allowed them in public files; they are in `desk_view_fomc1.json` and in Table 2b of the web page. Eight meetings a year make cost a small share of the edge: the primary rule's development Sharpe is 0.46 at USD 1k and 0.44 at 20.5k DV01 per order. The P&L-maximising size is again the largest fitted size (ZN 20.5k), worth about USD 276k a year on development and USD 575k on the holdout, with a standard deviation of roughly USD 220-270k per meeting: the edge is real money per trade but one bad meeting can erase a year.
 
 ## What we learned
 

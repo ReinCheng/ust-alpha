@@ -56,9 +56,9 @@ unverified Gemini report that naive intraday curve and fly reversion does not pa
 - **Fade beats follow in every structure** (mean development t of the fade cells −2.8 to −11.8, of
   the follow cells −5.2 to −23.9): the reversion is real, the cost is the barrier.
 - **Gross edges** of the strongest fades: 2s5s10s fly, L 180, to 15:00, |z| 2.5: +0.21 / +0.09 bp a
-  trade; 5s30s, L 180, h 60: +0.08 / +0.12; 2s5s, L 180, h 60: +0.09 / +0.08. At USD 3k per leg the
-  cost on every leg is 1.0-3.2 times the gross. (Comparisons at other leg sizes are kept private,
-  withheld 2026-12-03.)
+  trade; 5s30s, L 180, h 60: +0.08 / +0.12; 2s5s, L 180, h 60: +0.09 / +0.08. Against the cost on
+  every leg: 0.7-2.5 times the gross at USD 1k per leg, 1.0-3.2 times at USD 3k. Only 5s30s and 2s5s
+  at USD 1k per leg clear the cost, at about 0.35 trades a day: a few dollars a day.
 - **Conditioners** (two-sided, per trade, development): auction days, release days, FOMC days, month
   ends and high volatility are not different (|t| ≤ 1.24).
 

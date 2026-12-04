@@ -102,8 +102,8 @@ Specification of the selected book:
 |---|---:|---:|---:|---:|---:|
 | UB rod 14:30 sign | 2,114 | 0.0523 | 2.72 | 0.94 | 0.059 |
 | UB rod 14:30 skip scheduled FOMC, sign | 2,046 | 0.0482 | 2.76 | 1.02 | 0.054 |
-| UB rod 14:30 z-clip | 2,055 | private | private | private | private |
-| UB rod 14:30 skip scheduled FOMC, z-clip | 1,989 | private | private | private | private |
+| UB rod 14:30 z-clip | 2,055 | 0.0618 | 3.16 | 1.15 | 0.016 |
+| UB rod 14:30 skip scheduled FOMC, z-clip | 1,989 | 0.0475 | 2.59 | 1.00 | 0.081 |
 | UB rod 14:45 sign | 2,112 | 0.0195 | 1.42 | 0.50 | 0.90 |
 | UB rod 14:45 skip scheduled FOMC, sign | 2,044 | 0.0137 | 1.13 | 0.39 | 0.95 |
 | UB rod 14:00 sign | 2,110 | 0.0263 | 0.93 | 0.33 | 0.95 |
@@ -116,32 +116,54 @@ Specification of the selected book:
 | UB both agree, skip scheduled FOMC, sign | 1,532 | 0.0331 | 2.24 | 0.83 | 0.20 |
 | ZB rod 14:30 sign | 2,102 | 0.0284 | 1.44 | 0.51 | 0.90 |
 | ZB rod 14:30 skip scheduled FOMC, sign | 2,033 | 0.0255 | 1.41 | 0.54 | 0.90 |
-| ZB rod 14:30 z-clip | 2,044 | private | private | private | private |
+| ZB rod 14:30 z-clip | 2,044 | 0.0391 | 2.02 | 0.72 | 0.28 |
 | basket ZF/ZN/ZB/UB rod 14:30 sign | 2,133 | 0.0214 | 1.26 | 0.47 | 0.93 |
 | basket, skip scheduled FOMC, sign | 2,064 | 0.0080 | 0.53 | 0.20 | 0.95 |
-| basket rod 14:30 z-clip | 2,073 | private | private | private | private |
+| basket rod 14:30 z-clip | 2,073 | 0.0411 | 2.14 | 0.80 | 0.22 |
 
 Selected cell: `UB|rod|1430_1500|none|zclip`.
 
-Its orders are sized (USD 3,000 times the clipped z), so its desk-cost results are kept private
-(withheld 2026-12-03 after peer review): sized orders priced at their own size reveal the desk's
-private cost curve. The same pick is published in the paper with each order charged the desk's
-USD 3k cost times its weight. Before costs it earned +0.100 bp a day in development and +0.086 in
-validation (2,055 and 992 trades); at one tick plus USD 2.50 it earned +0.0131 and +0.0059.
+| | development | validation |
+|---|---:|---:|
+| days | 2,133 | 999 |
+| trades | 2,055 | 992 |
+| trades per day | 0.963 | 0.993 |
+| desk net bp | +0.0618 | +0.0440 |
+| gross bp | +0.100 | +0.086 |
+| Newey-West t | 3.16 | 1.05 |
+| Sharpe | 1.15 | 0.52 |
+| USD per day at the reporting unit | 185 | 132 |
+| one-tick mean bp | +0.0131 | +0.0059 |
 
-**Amendment-2 gate: pass** (development t above 2.5 and a positive validation
-mean at the desk cost; the figures are in the paper under the USD 3k convention). The holdout was not run. That run belongs to the merged book.
+Development concentration: median 0, winsorised mean +0.044. Largest day
+2011-09-21 at +8.25 bp. Without it the mean is +0.058 and the t is 3.04.
+Smallest day 2011-08-09 at −9.17. Leave-one-out t runs from 3.04 to 3.36.
 
-Its deflated Sharpe and Holm p inside the twenty and inside the pre-registered
-131 tests are in the private file with its desk-cost results. Pooled with the 566-cell exploratory grid recomputed this round
+Validation concentration: median +0.0074, winsorised mean +0.035. Largest day
+2020-03-17 at +21.33 bp. Without it the mean is +0.023 and the t is 0.67.
+Smallest day 2020-03-19 at −13.00. Leave-one-out t runs from 0.67 to 1.28.
+
+Exact-minute sensitivity of the same book. Development 1,984 days, 1,907
+trades, net +0.0643 bp, t 3.17, Sharpe 1.18, one-tick mean +0.0158.
+Validation 982 days, 976 trades, net +0.0463, t 1.08, Sharpe 0.54, one-tick
+mean +0.0081.
+
+**Amendment-2 gate: pass.** Development t is 3.16, above 2.5, and the
+validation mean is positive, both at the desk cost and USD 3k DV01 per unit
+order. The holdout was not run. That run belongs to the merged book.
+
+Deflated Sharpe inside the twenty: per-day Sharpe 0.073, hurdle 0.039,
+probability 0.94, z 1.58. All 20 Sharpes are finite. Holm one-sided p inside
+the twenty is 0.016. The same cell inside the pre-registered 131 tests has
+Holm p 0.10. Pooled with the 566-cell exploratory grid recomputed this round
 (586 trials, overlap included): hurdle 0.183, probability about 10⁻⁷, z
 −5.13. The twenty were chosen because round 1 had already searched this
 neighborhood. The 20-trial deflated Sharpe is the round-2 family. It is not
 a fresh-sample claim against the earlier grid.
 
 A desk would trade this only in small size. The gate passes, and one tick
-stays positive in both windows, but validation is carried by one day,
-2020-03-17. The edge at one tick is a few thousandths of a yield
+stays positive in both windows, but validation t is 1.05 and falls to 0.67
+without 2020-03-17. The edge at one tick is a few thousandths of a yield
 basis point.
 
 ## Notes

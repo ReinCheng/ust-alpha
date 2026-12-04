@@ -143,8 +143,7 @@ The bid sits on the last two trading days.</figcaption>
 **At the desk's execution cost.** Re-priced at the desk's realized all-in cost (parameters private)
 at the decision size of USD 3k DV01 per order; bp of yield a month, USD per USD 3k DV01 of risk.
 
-<p class="tbl-caption"><b>Table 2.</b> Desk-cost view at USD 3k DV01 per order. Results at other
-sizes are private.</p>
+<p class="tbl-caption"><b>Table 2.</b> Desk-cost view at USD 3k DV01 per order. Other sizes are in Table 2b.</p>
 
 | Rule | Window | Gross bp (t) | Net bp (t) | Hit | Annual Sharpe | Net USD a year |
 |---|---|---:|---:|---:|---:|---:|
@@ -152,6 +151,37 @@ sizes are private.</p>
 | ZN | validation | +2.737 (2.06) | +2.683 (2.02) | 56% | 1.05 | +96,574 |
 | ZN | holdout | +1.202 (1.12) | +1.147 (1.07) | 58% | 0.49 | +41,306 |
 | ZF | holdout | +1.646 (1.42) | +1.606 (1.38) | 58% | 0.65 | +57,821 |
+
+<p class="tbl-caption"><b>Table 2b.</b> Desk-cost view by order size (bp of yield; USD a year at that size).</p>
+
+| Rule | Size (USD k DV01 per order) | Window | Net bp of yield (t) | Annual Sharpe | Net USD a year |
+|---|---:|---|---:|---:|---:|
+| ZN | 1 | development | +2.935 (4.45) | 1.35 | +35,221 |
+| ZN | 1 | validation | +2.690 (2.03) | 1.05 | +32,276 |
+| ZN | 1 | holdout | +1.154 (1.08) | 0.50 | +13,853 |
+| ZN | 5 | development | +2.921 (4.43) | 1.35 | +175,258 |
+| ZN | 5 | validation | +2.676 (2.02) | 1.05 | +160,534 |
+| ZN | 5 | holdout | +1.140 (1.07) | 0.49 | +68,421 |
+| ZN | 10 | development | +2.903 (4.40) | 1.34 | +348,404 |
+| ZN | 10 | validation | +2.658 (2.00) | 1.04 | +318,957 |
+| ZN | 10 | holdout | +1.123 (1.05) | 0.48 | +134,730 |
+| ZN | 20.5 | development | +2.866 (4.34) | 1.32 | +705,136 |
+| ZN | 20.5 | validation | +2.621 (1.98) | 1.03 | +644,769 |
+| ZN | 20.5 | holdout | +1.086 (1.02) | 0.47 | +267,105 |
+| ZF | 1 | development | +3.208 (4.54) | 1.52 | +38,499 |
+| ZF | 1 | validation | +3.133 (2.53) | 1.24 | +37,596 |
+| ZF | 1 | holdout | +1.615 (1.39) | 0.65 | +19,381 |
+| ZF | 5 | development | +3.190 (4.51) | 1.51 | +191,419 |
+| ZF | 5 | validation | +3.115 (2.52) | 1.23 | +186,907 |
+| ZF | 5 | holdout | +1.597 (1.38) | 0.65 | +95,830 |
+| ZF | 10 | development | +3.168 (4.48) | 1.50 | +380,150 |
+| ZF | 10 | validation | +3.093 (2.50) | 1.22 | +371,125 |
+| ZF | 10 | holdout | +1.575 (1.36) | 0.64 | +188,972 |
+| ZF | 11 | development | +3.163 (4.47) | 1.50 | +417,573 |
+| ZF | 11 | validation | +3.088 (2.50) | 1.22 | +407,646 |
+| ZF | 11 | holdout | +1.570 (1.35) | 0.63 | +207,278 |
+
+The same view at other order sizes (public since 2026-12-03; file `research/signals/EOM-1/desk_view_eom1.json`). Size barely matters for a trade this large per month: from USD 1k to 20.5k DV01 per order the ZN development Sharpe moves only from 1.35 to 1.32. The P&L-maximising size sits at the largest order the cost model was fitted on (ZN 20.5k, ZF 11k DV01 per order), where the expected P&L is about USD 705k a year for ZN on development and USD 267k on the holdout (ZF: USD 418k and 207k). The unconstrained optimum is far larger, so capacity is set by liquidity, not by cost.
 
 ## 5 Robustness
 

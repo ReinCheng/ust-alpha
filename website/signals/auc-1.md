@@ -178,12 +178,25 @@ development (2010–2018) and validation (2019–July 2024).</figcaption>
 USD per USD 3k DV01 of risk (Table 2).
 
 <p class="tbl-caption"><b>Table 2.</b> Desk-cost view for primary AUC-1 at USD 3k DV01 per order.
-Results at other sizes remain private.</p>
+Other sizes are in Table 2b.</p>
 
 | Window | Auctions traded (two round trips each) | Gross bp (t) | Net bp (t) | Hit | Annual Sharpe | Net USD / auction | Net USD / year |
 |---|---:|---:|---:|---:|---:|---:|---:|
 | Development | 386 | +0.441 (3.02) | +0.343 (2.34) | 56% | 0.80 | +1,028 | +46,428 |
 | Validation | 317 | +0.299 (1.62) | +0.207 (1.12) | 53% | 0.51 | +621 | +35,531 |
+
+<p class="tbl-caption"><b>Table 2b.</b> Desk-cost view by order size (bp of yield; USD a year at that size).</p>
+
+| Rule | Size (USD k DV01 per order) | Window | Net bp of yield (t) | Annual Sharpe | Net USD a year |
+|---|---:|---|---:|---:|---:|
+| Primary | 1 | development | +0.364 (2.49) | 0.85 | +16,426 |
+| Primary | 1 | validation | +0.227 (1.23) | 0.56 | +12,997 |
+| Primary | 5 | development | +0.322 (2.20) | 0.75 | +72,630 |
+| Primary | 5 | validation | +0.187 (1.01) | 0.46 | +53,450 |
+| Primary | 10 | development | +0.274 (1.87) | 0.64 | +123,490 |
+| Primary | 10 | validation | +0.140 (0.76) | 0.35 | +80,064 |
+
+The same view at other order sizes (public since 2026-12-03; file `research/signals/AUC-1/desk_view_auc1.json`). Unlike the monthly and meeting trades, AUC-1 trades often and pays two round trips per auction, so cost bites as size grows: the development Sharpe falls from 0.85 at USD 1k to 0.64 at 10k DV01 per order, and validation from 0.56 to 0.35. On validation the P&L-maximising size by contract is ZF 11k (about USD 87k a year), ZB 10k (USD 11k) and UB 8k (USD 14k); ZN has no positive size.
 
 ## 5 Robustness
 

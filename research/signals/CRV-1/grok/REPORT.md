@@ -72,26 +72,52 @@ The delay is a pre-committed sensitivity of the one pre-registered test. It is n
 | v19 | PCA curve, ZT ZF ZN | 180 | to 15:00 | 2.5 | 1k | registered | skip |
 | v20 | PCA curvature, ZT ZF ZN | 180 | to 15:00 | 2.5 | 1k | registered | skip |
 
-**Results.** Nineteen of the twenty declared variants (all but v16) run at USD 1k DV01 per leg, a
-non-decision order size; their desk-cost results are kept private, because results of one rule at
-two order sizes reveal the desk's private cost curve (withheld 2026-12-03 after peer review). At the
-decision size, USD 3k DV01 per leg, the only variant is v16 (the 2s5s10s fly, L 180, |z| ≥ 2.5, held
-to 15:00):
+**Results.** Desk cost. Daily net is in yield bp. USD is at the row's own unit. The one-tick column is daily net in yield bp. Gross is daily, development.
 
 | id | dev n | dev bp | dev t | dev Sharpe | dev USD | dev stress | val n | val bp | val t | val USD | val stress | dev gross |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
+| v01 | 744 | +0.0247 | +1.22 | +0.45 | +25 | −0.176 | 436 | +0.0415 | +1.21 | +42 | −0.127 | +0.055 |
+| v02 | 410 | +0.0114 | +0.87 | +0.32 | +11 | −0.099 | 260 | +0.0162 | +0.77 | +16 | −0.084 | +0.028 |
+| v03 | 413 | +0.0023 | +0.17 | +0.06 | +2 | −0.109 | 257 | +0.0022 | +0.10 | +2 | −0.097 | +0.019 |
+| v04 | 284 | −0.0069 | −0.51 | −0.19 | −7 | −0.083 | 135 | −0.0306 | −1.99 | −31 | −0.083 | +0.005 |
+| v05 | 281 | −0.0099 | −0.72 | −0.27 | −10 | −0.085 | 135 | −0.0336 | −2.12 | −34 | −0.086 | +0.002 |
+| v06 | 529 | +0.0072 | +0.96 | +0.33 | +7 | −0.135 | 254 | −0.0168 | −1.22 | −17 | −0.116 | +0.025 |
+| v07 | 524 | +0.0006 | +0.08 | +0.03 | +1 | −0.140 | 253 | −0.0206 | −1.45 | −21 | −0.119 | +0.018 |
+| v08 | 320 | +0.0064 | +0.58 | +0.19 | +6 | −0.080 | 142 | −0.0114 | −0.66 | −11 | −0.067 | +0.017 |
+| v09 | 372 | −0.0007 | −0.08 | −0.03 | −1 | −0.048 | 232 | +0.0150 | +0.42 | +15 | −0.043 | +0.010 |
+| v10 | 233 | +0.0054 | +0.49 | +0.16 | +5 | −0.024 | 127 | −0.0285 | −0.98 | −29 | −0.060 | +0.012 |
+| v11 | 232 | +0.0069 | +0.62 | +0.21 | +7 | −0.022 | 126 | −0.0307 | −1.06 | −31 | −0.062 | +0.013 |
+| v12 | 324 | +0.0184 | +1.64 | +0.57 | +18 | −0.122 | 162 | −0.0158 | −0.93 | −16 | −0.135 | +0.042 |
+| v13 | 320 | +0.0121 | +1.14 | +0.39 | +12 | −0.127 | 162 | −0.0182 | −1.12 | −18 | −0.137 | +0.036 |
+| v14 | 159 | +0.0141 | +1.85 | +0.63 | +14 | −0.055 | 90 | −0.0161 | −1.01 | −16 | −0.082 | +0.026 |
+| v15 | 374 | +0.0108 | +1.18 | +0.39 | +11 | −0.109 | 207 | −0.0213 | −1.05 | −21 | −0.158 | +0.038 |
 | v16 | 324 | +0.0124 | +1.12 | +0.39 | +37 | −0.122 | 162 | −0.0221 | −1.30 | −66 | −0.135 | +0.042 |
+| v17 | 16 | +0.0026 | +0.60 | +0.22 | +3 | −0.002 | 11 | −0.0164 | −0.92 | −16 | −0.021 | +0.003 |
+| v18 | 237 | −0.0126 | −0.76 | −0.26 | −13 | −0.042 | 130 | −0.0297 | −1.65 | −30 | −0.066 | −0.006 |
+| v19 | 347 | −0.0179 | −2.17 | −0.77 | −18 | −0.122 | 132 | −0.0154 | −1.22 | −15 | −0.068 | −0.005 |
+| v20 | 288 | −0.0082 | −1.40 | −0.50 | −8 | −0.058 | 168 | −0.0019 | −0.26 | −2 | −0.064 | +0.002 |
 
-Gross and the one-tick stress (a cost linear in size) are in `results.json` for every variant. The
-development pick by the declared rule (highest development Sharpe) is v14, a 2s5s10s fly at USD 1k
-per leg; it does not reach the gate at its size (development t below 2.5, validation net negative,
-one-tick stress negative in both windows). No variant is positive in both windows at the decision
-size.
+The one-tick column is yield bp of the structure, so v12 and v16 share it. The desk-cost yield bp is higher at USD 3k than at USD 1k, which is why v16's development t is 1.12 against v12's 1.64 on the same gross.
 
-**Gate.** Amendment 2 needs development daily-net t of at least 2.5 and a positive validation daily
-net, at the desk cost and the decision size. v16, the only USD 3k variant, has t 1.12 and validation
-−0.0221 bp a day; the development pick v14 (a non-decision size) fails the gate as well. `passes_gate` is false. The holdout
-stays unused.
+The winner is **v14**. Development mean net per trade is +0.191 bp. Validation mean net per trade is −0.178 bp, and validation daily gross is already −0.0019 bp, so the validation loss is in the structure, ahead of the cost. Trades per day are 0.074 in development and 0.090 in validation. At this unit that is USD 14 a day in development and USD −16 a day in validation. The one-minute-later fill of the same design, which was not in the 20 and is counted as a 21st trial, has development daily net +0.0118 bp (t 1.55, Sharpe 0.53, USD 12, 157 trades) and validation −0.0157 bp (t −1.01, USD −16, 90 trades). Its stress is −0.056 and −0.082 bp a day. Most of the development daily net is still there after the delay. Validation stays negative.
+
+Concentration of v14, desk cost. The median day is zero. In development the 5% and 95% quantiles are both zero, because about 7% of days trade, so the 5% winsorised mean is zero. The mean lives in the tails. Leave-one-out t in development stays inside 1.61 to 2.22. It does not reach 2.5.
+
+| | development | validation |
+|---|---|---|
+| median, bp | 0 | 0 |
+| 5% winsor mean, bp | 0 | −0.0077 |
+| best day | 2013-05-22, +5.32 | 2020-03-18, +5.16 |
+| mean without that day, bp | +0.0117 | −0.0213 |
+| t without that day | 1.61 | −1.41 |
+| worst day | 2016-02-11, −4.78 | 2021-02-25, −5.66 |
+| leave-one-out t | 1.61 to 2.22 | −1.41 to −0.69 |
+
+Holm one-sided p is 0.65 for v14 and 0.96 for v12. Every other cell is 1.00. Nothing in the 20 rejects a zero development mean after the multiplicity correction. Deflated Sharpe of v14 inside the declared set (21 trials, including the extra delay) is 0.41 (z −0.22). The per-day Sharpe is 0.040 against a hurdle of 0.044. Skew is 3.66 and Pearson kurtosis is 87.6. Across the whole question, 252 family cells plus 64 round-1 search rows plus these 21, the deflated Sharpe is 0 (z −38.9, 337 trials).
+
+Three rows are positive in both windows: v01, v02 and v03. v01 is the round-1 cell, t 1.22 and 1.21, USD 25 and 42 a day, stress about −0.18 and −0.13 bp a day. Skipping the news days (v02) keeps the sign and cuts the t to 0.87 and 0.77. Delaying that filtered cell (v03) leaves about USD 2 a day. The regression hedge, both PCA components, and the long 2s10s held to 15:00 lose money in development. The same 2s5s10s fly at USD 3k (v16) has development t 1.12 and validation −0.022 bp a day. The overnight row has 16 development trades and a negative validation mean.
+
+**Gate.** Amendment 2 needs development daily-net t of at least 2.5 and a positive validation daily net, at the desk cost. v14 has t 1.85 and validation daily net −0.0161 bp. `passes_gate` is false. A desk would not trade it. The development Sharpe is 0.63 and the validation Sharpe is −0.52, against a desk target of a Sharpe of 2–3 and about USD 3k a day. The one-tick stress loses in both windows (t −6.48 and −4.39). The holdout stays unused.
 
 H1 is rejected. Development daily net is −0.075 bp (Newey-West t −2.66) and validation daily net is −0.053 bp (t −1.09), both at the desk cost and USD 3k DV01 per leg. Kill rules 1 and 2 both fire. The holdout was not run. The gross fade is positive and about the same size in both windows, and the two-leg desk cost is larger than that gross. The one-tick stress is largely negative. The counted exploratory search does not produce a cell that clears the same development t gate, and its deflated Sharpe is about zero.
 
@@ -118,7 +144,7 @@ Deviations from a fully literal reading, all of which are in the code and the re
 7. Eligible-contract days enter the mean. A day with no trade stays a zero. A day with no chosen contract, which is the TN history before the launch, is left out of that structure's mean.
 8. The placebo redraws, at each clock, the z of a random earlier day 1–20 back. The seed is 20261201.
 9. Trials are in `results.json`. `research/trials.csv` is outside the path this study may write.
-10. Desk views at sizes other than USD 3k DV01 per leg are kept private.
+10. Desk-view sizes that fall outside the fitted cost range are omitted. The range itself is not written down. Every integer size from USD 1k to 10k per leg fitted for the four cells that were positive in both windows.
 11. The exploratory overnight exit is the next session's 15:00 price of the same instrument. A missing next-day price drops the trade. The same-day one-position lock runs only until 15:00, so a new trade can start the next morning before the previous overnight trade has settled. That overlap is confined to the exploratory overnight rows.
 12. Regression hedges are one-factor only (ZN on ZT, ZN on ZF, ZB on ZN, UB on ZN). A ratio outside (−5, 5) is dropped before any P&L. A full PCA, and a two-factor hedge of ZN on ZT and ZF, were not estimated.
 13. Strength sizing uses `min(|z|/2, 1)`, rounded to 0.05, and was not selected.
@@ -253,9 +279,12 @@ EXPLORATORY. Sixty-four variants, fixed before the run, all evaluated, none infe
 
 The grid, all fades: the H1 neighbourhood (thresholds 1, 2 and 3; holds 15, 30, 60, 120 and to 15:00; leg sizes USD 1k, 3k and 10k); z windows of 60 and 120 days; lookbacks of 30, 90 and 120 minutes; a same-clock level versus a 20- or 60-day trailing mean; the move from 08:35; the move from the previous same-contract 15:00; strength sizing; time-of-day and event filters known at the decision (morning, midday, afternoon, skip scheduled FOMC, skip 08:30, skip auctions, skip all three, high and low trailing RV); six TN and UB structures; two flies at L = 180, |z| ≥ 3, held to 15:00; four one-factor regression hedges at 60 minutes and to 15:00; overnight exits to the next session's 15:00, including a 14:55-only clock.
 
-The exploratory search's development winner is a 2s10s row at USD 1k per leg, a non-decision
-size; its desk-cost results, its concentration lines and its desk view at other sizes are kept
-private (withheld 2026-12-03). Gross and stress are in `results.json`.
+The winner is `2s10s | L60 | h60 | |z| ≥ 3 | USD 1k per leg`. It is the same trades as the USD 3k row of that signal. The USD 3k row is second. The two rows are one idea evaluated at two sizes.
+
+
+Development concentration: median 0, winsor mean +0.015, best day 2010-08-27 (+9.60 bp, t falls to 1.04 without it), worst day 2014-10-15 (−12.05 bp, t rises to 1.61 without it), leave-one-out t 1.04 to 1.61. Validation concentration: winsor mean −0.006, best day 2020-03-09 (+10.96 bp, mean without it +0.031 and t 0.91), worst day 2020-03-10 (−5.59 bp), leave-one-out t 0.91 to 1.36. The raw validation mean is positive. The winsorised validation mean is slightly negative, and one day in March 2020 carries a large share of it.
+
+Desk view of that gross, rescanned from USD 1k to 10k per leg. Development t stays below 2 at every integer size.
 
 
 
@@ -268,4 +297,4 @@ What I would change, and what I would not. I would not send H1 or the |z| ≥ 3 
 
 ## (g) Plain language
 
-Fading a large intraday move in the Treasury curve does earn a small gross profit, and that profit shows up again in 2019–2022. Paying the desk's real execution cost on both legs wipes it out, and paying one tick on both legs loses a lot of money. Smaller orders and higher bars were tried; their results at those sizes are kept private, and none passes the gate, with a deflated Sharpe of zero after the search. Nothing in this study is a book the desk should trade. The decision is reject.
+Fading a large intraday move in the Treasury curve does earn a small gross profit, and that profit shows up again in 2019–2022. Paying the desk's real execution cost on both legs wipes it out, and paying one tick on both legs loses a lot of money. A higher bar, |z| of 3 instead of 2, and a smaller order, leave a thin profit of a few tens of dollars a day on USD 1k of DV01 per leg, with a statistical t of about 1.2 and a deflated Sharpe of zero after the search. The one butterfly that is positive both before and after 2019 makes about USD 5–9 a day and dies at one tick. Nothing in this study is a book the desk should trade. The decision is reject.

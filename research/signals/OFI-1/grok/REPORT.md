@@ -165,6 +165,13 @@ The development t is not one day. It also does not replicate. Inside development
 2011 and 2013 have annual Sharpes of 2.08 and 2.36, while 2014 and 2018 lose.
 Three of the four validation years lose (2019 is +0.035 bp/day, t 1.22).
 
+Desk view, development: at the decision size, Sharpe 1.12, USD 120 a day, t 3.31.
+At an interior size of 7k DV01, Sharpe 0.81, USD 203, t 2.42. At the largest
+fitted size, Sharpe 0.26, USD 132, t 0.77. The closed form is 8.86k DV01 and
+USD 336 per trade. Validation: decision size Sharpe −0.31 and USD −35; interior
+7k Sharpe −0.57 and USD −149; the largest fitted size Sharpe −1.03 and USD −554.
+The closed form earns nothing per trade in validation. A larger size does not
+produce a Sharpe of 2 to 3.
 
 **Amendment-1 gate: fail.** Development t is 3.31, which clears 2.5. Validation
 daily net is −0.0117 bp, which does not clear zero. `passes_gate` is false.
@@ -251,6 +258,11 @@ after it. Concentration: median day 0, 5% winsorised mean 0.0058 bp, largest
 day +1.96, mean without it 0.011, smallest day −1.77, leave-one-out t in
 [0.40, 0.96].
 
+Desk view: at the decision size, Sharpe 0.74, USD 58 a day, t 0.65. At an
+interior size of 7k DV01, Sharpe 0.53, USD 95, t 0.46. At the largest fitted
+size, Sharpe 0.13, USD 49, t 0.12. The closed form is 8.38k DV01 and USD 301
+per trade. One-sided Holm p is 0.26 and the Holm-adjusted p is 1. The deflated
+Sharpe against 816 trials is about 0 (z −36, 236 days).
 
 The rule is frozen as b18 for the single forward test once 2026-12-01 to
 2027-02-26 has been recorded. A desk would not trade it on the calibration

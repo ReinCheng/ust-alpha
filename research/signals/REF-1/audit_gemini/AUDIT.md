@@ -14,6 +14,7 @@ All desk-cost figures are at USD 3k DV01 per order (split equally across basket 
    - **No other lookahead found**: `_coupon_sign` (`grok/study.py:251-252`: 43 auctions on `entry_settle` close at 13:00 ET < 15:00 entry, 0 on `d_date`), `DEBT` (`grok/study.py:66-73,458`: 0 entry-vs-D diffs), `fomc_prior5` (`grok/study.py:444-445,459`: 0 statements on entry or D), `c1500` vs `o1500` (`grok/study.py:56-63,79-86`: calendar-only trigger; executable 15:00 open sensitivity reported).
 
 3. **Convention audit vs pre-registration (`README.md`, `configs/holdouts.toml`)**:
+   - Holdout physically absent from SEAS-2 extract (`max session_date = 2022-12-30`). Windows, ZB duration (`13.5`), 3k desk cost (0.75k/leg basket inside fitted range), stress (`1 tick + $2.50`), plain `t`, and 30-cell Holm match `README.md:27-63`.
    - **Strict-minute mark bug** (`grok/study.py:307-337`): `load_marks` requires a print in exact minute `07:29` with no forward-fill, dropping events in `ny`/`morning` (`TN|ny`: 2/12 dev, 3/16 val; `ZB|ny`: 2/34 dev; `UB|ny`: 6/34 dev; `ZN|ny`: 1/16 val). With strict all-leg `mean` (`grok/study.py:511-513`), `BASKET|ny` shrinks to `n=9` dev / `12` val (whereas `claude/study.py:166` uses `nanmean` over 3 legs pre-2016 while subtracting 4-leg cost).
    - **Minor divergences**: placebo includes US holiday Mondays (`grok/study.py:743-768`, `128/59` vs Claude `97/52`); `largest_bp` drops max positive (`grok/study.py:538`) vs Claude's max abs (`claude/study.py:88`); REF-1 is not yet logged in `research/trials.csv`.
 

@@ -93,4 +93,4 @@ not yet published), FOMC statement and minutes days, a reusable study-extract re
 
 ## Desk view (PROCESS.md step 6, added 2026-11-30)
 
-Re-priced at the desk's realized execution cost (parameters private). Results by order size and the P&L-maximising size are kept private, because together with the gross they reveal the private cost curve.
+Re-priced at the desk's realized execution cost (parameters private). Results by order size and the P&L-maximising size were kept private until 2026-12-03, when the owner allowed them in public files; they are in `desk_view_auc1.json` and in Table 2b of the web page. Unlike the monthly and meeting trades, AUC-1 trades often and pays two round trips per auction, so cost bites as size grows: the development Sharpe falls from 0.85 at USD 1k to 0.64 at 10k DV01 per order, and validation from 0.56 to 0.35. On validation the P&L-maximising size by contract is ZF 11k (about USD 87k a year), ZB 10k (USD 11k) and UB 8k (USD 14k); ZN has no positive size.

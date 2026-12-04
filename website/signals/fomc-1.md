@@ -189,7 +189,7 @@ without materially increasing statistical confidence.
 and USD per USD 3k DV01 of risk (Table 2).
 
 <p class="tbl-caption"><b>Table 2.</b> Desk-cost view for FOMC-1 at USD 3k DV01 per order.
-Results at other sizes remain private.</p>
+Other sizes are in Table 2b.</p>
 
 | Rule | Window | Trades | Gross bp (t) | Net bp (t) | Hit | Annual Sharpe | Net USD / meeting | Net USD / year |
 |---|---|---:|---:|---:|---:|---:|---:|---:|
@@ -199,6 +199,37 @@ Results at other sizes remain private.</p>
 | 2y trend filter | Development | 35 | +4.106 (1.45) | +4.051 (1.43) | 66% | 0.68 | +12,154 | +49,319 |
 | 2y trend filter | Validation | 10 | +2.901 (1.30) | +2.847 (1.27) | 60% | 0.59 | +8,540 | +22,038 |
 | 2y trend filter | Holdout | 13 | +5.726 (1.19) | +5.672 (1.17) | 62% | 0.77 | +17,016 | +57,086 |
+
+<p class="tbl-caption"><b>Table 2b.</b> Desk-cost view by order size (bp of yield; USD a year at that size).</p>
+
+| Rule | Size (USD k DV01 per order) | Window | Net bp of yield (t) | Annual Sharpe | Net USD a year |
+|---|---:|---|---:|---:|---:|
+| ZN H1 | 1 | development | +1.751 (1.15) | 0.46 | +14,006 |
+| ZN H1 | 1 | validation | +1.943 (1.11) | 0.55 | +15,545 |
+| ZN H1 | 1 | holdout | +3.577 (1.29) | 0.78 | +28,613 |
+| ZN H1 | 5 | development | +1.737 (1.14) | 0.45 | +69,468 |
+| ZN H1 | 5 | validation | +1.929 (1.10) | 0.55 | +77,164 |
+| ZN H1 | 5 | holdout | +3.563 (1.29) | 0.78 | +142,503 |
+| ZN H1 | 10 | development | +1.719 (1.13) | 0.45 | +137,529 |
+| ZN H1 | 10 | validation | +1.911 (1.09) | 0.55 | +152,920 |
+| ZN H1 | 10 | holdout | +3.545 (1.28) | 0.77 | +283,598 |
+| ZN H1 | 20.5 | development | +1.682 (1.10) | 0.44 | +275,873 |
+| ZN H1 | 20.5 | validation | +1.875 (1.07) | 0.53 | +307,424 |
+| ZN H1 | 20.5 | holdout | +3.508 (1.27) | 0.76 | +575,314 |
+| ZN + trend filter | 1 | development | +4.058 (1.43) | 0.68 | +32,466 |
+| ZN + trend filter | 1 | validation | +2.854 (1.27) | 0.59 | +22,828 |
+| ZN + trend filter | 1 | holdout | +5.679 (1.18) | 0.77 | +45,432 |
+| ZN + trend filter | 5 | development | +4.044 (1.43) | 0.68 | +161,765 |
+| ZN + trend filter | 5 | validation | +2.839 (1.27) | 0.58 | +113,579 |
+| ZN + trend filter | 5 | holdout | +5.665 (1.17) | 0.77 | +226,598 |
+| ZN + trend filter | 10 | development | +4.027 (1.42) | 0.68 | +322,123 |
+| ZN + trend filter | 10 | validation | +2.822 (1.26) | 0.58 | +225,750 |
+| ZN + trend filter | 10 | holdout | +5.647 (1.17) | 0.77 | +451,787 |
+| ZN + trend filter | 20.5 | development | +3.990 (1.41) | 0.67 | +654,291 |
+| ZN + trend filter | 20.5 | validation | +2.785 (1.24) | 0.57 | +456,726 |
+| ZN + trend filter | 20.5 | holdout | +5.610 (1.16) | 0.76 | +920,103 |
+
+The same view at other order sizes (public since 2026-12-03; file `research/signals/FOMC-1/desk_view_fomc1.json`). Eight meetings a year make cost a small share of the edge: the primary rule's development Sharpe is 0.46 at USD 1k and 0.44 at 20.5k DV01 per order. The P&L-maximising size is again the largest fitted size (ZN 20.5k), worth about USD 276k a year on development and USD 575k on the holdout, with a standard deviation of roughly USD 220-270k per meeting: the edge is real money per trade but one bad meeting can erase a year.
 
 ## 5 Robustness
 
