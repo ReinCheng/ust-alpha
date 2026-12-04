@@ -1,4 +1,4 @@
-> Worker: codex (gpt-6.2-sol), run runs/20261127-215031_data-design-multiasset. Design opinion, not evidence; vendor facts spot-checked by Claude in docs/DATA_STRATEGY.md.
+> Worker: codex (gpt-6.2-sol), run runs/20261127-215031_data-design-multiasset. Design opinion, not evidence; vendor facts spot-checked by Claude in docs/archive/DATA_STRATEGY.md.
 
 ## 1. Resolution for 5–30 minute Treasury research
 

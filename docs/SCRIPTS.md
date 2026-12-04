@@ -12,7 +12,7 @@ defines the Databento waves.
 | Script | Use |
 |---|---|
 | [databento_download.py](../scripts/databento_download.py) | Plan wave A–E requests. Use `--wave D --dry-run` to list pending shards. |
-| [databento_quote.py](../scripts/databento_quote.py) | Repeat the historical quote scenarios documented in the [November data strategy](DATA_STRATEGY.md). |
+| [databento_quote.py](../scripts/databento_quote.py) | Repeat the historical quote scenarios documented in the [November data strategy](archive/DATA_STRATEGY.md). |
 | [data_build.py](../scripts/data_build.py) | Run `norm`, `ref`, `flow`, `panel`, `condition` or `all`. `panel` and `all` take `--version`. |
 | [build_tickflow.py](../scripts/build_tickflow.py) | Build tick-rule minute flow from 1-second OHLCV. Pass roots such as `ZN ZF` or omit them for the default universe. |
 | [fetch_calendars.py](../scripts/fetch_calendars.py) | Refresh the Treasury auction and FOMC calendars in `configs/calendars/`. |

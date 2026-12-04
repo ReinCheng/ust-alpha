@@ -24,7 +24,7 @@ point (fix or rebut) in `<item>__response.md`. Status lives in `STATUS.md`.
 |---|---|---|
 | Skills (8 built, 1 third-party) | with/without evaluation by Codex, Grok, Antigravity (`scripts/skill_eval.py`); workflow skill cross-reviewed by Codex and Antigravity | keep / improve / remove per skill in `research/skills_eval/` |
 | Data update (2026-12-02) | every download quoted at $0; manifest; v2 panel built, v1 untouched | data audit notebook re-run on v2 (Claude) |
-| Code cleanup (Codex) | Claude reviews the diff; `make check`; notebooks re-run | merge or revert, logged in `docs/CLEANUP_2026-12.md` |
+| Code cleanup (Codex) | Claude reviews the diff; `make check`; notebooks re-run | merge or revert, logged in `docs/archive/CLEANUP_2026-12.md` |
 | Python 3.15 upgrade | `make check`, strict site build, 11 notebooks executed | done (commit 6b7a677) |
 | Website redesign | checked in browser (desktop, phone, dark); referees read the papers | done; papers follow |
 | Gemini Deep Research (12 runs) | each transcript marked unverified; key citations to check | verify the citations each conclusion relies on |

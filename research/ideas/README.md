@@ -80,5 +80,5 @@ uv run --locked python scripts/verify_ideas.py --agent codex --round 4a --answer
 uv run --locked python scripts/idea_feedback.py --agent codex --round 4a
 uv run --locked python scripts/build_idea_catalog.py
 uv run --locked python scripts/idea_review.py packet --agent codex
-make notebooks NB=notebooks/01_idea_catalog.ipynb
+uv run --locked python scripts/run_notebooks.py --include-archived notebooks/01_idea_catalog.ipynb
 ```

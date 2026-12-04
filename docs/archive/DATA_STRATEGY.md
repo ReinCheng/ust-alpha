@@ -1,7 +1,7 @@
 # Data strategy (decided 2026-11-27)
 
 > On 2026-11-29, the user limited downloads to data included with Databento Standard at $0 beyond
-> the subscription. [Databento Standard download plan](DATA_PLAN_STANDARD.md)
+> the subscription. [Databento Standard download plan](../DATA_PLAN_STANDARD.md)
 
 Inputs: the user's proposal (1-minute is enough; broad multi-asset; maybe Yahoo), Claude's measurements (`notebooks/00_data_audit.ipynb`), and independent reviews by Codex (GPT-6.2-Sol xhigh), Grok 4.7 high and Gemini 4 Neon High (`research/design/data_design_*.md`). Vendor facts below were re-checked by Claude (sources at the end).
 
@@ -33,7 +33,7 @@ data downloaded during the subscription be kept and used after cancelling?
 | SR1, SR3, ZQ 1m 2018 -> | yes (L0) | first download (books C/D/E) |
 | cross-asset 1m (ES, NQ, CL, GC, 6E, 6J, ...) | yes (L0) | first download, small set |
 | UST futures trades + BBO, last 12 months | yes (L1) | first download; trades -> 1m signed volume |
-| ZN trades before the last 12 months | no, pay as you go | historical scenario in [databento_quote.py](../scripts/databento_quote.py) |
+| ZN trades before the last 12 months | no, pay as you go | historical scenario in [databento_quote.py](../../scripts/databento_quote.py) |
 | MBP-10 depth beyond 1 month | no | later, only if a hypothesis needs it |
 | cash Treasuries, CTD/DV01, consensus, Bund history | not on Databento | other sources listed [below](#source-per-data-family) |
 

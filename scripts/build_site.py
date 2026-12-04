@@ -20,6 +20,7 @@ from __future__ import annotations
 import csv
 import datetime as dt
 import html
+import json
 import posixpath
 import re
 import shutil
@@ -28,12 +29,13 @@ import sys
 import tomllib
 from pathlib import Path
 
+from ustalpha.decisions import overlay
+
 REPO = Path(__file__).resolve().parents[1]
 WEB = REPO / "website"
 GEN = WEB / "_gen"
 BLOB = "https://github.com/ReinCheng/ust-alpha/blob/main/"
 COMMIT = "https://github.com/ReinCheng/ust-alpha/commit/"
-SKIP_NOTEBOOKS = {"01_idea_catalog.ipynb"}  # archived round-1 catalog
 
 IMPORTS = {
     "data_plan.md": "docs/DATA_PLAN_STANDARD.md",
@@ -107,24 +109,46 @@ def copy_notebooks() -> list[str]:
     dst.mkdir(parents=True)
     names = []
     for nb in sorted((REPO / "notebooks").glob("[0-9]*.ipynb")):
-        if nb.name in SKIP_NOTEBOOKS:
-            continue
+        if json.loads(nb.read_text())["metadata"].get("ustalpha", {}).get("archived"):
+            continue  # archived notebooks (01, the round-1 catalog) are not published
         shutil.copy2(nb, dst / nb.name)
         names.append(nb.name)
     return names
 
 
+FIGURE_REF = re.compile(r"figures/([a-z0-9-]+)/([A-Za-z0-9_./-]+\.png)")
+
+
+def published_figures() -> set[tuple[str, str]]:
+    """Figures a page links to or a study lists in ``publish.toml`` (PROCESS.md section 8).
+
+    A PNG does not publish by sitting in a study folder: only these are copied to the site."""
+    refs: set[tuple[str, str]] = set()
+    for tree in (REPO / "website", REPO / "website_zh"):
+        for md in tree.rglob("*.md"):
+            if "_gen" in md.parts:
+                continue
+            refs.update(FIGURE_REF.findall(md.read_text()))
+    for toml in (REPO / "research" / "signals").glob("*/publish.toml"):
+        for fig in tomllib.loads(toml.read_text()).get("figures", []):
+            refs.add((toml.parent.name.lower(), fig))
+    return refs
+
+
 def copy_figures() -> int:
-    """Copy study figures (PNG charts only) so signal pages can embed them."""
+    """Copy the published study figures (PNG) so signal pages can embed them."""
     dst = WEB / "figures"
     if dst.exists():
         shutil.rmtree(dst)
+    folders = {p.name.lower(): p for p in (REPO / "research" / "signals").iterdir() if p.is_dir()}
     n = 0
-    for png in sorted((REPO / "research" / "signals").glob("*/**/*.png")):
-        rel = png.relative_to(REPO / "research" / "signals")
-        out = dst / rel.parts[0].lower() / Path(*rel.parts[1:])
+    for study, rel in sorted(published_figures()):
+        src = folders.get(study, Path("/nonexistent")) / rel
+        if not src.is_file():
+            raise SystemExit(f"published figure missing: research/signals/{study.upper()}/{rel}")
+        out = dst / study / rel
         out.parent.mkdir(parents=True, exist_ok=True)
-        shutil.copy2(png, out)
+        shutil.copy2(src, out)
         n += 1
     return n
 
@@ -133,9 +157,15 @@ def badge(status: str) -> str:
     return f'<span class="badge {html.escape(status)}">{html.escape(status)}</span>'
 
 
-def signals() -> list[dict[str, str]]:
+def registry() -> dict[str, list[dict[str, str]]]:
+    """``registry.toml`` with each signal's status taken from its ``decision.json`` when present
+    (``research/signals/PROCESS.md`` section 6); older studies keep the registry field."""
     reg = tomllib.loads((REPO / "research" / "signals" / "registry.toml").read_text())
-    rows = list(reg.get("signal", []))
+    return {**reg, "signal": overlay(list(reg.get("signal", [])))}
+
+
+def signals() -> list[dict[str, str]]:
+    rows = list(registry().get("signal", []))
     rank = {s: i for i, s in enumerate(STATUS_ORDER)}
     return sorted(rows, key=lambda r: (rank.get(r.get("status", "idea"), 99), r["id"]))
 
@@ -218,7 +248,7 @@ def home_cards(rows: list[dict[str, str]]) -> str:
 
 def _paper_no(rows: list[dict[str, str]]) -> dict[str, int]:
     """Working-paper numbers in publication order (registry order); follow-ups share the parent's."""
-    reg = tomllib.loads((REPO / "research" / "signals" / "registry.toml").read_text())
+    reg = registry()
     nos: dict[str, int] = {}
     n = 0
     for r in reg.get("signal", []):
@@ -231,7 +261,7 @@ def _paper_no(rows: list[dict[str, str]]) -> dict[str, int]:
 def papers_index(rows: list[dict[str, str]], prefix: str = "") -> str:
     """The working-paper index: one entry per signal paper, follow-ups noted under the parent."""
     nos = _paper_no(rows)
-    reg = tomllib.loads((REPO / "research" / "signals" / "registry.toml").read_text())
+    reg = registry()
     follow: dict[str, list[dict[str, str]]] = {}
     for r in reg.get("signal", []):
         if "#" in r["page"]:
@@ -270,7 +300,7 @@ def papers_index(rows: list[dict[str, str]], prefix: str = "") -> str:
 
 def ledger(rows: list[dict[str, str]]) -> str:
     """The plain count line under the home masthead."""
-    reg = tomllib.loads((REPO / "research" / "signals" / "registry.toml").read_text())
+    reg = registry()
     papers = sum(1 for r in reg.get("signal", []) if "#" not in r["page"])
     st = [r.get("status", "") for r in reg.get("signal", [])]
     trials = count_csv(REPO / "research" / "trials.csv")

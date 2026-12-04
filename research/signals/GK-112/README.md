@@ -107,3 +107,10 @@ Four independent studies (Codex, Grok, Gemini, Claude) from the brief in
 ## Amendments
 
 (none yet)
+
+## Why GK-112 was the first signal (moved from `research/signals/PROCESS.md` on 2026-12-04)
+
+The most testable idea held on 2026-11-30. 08:30 ET release times are fixed in advance, 1-minute bars
+since 2010 give hundreds of events (NFP, CPI, PPI, retail sales, claims) instead of the 44 in the
+round-3 quick test (30-minute reversal -3.7 pbps, t = -1.7), the design needs only data that is
+knowable at decision time, and the 12-month quote archive calibrates costs.

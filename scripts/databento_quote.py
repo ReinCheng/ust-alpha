@@ -36,7 +36,7 @@ W = ("2025-08-01", "2026-11-21")  # window we already hold at 1s (end exclusive)
 NEW = ("2026-11-21", "2026-11-28")  # genuinely unseen data
 LONG = ("2018-01-02", "2026-11-28")  # plan: 1-minute history, full session
 
-# Plan agreed after the 2026-11-27 multi-agent data review (docs/DATA_STRATEGY.md):
+# Plan agreed after the 2026-11-27 multi-agent data review (docs/archive/DATA_STRATEGY.md):
 # 1-minute bars everywhere; trades only for UST roots (aggregated to 1m signed volume, tape discarded).
 SCENARIOS = [
     # id, description, symbols, stype, schemas, (start, end)

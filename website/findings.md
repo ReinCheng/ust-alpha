@@ -80,6 +80,18 @@ $$
 That is half the Sharpe target and a fifth of the dollar target. On FOMC and macro-release days,
 correlations between rates signals rise sharply, so the calm-day figure is an upper bound.
 
+Three different kinds of combined number appear on this site, and only the last is independent
+evidence for a combination (`research/signals/PROCESS.md`, section 8):
+
+| Kind | Figure | Sample | What it is not |
+|---|---|---|---|
+| Sum of single sleeves | about USD 600 a day, Sharpe about 1.08 | each sleeve's own holdout, added | not a book: assumes zero correlation and ignores the USD 3k gross limit |
+| Historical combination baseline (COMBO-1 cap book, at most USD 3k gross DV01) | USD 455 a session, Sharpe 1.05 | validation; holdout figures reuse the sleeves' spent holdouts | not yet replayed trade by trade: sizes come from activity flags, P&L is booked on exit dates |
+| Forward | none yet | after the combination rule is frozen | — |
+
+The next COMBO-1 step is a trade-level replay with daily marks and sizes from the schedule known
+before entry; only then does a forward window start.
+
 ## 4 What comes next
 
 1. Forward-test the two leads that are not results: the reopen reversal after a falling close

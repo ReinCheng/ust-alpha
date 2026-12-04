@@ -1,4 +1,4 @@
-> Worker: agy (gemini-4-neon-high), run runs/20261127-215031_data-design-multiasset. Design opinion, not evidence; vendor facts spot-checked by Claude in docs/DATA_STRATEGY.md.
+> Worker: agy (gemini-4-neon-high), run runs/20261127-215031_data-design-multiasset. Design opinion, not evidence; vendor facts spot-checked by Claude in docs/archive/DATA_STRATEGY.md.
 
 Here is an architectural and empirical critique of the data strategy for your 5–30 minute US Treasury alpha repository, grounded in your existing audit ([DATA.md](docs/DATA.md)), research protocol ([SKILL.md](.agents/skills/ust-alpha-research/SKILL.md)), and verified vendor specifications.
 

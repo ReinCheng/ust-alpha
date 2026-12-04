@@ -1,4 +1,4 @@
-> Worker: grok (grok-4.7), run runs/20261127-215031_data-design-multiasset. Design opinion, not evidence; vendor facts spot-checked by Claude in docs/DATA_STRATEGY.md.
+> Worker: grok (grok-4.7), run runs/20261127-215031_data-design-multiasset. Design opinion, not evidence; vendor facts spot-checked by Claude in docs/archive/DATA_STRATEGY.md.
 
 I'll verify vendor limits, history depth, and prices against primary pages, then answer each question with citations and a clear recommendation.
 

@@ -63,6 +63,53 @@ stands. 16-19 come next, in this order.
 | 19 | **ANN-1**: the macro-announcement premium on release days | Macro events › Announcement premium | Scout proposal |
 | later | 08:30 second design, AUC-1 5-year pre-leg (paper trading), repo, basis, cash relative value | | Lower frequency or missing data |
 
+## Candidate cards (`PROCESS.md` section 1; written 2026-12-04, before any data was read)
+
+Power is the smallest mean net effect that reaches t = 1.5 in development (8.5 years,
+2010-06..2018-12) at the noise stated; "literature" is what the cited paper implies for our trade.
+
+**16 TSM-1, front-end time-series momentum (ZT/ZF, weekly).**
+- Question: does the sign of ZT's last 21-session excess return predict the next weeks (Sihvonen,
+  RF 2024)? Benchmark: always long ZT. Falsified if development net ≤ 0 or t < 1.5. Decision it
+  changes: a first trend sleeve that is short in hiking years.
+- Sample: about 440 weekly decisions, holds of 4-8 weeks, so about 75 independent sign spells;
+  minimum detectable annual Sharpe about 0.5. Literature: 0.3-0.8 (highest at short maturities),
+  contested by Huang et al. (JFE 2020).
+- Portfolio fit: directional but sign-changing; partly linked to FOMC drift, so its correlation
+  with FOMC-1 H1 is measured first; no overlap with EOM-1 or OFI-1b.
+- Level: **L1** (Claude and Codex, development and validation; holdout 2023-01..2026-11 declared,
+  not run). Raise to L2 only if development t ≥ 1.5.
+
+**17 HLW-1 (= GK-401), fade the long end's overreaction to 2-year impulses (ZT-ZN curve).**
+- Question: after a 2-session ZT move beyond its trailing 90th percentile, does the DV01-neutral
+  ZT-ZN curve give back part of the long end's move over 20 sessions (Hanson, Lucca and Wright, QJE
+  2021)? Benchmark: the same curve position on random dates. Falsified if development net ≤ 0 or
+  t < 1.5. Decision: a first calendar-free curve sleeve.
+- Sample: about 25 impulses a year, about 13 non-overlapping 20-session holds a year, about 110 in
+  development; curve noise about 8 bp per hold, so the minimum detectable edge is about 1.2 bp.
+  Literature (own arithmetic): 1-2 bp. Borderline, but the best-powered of the four.
+- Portfolio fit: DV01-neutral, outside FOMC windows; may line up with CARRY-1's flattener (measure
+  it); opposite of momentum in curve space.
+- Level: **L2** (four studies; holdout 2023-01..2026-11 by impulse date, about 100 impulses).
+
+**18 XMOM-1, equity-to-bond cross-asset momentum (ZF, monthly).** Registered 2026-12-03 as L2.
+- Sample: about 90 development months, flat in about half; minimum detectable annual Sharpe about
+  0.55 against the paper's pooled bond-leg 0.29. Under-powered by its own pre-registration: a
+  negative result says the US effect after 2010 is not much larger than the paper's average, no more.
+- Portfolio fit: monthly, calendar-free; expected uncorrelated with FOMC-1, EOM-1, OFI-1b.
+
+**19 ANN-1, the announcement-day premium (ZN, NFP/CPI/PPI days).**
+- Question: does holding ZN from the 15:00 settlement before a release to the 15:00 settlement on
+  release day earn a premium after 2010 (Savor and Wilson, JFQA 2013)? Benchmark: the same hold on
+  non-release days. Decision: whether event days deserve a long-duration sleeve.
+- Sample: about 200 development trades after FOMC and month-end exclusions; daily noise about 6 bp
+  of yield, so the minimum detectable mean is about 0.64 bp against a literature 0.4 bp. The
+  holdout (about 50 events) has expected t about 0.3 even if the effect is real.
+- Portfolio fit: duration-long on about 15% of days; same days as GK-112 and ATT-1 but a
+  close-to-close mean, not the reaction.
+- Level: **L1** (Claude only, development and validation); the 08:30 holdout 2024-01..2025-07 stays
+  unspent for a better-powered 08:30 question.
+
 The order can change when a study teaches something new; every change is dated here.
 
 - 2026-12-01: SEAS-1 moved first (its data and holdout were ready; XA-1 waits for the cross-asset
@@ -91,3 +138,5 @@ The order can change when a study teaches something new; every change is dated h
   Claude; Grok and Antigravity after their VOL-1).
 - 2026-12-03 (late): Done table brought up to date (OFI-1, CRV-1, XA-1, REF-1, SEAS-2); 10-15 marked in
   study; 16-19 (TSM-1, HLW-1, XMOM-1, ANN-1) added from the scout proposal; GK-401 is HLW-1.
+- 2026-12-04: candidate cards and study levels added (`PROCESS.md` section 1, after the
+  architecture review): TSM-1 and ANN-1 run as L1, HLW-1 as L2; XMOM-1 keeps its L2 registration.

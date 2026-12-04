@@ -1,35 +1,195 @@
-# How each signal is researched (user's process, 2026-11-30)
+# How a signal is researched, judged and published
 
-1. **Pre-registration** (Claude): `research/signals/<idea-id>/README.md` from the research skill's
-   template, written before any result is seen: hypothesis, signal, entry/exit, data snapshot,
-   development / validation / holdout windows, cost model, kill criteria.
-2. **Independent studies**: Codex, Grok and Gemini each research the signal on their own, in an
-   isolated workspace, from the same brief and the same data (`ustalpha.data.store`); Claude does
-   its own study in parallel. Signal studies always run at the
-   highest effort each tool accepts: `fleet.py --preset research` = Codex `max`, Grok `xhigh`,
-   Gemini `gemini-4-neon-xhigh`.
-3. **Critique** (Claude): what each study did well and badly (causality, costs, overfitting, code
-   quality, statistics), written to `research/signals/<idea-id>/review_r1.md` and sent to each worker.
-4. **Improve**: every worker revises at least once on that critique.
-5. **Aggregate** (Claude): the best design, re-run end to end through the gates in the
-   `ust-alpha-research` skill, logged in `research/trials.csv`, delivered as a notebook and shown to
-   the user.
-Holdout data is touched once, at the end, by Claude only.
-6. **Desk view** (Claude, from 2026-11-30, for every signal that earns money under the research
-   cost): re-price it with the desk's realized execution cost (a per-order linear model in bp of
-   yield per unit DV01, all-in: platform, exchange and clearing fees included;
-   `ustalpha.eval.desk_cost`). The parameters are private and stay outside the repository and out
-   of worker briefs; the owner allows the resulting P&L on the public pages. Report (a) net P&L at the desk cost, (b) the best Sharpe
-   over the development grid at that cost, with its validation and holdout numbers, and (c) the
-   order size that maximises expected USD P&L per trade and that P&L, capped at the sizes the cost
-   model was fitted on and at the depth available at the trade's time of day. Decisions stay on
-   the pre-registered research cost (one tick + USD 2.50 per round trip); the desk view is reported
-   beside it. Event-time trades (08:30 releases, auctions, FOMC) treat the desk cost as a floor,
-   because top-of-book depth falls to about a quarter of normal in the first minutes after a
-   release.
+This file is the project's single source for process, cost, holdout, status and publication rules
+(rewritten 2026-12-04 after the architecture review of 2026-12-03). `AGENTS.md`, `CLAUDE.md`, the
+briefs and the website point here instead of restating it. The skills (`ust-alpha-research`,
+`quant-alpha-research`, `quant-signal-fleet`) give general method; where they differ from this file
+on a project rule, this file wins. A study keeps the rules frozen in its own pre-registration: a
+change here never rewrites a finished or running study.
 
-## First signal: GK-112, post-release first-minute reversal (book A)
-Why first: the most testable idea we hold. 08:30 ET release times are fixed in advance, 1-minute bars
-since 2010 give hundreds of events (NFP, CPI, PPI, retail sales, claims) instead of the 44 in the
-round-3 quick test (30-minute reversal -3.7 pbps, t = -1.7), the design needs only data that is
-knowable at decision time, and the 12-month quote archive calibrates costs.
+Three questions this file must answer: when a study opens, where is the one rule that decides it?
+When a public number is read, which rule, window, unit and cost produced it? Can a combined book be
+recomputed from inputs known at the time, trade by trade and day by day?
+
+## 1. Before pre-registration: the candidate card and the study level
+
+Every candidate in `QUEUE.md` carries a card with four short fields, written before any data is read:
+
+| field | content |
+|---|---|
+| question | the hypothesis that decides, the simplest benchmark, the result that would falsify it, and the decision it would change |
+| sample | independent events, months or effective observations; overlap of holds; the smallest net effect the sample can detect (a long history of bars is coverage, not sample) |
+| portfolio fit | overlap with existing sleeves in mechanism, direction, holding period, active window and common stress periods |
+| level | L0, L1 or L2 below, with the samples and compute it may use |
+
+Levels:
+
+- **L0 check.** Literature and data only: does the effect exist in the paper's data, is the data we
+  hold enough? No backtest on our windows. Ends in a note in `research/lit/` or the queue.
+- **L1 replication.** One or two studies (Claude, and Codex if needed) on development and
+  validation only. The holdout is declared and removed from the extract but not run. Ends in a
+  verdict line with the power stated. Used for under-powered questions (a pass would need an
+  effect well above the literature's). An L1 that passes development and validation may be raised
+  to L2: the other studies start blind from the same brief, and the holdout is still unspent.
+- **L2 confirmation.** The full process in section 2: four independent studies, review, round 2,
+  one holdout run. Kept for questions where the sample can detect the effect the literature reports.
+
+The level is chosen before pre-registration. Studies already registered keep their roster and
+gates (XMOM-1 and CARRY-1 are L2 by registration although their power notes say the test is weak;
+their negative results are read in the light of that power).
+
+## 2. The steps (L2; L1 stops after step 5 without a holdout)
+
+1. **Pre-registration** (Claude): `research/signals/<ID>/README.md`, written before any result is
+   seen: hypothesis, signal, entry and exit, data snapshot, windows (a key in
+   `configs/holdouts.toml`), cost ID (section 3), statistics, power, secondary family, kill
+   criteria. Later changes go under "Amendments" with a date and a reason.
+2. **Study extract**: `scripts/study_extract_<id>.py` writes `data/studies/<id>/` with the holdout
+   physically removed; reader `ustalpha.studies.<id>`. A frozen extract is never rebuilt in place:
+   a new version gets a new manifest.
+3. **Independent studies**: Codex, Grok, Gemini (Antigravity CLI) and Claude each study the signal
+   alone, in their own git worktree (`~/Desktop/ust-alpha-studies/<id>-<agent>`), from one brief
+   (`research/briefs/signal_<id>_study.md`), at the highest effort each tool accepts
+   (`fleet.py --preset research`). Workers never see each other's folders.
+4. **Intake**: `scripts/intake_worker.py <ID> <agent> <worktree>` stages the worker's folder,
+   checks every path, type and secret, and moves it into `research/signals/<ID>/<agent>/` only if
+   the whole set passes (section 7).
+5. **Review** (Claude): `review_r1.md`: what each study did well and badly (causality, costs,
+   overfitting, code, statistics), shared conventions, and what round 2 may change.
+6. **Round 2**: each worker improves once, with at most ten variants declared before scoring.
+   Rules are chosen on development data only; validation can only veto. Every evaluated candidate
+   is logged (section 5). A new direction, contract, parameter range or sample proposed after
+   results were seen is a follow-up with its own registration.
+7. **Holdout** (Claude only, once): the plan and script are committed first; the run claims the
+   window once (`quant-signal-fleet/scripts/holdout_once.py` for new studies); the receipt is
+   recorded in `HOLDOUT.md`.
+8. **Close**: `FINAL.md` (reasoning, limits, reproduction), `decision.json` (section 6), trials,
+   `registry.toml`, notebook, website page and paper.
+
+## 3. Costs: which model decides, and its version
+
+The pre-registration names one **cost ID** for the decision and one for the stress. They never
+change for that study.
+
+| cost ID | what it is | used for |
+|---|---|---|
+| `desk-v1` | the desk's realized all-in cost per order, linear in order size (bp of yield per USD 1k DV01; platform, exchange and clearing fees included); `ustalpha.eval.desk_cost`; covers the Treasury futures roots ZT, ZF, ZN, TN, ZB, UB | decisions for Treasury futures studies registered from 2026-12-01, at **USD 3k DV01 per order** (baskets: every leg at 3k) |
+| `tick-v1` | one tick of the contract on the trade date + USD 2.50 per contract per round trip | decisions for studies registered before 2026-12-01 and for contracts outside `desk-v1` (SR1, SR3, ZQ: STIR-1); the stress for `desk-v1` studies |
+| `tick-1.5` | 1.5 ticks (tick term only) | the stress for `tick-v1` studies |
+
+Rules:
+
+- Kill criteria and verdicts are judged at the decision cost and USD 3k DV01 per order.
+- Studies decided on `tick-v1` before 2026-12-01 also report a **desk view** (net at `desk-v1`,
+  the best development Sharpe at that cost with its validation and holdout, and the P&L-maximising
+  order size). The desk view never changes their verdict.
+- Event-time trades (08:30 releases, auctions, FOMC) treat `desk-v1` as a floor: top-of-book depth
+  falls to about a quarter of normal in the first minutes after a release.
+- The `desk-v1` parameters are private: the table lives in `data/private/execution_cost_desk.toml`
+  (never committed). Study extracts carry a local copy for the workers' cost function; workers
+  never print or write the parameters. New extracts should give workers only the fixed 3k
+  per-order cost per root, not the whole table.
+- A change to the desk table is a new cost ID (`desk-v2`), recorded here with its date.
+
+## 4. Windows and holdout identity
+
+`configs/holdouts.toml` holds every study's dates (`development`, `validation`, `holdout`, any
+`seen` or `forward` window) and is what the readers use. A holdout is identified by three things,
+not by dates alone:
+
+- **family**: the question it answers (for example `cross_asset.equity_bond_tsmom`);
+- **footprint**: the instruments, sessions and clock times it covers;
+- **prior exposure**: which earlier runs read prices inside that footprint and window, and whether
+  they only read raw prices or chose a rule on the same target.
+
+Each `[section]` states its prior exposure in comments (XMOM-1 is the model: it reuses REB-1's unused
+dates, lists which Treasury prices other holdouts read, and records that REB-1 would need a forward
+window). Reading prices for another question is allowed and recorded; choosing a rule on the same
+target from those prices is not, and makes the window a forward window for that family. A window
+spent under one ID is spent for every alias of the same family and footprint.
+
+Sample labels used everywhere (pages, papers, trials):
+
+| label | meaning |
+|---|---|
+| development | design and selection |
+| validation | veto only |
+| holdout | one run of a frozen rule, never seen before |
+| reused holdout | a holdout already spent by a component, read again by a combination (not independent evidence) |
+| forward | data after the rule, sizes and combination were frozen (shadow or live paper trading) |
+
+## 5. Trials: candidate and run
+
+`research/trials.csv` stays as the historical index. From XMOM-1 on, each study also writes
+structured records (`research/signals/<ID>/trials.jsonl`, one JSON object a line):
+
+- `candidate_id`: the canonical rule, `<ID>/<hypothesis>/<variant>` (for example
+  `XMOM-1/H1/base`, `XMOM-1/S3/lookback6`). Exact replications share it.
+- `run_id`: one execution, `<agent>-r<round>-<yyyymmdd>` (for example `codex-r1-20261203`).
+- `sample` (development | validation | holdout | reused holdout | forward), `metric`, `value`,
+  `unit`, `n_obs`, `cost_id`, `code` (commit or file hash), `status` (ok | failed), `note`.
+
+This separates how many times a rule was reproduced, how many distinct candidates were searched,
+and how many families were tested; the deflated Sharpe and Holm counts use distinct candidates.
+
+## 6. Status: three fields, kept apart
+
+| field | values |
+|---|---|
+| **stage** (workflow) | queued · pre-registered · in study · in review · round 2 · holdout · closed |
+| **verdict** (statistics) | rejected · watch · validated, with the gate that decided it, the cost ID and the threshold in force |
+| **use** (portfolio) | none · research benchmark · combination candidate · forward watch |
+
+`validated` keeps its frozen meaning (FOMC-1 H1 passed the holdout gate t ≥ 1.0 with t = 1.22: thin);
+the use field says what the desk may do with it. Nothing reaches live trading from this repository.
+
+Each closed study from XMOM-1 on writes `research/signals/<ID>/decision.json`:
+
+```json
+{"id": "XMOM-1", "stage": "closed", "verdict": "rejected", "use": "none",
+ "candidate_id": "XMOM-1/H1/base", "gate": "development: mean net <= 0 or NW t < 1.5",
+ "cost_id": "desk-v1", "decision_size_dv01_usd": 3000,
+ "metrics": [{"sample": "development", "metric": "net_bp_per_month", "value": 0.0,
+              "unit": "bp", "n_obs": 0}],
+ "evidence": ["research/signals/XMOM-1/review_r1.md"], "date": "2026-12-04"}
+```
+
+`scripts/build_site.py` reads `decision.json` when present and the `registry.toml` fields otherwise;
+`scripts/check_decisions.py` validates the shape. Studies between pre-registration and close are
+listed once in `in_study.toml`; at close they move to `registry.toml`.
+
+## 7. Intake of worker output
+
+Worker output is untrusted data. `scripts/intake_worker.py` copies the worker's folder into a
+staging directory, checks every file (allowed paths and types, size, secret scan, no raw vendor
+prices, no local paths) and only then moves the whole set into place in one step. If any file
+fails, the target folder is left exactly as it was. A manifest with each file's SHA-256 is written
+beside the intake; running the same intake twice changes nothing.
+
+## 8. Publication
+
+The repository and the website are public.
+
+- **Public**: methods, code, aggregate statistics, charts, notebooks with outputs, desk-cost
+  results at any order size, by-size views, P&L-maximising sizes and capacity (owner, 2026-12-03:
+  the desk's cost is street-standard). Verdicts are still judged at USD 3k DV01 per order.
+- **Private**: the desk cost table and its parameters, raw vendor prices and option values (VOL-1
+  `*_iv_ann` and variance), `data/`, `runs/`, keys, local paths. Nothing private goes to the Gemini
+  app or any external service.
+- **Figures** reach the site only when listed in `research/signals/<ID>/publish.toml` (or, for
+  studies closed before 2026-12-04, in `scripts/build_site.py`'s legacy list). Worker PNGs,
+  `results.json` files and notebooks do not publish by sitting in a folder.
+- **Combined-book numbers** are always labelled with their kind: *sum of single sleeves* (each
+  sleeve's own result added up), *historical combination baseline* (a combination rule run on
+  development and validation, with reused holdouts marked), or *forward* (after the combination
+  was frozen). Only forward numbers count as independent evidence for a combination.
+- `make site` (strict) passes before every push; every English page has a Chinese counterpart.
+
+## 9. Combinations (COMBO-1 and after)
+
+A combination is judged from a trade-level replay, not from added P&L: every sleeve writes a trade
+log (rule ID, decision and fill time, dated contract, side, size, fill price, USD DV01, cost);
+sizes come from the schedule known before entry; risk statistics use daily marks (exit-date booking
+stays as the reconciliation layer); the gross-DV01 limit is checked after every position change.
+The combination rule, sleeve versions, limits, priorities, netting, costs and stop conditions are
+frozen before a forward window starts.

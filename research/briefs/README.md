@@ -12,4 +12,4 @@ its standing memory and attachments, is also kept in `runs/<stamp>_<tag>/<agent>
 | `impl_fiscal_auctions.md` | the one edit-mode implementation brief so far |
 | `idea_hunt_*.md` | idea hunt rounds 1-4 and fix rounds (`r3fix`, `r4fix`) |
 | `idea_review_r5_template.md`, `generated/idea_review_r5_*.md` | round-5 cross-review |
-| `repo_review_*.md` | repository review 2026-11-29 (answers and triage in `research/repo_review/`) |
+| `repo_review_*.md` | repository review 2026-11-29 (answers and triage in `research/archive/repo_review/`) |

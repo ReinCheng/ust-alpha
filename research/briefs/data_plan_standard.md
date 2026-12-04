@@ -3,8 +3,8 @@ compare your plans and decide. Read-only: do not edit files or run commands that
 Answer in English, at most about 1,500 words, in one pass.
 
 CONTEXT (attached): `research/data_quotes/STANDARD_FREE.md` is what the Databento Standard plan gives
-us at $0 (probed by Claude today), `docs/DATA.md` and `docs/DATA_STRATEGY.md` describe what we hold
-and the earlier purchase plan, and `research/briefs/generated/data_plan_ideas_tier12.csv` lists our
+us at $0 (probed by Claude today), `docs/DATA.md` and `docs/archive/DATA_STRATEGY.md` describe what we hold
+and the earlier purchase plan, and `research/archive/briefs_generated/data_plan_ideas_tier12.csv` lists our
 394 tier-1 and tier-2 ideas by holding-period book (A intraday 5-60m ... E weeks+, F conditioners)
 with the data each needs.
 

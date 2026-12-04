@@ -18,20 +18,11 @@ reproduce. The repo is public and the site is public (GitHub Pages, `.github/wor
 never commit or publish vendor data, keys or local paths; only methods, aggregate statistics and
 charts. `make site` must pass (strict) before pushing.
 
-## How a signal is studied (current process)
-`research/signals/PROCESS.md` is binding. In short: pre-registration (`research/signals/<ID>/README.md`)
-and holdout declaration (`configs/holdouts.toml`) before any result; a study extract with the holdout
-physically removed (`scripts/study_extract_<id>.py`, reader `ustalpha.studies.<id>`); independent
-studies by Codex, Grok, Gemini (Antigravity) and Claude in git worktrees
-(`~/Desktop/ust-alpha-studies/<id>-<agent>`, briefs in `research/briefs/` and `runs/briefs/`);
-review (`review_r1.md`) with shared conventions and dated amendments; round 2 (each researcher
-improves once); holdout plan and script committed before one holdout run; `FINAL.md`, trials log,
-registry, notebook and website page. From 2026-12-01 decisions use the desk's realized execution cost
-(`ustalpha.eval.desk_cost`; parameters are private and never committed) at USD 3k DV01 per order, with
-one tick + USD 2.50 as the stress. Kill criteria and verdicts are judged at USD 3k DV01 per order.
-Publication (owner, 2026-12-03): desk-cost results at any order size, by-size views and the
-P&L-maximising size may be public (the owner judges the desk's cost to be street-standard); the cost
-table file itself (`data/private/execution_cost_desk.toml`) stays uncommitted.
+## How a signal is studied
+`research/signals/PROCESS.md` is the single source for process, cost IDs, holdout identity, the
+three status fields (stage, verdict, use), intake, publication and combination rules; do not restate
+them here. Claude's own duties: write pre-registrations and briefs, run intake and reviews, run every
+holdout once, write `FINAL.md` and `decision.json`, and keep the queue cards in `QUEUE.md` current.
 
 ## Python and style
 Python 3.15 with uv; dependencies at current releases (floors in `pyproject.toml`, upgraded

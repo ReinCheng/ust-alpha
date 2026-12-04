@@ -15,7 +15,7 @@
 | `trials.csv` | every test run so far, failures included | hand-written (a structured logger is planned, see `docs/ROADMAP.md`) |
 | `quicktests/` | exploratory round-3 quick tests (notebook 02); moving into `src/ustalpha/` | code |
 | `briefs/` | every brief sent to an AI worker; `generated/` holds briefs built from templates + packets | hand-written / generated |
-| `repo_review/` | the AI workers' reviews of this repository and Claude's triage | raw answers + triage |
+| `archive/repo_review/` | the AI workers' reviews of this repository and Claude's triage | raw answers + triage |
 | `lit/`, `design/` | literature maps and data-design notes from the first fleet runs | worker output, reviewed |
 
 Rules that apply here: nothing in `research/` holds vendor data or secrets (`.gitignore` and the

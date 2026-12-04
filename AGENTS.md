@@ -4,14 +4,17 @@ Goal: a broad multi-asset alpha research library for a US Treasury desk. Tradabl
 
 Ownership: Claude owns this repo and is the only one who commits. Contributions from other agents are accepted only after `make check` passes and Claude reviews the diff.
 
-**Read [`CONTRIBUTING.md`](CONTRIBUTING.md) before writing any code.** It is binding.
+**Read [`CONTRIBUTING.md`](CONTRIBUTING.md) before writing any code** (code and tests) and
+[`research/signals/PROCESS.md`](research/signals/PROCESS.md) before any study (process, costs,
+holdouts, status, publication: the single source). Both are binding.
 
 Skills (open SKILL.md standard) in `.claude/skills/` (also at `.agents/skills/`):
-- `ust-alpha-research` - research protocol and fail-closed gates. Read before evaluating any signal.
+- `ust-alpha-research` - what is special about this market (sessions, rolls, DV01, units, event clocks) and fail-closed gates; project rules come from `PROCESS.md`.
 - `ust-factor-library` - candidate factors.
 - `ust-portfolio-optimizer` - signal combination, risk model, optimizer.
-- `ai-fleet` - Claude orchestrating Codex / Grok / Antigravity.
-- `quant-alpha-research` - signal research workflow and tested statistics toolkit (any market).
+- `ai-fleet` - how tasks are dispatched to Codex / Grok / Antigravity (models, permissions, worktrees).
+- `quant-signal-fleet` - how evidence is frozen, replicated, gated and sealed (pre-registration, one-time holdout claim).
+- `quant-alpha-research` - how a test is designed (power, dependence, multiple testing, estimators) with a tested toolkit.
 - `quant-backtesting` - correct simulation, fills, accounting, metrics (Codex).
 - `quant-code-review` - review checklist and scanner for look-ahead, numerical and trading bugs (Codex).
 - `execution-research` - markouts, fill probability, TCA, schedules (Antigravity).
