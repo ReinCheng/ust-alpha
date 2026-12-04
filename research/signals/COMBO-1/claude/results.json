@@ -1,0 +1,235 @@
+{
+  "method": {
+    "rho0": 0.1,
+    "delta": 0.5,
+    "frequency": "weekly"
+  },
+  "three": {
+    "rules": [
+      "FOMC-1 H1",
+      "EOM-1",
+      "OFI-1b"
+    ],
+    "weeks": 448,
+    "weekly_corr_sample": {
+      "FOMC-1 H1": {
+        "FOMC-1 H1": 1.0,
+        "EOM-1": 0.1389,
+        "OFI-1b": -0.0176
+      },
+      "EOM-1": {
+        "FOMC-1 H1": 0.1389,
+        "EOM-1": 1.0,
+        "OFI-1b": -0.0475
+      },
+      "OFI-1b": {
+        "FOMC-1 H1": -0.0176,
+        "EOM-1": -0.0475,
+        "OFI-1b": 1.0
+      }
+    },
+    "weekly_corr_shrunk": {
+      "FOMC-1 H1": {
+        "FOMC-1 H1": 1.0,
+        "EOM-1": 0.1195,
+        "OFI-1b": 0.0412
+      },
+      "EOM-1": {
+        "FOMC-1 H1": 0.1195,
+        "EOM-1": 1.0,
+        "OFI-1b": 0.0262
+      },
+      "OFI-1b": {
+        "FOMC-1 H1": 0.0412,
+        "EOM-1": 0.0262,
+        "OFI-1b": 1.0
+      }
+    },
+    "weights_erc": {
+      "FOMC-1 H1": 0.1935,
+      "EOM-1": 0.2279,
+      "OFI-1b": 0.5785
+    },
+    "weights_inverse_vol": {
+      "FOMC-1 H1": 0.1895,
+      "EOM-1": 0.2194,
+      "OFI-1b": 0.5911
+    },
+    "erc": {
+      "development": {
+        "sessions": 2142,
+        "net_bp_per_session": 0.0721,
+        "usd_per_session": 216.0,
+        "sharpe_annual": 1.73
+      },
+      "validation": {
+        "sessions": 871,
+        "net_bp_per_session": 0.0467,
+        "usd_per_session": 140.0,
+        "sharpe_annual": 1.2
+      },
+      "holdout": {
+        "sessions": 643,
+        "net_bp_per_session": 0.0797,
+        "usd_per_session": 239.0,
+        "sharpe_annual": 1.53
+      }
+    },
+    "inverse_vol": {
+      "development": {
+        "sessions": 2142,
+        "net_bp_per_session": 0.0715,
+        "usd_per_session": 214.0,
+        "sharpe_annual": 1.74
+      },
+      "validation": {
+        "sessions": 871,
+        "net_bp_per_session": 0.0454,
+        "usd_per_session": 136.0,
+        "sharpe_annual": 1.19
+      },
+      "holdout": {
+        "sessions": 643,
+        "net_bp_per_session": 0.0785,
+        "usd_per_session": 235.0,
+        "sharpe_annual": 1.52
+      }
+    },
+    "collisions_development": {
+      "sessions": 2142,
+      "two_or_more_active": 291,
+      "max_active": 3
+    }
+  },
+  "five": {
+    "rules": [
+      "FOMC-1 H1",
+      "EOM-1",
+      "OFI-1b",
+      "AUC-1",
+      "GK-112C"
+    ],
+    "weeks": 448,
+    "weekly_corr_sample": {
+      "FOMC-1 H1": {
+        "FOMC-1 H1": 1.0,
+        "EOM-1": 0.1448,
+        "OFI-1b": -0.023,
+        "AUC-1": -0.0226,
+        "GK-112C": -0.0031
+      },
+      "EOM-1": {
+        "FOMC-1 H1": 0.1448,
+        "EOM-1": 1.0,
+        "OFI-1b": -0.0385,
+        "AUC-1": -0.0013,
+        "GK-112C": 0.011
+      },
+      "OFI-1b": {
+        "FOMC-1 H1": -0.023,
+        "EOM-1": -0.0385,
+        "OFI-1b": 1.0,
+        "AUC-1": -0.0097,
+        "GK-112C": -0.0357
+      },
+      "AUC-1": {
+        "FOMC-1 H1": -0.0226,
+        "EOM-1": -0.0013,
+        "OFI-1b": -0.0097,
+        "AUC-1": 1.0,
+        "GK-112C": -0.0336
+      },
+      "GK-112C": {
+        "FOMC-1 H1": -0.0031,
+        "EOM-1": 0.011,
+        "OFI-1b": -0.0357,
+        "AUC-1": -0.0336,
+        "GK-112C": 1.0
+      }
+    },
+    "weekly_corr_shrunk": {
+      "FOMC-1 H1": {
+        "FOMC-1 H1": 1.0,
+        "EOM-1": 0.1224,
+        "OFI-1b": 0.0385,
+        "AUC-1": 0.0387,
+        "GK-112C": 0.0484
+      },
+      "EOM-1": {
+        "FOMC-1 H1": 0.1224,
+        "EOM-1": 1.0,
+        "OFI-1b": 0.0307,
+        "AUC-1": 0.0493,
+        "GK-112C": 0.0555
+      },
+      "OFI-1b": {
+        "FOMC-1 H1": 0.0385,
+        "EOM-1": 0.0307,
+        "OFI-1b": 1.0,
+        "AUC-1": 0.0452,
+        "GK-112C": 0.0321
+      },
+      "AUC-1": {
+        "FOMC-1 H1": 0.0387,
+        "EOM-1": 0.0493,
+        "OFI-1b": 0.0452,
+        "AUC-1": 1.0,
+        "GK-112C": 0.0332
+      },
+      "GK-112C": {
+        "FOMC-1 H1": 0.0484,
+        "EOM-1": 0.0555,
+        "OFI-1b": 0.0321,
+        "AUC-1": 0.0332,
+        "GK-112C": 1.0
+      }
+    },
+    "weights_erc": {
+      "FOMC-1 H1": 0.1205,
+      "EOM-1": 0.1449,
+      "OFI-1b": 0.3839,
+      "AUC-1": 0.2064,
+      "GK-112C": 0.1443
+    },
+    "weights_inverse_vol": {
+      "FOMC-1 H1": 0.1222,
+      "EOM-1": 0.1466,
+      "OFI-1b": 0.3914,
+      "AUC-1": 0.199,
+      "GK-112C": 0.1409
+    },
+    "erc": {
+      "development": {
+        "sessions": 2107,
+        "net_bp_per_session": 0.0646,
+        "usd_per_session": 194.0,
+        "sharpe_annual": 1.88
+      },
+      "validation": {
+        "sessions": 621,
+        "net_bp_per_session": 0.0211,
+        "usd_per_session": 63.0,
+        "sharpe_annual": 0.57
+      }
+    },
+    "inverse_vol": {
+      "development": {
+        "sessions": 2107,
+        "net_bp_per_session": 0.0646,
+        "usd_per_session": 194.0,
+        "sharpe_annual": 1.89
+      },
+      "validation": {
+        "sessions": 621,
+        "net_bp_per_session": 0.021,
+        "usd_per_session": 63.0,
+        "sharpe_annual": 0.58
+      }
+    },
+    "collisions_development": {
+      "sessions": 2107,
+      "two_or_more_active": 551,
+      "max_active": 4
+    }
+  }
+}

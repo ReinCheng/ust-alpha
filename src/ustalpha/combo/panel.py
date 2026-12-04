@@ -1,16 +1,16 @@
 """COMBO-1 session alignment and P&L in yield bp per USD 3k DV01 unit."""
 
-from collections.abc import Mapping
+from collections.abc import Mapping, Sequence
 from datetime import date, timedelta
 from pathlib import Path
 
 import numpy as np
 import pandas as pd
 
-from ustalpha.config import DATA_DIR
+from ustalpha.config import REPO_ROOT
 from ustalpha.eval.desk_cost import DECISION_K, DeskCost
 
-PANEL_FILE = Path("combo1/daily_pnl.parquet")
+PANEL_FILE = REPO_ROOT / "data" / "combo1" / "daily_pnl.parquet"
 PANEL_COLUMNS = (
     "session_date",
     "rule",
@@ -140,7 +140,7 @@ def read_panel(path: Path | None = None) -> pd.DataFrame:
     DV01 unit. The ``window`` label belongs to the rule. Missing values denote unavailable
     observations or dates outside the rule's windows.
     """
-    data = pd.read_parquet(path if path is not None else DATA_DIR / PANEL_FILE)
+    data = pd.read_parquet(path if path is not None else PANEL_FILE)
     if not set(PANEL_COLUMNS).issubset(data.columns):
         msg = "Parquet file is missing COMBO-1 panel columns"
         raise ValueError(msg)
@@ -148,3 +148,55 @@ def read_panel(path: Path | None = None) -> pd.DataFrame:
         msg = "COMBO-1 panel must contain unique (session_date, rule) rows"
         raise ValueError(msg)
     return data.loc[:, list(PANEL_COLUMNS)].astype({"n_trades": "Int64", "active": "boolean"})
+
+
+def shared_sessions(panel: pd.DataFrame, rules: Sequence[str], window: str) -> pd.DataFrame:
+    """Return complete session rows in the requested native window for every named rule.
+
+    Columns are (gross yield bp, desk-net yield bp, or activity) by rule. Observed flats
+    count as sessions, and unavailable P&L or activity in any rule drops the date.
+    """
+    if not rules or len(set(rules)) != len(rules):
+        msg = "the combination needs a nonempty list of unique rules"
+        raise ValueError(msg)
+    fields = ["gross_bp", "desk_net_bp", "active"]
+    rows = panel.loc[panel["window"].eq(window) & panel["rule"].isin(rules)]
+    # pivot raises if a session-rule key is duplicated.
+    wide = rows.pivot(index="session_date", columns="rule", values=fields)  # noqa: PD010
+    columns = pd.MultiIndex.from_product([fields, rules])
+    return wide.reindex(columns=columns).dropna()
+
+
+def equal_risk_weights(panel: pd.DataFrame, rules: Sequence[str]) -> pd.Series[float]:
+    """Fit unit-sum inverse-volatility weights on common development sessions, including flats.
+
+    Volatility is the sample standard deviation of daily desk-net yield bp per USD 3k DV01.
+    The returned weights apply unchanged to every later window.
+    """
+    development = shared_sessions(panel, rules, "development")
+    net = development.reindex(columns=["desk_net_bp"], level=0)
+    volatility = net.droplevel(0, axis=1).astype(float).std()
+    if volatility.empty or not (np.isfinite(volatility) & volatility.gt(0)).all():
+        msg = "each sleeve needs positive finite volatility on shared development sessions"
+        raise ValueError(msg)
+    inverse = 1.0 / volatility
+    return (inverse / inverse.sum()).rename("weight")
+
+
+def combine_pnl(panel: pd.DataFrame, weights: pd.Series[float], window: str) -> pd.DataFrame:
+    """Apply fixed weights to gross and desk-net yield bp on shared sessions in a window.
+
+    ``active`` means at least one sleeve has exposure during the session. An active-only
+    performance view can filter on this flag and use the same P&L and weights.
+    """
+    rows = shared_sessions(panel, weights.index.to_list(), window)
+    gross = rows.reindex(columns=["gross_bp"], level=0).droplevel(0, axis=1).astype(float)
+    net = rows.reindex(columns=["desk_net_bp"], level=0).droplevel(0, axis=1).astype(float)
+    active = rows.reindex(columns=["active"], level=0).astype(bool)
+    return pd.DataFrame(
+        {
+            "gross_bp": gross @ weights,
+            "desk_net_bp": net @ weights,
+            "active": active.any(axis=1),
+        }
+    )

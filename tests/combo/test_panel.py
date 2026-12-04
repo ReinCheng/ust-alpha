@@ -1,9 +1,18 @@
 from datetime import date
+from runpy import run_path
 
 import pandas as pd
 import pytest
 
-from ustalpha.combo.panel import align_trades, cme_sessions, desk_net_pnl, read_panel
+from ustalpha.combo.panel import (
+    align_trades,
+    cme_sessions,
+    combine_pnl,
+    desk_net_pnl,
+    equal_risk_weights,
+    read_panel,
+)
+from ustalpha.config import REPO_ROOT
 from ustalpha.eval.desk_cost import DeskCost
 
 
@@ -87,3 +96,51 @@ def test_reader_preserves_calendar_dates_and_nullable_fields(tmp_path):
     panel.assign(rule="same").to_parquet(path, index=False)
     with pytest.raises(ValueError, match="unique"):
         read_panel(path)
+
+
+def test_combination_fits_only_on_shared_development_and_keeps_fixed_weights():
+    d1, d2, d3, v1, v2, v3, v4 = pd.date_range("2022-01-03", periods=7).date
+    panel = pd.DataFrame(
+        [
+            (d1, "A", "development", 0.0, 0.0, False),
+            (d1, "B", "development", 0.0, 0.0, False),
+            (d2, "A", "development", 3.0, 2.0, True),
+            (d2, "B", "development", 2.0, 1.0, True),
+            (d3, "A", "development", -1.0, -2.0, True),
+            (d3, "B", "development", 0.0, -1.0, True),
+            (v1, "A", "validation", 7.0, 6.0, True),
+            (v1, "B", "validation", 0.0, 0.0, False),
+            (v2, "A", "validation", 0.0, 0.0, True),  # Open risk with no booked exit.
+            (v2, "B", "validation", 0.0, 0.0, False),
+            (v3, "A", "validation", 0.0, 0.0, False),
+            (v3, "B", "validation", 0.0, 0.0, False),
+            (v4, "A", "validation", 4.0, 3.0, True),
+            (v4, "B", "holdout", 0.0, 0.0, False),
+        ],
+        columns=["session_date", "rule", "window", "gross_bp", "desk_net_bp", "active"],
+    )
+    weights = equal_risk_weights(panel, ("A", "B"))
+    assert weights.to_dict() == pytest.approx({"A": 1 / 3, "B": 2 / 3})
+    perturbed = panel.assign(
+        desk_net_bp=panel["desk_net_bp"].where(panel["window"] == "development", 999)
+    )
+    pd.testing.assert_series_equal(equal_risk_weights(perturbed, ("A", "B")), weights)
+
+    validation = combine_pnl(panel, weights, "validation")
+    assert validation.index.to_list() == [v1, v2, v3]
+    assert validation["gross_bp"].to_list() == pytest.approx([7 / 3, 0.0, 0.0])
+    assert validation["desk_net_bp"].to_list() == pytest.approx([2.0, 0.0, 0.0])
+    assert validation.loc[validation["active"]].index.to_list() == [v1, v2]
+    assert combine_pnl(panel, weights, "holdout").empty
+
+
+def test_reconciliation_requires_every_published_field_and_matching_values():
+    path = REPO_ROOT / "scripts" / "build_combo1_panel.py"
+    reconcile = run_path(str(path))["_reconcile"]
+    published = {"n_days": 10, "net_bp": 0.1}
+
+    reconcile("holdout", {"n_days": 10, "net_bp": 0.1 + 1e-14}, published)
+    with pytest.raises(ValueError, match=r"holdout.*missing \['net_bp'\]"):
+        reconcile("holdout", {"n_days": 10}, published)
+    with pytest.raises(ValueError, match=r"holdout\.n_days: replay 9 differs from published 10"):
+        reconcile("holdout", {"n_days": 9, "net_bp": 0.1}, published)
