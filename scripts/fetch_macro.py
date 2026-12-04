@@ -9,7 +9,9 @@ Usage: uv run --locked python scripts/fetch_macro.py
 - ``sofr.csv``: secured overnight financing rate (NY Fed via FRED ``SOFR``, percent, daily);
 - ``rrp.csv``: overnight reverse repo (FRED ``RRPONTSYD``, USD bn, daily);
 - ``core_cpi.csv``: CPI less food and energy (BLS via FRED ``CPILFESL``, index, monthly, seasonally
-  adjusted, LATEST vintage: a month's value is published about mid next month).
+  adjusted, LATEST vintage: a month's value is published about mid next month);
+- ``vix.csv``: CBOE VIX close (FRED ``VIXCLS``, index points, daily; the close is after 16:00 New
+  York, so it is usable from the next session).
 Columns: ``date`` (observation date) and the series value; each file carries its source URL in the
 header comment. Standard library only; no API key (FRED's public CSV endpoint). Kept out of the
 repository so that study workspaces see these series only through a study extract that stops
@@ -36,6 +38,7 @@ SERIES = {
     "sofr": "SOFR",
     "rrp": "RRPONTSYD",
     "core_cpi": "CPILFESL",
+    "vix": "VIXCLS",
 }
 URL = "https://fred.stlouisfed.org/graph/fredgraph.csv?id={}"
 

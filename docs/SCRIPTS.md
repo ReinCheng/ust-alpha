@@ -18,6 +18,7 @@ defines the Databento waves.
 | [fetch_calendars.py](../scripts/fetch_calendars.py) | Refresh the Treasury auction and FOMC calendars in `configs/calendars/`. |
 | [fetch_macro.py](../scripts/fetch_macro.py) | Fetch FRED series used by study extracts into `data/macro/`. |
 | [fetch_cftc_cot.py](../scripts/fetch_cftc_cot.py) | Fetch CFTC legacy Commitments of Traders open interest (futures only) into `data/cftc/` (COI-1). |
+| [fetch_epu.py](../scripts/fetch_epu.py) | Fetch the Baker-Bloom-Davis US policy uncertainty indices (categorical monthly, daily news) into `data/epu/`, keeping each raw vintage (POL-1). |
 | [fetch_gsw_curve.py](../scripts/fetch_gsw_curve.py) | Refresh the Fed nominal Treasury curve CSV and download metadata in `data/curves/`. |
 | [build_combo1_panel.py](../scripts/build_combo1_panel.py) | Build the COMBO-1 daily P&L panel of surviving rules (gross and desk net at USD 3k DV01) into `$USTALPHA_DATA_DIR/combo1/`. |
 | [intake_worker.py](../scripts/intake_worker.py) | Copy a worker's `research/signals/<ID>/<agent>/` folder from its worktree: lists out-of-scope edits, refuses data files, strips option values (`*iv_ann`, `*variance_ann`, plus `--strip-key`), runs the secret scan. `--dry-run` first. |
@@ -46,6 +47,7 @@ tables. CRV-1 reads the SEAS-1 extract and REF-1 reads the SEAS-2 extract.
 | CARRY-1 | [study_extract_carry1.py](../scripts/study_extract_carry1.py) |
 | CYCLE-1 | [study_extract_cycle1.py](../scripts/study_extract_cycle1.py) (the CARRY-1 extract plus core CPI) |
 | INTL-1 | [study_extract_intl1.py](../scripts/study_extract_intl1.py) (the CARRY-1 extract plus Bund, Gilt, JGB 10-year yields and GDP from [fetch_intl_yields.py](../scripts/fetch_intl_yields.py)) |
+| POL-1 | [study_extract_pol1.py](../scripts/study_extract_pol1.py) (the CARRY-1 extract plus policy uncertainty from [fetch_epu.py](../scripts/fetch_epu.py) and the VIX) |
 
 ## Ideas, notebooks and website
 

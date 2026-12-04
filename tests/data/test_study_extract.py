@@ -19,6 +19,7 @@ from ustalpha.studies import (
     hlw1,
     intl1,
     inv1,
+    pol1,
     reb1,
     stir1,
     tsm1,
@@ -98,6 +99,12 @@ def test_cycle1_has_its_own_extract() -> None:
     assert cycle1.NAME == "cycle1"
     assert cycle1.ROOTS == carry1.ROOTS
     assert cycle1.study_dir() != carry1.study_dir()
+
+
+def test_pol1_has_its_own_extract() -> None:
+    assert pol1.NAME == "pol1"
+    assert pol1.ROOTS == carry1.ROOTS
+    assert pol1.study_dir() != carry1.study_dir()
 
 
 def test_intl1_refuses_unknown_series() -> None:

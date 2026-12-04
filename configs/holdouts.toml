@@ -226,3 +226,12 @@ holdout = ["2023-01-01", "2026-11-20"]       # L1: declared, not run; CARRY-1 ex
 # Family cross_asset.equity_volatility_volume; footprint ZF month-end 15:00 marks, ES/MES volume.
 # REB-1 and XA-1 read ES front bars before 2023; XMOM-1 used ES returns before 2023-03 (its holdout
 # reads ES from 2023-03). No equity volume statistic was ever computed.
+
+[pol1]
+declared = "2026-12-04"
+development = ["2010-06-07", "2018-12-31"]   # month-end decisions; 2010-2014 inside Leippold-Matthys's sample
+validation = ["2019-01-01", "2022-12-31"]
+holdout = ["2023-01-01", "2026-11-20"]       # L1: declared, not run; CARRY-1 extract plus EPU and VIX
+# Family macro_policy.policy_uncertainty_curve; footprint ZT and ZN month-end 15:00 marks, EPU.
+# EOM-1's holdout read month-end ZN prices; HLW-1 and CARRY-1 read ZT-ZN curve marks before 2023 for
+# other signals. No uncertainty-conditioned statistic was ever computed.
