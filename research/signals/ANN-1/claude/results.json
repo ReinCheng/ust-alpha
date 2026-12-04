@@ -1,0 +1,1503 @@
+{
+ "study": "ANN-1",
+ "researcher": "claude",
+ "round": 1,
+ "run_id": "claude-r1-20261204",
+ "code_sha256": "d0edf968a16f03557a47653de44b08f467a70caa6a6f115289645e81b80f009d",
+ "cost_id": "desk-v1",
+ "stress_cost_id": "tick-v1",
+ "units": "per event: yield bp per unit DV01 (x 3,000 = USD at USD 3k DV01); net = gross - two desk-v1 orders at USD 3k DV01",
+ "h1": {
+  "development": {
+   "events": 265,
+   "mean_gross_bp": 0.49604239676760326,
+   "nw_t_gross": 1.4645605518524907,
+   "mean_net_bp": 0.4417023967676033,
+   "nw_t_net": 1.304122208464376,
+   "nw_lag": 4,
+   "median_net_bp": 0.3449309312794848,
+   "sd_net_bp": 5.474184469456727,
+   "hit_rate_net": 0.5245283018867924,
+   "sharpe_annual_daily_net": 0.4482148212586103,
+   "trading_days_in_window": 2159,
+   "mean_net_stress_bp": 0.26851582265172175,
+   "nw_t_net_stress": 0.7932009741878702,
+   "usd_per_event_3k": 1325.1071903028098,
+   "events_per_year": 30.923722044728432,
+   "usd_per_year_3k": 40977.24643239516,
+   "best_bp": 15.942193409468755,
+   "best_date": "2011-07-08",
+   "worst_bp": -19.89560984126977,
+   "worst_date": "2013-07-05",
+   "mean_without_best_bp": 0.38298841565888686,
+   "mean_without_worst_bp": 0.5187376703965327,
+   "loyo_nw_t_min": 0.6127972530619372,
+   "loyo_nw_t_max": 1.9411852559985099,
+   "loyo_nw_t": {
+    "2010": 1.4375219027274326,
+    "2011": 0.6127972530619372,
+    "2012": 1.9411852559985099,
+    "2013": 1.3621358440710993,
+    "2014": 0.7085901529750691,
+    "2015": 0.9272926944846934,
+    "2016": 1.3709191117373773,
+    "2017": 1.3261833802509975,
+    "2018": 1.447056229189295
+   },
+   "by_year": {
+    "2010": {
+     "events": 16,
+     "mean_gross_bp": -0.35098183231575586,
+     "mean_net_bp": -0.4053218323157557,
+     "nw_t_net": -0.2820664421124786,
+     "hit_rate_net": 0.5,
+     "usd_3k": -19455.447951156275
+    },
+    "2011": {
+     "events": 34,
+     "mean_gross_bp": 2.0035374558745938,
+     "mean_net_bp": 1.9491974558745937,
+     "nw_t_net": 2.0847602793814435,
+     "hit_rate_net": 0.5882352941176471,
+     "usd_3k": 198818.14049920856
+    },
+    "2012": {
+     "events": 31,
+     "mean_gross_bp": -1.13828637415494,
+     "mean_net_bp": -1.1926263741549397,
+     "nw_t_net": -1.0547535262328598,
+     "hit_rate_net": 0.3548387096774194,
+     "usd_3k": -110914.25279640939
+    },
+    "2013": {
+     "events": 31,
+     "mean_gross_bp": 0.05616019317804254,
+     "mean_net_bp": 0.0018201931780426992,
+     "nw_t_net": 0.0020015932473616146,
+     "hit_rate_net": 0.5483870967741935,
+     "usd_3k": 169.27796555797104
+    },
+    "2014": {
+     "events": 30,
+     "mean_gross_bp": 1.9342412832225166,
+     "mean_net_bp": 1.8799012832225168,
+     "nw_t_net": 2.500999174040775,
+     "hit_rate_net": 0.5666666666666667,
+     "usd_3k": 169191.1154900265
+    },
+    "2015": {
+     "events": 31,
+     "mean_gross_bp": 1.3824880802659596,
+     "mean_net_bp": 1.3281480802659598,
+     "nw_t_net": 1.1815276141423305,
+     "hit_rate_net": 0.6451612903225806,
+     "usd_3k": 123517.77146473425
+    },
+    "2016": {
+     "events": 30,
+     "mean_gross_bp": 0.13712466425664926,
+     "mean_net_bp": 0.08278466425664938,
+     "nw_t_net": 0.09245507280153843,
+     "hit_rate_net": 0.5,
+     "usd_3k": 7450.619783098444
+    },
+    "2017": {
+     "events": 29,
+     "mean_gross_bp": 0.13671622921079338,
+     "mean_net_bp": 0.08237622921079349,
+     "nw_t_net": 0.10116259798214967,
+     "hit_rate_net": 0.4827586206896552,
+     "usd_3k": 7166.731941339034
+    },
+    "2018": {
+     "events": 33,
+     "mean_gross_bp": -0.19606960571873144,
+     "mean_net_bp": -0.25040960571873144,
+     "nw_t_net": -0.3701877336345929,
+     "hit_rate_net": 0.5151515151515151,
+     "usd_3k": -24790.550966154413
+    }
+   },
+   "by_series": {
+    "NFP": {
+     "events": 96,
+     "mean_gross_bp": -0.011998072377390404,
+     "mean_net_bp": -0.06633807237739024,
+     "nw_t_net": -0.1107720869947335,
+     "hit_rate_net": 0.5
+    },
+    "CPI": {
+     "events": 80,
+     "mean_gross_bp": 0.5607028039175017,
+     "mean_net_bp": 0.5063628039175018,
+     "nw_t_net": 0.8991692212306377,
+     "hit_rate_net": 0.5
+    },
+    "PPI": {
+     "events": 89,
+     "mean_gross_bp": 0.9859193907667888,
+     "mean_net_bp": 0.931579390766789,
+     "nw_t_net": 1.6803910655248464,
+     "hit_rate_net": 0.5730337078651685
+    }
+   },
+   "accounting": {
+    "release_days": 308,
+    "traded": 265,
+    "excluded_by_rule": 39,
+    "excluded_fomc_3a": 38,
+    "excluded_eom_3b": 3,
+    "excluded_both": 2,
+    "data_drops": 4,
+    "data_drop_list": [
+     {
+      "date": "2012-04-06",
+      "series": "empsit",
+      "reason": "no ZN 15:00 mark on the release day (no bar 14:00-14:59)"
+     },
+     {
+      "date": "2014-10-03",
+      "series": "empsit",
+      "reason": "release day is not a CME session in the extract"
+     },
+     {
+      "date": "2015-04-03",
+      "series": "empsit",
+      "reason": "no ZN 15:00 mark on the release day (no bar 14:00-14:59)"
+     },
+     {
+      "date": "2017-04-14",
+      "series": "cpi",
+      "reason": "release day is not a CME session in the extract"
+     }
+    ],
+    "identity": "308 = 265 traded + 39 excluded + 4 drops"
+   }
+  },
+  "validation": {
+   "events": 163,
+   "mean_gross_bp": 0.21459005802952238,
+   "nw_t_gross": 0.4012451439299179,
+   "mean_net_bp": 0.16025005802952244,
+   "nw_t_net": 0.29963903355665883,
+   "nw_lag": 4,
+   "median_net_bp": 0.7046804840653258,
+   "sd_net_bp": 7.570846748810672,
+   "hit_rate_net": 0.5398773006134969,
+   "sharpe_annual_daily_net": 0.12129934928526026,
+   "trading_days_in_window": 1257,
+   "mean_net_stress_bp": -0.01580086626774591,
+   "nw_t_net_stress": -0.029573000938508974,
+   "usd_per_event_3k": 480.75017408856735,
+   "events_per_year": 32.64021381578947,
+   "usd_per_year_3k": 15691.78847422885,
+   "best_bp": 31.417437683362355,
+   "best_date": "2022-11-10",
+   "worst_bp": -18.129202795359696,
+   "worst_date": "2022-08-05",
+   "mean_without_best_bp": -0.03269554459598889,
+   "mean_without_worst_bp": 0.27314791514920905,
+   "loyo_nw_t_min": -0.36326350953003517,
+   "loyo_nw_t_max": 0.8407578740967532,
+   "loyo_nw_t": {
+    "2019": 0.6561408828972821,
+    "2020": 0.06409650239634808,
+    "2021": 0.1427128976345651,
+    "2022": 0.8407578740967532,
+    "2023": -0.36326350953003517
+   },
+   "by_year": {
+    "2019": {
+     "events": 34,
+     "mean_gross_bp": -0.7854991526633547,
+     "mean_net_bp": -0.8398391526633544,
+     "nw_t_net": -1.3467351406737098,
+     "hit_rate_net": 0.5588235294117647,
+     "usd_3k": -85663.59357166216
+    },
+    "2020": {
+     "events": 32,
+     "mean_gross_bp": 0.7045373911949464,
+     "mean_net_bp": 0.6501973911949465,
+     "nw_t_net": 0.8154853199903213,
+     "hit_rate_net": 0.59375,
+     "usd_3k": 62418.94955471486
+    },
+    "2021": {
+     "events": 33,
+     "mean_gross_bp": 0.4800607017036962,
+     "mean_net_bp": 0.42572070170369625,
+     "nw_t_net": 0.6903837323326872,
+     "hit_rate_net": 0.5454545454545454,
+     "usd_3k": 42146.349468665925
+    },
+    "2022": {
+     "events": 33,
+     "mean_gross_bp": -0.8870827217733849,
+     "mean_net_bp": -0.9414227217733845,
+     "nw_t_net": -0.6095612367181782,
+     "hit_rate_net": 0.48484848484848486,
+     "usd_3k": -93200.84945556507
+    },
+    "2023": {
+     "events": 31,
+     "mean_gross_bp": 1.6958606707557309,
+     "mean_net_bp": 1.6415206707557315,
+     "nw_t_net": 0.9574210391604009,
+     "hit_rate_net": 0.5161290322580645,
+     "usd_3k": 152661.42238028304
+    }
+   },
+   "by_series": {
+    "NFP": {
+     "events": 57,
+     "mean_gross_bp": -0.7963970457964199,
+     "mean_net_bp": -0.8507370457964196,
+     "nw_t_net": -0.980536851816125,
+     "hit_rate_net": 0.45614035087719296
+    },
+    "CPI": {
+     "events": 54,
+     "mean_gross_bp": 0.7918744196264927,
+     "mean_net_bp": 0.7375344196264932,
+     "nw_t_net": 0.859345867320683,
+     "hit_rate_net": 0.6111111111111112
+    },
+    "PPI": {
+     "events": 52,
+     "mean_gross_bp": 0.7232998540264897,
+     "mean_net_bp": 0.6689598540264898,
+     "nw_t_net": 1.0151358708194385,
+     "hit_rate_net": 0.5576923076923077
+    }
+   },
+   "accounting": {
+    "release_days": 180,
+    "traded": 163,
+    "excluded_by_rule": 14,
+    "excluded_fomc_3a": 14,
+    "excluded_eom_3b": 0,
+    "excluded_both": 0,
+    "data_drops": 3,
+    "data_drop_list": [
+     {
+      "date": "2020-04-10",
+      "series": "cpi",
+      "reason": "release day is not a CME session in the extract"
+     },
+     {
+      "date": "2021-04-02",
+      "series": "empsit",
+      "reason": "no ZN 15:00 mark on the release day (no bar 14:00-14:59)"
+     },
+     {
+      "date": "2023-04-07",
+      "series": "empsit",
+      "reason": "no ZN 15:00 mark on the release day (no bar 14:00-14:59)"
+     }
+    ],
+    "identity": "180 = 163 traded + 14 excluded + 3 drops"
+   }
+  }
+ },
+ "benchmark_nonrelease": {
+  "development": {
+   "sessions": 1261,
+   "mean_gross_bp": -0.13670315232426605,
+   "mean_net_bp": -0.19104315232426594,
+   "nw_t_net": -1.4739459042343812,
+   "sd_net_bp": 4.607071334056735,
+   "hit_rate_net": 0.5035685963521015,
+   "by_year_mean_net_bp": {
+    "2010": -1.3088727928319865,
+    "2011": -0.06691281557068765,
+    "2012": 0.4314028467729149,
+    "2013": -0.36863295643181343,
+    "2014": 0.1427288630129621,
+    "2015": -0.49292028510340063,
+    "2016": -0.3243108576613747,
+    "2017": 0.08817891714288799,
+    "2018": -0.3075964805658591
+   }
+  },
+  "validation": {
+   "sessions": 735,
+   "mean_gross_bp": -0.33175536562548485,
+   "mean_net_bp": -0.38609536562548474,
+   "nw_t_net": -1.8610233843244688,
+   "sd_net_bp": 5.886072834522901,
+   "hit_rate_net": 0.4639455782312925,
+   "by_year_mean_net_bp": {
+    "2019": 0.24507006869842796,
+    "2020": 0.1399571558646725,
+    "2021": -0.4429417473955826,
+    "2022": -1.0938252431372355,
+    "2023": -0.8136401631413197
+   }
+  }
+ },
+ "release_minus_nonrelease": {
+  "development": {
+   "release_minus_nonrelease_bp": 0.6327455490918692,
+   "welch_t": 1.7555022849397515,
+   "welch_p_two_sided": 0.08005620009198605,
+   "sd_release_bp": 5.474184469456727,
+   "sd_nonrelease_bp": 4.607071334056735
+  },
+  "validation": {
+   "release_minus_nonrelease_bp": 0.5463454236550072,
+   "welch_t": 0.865168708495726,
+   "welch_p_two_sided": 0.38794523737634423,
+   "sd_release_bp": 7.570846748810672,
+   "sd_nonrelease_bp": 5.886072834522901
+  }
+ },
+ "secondary_development": {
+  "S1_nfp": {
+   "events": 96,
+   "mean_gross_bp": -0.011998072377390404,
+   "nw_t_gross": -0.02003452119616268,
+   "mean_net_bp": -0.06633807237739024,
+   "nw_t_net": -0.1107720869947335,
+   "nw_lag": 3,
+   "median_net_bp": 0.049269764184093526,
+   "sd_net_bp": 6.884535035136866,
+   "hit_rate_net": 0.5,
+   "sharpe_annual_daily_net": -0.03241541191941298,
+   "trading_days_in_window": 2159,
+   "mean_net_stress_bp": -0.23990084707002438,
+   "nw_t_net_stress": -0.4007038912849436,
+   "usd_per_event_3k": -199.01421713217073,
+   "events_per_year": 11.202555910543131,
+   "usd_per_year_3k": -2229.4678944161133,
+   "best_bp": 15.942193409468755,
+   "best_date": "2011-07-08",
+   "worst_bp": -19.89560984126977,
+   "worst_date": "2013-07-05",
+   "mean_without_best_bp": -0.23484893008103394,
+   "mean_without_worst_bp": 0.14239110413726655,
+   "loyo_nw_t_min": -1.0355218455683217,
+   "loyo_nw_t_max": 0.4149038737664862,
+   "loyo_nw_t": {
+    "2010": 0.06744388922690152,
+    "2011": -1.0355218455683217,
+    "2012": -0.05926385187004608,
+    "2013": 0.4149038737664862,
+    "2014": -0.5654480813780898,
+    "2015": 0.0718834191556366,
+    "2016": -0.2791207863955135,
+    "2017": 0.11186260456014674,
+    "2018": 0.2764919950643037
+   },
+   "by_year": {
+    "2010": {
+     "events": 5,
+     "mean_gross_bp": -1.9816042398458122,
+     "mean_net_bp": -2.0359442398458123,
+     "nw_t_net": NaN,
+     "hit_rate_net": 0.4,
+     "usd_3k": -30539.16359768718
+    },
+    "2011": {
+     "events": 11,
+     "mean_gross_bp": 4.059082560590059,
+     "mean_net_bp": 4.004742560590059,
+     "nw_t_net": 2.4093368940869713,
+     "hit_rate_net": 0.7272727272727273,
+     "usd_3k": 132156.50449947195
+    },
+    "2012": {
+     "events": 10,
+     "mean_gross_bp": -0.2538091480278279,
+     "mean_net_bp": -0.3081491480278278,
+     "nw_t_net": -0.1941186698697772,
+     "hit_rate_net": 0.5,
+     "usd_3k": -9244.474440834834
+    },
+    "2013": {
+     "events": 12,
+     "mean_gross_bp": -2.2016020439572945,
+     "mean_net_bp": -2.2559420439572944,
+     "nw_t_net": -0.8736809251105448,
+     "hit_rate_net": 0.3333333333333333,
+     "usd_3k": -81213.9135824626
+    },
+    "2014": {
+     "events": 11,
+     "mean_gross_bp": 2.3164598834877874,
+     "mean_net_bp": 2.2621198834877876,
+     "nw_t_net": 1.650854832814338,
+     "hit_rate_net": 0.5454545454545454,
+     "usd_3k": 74649.956155097
+    },
+    "2015": {
+     "events": 11,
+     "mean_gross_bp": -0.8560454599698922,
+     "mean_net_bp": -0.9103854599698921,
+     "nw_t_net": -0.4098039953944658,
+     "hit_rate_net": 0.6363636363636364,
+     "usd_3k": -30042.72017900644
+    },
+    "2016": {
+     "events": 12,
+     "mean_gross_bp": 0.8415310793144313,
+     "mean_net_bp": 0.7871910793144314,
+     "nw_t_net": 0.5599723017168906,
+     "hit_rate_net": 0.5833333333333334,
+     "usd_3k": 28338.878855319534
+    },
+    "2017": {
+     "events": 12,
+     "mean_gross_bp": -1.0024743142218702,
+     "mean_net_bp": -1.0568143142218702,
+     "nw_t_net": -1.4305436370680014,
+     "hit_rate_net": 0.3333333333333333,
+     "usd_3k": -38045.315311987324
+    },
+    "2018": {
+     "events": 12,
+     "mean_gross_bp": -1.755802145627735,
+     "mean_net_bp": -1.810142145627735,
+     "nw_t_net": -2.046884510785469,
+     "hit_rate_net": 0.4166666666666667,
+     "usd_3k": -65165.11724259846
+    }
+   },
+   "by_series": {
+    "NFP": {
+     "events": 96,
+     "mean_gross_bp": -0.011998072377390404,
+     "mean_net_bp": -0.06633807237739024,
+     "nw_t_net": -0.1107720869947335,
+     "hit_rate_net": 0.5
+    },
+    "CPI": {
+     "events": 0,
+     "mean_gross_bp": NaN,
+     "mean_net_bp": NaN,
+     "nw_t_net": NaN,
+     "hit_rate_net": NaN
+    },
+    "PPI": {
+     "events": 0,
+     "mean_gross_bp": NaN,
+     "mean_net_bp": NaN,
+     "nw_t_net": NaN,
+     "hit_rate_net": NaN
+    }
+   },
+   "accounting": {
+    "release_days": 102,
+    "traded": 96,
+    "excluded_by_rule": 3,
+    "excluded_fomc_3a": 3,
+    "excluded_eom_3b": 0,
+    "excluded_both": 0,
+    "data_drops": 3,
+    "data_drop_list": [
+     {
+      "date": "2012-04-06",
+      "series": "empsit",
+      "reason": "no ZN 15:00 mark on the release day (no bar 14:00-14:59)"
+     },
+     {
+      "date": "2014-10-03",
+      "series": "empsit",
+      "reason": "release day is not a CME session in the extract"
+     },
+     {
+      "date": "2015-04-03",
+      "series": "empsit",
+      "reason": "no ZN 15:00 mark on the release day (no bar 14:00-14:59)"
+     }
+    ],
+    "identity": "102 = 96 traded + 3 excluded + 3 drops"
+   },
+   "p_one_sided": 0.5441014597735672,
+   "holm_p": 0.9193803585017792,
+   "pass_holm_5pct": false
+  },
+  "S2_cpi": {
+   "events": 80,
+   "mean_gross_bp": 0.5607028039175017,
+   "nw_t_gross": 0.9956629903299049,
+   "mean_net_bp": 0.5063628039175018,
+   "nw_t_net": 0.8991692212306377,
+   "nw_lag": 3,
+   "median_net_bp": 0.04190676129645182,
+   "sd_net_bp": 4.60900339615443,
+   "hit_rate_net": 0.5,
+   "sharpe_annual_daily_net": 0.3357868397889366,
+   "trading_days_in_window": 2159,
+   "mean_net_stress_bp": 0.33349125281030767,
+   "nw_t_net_stress": 0.5929782356146666,
+   "usd_per_event_3k": 1519.0884117525054,
+   "events_per_year": 9.335463258785943,
+   "usd_per_year_3k": 14181.394054763006,
+   "best_bp": 14.925932600474004,
+   "best_date": "2011-06-15",
+   "worst_bp": -8.868127222878174,
+   "worst_date": "2018-02-14",
+   "mean_without_best_bp": 0.3238366039610902,
+   "mean_without_worst_bp": 0.6250272346364343,
+   "loyo_nw_t_min": 0.07685852924269782,
+   "loyo_nw_t_max": 1.5542597687657738,
+   "loyo_nw_t": {
+    "2010": 0.7401241963874944,
+    "2011": 0.07685852924269782,
+    "2012": 1.5542597687657738,
+    "2013": 0.7458923731441749,
+    "2014": 0.8055457690450032,
+    "2015": 0.9723573415358183,
+    "2016": 1.2251078184961404,
+    "2017": 0.6703802437312483,
+    "2018": 0.7415697939294144
+   },
+   "by_year": {
+    "2010": {
+     "events": 5,
+     "mean_gross_bp": 1.8101882997200225,
+     "mean_net_bp": 1.7558482997200227,
+     "nw_t_net": NaN,
+     "hit_rate_net": 0.6,
+     "usd_3k": 26337.72449580034
+    },
+    "2011": {
+     "events": 12,
+     "mean_gross_bp": 3.188946438228362,
+     "mean_net_bp": 3.1346064382283623,
+     "nw_t_net": 1.7912248678851617,
+     "hit_rate_net": 0.75,
+     "usd_3k": 112845.83177622105
+    },
+    "2012": {
+     "events": 11,
+     "mean_gross_bp": -2.122758376667053,
+     "mean_net_bp": -2.177098376667053,
+     "nw_t_net": -2.0865651320627614,
+     "hit_rate_net": 0.18181818181818182,
+     "usd_3k": -71844.24643001275
+    },
+    "2013": {
+     "events": 8,
+     "mean_gross_bp": 1.0770230241983882,
+     "mean_net_bp": 1.0226830241983884,
+     "nw_t_net": NaN,
+     "hit_rate_net": 0.625,
+     "usd_3k": 24544.392580761323
+    },
+    "2014": {
+     "events": 8,
+     "mean_gross_bp": 0.5303416805939564,
+     "mean_net_bp": 0.47600168059395653,
+     "nw_t_net": NaN,
+     "hit_rate_net": 0.5,
+     "usd_3k": 11424.040334254956
+    },
+    "2015": {
+     "events": 8,
+     "mean_gross_bp": -0.27111765749352656,
+     "mean_net_bp": -0.3254576574935264,
+     "nw_t_net": NaN,
+     "hit_rate_net": 0.5,
+     "usd_3k": -7810.983779844633
+    },
+    "2016": {
+     "events": 9,
+     "mean_gross_bp": -1.1929932052320569,
+     "mean_net_bp": -1.2473332052320567,
+     "nw_t_net": NaN,
+     "hit_rate_net": 0.2222222222222222,
+     "usd_3k": -33677.99654126553
+    },
+    "2017": {
+     "events": 8,
+     "mean_gross_bp": 1.4071388554525177,
+     "mean_net_bp": 1.3527988554525179,
+     "nw_t_net": NaN,
+     "hit_rate_net": 0.625,
+     "usd_3k": 32467.17253086043
+    },
+    "2018": {
+     "events": 11,
+     "mean_gross_bp": 0.8798290294977348,
+     "mean_net_bp": 0.8254890294977347,
+     "nw_t_net": 0.5426200582161882,
+     "hit_rate_net": 0.5454545454545454,
+     "usd_3k": 27241.137973425248
+    }
+   },
+   "by_series": {
+    "NFP": {
+     "events": 0,
+     "mean_gross_bp": NaN,
+     "mean_net_bp": NaN,
+     "nw_t_net": NaN,
+     "hit_rate_net": NaN
+    },
+    "CPI": {
+     "events": 80,
+     "mean_gross_bp": 0.5607028039175017,
+     "mean_net_bp": 0.5063628039175018,
+     "nw_t_net": 0.8991692212306377,
+     "hit_rate_net": 0.5
+    },
+    "PPI": {
+     "events": 0,
+     "mean_gross_bp": NaN,
+     "mean_net_bp": NaN,
+     "nw_t_net": NaN,
+     "hit_rate_net": NaN
+    }
+   },
+   "accounting": {
+    "release_days": 103,
+    "traded": 80,
+    "excluded_by_rule": 22,
+    "excluded_fomc_3a": 21,
+    "excluded_eom_3b": 2,
+    "excluded_both": 1,
+    "data_drops": 1,
+    "data_drop_list": [
+     {
+      "date": "2017-04-14",
+      "series": "cpi",
+      "reason": "release day is not a CME session in the extract"
+     }
+    ],
+    "identity": "103 = 80 traded + 22 excluded + 1 drops"
+   },
+   "p_one_sided": 0.18428126596099714,
+   "holm_p": 0.7676654401164684,
+   "pass_holm_5pct": false
+  },
+  "S3_zf": {
+   "events": 265,
+   "mean_gross_bp": 0.49426282417735895,
+   "nw_t_gross": 1.6085356053770752,
+   "mean_net_bp": 0.4546028241773589,
+   "nw_t_net": 1.4794655661415066,
+   "nw_lag": 4,
+   "median_net_bp": 0.1135450496385417,
+   "sd_net_bp": 5.287453536449288,
+   "hit_rate_net": 0.5018867924528302,
+   "sharpe_annual_daily_net": 0.47741263456660726,
+   "trading_days_in_window": 2159,
+   "mean_net_stress_bp": 0.2840156901466497,
+   "nw_t_net_stress": 0.9245082430525436,
+   "usd_per_event_3k": 1363.8084725320768,
+   "events_per_year": 30.923722044728432,
+   "usd_per_year_3k": 42174.034126827595,
+   "best_bp": 18.015351863580868,
+   "best_date": "2011-07-08",
+   "worst_bp": -17.388039109397223,
+   "worst_date": "2015-02-06",
+   "mean_without_best_bp": 0.3880848353917395,
+   "mean_without_worst_bp": 0.5221885890772625,
+   "loyo_nw_t_min": 0.7933370322211664,
+   "loyo_nw_t_max": 1.863533683678955,
+   "loyo_nw_t": {
+    "2010": 1.4002388548402025,
+    "2011": 0.7933370322211664,
+    "2012": 1.863533683678955,
+    "2013": 1.468253019566918,
+    "2014": 1.007860887694921,
+    "2015": 1.1521504458713125,
+    "2016": 1.650789672244446,
+    "2017": 1.5944380681942882,
+    "2018": 1.6658647349022015
+   },
+   "by_year": {
+    "2010": {
+     "events": 16,
+     "mean_gross_bp": 0.7937082531883632,
+     "mean_net_bp": 0.7540482531883635,
+     "nw_t_net": 0.5473082680098406,
+     "hit_rate_net": 0.5625,
+     "usd_3k": 36194.31615304145
+    },
+    "2011": {
+     "events": 34,
+     "mean_gross_bp": 1.8758748046548384,
+     "mean_net_bp": 1.8362148046548388,
+     "nw_t_net": 2.0131080198055415,
+     "hit_rate_net": 0.5588235294117647,
+     "usd_3k": 187293.91007479353
+    },
+    "2012": {
+     "events": 31,
+     "mean_gross_bp": -0.6953531795603172,
+     "mean_net_bp": -0.7350131795603173,
+     "nw_t_net": -1.0438261139416636,
+     "hit_rate_net": 0.3870967741935484,
+     "usd_3k": -68356.2256991095
+    },
+    "2013": {
+     "events": 31,
+     "mean_gross_bp": 0.1836153075082694,
+     "mean_net_bp": 0.1439553075082695,
+     "nw_t_net": 0.21052616346880668,
+     "hit_rate_net": 0.5483870967741935,
+     "usd_3k": 13387.843598269063
+    },
+    "2014": {
+     "events": 30,
+     "mean_gross_bp": 1.4763816403591639,
+     "mean_net_bp": 1.4367216403591636,
+     "nw_t_net": 1.643733358627441,
+     "hit_rate_net": 0.5333333333333333,
+     "usd_3k": 129304.94763232472
+    },
+    "2015": {
+     "events": 31,
+     "mean_gross_bp": 1.2225618694425688,
+     "mean_net_bp": 1.1829018694425688,
+     "nw_t_net": 1.0380564975679352,
+     "hit_rate_net": 0.5806451612903226,
+     "usd_3k": 110009.8738581589
+    },
+    "2016": {
+     "events": 30,
+     "mean_gross_bp": -0.028018633147538097,
+     "mean_net_bp": -0.06767863314753804,
+     "nw_t_net": -0.07298161800002687,
+     "hit_rate_net": 0.4,
+     "usd_3k": -6091.0769832784235
+    },
+    "2017": {
+     "events": 29,
+     "mean_gross_bp": -0.08709679514744417,
+     "mean_net_bp": -0.1267567951474442,
+     "nw_t_net": -0.15669578929818,
+     "hit_rate_net": 0.4827586206896552,
+     "usd_3k": -11027.841177827646
+    },
+    "2018": {
+     "events": 33,
+     "mean_gross_bp": -0.25636527510476576,
+     "mean_net_bp": -0.2960252751047657,
+     "nw_t_net": -0.4646061577565295,
+     "hit_rate_net": 0.48484848484848486,
+     "usd_3k": -29306.5022353718
+    }
+   },
+   "by_series": {
+    "NFP": {
+     "events": 96,
+     "mean_gross_bp": 0.060551006889707826,
+     "mean_net_bp": 0.020891006889707835,
+     "nw_t_net": 0.03650281846029329,
+     "hit_rate_net": 0.4895833333333333
+    },
+    "CPI": {
+     "events": 80,
+     "mean_gross_bp": 0.4936965791818334,
+     "mean_net_bp": 0.4540365791818335,
+     "nw_t_net": 0.8778420061463317,
+     "hit_rate_net": 0.4875
+    },
+    "PPI": {
+     "events": 89,
+     "mean_gross_bp": 0.9625957911352973,
+     "mean_net_bp": 0.9229357911352976,
+     "nw_t_net": 1.6805794802176774,
+     "hit_rate_net": 0.5280898876404494
+    }
+   },
+   "accounting": {
+    "release_days": 308,
+    "traded": 265,
+    "excluded_by_rule": 39,
+    "excluded_fomc_3a": 38,
+    "excluded_eom_3b": 3,
+    "excluded_both": 2,
+    "data_drops": 4,
+    "data_drop_list": [
+     {
+      "date": "2012-04-06",
+      "series": "empsit",
+      "reason": "no ZF 15:00 mark on the release day (no bar 14:00-14:59)"
+     },
+     {
+      "date": "2014-10-03",
+      "series": "empsit",
+      "reason": "release day is not a CME session in the extract"
+     },
+     {
+      "date": "2015-04-03",
+      "series": "empsit",
+      "reason": "no ZF 15:00 mark on the release day (no bar 14:00-14:59)"
+     },
+     {
+      "date": "2017-04-14",
+      "series": "cpi",
+      "reason": "release day is not a CME session in the extract"
+     }
+    ],
+    "identity": "308 = 265 traded + 39 excluded + 4 drops"
+   },
+   "p_one_sided": 0.06950796388440317,
+   "holm_p": 0.417047783306419,
+   "pass_holm_5pct": false
+  },
+  "S4_zb": {
+   "events": 265,
+   "mean_gross_bp": 0.37357313054209074,
+   "nw_t_gross": 1.1088406882764357,
+   "mean_net_bp": 0.3441131305420907,
+   "nw_t_net": 1.0213974435515765,
+   "nw_lag": 4,
+   "median_net_bp": 0.6310310751143814,
+   "sd_net_bp": 4.845741766675794,
+   "hit_rate_net": 0.5509433962264151,
+   "sharpe_annual_daily_net": 0.3947263204353575,
+   "trading_days_in_window": 2159,
+   "mean_net_stress_bp": 0.19942562782446352,
+   "nw_t_net_stress": 0.5921282396850213,
+   "usd_per_event_3k": 1032.3393916262721,
+   "events_per_year": 30.923722044728432,
+   "usd_per_year_3k": 31923.77640247489,
+   "best_bp": 15.974717932765557,
+   "best_date": "2011-09-02",
+   "worst_bp": -15.470663248479518,
+   "worst_date": "2015-03-06",
+   "mean_without_best_bp": 0.2849062941700321,
+   "mean_without_worst_bp": 0.40401758652323316,
+   "loyo_nw_t_min": 0.4390834488849474,
+   "loyo_nw_t_max": 1.7003241641244506,
+   "loyo_nw_t": {
+    "2010": 1.2339347635015518,
+    "2011": 0.46130604963389,
+    "2012": 1.7003241641244506,
+    "2013": 1.172352242135946,
+    "2014": 0.48702831773685773,
+    "2015": 0.4390834488849474,
+    "2016": 1.087232770137608,
+    "2017": 1.096122047400301,
+    "2018": 1.0726093985057354
+   },
+   "by_year": {
+    "2010": {
+     "events": 16,
+     "mean_gross_bp": -0.8580945477393762,
+     "mean_net_bp": -0.8875545477393763,
+     "nw_t_net": -0.6477187484139981,
+     "hit_rate_net": 0.375,
+     "usd_3k": -42602.618291490064
+    },
+    "2011": {
+     "events": 34,
+     "mean_gross_bp": 1.5668544046582689,
+     "mean_net_bp": 1.5373944046582688,
+     "nw_t_net": 1.7986122975935885,
+     "hit_rate_net": 0.5882352941176471,
+     "usd_3k": 156814.2292751434
+    },
+    "2012": {
+     "events": 31,
+     "mean_gross_bp": -1.1956391069687726,
+     "mean_net_bp": -1.2250991069687724,
+     "nw_t_net": -0.9365987281582808,
+     "hit_rate_net": 0.3548387096774194,
+     "usd_3k": -113934.21694809584
+    },
+    "2013": {
+     "events": 31,
+     "mean_gross_bp": -0.2879113253805295,
+     "mean_net_bp": -0.3173713253805296,
+     "nw_t_net": -0.40879470692662473,
+     "hit_rate_net": 0.5806451612903226,
+     "usd_3k": -29515.533260389253
+    },
+    "2014": {
+     "events": 30,
+     "mean_gross_bp": 1.6613043122852038,
+     "mean_net_bp": 1.6318443122852035,
+     "nw_t_net": 3.260404713659943,
+     "hit_rate_net": 0.6333333333333333,
+     "usd_3k": 146865.9881056683
+    },
+    "2015": {
+     "events": 31,
+     "mean_gross_bp": 1.8476845210216188,
+     "mean_net_bp": 1.8182245210216186,
+     "nw_t_net": 1.5497960473983095,
+     "hit_rate_net": 0.7419354838709677,
+     "usd_3k": 169094.8804550105
+    },
+    "2016": {
+     "events": 30,
+     "mean_gross_bp": 0.052129881512777816,
+     "mean_net_bp": 0.022669881512777844,
+     "nw_t_net": 0.02716388654644147,
+     "hit_rate_net": 0.5333333333333333,
+     "usd_3k": 2040.289336150006
+    },
+    "2017": {
+     "events": 29,
+     "mean_gross_bp": -0.07730971853388624,
+     "mean_net_bp": -0.10676971853388634,
+     "nw_t_net": -0.13557324876234922,
+     "hit_rate_net": 0.4827586206896552,
+     "usd_3k": -9288.96551244811
+    },
+    "2018": {
+     "events": 33,
+     "mean_gross_bp": -0.030177518975625112,
+     "mean_net_bp": -0.05963751897562515,
+     "nw_t_net": -0.09665479696426094,
+     "hit_rate_net": 0.5757575757575758,
+     "usd_3k": -5904.11437858689
+    }
+   },
+   "by_series": {
+    "NFP": {
+     "events": 96,
+     "mean_gross_bp": -0.41746812227126345,
+     "mean_net_bp": -0.4469281222712637,
+     "nw_t_net": -0.8090131765227816,
+     "hit_rate_net": 0.4583333333333333
+    },
+    "CPI": {
+     "events": 80,
+     "mean_gross_bp": 0.6968539683623844,
+     "mean_net_bp": 0.6673939683623844,
+     "nw_t_net": 1.3473575186634887,
+     "hit_rate_net": 0.6125
+    },
+    "PPI": {
+     "events": 89,
+     "mean_gross_bp": 0.9362415939629727,
+     "mean_net_bp": 0.9067815939629726,
+     "nw_t_net": 1.8578486857077683,
+     "hit_rate_net": 0.5955056179775281
+    }
+   },
+   "accounting": {
+    "release_days": 308,
+    "traded": 265,
+    "excluded_by_rule": 39,
+    "excluded_fomc_3a": 38,
+    "excluded_eom_3b": 3,
+    "excluded_both": 2,
+    "data_drops": 4,
+    "data_drop_list": [
+     {
+      "date": "2012-04-06",
+      "series": "empsit",
+      "reason": "no ZB 15:00 mark on the release day (no bar 14:00-14:59)"
+     },
+     {
+      "date": "2014-10-03",
+      "series": "empsit",
+      "reason": "release day is not a CME session in the extract"
+     },
+     {
+      "date": "2015-04-03",
+      "series": "empsit",
+      "reason": "no ZB 15:00 mark on the release day (no bar 14:00-14:59)"
+     },
+     {
+      "date": "2017-04-14",
+      "series": "cpi",
+      "reason": "release day is not a CME session in the extract"
+     }
+    ],
+    "identity": "308 = 265 traded + 39 excluded + 4 drops"
+   },
+   "p_one_sided": 0.15353308802329368,
+   "holm_p": 0.7676654401164684,
+   "pass_holm_5pct": false
+  },
+  "S5_noexcl": {
+   "events": 304,
+   "mean_gross_bp": 0.3536354463666341,
+   "nw_t_gross": 1.1248229869219926,
+   "mean_net_bp": 0.29929544636663424,
+   "nw_t_net": 0.9519814866217899,
+   "nw_lag": 5,
+   "median_net_bp": 0.3381678649073006,
+   "sd_net_bp": 5.572753477055711,
+   "hit_rate_net": 0.5164473684210527,
+   "sharpe_annual_daily_net": 0.3199754334011037,
+   "trading_days_in_window": 2159,
+   "mean_net_stress_bp": 0.12590484044108421,
+   "nw_t_net_stress": 0.4007342883175842,
+   "usd_per_event_3k": 897.8863390999028,
+   "events_per_year": 35.47476038338658,
+   "usd_per_year_3k": 31852.30273108524,
+   "best_bp": 15.942193409468755,
+   "best_date": "2011-07-08",
+   "worst_bp": -19.89560984126977,
+   "worst_date": "2013-07-05",
+   "mean_without_best_bp": 0.24766872041580215,
+   "mean_without_worst_bp": 0.3659452988010778,
+   "loyo_nw_t_min": 0.2660742381610915,
+   "loyo_nw_t_max": 1.615533957310307,
+   "loyo_nw_t": {
+    "2010": 1.2060229885778033,
+    "2011": 0.2660742381610915,
+    "2012": 1.615533957310307,
+    "2013": 0.9639879921851858,
+    "2014": 0.5250655289953986,
+    "2015": 0.7325549889886327,
+    "2016": 1.0013188566780293,
+    "2017": 0.7040733243801933,
+    "2018": 1.0475893117712456
+   },
+   "by_year": {
+    "2010": {
+     "events": 20,
+     "mean_gross_bp": -0.8549655412471762,
+     "mean_net_bp": -0.909305541247176,
+     "nw_t_net": -0.5464745161353065,
+     "hit_rate_net": 0.5,
+     "usd_3k": -54558.33247483056
+    },
+    "2011": {
+     "events": 36,
+     "mean_gross_bp": 1.890604159911495,
+     "mean_net_bp": 1.8362641599114948,
+     "nw_t_net": 1.940889180054387,
+     "hit_rate_net": 0.5833333333333334,
+     "usd_3k": 198316.52927044145
+    },
+    "2012": {
+     "events": 35,
+     "mean_gross_bp": -1.3340269611482407,
+     "mean_net_bp": -1.38836696114824,
+     "nw_t_net": -1.3475610828854667,
+     "hit_rate_net": 0.34285714285714286,
+     "usd_3k": -145778.53092056522
+    },
+    "2013": {
+     "events": 36,
+     "mean_gross_bp": 0.15563599433636693,
+     "mean_net_bp": 0.10129599433636699,
+     "nw_t_net": 0.10598706415815948,
+     "hit_rate_net": 0.5555555555555556,
+     "usd_3k": 10939.967388327635
+    },
+    "2014": {
+     "events": 35,
+     "mean_gross_bp": 1.2714197606384756,
+     "mean_net_bp": 1.217079760638476,
+     "nw_t_net": 1.5419365553540996,
+     "hit_rate_net": 0.5428571428571428,
+     "usd_3k": 127793.37486703998
+    },
+    "2015": {
+     "events": 35,
+     "mean_gross_bp": 0.7844132165030682,
+     "mean_net_bp": 0.7300732165030683,
+     "nw_t_net": 0.7282352192557703,
+     "hit_rate_net": 0.5714285714285714,
+     "usd_3k": 76657.68773282217
+    },
+    "2016": {
+     "events": 36,
+     "mean_gross_bp": 0.06978985913705478,
+     "mean_net_bp": 0.015449859137054977,
+     "nw_t_net": 0.01775576004234269,
+     "hit_rate_net": 0.5,
+     "usd_3k": 1668.5847868019375
+    },
+    "2017": {
+     "events": 35,
+     "mean_gross_bp": 0.8093725731114431,
+     "mean_net_bp": 0.7550325731114431,
+     "nw_t_net": 0.9472092379613141,
+     "hit_rate_net": 0.5428571428571428,
+     "usd_3k": 79278.42017670152
+    },
+    "2018": {
+     "events": 36,
+     "mean_gross_bp": -0.14344012722563507,
+     "mean_net_bp": -0.19778012722563496,
+     "nw_t_net": -0.2984242742649636,
+     "hit_rate_net": 0.5,
+     "usd_3k": -21360.253740368575
+    }
+   },
+   "by_series": {
+    "NFP": {
+     "events": 99,
+     "mean_gross_bp": -0.0650587738201138,
+     "mean_net_bp": -0.11939877382011344,
+     "nw_t_net": -0.21935935150987704,
+     "hit_rate_net": 0.494949494949495
+    },
+    "CPI": {
+     "events": 102,
+     "mean_gross_bp": 0.29927606849697097,
+     "mean_net_bp": 0.24493606849697105,
+     "nw_t_net": 0.42235326122497174,
+     "hit_rate_net": 0.4803921568627451
+    },
+    "PPI": {
+     "events": 103,
+     "mean_gross_bp": 0.809901313756864,
+     "mean_net_bp": 0.755561313756864,
+     "nw_t_net": 1.425292363710231,
+     "hit_rate_net": 0.5728155339805825
+    }
+   },
+   "accounting": {
+    "release_days": 308,
+    "traded": 304,
+    "excluded_by_rule": 0,
+    "excluded_fomc_3a": 0,
+    "excluded_eom_3b": 0,
+    "excluded_both": 0,
+    "data_drops": 4,
+    "data_drop_list": [
+     {
+      "date": "2012-04-06",
+      "series": "empsit",
+      "reason": "no ZN 15:00 mark on the release day (no bar 14:00-14:59)"
+     },
+     {
+      "date": "2014-10-03",
+      "series": "empsit",
+      "reason": "release day is not a CME session in the extract"
+     },
+     {
+      "date": "2015-04-03",
+      "series": "empsit",
+      "reason": "no ZN 15:00 mark on the release day (no bar 14:00-14:59)"
+     },
+     {
+      "date": "2017-04-14",
+      "series": "cpi",
+      "reason": "release day is not a CME session in the extract"
+     }
+    ],
+    "identity": "308 = 304 traded + 0 excluded + 4 drops"
+   },
+   "p_one_sided": 0.170553185535673,
+   "holm_p": 0.7676654401164684,
+   "pass_holm_5pct": false
+  },
+  "S6_prerelease": {
+   "events": 265,
+   "mean_gross_bp": 0.07329030761361269,
+   "nw_t_gross": 0.39144620288658444,
+   "mean_net_bp": 0.018950307613612813,
+   "nw_t_net": 0.10121428331273191,
+   "nw_lag": 4,
+   "median_net_bp": -0.05434,
+   "sd_net_bp": 2.733230359768385,
+   "hit_rate_net": 0.47924528301886793,
+   "sharpe_annual_daily_net": 0.038623185958025864,
+   "trading_days_in_window": 2159,
+   "mean_net_stress_bp": -0.1542362665022687,
+   "nw_t_net_stress": -0.8239700601087024,
+   "usd_per_event_3k": 56.850922840838436,
+   "events_per_year": 30.923722044728432,
+   "usd_per_year_3k": 1758.0421359163906,
+   "best_bp": 7.705628649726695,
+   "best_date": "2016-01-15",
+   "worst_bp": -8.702240722099626,
+   "worst_date": "2018-06-01",
+   "mean_without_best_bp": -0.010165898227724603,
+   "mean_without_worst_bp": 0.051985122120102374,
+   "loyo_nw_t_min": -0.6289905495654933,
+   "loyo_nw_t_max": 1.100202250120809,
+   "loyo_nw_t": {
+    "2010": 0.25265216205151525,
+    "2011": 0.22643642236643519,
+    "2012": 1.100202250120809,
+    "2013": 0.16541946751602218,
+    "2014": -0.11152515974857317,
+    "2015": -0.6289905495654933,
+    "2016": -0.23614980223798174,
+    "2017": -0.24654367046294046,
+    "2018": 0.37882439779669935
+   },
+   "by_year": {
+    "2010": {
+     "events": 16,
+     "mean_gross_bp": -0.3955613391474118,
+     "mean_net_bp": -0.4499013391474117,
+     "nw_t_net": -0.8085754126680046,
+     "hit_rate_net": 0.4375,
+     "usd_3k": -21595.264279075764
+    },
+    "2011": {
+     "events": 34,
+     "mean_gross_bp": -0.11504459983305237,
+     "mean_net_bp": -0.16938459983305224,
+     "nw_t_net": -0.41092774448104563,
+     "hit_rate_net": 0.47058823529411764,
+     "usd_3k": -17277.22918297133
+    },
+    "2012": {
+     "events": 31,
+     "mean_gross_bp": -1.2862824725953241,
+     "mean_net_bp": -1.3406224725953246,
+     "nw_t_net": -2.2801856418673023,
+     "hit_rate_net": 0.25806451612903225,
+     "usd_3k": -124677.88995136518
+    },
+    "2013": {
+     "events": 31,
+     "mean_gross_bp": -0.04157103657650004,
+     "mean_net_bp": -0.09591103657649992,
+     "nw_t_net": -0.25072217282426107,
+     "hit_rate_net": 0.45161290322580644,
+     "usd_3k": -8919.726401614493
+    },
+    "2014": {
+     "events": 30,
+     "mean_gross_bp": 0.3946994701383987,
+     "mean_net_bp": 0.34035947013839873,
+     "nw_t_net": 0.7598351822857723,
+     "hit_rate_net": 0.5,
+     "usd_3k": 30632.352312455885
+    },
+    "2015": {
+     "events": 31,
+     "mean_gross_bp": 1.1212122915673164,
+     "mean_net_bp": 1.0668722915673163,
+     "nw_t_net": 2.1643699108266135,
+     "hit_rate_net": 0.7096774193548387,
+     "usd_3k": 99219.12311576042
+    },
+    "2016": {
+     "events": 30,
+     "mean_gross_bp": 0.5767831697024622,
+     "mean_net_bp": 0.5224431697024623,
+     "nw_t_net": 0.822052715741515,
+     "hit_rate_net": 0.5666666666666667,
+     "usd_3k": 47019.885273221604
+    },
+    "2017": {
+     "events": 29,
+     "mean_gross_bp": 0.6343000750131453,
+     "mean_net_bp": 0.5799600750131454,
+     "nw_t_net": 1.3967536685928872,
+     "hit_rate_net": 0.5172413793103449,
+     "usd_3k": 50456.52652614365
+    },
+    "2018": {
+     "events": 33,
+     "mean_gross_bp": -0.3476022511084106,
+     "mean_net_bp": -0.4019422511084105,
+     "nw_t_net": -1.1796750149297228,
+     "hit_rate_net": 0.3939393939393939,
+     "usd_3k": -39792.28285973264
+    }
+   },
+   "by_series": {
+    "NFP": {
+     "events": 96,
+     "mean_gross_bp": -0.35328667337948755,
+     "mean_net_bp": -0.4076266733794875,
+     "nw_t_net": -1.5163914328366976,
+     "hit_rate_net": 0.4166666666666667
+    },
+    "CPI": {
+     "events": 80,
+     "mean_gross_bp": 0.020696384979086914,
+     "mean_net_bp": -0.03364361502091304,
+     "nw_t_net": -0.10629304941461382,
+     "hit_rate_net": 0.4625
+    },
+    "PPI": {
+     "events": 89,
+     "mean_gross_bp": 0.5806937231877666,
+     "mean_net_bp": 0.5263537231877666,
+     "nw_t_net": 1.7710662632425587,
+     "hit_rate_net": 0.5617977528089888
+    }
+   },
+   "accounting": {
+    "release_days": 308,
+    "traded": 265,
+    "excluded_by_rule": 39,
+    "excluded_fomc_3a": 38,
+    "excluded_eom_3b": 3,
+    "excluded_both": 2,
+    "data_drops": 4,
+    "data_drop_list": [
+     {
+      "date": "2012-04-06",
+      "series": "empsit",
+      "reason": "no ZN 15:00 mark on the release day (no bar 14:00-14:59)"
+     },
+     {
+      "date": "2014-10-03",
+      "series": "empsit",
+      "reason": "release day is not a CME session in the extract"
+     },
+     {
+      "date": "2015-04-03",
+      "series": "empsit",
+      "reason": "no ZN 15:00 mark on the release day (no bar 14:00-14:59)"
+     },
+     {
+      "date": "2017-04-14",
+      "series": "cpi",
+      "reason": "release day is not a CME session in the extract"
+     }
+    ],
+    "identity": "308 = 265 traded + 39 excluded + 4 drops"
+   },
+   "p_one_sided": 0.4596901792508896,
+   "holm_p": 0.9193803585017792,
+   "pass_holm_5pct": false
+  }
+ },
+ "deflated_sharpe_h1_development": {
+  "sr_event": 0.08068825579994367,
+  "sr0_event": 0.06031438611929122,
+  "trials": 7,
+  "dsr": 0.6289826350294891
+ },
+ "kill_criteria": {
+  "1_development": {
+   "rule": "mean net per event <= 0 or NW t < 1.5 -> reject",
+   "mean_net_bp": 0.4417023967676033,
+   "nw_t": 1.304122208464376,
+   "verdict": "reject"
+  },
+  "2_validation": {
+   "rule": "mean net per event <= 0 -> reject",
+   "mean_net_bp": 0.16025005802952244,
+   "verdict": "pass"
+  },
+  "3_l1_to_l2": "only if 1 and 2 pass: Grok and Antigravity blind studies, then a holdout",
+  "3_verdict": "not triggered",
+  "overall": "reject"
+ },
+ "n_variants_evaluated": 7,
+ "benchmark_note": "reported, not a test; not counted in Holm or the deflated Sharpe",
+ "causality_check": {
+  "cutoffs": 481,
+  "passed": true,
+  "corrupted": "close of every ZN, ZF and ZB bar starting at or after 15:00 NY on the cutoff",
+  "compared": "event list, rule-3 flags, status, entry session, contract, span and position of H1, S1-S6 and the benchmark",
+  "positive_control_events": 18,
+  "positive_control": "corrupting from the 14:59 entry bar changes the entry price: passed"
+ },
+ "data_checks": {
+  "calendar_sessions": 3496,
+  "trading_days": 3416,
+  "sessions_not_trading_days": [
+   "2010-07-05",
+   "2010-09-06",
+   "2010-11-25",
+   "2011-01-17",
+   "2011-02-21",
+   "2011-05-30",
+   "2011-07-04",
+   "2011-09-05",
+   "2011-11-24",
+   "2012-01-16",
+   "2012-02-20",
+   "2012-04-06",
+   "2012-05-28",
+   "2012-07-04",
+   "2012-09-03",
+   "2012-10-29",
+   "2014-05-26",
+   "2014-07-04",
+   "2014-09-01",
+   "2014-11-27",
+   "2015-01-19",
+   "2015-02-16",
+   "2015-04-03",
+   "2015-05-25",
+   "2015-07-03",
+   "2015-09-07",
+   "2015-11-26",
+   "2016-01-18",
+   "2016-02-15",
+   "2016-05-30",
+   "2016-07-04",
+   "2016-09-05",
+   "2016-11-24",
+   "2017-01-16",
+   "2017-02-20",
+   "2017-05-29",
+   "2017-07-04",
+   "2017-09-04",
+   "2017-11-23",
+   "2018-01-15",
+   "2018-02-19",
+   "2018-07-04",
+   "2018-08-05",
+   "2018-09-03",
+   "2018-11-22",
+   "2019-01-21",
+   "2019-02-18",
+   "2019-05-27",
+   "2019-07-04",
+   "2019-09-02",
+   "2019-11-28",
+   "2020-01-20",
+   "2020-02-17",
+   "2020-05-25",
+   "2020-06-30",
+   "2020-07-03",
+   "2020-09-07",
+   "2020-11-26",
+   "2021-01-18",
+   "2021-02-15",
+   "2021-04-02",
+   "2021-05-31",
+   "2021-07-05",
+   "2021-09-06",
+   "2021-11-25",
+   "2022-01-17",
+   "2022-02-21",
+   "2022-05-30",
+   "2022-06-20",
+   "2022-07-04",
+   "2022-09-05",
+   "2022-11-24",
+   "2023-01-16",
+   "2023-02-20",
+   "2023-04-07",
+   "2023-05-29",
+   "2023-06-19",
+   "2023-07-04",
+   "2023-09-04",
+   "2023-11-23"
+  ],
+  "h1_holds_spanning_an_unmarked_session": [
+   {
+    "date": "2019-07-05",
+    "entry_session": "2019-07-03",
+    "sessions_spanned": 2
+   }
+  ],
+  "h1_exit_marks_not_14_59": [],
+  "s6_pre_marks_not_08_29": [],
+  "h1_events_held_across_front_switch_day": 2,
+  "zn_median_abs_return_bp_switch_sessions": 4.597976890168417,
+  "zn_median_abs_return_bp_other_sessions": 3.1359654757266684,
+  "zn_max_abs_h1_gross_bp": 31.471777683362355,
+  "benchmark_sessions_listed": 2089,
+  "benchmark_dropped_by_reason": {
+   "no ZN 15:00 mark on the release day (no bar 14:00-14:59)": 91,
+   "no ZN front-contract bars in the session": 1,
+   "no earlier marked session in the extract": 1
+  },
+  "benchmark_spanning_an_unmarked_session": 76
+ },
+ "exclusion_sets": {
+  "fomc_3a_sessions": 463,
+  "eom_3b_sessions": 489,
+  "h1_release_days_excluded_only_as_fomc_t_minus_2": {
+   "development": [
+    "2010-08-06",
+    "2010-09-17",
+    "2011-08-05",
+    "2012-03-09"
+   ],
+   "validation": []
+  },
+  "scheduled_statements_in_extract": 108
+ }
+}
