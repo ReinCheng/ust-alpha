@@ -99,12 +99,12 @@ Size buys dollars, not Sharpe:
 
 | Gross DV01 limit (USD) | Validation net USD a session | Annual Sharpe | Max drawdown USD | At 1.5 × cost |
 |---|---|---|---|---|
-| 3k | 447 | 1.06 | 0.20 m | 416, Sharpe 0.98 |
-| 12k | 1,592 | 0.95 | 0.83 m | 1,383, Sharpe 0.82 |
-| 24k | 2,943 | 1.02 | 1.34 m | 2,684, Sharpe 0.93 |
-| 52k (each rule at its P&L-maximising size) | 3,730 | 1.18 | 1.46 m | 3,400, Sharpe 1.07 |
+| 3k | 447 | 1.06 | 202,067 | 416, Sharpe 0.98 |
+| 12k | 1,592 | 0.95 | 831,161 | 1,383, Sharpe 0.82 |
+| 24k | 2,943 | 1.02 | 1,339,753 | 2,684, Sharpe 0.93 |
+| 52k (each rule at its P&L-maximising size) | 3,730 | 1.18 | 1,461,426 | 3,400, Sharpe 1.07 |
 
-The dollar target is reached only near 52k DV01, with a worst validation day of about USD 0.36 m; the
+The dollar target is reached only near 52k DV01, with a worst validation day of USD 363,318; the
 Sharpe stays near 1 at every size. Next the combination is frozen for a forward window.
 
 ## 4 What comes next
