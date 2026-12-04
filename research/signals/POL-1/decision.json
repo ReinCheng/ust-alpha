@@ -1,0 +1,22 @@
+{
+ "id": "POL-1",
+ "stage": "in review",
+ "verdict": "rejected",
+ "use": "none",
+ "candidate_id": "POL-1/H1/base",
+ "gate": "development: mean monthly net <= 0 or NW t < 1.5; validation: mean <= 0 (both Claude and Codex reject; Grok and Antigravity pending, fast track)",
+ "cost_id": "desk-v1",
+ "decision_size_dv01_usd": 3000,
+ "metrics": [
+  {"sample": "development", "metric": "net_bp_per_month", "value": -0.011, "unit": "bp", "n_obs": 103, "study": "claude", "nw_t": -0.01},
+  {"sample": "development", "metric": "net_bp_per_month", "value": 0.011, "unit": "bp", "n_obs": 103, "study": "codex", "nw_t": 0.01},
+  {"sample": "validation", "metric": "net_bp_per_month", "value": -1.174, "unit": "bp", "n_obs": 47, "study": "claude", "nw_t": -0.84},
+  {"sample": "validation", "metric": "net_bp_per_month", "value": -1.253, "unit": "bp", "n_obs": 47, "study": "codex", "nw_t": -0.90}
+ ],
+ "evidence": [
+  "research/signals/POL-1/review_r1.md",
+  "research/signals/POL-1/claude/REPORT.md",
+  "research/signals/POL-1/codex/REPORT.md"
+ ],
+ "date": "2026-12-04"
+}
