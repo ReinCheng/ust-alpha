@@ -16,6 +16,7 @@ from ustalpha.studies import (
     fomc1,
     gk112,
     hlw1,
+    inv1,
     reb1,
     stir1,
     tsm1,
@@ -101,6 +102,12 @@ def test_hlw1_reads_the_carry1_extract() -> None:
     assert hlw1.EXTRACT == "carry1"
     assert hlw1.study_dir() == carry1.study_dir()
     assert hlw1.ROOTS == carry1.ROOTS
+
+
+def test_inv1_reads_the_carry1_extract() -> None:
+    assert inv1.EXTRACT == "carry1"
+    assert inv1.study_dir() == carry1.study_dir()
+    assert inv1.ROOTS == carry1.ROOTS
 
 
 def test_tsm1_reads_the_carry1_extract() -> None:

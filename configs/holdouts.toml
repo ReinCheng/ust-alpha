@@ -181,3 +181,12 @@ holdout = ["2023-01-01", "2026-11-20"]       # L2: run once after four studies; 
 # Family curve.curvature_value_carry; footprint ZT, ZF, ZN (and ZB) 15:00 marks, GSW and EFFR.
 # CRV-1 (intraday 60-minute fly fades, rejected) declared these dates and never ran them; no weekly
 # curvature statistic of any year was computed, and none of 2023-2026.
+
+[inv1]
+declared = "2026-12-04"
+development = ["2010-06-07", "2018-12-31"]   # by coupon settlement date
+validation = ["2019-01-01", "2022-12-31"]
+holdout = ["2023-01-01", "2026-11-20"]       # L1: declared, not run; reads the CARRY-1 extract
+# Family supply.dealer_inventory_compensation; footprint ZN 15:00 marks on settlement +0..+5 sessions.
+# AUC-1 (auction-day intraday, holdout run) and EOM-1 (month-end 15:00 marks) read nearby prices; no
+# post-settlement statistic of any year was computed.
