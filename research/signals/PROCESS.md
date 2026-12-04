@@ -83,6 +83,20 @@ waiting for Grok and Antigravity.
   Codex, but the holdout waits until Grok and Antigravity have reported (L2 needs four studies).
 - Nothing else changes: pre-registration, extracts, intake, review, trials and holdout rules stand.
 
+## 2b. Shared conventions for daily-mark studies (from the TSM-1, HLW-1 and ANN-1 reviews)
+
+Every brief for a study on 15:00 marks includes these; a study that departs from them says so.
+
+- **C1 coverage.** The mark is the close of the 14:59 New York bar of the front contract (fallback:
+  the last bar 14:00-14:59 of the same session and contract). A session with no mark (holiday
+  half-session, vendor gap) is skipped: the next return spans it within one contract and counts as
+  one return, and "the session before" means the last session with a mark. A missing mark is never
+  a reason to drop a trade or make a signal undefined.
+- **Ticks.** Look a contract's tick up by instrument id, symbol and date together (Databento reuses
+  ids; CME reuses symbols a decade apart).
+- **Rolls.** The old contract has no bars on the day the front switches: positions roll at 15:00 on
+  the session before the switch; a return never spans two contracts.
+
 ## 3. Costs: which model decides, and its version
 
 The pre-registration names one **cost ID** for the decision and one for the stress. They never

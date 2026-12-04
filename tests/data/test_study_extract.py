@@ -12,6 +12,7 @@ from ustalpha.studies import (
     att1,
     auc1,
     carry1,
+    fly1,
     fomc1,
     gk112,
     hlw1,
@@ -88,6 +89,12 @@ def test_ann1_reads_the_att1_extract() -> None:
     assert ann1.EXTRACT == "att1"
     assert ann1.study_dir() == att1.study_dir()
     assert ann1.ROOTS == att1.ROOTS
+
+
+def test_fly1_reads_the_carry1_extract() -> None:
+    assert fly1.EXTRACT == "carry1"
+    assert fly1.study_dir() == carry1.study_dir()
+    assert fly1.ROOTS == carry1.ROOTS
 
 
 def test_hlw1_reads_the_carry1_extract() -> None:
