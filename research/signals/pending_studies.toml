@@ -1,0 +1,74 @@
+# Independent studies still owed by Grok and Antigravity (role "gemini"), in the order they run.
+# Fast track (PROCESS.md section 2a, owner 2026-12-04): Claude and Codex study every new signal at
+# once; each signal is added here at pre-registration, and Grok and Antigravity work down this list
+# whenever their quota is free (runner: runs/pending_runner.sh, not committed; it skips a study whose
+# OK line is already in runs/<key>_r1.log). At intake Claude moves the agent from `pending` to `done`.
+# Fields: key (worktree and log prefix), id, data (study extract under data/studies), brief, done,
+# pending, note.
+
+[agents]
+grok = "2026-12-05 00:00"     # weekly credit resets (local time)
+gemini = "2026-12-08 09:15"   # Antigravity quota resets
+
+[[study]]
+key = "stir1"
+id = "STIR-1"
+data = "stir1"
+brief = "research/briefs/signal_stir1_study.md"
+done = ["claude", "codex"]
+pending = ["grok", "gemini"]
+note = "rejected by Claude and Codex in rounds 1-2"
+
+[[study]]
+key = "reb1"
+id = "REB-1"
+data = "reb1"
+brief = "research/briefs/signal_reb1_study.md"
+done = ["claude", "codex"]
+pending = ["grok", "gemini"]
+note = "rejected by Claude and Codex in rounds 1-2"
+
+[[study]]
+key = "att1"
+id = "ATT-1"
+data = "att1"
+brief = "research/briefs/signal_att1_study.md"
+done = ["claude", "codex"]
+pending = ["grok", "gemini"]
+note = "rejected by Claude and Codex in rounds 1-2"
+
+[[study]]
+key = "vol1"
+id = "VOL-1"
+data = "vol1"
+brief = "research/briefs/signal_vol1_study.md"
+done = ["claude", "codex", "claude-b"]
+pending = ["grok", "gemini"]
+note = "H1 rejected by three studies"
+
+[[study]]
+key = "carry1"
+id = "CARRY-1"
+data = "carry1"
+brief = "research/briefs/signal_carry1_study.md"
+done = ["claude", "codex"]
+pending = ["grok", "gemini"]
+note = "rejected by Claude and Codex in round 1"
+
+[[study]]
+key = "xmom1"
+id = "XMOM-1"
+data = "reb1"
+brief = "research/briefs/signal_xmom1_study.md"
+done = ["claude", "codex"]
+pending = ["grok", "gemini"]
+note = "rejected by Claude and Codex in round 1; conventions C1-C3 in the brief"
+
+[[study]]
+key = "tsm1"
+id = "TSM-1"
+data = "carry1"
+brief = "research/briefs/signal_tsm1_study.md"
+done = []
+pending = ["grok", "gemini"]
+note = "L1 on the fast track; Claude and Codex round 1 started 2026-12-04"

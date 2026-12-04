@@ -15,6 +15,7 @@ from ustalpha.studies import (
     gk112,
     reb1,
     stir1,
+    tsm1,
     vol1,
     xmom1,
     zq1,
@@ -79,6 +80,12 @@ def test_xmom1_reads_the_reb1_extract() -> None:
     assert xmom1.ROOTS == reb1.ROOTS
     with pytest.raises(ValueError, match="unknown root"):
         xmom1.xbars_1m("NQ")
+
+
+def test_tsm1_reads_the_carry1_extract() -> None:
+    assert tsm1.EXTRACT == "carry1"
+    assert tsm1.study_dir() == carry1.study_dir()
+    assert tsm1.ROOTS == carry1.ROOTS
 
 
 def test_stir1_unknown_root_and_series_are_refused() -> None:

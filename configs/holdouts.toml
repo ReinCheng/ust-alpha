@@ -145,3 +145,12 @@ holdout = ["2023-03-20", "2026-11-20"]       # REB-1's declared holdout, never r
 # ES bars from 2023-03-18 on were never read. EOM-1, FOMC-1, SEAS-1 and COMBO-1 holdout runs read some
 # 2023-2026 ZN and UB prices; no equity-conditioned Treasury statistic of 2023-2026 was computed. A
 # later REB-1 follow-up that passes development needs a forward window.
+
+[tsm1]
+declared = "2026-12-04"
+development = ["2010-06-07", "2018-12-31"]   # weekly decisions; the first needs 21 daily returns
+validation = ["2019-01-01", "2022-12-31"]
+holdout = ["2023-01-01", "2026-11-20"]       # L1: declared, not run; reads the CARRY-1 extract
+# Family momentum.tsmom_front_end; footprint ZT and ZF 15:00 New York marks. CARRY-1 (same dates,
+# never run) would read ZT and ZN prices only as a 2s10s leg; no ZT or ZF trend statistic of
+# 2023-2026 was ever computed. XMOM-1 studies computed a 12-month ZF trend before 2023-03.

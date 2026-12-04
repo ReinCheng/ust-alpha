@@ -66,6 +66,22 @@ their negative results are read in the light of that power).
 8. **Close**: `FINAL.md` (reasoning, limits, reproduction), `decision.json` (section 6), trials,
    `registry.toml`, notebook, website page and paper.
 
+## 2a. Fast track (owner, 2026-12-04)
+
+The owner asked for speed: while Claude and Codex have quota they keep opening new signals, without
+waiting for Grok and Antigravity.
+
+- Every new signal is studied first by Claude and Codex (round 1 at once, in parallel). At
+  pre-registration it is added to `research/signals/pending_studies.toml`, which lists the Grok and
+  Antigravity studies still owed; they work down that list whenever their quota is free, and Claude
+  moves each agent to `done` at intake.
+- If Claude and Codex both reject a rule in development, the study closes provisionally (stage
+  closed, verdict rejected, with "Grok and Antigravity pending" in `decision.json`'s gate note). A
+  later Grok or Antigravity study that passes development reopens it.
+- If a rule passes development and validation in either study, round 2 may go ahead with Claude and
+  Codex, but the holdout waits until Grok and Antigravity have reported (L2 needs four studies).
+- Nothing else changes: pre-registration, extracts, intake, review, trials and holdout rules stand.
+
 ## 3. Costs: which model decides, and its version
 
 The pre-registration names one **cost ID** for the decision and one for the stress. They never
