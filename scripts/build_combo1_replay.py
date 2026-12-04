@@ -12,11 +12,11 @@ import math
 import os
 import runpy
 import tomllib
-from collections import defaultdict
+from collections import Counter, defaultdict
 from collections.abc import Mapping, Sequence
 from dataclasses import asdict, dataclass, replace
 from datetime import date, datetime, time
-from itertools import chain, pairwise
+from itertools import chain, pairwise, product
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from typing import Any
@@ -35,6 +35,8 @@ from build_combo1_panel import (
     _read_csv,
     _reconcile,
 )
+from matplotlib.figure import Figure
+from matplotlib.ticker import StrMethodFormatter
 from pandas.tseries.holiday import (
     GoodFriday,
     Holiday,
@@ -49,12 +51,16 @@ from pandas.tseries.holiday import (
 from ustalpha.combo.panel import cme_sessions, read_panel
 from ustalpha.combo.replay import (
     CAP_DV01_USD,
+    MIN_OFI_DV01_USD,
     RECONCILIATION_BP,
     CalendarHold,
     Fill,
+    Order,
     Price,
     ReplayResult,
     SessionMark,
+    calendar_reserve_usd,
+    ofi_size_usd,
     order_cost_usd,
     planned_size_usd,
     reconcile_windows,
@@ -66,6 +72,7 @@ from ustalpha.studies import eom1, fomc1, ofi1
 
 FOMC, EOM, OFI = "FOMC-1 H1", "EOM-1", "OFI-1b"
 RULES = (FOMC, EOM, OFI)
+ROOTS = {FOMC: "ZN", EOM: "ZN", OFI: "ZF"}
 NY = ZoneInfo("America/New_York")
 MARK_HOUR = 15
 OFI_START_HOUR = 7
@@ -76,8 +83,13 @@ REPORT_DIR = SIGNALS / "COMBO-1" / "codex"
 PRIVATE_DIR = REPO_ROOT / "data" / "combo1"
 SAMPLE = {"development": "development", "validation": "validation", "holdout": "reused holdout"}
 RUN_ID = "codex-r1-20261204"
+SIZED_RUN_ID = "codex-r2-20261204"
 COST_ID = "desk-v1"
 PNL_FIELDS = ("gross_usd", "cost_usd", "net_usd")
+SIZED_LIMITS = (3000, 6000, 12000, 24000, 52000)  # combo1_sized_codex.md, 2026-12-04
+STRESS_MULT = 1.5
+ON_TIME, OFI_LATE = "on_time", "ofi_one_minute_late"
+ORDER_MODES = {"sleeve_orders": frozenset(), "netted_orders": frozenset({"ZN"})}
 type Windows = Mapping[str, Sequence[str]]
 
 
@@ -717,6 +729,18 @@ def _conflicts(
     )
 
 
+def _late_ofi_trade(block: OfiBlock, trade: RoundTrip) -> RoundTrip | None:
+    entry = trade.entry
+    minute = int((entry.fill_ts - clock(entry.day, OFI_START_HOUR)) / pd.Timedelta(minutes=1))
+    return _ofi_trip(
+        block.grid,
+        entry.day,
+        minute + 1,
+        math.copysign(1.0, entry.signed_dv01_usd),
+        entry.trade_id,
+    )
+
+
 def _size_calendar(
     calendar: Sequence[RoundTrip], schedule: Mapping[str, CalendarHold], baseline: Baseline
 ) -> tuple[list[RoundTrip], dict[str, Any]]:
@@ -777,16 +801,7 @@ def _cap_inputs(
                 on_time.append(trade)
                 counts["on_time_retained"] += 1
                 counts["on_time_exit_close_fallback"] += trade.exit.price.source == "bar_close"
-            minute = int(
-                (entry.fill_ts - clock(entry.day, OFI_START_HOUR)) / pd.Timedelta(minutes=1)
-            )
-            late = _ofi_trip(
-                block.grid,
-                entry.day,
-                minute + 1,
-                math.copysign(1.0, entry.signed_dv01_usd),
-                entry.trade_id,
-            )
+            late = _late_ofi_trade(block, trade)
             if late is None:
                 counts["delay_unpriced"] += 1
             elif _conflicts(late, scheduled, sized):
@@ -822,6 +837,76 @@ def _cap_inputs(
             "ofi": {sample: {field: c[field] for field in fields} for sample, c in audit.items()},
         },
     )
+
+
+def _development_sizes(costs: Mapping[str, desk_cost.DeskCost]) -> dict[str, float]:
+    book = runpy.run_path(str(SIGNALS / "COMBO-1/claude/book.py"))
+    dev = book["frame"](read_panel(DATA_DIR / "combo1/daily_pnl.parquet"), "development")
+    sizes = {}
+    for rule, root in ROOTS.items():
+        mean_gross_bp = float(dev["gross"][rule].sum() / dev["trades"][rule].sum())
+        size_k, _ = costs[root].max_pnl_size(mean_gross_bp)
+        if not math.isfinite(size_k) or size_k <= 0:
+            msg = f"{rule}: development has no positive desk P&L-maximising size"
+            raise ValueError(msg)
+        sizes[rule] = 1000.0 * size_k
+    return sizes
+
+
+def _sized_fills(
+    calendar: Sequence[RoundTrip],
+    ofi: Sequence[OfiBlock],
+    schedule: Mapping[str, CalendarHold],
+    coverage: Coverage,
+    targets: Mapping[str, float],
+    *,
+    limit_dv01_usd: float,
+) -> dict[str, list[Fill]]:
+    published = tuple(schedule.values())
+    calendar_rules = {FOMC.split(maxsplit=1)[0]: FOMC, EOM: EOM}
+    calendar_targets = {
+        trade_id: targets[calendar_rules[trade_id.split("/", 1)[0]]] for trade_id in schedule
+    }
+    calendar_trips = [
+        _resized(
+            trade,
+            planned_size_usd(
+                schedule[trade.entry.trade_id],
+                published,
+                trade.entry.decision_ts,
+                cap_dv01_usd=limit_dv01_usd,
+                target_dv01_usd=targets[trade.entry.rule_id],
+            ),
+        )
+        for trade in calendar
+    ]
+    calendar_fills = [fill for trade in calendar_trips for fill in (trade.entry, trade.exit)]
+    fills = {timing: calendar_fills.copy() for timing in (ON_TIME, OFI_LATE)}
+    shared = {day for days in coverage.shared.values() for day in days}
+    for block in ofi:
+        for trade in block.trades:
+            if trade.entry.day not in shared:
+                continue
+            for timing, candidate in ((ON_TIME, trade), (OFI_LATE, _late_ofi_trade(block, trade))):
+                if candidate is None:
+                    continue
+                entry = candidate.entry
+                reserve = calendar_reserve_usd(
+                    entry.day,
+                    published,
+                    entry.decision_ts,
+                    cap_dv01_usd=limit_dv01_usd,
+                    targets_dv01_usd=calendar_targets,
+                )
+                size = ofi_size_usd(
+                    cap_dv01_usd=limit_dv01_usd,
+                    reserved_dv01_usd=reserve,
+                    target_dv01_usd=targets[OFI],
+                )
+                if size:
+                    sized = _resized(candidate, size)
+                    fills[timing].extend((sized.entry, sized.exit))
+    return fills
 
 
 def _session_marks(
@@ -877,9 +962,7 @@ def _pnl_totals(daily: pd.DataFrame, days: Sequence[date]) -> dict[str, float]:
     return {field: math.fsum(section[field]) for field in PNL_FIELDS}
 
 
-def _summarize_replay(
-    result: ReplayResult, coverage: Coverage
-) -> tuple[dict[str, Any], pd.DataFrame]:
+def _daily_ledgers(result: ReplayResult, coverage: Coverage) -> tuple[pd.DataFrame, pd.DataFrame]:
     marked = _daily_pnl(
         [(leg.day, leg.rule_id, leg.gross_usd, leg.cost_usd) for leg in result.legs], coverage
     )
@@ -890,6 +973,38 @@ def _summarize_replay(
         ],
         coverage,
     )
+    return marked, exited
+
+
+def _private_daily_marks(
+    result: ReplayResult, marked: pd.DataFrame, exited: pd.DataFrame, coverage: Coverage
+) -> pd.DataFrame:
+    carries = pd.Series(
+        [(leg.day, leg.rule_id) for leg in result.legs if leg.carried], dtype=object
+    ).value_counts()
+    daily = (
+        marked.add_prefix("marked_")
+        .join(exited.add_prefix("exit_booked_"))
+        .assign(carried_marks=[int(carries.get(key, 0)) for key in marked.index])
+    )
+    book = (
+        daily.groupby(level="session_date")
+        .sum()
+        .assign(rule_id="book")
+        .set_index("rule_id", append=True)
+    )
+    daily = pd.concat([daily, book]).sort_index().reset_index()
+    shared = {day for days in coverage.shared.values() for day in days}
+    return daily.assign(
+        sample=daily["session_date"].map(coverage.samples),
+        in_shared_grid=daily["session_date"].isin(shared),
+    )
+
+
+def _summarize_replay(
+    result: ReplayResult, coverage: Coverage
+) -> tuple[dict[str, Any], pd.DataFrame]:
+    marked, exited = _daily_ledgers(result, coverage)
     totals = reconcile_windows(result, coverage.samples)
     entry_samples = {
         trade.trade_id: coverage.samples.get(trade.entry_day) for trade in result.trades
@@ -950,28 +1065,6 @@ def _summarize_replay(
                 ),
             },
         }
-    carries = pd.Series(
-        [(leg.day, leg.rule_id) for leg in result.legs if leg.carried], dtype=object
-    ).value_counts()
-    daily = (
-        marked.add_prefix("marked_")
-        .join(exited.add_prefix("exit_booked_"))
-        .assign(
-            carried_marks=[int(carries.get(key, 0)) for key in marked.index],
-        )
-    )
-    book = (
-        daily.groupby(level="session_date")
-        .sum()
-        .assign(rule_id="book")
-        .set_index("rule_id", append=True)
-    )
-    daily = pd.concat([daily, book]).sort_index().reset_index()
-    shared = {day for days in coverage.shared.values() for day in days}
-    daily = daily.assign(
-        sample=daily["session_date"].map(coverage.samples),
-        in_shared_grid=daily["session_date"].isin(shared),
-    )
     summary = {
         "samples": by_sample,
         "risk": {
@@ -985,11 +1078,91 @@ def _summarize_replay(
             "carried_mark_legs": sum(leg.carried for leg in result.legs),
         },
     }
-    return summary, daily
+    return summary, _private_daily_marks(result, marked, exited, coverage)
+
+
+def _order_stats(
+    orders: Sequence[Order], roots: Mapping[str, str], costs: Mapping[str, desk_cost.DeskCost]
+) -> dict[str, Any]:
+    sizes: dict[str, list[float]] = {root: [] for root in sorted(set(ROOTS.values()))}
+    for order in orders:
+        sizes[roots[order.contract]].append(abs(order.signed_dv01_usd))
+    above = sum(
+        size / 1000.0 > costs[root].dv01_max_k
+        for root, orders_dv01_usd in sizes.items()
+        for size in orders_dv01_usd
+    )
+    return {
+        "orders": len(orders),
+        "orders_by_root": {root: len(values) for root, values in sizes.items()},
+        "largest_order_dv01_usd_by_root": {
+            root: max(values, default=0.0) for root, values in sizes.items()
+        },
+        "any_order_above_fitted_range": above > 0,
+        "orders_above_fitted_range": above,
+    }
+
+
+def _summarize_sized(
+    result: ReplayResult,
+    fills: Sequence[Fill],
+    coverage: Coverage,
+    costs: Mapping[str, desk_cost.DeskCost],
+) -> tuple[dict[str, Any], pd.DataFrame]:
+    marked, exited = _daily_ledgers(result, coverage)
+    cohorts = reconcile_windows(result, coverage.samples)
+    roots = {fill.contract: fill.root for fill in fills}
+    cutoffs = {leg.ts: leg.day for leg in result.legs}
+    scored = {
+        day: sample
+        for day, sample in coverage.samples.items()
+        if day <= coverage.shared[sample][-1]
+    }
+    orders: dict[str, list[Order]] = defaultdict(list)
+    for order in result.orders:
+        if (sample := scored.get(cutoffs[order.ts])) is not None:
+            orders[sample].append(order)
+    samples = {}
+    for sample in SAMPLE.values():
+        net = _score_days(marked, coverage, sample).sum(axis=1)
+        days = [day for day, label in scored.items() if label == sample]
+        pnl = _pnl_totals(marked, days)
+        _reconcile(f"{sample} marked net", float(net.sum()), pnl["net_usd"])
+        _reconcile(
+            f"{sample} marked cost", math.fsum(o.cost_usd for o in orders[sample]), pnl["cost_usd"]
+        )
+        samples[sample] = {
+            **_stats(net),
+            **pnl,
+            "worst_day_usd": float(net.min()),
+            "worst_day": net.idxmin().isoformat(),
+            "cost_share_of_gross": pnl["cost_usd"] / pnl["gross_usd"] if pnl["gross_usd"] else None,
+            **_order_stats(orders[sample], roots, costs),
+            "n_trades_by_entry": cohorts[sample].n_trades,
+            "carried_mark_legs": sum(
+                leg.carried and leg.day in scored and scored[leg.day] == sample
+                for leg in result.legs
+            ),
+        }
+    summary = {
+        "samples": samples,
+        "all_dates": {
+            **_order_stats(result.orders, roots, costs),
+            "peak_sleeve_gross_dv01_usd": result.peak_sleeve_gross_dv01_usd,
+            "peak_contract_gross_dv01_usd": max(o.gross_dv01_usd for o in result.orders),
+            "max_abs_trade_reconciliation_bp": max(t.error_bp for t in result.trades),
+        },
+    }
+    return summary, _private_daily_marks(result, marked, exited, coverage)
 
 
 def _fill_record(
-    fill: Fill, costs: Mapping[str, desk_cost.DeskCost], **extra: Any
+    fill: Fill,
+    costs: Mapping[str, desk_cost.DeskCost],
+    *,
+    cost_mult: float = 1.0,
+    extrapolate: bool = False,
+    **extra: Any,
 ) -> dict[str, Any]:
     row = asdict(fill)
     del row["price"]
@@ -1002,7 +1175,9 @@ def _fill_record(
         "calendar_target_ts": clock(day) if fill.rule_id in (FOMC, EOM) else None,
         "side": "buy" if fill.signed_dv01_usd > 0 else "sell",
         "size_dv01_usd": abs(fill.signed_dv01_usd),
-        "desk_cost_usd": order_cost_usd(costs[fill.root], fill.signed_dv01_usd),
+        "desk_cost_usd": order_cost_usd(
+            costs[fill.root], fill.signed_dv01_usd, cost_mult=cost_mult, extrapolate=extrapolate
+        ),
         **extra,
     }
 
@@ -1016,8 +1191,8 @@ def _private_outputs(
     windows: Mapping[str, Windows],
     costs: Mapping[str, desk_cost.DeskCost],
     coverage: Coverage,
+    cost_multipliers: Mapping[str, float] | None = None,
 ) -> dict[str, pd.DataFrame]:
-    keys = {FOMC: "fomc1", EOM: "eom1", OFI: "ofi1"}
     attributed = {
         (variant, leg.trade_id, leg.ts, leg.kind): leg.cost_usd
         for variant, result in reports.items()
@@ -1025,23 +1200,15 @@ def _private_outputs(
         if leg.kind != "mark"
     }
     standalone_entries = {trip.entry.trade_id: trip.entry for trip in standalone}
-    return {
-        "standalone_fills.parquet": pd.DataFrame(
-            [
-                _fill_record(
-                    fill,
-                    costs,
-                    sample=SAMPLE[_date_window(trip.entry.day, windows[keys[fill.rule_id]])],
-                )
-                for trip in standalone
-                for fill in (trip.entry, trip.exit)
-            ]
-        ).sort_values(["fill_ts", "action", "rule_id", "trade_id"]),
+    multipliers = cost_multipliers or {}
+    frames = {
         "book_fills.parquet": pd.DataFrame(
             [
                 _fill_record(
                     fill,
                     costs,
+                    cost_mult=multipliers.get(variant, 1.0),
+                    extrapolate=cost_multipliers is not None,
                     variant=variant,
                     attributed_order_cost_usd=attributed[
                         variant, fill.trade_id, fill.fill_ts, fill.action
@@ -1070,13 +1237,32 @@ def _private_outputs(
         ),
         "daily_marks.parquet": pd.concat(daily, ignore_index=True),
     }
+    if cost_multipliers is not None:
+        return {f"sized_{name}": frame for name, frame in frames.items()}
+    keys = {FOMC: "fomc1", EOM: "eom1", OFI: "ofi1"}
+    frames["standalone_fills.parquet"] = pd.DataFrame(
+        [
+            _fill_record(
+                fill,
+                costs,
+                sample=SAMPLE[_date_window(trip.entry.day, windows[keys[fill.rule_id]])],
+            )
+            for trip in standalone
+            for fill in (trip.entry, trip.exit)
+        ]
+    ).sort_values(["fill_ts", "action", "rule_id", "trade_id"])
+    return frames
+
+
+def _code_hash() -> str:
+    paths = (Path(__file__), REPO_ROOT / "src/ustalpha/combo/replay.py")
+    return hashlib.sha256(b"\0".join(path.read_bytes() for path in paths)).hexdigest()
 
 
 def _trials(
     standalone: Mapping[str, Any], variants: Mapping[str, Any], baseline: Baseline
 ) -> list[dict[str, Any]]:
-    paths = (Path(__file__), REPO_ROOT / "src/ustalpha/combo/replay.py")
-    code = hashlib.sha256(b"\0".join(path.read_bytes() for path in paths)).hexdigest()
+    code = _code_hash()
     rows = []
     for rule, results in standalone.items():
         for window, stats in results.items():
@@ -1142,44 +1328,306 @@ def _trials(
     ]
 
 
+def _check_3k_fills(fills: Mapping[str, Sequence[Fill]], cap: CapInputs) -> None:
+    for timing, ofi in ((ON_TIME, cap.on_time), (OFI_LATE, cap.delayed)):
+        reference = Counter(
+            fill for trade in chain(cap.calendar, ofi) for fill in (trade.entry, trade.exit)
+        )
+        if Counter(fills[timing]) != reference:
+            msg = f"USD 3k {timing}: sized fills differ from round one"
+            raise AssertionError(msg)
+
+
+def _check_3k_cash(sized: Mapping[str, Any], reference: Mapping[str, Any]) -> None:
+    for timing, name in ((ON_TIME, "planned"), (OFI_LATE, "ofi-delay")):
+        for mode in ORDER_MODES:
+            case = name + ("-netted" if mode == "netted_orders" else "")
+            for sample, stats in sized[timing][mode]["samples"].items():
+                old = reference[case]["samples"][sample]
+                old_book = old["marked"]["book"]
+                old_dollars = old_book | old["reconciliation"]["mark_date_totals"]
+                label = f"USD 3k {sample} {case}"
+                _reconcile(f"{label} sessions", stats["sessions"], old_book["sessions"])
+                _reconcile(f"{label} Sharpe", stats["annual_sharpe"], old_book["annual_sharpe"])
+                for metric in (
+                    *PNL_FIELDS,
+                    "net_usd_per_session",
+                    "daily_sd_usd",
+                    "max_drawdown_usd",
+                ):
+                    _reconcile(
+                        f"{label} {metric}", round(stats[metric], 2), round(old_dollars[metric], 2)
+                    )
+
+
+def _sized_trials(variants: Mapping[str, Any]) -> list[dict[str, Any]]:
+    code = _code_hash()
+    session_metrics = {
+        "net_usd_per_session": "USD/session",
+        "daily_sd_usd": "USD",
+        "annual_sharpe": "ratio",
+        "max_drawdown_usd": "USD",
+        "worst_day_usd": "USD",
+        "gross_usd": "USD",
+        "net_usd": "USD",
+        "cost_share_of_gross": "fraction",
+    }
+    order_metrics = {"cost_usd": "USD", "orders": "orders", "orders_above_fitted_range": "orders"}
+    rows = []
+    for name, variant in variants.items():
+        for timing, modes in variant["timings"].items():
+            for mode, case in modes.items():
+                for sample, stats in case["samples"].items():
+                    metrics = (
+                        {
+                            field: (stats[field], unit, stats["sessions"])
+                            for field, unit in session_metrics.items()
+                        }
+                        | {
+                            field: (stats[field], unit, stats["orders"])
+                            for field, unit in order_metrics.items()
+                        }
+                        | {
+                            f"largest_order_dv01_usd_{root}": (
+                                size,
+                                "USD DV01",
+                                stats["orders_by_root"][root],
+                            )
+                            for root, size in stats["largest_order_dv01_usd_by_root"].items()
+                        }
+                    )
+                    rows.extend(
+                        {
+                            "candidate_id": f"COMBO-1/sized/{name}",
+                            "run_id": SIZED_RUN_ID,
+                            "sample": sample,
+                            "metric": f"{timing}.{mode}.{metric}",
+                            "value": value,
+                            "unit": unit,
+                            "n_obs": n_obs,
+                            "cost_id": COST_ID,
+                            "code": code,
+                            "status": "ok",
+                            "note": "Historical combination baseline, 15:00 New York marks.",
+                        }
+                        for metric, (value, unit, n_obs) in metrics.items()
+                    )
+    return rows
+
+
+def _trial_text(target: Path, trials: Sequence[dict[str, Any]]) -> str:
+    keys = ("candidate_id", "run_id", "sample", "metric")
+    pending = {tuple(row[key] for key in keys): json.dumps(row, allow_nan=False) for row in trials}
+    lines = target.read_text().splitlines(keepends=True) if target.exists() else []
+    for i, line in enumerate(lines):
+        if line.strip():
+            record = json.loads(line)
+            if (replacement := pending.pop(tuple(record[key] for key in keys), None)) is not None:
+                lines[i] = replacement + "\n"
+    if lines and not lines[-1].endswith("\n"):
+        lines[-1] += "\n"
+    return "".join(chain(lines, (line + "\n" for line in pending.values())))
+
+
+def _write_frontier(variants: Mapping[str, Any], target: Path) -> None:
+    figure = Figure(figsize=(8.8, 6), layout="constrained")
+    net_ax, sharpe_ax = figure.subplots(2, 1, sharex=True)
+    figure.suptitle("COMBO-1 validation by gross DV01 limit", fontsize=17, fontweight="bold")
+    for stressed, label, color, marker, style in (
+        (False, "Desk cost", "#156A86", "o", "-"),
+        (True, "1.5x desk cost", "#B54F2A", "s", "--"),
+    ):
+        rows = [v for name, v in variants.items() if name.endswith("-stress") == stressed]
+        limits_k = [v["limit_dv01_usd"] / 1000 for v in rows]
+        validation = [v["timings"][ON_TIME]["sleeve_orders"]["samples"]["validation"] for v in rows]
+        for axis, metric in ((net_ax, "net_usd_per_session"), (sharpe_ax, "annual_sharpe")):
+            axis.plot(
+                limits_k,
+                [row[metric] for row in validation],
+                color=color,
+                marker=marker,
+                linestyle=style,
+                linewidth=2,
+                label=label,
+            )
+    net_ax.axhline(3000, color="#747D84", linewidth=1, linestyle=":", label="USD 3k/session target")
+    net_ax.set_title("On-time OFI-1b · sleeve orders", loc="left", fontsize=11)
+    net_ax.set_ylabel("Net USD per session")
+    net_ax.yaxis.set_major_formatter(StrMethodFormatter("{x:,.0f}"))
+    net_ax.legend(loc="best", frameon=False)
+    sharpe_ax.set_ylabel("Annualized Sharpe")
+    sharpe_ax.set_xlabel("Gross DV01 limit (USD thousands)")
+    sharpe_ax.set_xticks(limits_k)
+    for axis in (net_ax, sharpe_ax):
+        axis.grid(axis="y", alpha=0.2)
+        axis.spines[["top", "right"]].set_visible(False)
+    figure.savefig(target, dpi=170, metadata={"Title": "COMBO-1 validation sizing frontier"})
+
+
 def _write_outputs(
-    summary: Mapping[str, Any], frames: Mapping[str, pd.DataFrame], trials: Sequence[dict[str, Any]]
+    summary: Mapping[str, Any],
+    frames: Mapping[str, pd.DataFrame],
+    trials: Sequence[dict[str, Any]],
+    *,
+    stem: str = "replay",
 ) -> None:
     target = REPORT_DIR.parent / "trials.jsonl"
-    keys = ("candidate_id", "run_id", "sample")
-    new = {tuple(row[key] for key in keys): row for row in trials}
-    existing = (
-        [json.loads(line) for line in target.read_text().splitlines() if line.strip()]
-        if target.exists()
-        else []
-    )
-    all_trials = [row for row in existing if tuple(row[key] for key in keys) not in new] + list(
-        new.values()
-    )
     PRIVATE_DIR.mkdir(parents=True, exist_ok=True)
     REPORT_DIR.mkdir(parents=True, exist_ok=True)
-    with TemporaryDirectory(dir=PRIVATE_DIR) as staging:
+    with (
+        TemporaryDirectory(dir=PRIVATE_DIR) as private_stage,
+        TemporaryDirectory(dir=REPORT_DIR) as public_stage,
+    ):
         for filename, frame in frames.items():
-            frame.to_parquet(Path(staging) / filename, index=False)
-        for filename in frames:
-            (Path(staging) / filename).replace(PRIVATE_DIR / filename)
-    with TemporaryDirectory(dir=REPORT_DIR) as staging:
-        public_json = Path(staging) / "replay.json"
-        trial_jsonl = Path(staging) / "trials.jsonl"
+            frame.to_parquet(Path(private_stage) / filename, index=False)
+        public_json = Path(public_stage) / f"{stem}.json"
+        trial_jsonl = Path(public_stage) / "trials.jsonl"
+        public_files = [public_json]
         public_json.write_text(json.dumps(summary, indent=2, allow_nan=False) + "\n")
-        trial_jsonl.write_text(
-            "".join(json.dumps(row, allow_nan=False) + "\n" for row in all_trials)
-        )
-        public_json.replace(REPORT_DIR / public_json.name)
+        if stem == "sized":
+            figure = Path(public_stage) / "sized_frontier.png"
+            _write_frontier(summary["variants"], figure)
+            public_files.append(figure)
+        trial_jsonl.write_text(_trial_text(target, trials))
+
+        for filename in frames:
+            (Path(private_stage) / filename).replace(PRIVATE_DIR / filename)
+        for path in public_files:
+            path.replace(REPORT_DIR / path.name)
         trial_jsonl.replace(target)
 
 
-def main() -> None:
+def _sized_run(
+    calendar: Sequence[RoundTrip],
+    ofi: Sequence[OfiBlock],
+    schedule: Mapping[str, CalendarHold],
+    coverage: Coverage,
+    *,
+    marks: Sequence[SessionMark],
+    costs: Mapping[str, desk_cost.DeskCost],
+    windows: Mapping[str, Windows],
+    limits: Sequence[int],
+    cost_mult: float,
+    reference_cap: CapInputs | None,
+) -> None:
+    targets = _development_sizes(costs)
+    cases, results, variants, multipliers = {}, {}, {}, {}
+    daily = []
+    for limit in sorted(limits):
+        fills_by_timing = _sized_fills(
+            calendar, ofi, schedule, coverage, targets, limit_dv01_usd=limit
+        )
+        if limit == CAP_DV01_USD and reference_cap is not None:
+            _check_3k_fills(fills_by_timing, reference_cap)
+        if limit == SIZED_LIMITS[-1] and (
+            math.fsum(targets.values()) > limit
+            or any(
+                abs(fill.signed_dv01_usd) != targets[fill.rule_id]
+                for fills in fills_by_timing.values()
+                for fill in fills
+            )
+        ):
+            msg = "the largest declared limit clipped a sleeve's target DV01"
+            raise AssertionError(msg)
+        name = f"L{limit // 1000}k"
+        cost_levels = {name: 1.0, f"{name}-stress": cost_mult}
+        for variant, mult in cost_levels.items():
+            variants[variant] = {
+                "limit_dv01_usd": limit,
+                "cost_mult": mult,
+                "timings": {timing: {} for timing in fills_by_timing},
+            }
+        for (timing, fills), (mode, net_roots) in product(
+            fills_by_timing.items(), ORDER_MODES.items()
+        ):
+            for variant, mult in cost_levels.items():
+                case = f"{variant}/{timing}/{mode}"
+                result = replay(
+                    fills,
+                    marks,
+                    costs,
+                    cap_dv01_usd=limit,
+                    net_roots=net_roots,
+                    cost_mult=mult,
+                    extrapolate=True,
+                )
+                cases[case], results[case], multipliers[case] = fills, result, mult
+                aggregate, daily_frame = _summarize_sized(result, fills, coverage, costs)
+                variants[variant]["timings"][timing][mode] = aggregate
+                daily.append(daily_frame.assign(variant=case))
+            base = results[f"{name}/{timing}/{mode}"].orders
+            stress = results[f"{name}-stress/{timing}/{mode}"].orders
+            if any(
+                replace(order, cost_usd=order.cost_usd * cost_mult) != shocked
+                for order, shocked in zip(base, stress, strict=True)
+            ):
+                msg = f"{name} {timing} {mode}: stress changed more than the per-order cost"
+                raise AssertionError(msg)
+        if limit == CAP_DV01_USD:
+            reference = json.loads((REPORT_DIR / "replay.json").read_text())["replay"]
+            _check_3k_cash(variants[name]["timings"], reference)
+        print(f"USD {limit:,} gross DV01 replayed and reconciled at both cost levels", flush=True)
+
+    summary = {
+        "kind": "historical combination baseline",
+        "run_id": SIZED_RUN_ID,
+        "cost_id": COST_ID,
+        "cutoff_et": "15:00 America/New_York (14:59 bar close)",
+        "development_target_dv01_usd_by_sleeve": targets,
+        "min_ofi_order_dv01_usd": MIN_OFI_DV01_USD,
+        "calendar_reservation": "Peak published allocation through each covered calendar hold.",
+        "usd_3k_round_one_check": reference_cap is not None,
+        "coverage": {
+            sample: {
+                "first": days[0].isoformat(),
+                "last": days[-1].isoformat(),
+                "sessions": len(days),
+            }
+            for sample, days in coverage.shared.items()
+        },
+        "variants": variants,
+    }
+    frames = _private_outputs(
+        [*calendar, *(trade for block in ofi for trade in block.trades)],
+        cases,
+        results,
+        daily,
+        windows=windows,
+        costs=costs,
+        coverage=coverage,
+        cost_multipliers=multipliers,
+    )
+    _write_outputs(summary, frames, _sized_trials(variants), stem="sized")
+
+
+def _cli_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
         "--verify-only", action="store_true", help="stop after the USD 3k sleeve checks"
     )
+    parser.add_argument(
+        "--limits",
+        type=int,
+        nargs="+",
+        choices=SIZED_LIMITS,
+        help="run sized-book replay at the given declared limits in USD gross DV01",
+    )
+    parser.add_argument(
+        "--cost-mult",
+        type=float,
+        choices=(STRESS_MULT,),
+        help="sized-book per-order stress multiplier (default 1.5, alongside base cost)",
+    )
     args = parser.parse_args()
+    if args.cost_mult is not None and args.limits is None:
+        parser.error("--cost-mult requires --limits")
+    if args.limits is not None and (args.verify_only or len(set(args.limits)) != len(args.limits)):
+        parser.error("--limits needs distinct limits and cannot be combined with --verify-only")
+    return args
+
+
+def main() -> None:
+    args = _cli_args()
     if not os.environ.get("USTALPHA_DATA_DIR"):
         msg = "set USTALPHA_DATA_DIR to the authorized study bundle"
         raise SystemExit(msg)
@@ -1218,8 +1666,24 @@ def main() -> None:
     baseline = _historical_baseline(coverage, costs)
     calendar = [*sleeves[FOMC].trades, *sleeves[EOM].trades]
     schedule = _schedule(windows, meeting_days)
-    cap = _cap_inputs(calendar, ofi, schedule, coverage, baseline)
     marks = _session_marks(coverage, sources, ofi)
+    if args.limits is not None:
+        _sized_run(
+            calendar,
+            ofi,
+            schedule,
+            coverage,
+            marks=marks,
+            costs=costs,
+            windows=windows,
+            limits=args.limits,
+            cost_mult=args.cost_mult or STRESS_MULT,
+            reference_cap=_cap_inputs(calendar, ofi, schedule, coverage, baseline)
+            if int(CAP_DV01_USD) in args.limits
+            else None,
+        )
+        return
+    cap = _cap_inputs(calendar, ofi, schedule, coverage, baseline)
     cases = {}
     variants = {}
     results = {}

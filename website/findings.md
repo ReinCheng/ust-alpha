@@ -93,8 +93,19 @@ The trade-level replay (Codex, 2026-12-04; [report](https://github.com/ReinCheng
 reproduces every sleeve's published figures, keeps gross DV01 at or below USD 3k after every
 order, and reconciles daily marks to exit booking to 1e-9 bp. Marking daily changes little: the
 validation Sharpe moves from 1.05 to 1.06. On 2026-12-04 the owner allowed research above USD 3k
-DV01; the next step replays the same rules at larger book limits to show money against risk, and
-then the combination is frozen for a forward window.
+DV01, and the same replay was run at larger book limits
+([report](https://github.com/ReinCheng/ust-alpha/blob/main/research/signals/COMBO-1/codex/SIZED.md)).
+Size buys dollars, not Sharpe:
+
+| Gross DV01 limit (USD) | Validation net USD a session | Annual Sharpe | Max drawdown USD | At 1.5 × cost |
+|---|---|---|---|---|
+| 3k | 447 | 1.06 | 0.20 m | 416, Sharpe 0.98 |
+| 12k | 1,592 | 0.95 | 0.83 m | 1,383, Sharpe 0.82 |
+| 24k | 2,943 | 1.02 | 1.34 m | 2,684, Sharpe 0.93 |
+| 52k (each rule at its P&L-maximising size) | 3,730 | 1.18 | 1.46 m | 3,400, Sharpe 1.07 |
+
+The dollar target is reached only near 52k DV01, with a worst validation day of about USD 0.36 m; the
+Sharpe stays near 1 at every size. Next the combination is frozen for a forward window.
 
 ## 4 What comes next
 

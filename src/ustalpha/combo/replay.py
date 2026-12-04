@@ -13,6 +13,7 @@ import pandas as pd
 from ustalpha.eval.desk_cost import DECISION_K, DeskCost
 
 CAP_DV01_USD = DECISION_K * 1000.0
+MIN_OFI_DV01_USD = 1000.0
 RECONCILIATION_BP = 1e-9
 type FillAction = Literal["open", "close"]
 type LegKind = Literal["open", "close", "mark"]
@@ -41,8 +42,9 @@ def planned_size_usd(
     as_of: pd.Timestamp,
     *,
     cap_dv01_usd: float = CAP_DV01_USD,
+    target_dv01_usd: float = math.inf,
 ) -> float:
-    """Divide the USD DV01 cap by peak concurrency scheduled as of the entry decision."""
+    """Cap the target at the USD DV01 share implied by peak concurrency at UTC entry."""
     if not hold.visible(as_of):
         msg = f"{hold.trade_id} was not on the calendar at entry"
         raise ValueError(msg)
@@ -62,7 +64,54 @@ def planned_size_usd(
         for day in starts
         if hold.entry_day <= day <= hold.exit_day
     )
-    return cap_dv01_usd / concurrent
+    return min(target_dv01_usd, cap_dv01_usd / concurrent)
+
+
+def calendar_reserve_usd(
+    day: date,
+    schedule: Sequence[CalendarHold],
+    as_of: pd.Timestamp,
+    *,
+    cap_dv01_usd: float,
+    targets_dv01_usd: Mapping[str, float],
+) -> float:
+    """Reserve peak scheduled USD DV01 through each published hold covering this session.
+
+    The UTC decision clock limits which holds and revisions are visible. Reserve the peak
+    concurrent allocation over those holds' full intervals, including their entry and exit
+    sessions, as the calendar sleeves commit their budget through the hold.
+    """
+    visible = [hold for hold in schedule if hold.visible(as_of)]
+    current = [hold for hold in visible if hold.entry_day <= day <= hold.exit_day]
+    if not current:
+        return 0.0
+    first = min(hold.entry_day for hold in current)
+    last = max(hold.exit_day for hold in current)
+    allocations = [
+        (
+            hold,
+            planned_size_usd(
+                hold,
+                visible,
+                as_of,
+                cap_dv01_usd=cap_dv01_usd,
+                target_dv01_usd=targets_dv01_usd[hold.trade_id],
+            ),
+        )
+        for hold in visible
+        if hold.entry_day <= last and hold.exit_day >= first
+    ]
+    starts = {first, *(hold.entry_day for hold, _ in allocations if hold.entry_day >= first)}
+    return max(
+        math.fsum(size for hold, size in allocations if hold.entry_day <= start <= hold.exit_day)
+        for start in starts
+    )
+
+
+def ofi_size_usd(*, cap_dv01_usd: float, reserved_dv01_usd: float, target_dv01_usd: float) -> float:
+    """Return OFI order USD DV01 from room available at entry, or zero below the minimum."""
+    size = min(target_dv01_usd, cap_dv01_usd - reserved_dv01_usd)
+    return size if size >= MIN_OFI_DV01_USD else 0.0
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)
@@ -217,10 +266,19 @@ def reconcile_windows(
     return totals
 
 
-def order_cost_usd(cost: DeskCost, signed_dv01_usd: float) -> float:
-    """Desk cost in USD for an order of this absolute USD DV01 size."""
+def order_cost_usd(
+    cost: DeskCost,
+    signed_dv01_usd: float,
+    *,
+    cost_mult: float = 1.0,
+    extrapolate: bool = False,
+) -> float:
+    """Charge desk cost in USD at execution size, with an optional stress multiplier."""
     size = abs(signed_dv01_usd)
-    return size * cost.order_cost_bp(size / 1000.0) if size else 0.0
+    if not extrapolate and size / 1000.0 > cost.dv01_max_k:
+        msg = "order exceeds the fitted desk cost range"
+        raise ValueError(msg)
+    return size * cost.order_cost_bp(size / 1000.0, extrapolate=True) * cost_mult if size else 0.0
 
 
 def _check_fill(fill: Fill) -> None:
@@ -244,7 +302,12 @@ def _assert_cap(gross: float, cap: float, ts: pd.Timestamp, layer: str) -> None:
 
 
 def _price_orders(
-    fills: Sequence[Fill], costs: Mapping[str, DeskCost], net_roots: frozenset[str]
+    fills: Sequence[Fill],
+    costs: Mapping[str, DeskCost],
+    net_roots: frozenset[str],
+    *,
+    cost_mult: float,
+    extrapolate: bool,
 ) -> tuple[list[float], list[tuple[Fill, float, float]]]:
     """Return attributed fill costs and one physical order per simultaneous netted contract."""
     allocated = [0.0] * len(fills)
@@ -254,7 +317,9 @@ def _price_orders(
         if fill.root in net_roots:
             net_groups[fill.contract].append(i)
         else:
-            cost = order_cost_usd(costs[fill.root], fill.signed_dv01_usd)
+            cost = order_cost_usd(
+                costs[fill.root], fill.signed_dv01_usd, cost_mult=cost_mult, extrapolate=extrapolate
+            )
             allocated[i] = cost
             orders.append((fill, fill.signed_dv01_usd, cost))
     for indices in net_groups.values():
@@ -265,7 +330,9 @@ def _price_orders(
         change = math.fsum(fills[i].signed_dv01_usd for i in indices)
         if not change:
             continue
-        cost = order_cost_usd(costs[first.root], change)
+        cost = order_cost_usd(
+            costs[first.root], change, cost_mult=cost_mult, extrapolate=extrapolate
+        )
         same_side = [i for i in indices if fills[i].signed_dv01_usd * change > 0]
         total = math.fsum(abs(fills[i].signed_dv01_usd) for i in same_side)
         for i in same_side:
@@ -424,13 +491,19 @@ def replay(
     *,
     cap_dv01_usd: float = CAP_DV01_USD,
     net_roots: frozenset[str] = frozenset(),
+    cost_mult: float = 1.0,
+    extrapolate: bool = False,
 ) -> ReplayResult:
     """Replay UTC fills and cutoffs, checking sleeve and physical contract gross USD DV01.
 
     Same-time closes precede opens and fills at the cutoff precede that mark. After-cutoff
     increments fall on the next cutoff. Selected roots net orders only at identical UTC times
     in the same dated contract. Rolls are an explicit close/open pair with the same trade ID.
+    Stress scales the USD cost of each executed order. Extrapolation must be enabled explicitly.
     """
+    if any(not math.isfinite(value) or value <= 0 for value in (cap_dv01_usd, cost_mult)):
+        msg = "the gross DV01 cap and cost multiplier must be finite and positive"
+        raise ValueError(msg)
     cutoffs = [mark.ts for mark in marks]
     if (
         not cutoffs
@@ -450,7 +523,9 @@ def replay(
     for ts in sorted(by_ts.keys() | set(cutoffs)):
         mark = marks[bisect_left(cutoffs, ts)]
         batch = sorted(by_ts.get(ts, ()), key=lambda f: (f.action == "open", f.rule_id, f.trade_id))
-        allocated, orders = _price_orders(batch, costs, net_roots)
+        allocated, orders = _price_orders(
+            batch, costs, net_roots, cost_mult=cost_mult, extrapolate=extrapolate
+        )
         for fill, cost in zip(batch, allocated, strict=True):
             ledger.change_position(fill, cost, mark.day)
 

@@ -9,6 +9,8 @@ from ustalpha.combo.replay import (
     Fill,
     Price,
     SessionMark,
+    calendar_reserve_usd,
+    ofi_size_usd,
     planned_size_usd,
     reconcile_windows,
     replay,
@@ -186,3 +188,111 @@ def test_gross_cap_breach_is_detected_after_open():
     opposite = open_fill("other", JAN_2, 100, -2000, rule="EOM")
     with pytest.raises(AssertionError, match="Sleeve gross DV01 4000 USD exceeds 3000 USD"):
         replay([first, opposite], [mark(JAN_2)], {"ZN": COST}, net_roots=frozenset({"ZN"}))
+
+
+@pytest.mark.parametrize(("other_holds", "size"), [(0, 5000), (1, 3000), (2, 2000)])
+def test_sized_calendar_orders_at_each_concurrency(other_holds, size):
+    first = CalendarHold(trade_id="first", entry_day=JAN_2, exit_day=JAN_4)
+    companions = tuple(
+        CalendarHold(trade_id=f"other-{i}", entry_day=JAN_3, exit_day=JAN_5)
+        for i in range(other_holds)
+    )
+    assert (
+        planned_size_usd(
+            first, (first, *companions), ts(JAN_2), cap_dv01_usd=6000, target_dv01_usd=5000
+        )
+        == size
+    )
+
+
+def test_calendar_reservation_uses_visible_peak_through_full_hold():
+    first = CalendarHold(trade_id="first", entry_day=JAN_2, exit_day=JAN_4)
+    second = CalendarHold(
+        trade_id="second", entry_day=JAN_4, exit_day=JAN_5, announced_at=ts(JAN_3)
+    )
+    schedule = (first, second)
+    sizing = {"cap_dv01_usd": 6000, "targets_dv01_usd": {"first": 5000, "second": 5000}}
+    assert calendar_reserve_usd(JAN_2, (), ts(JAN_2), **sizing) == 0
+    assert calendar_reserve_usd(JAN_2, schedule, ts(JAN_2), **sizing) == 5000
+    assert calendar_reserve_usd(JAN_3, schedule, ts(JAN_3), **sizing) == 6000
+    assert calendar_reserve_usd(JAN_4, schedule, ts(JAN_4), **sizing) == 6000
+    assert calendar_reserve_usd(JAN_5, schedule, ts(JAN_5), **sizing) == 6000
+
+
+@pytest.mark.parametrize(("reserve", "size"), [(0, 4400), (5000, 1000), (5000.01, 0), (6000, 0)])
+def test_ofi_uses_residual_capacity_with_a_1000_dv01_minimum(reserve, size):
+    assert ofi_size_usd(cap_dv01_usd=6000, reserved_dv01_usd=reserve, target_dv01_usd=4400) == size
+
+
+def test_sized_3000_matches_round_one_calendar_priority():
+    free = date(2024, 1, 8)
+    first = CalendarHold(trade_id="fomc", entry_day=JAN_2, exit_day=JAN_4)
+    second = CalendarHold(trade_id="eom", entry_day=JAN_4, exit_day=JAN_5)
+    schedule = (first, second)
+    targets = {"fomc": 20_000, "eom": 20_000}
+    calendar = [
+        (
+            open_fill(hold.trade_id, hold.entry_day, 100, dv01),
+            hold.exit_day,
+        )
+        for hold, dv01 in ((first, 1500), (second, 1500))
+    ]
+    free_ofi = open_fill("ofi-free", free, 100, 3000, rule="OFI", clock=ts(free, hour=19))
+    legacy_fills = [
+        *(fill for entry, day in calendar for fill in (entry, close_fill(entry, day, 101))),
+        free_ofi,
+        close_fill(free_ofi, free, 101, clock=ts(free, hour=19, minute=10)),
+    ]
+    sized_fills = []
+    for hold in schedule:
+        size = planned_size_usd(
+            hold,
+            schedule,
+            ts(hold.entry_day),
+            cap_dv01_usd=3000,
+            target_dv01_usd=targets[hold.trade_id],
+        )
+        entry = open_fill(hold.trade_id, hold.entry_day, 100, size)
+        sized_fills.extend((entry, close_fill(entry, hold.exit_day, 101)))
+    for day, name in ((JAN_3, "ofi-calendar"), (free, "ofi-free")):
+        decision = ts(day, hour=19)
+        reserved = calendar_reserve_usd(
+            day, schedule, decision, cap_dv01_usd=3000, targets_dv01_usd=targets
+        )
+        size = ofi_size_usd(cap_dv01_usd=3000, reserved_dv01_usd=reserved, target_dv01_usd=10_000)
+        if size:
+            entry = open_fill(name, day, 100, size, rule="OFI", clock=decision)
+            exit_fill = close_fill(entry, day, 101, clock=ts(day, hour=19, minute=10))
+            sized_fills.extend((entry, exit_fill))
+    marks = [mark(day, **{MAR: 101}) for day in (JAN_2, JAN_3, JAN_4, JAN_5, free)]
+    legacy = replay(legacy_fills, marks, {"ZN": COST})
+    sized = replay(sized_fills, marks, {"ZN": COST}, cap_dv01_usd=3000)
+    assert sized == legacy
+
+
+def test_deliberate_breach_at_sized_cap():
+    first = open_fill("first", JAN_2, 100, 6000)
+    other = open_fill("other", JAN_2, 100, -6001, rule="EOM", contract=JUN)
+    with pytest.raises(AssertionError, match="Sleeve gross DV01 12001 USD exceeds 12000 USD"):
+        replay([first, other], [mark(JAN_2)], {"ZN": COST}, cap_dv01_usd=12_000)
+
+
+@pytest.mark.parametrize("net_roots", [frozenset(), frozenset({"ZN"})])
+def test_stress_is_exactly_one_and_a_half_times_each_order(net_roots):
+    first = open_fill("first", JAN_2, 100, 6000)
+    other = open_fill("other", JAN_2, 100, 6000, rule="EOM")
+    fills = [first, other, *(close_fill(fill, JAN_3, 101) for fill in (first, other))]
+    marks = [mark(JAN_2, **{MAR: 100}), mark(JAN_3)]
+    kwargs = {"cap_dv01_usd": 12_000, "net_roots": net_roots, "extrapolate": True}
+    normal = replay(fills, marks, {"ZN": COST}, **kwargs)
+    stressed = replay(fills, marks, {"ZN": COST}, cost_mult=1.5, **kwargs)
+    assert stressed.orders == tuple(
+        replace(order, cost_usd=1.5 * order.cost_usd) for order in normal.orders
+    )
+    assert [trade.gross_usd for trade in stressed.trades] == [
+        trade.gross_usd for trade in normal.trades
+    ]
+    if net_roots:
+        assert [order.signed_dv01_usd for order in normal.orders] == [12_000, -12_000]
+        with pytest.raises(ValueError, match=r"^order exceeds the fitted desk cost range$"):
+            replay(fills, marks, {"ZN": COST}, cap_dv01_usd=12_000, net_roots=net_roots)
