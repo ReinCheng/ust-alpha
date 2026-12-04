@@ -208,3 +208,21 @@ holdout = ["2023-01-01", "2026-11-20"]       # L1: declared, not run; CARRY-1 ex
 # Family cross_market.us_foreign_spread; footprint ZN weekly 15:00 marks, GSW, Bund/Gilt/JGB 10y.
 # EOM-1, FOMC-1 and SEAS-1 holdouts read some 2023-2026 ZN prices; no foreign-yield-conditioned
 # statistic of any year was computed.
+
+[coi1]
+declared = "2026-12-04"
+development = ["2010-06-07", "2018-12-31"]   # month-end decisions; after Hong and Yogo's 1966-2008 sample
+validation = ["2019-01-01", "2022-12-31"]
+holdout = ["2023-01-01", "2026-11-20"]       # L1: declared, not run; CARRY-1 extract plus open interest
+# Family cross_asset.commodity_open_interest; footprint ZN month-end 15:00 marks, CFTC and CME open
+# interest. EOM-1's holdout read month-end ZN prices; XA-1 read CL and GC bars before 2023. No
+# open-interest statistic of any market was ever computed.
+
+[vvr1]
+declared = "2026-12-04"
+development = ["2010-06-07", "2018-12-31"]   # month-end decisions (first tranche 2011-07); inside the paper's sample
+validation = ["2019-01-01", "2022-12-31"]
+holdout = ["2023-01-01", "2026-11-20"]       # L1: declared, not run; CARRY-1 extract plus equity daily table
+# Family cross_asset.equity_volatility_volume; footprint ZF month-end 15:00 marks, ES/MES volume.
+# REB-1 and XA-1 read ES front bars before 2023; XMOM-1 used ES returns before 2023-03 (its holdout
+# reads ES from 2023-03). No equity volume statistic was ever computed.
