@@ -19,6 +19,7 @@ defines the Databento waves.
 | [fetch_macro.py](../scripts/fetch_macro.py) | Fetch FRED series used by study extracts into `data/macro/`. |
 | [fetch_gsw_curve.py](../scripts/fetch_gsw_curve.py) | Refresh the Fed nominal Treasury curve CSV and download metadata in `data/curves/`. |
 | [build_combo1_panel.py](../scripts/build_combo1_panel.py) | Build the COMBO-1 daily P&L panel of surviving rules (gross and desk net at USD 3k DV01) into `$USTALPHA_DATA_DIR/combo1/`. |
+| [intake_worker.py](../scripts/intake_worker.py) | Copy a worker's `research/signals/<ID>/<agent>/` folder from its worktree: lists out-of-scope edits, refuses data files, strips option values (`*iv_ann`, `*variance_ann`, plus `--strip-key`), runs the privacy and secret scans. `--dry-run` first. |
 
 ## Study extracts
 
