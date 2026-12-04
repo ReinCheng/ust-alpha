@@ -140,3 +140,7 @@ The order can change when a study teaches something new; every change is dated h
   study; 16-19 (TSM-1, HLW-1, XMOM-1, ANN-1) added from the scout proposal; GK-401 is HLW-1.
 - 2026-12-04: candidate cards and study levels added (`PROCESS.md` section 1, after the
   architecture review): TSM-1 and ANN-1 run as L1, HLW-1 as L2; XMOM-1 keeps its L2 registration.
+- 2026-12-04 (owner: speed): fast track (`PROCESS.md` section 2a). Claude and Codex open new signals
+  without waiting; Grok and Antigravity work down `pending_studies.toml`. TSM-1 (L1) and HLW-1 (L2,
+  H1 = the paper's monthly 6-month sign rule; the impulse rule is secondary 6) pre-registered and
+  started; ANN-1 next.

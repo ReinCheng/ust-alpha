@@ -13,6 +13,7 @@ from ustalpha.studies import (
     carry1,
     fomc1,
     gk112,
+    hlw1,
     reb1,
     stir1,
     tsm1,
@@ -80,6 +81,12 @@ def test_xmom1_reads_the_reb1_extract() -> None:
     assert xmom1.ROOTS == reb1.ROOTS
     with pytest.raises(ValueError, match="unknown root"):
         xmom1.xbars_1m("NQ")
+
+
+def test_hlw1_reads_the_carry1_extract() -> None:
+    assert hlw1.EXTRACT == "carry1"
+    assert hlw1.study_dir() == carry1.study_dir()
+    assert hlw1.ROOTS == carry1.ROOTS
 
 
 def test_tsm1_reads_the_carry1_extract() -> None:
