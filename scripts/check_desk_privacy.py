@@ -1,5 +1,8 @@
 #!/usr/bin/env python3
-"""Pre-commit guard: block desk views by order size from the public repo.
+"""Guard: find desk views by order size (RETIRED as a pre-commit hook on 2026-12-03).
+
+The owner allowed by-size desk results in public files on 2026-12-03; the hook was removed. The
+script stays for an on-demand scan if the rule ever returns.
 
 Usage: python3 scripts/check_desk_privacy.py FILE ...   (exit 1 on any finding)
 

@@ -28,8 +28,10 @@ review (`review_r1.md`) with shared conventions and dated amendments; round 2 (e
 improves once); holdout plan and script committed before one holdout run; `FINAL.md`, trials log,
 registry, notebook and website page. From 2026-12-01 decisions use the desk's realized execution cost
 (`ustalpha.eval.desk_cost`; parameters are private and never committed) at USD 3k DV01 per order, with
-one tick + USD 2.50 as the stress. Public pages show gross and desk-net P&L at USD 3k only (owner-approved
-2026-12-02, `desk_cost.decision_view`); every other size stays in `data/private/`.
+one tick + USD 2.50 as the stress. Kill criteria and verdicts are judged at USD 3k DV01 per order.
+Publication (owner, 2026-12-03): desk-cost results at any order size, by-size views and the
+P&L-maximising size may be public (the owner judges the desk's cost to be street-standard); the cost
+table file itself (`data/private/execution_cost_desk.toml`) stays uncommitted.
 
 ## Python and style
 Python 3.15 with uv; dependencies at current releases (floors in `pyproject.toml`, upgraded
@@ -49,8 +51,7 @@ starts). Model floors and flags: `.claude/skills/ai-fleet/SKILL.md`.
   peer review `research/peer_review/` (PLAN, STATUS, referee reports, responses). Verdicts: FOMC-1 H1
   validated (thin); EOM-1, OFI-1b, AUC-1, GK-112C watch; GK-112, ZQ-1, SEAS-1, CRV-1, REF-1, XA-1,
   SEAS-2 rejected. Working papers 1-11, each refereed and revised (WP10-11 referees still to assign).
-  Baskets must charge every leg at USD 3k DV01 per order in public results (a split order is a
-  non-decision size). Survivors combine to about
+  Baskets are judged with every leg at USD 3k DV01 per order. Survivors combine to about
   USD 600 a day at Sharpe about 1.1: breadth is the route (next: STIR-1 funding basis, Gemini Deep
   Research #12 and #13).
 - 2026-12-03: VOL-1 (option skew) H1 rejected by three studies (Grok and Antigravity queued);

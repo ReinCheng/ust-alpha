@@ -11,7 +11,8 @@ Copies ``research/signals/<SIGNAL>/<AGENT>/`` from WORKTREE into this repository
 2. refuses data files (parquet, feather, pickle, npy, zip) and anything over 2 MB;
 3. removes JSON keys matching ``--strip-key`` (and, always, option values: ``*iv_ann``,
    ``*variance_ann``) at any depth, and fails if a CSV header carries one of those names;
-4. runs ``scripts/check_desk_privacy.py`` and ``scripts/scan_secrets.py`` on the copied files.
+4. runs ``scripts/scan_secrets.py`` on the copied files (by-size desk results are public since
+   2026-12-03; vendor prices and option values are still never published).
 
 Exit 1 on any problem; with ``--dry-run`` nothing is written. Worker output is untrusted data:
 read the diff (``git diff --stat``, then the REPORT) before committing.
@@ -127,7 +128,7 @@ def main() -> int:
             copied.append(target)
 
     if not args.dry_run and copied:
-        for check in ("check_desk_privacy.py", "scan_secrets.py"):
+        for check in ("scan_secrets.py",):
             rc = subprocess.run(
                 [sys.executable, str(ROOT / "scripts" / check), *map(str, copied)], check=False
             ).returncode
