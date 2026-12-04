@@ -1,0 +1,717 @@
+{
+ "study": "INV-1",
+ "researcher": "claude",
+ "round": 1,
+ "run_id": "claude-r1-20261204",
+ "code_sha256": "6ed4c790e5b6d4aa83fe09d2ea5605e3c7b342934667ec130762aa04903b8047",
+ "cost_id": "desk-v1",
+ "stress_cost_id": "tick-v1",
+ "units": "per hold: yield bp per USD 3k DV01 at the held size w x 3k (x 3,000 = USD); net = gross - two desk-v1 orders at USD 3k DV01 scaled by w; gross_unit = per unit DV01",
+ "h1": {
+  "development": {
+   "holds": 182,
+   "holds_by_type": {
+    "mid-month": 91,
+    "month-end": 88,
+    "other": 3
+   },
+   "mean_w": 0.5659620928238329,
+   "mean_sessions": 5.0,
+   "mean_gross_unit_bp": 0.1006137705730153,
+   "mean_gross_bp": 0.039327808442298315,
+   "nw_t_gross": 0.08099722623339815,
+   "mean_net_bp": 0.008573428318251135,
+   "nw_t_net": 0.01765823223017508,
+   "nw_lag": 4,
+   "median_net_bp": 0.1302940591385714,
+   "sd_net_bp": 6.217080643788127,
+   "hit_rate_net": 0.510989010989011,
+   "mean_net_stress_bp": -0.08877466038062506,
+   "nw_t_net_stress": -0.1828606772384609,
+   "holds_with_a_roll": 0,
+   "mean_net_if_rolls_charged_two_orders_bp": 0.008573428318251135,
+   "usd_per_hold_3k": 25.720284954753403,
+   "holds_per_year": 21.238178913738018,
+   "usd_per_year_3k": 546.2520135813769,
+   "best_bp": 18.84856631200486,
+   "best_date": "2011-09-15",
+   "worst_bp": -30.95276656730912,
+   "worst_date": "2013-06-17",
+   "mean_without_best_bp": -0.09551493015515553,
+   "mean_without_worst_bp": 0.17963055536591627,
+   "loyo_nw_t_min": -0.9855389983755359,
+   "loyo_nw_t_max": 0.4272602115135726,
+   "loyo_nw_t": {
+    "2011": -0.9855389983755359,
+    "2012": 0.34196591389595016,
+    "2013": 0.4272602115135726,
+    "2014": 0.10147856280649827,
+    "2015": -0.16577516406081835,
+    "2016": 0.019195188810202504,
+    "2017": -0.08286867420905636,
+    "2018": 0.3726171856993511
+   },
+   "by_year": {
+    "2011": {
+     "holds": 13,
+     "mean_w": 0.6805826854398269,
+     "mean_gross_bp": 5.608295587830479,
+     "mean_net_bp": 5.571312724703679,
+     "nw_t_net": 2.8514284007310473,
+     "hit_rate_net": 0.6153846153846154,
+     "usd_3k": 217281.1962634435
+    },
+    "2012": {
+     "holds": 25,
+     "mean_w": 0.6827315374218068,
+     "mean_gross_bp": -1.0402239903117578,
+     "mean_net_bp": -1.0773236220552584,
+     "nw_t_net": -0.8799162392354118,
+     "hit_rate_net": 0.44,
+     "usd_3k": -80799.27165414438
+    },
+    "2013": {
+     "holds": 24,
+     "mean_w": 0.6455065262013272,
+     "mean_gross_bp": -1.2306234782225498,
+     "mean_net_bp": -1.26570030285633,
+     "nw_t_net": -0.6922931989990638,
+     "hit_rate_net": 0.4583333333333333,
+     "usd_3k": -91130.42180565576
+    },
+    "2014": {
+     "holds": 24,
+     "mean_w": 0.5748739679561309,
+     "mean_gross_bp": -0.2726181648739416,
+     "mean_net_bp": -0.3038568162926778,
+     "nw_t_net": -0.35099800694384536,
+     "hit_rate_net": 0.4583333333333333,
+     "usd_3k": -21877.6907730728
+    },
+    "2015": {
+     "holds": 24,
+     "mean_w": 0.5172645939753509,
+     "mean_gross_bp": 0.6632795198305445,
+     "mean_net_bp": 0.6351713617939236,
+     "nw_t_net": 0.4676044855595561,
+     "hit_rate_net": 0.5416666666666666,
+     "usd_3k": 45732.3380491625
+    },
+    "2016": {
+     "holds": 23,
+     "mean_w": 0.46627244019745345,
+     "mean_gross_bp": 0.02036024473316252,
+     "mean_net_bp": -0.0049769996671672045,
+     "nw_t_net": -0.008871583281016962,
+     "hit_rate_net": 0.6521739130434783,
+     "usd_3k": -343.4129770345371
+    },
+    "2017": {
+     "holds": 24,
+     "mean_w": 0.45581403759477096,
+     "mean_gross_bp": 0.39046120423085506,
+     "mean_net_bp": 0.36569226942795524,
+     "nw_t_net": 0.703910766551552,
+     "hit_rate_net": 0.625,
+     "usd_3k": 26329.84339881278
+    },
+    "2018": {
+     "holds": 25,
+     "mean_w": 0.5488780962268535,
+     "mean_gross_bp": -1.176993812780981,
+     "mean_net_bp": -1.206819848529948,
+     "nw_t_net": -1.5630102359170222,
+     "hit_rate_net": 0.36,
+     "usd_3k": -90511.4886397461
+    }
+   },
+   "sharpe_annual_daily_net": 0.00651612094005595,
+   "daily_sessions": 2147,
+   "accounting": {
+    "clusters": 207,
+    "clusters_by_type": {
+     "mid-month": 103,
+     "month-end": 100,
+     "other": 4
+    },
+    "traded": 182,
+    "traded_by_type": {
+     "mid-month": 91,
+     "month-end": 88,
+     "other": 3
+    },
+    "warm_up": 24,
+    "skipped_overlap": 1,
+    "too_short": 0,
+    "data_drops": 0,
+    "identity": "207 = 182 traded + 24 warm-up + 1 overlap + 0 too short + 0 data drops",
+    "skipped_overlap_list": [
+     {
+      "s": "2015-11-05",
+      "type": "other",
+      "status": "skipped: entry inside an open INV-1 hold"
+     }
+    ],
+    "too_short_list": [],
+    "data_drop_list": []
+   }
+  },
+  "validation": {
+   "holds": 95,
+   "holds_by_type": {
+    "mid-month": 48,
+    "month-end": 46,
+    "other": 1
+   },
+   "mean_w": 0.6661866395851698,
+   "mean_sessions": 5.0,
+   "mean_gross_unit_bp": -1.285709113794248,
+   "mean_gross_bp": -0.766915453893155,
+   "nw_t_gross": -0.9392549509742084,
+   "mean_net_bp": -0.803116035888213,
+   "nw_t_net": -0.9835197912866149,
+   "nw_lag": 3,
+   "median_net_bp": -0.9051205444851423,
+   "sd_net_bp": 7.746260824234664,
+   "hit_rate_net": 0.42105263157894735,
+   "mean_net_stress_bp": -0.9142287756649781,
+   "nw_t_net_stress": -1.1193618434263013,
+   "holds_with_a_roll": 0,
+   "mean_net_if_rolls_charged_two_orders_bp": -0.803116035888213,
+   "usd_per_hold_3k": -2409.348107664639,
+   "holds_per_year": 23.75,
+   "usd_per_year_3k": -57222.01755703518,
+   "best_bp": 27.47090202407146,
+   "best_date": "2020-03-02",
+   "worst_bp": -18.220557651495113,
+   "worst_date": "2021-12-31",
+   "mean_without_best_bp": -1.103903462057997,
+   "mean_without_worst_bp": -0.6178241038072886,
+   "loyo_nw_t_min": -1.3631653152117533,
+   "loyo_nw_t_max": -0.245924038927588,
+   "loyo_nw_t": {
+    "2019": -1.3631653152117533,
+    "2020": -0.9985411951387041,
+    "2021": -0.8126477603276179,
+    "2022": -0.245924038927588
+   },
+   "by_year": {
+    "2019": {
+     "holds": 24,
+     "mean_w": 0.5903593553972687,
+     "mean_gross_bp": 0.9639646764031092,
+     "mean_net_bp": 0.9318845490308215,
+     "nw_t_net": 1.0492886206522263,
+     "hit_rate_net": 0.5416666666666666,
+     "usd_3k": 67095.68753021915
+    },
+    "2020": {
+     "holds": 24,
+     "mean_w": 0.7672379777007632,
+     "mean_gross_bp": -0.6595061544935471,
+     "mean_net_bp": -0.7011978662018065,
+     "nw_t_net": -0.34110213852766047,
+     "hit_rate_net": 0.4583333333333333,
+     "usd_3k": -50486.24636653007
+    },
+    "2021": {
+     "holds": 24,
+     "mean_w": 0.8276953112929024,
+     "mean_gross_bp": -0.8807867931765045,
+     "mean_net_bp": -0.9257637563921608,
+     "nw_t_net": -0.5651743219042386,
+     "hit_rate_net": 0.375,
+     "usd_3k": -66654.99046023558
+    },
+    "2022": {
+     "holds": 23,
+     "mean_w": 0.47133509979168275,
+     "mean_gross_bp": -2.5663082438888303,
+     "mean_net_bp": -2.591920593211511,
+     "nw_t_net": -1.825485905472364,
+     "hit_rate_net": 0.30434782608695654,
+     "usd_3k": -178842.52093159425
+    }
+   },
+   "sharpe_annual_daily_net": -0.4900506301114914,
+   "daily_sessions": 999,
+   "accounting": {
+    "clusters": 97,
+    "clusters_by_type": {
+     "mid-month": 48,
+     "month-end": 47,
+     "other": 2
+    },
+    "traded": 95,
+    "traded_by_type": {
+     "mid-month": 48,
+     "month-end": 46,
+     "other": 1
+    },
+    "warm_up": 0,
+    "skipped_overlap": 1,
+    "too_short": 1,
+    "data_drops": 0,
+    "identity": "97 = 95 traded + 0 warm-up + 1 overlap + 1 too short + 0 data drops",
+    "skipped_overlap_list": [
+     {
+      "s": "2021-12-06",
+      "type": "other",
+      "status": "skipped: entry inside an open INV-1 hold"
+     }
+    ],
+    "too_short_list": [
+     {
+      "s": "2019-06-26",
+      "type": "month-end",
+      "status": "too short: entry inside EOM-1's window"
+     }
+    ],
+    "data_drop_list": []
+   }
+  }
+ },
+ "placebo": {
+  "development": {
+   "weeks_listed": 179,
+   "holds": 175,
+   "status_counts": {
+    "traded": 175,
+    "too short: hold under two sessions (EOM-1 cutoff)": 3,
+    "skipped: entry inside an open INV-1 hold": 1
+   },
+   "mean_gross_bp": 0.09072830589241124,
+   "mean_net_bp": 0.03638830589241146,
+   "nw_t_net": 0.04646092371030063,
+   "sd_net_bp": 10.395124458929518,
+   "hit_rate_net": 0.5371428571428571,
+   "mean_net_bp_from_first_h1_trade": 0.39220321719331325,
+   "holds_from_first_h1_trade": 154,
+   "by_year_mean_net_bp": {
+    "2010": -8.741593673004699,
+    "2011": 3.1643501122594637,
+    "2012": -1.758607605883062,
+    "2013": 0.24738250581665802,
+    "2014": 2.0339955628716417,
+    "2015": 3.462384237262551,
+    "2016": -2.3798271732913086,
+    "2017": 1.0676219030573275,
+    "2018": -0.19118133818922023
+   }
+  },
+  "validation": {
+   "weeks_listed": 83,
+   "holds": 82,
+   "status_counts": {
+    "traded": 82,
+    "too short: hold under two sessions (EOM-1 cutoff)": 1
+   },
+   "mean_gross_bp": -2.8743181691683595,
+   "mean_net_bp": -2.9286581691683593,
+   "nw_t_net": -1.9787172574068357,
+   "sd_net_bp": 13.04059515142923,
+   "hit_rate_net": 0.43902439024390244,
+   "mean_net_bp_from_first_h1_trade": -2.9286581691683593,
+   "holds_from_first_h1_trade": 82,
+   "by_year_mean_net_bp": {
+    "2019": -0.09081295711183801,
+    "2020": 1.4166536077520753,
+    "2021": -3.172575383849789,
+    "2022": -9.672593440500126
+   }
+  }
+ },
+ "h1_minus_placebo": {
+  "development": {
+   "h1_minus_placebo_net_bp": -0.027814877574160325,
+   "welch_t": -0.030533518464683468,
+   "welch_p_two_sided": 0.9756631460425289,
+   "h1_gross_unit_minus_placebo_gross_bp": 0.009885464680604056,
+   "note": "H1 is at size w (mean below 1), the placebo at size 1; the unit-gross line compares both per unit DV01 before costs (descriptive)"
+  },
+  "validation": {
+   "h1_minus_placebo_net_bp": 2.1255421332801463,
+   "welch_t": 1.2922496113412367,
+   "welch_p_two_sided": 0.198605180352826,
+   "h1_gross_unit_minus_placebo_gross_bp": 1.5886090553741115,
+   "note": "H1 is at size w (mean below 1), the placebo at size 1; the unit-gross line compares both per unit DV01 before costs (descriptive)"
+  }
+ },
+ "secondary_development": {
+  "S1": {
+   "holds": 182,
+   "holds_by_type": {
+    "mid-month": 91,
+    "month-end": 88,
+    "other": 3
+   },
+   "mean_w": 0.6720419644831886,
+   "mean_sessions": 5.0,
+   "mean_gross_unit_bp": 0.1006137705730153,
+   "mean_gross_bp": 0.05202759036273291,
+   "nw_t_gross": 0.10205316572668655,
+   "mean_net_bp": 0.015508830012716466,
+   "nw_t_net": 0.03041961478915671,
+   "nw_lag": 4,
+   "median_net_bp": 0.16594009014143238,
+   "sd_net_bp": 6.9477635291596425,
+   "hit_rate_net": 0.510989010989011,
+   "mean_net_stress_bp": -0.10046577399567698,
+   "nw_t_net_stress": -0.1969995266098523,
+   "holds_with_a_roll": 0,
+   "mean_net_if_rolls_charged_two_orders_bp": 0.015508830012716466,
+   "usd_per_hold_3k": 46.5264900381494,
+   "holds_per_year": 21.238178913738018,
+   "usd_per_year_3k": 988.1379196584664,
+   "best_bp": 19.705020904858518,
+   "best_date": "2011-09-15",
+   "worst_bp": -29.584113884021765,
+   "worst_date": "2013-06-17",
+   "mean_without_best_bp": -0.09327300465493991,
+   "mean_without_worst_bp": 0.17904265716207826,
+   "loyo_nw_t_min": -0.803308473080715,
+   "loyo_nw_t_max": 0.48772675237871416,
+   "accounting": {
+    "clusters": 207,
+    "clusters_by_type": {
+     "mid-month": 103,
+     "month-end": 100,
+     "other": 4
+    },
+    "traded": 182,
+    "traded_by_type": {
+     "mid-month": 91,
+     "month-end": 88,
+     "other": 3
+    },
+    "warm_up": 24,
+    "skipped_overlap": 1,
+    "too_short": 0,
+    "data_drops": 0,
+    "identity": "207 = 182 traded + 24 warm-up + 1 overlap + 0 too short + 0 data drops"
+   },
+   "p_one_sided": 0.4878662008770982,
+   "holm_p": 1.0,
+   "pass_holm_5pct": false
+  },
+  "S2": {
+   "holds": 182,
+   "holds_by_type": {
+    "mid-month": 91,
+    "month-end": 88,
+    "other": 3
+   },
+   "mean_w": 0.5659620928238329,
+   "mean_sessions": 5.0,
+   "mean_gross_unit_bp": 0.16990278947869045,
+   "mean_gross_bp": 0.1360813895938651,
+   "nw_t_gross": 0.3297414791135584,
+   "mean_net_bp": 0.11262148002275912,
+   "nw_t_net": 0.2729299043031419,
+   "nw_lag": 4,
+   "median_net_bp": 0.20562535779086275,
+   "sd_net_bp": 5.186050159253635,
+   "hit_rate_net": 0.5164835164835165,
+   "mean_net_stress_bp": -0.0023862113113630977,
+   "nw_t_net_stress": -0.005782966977610771,
+   "holds_with_a_roll": 0,
+   "mean_net_if_rolls_charged_two_orders_bp": 0.11262148002275912,
+   "usd_per_hold_3k": 337.86444006827736,
+   "holds_per_year": 21.238178913738018,
+   "usd_per_year_3k": 7175.625426759991,
+   "best_bp": 17.42508314161884,
+   "best_date": "2011-09-15",
+   "worst_bp": -20.36518789379358,
+   "worst_date": "2013-06-17",
+   "mean_without_best_bp": 0.016972520566427226,
+   "mean_without_worst_bp": 0.22575854838638532,
+   "loyo_nw_t_min": -0.8332218308654951,
+   "loyo_nw_t_max": 0.7042956361770824,
+   "p_one_sided": 0.39245354928943443,
+   "holm_p": 1.0,
+   "pass_holm_5pct": false
+  },
+  "S3": {
+   "holds": 183,
+   "holds_by_type": {
+    "mid-month": 91,
+    "month-end": 88,
+    "other": 4
+   },
+   "mean_w": 0.5639427356068804,
+   "mean_sessions": 3.0,
+   "mean_gross_unit_bp": -0.6113302442508735,
+   "mean_gross_bp": -0.3968643533202473,
+   "nw_t_gross": -0.9472394364504301,
+   "mean_net_bp": -0.4275090015731253,
+   "nw_t_net": -1.020186342344557,
+   "nw_lag": 4,
+   "median_net_bp": 0.08728310458277384,
+   "sd_net_bp": 4.7310081231017085,
+   "hit_rate_net": 0.5027322404371585,
+   "mean_net_stress_bp": -0.5245102845055319,
+   "nw_t_net_stress": -1.2510985687578295,
+   "holds_with_a_roll": 0,
+   "mean_net_if_rolls_charged_two_orders_bp": -0.4275090015731253,
+   "usd_per_hold_3k": -1282.527004719376,
+   "holds_per_year": 21.354872204472844,
+   "usd_per_year_3k": -27388.200284567614,
+   "best_bp": 14.170736444139738,
+   "best_date": "2011-08-01",
+   "worst_bp": -20.354889341912116,
+   "worst_date": "2013-06-17",
+   "mean_without_best_bp": -0.5077191413847345,
+   "mean_without_worst_bp": -0.318017900802032,
+   "loyo_nw_t_min": -2.200350237704366,
+   "loyo_nw_t_max": -0.10440010078523342,
+   "accounting": {
+    "clusters": 207,
+    "clusters_by_type": {
+     "mid-month": 103,
+     "month-end": 100,
+     "other": 4
+    },
+    "traded": 183,
+    "traded_by_type": {
+     "mid-month": 91,
+     "month-end": 88,
+     "other": 4
+    },
+    "warm_up": 24,
+    "skipped_overlap": 0,
+    "too_short": 0,
+    "data_drops": 0,
+    "identity": "207 = 183 traded + 24 warm-up + 0 overlap + 0 too short + 0 data drops"
+   },
+   "p_one_sided": 0.8461799531518217,
+   "holm_p": 1.0,
+   "pass_holm_5pct": false
+  },
+  "S4": {
+   "holds": 91,
+   "holds_by_type": {
+    "mid-month": 91
+   },
+   "mean_w": 0.6513452673510829,
+   "mean_sessions": 5.0,
+   "mean_gross_unit_bp": -0.2072463262076564,
+   "mean_gross_bp": -0.10461844869732206,
+   "nw_t_gross": -0.14979444883581142,
+   "mean_net_bp": -0.1400125505251802,
+   "nw_t_net": -0.2004414798463656,
+   "nw_lag": 3,
+   "median_net_bp": 0.16846533852853082,
+   "sd_net_bp": 6.855757126168454,
+   "hit_rate_net": 0.5164835164835165,
+   "mean_net_stress_bp": -0.25202100552696394,
+   "nw_t_net_stress": -0.36060798454734305,
+   "holds_with_a_roll": 0,
+   "mean_net_if_rolls_charged_two_orders_bp": -0.1400125505251802,
+   "usd_per_hold_3k": -420.03765157554056,
+   "holds_per_year": 10.619089456869009,
+   "usd_per_year_3k": -4460.417397333841,
+   "best_bp": 18.84856631200486,
+   "best_date": "2011-09-15",
+   "worst_bp": -30.95276656730912,
+   "worst_date": "2013-06-17",
+   "mean_without_best_bp": -0.3509967601088475,
+   "mean_without_worst_bp": 0.20235138299464164,
+   "loyo_nw_t_min": -0.7420667462732962,
+   "loyo_nw_t_max": 0.1492136391670316,
+   "accounting": {
+    "clusters": 103,
+    "clusters_by_type": {
+     "mid-month": 103
+    },
+    "traded": 91,
+    "traded_by_type": {
+     "mid-month": 91
+    },
+    "warm_up": 12,
+    "skipped_overlap": 0,
+    "too_short": 0,
+    "data_drops": 0,
+    "identity": "103 = 91 traded + 12 warm-up + 0 overlap + 0 too short + 0 data drops"
+   },
+   "p_one_sided": 0.5794323392805821,
+   "holm_p": 1.0,
+   "pass_holm_5pct": false
+  },
+  "S5": {
+   "holds": 88,
+   "holds_by_type": {
+    "month-end": 88
+   },
+   "mean_w": 0.4795111307070428,
+   "mean_sessions": 5.0,
+   "mean_gross_unit_bp": 0.38915319816201266,
+   "mean_gross_bp": 0.19674169736973832,
+   "nw_t_gross": 0.33560461955521326,
+   "mean_net_bp": 0.1706850625271177,
+   "nw_t_net": 0.2912101763624674,
+   "nw_lag": 3,
+   "median_net_bp": 0.03546575589792586,
+   "sd_net_bp": 5.599586046515727,
+   "hit_rate_net": 0.5,
+   "mean_net_stress_bp": 0.08820900094756419,
+   "nw_t_net_stress": 0.15056756432362317,
+   "holds_with_a_roll": 0,
+   "mean_net_if_rolls_charged_two_orders_bp": 0.1706850625271177,
+   "usd_per_hold_3k": 512.0551875813532,
+   "holds_per_year": 10.269009584664536,
+   "usd_per_year_3k": 5258.299629150112,
+   "best_bp": 18.787520889453482,
+   "best_date": "2011-08-01",
+   "worst_bp": -10.664073726603677,
+   "worst_date": "2015-02-02",
+   "mean_without_best_bp": -0.04330155617318525,
+   "mean_without_worst_bp": 0.2952225198734487,
+   "loyo_nw_t_min": -0.8621518624868365,
+   "loyo_nw_t_max": 0.7710439803738249,
+   "accounting": {
+    "clusters": 100,
+    "clusters_by_type": {
+     "month-end": 100
+    },
+    "traded": 88,
+    "traded_by_type": {
+     "month-end": 88
+    },
+    "warm_up": 12,
+    "skipped_overlap": 0,
+    "too_short": 0,
+    "data_drops": 0,
+    "identity": "100 = 88 traded + 12 warm-up + 0 overlap + 0 too short + 0 data drops"
+   },
+   "p_one_sided": 0.3854452900422797,
+   "holm_p": 1.0,
+   "pass_holm_5pct": false
+  },
+  "S6": {
+   "holds": 153,
+   "holds_by_type": {
+    "month-end": 79,
+    "mid-month": 71,
+    "other": 3
+   },
+   "mean_w": 0.5652323254163677,
+   "mean_sessions": 5.0,
+   "mean_gross_unit_bp": -0.10210647882623057,
+   "mean_gross_bp": -0.013061646393002732,
+   "nw_t_gross": -0.030615606161846415,
+   "mean_net_bp": -0.0437763709561281,
+   "nw_t_net": -0.10262907864945273,
+   "nw_lag": 4,
+   "median_net_bp": -0.009591754839410377,
+   "sd_net_bp": 5.670559042717172,
+   "hit_rate_net": 0.49673202614379086,
+   "mean_net_stress_bp": -0.14089728067914342,
+   "nw_t_net_stress": -0.3304339235280685,
+   "holds_with_a_roll": 0,
+   "mean_net_if_rolls_charged_two_orders_bp": -0.0437763709561281,
+   "usd_per_hold_3k": -131.3291128683843,
+   "holds_per_year": 17.854073482428113,
+   "usd_per_year_3k": -2344.759631534229,
+   "best_bp": 18.787520889453482,
+   "best_date": "2011-08-01",
+   "worst_bp": -15.444196222150422,
+   "worst_date": "2012-01-17",
+   "mean_without_best_bp": -0.16766648451145452,
+   "mean_without_worst_bp": 0.057542180696465876,
+   "loyo_nw_t_min": -0.9189617669560569,
+   "loyo_nw_t_max": 0.43910331417622384,
+   "h1_holds_with_fomc_excluded": 29,
+   "p_one_sided": 0.5408713183665647,
+   "holm_p": 1.0,
+   "pass_holm_5pct": false
+  }
+ },
+ "deflated_sharpe_h1_development": {
+  "sr_hold": 0.0013790119204609935,
+  "sr0_hold": 0.05514717850346032,
+  "trials": 7,
+  "dsr": 0.23475989055633556
+ },
+ "kill_criteria": {
+  "1_development": {
+   "rule": "mean net per hold <= 0 or NW t < 1.5 -> reject",
+   "mean_net_bp": 0.008573428318251135,
+   "nw_t": 0.01765823223017508,
+   "verdict": "reject"
+  },
+  "2_validation": {
+   "rule": "mean net per hold <= 0 -> reject",
+   "mean_net_bp": -0.803116035888213,
+   "verdict": "reject"
+  },
+  "3_l1_to_l2": "only if 1 and 2 pass: Grok and Antigravity blind studies, then a holdout",
+  "3_verdict": "not triggered",
+  "overall": "reject"
+ },
+ "n_variants_evaluated": 7,
+ "placebo_note": "reported, not a test; not counted in Holm or the deflated Sharpe",
+ "causality_check": {
+  "cutoffs": 280,
+  "passed": true,
+  "corrupted": "close of every ZT/ZF/ZN/ZB bar from 15:00 NY on the entry session; every auction row with auction_date >= s (amounts, terms, issue dates moved within +-40 days)",
+  "compared": "clusters (members, I_s, w, median), and entry, exit, sessions, w and status of H1, S1, S3, S4, S5 and the placebo for every key <= s",
+  "positive_controls": 9,
+  "positive_control": "halving an in-cluster allotment changes the decisions; corrupting the 14:59 entry bar changes the gross return: passed"
+ },
+ "clusters": {
+  "universe_from": "2010-06-07",
+  "in_universe_to_2022": 304,
+  "first_sized_cluster": "2011-06-15",
+  "by_terms": {
+   "10-Year+3-Year+30-Year": 150,
+   "2-Year+5-Year+7-Year": 105,
+   "2-Year+20-Year+5-Year+7-Year": 30,
+   "2-Year+7-Year+7-Year": 5,
+   "5-Year+5-Year+7-Year": 5,
+   "5-Year+7-Year+7-Year": 2,
+   "5-Year+7-Year": 1,
+   "5-Year": 1,
+   "7-Year+7-Year+7-Year": 1,
+   "10-Year": 1,
+   "10-Year+10-Year+30-Year": 1,
+   "20-Year": 1,
+   "2-Year+20-Year+7-Year+7-Year": 1
+  },
+  "w_mean_by_type_scored": {
+   "mid-month": 0.6587985066467867,
+   "month-end": 0.5382558850627973,
+   "other": 0.37565184730546636
+  },
+  "w_at_cap_share_scored": 0.02857142857142857,
+  "tiny_clusters_under_1bn_zn_eq": [
+   {
+    "s": "2019-06-26",
+    "terms": "10-Year",
+    "inventory_zn_eq_usd_bn": 0.0337
+   },
+   {
+    "s": "2021-12-06",
+    "terms": "20-Year",
+    "inventory_zn_eq_usd_bn": 0.0575
+   }
+  ]
+ },
+ "tenor_mapping_check": {
+  "auctions_where_original_term_differs_from_auctioned_tenor": 17,
+  "clusters_affected": 16,
+  "corr_w": 0.9843088176692231,
+  "clusters_with_abs_w_change_over_0.05": 14,
+  "max_abs_w_change": 0.2689462655469815,
+  "note": "diagnostic of sizes only; H1 follows the pre-registration (original term)"
+ },
+ "data_checks": {
+  "zn_grid_sessions": 3141,
+  "zn_sessions_without_mark": 97,
+  "zn_marks_not_14_59": 0,
+  "zn_grid_returns_missing": 0,
+  "trading_days": 3166,
+  "eom_months": 151,
+  "fomc_statements": 139,
+  "h1_max_abs_gross_unit_bp": 50.975592154534596
+ }
+}
