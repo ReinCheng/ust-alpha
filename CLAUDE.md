@@ -59,6 +59,11 @@ starts). Model floors and flags: `.claude/skills/ai-fleet/SKILL.md`.
   part 1 done (survivors uncorrelated), part 2 adds OFI-1b; Gemini DR#16 on combining weak signals
   (`research/lit/gemini_app/combining_2026-12-03.md`): equal risk on shrunk correlations, breadth
   over weighting. Candidate queue: `research/signals/QUEUE_proposal_2026-12-03.md`.
+- Studies between pre-registration and FINAL are listed in `research/signals/in_study.toml` (shown
+  on Home and Papers as "Studies in progress", with Chinese fields); move a study to
+  `registry.toml` when its FINAL and page are written. Home page is styled as a paper's first page
+  (owner, 2026-12-03: minimal, academic); keep it that way. Every English page has a Chinese
+  counterpart in `website_zh/` (`make site` reports stale ones: update them in the same commit).
 - Skill evaluations: `research/skills_eval/` (run with `scripts/skill_eval.py`; always run its
   `contamination` check before grading).
 - Claude keeps a fuller checkpoint (running jobs, schedules, pending questions) in its own memory and
