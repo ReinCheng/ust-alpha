@@ -41,3 +41,47 @@ them toward 0.10 changes the weights by about one percentage point.
 
 Verdict: COMBO-1 stays in study (watch). Next: a size-aware version (each sleeve at its
 P&L-maximising size within the fitted cost range) and OFI-1b's one-minute-delay haircut.
+
+## Size-aware book (added 2026-12-03, `book.py`, `book.json`)
+
+Rules fixed in the `book.py` docstring before the first run. The fixed-weight book above keeps each
+sleeve at 19-59% of USD 3k DV01 all the time, so most of the risk budget sits idle: the sleeves
+hold risk on few sessions and rarely at once. The **cap book** never holds more than USD 3k DV01
+gross, but lets each trade use the whole budget when it is alone: a calendar trade (FOMC-1 H1,
+EOM-1, both known in advance) runs at 3k, or 1.5k when an FOMC hold and a month-end hold overlap;
+OFI-1b runs at 3k on sessions with no calendar position open and is flat on the others. Costs are
+charged at the real order size. Desk net per session at USD 3k DV01 of risk:
+
+| Book | Development | Validation | Holdout (reused) |
+|---|---:|---:|---:|
+| Fixed weight (inverse vol) | USD 214, Sharpe 1.74 | USD 136, Sharpe 1.19 | USD 235, Sharpe 1.52 |
+| **Cap book** | **USD 597, Sharpe 1.31** | **USD 455, Sharpe 1.05** | **USD 778, Sharpe 1.41** |
+| Cap book, OFI-1b one minute late | USD 543, Sharpe 1.19 | USD 473, Sharpe 1.09 | USD 700, Sharpe 1.26 |
+| Sum book (every trade at 3k; breaks the cap) | USD 718, Sharpe 1.41 | USD 611, Sharpe 1.23 | USD 1,006, Sharpe 1.59 |
+
+The sum book holds more than USD 3k on 291 of 2,142 development sessions (97 of 871 in
+validation, 68 of 643 in the holdout). The cap book keeps 997 of 1,438 OFI-1b trades in
+development (385 of 518 in validation, 266 of 349 in the holdout) and halves 60 of 169 calendar
+trades (22 of 67, 16 of 51). Checks: at full size the book's P&L equals the panel's desk net to
+the fourth decimal in every window, and every calendar trade is booked once.
+
+**Capacity, no risk cap.** Each sleeve at the order size that maximises its expected development
+P&L: FOMC-1 H1 and EOM-1 at 20.5k DV01 per order (the largest fitted ZN size), OFI-1b at 10.74k
+in ZF. Summed: USD 4,012 a session in development, USD 3,782 in validation, USD 6,267 on the
+reused holdouts, Sharpe 1.1-1.5, with up to 51.7k DV01 open at once.
+
+**Reading.**
+
+1. Using the idle budget triples the money at the same risk limit: USD 455 a session on
+   validation against 136, at a slightly lower Sharpe (1.05 against 1.19), because the calendar
+   trades now carry most of the risk.
+2. The one-minute delay costs OFI-1b little inside the book (it lowers development and holdout, and
+   raises validation); the book does not depend on OFI-1b's first minute.
+3. **The USD target is reachable in size, not in risk-adjusted terms.** About USD 3.8k a session
+   on validation is there if the desk runs these rules at their P&L-maximising sizes, but that is
+   about 50k DV01 of risk and Sharpe about 1.1: the owner's target asks for USD 3k on USD 3k DV01
+   at Sharpe 2-3, about 1 bp a session; the cap book makes 0.15 bp. Breadth of new, independent
+   sleeves remains the route to the Sharpe; size is the route to the dollars.
+
+Verdict unchanged: COMBO-1 stays in study. The cap book replaces the fixed-weight book as the
+reference combination at USD 3k DV01.

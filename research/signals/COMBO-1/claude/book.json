@@ -1,0 +1,186 @@
+{
+  "rules": [
+    "FOMC-1 H1",
+    "EOM-1",
+    "OFI-1b"
+  ],
+  "budget_dv01_k": 3.0,
+  "development": {
+    "on_time": {
+      "cap": {
+        "sessions": 2142,
+        "net_bp_per_session": 0.199,
+        "usd_per_session": 597.0,
+        "sharpe_annual": 1.31
+      },
+      "sum": {
+        "sessions": 2142,
+        "net_bp_per_session": 0.2392,
+        "usd_per_session": 718.0,
+        "sharpe_annual": 1.41
+      },
+      "fixed_weight": {
+        "sessions": 2142,
+        "net_bp_per_session": 0.0715,
+        "usd_per_session": 214.0,
+        "sharpe_annual": 1.74
+      },
+      "sum_breaks_cap_sessions": 291,
+      "ofi_trades_kept_in_cap": 997,
+      "ofi_trades_all": 1438,
+      "calendar_trades_at_half": 60,
+      "calendar_trades": 169
+    },
+    "ofi_one_minute_late": {
+      "cap": {
+        "sessions": 2142,
+        "net_bp_per_session": 0.1809,
+        "usd_per_session": 543.0,
+        "sharpe_annual": 1.19
+      },
+      "sum": {
+        "sessions": 2142,
+        "net_bp_per_session": 0.2131,
+        "usd_per_session": 639.0,
+        "sharpe_annual": 1.25
+      },
+      "fixed_weight": {
+        "sessions": 2142,
+        "net_bp_per_session": 0.056,
+        "usd_per_session": 168.0,
+        "sharpe_annual": 1.36
+      },
+      "sum_breaks_cap_sessions": 291,
+      "ofi_trades_kept_in_cap": 997,
+      "ofi_trades_all": 1438,
+      "calendar_trades_at_half": 60,
+      "calendar_trades": 169
+    }
+  },
+  "validation": {
+    "on_time": {
+      "cap": {
+        "sessions": 871,
+        "net_bp_per_session": 0.1516,
+        "usd_per_session": 455.0,
+        "sharpe_annual": 1.05
+      },
+      "sum": {
+        "sessions": 871,
+        "net_bp_per_session": 0.2036,
+        "usd_per_session": 611.0,
+        "sharpe_annual": 1.23
+      },
+      "fixed_weight": {
+        "sessions": 871,
+        "net_bp_per_session": 0.0454,
+        "usd_per_session": 136.0,
+        "sharpe_annual": 1.19
+      },
+      "sum_breaks_cap_sessions": 97,
+      "ofi_trades_kept_in_cap": 385,
+      "ofi_trades_all": 518,
+      "calendar_trades_at_half": 22,
+      "calendar_trades": 67
+    },
+    "ofi_one_minute_late": {
+      "cap": {
+        "sessions": 871,
+        "net_bp_per_session": 0.1578,
+        "usd_per_session": 473.0,
+        "sharpe_annual": 1.09
+      },
+      "sum": {
+        "sessions": 871,
+        "net_bp_per_session": 0.2119,
+        "usd_per_session": 636.0,
+        "sharpe_annual": 1.28
+      },
+      "fixed_weight": {
+        "sessions": 871,
+        "net_bp_per_session": 0.0504,
+        "usd_per_session": 151.0,
+        "sharpe_annual": 1.32
+      },
+      "sum_breaks_cap_sessions": 97,
+      "ofi_trades_kept_in_cap": 385,
+      "ofi_trades_all": 518,
+      "calendar_trades_at_half": 22,
+      "calendar_trades": 67
+    }
+  },
+  "holdout": {
+    "on_time": {
+      "cap": {
+        "sessions": 643,
+        "net_bp_per_session": 0.2593,
+        "usd_per_session": 778.0,
+        "sharpe_annual": 1.41
+      },
+      "sum": {
+        "sessions": 643,
+        "net_bp_per_session": 0.3352,
+        "usd_per_session": 1006.0,
+        "sharpe_annual": 1.59
+      },
+      "fixed_weight": {
+        "sessions": 643,
+        "net_bp_per_session": 0.0785,
+        "usd_per_session": 235.0,
+        "sharpe_annual": 1.52
+      },
+      "sum_breaks_cap_sessions": 68,
+      "ofi_trades_kept_in_cap": 266,
+      "ofi_trades_all": 349,
+      "calendar_trades_at_half": 16,
+      "calendar_trades": 51
+    },
+    "ofi_one_minute_late": {
+      "cap": {
+        "sessions": 643,
+        "net_bp_per_session": 0.2335,
+        "usd_per_session": 700.0,
+        "sharpe_annual": 1.26
+      },
+      "sum": {
+        "sessions": 643,
+        "net_bp_per_session": 0.3013,
+        "usd_per_session": 904.0,
+        "sharpe_annual": 1.43
+      },
+      "fixed_weight": {
+        "sessions": 643,
+        "net_bp_per_session": 0.0585,
+        "usd_per_session": 175.0,
+        "sharpe_annual": 1.13
+      },
+      "sum_breaks_cap_sessions": 68,
+      "ofi_trades_kept_in_cap": 266,
+      "ofi_trades_all": 349,
+      "calendar_trades_at_half": 16,
+      "calendar_trades": 51
+    }
+  },
+  "capacity_no_cap": {
+    "size_k": {
+      "FOMC-1 H1": 20.5,
+      "EOM-1": 20.5,
+      "OFI-1b": 10.74
+    },
+    "development": {
+      "usd_per_session": 4012.0,
+      "sharpe_annual": 1.18,
+      "peak_gross_dv01_k": 51.7
+    },
+    "validation": {
+      "usd_per_session": 3782.0,
+      "sharpe_annual": 1.12,
+      "peak_gross_dv01_k": 51.7
+    },
+    "holdout": {
+      "usd_per_session": 6267.0,
+      "sharpe_annual": 1.48,
+      "peak_gross_dv01_k": 51.7
+    }
+  }
+}
