@@ -55,5 +55,14 @@ deviation; (b) results and your verdict on each kill criterion; (c) comparison w
 Table 1 Panel B and §4.2; (d) data problems; (e) what you would change in round 2; (f) a
 plain-language paragraph), and figures only if they explain a result.
 
+SHARED CONVENTIONS (added 2026-12-04 from the round-1 review; they fix data handling, not results):
+- C1 coverage: a missing mark never drops a month. A month-end mark falls back to the previous
+  session with both marks; a roll falls back to the latest earlier session where both contracts
+  have a 15:00 bar. List every substitution; exclude a month only if no earlier session qualifies.
+- C2 ES chain: as registered (the move between an old ES contract's last close and the new one's
+  first open is dropped, never bridged); you may report a bridged version beside it as a diagnostic.
+- C3 first notice: report how many decisions before 2014 used an old-contract mark after first
+  notice and the H1 result without them; the rule itself does not change.
+
 STANDARDS: `CONTRIBUTING.md` and `AGENTS.md` bind. If a number looks too good, find the bug before
 reporting it. Finish with `make format && make check` passing; delete scratch files you do not deliver.
