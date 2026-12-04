@@ -6,7 +6,19 @@ import pandas as pd
 import pytest
 from pandas.testing import assert_frame_equal
 
-from ustalpha.studies import _extract, att1, auc1, carry1, fomc1, gk112, reb1, stir1, vol1, zq1
+from ustalpha.studies import (
+    _extract,
+    att1,
+    auc1,
+    carry1,
+    fomc1,
+    gk112,
+    reb1,
+    stir1,
+    vol1,
+    xmom1,
+    zq1,
+)
 
 
 def test_unknown_root_is_refused() -> None:
@@ -59,6 +71,14 @@ def test_att1_unknown_root_is_refused() -> None:
 def test_reb1_cross_root_is_es_only() -> None:
     with pytest.raises(ValueError, match="unknown root"):
         reb1.xbars_1m("NQ")
+
+
+def test_xmom1_reads_the_reb1_extract() -> None:
+    assert xmom1.EXTRACT == "reb1"
+    assert xmom1.study_dir() == reb1.study_dir()
+    assert xmom1.ROOTS == reb1.ROOTS
+    with pytest.raises(ValueError, match="unknown root"):
+        xmom1.xbars_1m("NQ")
 
 
 def test_stir1_unknown_root_and_series_are_refused() -> None:
