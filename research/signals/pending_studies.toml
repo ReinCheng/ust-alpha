@@ -10,7 +10,7 @@
 grok = "2026-12-05 00:00"     # weekly credit resets (local time)
 gemini = "2026-12-08 09:15"   # Antigravity quota resets
 # 2026-12-05: ONI-1 first (the only signal that passed round 1 at the desk cost; Grok and
-# Antigravity are its L2 studies before the holdout). 2026-12-05 13:40: ANN-1 and OPS-1 (passed round 1) moved next.
+# Antigravity are its L2 studies before the holdout). 2026-12-05 13:40: ANN-1, OPS-1 and AUC-2 (passed round 1) moved next.
 
 [[study]]
 key = "oni1"
@@ -38,6 +38,15 @@ brief = "research/briefs/signal_ops1_study.md"
 done = ["claude", "codex"]
 pending = ["grok", "gemini"]
 note = "passed round 1 (watch until the holdout; review_r1.md); L2 studies before the buyback holdout; update the brief first (daily-series convention, see review)"
+
+[[study]]
+key = "auc2"
+id = "AUC-2"
+data = "auc2"
+brief = "research/briefs/signal_auc2_study.md"
+done = ["claude", "codex"]
+pending = ["grok", "gemini"]
+note = "passed round 1 by the letter (watch until the holdout; review_r1.md): validation +0.006 bp rests on one CPI day; L2 studies before the holdout; brief note first (2014-10-03 reading, deflated-Sharpe trial set)"
 
 [[study]]
 key = "stir1"
@@ -200,15 +209,6 @@ brief = "research/briefs/signal_tail1_study.md"
 done = ["claude", "codex"]
 pending = ["grok", "gemini"]
 note = "rejected by Claude and Codex in round 1 (review_r1.md); S5 not run (no ES returns in the extract)"
-
-[[study]]
-key = "auc2"
-id = "AUC-2"
-data = "auc2"
-brief = "research/briefs/signal_auc2_study.md"
-done = ["claude", "codex"]
-pending = ["grok", "gemini"]
-note = "passed round 1 by the letter (watch until the holdout; review_r1.md): validation +0.006 bp rests on one CPI day; L2 studies before the holdout; brief note first (2014-10-03 reading, deflated-Sharpe trial set)"
 
 [[study]]
 key = "opx1"
