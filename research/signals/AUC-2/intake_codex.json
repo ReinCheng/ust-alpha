@@ -1,0 +1,23 @@
+{
+  "signal": "AUC-2",
+  "agent": "codex",
+  "source_commit": "b02e69f4cf2418daadcabd2f82f6100eaa727161",
+  "files": {
+    "REPORT.md": "d29e4b5f1dc51abf463d278ffd0b59c882878412c8a9de776434374e8dd7d953",
+    "events.csv": "06d2ff93a19f584ea0470a4206d80449edc0cfdea9dd33cf298229600e033cd6",
+    "results.json": "34eef0bbbcf84df1c8d4590e28b00829a7775c49fb6dc94daca622da4265a8a7",
+    "study.py": "cfeeb137c638597430e65338c1601d01d2dd92764417b97968a5a866daef06dc",
+    "trials.jsonl": "a14471f92b3e4bab1508df25a42b0f95477ee122351606fa1b4379a0de70f213"
+  },
+  "redactions": [
+    {
+      "file": "events.csv",
+      "removed_columns": [
+        "stress_cost_bp",
+        "stress_net_bp"
+      ],
+      "reason": "per-row tick-v1 stress cost reveals the entry price (vendor data); aggregates kept",
+      "date": "2026-12-05"
+    }
+  ]
+}

@@ -1,0 +1,22 @@
+{
+  "signal": "SEAS-3",
+  "agent": "claude",
+  "source_commit": "81c4e1e6654d8ec3ae338c4b30483d7d1656cf59",
+  "files": {
+    "REPORT.md": "9711a2b4ff36b491eca8e7c315ace02779e060b49ac3e8e6df147a844013b36d",
+    "holds.csv": "df24a39545f6b4797ac1e1417fa0c5a908c9f8e411e3360ebc234525ea926247",
+    "results.json": "42984861b3f05992d18206e69bd6bac710dea4a4f86ce59bd1c371eee7d026c0",
+    "study.py": "26eec14411dd7ba56d5dc471447d53c243080ac1812748c26f2f34414720259b",
+    "trials.jsonl": "8fccb5efde1eb759a68f5b5ea8567b84906e2b002e3ed6eed286570b15b3034f"
+  },
+  "redactions": [
+    {
+      "file": "holds.csv",
+      "removed_columns": [
+        "stress_net_bp"
+      ],
+      "reason": "per-row tick-v1 stress cost reveals the entry price (vendor data); aggregates kept",
+      "date": "2026-12-05"
+    }
+  ]
+}

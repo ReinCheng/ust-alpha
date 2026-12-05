@@ -1,0 +1,74 @@
+{
+ "id": "MMOM-1",
+ "stage": "in review",
+ "verdict": "rejected",
+ "use": "none",
+ "candidate_id": "MMOM-1/H1/base",
+ "gate": "development: mean monthly net <= 0 or NW t < 1.5; H1 - static basket <= 0; alpha on the equal-weight level basket <= 0; validation: mean net <= 0 (all four fire in Claude and Codex; Grok and Antigravity pending, fast track; holdout unspent)",
+ "cost_id": "desk-v1",
+ "decision_size_dv01_usd": 3000,
+ "metrics": [
+  {
+   "sample": "development",
+   "metric": "net_bp_per_month",
+   "value": 0.0554,
+   "unit": "bp",
+   "n_obs": 90,
+   "study": "claude",
+   "nw_t": 0.05
+  },
+  {
+   "sample": "development",
+   "metric": "net_bp_per_month",
+   "value": 0.0554,
+   "unit": "bp",
+   "n_obs": 90,
+   "study": "codex",
+   "nw_t": 0.05
+  },
+  {
+   "sample": "development",
+   "metric": "h1_minus_static_basket_bp_per_month",
+   "value": -0.336,
+   "unit": "bp",
+   "n_obs": 90,
+   "study": "codex",
+   "nw_t": -0.38,
+   "note": "kill 2"
+  },
+  {
+   "sample": "development",
+   "metric": "alpha_on_level_basket_bp_per_month",
+   "value": -0.441,
+   "unit": "bp",
+   "n_obs": 90,
+   "study": "codex",
+   "nw_t": -0.47,
+   "note": "kill 3"
+  },
+  {
+   "sample": "validation",
+   "metric": "net_bp_per_month",
+   "value": -3.4182,
+   "unit": "bp",
+   "n_obs": 48,
+   "study": "claude",
+   "nw_t": -1.89
+  },
+  {
+   "sample": "validation",
+   "metric": "net_bp_per_month",
+   "value": -3.4182,
+   "unit": "bp",
+   "n_obs": 48,
+   "study": "codex",
+   "nw_t": -1.89
+  }
+ ],
+ "evidence": [
+  "research/signals/MMOM-1/review_r1.md",
+  "research/signals/MMOM-1/claude/REPORT.md",
+  "research/signals/MMOM-1/codex/REPORT.md"
+ ],
+ "date": "2026-12-05"
+}

@@ -1,0 +1,84 @@
+{
+ "id": "AUC-2",
+ "stage": "in study",
+ "verdict": "watch",
+ "use": "none",
+ "candidate_id": "AUC-2/H1/base",
+ "gate": "round 1: kill criteria 1-5 pass at desk-v1 in both Claude and Codex (development net per event > 0 and NW t >= 1.5: +1.041 bp, t 2.04; 2015-2018 net > 0: +0.218, t 0.40; H1 - matched non-auction weeks > 0: +1.468, t 1.61 on 46 events; validation net > 0: +0.006, t 0.01; tick-v1 development net > 0: +0.796); watch until the holdout: validation is -0.36 without one CPI day (2022-11-10), 2015-2018 is -0.05 without its best event and -0.02 under tick-v1, deflated Sharpe 0.40-0.86; L2 (Grok, Antigravity) pending, then one holdout run needing H1 and S6 net > 0",
+ "cost_id": "desk-v1",
+ "decision_size_dv01_usd": 3000,
+ "metrics": [
+  {
+   "sample": "development",
+   "metric": "net_bp_per_event",
+   "value": 1.0407,
+   "unit": "bp",
+   "n_obs": 96,
+   "study": "claude",
+   "nw_t": 2.04
+  },
+  {
+   "sample": "development",
+   "metric": "net_bp_per_event",
+   "value": 1.0407,
+   "unit": "bp",
+   "n_obs": 96,
+   "study": "codex",
+   "nw_t": 2.04
+  },
+  {
+   "sample": "development",
+   "metric": "net_bp_per_event",
+   "value": 0.2177,
+   "unit": "bp",
+   "n_obs": 48,
+   "study": "claude",
+   "nw_t": 0.4,
+   "note": "2015-01..2018-12 events (kill 2)"
+  },
+  {
+   "sample": "development",
+   "metric": "net_bp_per_event",
+   "value": 0.2177,
+   "unit": "bp",
+   "n_obs": 48,
+   "study": "codex",
+   "nw_t": 0.4,
+   "note": "2015-01..2018-12 events (kill 2)"
+  },
+  {
+   "sample": "development",
+   "metric": "h1_minus_matched_control_bp_per_event",
+   "value": 1.4678,
+   "unit": "bp",
+   "n_obs": 46,
+   "study": "codex",
+   "nw_t": 1.61,
+   "note": "benchmark (b), kill 3"
+  },
+  {
+   "sample": "validation",
+   "metric": "net_bp_per_event",
+   "value": 0.0059,
+   "unit": "bp",
+   "n_obs": 75,
+   "study": "claude",
+   "nw_t": 0.01
+  },
+  {
+   "sample": "validation",
+   "metric": "net_bp_per_event",
+   "value": 0.0059,
+   "unit": "bp",
+   "n_obs": 75,
+   "study": "codex",
+   "nw_t": 0.01
+  }
+ ],
+ "evidence": [
+  "research/signals/AUC-2/review_r1.md",
+  "research/signals/AUC-2/claude/REPORT.md",
+  "research/signals/AUC-2/codex/REPORT.md"
+ ],
+ "date": "2026-12-05"
+}
