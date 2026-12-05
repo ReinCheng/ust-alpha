@@ -41,7 +41,7 @@ starts). Model floors and flags: `.claude/skills/ai-fleet/SKILL.md`.
   may use more than USD 3k DV01 of risk (verdicts still judged at 3k per order; PROCESS.md section 3).
 - Where things stand (2026-12-02): synthesis `research/CONCLUSIONS.md` and the website Findings page;
   peer review `research/peer_review/` (PLAN, STATUS, referee reports, responses). Verdicts: FOMC-1 H1
-  validated (thin); EOM-1, OFI-1b, AUC-1, GK-112C watch; GK-112, ZQ-1, SEAS-1, CRV-1, REF-1, XA-1,
+  validated (thin); EOM-1, OFI-1b, GK-112C watch; AUC-1 (2026-12-05 audit), GK-112, ZQ-1, SEAS-1, CRV-1, REF-1, XA-1,
   SEAS-2 rejected. Working papers 1-11, each refereed and revised (WP10-11 referees still to assign).
   Baskets are judged with every leg at USD 3k DV01 per order. Survivors combine to about
   USD 600 a day at Sharpe about 1.1: breadth is the route (next: STIR-1 funding basis, Gemini Deep
@@ -51,6 +51,14 @@ starts). Model floors and flags: `.claude/skills/ai-fleet/SKILL.md`.
   part 1 done (survivors uncorrelated), part 2 adds OFI-1b; Gemini DR#16 on combining weak signals
   (`research/lit/gemini_app/combining_2026-12-03.md`): equal risk on shrunk correlations, breadth
   over weighting. Candidate queue: `research/signals/QUEUE_proposal_2026-12-03.md`.
+- 2026-12-05: results audit (`research/audit/results_audit_2026-12-05/`) applied in a19b68e: AUC-1
+  now rejected (kill 2), SEAS-1b original holdout run is the record, SEAS-2c exploratory (holdout
+  spent), ANN-1 passes round 1 on the literal pre-registration (L2, Grok and Antigravity pending).
+  Rule M7: push each pre-registration before dispatch and log dispatch times in `runs/<key>_r1.log`.
+  Every signal page carries a one-figure causal chain (`research/signals/<ID>/causal_map.toml`,
+  `scripts/build_causal_maps.py`). Idea screen of the 931-row catalogue:
+  `research/ideas/screen_2026-12-05/`. In study: OPS-1 (Claude passes L1), AUC-2, ONI-1 (L2),
+  ANN-1 (L2), TAIL-1 and PRE-1 (Claude rejects, Codex pending).
 - Studies between pre-registration and FINAL are listed in `research/signals/in_study.toml` (shown
   on Home and Papers as "Studies in progress", with Chinese fields); move a study to
   `registry.toml` when its FINAL and page are written. Home page is styled as a paper's first page
