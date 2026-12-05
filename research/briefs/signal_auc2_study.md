@@ -77,3 +77,5 @@ in round 2; (f) a plain-language paragraph), and figures only if they explain a 
 
 STANDARDS: `CONTRIBUTING.md` and `AGENTS.md` bind. If a number looks too good, find the bug before
 reporting it. Finish with `make format && make check` passing; delete scratch files you do not deliver.
+
+AMENDMENT 1 (2026-12-05) of the pre-registration binds: a day with no bars is not a grid session, so exclusion 6 cannot fire on it and windows spanning it are kept (report how many, and H1 without them); the deflated Sharpe counts seven rules (H1, S1-S6), benchmarks reported apart.

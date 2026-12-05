@@ -246,3 +246,16 @@ free; review; round 2 (at most ten variants each, chosen on development only); h
 script committed before the one run; FINAL, `decision.json`, trials, registry, page.
 
 ## Amendments
+
+### Amendment 1 (2026-12-05, after both round-1 studies, before the L2 studies; readings fixed, no rule change)
+
+From the round-1 review (`review_r1.md`), so that the Grok and Antigravity studies read the text the
+same way:
+
+1. **Vendor gaps inside a window.** Exclusion 6 tests the grid sessions G[i−5..i]. A day with no
+   bars at all (such as 2014-10-03) is not a grid session, so it cannot trigger exclusion 6; a window
+   that spans it is kept and its return is taken from the C1 marks of its own entry and exit
+   sessions inside one contract (definition 6). Report the number of kept windows that span a CME
+   session missing from the grid, and H1 without them, as diagnostics.
+2. **Deflated Sharpe trial set.** Seven rules: H1 and secondaries S1-S6. The benchmarks are
+   reported beside, not counted as trials.
