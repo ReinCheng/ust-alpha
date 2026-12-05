@@ -1,0 +1,153 @@
+# OPS-1 · Official purchase operations and the purchased sector (DV01-neutral futures pair): pre-registration
+
+Written by Claude on 2026-12-05, before any statistic conditioned on an operation was computed (the
+downloaded operation files' row counts by year and type were looked at, no price). Changes after this
+point go under "Amendments" with a date and a reason; the original text stays.
+
+Category: Supply › Official purchase operations (book B: overnight to intraday). Study level **L1**
+(`PROCESS.md` section 1; candidate card 32 in `QUEUE_proposal_2026-12-05.md`), on the fast track
+(section 2a): Claude and Codex first, Grok and Antigravity from `research/signals/pending_studies.toml`.
+
+```
+name / family / version: OPS-1 / supply.official_purchase_operations / v1
+lineage:        D'Amico and King, "Flow and stock effects of large-scale treasury purchases", JFE
+                108(2), 2013: in the 2009 programme the purchased sector's yields fell about 3.5 bp on
+                operation days (local supply). D'Amico, Gillet, Schulhofer-Wohl and Seida, NY Fed
+                Staff Report 1183 (2026): 2020-2022 operation flow effects work mostly through
+                relative prices within and across sectors, strongest in the 2-7 year sector.
+mechanism:      A large price-insensitive buyer in one maturity sector on a pre-announced day; dealers
+                pre-position and the sector richens against its unpurchased neighbour into the
+                operation's close.
+question:       Does a DV01-neutral futures pair, long the future whose deliverable sector the Fed buys
+                (short when it sells) and short its nearest unpurchased neighbour, held from the 15:00
+                mark of the session before to the close of the operation window, earn money after the
+                desk's cost after 2010, and more than the same pair on matched non-operation days?
+target:         H1 (decides). P&L per pair in yield bp per unit (USD 3k DV01 per leg), and USD.
+inputs+latency: the Desk's published operation schedule (date, window, maturity range; known before
+                the session before for scheduled programmes; see section 6 for 2020-03); ZT, ZF, ZN,
+                TN, ZB, UB 1-minute bars.
+universe/time:  operation days 2010-08-01 .. 2022-12-31; holdout on Treasury buybacks 2024-05..2026-11.
+landing shape:  book B, about 120 pair-days a year in purchase years, none in others.
+kill criteria:  section 7, fixed now.
+```
+
+## 1. Definitions
+
+1. **Operations.** Rows of the New York Fed's Treasury operation results (`data/ops/fed_tsy_ops.csv`,
+   built by `scripts/fetch_ops.py`) with `operationType` "Outright Coupon Purchase" (direction +1)
+   or "Outright Coupon Sale" (direction −1) and par accepted ≥ USD 100 million (the Desk's
+   small-value test operations are excluded). TIPS, bills, FRNs and agency debt are excluded. The
+   window ends at `closeTime` (New York) on `operationDate`; the range is `maturityRangeStart` ..
+   `maturityRangeEnd`.
+2. **Sector of a future.** For F in ZT, ZF, ZN, TN (from its launch, 2016-01-11), ZB, UB with minimum
+   remaining terms m = 1y9m, 4y2m, 6y6m, 9y5m, 15y, 25y: S_F(d) = the first calendar day of the
+   delivery month of F's front contract on session d, plus m_F (the shortest deliverable maturity
+   under CME rules, a stated approximation of the cheapest to deliver). Operation o **covers** F if
+   maturityRangeStart ≤ S_F(d) ≤ maturityRangeEnd.
+3. **Purchased futures of a day.** F is purchased on day d if some operation that day covers it and
+   every operation that day covering F has the same direction (mixed directions: F is skipped). Its
+   exit time is the latest `closeTime` among those operations.
+4. **Hedge leg.** For a purchased F, G = the future nearest to F by |m_G − m_F| (ties: the shorter)
+   that no operation of day d (either direction) covers. If none, F is skipped that day.
+5. **Position.** One unit per purchased F: direction × (long F USD 3k DV01, short G USD 3k DV01).
+   Both legs use the contract that is front on session d (`is_front`), for entry and exit.
+6. **Marks.** Entry = the 15:00 mark of the session before d (`PROCESS.md` section 2b, C1: close of
+   the 14:59 bar, fallback the last bar 14:00-14:59; the session before = the last session with a
+   mark). Exit = the close of the 1-minute bar starting one minute before the exit time (fallback:
+   the last bar in the 15 minutes before it, same session); no exit bar → listed, not traded.
+7. **Returns.** Leg return in yield bp per unit long = −(price bps) / D with D = ZT 1.9, ZF 4.1,
+   ZN 6.3, TN 8.4, ZB 13.5, UB 18.5 (CRV-1). Pair P&L = direction × (r_F − r_G).
+8. **Costs (decision, `desk-v1`).** Four orders of USD 3k DV01 per pair (two per leg) at the desk's
+   cost per order. **Stress (`tick-v1`):** one tick + USD 2.50 per contract per round trip, both legs.
+
+## 2. Windows (`configs/holdouts.toml`, `[ops1]`; by operation date)
+
+| window | dates | use |
+|---|---|---|
+| development | 2010-08-01 .. 2018-12-31 | design (operations 2010-08..2014-10; none of size 2014-11..2018) |
+| validation | 2019-01-01 .. 2022-12-31 | confirm (reinvestment from 2019-08; the 2020-2022 programme) |
+| holdout | 2024-05-01 .. 2026-11-20 | Treasury buybacks; declared now, not run at L1 |
+
+**Holdout rule (declared now, before any buyback-day price is read).** Every Treasury buyback of
+nominal coupons (`data/ops/tsy_buybacks.csv`: "Liquidity Support" and "Cash Management") with par
+accepted > 0. Its `maturity_bucket` ("a to b", in months or years from the operation date) is the
+range, its close time the exit; definitions 2-8 otherwise unchanged, direction +1. 2023-01..2024-04
+has no Fed coupon operation of size (QT) and is a gap, not a window.
+
+Data: `data/studies/ops1` (reader `ustalpha.studies.ops1`, built by `scripts/study_extract_ops1.py`):
+the CARRY-1 extract (ZT, ZF, ZN, ZB 1-minute bars, all hours, before 2023) plus TN and UB bars on the
+same construction, rolls for all six roots, and the Fed Treasury and agency MBS operation tables
+before 2023. No buyback row is in the extract.
+
+**Prior exposure, stated now.** AUC-1b's holdout read UB on auction days 2024-08..2026-11 (some
+buybacks fall on auction days: they are reported separately in the holdout); SEAS-1's holdout read
+14:30-15:00 marks of 2023-2026, which include holdout entry marks; INV-1 read post-settlement ZN
+marks before 2023; CRV-1 read curve pairs at decision times before 2023. No operation- or
+buyback-conditioned statistic was ever computed.
+
+## 3. Statistics
+
+Per window: operation days, pairs, share of sales, mean gross and net per pair (bp), mean net per day
+(sum over the day's pairs) with NW t on the daily series of operation days (lag
+max(floor(4(T/100)^(2/9)), 2)), annualised Sharpe (operation days per year), hit rate, best and worst
+day and the mean without each, leave-one-year-out t range, the stress, USD per pair and per day; by
+year; by purchased future; purchases and sales separately; the overnight part (entry to the close of
+the 08:59 bar of day d) and the intraday part (08:59 close to exit) of the pair return.
+
+**Benchmarks (reported, not tests).** (a) Zero. (b) Matched non-operation days: for each traded pair
+(F, G, direction, exit clock time) on day d, the same pair with the same entry rule and exit clock on
+the dates d − 14, d − 7, d + 7, d + 14 that are sessions with no coupon operation of any size; the mean
+over those found. H1 minus (b) per pair with NW t on the daily series. **Diagnostics:** validation
+without 2020-03-12..2020-04-30 (schedules then were announced day by day); the correlation of the
+daily H1 position with SUP-1's monthly signal by month (both move with QE).
+
+## 4. Power, written down now
+
+Development: about 700 coupon operations on about 600 days, 2010-08..2014-10 (counted from the
+operation file by year and type only). A DV01-neutral two-future pair over about 20 hours has a
+standard deviation of about 2 bp (own estimate); t ≥ 1.5 needs about 0.12 bp a pair-day. The 2009
+security-level estimate is 3.5 bp; futures see a sector through one deliverable bond, so a tenth of
+it is the floor tested for. Desk cost is about 0.2 bp a pair.
+
+## 5. Secondary family (development only; every variant counted; Holm)
+
+1. Outright: the purchased future alone (direction × long F, no hedge leg).
+2. Entry at the close of the 08:44 bar of day d (no overnight leg).
+3. After the operation: the pair from the exit to the 15:00 mark of day d, reversed (does the price
+   give back once the buyer is gone?).
+4. Size by amount: w = par accepted covering F / (median par accepted of covering operations over the
+   previous 60 operation days, at least 20), clipped to [0.25, 2] units.
+5. Agency MBS purchases (`fed_ambs_ops.csv`, "Outright TBA Purchase", par accepted ≥ USD 100 million;
+   the API starts in late 2013, so development is 2013-12..2018): long ZN short ZF, 15:00 mark of the
+   session before to the window close.
+6. Purchases only (sales dropped).
+
+6 tests. Reported, not counted: the stress, by year, by future, the benchmarks, the diagnostics.
+
+## 6. Expectations written down now
+
+Operation schedules were published ahead (monthly in 2010-2014 and 2019; tentative calendars in
+2020-2022), so dealers may pre-position before the 15:00 mark of the session before: then the
+overnight part is empty and the effect, if any, is inside the operation window. In March 2020 the
+Desk announced schedules day by day, so the entry may precede the schedule; the diagnostic and
+secondary 2 cover it. Futures track one deliverable bond; an operation range that covers the bond's
+maturity may still buy mostly on-the-runs. A null is likely; a pass here would be the first official-
+flow signal in the library.
+
+## 7. Kill criteria (fixed now)
+
+1. **Development:** mean net per pair ≤ 0, or NW t of the daily net series < 1.5 → reject.
+2. **Validation:** mean net per pair ≤ 0 → reject.
+3. **Benchmark:** if 1-2 pass but H1 does not exceed benchmark (b) in development, the verdict is at
+   most `watch`.
+4. **L1 → L2:** if 1-2 pass, Grok and Antigravity study it blind from the same brief, then one
+   holdout run by Claude on buybacks (mean net ≤ 0 → reject; `validated` if NW t ≥ 1.0, else
+   `watch`).
+
+## 8. Process
+
+`research/signals/PROCESS.md` (fast track, section 2a; conventions, section 2b): this file and `[ops1]`
+before any study; Claude and Codex study it alone from `research/briefs/signal_ops1_study.md`; review;
+FINAL, `decision.json`, trials, registry, page.
+
+## Amendments

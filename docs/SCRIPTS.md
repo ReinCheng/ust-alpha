@@ -19,6 +19,7 @@ defines the Databento waves.
 | [fetch_macro.py](../scripts/fetch_macro.py) | Fetch FRED series used by study extracts into `data/macro/`. |
 | [fetch_cftc_cot.py](../scripts/fetch_cftc_cot.py) | Fetch CFTC legacy Commitments of Traders open interest (futures only) into `data/cftc/` (COI-1). |
 | [fetch_epu.py](../scripts/fetch_epu.py) | Fetch the Baker-Bloom-Davis US policy uncertainty indices (categorical monthly, daily news) into `data/epu/`, keeping each raw vintage (POL-1). |
+| [fetch_ops.py](../scripts/fetch_ops.py) | Fetch the New York Fed's Treasury and agency MBS operation results and Treasury buyback operations into `data/ops/` (OPS-1). |
 | [fetch_supply.py](../scripts/fetch_supply.py) | Fetch the Treasury MSPD by security and the New York Fed SOMA holdings by CUSIP into `data/supply/` (SUP-1). |
 | [build_supply.py](../scripts/build_supply.py) | Build monthly Treasury supply from MSPD, SOMA, GSW and GDP into `data/features/v1/supply/monthly.parquet`. Accepts `--mspd-publications` for verified Fiscal Data release dates. |
 | [fetch_gsw_curve.py](../scripts/fetch_gsw_curve.py) | Refresh the Fed nominal Treasury curve CSV and download metadata in `data/curves/`. |
@@ -55,6 +56,7 @@ tables. CRV-1 reads the SEAS-1 extract and REF-1 reads the SEAS-2 extract.
 | TAIL-1 | [study_extract_tail1.py](../scripts/study_extract_tail1.py) (the CARRY-1 extract plus the monthly ES option tail table from [build_es_option_tail.py](../scripts/build_es_option_tail.py)) |
 | COI-1 | [study_extract_coi1.py](../scripts/study_extract_coi1.py) (CARRY-1 plus CFTC monthly OI, CME daily OI and commodity month-end marks) |
 | VVR-1 | [study_extract_vvr1.py](../scripts/study_extract_vvr1.py) (CARRY-1 plus same-contract equity futures closes and all-outright session volume) |
+| OPS-1 | [study_extract_ops1.py](../scripts/study_extract_ops1.py) (the CARRY-1 research tables plus TN and UB bars, six-root rolls and the Fed operation tables before 2023; no buyback rows) |
 | SUP-1 | [study_extract_sup1.py](../scripts/study_extract_sup1.py) (the CARRY-1 research tables plus monthly supply published before the holdout) · [Supply data report](../research/data_reports/sup1_supply.md) |
 
 ## Ideas, notebooks and website

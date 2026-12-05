@@ -270,3 +270,13 @@ validation = ["2019-01-01", "2022-12-31"]
 holdout = ["2023-01-01", "2026-11-20"]       # L1: declared, unrun; CARRY-1 dates
 # EOM-1 read ZN month-end marks in a prior holdout; XMOM-1 used ES returns.
 # No equity-option-conditioned Treasury statistic has ever been computed.
+
+[ops1]
+declared = "2026-12-05"
+development = ["2010-08-01", "2018-12-31"]   # Fed coupon operations 2010-08..2014-10 (none of size 2014-11..2018)
+validation = ["2019-01-01", "2022-12-31"]    # reinvestment from 2019-08; the 2020-2022 programme
+holdout = ["2024-05-01", "2026-11-20"]       # L1: declared, not run; Treasury buybacks (nominal coupons)
+# Family supply.official_purchase_operations; footprint sector-matched futures from the 15:00 mark
+# before an operation to its window close. 2023-01..2024-04 is a gap (QT, no operations of size).
+# AUC-1b's holdout read UB on auction days 2024-08..2026-11; SEAS-1's holdout read 14:30-15:00 marks
+# of 2023-2026. No operation- or buyback-conditioned statistic was ever computed.

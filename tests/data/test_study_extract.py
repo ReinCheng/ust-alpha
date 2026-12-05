@@ -26,6 +26,7 @@ from ustalpha.studies import (
     intl1,
     inv1,
     oni1,
+    ops1,
     pol1,
     pre1,
     reb1,
@@ -201,6 +202,29 @@ def test_pre1_refuses_roots_without_seconds() -> None:
     assert pre1.ROOTS == carry1.ROOTS
     with pytest.raises(ValueError, match="unknown root"):
         pre1.bars_1s("ZB")
+
+
+def test_ops1_reads_operations_and_six_roots(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(_extract, "DATA_DIR", tmp_path)
+    directory = ops1.study_dir()
+    (directory / "ops").mkdir(parents=True)
+    tsy = pd.DataFrame({"operationId": ["OR 090110 1"], "operationDate": ["2010-09-01"]})
+    tsy.to_csv(directory / "ops" / "fed_tsy_ops.csv", index=False)
+    tsy.to_csv(directory / "ops" / "fed_ambs_ops.csv", index=False)
+    part = directory / "bars_1m" / "root=UB" / "part.parquet"
+    part.parent.mkdir(parents=True)
+    bars = pd.DataFrame({"ts": pd.to_datetime(["2010-09-01 15:00"], utc=True), "is_front": [True]})
+    bars.to_parquet(part, index=False)
+
+    assert ops1.NAME != carry1.NAME
+    assert set(carry1.ROOTS) < set(ops1.ROOTS)
+    assert_frame_equal(ops1.fed_tsy_ops(), tsy)
+    assert_frame_equal(ops1.fed_ambs_ops(), tsy)
+    assert_frame_equal(ops1.bars_1m("UB"), bars)
+    with pytest.raises(ValueError, match="unknown root"):
+        ops1.bars_1m("ES")
 
 
 def test_pol1_has_its_own_extract() -> None:
