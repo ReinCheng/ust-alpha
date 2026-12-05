@@ -299,3 +299,16 @@ forward = ["2026-12-01", "2027-11-30"]       # new auctions only: the one fully 
 # T-5..T-1 were never read conditioned on an auction; SEAS-1, SEAS-2c and COMBO-1 holdouts read some
 # 2023-2026 UB 15:00 and evening prices unconditionally. Holdout pass needs H1 net > 0 AND secondary
 # 6 (T-5 to T-1, never read) net > 0.
+
+[opx1]
+declared = "2026-12-05"
+development = ["2011-01-01", "2018-12-31"]   # by expiry date; ZN Friday weeklies from 2011-01, Wednesday from 2017-06
+validation = ["2019-01-01", "2022-12-31"]
+holdout = ["2023-01-01", "2026-11-20"]       # L1: declared, not run; Monday, Tuesday, Thursday weeklies join here
+# Family options.expiry_pinning; footprint ZN (ZF for a secondary) 09:59-15:00 ET on the expiry days of
+# ZN and ZF options, and the expiring series' open interest by strike. The OI panel build
+# (research/data_reports/zn_option_oi.md) and the pre-registration counted expiry days, receipt times
+# and OI sizes only. VOL-1 read option settlements (implied skew, not OI) to 2022; SEAS-1's holdout read
+# 14:30-15:00 ZN prices of 2023-2026 and EOM-1's holdout 15:00 marks of month-end days 2022-07..2026-10,
+# both including expiry afternoons; OFI-1's holdout read ZN/ZF flow 2023-01..2025-07 in US hours. No
+# expiry- or strike-conditioned statistic was ever computed.

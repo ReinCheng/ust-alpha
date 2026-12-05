@@ -30,6 +30,7 @@ from ustalpha.studies import (
     inv1,
     oni1,
     ops1,
+    opx1,
     pol1,
     pre1,
     reb1,
@@ -524,3 +525,127 @@ def test_study_sessions_read_the_extract_table(
     expected.to_parquet(directory / "sessions.parquet", index=False)
 
     assert_frame_equal(fomc1.sessions(), expected)
+
+
+def _opx1_oi_row(trade: str, expiry: str, series: str, strike: float, settle: float | None) -> dict:
+    return {
+        "trade_date": date.fromisoformat(trade),
+        "family": "ZN",
+        "option_root": series[:3],
+        "series": series,
+        "weekday_label": "friday",
+        "expiry_at": pd.Timestamp(f"{expiry} 22:00", tz="UTC"),
+        "expiry_date": date.fromisoformat(expiry),
+        "underlying": "ZNH3",
+        "underlying_id": 7,
+        "strike_px": strike,
+        "side": "C",
+        "open_interest": 100,
+        "ts_recv": pd.Timestamp(f"{trade} 02:00", tz="UTC"),
+        "available_at": pd.Timestamp(f"{trade} 02:00", tz="UTC"),
+        "open_interest_last": 100,
+        "last_changed_at": pd.Timestamp(f"{trade} 02:00", tz="UTC"),
+        "oi_revised": False,
+        "ref_date_inferred": False,
+        "definition_at": pd.Timestamp("2022-11-01", tz="UTC"),
+        "settle_px": 0.5,
+        "future_settle_px": settle,
+        "future_settle_at": pd.Timestamp(f"{trade} 21:00", tz="UTC"),
+        "futures_session": True,
+    }
+
+
+def test_opx1_extract_keeps_expiring_series_before_the_holdout(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    carry = tmp_path / "carry1"
+    carry.mkdir()
+    (carry / "MANIFEST.json").write_text(
+        json.dumps(
+            {
+                "study": "CARRY-1",
+                "span": ["2010-06-07", "2023-01-01"],
+                "roots": list(carry1.ROOTS),
+                "counts": {"bars_1m/ZN": 1},
+            }
+        )
+    )
+    (carry / "desk_cost.toml").touch()
+    sessions = pd.DataFrame({"session_date": [date(2022, 12, 16)]})
+    sessions.to_parquet(carry / "sessions.parquet", index=False)
+
+    panel = tmp_path / "panel"
+    (panel / "oi" / "year=2022").mkdir(parents=True)
+    rows = [
+        _opx1_oi_row("2022-12-15", "2022-12-16", "ZN3Z2", 112.0, 112.4),  # kept
+        _opx1_oi_row("2022-12-15", "2022-12-16", "ZN3Z2", 114.0, 112.4),  # beyond 1.5 points
+        _opx1_oi_row("2022-12-16", "2022-12-16", "ZN3Z2", 112.0, 112.4),  # the expiry date itself
+        _opx1_oi_row("2022-11-25", "2022-12-16", "ZN3Z2", 112.0, 112.4),  # more than 14 days before
+        _opx1_oi_row("2022-12-09", "2022-12-16", "ZN3Z2", 118.0, None),  # no settlement: kept
+        _opx1_oi_row("2022-12-30", "2023-01-06", "ZN1F3", 112.0, 112.4),  # holdout expiry
+    ]
+    pd.DataFrame(rows).to_parquet(panel / "oi" / "year=2022" / "part.parquet", index=False)
+    expiries = pd.DataFrame(
+        {
+            "family": ["ZN", "ZN"],
+            "series": ["ZN3Z2", "ZN1F3"],
+            "expiry_date": [date(2022, 12, 16), date(2023, 1, 6)],
+            "underlying": ["ZNH3", "ZNH3"],
+            "underlying_id": pd.array([7, 7], dtype="uint32"),
+        }
+    )
+    expiries.to_parquet(panel / "expiries.parquet", index=False)
+
+    norm = tmp_path / "norm"
+    (norm / "root=ZN" / "year=2022").mkdir(parents=True)
+    ts = pd.to_datetime(
+        ["2022-12-16 20:00", "2022-12-16 21:30", "2022-12-16 20:00", "2022-12-28 15:00"], utc=True
+    )
+    bars = pd.DataFrame(
+        {
+            "ts_event": ts,
+            "instrument_id": pd.array([7, 7, 8, 7], dtype="uint32"),
+            "open": 112.0,
+            "high": 112.1,
+            "low": 111.9,
+            "close": 112.0,
+            "volume": pd.array([5, 5, 5, 5], dtype="uint64"),
+            "symbol": ["ZNH3", "ZNH3", "ZNZ2", "ZNH3"],
+            "session_date": [date(2022, 12, 16)] * 3 + [date(2022, 12, 28)],
+        }
+    )
+    bars.to_parquet(norm / "root=ZN" / "year=2022" / "part.parquet", index=False)
+
+    build = run_path(str(REPO_ROOT / "scripts" / "study_extract_opx1.py"))["build"]
+    output = tmp_path / "studies" / "opx1"
+    counts = build(carry, panel, norm, output)
+    monkeypatch.setattr(_extract, "DATA_DIR", tmp_path)
+
+    assert opx1.study_dir() == output
+    oi = opx1.option_oi("ZN")
+    assert sorted(zip(oi["trade_date"].astype(str), oi["strike_px"], strict=True)) == [
+        ("2022-12-09", 118.0),
+        ("2022-12-15", 112.0),
+    ]
+    assert "settle_px" not in oi.columns
+    assert opx1.option_oi("ZF").empty
+    assert list(opx1.expiries()["series"]) == ["ZN3Z2"]
+    under = opx1.underlying_1m("ZN")
+    assert list(under["ts"]) == [ts[0], ts[3]]  # 15:00 ET bars of the underlying only
+    assert set(under["underlying"]) == {"ZNH3"}
+    assert opx1.fomc_events()["date"].max() < pd.Timestamp("2023-01-01")
+    assert opx1.bls_0830()["date"].max() < pd.Timestamp("2023-01-01")
+    assert opx1.auctions()["auction_date"].max() < pd.Timestamp("2023-01-01")
+    assert_frame_equal(opx1.sessions(), sessions)
+    manifest = opx1.manifest()
+    assert manifest["study"] == "OPX-1"
+    assert manifest["windows"]["holdout"][0] == "2023-01-01"
+    assert counts["option_oi/ZN"] == 2
+    assert manifest["counts"]["bars_1m/ZN"] == 1
+    assert (output / "desk_cost.toml").resolve() == (carry / "desk_cost.toml").resolve()
+    with pytest.raises(ValueError, match="unknown option family"):
+        opx1.option_oi("ZT")
+    with pytest.raises(ValueError, match="unknown root"):
+        opx1.bars_1m("UB")
+    with pytest.raises(FileExistsError, match="already exists"):
+        build(carry, panel, norm, output)

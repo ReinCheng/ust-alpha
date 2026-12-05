@@ -60,6 +60,7 @@ tables. CRV-1 reads the SEAS-1 extract and REF-1 reads the SEAS-2 extract.
 | OPS-1 | [study_extract_ops1.py](../scripts/study_extract_ops1.py) (the CARRY-1 research tables plus TN and UB bars, six-root rolls and the Fed operation tables before 2023; no buyback rows) |
 | SUP-1 | [study_extract_sup1.py](../scripts/study_extract_sup1.py) (the CARRY-1 research tables plus monthly supply published before the holdout) · [Supply data report](../research/data_reports/sup1_supply.md) |
 | AUC-2 | [study_extract_auc2.py](../scripts/study_extract_auc2.py) (the CARRY-1 research tables plus UB bars, five-root rolls, the auction and FOMC calendars before 2023 and the desk cost at USD 3k DV01 only; refuses to overwrite a built extract) |
+| OPX-1 | [study_extract_opx1.py](../scripts/study_extract_opx1.py) (the CARRY-1 extract plus open interest by strike of ZN and ZF series expiring before 2023 from [build_option_oi.py](../scripts/build_option_oi.py), each series' own underlying bars, and the BLS, FOMC and auction calendars) |
 
 ## Ideas, notebooks and website
 
