@@ -71,3 +71,10 @@ Summary in `rv_2026-12-03.md` (read 2026-12-05). Classic multi-day curve, fly an
 decayed after 2015 in futures (practitioner replications; no peer-reviewed futures backtest); costs
 of 0.4-0.5 bp per round trip on 2-3 leg structures need 1.5-3 bp dislocations. One lead: the 20-year
 auction concession in ZB against ZN after 2020 (+17.7 bp, t 2.6, practitioner blog, unverified).
+
+### 2026-12-05 · Deep Research #18: options on Treasury futures (pinning, dealer gamma, expiry)
+
+Summary in `options_flows_2026-12-05.md` (read 2026-12-05). No Treasury study documents strike
+pinning or dealer-gamma effects (all equity); listed OI is a small, unsigned slice of rate convexity
+and settles physically; Monday-Thursday weeklies (no contrary instructions) are a natural control;
+expiry days sit next to month end. OPX-1 kept as a low-prior L1 test; GAM-1 deprioritised.
