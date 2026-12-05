@@ -116,3 +116,24 @@ Codex study it alone from `research/briefs/signal_tail1_study.md`; review; FINAL
 trials, registry, page.
 
 ## Amendments
+
+### Amendment 1 (2026-12-04, before any study; no statistic against Treasury returns was computed)
+
+Reason: the data audit (`research/data_reports/es_option_tail.md`) found that the held archive has
+no European-style ES outrights; only the American-style quarterly and serial `ES.OPT` series. CME
+moved the serial expiries to the European `EW3` series in 2016, so from 2016 only quarterly expiries
+are held, and with the 8-45 day window 87 of 198 month ends (and most of validation) have no
+expiry. Only coverage counts and the early-exercise check were seen; no LJV level or Treasury
+statistic.
+
+1. **Options.** American-style quarterly and serial ES options, priced with Black-76 on settlements;
+   the Barone-Adesi-Whaley check bounds the early-exercise effect on the fitted IVs at 0.004 vol
+   points (95th percentile, worst year), so no adjustment is made.
+2. **Tenor.** The window becomes 8-100 calendar days, so that a quarterly expiry is available at
+   every month end. The 30-day value comes from the two expiries bracketing 30 days when both are
+   valid (interpolating total variation), else from the single valid expiry nearest to 30 days:
+   LJV scaled per calendar day to 30 days, ATM IV and the 25-delta skew held flat in tenor. Each
+   month records the tenor used and a flag.
+3. **Statistics added.** H1 is also reported (not a test) on the month ends whose chosen expiry is
+   8-45 days, and by chosen tenor tercile.
+4. Everything else (windows, H1 rule, benchmarks, secondary family, kill criteria) is unchanged.
