@@ -1,6 +1,6 @@
 """Settlement-mark implied volatilities for dated ZN futures options."""
 
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
 from datetime import date
 from math import isfinite, sqrt
 from typing import TypedDict
@@ -34,14 +34,28 @@ INSTRUMENT_KEY = ["option_root", "instrument_id", "raw_symbol"]
 CHAIN_KEY = ["trade_date", "option_root", "series", "expiry_at", "underlying", "underlying_id"]
 
 
-def map_option_definitions(definitions: pd.DataFrame) -> pd.DataFrame:
-    """Map outright definition versions to the stated ZN future and expiration.
+def series_pattern(standard_root: str, weekly_families: Mapping[str, str]) -> str:
+    """Regex of a series code: the standard root or a weekly prefix with week 1-5, month, year."""
+    return f"({standard_root}|(?:{'|'.join(weekly_families)})[1-5])([FGHJKMNQUVXZ])[0-9]{{1,2}}"
+
+
+def map_option_definitions(
+    definitions: pd.DataFrame,
+    *,
+    standard_root: str = "OZN",
+    weekly_families: Mapping[str, str] = WEEKLY_FAMILIES,
+    underlying_pattern: str = ZN_CONTRACT_PATTERN,
+) -> pd.DataFrame:
+    """Map outright definition versions to the stated futures contract and expiration.
 
     Args:
         definitions: C/P observations with root, id, raw symbol, strike in points,
             underlying symbol and id, expiration, activation, `definition_at`
             (UTC receipt) and `security_update_action`. Consecutive identical
             versions may be collapsed to their first receipt.
+        standard_root: Root of the quarterly and serial monthly options (OZN for ZN).
+        weekly_families: Two-letter weekly prefixes mapped to their expiry weekday.
+        underlying_pattern: Regex of the dated futures contracts the options deliver.
 
     Returns:
         A frame of active versions with UTC `listed_from`, exclusive
@@ -53,7 +67,7 @@ def map_option_definitions(definitions: pd.DataFrame) -> pd.DataFrame:
         ValueError: If the series, outright option terms or version keys are invalid.
     """
     if definitions.empty:
-        raise ValueError("no outright ZN option definitions")
+        raise ValueError(f"no outright {standard_root} option definitions")
     out = definitions.rename(
         columns={
             "root": "option_root",
@@ -75,11 +89,11 @@ def map_option_definitions(definitions: pd.DataFrame) -> pd.DataFrame:
     out["definition_until"] = out.groupby(INSTRUMENT_KEY, sort=False)["definition_at"].shift(-1)
     out = out.loc[out["security_update_action"].ne("D")].copy()
     series = out["raw_symbol"].str.split().str[0]
-    terms = series.str.extract(f"^{SERIES_PATTERN}$")
+    terms = series.str.extract(f"^{series_pattern(standard_root, weekly_families)}$")
     valid = (
         terms[0].eq(out["option_root"])
         & out["side"].isin(("C", "P"))
-        & out["underlying"].str.fullmatch(ZN_CONTRACT_PATTERN, na=False)
+        & out["underlying"].str.fullmatch(underlying_pattern, na=False)
         & out["underlying_id"].gt(0)
         & np.isfinite(out["strike_px"])
         & out["strike_px"].gt(0)
@@ -88,12 +102,12 @@ def map_option_definitions(definitions: pd.DataFrame) -> pd.DataFrame:
     )
     if not valid.fillna(False).all():
         examples = out.loc[~valid.fillna(False), "raw_symbol"].head().tolist()
-        raise ValueError(f"invalid ZN option terms for {examples}")
-    weekly = out["option_root"].str[:2].map(WEEKLY_FAMILIES)
+        raise ValueError(f"invalid {standard_root} option terms for {examples}")
+    weekly = out["option_root"].str[:2].map(weekly_families)
     standard = np.where(terms[1].isin(tuple("HMUZ")), "quarterly", "serial_monthly")
     return out.assign(
         series=series,
-        family=weekly.where(out["option_root"].ne("OZN"), standard),
+        family=weekly.where(out["option_root"].ne(standard_root), standard),
         expiry_date=out["expiry_at"].dt.tz_convert(CHICAGO).dt.date,
         listed_from=out["definition_at"].where(
             out["definition_at"].ge(out["activation"]), out["activation"]

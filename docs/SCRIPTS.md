@@ -22,6 +22,7 @@ defines the Databento waves.
 | [fetch_ops.py](../scripts/fetch_ops.py) | Fetch the New York Fed's Treasury and agency MBS operation results and Treasury buyback operations into `data/ops/` (OPS-1). |
 | [fetch_supply.py](../scripts/fetch_supply.py) | Fetch the Treasury MSPD by security and the New York Fed SOMA holdings by CUSIP into `data/supply/` (SUP-1). |
 | [build_supply.py](../scripts/build_supply.py) | Build monthly Treasury supply from MSPD, SOMA, GSW and GDP into `data/features/v1/supply/monthly.parquet`. Accepts `--mspd-publications` for verified Fiscal Data release dates. |
+| [build_option_oi.py](../scripts/build_option_oi.py) | Build daily open interest by strike for ZN and ZF futures options into `features/v1/zn_option_oi/` (OPX-1, GAM-1); refuses an existing destination, `--output` names another. · [Data report](../research/data_reports/zn_option_oi.md) |
 | [fetch_gsw_curve.py](../scripts/fetch_gsw_curve.py) | Refresh the Fed nominal Treasury curve CSV and download metadata in `data/curves/`. |
 | [build_combo1_panel.py](../scripts/build_combo1_panel.py) | Build the COMBO-1 daily P&L panel of surviving rules (gross and desk net at USD 3k DV01) into `$USTALPHA_DATA_DIR/combo1/`. |
 | [intake_worker.py](../scripts/intake_worker.py) | Copy a worker's `research/signals/<ID>/<agent>/` folder from its worktree: lists out-of-scope edits, refuses data files, strips option values (`*iv_ann`, `*variance_ann`, plus `--strip-key`), runs the secret scan. `--dry-run` first. |
