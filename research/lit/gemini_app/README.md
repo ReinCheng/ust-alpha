@@ -83,3 +83,7 @@ Summary in `stir_2026-12-05.md` (read 2026-12-05). DR#19 on SOFR, SR3 and ZQ pre
 no post-2022 SR3-only evidence; the long-STIR premium fails in inflation regimes; equity-drawdown
 ("Fed put") and post-FOMC drift results support EQS-1, CX-207 and PFD-1 with regime splits;
 speech-tone result supports SPK-1; funding-calendar trades need SR1 data we do not hold.
+
+Summary in `fed_put_2026-12-05.md` (PARTIAL, read to about a quarter on 2026-12-05). DR#20 on the Fed put:
+stock sell-offs predict unpriced cuts (Schmeling et al. JFE 2022) but only outside the ZLB and in
+low-inflation regimes; inverted in 2022-2023. Ranked rules not yet read.
