@@ -23,6 +23,7 @@ from ustalpha.studies import (
     hlw1,
     intl1,
     inv1,
+    oni1,
     pol1,
     reb1,
     stir1,
@@ -182,6 +183,13 @@ def test_sup1_extract_cuts_on_publication_and_preserves_frozen_copy(tmp_path: Pa
     (source / "MANIFEST.json").write_text(json.dumps(carry_manifest))
     with pytest.raises(ValueError, match="same exclusive cutoff"):
         build_extract(source, monthly, tmp_path / "mismatched")
+
+
+def test_oni1_refuses_roots_without_flow() -> None:
+    assert oni1.NAME == "oni1"
+    assert oni1.ROOTS == carry1.ROOTS
+    with pytest.raises(ValueError, match="unknown root"):
+        oni1.tickflow_1m("TN")
 
 
 def test_pol1_has_its_own_extract() -> None:

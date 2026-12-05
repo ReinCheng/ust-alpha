@@ -244,3 +244,12 @@ holdout = ["2023-01-01", "2026-11-20"]       # L1: declared, not run; CARRY-1 ex
 # Family supply.ex_fed_duration_supply; footprint ZT and ZN month-end 15:00 marks, MSPD, SOMA.
 # EOM-1's holdout read month-end ZN prices; HLW-1, CARRY-1 and POL-1 read ZT-ZN marks before 2023
 # for other signals. No supply-conditioned statistic was ever computed.
+
+[oni1]
+declared = "2026-12-04"
+development = ["2010-06-07", "2018-12-31"]   # sessions (signal date); overnight trades 18:30-03:00 ET
+validation = ["2019-01-01", "2022-12-31"]
+holdout = ["2023-01-01", "2026-11-20"]       # L1: declared, not run; CARRY-1 all-hours bars plus OFI-1 tick-rule flow
+# Family order_flow.overnight_inventory_reversal; footprint ZN 18:30-03:00 ET and strip flow
+# 13:00-16:00 ET. OFI-1's holdout read strip flow and ZF 10-minute returns in US hours; SEAS-2c's
+# holdout read UB 18:00-00:00; SEAS-1's 14:30-15:00. No flow-conditioned overnight return computed.
