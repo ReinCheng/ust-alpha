@@ -129,3 +129,12 @@ and Codex study it alone from `research/briefs/signal_sup1_study.md`; review; FI
 `decision.json`, trials, registry, page.
 
 ## Amendments
+
+### Amendment 1 (2026-12-04, before any study; no supply statistic was computed)
+
+The extract (`research/data_reports/sup1_supply.md`) prices durations off the latest GSW curve usable
+at the MSPD publication time (about the fourth business day of month m), not at the decision at the
+end of month m. The curve is then up to about four weeks older than section 1.4 says; it is causal,
+and durations move little within a month. Accepted as built. The table is `supply()`: columns
+`ratio_private` (H1), `ratio_gross` (benchmark c, secondary 5), `bills_private` and
+`coupons_private_par` (secondary 3), each row usable from `mspd_published`.
