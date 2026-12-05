@@ -78,3 +78,8 @@ Summary in `options_flows_2026-12-05.md` (read 2026-12-05). No Treasury study do
 pinning or dealer-gamma effects (all equity); listed OI is a small, unsigned slice of rate convexity
 and settles physically; Monday-Thursday weeklies (no contrary instructions) are a natural control;
 expiry days sit next to month end. OPX-1 kept as a low-prior L1 test; GAM-1 deprioritised.
+
+Summary in `stir_2026-12-05.md` (read 2026-12-05). DR#19 on SOFR, SR3 and ZQ predictability 2018-2026:
+no post-2022 SR3-only evidence; the long-STIR premium fails in inflation regimes; equity-drawdown
+("Fed put") and post-FOMC drift results support EQS-1, CX-207 and PFD-1 with regime splits;
+speech-tone result supports SPK-1; funding-calendar trades need SR1 data we do not hold.
