@@ -9,7 +9,8 @@ Three releases at 10:00 New York whose dates follow published rules (PRE-1 pre-r
 - ``cb_conf``: Conference Board Consumer Confidence Index, the last Tuesday of the month.
 Business days are weekdays outside US federal holidays. ISM often moves its January reports
 later; January ISM rows are written with ``rule_status = "january_uncertain"`` so that a study
-can exclude them. The file is built from rules alone, before any price is read; a wrong date
+can exclude them. A last Tuesday that is a federal holiday (Christmas 2012 and 2018) is written with
+``rule_status = "holiday_moved"``: the Conference Board published on another day. The file is built from rules alone, before any price is read; a wrong date
 adds noise, not bias. Months 2010-01 .. 2026-12.
 """
 
@@ -42,6 +43,7 @@ def rows(
 ) -> list[tuple[str, str, str, str, str, str]]:
     """Calendar rows (event, name, date, time_et, rule, rule_status)."""
     bday = CustomBusinessDay(calendar=USFederalHolidayCalendar())
+    hol = set(USFederalHolidayCalendar().holidays(f"{first}-01", f"{last[:4]}-12-31"))
     out = []
     for month in pd.period_range(first, last, freq="M"):
         start = month.start_time
@@ -51,7 +53,7 @@ def rows(
         for key, day, status in (
             ("ism_mfg", days[0], jan),
             ("ism_svc", days[2], jan),
-            ("cb_conf", tuesdays[-1], "rule"),
+            ("cb_conf", tuesdays[-1], "holiday_moved" if tuesdays[-1] in hol else "rule"),
         ):
             out.append((key, NAMES[key], day.date().isoformat(), "10:00", RULES[key], status))
     return sorted(out, key=lambda r: (r[2], r[0]))
