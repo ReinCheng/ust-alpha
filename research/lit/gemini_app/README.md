@@ -64,3 +64,10 @@ matters for a later surprise-based 08:30 design.
 
 Only headlines and ranked lists are recorded: the report text is not machine-readable from the app, so
 Claude asks for a numbered list in each chat and transcribes it.
+
+## 2026-12-03 · "Multi-Day Relative Value in CME U.S. Treasury Futures" (report #17)
+
+Summary in `rv_2026-12-03.md` (read 2026-12-05). Classic multi-day curve, fly and auction rules
+decayed after 2015 in futures (practitioner replications; no peer-reviewed futures backtest); costs
+of 0.4-0.5 bp per round trip on 2-3 leg structures need 1.5-3 bp dislocations. One lead: the 20-year
+auction concession in ZB against ZN after 2020 (+17.7 bp, t 2.6, practitioner blog, unverified).
