@@ -1,11 +1,14 @@
+import json
 from datetime import date
 from pathlib import Path
+from runpy import run_path
 from types import ModuleType
 
 import pandas as pd
 import pytest
 from pandas.testing import assert_frame_equal
 
+from ustalpha.config import REPO_ROOT
 from ustalpha.studies import (
     _extract,
     ann1,
@@ -23,6 +26,7 @@ from ustalpha.studies import (
     pol1,
     reb1,
     stir1,
+    sup1,
     tsm1,
     vol1,
     vvr1,
@@ -101,6 +105,83 @@ def test_cycle1_has_its_own_extract() -> None:
     assert cycle1.NAME == "cycle1"
     assert cycle1.ROOTS == carry1.ROOTS
     assert cycle1.study_dir() != carry1.study_dir()
+
+
+@pytest.mark.parametrize("worker_layout", [False, True], ids=["local", "worker"])
+def test_sup1_reads_supply_and_carry_tables(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, worker_layout: bool
+) -> None:
+    monkeypatch.setattr(_extract, "DATA_DIR", tmp_path)
+    directory = tmp_path if worker_layout else tmp_path / "studies" / "sup1"
+    (directory / "supply").mkdir(parents=True)
+    (directory / "MANIFEST.json").write_text('{"study": "SUP-1"}\n')
+    expected = pd.DataFrame(
+        {
+            "e": pd.to_datetime(["2022-11-30"], utc=True),
+            "mspd_published": pd.to_datetime(["2022-12-06 21:00"], utc=True),
+            "tye_private": [123e9],
+        }
+    )
+    expected.to_parquet(directory / "supply" / "monthly.parquet", index=False)
+    part = directory / "bars_1m" / "root=ZN" / "part.parquet"
+    part.parent.mkdir(parents=True)
+    bars = pd.DataFrame({"ts": pd.to_datetime(["2022-12-30 19:59"], utc=True), "is_front": [True]})
+    bars.to_parquet(part, index=False)
+
+    assert sup1.ROOTS == carry1.ROOTS
+    assert sup1.study_dir() == directory
+    assert sup1.manifest() == {"study": "SUP-1"}
+    assert_frame_equal(sup1.supply(), expected)
+    assert_frame_equal(sup1.bars_1m("ZN"), bars)
+
+
+def test_sup1_extract_cuts_on_publication_and_preserves_frozen_copy(tmp_path: Path) -> None:
+    build_extract = run_path(str(REPO_ROOT / "scripts" / "study_extract_sup1.py"))["build_extract"]
+    start, cutoff = "2010-06-07", "2023-01-01"
+    source = tmp_path / "carry1"
+    source.mkdir()
+    carry_manifest = {
+        "study": "CARRY-1",
+        "windows": {"holdout": [cutoff, "2026-11-20"]},
+        "span": [start, cutoff],
+        "roots": ["ZT", "ZF", "ZN", "ZB"],
+        "counts": {"curves/gsw": 1},
+    }
+    (source / "MANIFEST.json").write_text(json.dumps(carry_manifest))
+    (source / "quality.csv").write_text("session_date\n2022-12-30\n")
+    (source / "desk_cost.toml").touch()
+    expected = pd.DataFrame(
+        {
+            "e": pd.date_range("2022-09-30", periods=4, freq="ME", tz="UTC"),
+            "mspd_published": pd.to_datetime(
+                ["2022-11-04 20:00", "2022-12-31 23:59", "2023-01-01 00:00", "2023-01-06 21:00"],
+                utc=True,
+            ),
+        }
+    )
+    monthly = tmp_path / "monthly.parquet"
+    expected.to_parquet(monthly, index=False)
+    output = tmp_path / "sup1"
+    assert build_extract(source, monthly, output) == 2
+    actual = pd.read_parquet(output / "supply" / "monthly.parquet")
+    assert_frame_equal(actual, expected.iloc[:2])
+    manifest = json.loads((output / "MANIFEST.json").read_text())
+    assert manifest["study"] == "SUP-1"
+    assert manifest["windows"]["development"] == [start, "2018-12-31"]
+    assert manifest["windows"]["holdout"] == [cutoff, "2026-11-20"]
+    assert manifest["sources"]["carry1"] == "studies/carry1"
+    assert manifest["counts"] == {"curves/gsw": 1, "supply/monthly": 2}
+    assert manifest["spans"]["supply/monthly"]["e"] == ["2022-09-30", "2022-10-31"]
+    assert (output / "quality.csv").read_bytes() == (source / "quality.csv").read_bytes()
+    assert (output / "desk_cost.toml").exists()
+    assert json.loads((source / "MANIFEST.json").read_text()) == carry_manifest
+
+    with pytest.raises(FileExistsError, match="extract already exists"):
+        build_extract(source, monthly, output)
+    carry_manifest["span"][1] = "2026-11-21"
+    (source / "MANIFEST.json").write_text(json.dumps(carry_manifest))
+    with pytest.raises(ValueError, match="same exclusive cutoff"):
+        build_extract(source, monthly, tmp_path / "mismatched")
 
 
 def test_pol1_has_its_own_extract() -> None:
