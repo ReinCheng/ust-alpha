@@ -1,4 +1,5 @@
 import json
+import tomllib
 from datetime import date
 from pathlib import Path
 from runpy import run_path
@@ -7,8 +8,9 @@ from types import ModuleType
 import pandas as pd
 import pytest
 from pandas.testing import assert_frame_equal
+from scripts.study_extract_tail1 import build as build_tail1
 
-from ustalpha.config import REPO_ROOT
+from ustalpha.config import CONFIG_DIR, REPO_ROOT
 from ustalpha.studies import (
     _extract,
     ann1,
@@ -29,6 +31,7 @@ from ustalpha.studies import (
     reb1,
     stir1,
     sup1,
+    tail1,
     tsm1,
     vol1,
     vvr1,
@@ -235,6 +238,54 @@ def test_vvr1_reads_its_own_equity_root(tmp_path: Path, monkeypatch: pytest.Monk
         vvr1.equity_daily("MES")
     with pytest.raises(ValueError, match="unknown root"):
         vvr1.equity_daily("ZN")
+
+
+def test_tail1_extract_filters_dates_and_availability(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    source = tmp_path / "carry1"
+    source.mkdir()
+    win = tomllib.loads((CONFIG_DIR / "holdouts.toml").read_text())["carry1"]
+    (source / "MANIFEST.json").write_text(
+        json.dumps(
+            {
+                "study": "CARRY-1",
+                "windows": win,
+                "span": ["2010-06-07", "2023-01-01"],
+                "roots": list(carry1.ROOTS),
+                "counts": {"sessions": 1},
+            }
+        )
+    )
+    (source / "desk_cost.toml").touch()
+    sessions = pd.DataFrame({"session_date": [date(2022, 12, 30)]})
+    sessions.to_parquet(source / "sessions.parquet", index=False)
+    monthly = tmp_path / "monthly.parquet"
+    raw = pd.DataFrame(
+        {
+            "trade_date": pd.to_datetime(["2023-01-31", "2022-12-30", "2023-01-01", "2022-11-30"]),
+            "available_at": pd.to_datetime(
+                [
+                    "2023-01-31 23:00",
+                    "2022-12-30 23:00",
+                    "2023-01-01 23:00",
+                    "2023-01-01 00:00",
+                ],
+                utc=True,
+            ),
+            "ljv_30d": [0.001, 0.002, 0.003, 0.004],
+        }
+    )
+    raw.to_parquet(monthly, index=False)
+    destination = tmp_path / "studies" / "tail1"
+    build_tail1(source, monthly, destination)
+    monkeypatch.setattr(_extract, "DATA_DIR", tmp_path)
+
+    assert tail1.study_dir() == destination
+    assert_frame_equal(tail1.es_tail(), raw.iloc[[1]].reset_index(drop=True))
+    assert_frame_equal(tail1.sessions(), sessions)
+    assert tail1.manifest()["counts"]["es_tail/monthly"] == 1
+    assert (destination / "desk_cost.toml").resolve() == source / "desk_cost.toml"
 
 
 def test_intl1_refuses_unknown_series() -> None:

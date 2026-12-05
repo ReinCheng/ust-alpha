@@ -9,7 +9,9 @@ The pre-registration is attached (`research/signals/TAIL-1/README.md`); read
 `research/signals/QUEUE_proposal_2026-12-04.md` card 22. H1: the month-end LJV (from that day's ES
 option settlements) is standardised against earlier valid month ends (at least 12); w = clip(z, -1, 1)
 units of ZN long (one unit = USD 3k DV01), traded at 15:00 New York on the first trading session of
-the next month and held to the same mark one month later. Implement the pre-registration exactly
+the next month and held to the same mark one month later. Amendment 1 binds: American-style ES options, an 8-100 day window and a single-expiry rule;
+report H1 also on month ends whose chosen tenor is 8-45 days and by tenor tercile.
+Implement the pre-registration exactly
 (validity flags, marks, single-contract returns and rolls, windows, costs, statistics, both
 benchmarks, diagnostics, the 5-test secondary family, kill criteria).
 

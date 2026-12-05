@@ -106,16 +106,17 @@ def _black_inputs(
     strike_px: ArrayLike,
     time_years: ArrayLike,
     is_call: ArrayLike,
-    rate: float,
+    rate: ArrayLike,
 ) -> tuple[NDArray[np.float64], NDArray[np.float64], NDArray[np.float64], NDArray[np.float64]]:
-    future, strike, years, calls = np.broadcast_arrays(
+    future, strike, years, calls, rates = np.broadcast_arrays(
         np.asarray(future_px, dtype=np.float64),
         np.asarray(strike_px, dtype=np.float64),
         np.asarray(time_years, dtype=np.float64),
         np.asarray(is_call),
+        np.asarray(rate, dtype=np.float64),
     )
     if (
-        not isfinite(rate)
+        not np.isfinite(rates).all()
         or not (np.isfinite(future) & (future > 0) & np.isfinite(strike) & (strike > 0)).all()
         or not (np.isfinite(years) & (years >= 0)).all()
         or calls.dtype != np.dtype(bool)
@@ -123,7 +124,7 @@ def _black_inputs(
         raise ValueError(
             "Black-76 requires positive F/K, nonnegative T, finite r and boolean sides"
         )
-    discount = np.exp(-rate * years)
+    discount = np.exp(-rates * years)
     if not (np.isfinite(discount) & (discount > 0)).all():
         raise ValueError("Black-76 discount factor must be finite and positive")
     intrinsic = discount * np.maximum(np.where(calls, future - strike, strike - future), 0.0)
@@ -150,7 +151,7 @@ def black76_price(
     vol_ann: ArrayLike,
     is_call: ArrayLike,
     *,
-    rate: float = FLAT_DISCOUNT_RATE,
+    rate: ArrayLike = FLAT_DISCOUNT_RATE,
 ) -> NDArray[np.float64]:
     """Price European futures options at the valuation time in native price points.
 
@@ -176,7 +177,7 @@ def black76_implied_volatility(
     time_years: ArrayLike,
     is_call: ArrayLike,
     *,
-    rate: float = FLAT_DISCOUNT_RATE,
+    rate: ArrayLike = FLAT_DISCOUNT_RATE,
 ) -> NDArray[np.float64]:
     """Invert Black-76 in total volatility and return decimal annualized price IV.
 
