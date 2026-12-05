@@ -84,9 +84,10 @@ no post-2022 SR3-only evidence; the long-STIR premium fails in inflation regimes
 ("Fed put") and post-FOMC drift results support EQS-1, CX-207 and PFD-1 with regime splits;
 speech-tone result supports SPK-1; funding-calendar SR1/ZQ trades re-checked by scout round 4.
 
-Summary in `fed_put_2026-12-05.md` (PARTIAL, read to about a quarter on 2026-12-05). DR#20 on the Fed put:
+Summary in `fed_put_2026-12-05.md` (read 2026-12-05). DR#20 on the Fed put:
 stock sell-offs predict unpriced cuts (Schmeling et al. JFE 2022) but only outside the ZLB and in
-low-inflation regimes; inverted in 2022-2023. Ranked rules not yet read.
+low-inflation regimes; inverted in 2022-2023. Top rule: ZLB- and inflation-gated drawdown long in
+SR3 (EQS-1 design); pitfalls: ED-SR3 splice shift, overlapping-return over-rejection.
 
 Summary in `fomc_minutes_sep_2026-12-05.md` (read 2026-12-05). DR#21 on FOMC minutes and SEP dots:
 minutes carry little tradable information (CX-035 dropped); markets converge slowly toward fresh
