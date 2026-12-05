@@ -1,0 +1,24 @@
+{
+  "signal": "SPK-1",
+  "agent": "codex",
+  "source_commit": "49408212f0222e1c1bc1361fbf5416998719c5d9",
+  "files": {
+    "REPORT.md": "f5688d562e780d880f8891965114eaf7f7aa7c4b6ddbd69a97745af4d22f4967",
+    "results.json": "7de0e009cbe44d85822ffada7f1e5236c3628153d377113e5b25077f5cd342e8",
+    "study.py": "bc2dc10f2e77c6316e61e49c68ab188b80da6b7b4e2e978ee0e1f0f75fc6c886",
+    "trials.jsonl": "7feba2bdc66dff46a7f3688c97eaef93b367b176f743281cde988af0d71249c5"
+  },
+  "redactions": [
+    {
+      "file": "results.json",
+      "removed_keys": [
+        "stress_bp"
+      ],
+      "count": 693,
+      "where": "every per-event row of H1, H2 and secondary_development[] event_table arrays (development and validation)",
+      "reason": "per-row tick-v1 stress cost reveals the entry price (vendor data); aggregates kept",
+      "how": "intake_worker.py --strip-key '^stress_bp$' (file re-serialised with indent 2)",
+      "date": "2026-12-05"
+    }
+  ]
+}

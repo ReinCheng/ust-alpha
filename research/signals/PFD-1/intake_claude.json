@@ -1,0 +1,23 @@
+{
+  "signal": "PFD-1",
+  "agent": "claude",
+  "source_commit": "b882bfc9656543330cc75848b6e0badcd4237d7f",
+  "files": {
+    "REPORT.md": "0f6b2e42f0acc5e447eb4c9842e750b35c5fcf70c9da01a5a83a92599626a3d1",
+    "events.csv": "c6ddc112db562e9966438d140020f25c513a8e90bd1d6cde9c4d7d1c2f05229b",
+    "results.json": "d2e84374128e75b17eedbff86e47a1dece2c869cbdb96815b31311bc5dc35131",
+    "study.py": "76f944ad64dbd4b08c1afe72a60d50a20971ad38204c905ae5b1af72afb0c366",
+    "trials.jsonl": "f41c0706b0b5556357f7dd1640adaf3ef61df8bb0c7c8bcc673afe5c43c7b178"
+  },
+  "redactions": [
+    {
+      "file": "events.csv",
+      "removed_columns": [
+        "stress_cost_bp",
+        "net_stress_bp"
+      ],
+      "reason": "per-row tick-v1 stress cost reveals the entry price (vendor data); aggregates kept",
+      "date": "2026-12-05"
+    }
+  ]
+}

@@ -1,0 +1,103 @@
+{
+ "id": "SPK-1",
+ "stage": "in review",
+ "verdict": "rejected",
+ "use": "none",
+ "candidate_id": "SPK-1/H1/base",
+ "gate": "development: mean net per event <= 0 or NW t < 1.5 (H1 and H2 judged separately); validation: mean net <= 0; benchmark (b) and concentration cap at watch (H1 fails kill 1 at t 0.83 and trails matched non-speech days; H2 fails kills 1, 2 and 4; Claude and Codex identical event by event; Grok and Antigravity pending, fast track; holdout unspent)",
+ "cost_id": "desk-v1",
+ "decision_size_dv01_usd": 3000,
+ "metrics": [
+  {
+   "sample": "development",
+   "metric": "h1_net_bp_per_event",
+   "value": 0.143,
+   "unit": "bp",
+   "n_obs": 82,
+   "study": "codex",
+   "nw_t": 0.83,
+   "note": "78 trades, 4 flat scored zero"
+  },
+  {
+   "sample": "development",
+   "metric": "h1_net_bp_per_event",
+   "value": 0.1503,
+   "unit": "bp",
+   "n_obs": 78,
+   "study": "claude",
+   "nw_t": 0.83,
+   "note": "per trade (flats left out)"
+  },
+  {
+   "sample": "development",
+   "metric": "h1_minus_matched_days_bp_per_event",
+   "value": -0.0207,
+   "unit": "bp",
+   "n_obs": 73,
+   "study": "codex",
+   "nw_t": -0.09,
+   "note": "benchmark (b), kill 3"
+  },
+  {
+   "sample": "validation",
+   "metric": "h1_net_bp_per_event",
+   "value": 0.1959,
+   "unit": "bp",
+   "n_obs": 30,
+   "study": "codex",
+   "nw_t": 0.45
+  },
+  {
+   "sample": "validation",
+   "metric": "h1_net_bp_per_event",
+   "value": 0.21,
+   "unit": "bp",
+   "n_obs": 28,
+   "study": "claude",
+   "nw_t": 0.45,
+   "note": "per trade"
+  },
+  {
+   "sample": "development",
+   "metric": "h2_net_bp_per_event",
+   "value": -0.2192,
+   "unit": "bp",
+   "n_obs": 82,
+   "study": "codex",
+   "nw_t": -0.52
+  },
+  {
+   "sample": "development",
+   "metric": "h2_net_bp_per_event",
+   "value": -0.2192,
+   "unit": "bp",
+   "n_obs": 82,
+   "study": "claude",
+   "nw_t": -0.52
+  },
+  {
+   "sample": "validation",
+   "metric": "h2_net_bp_per_event",
+   "value": -0.0353,
+   "unit": "bp",
+   "n_obs": 30,
+   "study": "codex",
+   "nw_t": -0.05
+  },
+  {
+   "sample": "validation",
+   "metric": "h2_net_bp_per_event",
+   "value": -0.0353,
+   "unit": "bp",
+   "n_obs": 30,
+   "study": "claude",
+   "nw_t": -0.05
+  }
+ ],
+ "evidence": [
+  "research/signals/SPK-1/review_r1.md",
+  "research/signals/SPK-1/claude/REPORT.md",
+  "research/signals/SPK-1/codex/REPORT.md"
+ ],
+ "date": "2026-12-05"
+}
