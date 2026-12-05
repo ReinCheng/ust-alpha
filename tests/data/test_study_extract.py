@@ -1,5 +1,6 @@
 import json
 import tomllib
+from dataclasses import dataclass
 from datetime import date
 from pathlib import Path
 from runpy import run_path
@@ -9,6 +10,7 @@ import pandas as pd
 import pytest
 from pandas.testing import assert_frame_equal
 from scripts.study_extract_auc2 import build as build_auc2
+from scripts.study_extract_mmom1 import build as build_mmom1
 from scripts.study_extract_seas3 import build as build_seas3
 from scripts.study_extract_tail1 import build as build_tail1
 
@@ -29,6 +31,7 @@ from ustalpha.studies import (
     hlw1,
     intl1,
     inv1,
+    mmom1,
     oni1,
     ops1,
     opx1,
@@ -418,6 +421,135 @@ def test_seas3_extract_cuts_the_holdout_and_keeps_only_the_3k_cost(
         build_seas3(carry, tmp_path / "x", win=win | {"holdout": ["2022-12-01", "2028-11-30"]})
     assert (carry / "bars_1m" / "root=ZN" / "part.parquet").is_file()
     assert len(pd.read_parquet(carry / "bars_1m" / "root=ZN" / "part.parquet")) == 4
+
+
+@dataclass(frozen=True, slots=True, kw_only=True)
+class _Mmom1Sources:
+    carry: Path
+    rolls: Path
+    calendars: Path
+    zb: pd.DataFrame
+    gsw: pd.DataFrame
+    full: str
+
+
+def _mmom1_sources(tmp_path: Path) -> _Mmom1Sources:
+    """Synthetic CARRY-1 extract, roll table, UB bars and FOMC calendar straddling the cut."""
+    carry = tmp_path / "carry1"
+    (carry / "bars_1m" / "root=ZB").mkdir(parents=True)
+    manifest = {
+        "study": "CARRY-1",
+        "span": ["2010-06-07", "2023-01-01"],
+        "counts": {"bars_1m/ZB": 1},
+    }
+    (carry / "MANIFEST.json").write_text(json.dumps(manifest))
+    zb = pd.DataFrame({"ts": pd.to_datetime(["2022-12-30 19:59"], utc=True), "is_front": [True]})
+    zb.to_parquet(carry / "bars_1m" / "root=ZB" / "part.parquet", index=False)
+    pd.DataFrame({"root": ["ZB"]}).to_parquet(carry / "rolls.parquet", index=False)
+    (carry / "curves").mkdir()
+    gsw = pd.DataFrame({"available_at": pd.to_datetime(["2022-12-20"], utc=True)})
+    gsw.to_parquet(carry / "curves" / "gsw.parquet", index=False)
+    full = (
+        '[instruments.ultra]\nroot = "UB"\ncost1 = -0.04\ncost2 = -0.001\n'
+        "dv01_min_k = 1.0\ndv01_max_k = 50.0\n"
+        '[instruments.twos]\nroot = "ZT"\ncost1 = -0.02\ncost2 = 0.003\n'
+        "dv01_min_k = 1.0\ndv01_max_k = 50.0\n"
+    )
+    (carry / "desk_cost.toml").write_text(full)
+    rolls = tmp_path / "rolls_volume.parquet"
+    pd.DataFrame(
+        {
+            "root": ["UB", "UB", "ZT", "ES"],
+            "session_date": pd.to_datetime(
+                ["2022-12-30", "2023-01-03", "2022-12-30", "2022-12-30"]
+            ),
+            "front_id": [11.0, 11.0, 21.0, 99.0],
+            "second_id": [12.0, 12.0, 22.0, 98.0],
+        }
+    ).to_parquet(rolls, index=False)
+    part = tmp_path / "norm" / "ohlcv-1m" / "root=UB" / "year=2022" / "part.parquet"
+    part.parent.mkdir(parents=True)
+    ub = pd.DataFrame(
+        {
+            "ts_event": pd.to_datetime(
+                ["2022-12-30 19:59", "2022-12-30 19:59", "2022-12-30 19:59", "2023-01-03 19:59"],
+                utc=True,
+            ),
+            "instrument_id": pd.array([11, 12, 13, 11], dtype="uint32"),
+            "open": [1.0] * 4,
+            "high": [1.0] * 4,
+            "low": [1.0] * 4,
+            "close": [1.0] * 4,
+            "volume": pd.array([1] * 4, dtype="uint64"),
+            "symbol": ["UBH3", "UBM3", "UBU3", "UBH3"],
+            "session_date": [date(2022, 12, 30)] * 3 + [date(2023, 1, 3)],
+        }
+    )
+    ub.to_parquet(part, index=False)
+    calendars = tmp_path / "calendars"
+    calendars.mkdir()
+    pd.DataFrame({"date": ["2022-12-14", "2023-02-01"], "kind": ["statement"] * 2}).to_csv(
+        calendars / "fomc_dates.csv", index=False
+    )
+    return _Mmom1Sources(carry=carry, rolls=rolls, calendars=calendars, zb=zb, gsw=gsw, full=full)
+
+
+def test_mmom1_extract_cuts_the_holdout_and_keeps_only_the_3k_cost(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    win = tomllib.loads((CONFIG_DIR / "holdouts.toml").read_text())["mmom1"]
+    src = _mmom1_sources(tmp_path)
+    carry, rolls, calendars = src.carry, src.rolls, src.calendars
+    zb, gsw, full = src.zb, src.gsw, src.full
+    output = tmp_path / "studies" / "mmom1"
+
+    counts = build_mmom1(carry, tmp_path / "norm", rolls, calendars, output, win=win)
+    assert counts["bars_1m/UB"] == 2
+    assert counts["rolls"] == 2
+    assert counts["calendars/fomc_dates"] == 1
+    assert counts["bars_1m/ZB"] == 1
+    assert not (output / "calendars" / "treasury_auctions_notes_bonds.csv").exists()
+    monkeypatch.setattr(_extract, "DATA_DIR", tmp_path)
+    assert mmom1.study_dir() == output
+    assert set(carry1.ROOTS) < set(mmom1.ROOTS)
+    bars = mmom1.bars_1m("UB")
+    assert bars["instrument_id"].tolist() == [11, 12]
+    assert bars["is_front"].tolist() == [True, False]
+    assert_frame_equal(mmom1.bars_1m("ZB"), zb)
+    assert sorted(mmom1.rolls()["root"].tolist()) == ["UB", "ZT"]
+    assert mmom1.rolls()["session_date"].max() < pd.Timestamp("2023-01-01")
+    assert mmom1.fomc_dates()["date"].tolist() == ["2022-12-14"]
+    assert_frame_equal(mmom1.gsw(), gsw)
+    assert mmom1.manifest()["study"] == "MMOM-1"
+    assert mmom1.manifest()["windows"]["holdout"][0] == "2023-01-01"
+    assert mmom1.manifest()["desk_cost_roots"] == ["ZT", "UB"]
+    cut = desk_cost.load(output / "desk_cost.toml")
+    for root, model in desk_cost.parse(full).items():
+        assert cut[model.root or root].order_cost_bp(3.0) == pytest.approx(model.order_cost_bp(3.0))
+    assert cut["ZT"].dv01_max_k == 3.0
+    text = (output / "desk_cost.toml").read_text()
+    assert "-0.001" not in text
+    assert "0.003" not in text
+    with pytest.raises(ValueError, match="fitted range"):
+        cut["UB"].order_cost_bp(5.0)
+    with pytest.raises(ValueError, match="unknown root"):
+        mmom1.bars_1m("TN")
+    with pytest.raises(FileExistsError, match="frozen"):
+        build_mmom1(carry, tmp_path / "norm", rolls, calendars, output, win=win)
+    with pytest.raises(ValueError, match="holdout"):
+        build_mmom1(
+            carry,
+            tmp_path / "norm",
+            rolls,
+            calendars,
+            tmp_path / "x",
+            win=win | {"holdout": ["2022-12-01", "2026-11-20"]},
+        )
+    (carry / "MANIFEST.json").write_text(
+        json.dumps({"study": "CARRY-1", "span": ["2010-06-07", "2023-03-18"], "counts": {}})
+    )
+    with pytest.raises(ValueError, match="CARRY-1"):
+        build_mmom1(carry, tmp_path / "norm", rolls, calendars, tmp_path / "y", win=win)
 
 
 def test_pol1_has_its_own_extract() -> None:

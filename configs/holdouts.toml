@@ -327,3 +327,20 @@ holdout = ["2026-12-01", "2028-11-30"]       # the forward window only: new data
 # month 2022-07..2022-12 (the gap this rule leaves flat); other studies read 2019-2022 ZN prices in
 # development or validation for other questions. No month-of-the-year futures statistic was computed.
 # The L0 replication (research/signals/SEAS-3/L0) read GSW curve rows dated before 2010 only.
+
+[mmom1]
+declared = "2026-12-05"
+development = ["2010-06-07", "2018-12-31"]   # monthly holds by EXIT session; first decision 2011-06 (needs 252 sessions)
+validation = ["2019-01-01", "2022-12-31"]    # the hold decided 2022-12 exits in 2023: it is the holdout's first
+holdout = ["2023-01-01", "2026-11-20"]       # L1: declared, not run; removed from the extract (CARRY-1 dates)
+# Family curve.maturity_momentum; footprint ZT, ZF, ZN, ZB, UB 15:00 New York marks, DV01-neutral
+# cross-sectional basket rebalanced on the 10th session of each month. No curve-study holdout was
+# ever run (CRV-1, CARRY-1, HLW-1, FLY-1, TSM-1, SUP-1, POL-1, CYCLE-1, INV-1 declared these dates;
+# all rejected or unrun), so no cross-tenor or curve statistic of 2023-2026 was computed. Raw
+# 2023-2026 prices of the footprint were read for other questions: SEAS-1's holdout (ZN, UB, TN
+# daily 15:00 marks and intraday prices, every session 2023-01..2026-11-20); EOM-1's (ZN, ZF 15:00
+# marks on the last three sessions of each month 2022-07..2026-10); FOMC-1's (ZN 15:00 marks around
+# 31 meetings 2023-02..2026-10, ZT 15:00 returns over the 20 sessions before each entry); OFI-1's
+# (five-root tick-rule flow and ZF 10-minute returns, US hours 2023-01..2025-07); SEAS-2c's (UB and
+# ZB 18:00-00:00 every session); AUC-1b's (UB 10:00-13:55 on auction days 2024-08..2026-11); COMBO-1
+# replayed those component trades. No holdout run read a ZB 15:00 mark of 2023-2026.
