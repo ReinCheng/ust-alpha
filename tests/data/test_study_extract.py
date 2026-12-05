@@ -10,6 +10,8 @@ import pandas as pd
 import pytest
 from pandas.testing import assert_frame_equal
 from scripts.study_extract_auc2 import build as build_auc2
+from scripts.study_extract_eqs1 import Sources as Eqs1Sources
+from scripts.study_extract_eqs1 import build as build_eqs1
 from scripts.study_extract_mmom1 import build as build_mmom1
 from scripts.study_extract_pfd1 import build as build_pfd1
 from scripts.study_extract_seas3 import build as build_seas3
@@ -26,6 +28,7 @@ from ustalpha.studies import (
     carry1,
     coi1,
     cycle1,
+    eqs1,
     fly1,
     fomc1,
     gk112,
@@ -635,6 +638,195 @@ def test_pfd1_extract_copies_carry1_cuts_the_calendars_and_keeps_only_the_3k_cos
     (carry / "MANIFEST.json").write_text(json.dumps(full_span))
     with pytest.raises(ValueError, match="CARRY-1"):
         build_pfd1(carry, calendars, tmp_path / "y", win=win)
+
+
+def _eqs1_sources(tmp_path: Path) -> Eqs1Sources:
+    """Synthetic raw inputs for the EQS-1 extract: kept rows sit on 2022-12-30 at 14:59 New York."""
+    norm, ref, macro = tmp_path / "norm", tmp_path / "ref", tmp_path / "macro"
+    kept, late = (
+        pd.Timestamp("2022-12-30 19:59", tz="UTC"),
+        pd.Timestamp("2022-12-30 21:00", tz="UTC"),
+    )
+    after = pd.Timestamp("2023-01-03 19:59", tz="UTC")
+    bars = {
+        "ES": [(kept, 11, "ESH3"), (kept, 12, "ESM3"), (kept, 13, "ESU3"), (after, 11, "ESH3")],
+        "ZT": [(kept, 21, "ZTH3"), (late, 21, "ZTH3")],
+        "GE": [
+            (kept, 31, "GEZ3"),
+            (kept, 32, "GEZ3-GEH4"),
+            (kept, 33, "GEF3"),
+            (after, 31, "GEZ3"),
+        ],
+        "SR3": [(kept, 41, "SR3U3"), (kept, 42, "SR3M3")],
+        "ZQ": [(kept, 51, "ZQV3"), (late, 51, "ZQV3")],
+    }
+    for root, rows in bars.items():
+        part = norm / "ohlcv-1m" / f"root={root}" / "year=2022" / "part.parquet"
+        part.parent.mkdir(parents=True)
+        ts = [t for t, _, _ in rows]
+        pd.DataFrame(
+            {
+                "ts_event": pd.DatetimeIndex(ts),
+                "instrument_id": pd.array([i for _, i, _ in rows], dtype="uint32"),
+                "open": [99.0] * len(rows),
+                "high": [99.0] * len(rows),
+                "low": [99.0] * len(rows),
+                "close": [99.0] * len(rows),
+                "volume": pd.array([1] * len(rows), dtype="uint64"),
+                "symbol": [s for _, _, s in rows],
+                "session_date": [t.tz_convert("America/New_York").date() for t in ts],
+            }
+        ).to_parquet(part, index=False)
+    ref.mkdir()
+    pd.DataFrame(
+        {
+            "root": ["ES", "ZT", "ES", "UB"],
+            "session_date": pd.to_datetime(
+                ["2022-12-30", "2022-12-30", "2023-01-03", "2022-12-30"]
+            ),
+            "front_id": [11.0, 21.0, 11.0, 61.0],
+            "second_id": [12.0, 22.0, 12.0, 62.0],
+        }
+    ).to_parquet(ref / "rolls_volume.parquet", index=False)
+    for root, sym in (("GE", "GEZ3"), ("SR3", "SR3U3"), ("ZQ", "ZQV3")):
+        part = ref / "daily_stats" / f"root={root}" / "part.parquet"
+        part.parent.mkdir(parents=True)
+        pd.DataFrame(
+            {
+                "instrument_id": pd.array([7, 7, 8], dtype="uint32"),
+                "symbol": [sym, sym, f"{sym}-{sym}"],
+                "trade_date": [date(2022, 12, 30), date(2023, 1, 3), date(2022, 12, 30)],
+                "settle_px": [97.0, 97.5, 0.1],
+                "settle_final": [True] * 3,
+                "settle_at": pd.to_datetime(["2022-12-30 21:30"] * 3, utc=True),
+            }
+        ).to_parquet(part, index=False)
+    pd.DataFrame(
+        {
+            "instrument_id": pd.array([11, 31, 32, 51, 71], dtype="uint32"),
+            "raw_symbol": ["ESH3", "GEZ3", "GEZ3-GEH4", "ZQV3", "ZNH3"],
+            "root": ["ES", "GE", "GE", "ZQ", "ZN"],
+            "expiration": pd.to_datetime(
+                ["2023-03-17", "2023-12-18", "2023-12-18", "2023-10-31", "2023-03-21"]
+            ),
+        }
+    ).to_parquet(ref / "instruments.parquet", index=False)
+    macro.mkdir()
+    (macro / "effr.csv").write_text(
+        "# source: FRED EFFR\ndate,effr\n2022-12-29,4.33\n2022-12-30,4.33\n2023-01-03,4.33\n"
+    )
+    (macro / "core_cpi.csv").write_text(
+        "# source: FRED CPILFESL\ndate,core_cpi\n2022-11-01,300.0\n2022-12-01,301.0\n"
+    )
+    calendars = tmp_path / "calendars"
+    calendars.mkdir()
+    pd.DataFrame({"date": ["2022-12-14", "2023-02-01"], "kind": ["statement"] * 2}).to_csv(
+        calendars / "fomc_dates.csv", index=False
+    )
+    pd.DataFrame(
+        {
+            "date": ["2022-12-14", "2023-02-01"],
+            "statement_et": ["14:00"] * 2,
+            "scheduled": ["1"] * 2,
+        }
+    ).to_csv(calendars / "fomc_events.csv", index=False)
+    quality = tmp_path / "data_quality.csv"
+    pd.DataFrame(
+        {"date_from": ["2014-10-03", "2025-11-28"], "root": ["*", "*"], "action": ["exclude"] * 2}
+    ).to_csv(quality, index=False)
+    desk = tmp_path / "desk_cost.toml"
+    desk.write_text(
+        '[instruments.twos]\nroot = "ZT"\ncost1 = -0.02\ncost2 = -0.001\n'
+        "dv01_min_k = 1.0\ndv01_max_k = 50.0\n"
+        '[instruments.tens]\nroot = "ZN"\ncost1 = -0.03\ncost2 = 0.002\n'
+        "dv01_min_k = 1.0\ndv01_max_k = 50.0\n"
+    )
+    return Eqs1Sources(
+        norm=norm, ref=ref, macro=macro, calendars=calendars, quality=quality, desk=desk
+    )
+
+
+def _check_eqs1_readers() -> None:
+    """The readers return only the kept rows of the synthetic EQS-1 extract."""
+    es = eqs1.bars_1m("ES")
+    assert es["instrument_id"].tolist() == [11, 12]
+    assert es["is_front"].tolist() == [True, False]
+    assert "is_front" not in eqs1.bars_1m("GE").columns
+    assert eqs1.bars_1m("GE")["symbol"].tolist() == ["GEZ3"]
+    assert eqs1.settlements("ZQ")["trade_date"].tolist() == [date(2022, 12, 30)]
+    assert eqs1.rolls()["root"].tolist() == ["ES", "ZT"]
+    assert eqs1.instruments()["raw_symbol"].tolist() == ["ESH3", "GEZ3", "ZQV3"]
+    assert eqs1.effr()["date"].max() == pd.Timestamp("2022-12-29")
+    assert eqs1.core_cpi()["date"].max() == pd.Timestamp("2022-11-01")
+    assert eqs1.fomc_events()["date"].tolist() == ["2022-12-14"]
+    assert eqs1.fomc_dates()["date"].tolist() == ["2022-12-14"]
+    tr = eqs1.target_range()
+    assert tr["effective_date"].max() == pd.Timestamp("2022-12-15")
+    assert tr.loc[tr["effective_date"] == "2015-12-17", "lower_pct"].item() == 0.25
+
+
+def test_eqs1_extract_keeps_marks_before_2023_and_only_the_zt_3k_cost(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    win = tomllib.loads((CONFIG_DIR / "holdouts.toml").read_text())["eqs1"]
+    src = _eqs1_sources(tmp_path)
+    output = tmp_path / "studies" / "eqs1"
+
+    counts = build_eqs1(src, output, win=win)
+    assert counts["bars_1m/ES"] == 2  # front and second; third contract and 2023 dropped
+    assert counts["bars_1m/ZT"] == 1  # 16:00 bar dropped
+    assert counts["bars_1m/GE"] == 1  # spread, serial month and 2023 dropped
+    assert counts["bars_1m/SR3"] == 2
+    assert counts["bars_1m/ZQ"] == 1
+    assert counts["rolls"] == 2
+    assert counts["settlements/GE"] == counts["settlements/ZQ"] == 1
+    assert counts["instruments"] == 3  # no spread, no ZN
+    assert counts["macro/effr"] == 1  # the 2022-12-30 value is published in 2023
+    assert counts["macro/core_cpi"] == 1
+    assert counts["calendars/fomc_events"] == 1
+    assert counts["quality"] == 1
+    monkeypatch.setattr(_extract, "DATA_DIR", tmp_path)
+    assert eqs1.study_dir() == output
+    _check_eqs1_readers()
+    man = eqs1.manifest()
+    assert man["windows"]["holdout"][0] == "2023-01-01"
+    assert man["desk_cost_roots"] == ["ZT"]
+    cut = desk_cost.load(output / "desk_cost.toml")
+    full = desk_cost.parse(src.desk.read_text())
+    assert cut["ZT"].order_cost_bp(3.0) == pytest.approx(full["twos"].order_cost_bp(3.0))
+    assert "ZN" not in (output / "desk_cost.toml").read_text()
+    with pytest.raises(ValueError, match="fitted range"):
+        cut["ZT"].order_cost_bp(5.0)
+    with pytest.raises(ValueError, match="unknown root"):
+        eqs1.bars_1m("ZN")
+    with pytest.raises(ValueError, match="unknown root"):
+        eqs1.settlements("ES")
+    with pytest.raises(FileExistsError, match="frozen"):
+        build_eqs1(src, output, win=win)
+    with pytest.raises(ValueError, match="holdout"):
+        build_eqs1(src, tmp_path / "x", win=win | {"holdout": ["2022-12-01", "2026-08-31"]})
+    with pytest.raises(ValueError, match="three-month exits"):
+        build_eqs1(src, tmp_path / "y", win=win | {"validation": ["2019-01-01", "2022-12-31"]})
+
+
+def test_eqs1_contract_map() -> None:
+    four = [eqs1.named_month(2019, m, eqs1.FOUR_QUARTERS) for m in range(1, 13)]
+    assert four[:4] == [(2019, 12), (2019, 12), (2019, 12), (2020, 3)]
+    assert all(m in eqs1.IMM_MONTHS for _, m in four)
+    assert eqs1.named_month(2012, 8, eqs1.EIGHT_QUARTERS) == (2014, 6)
+    assert eqs1.expiry_month("SR3", (2018, 6)) == (2018, 9)  # SR3M8 expired 2018-09-18
+    assert eqs1.expiry_month("SR3", (2022, 12)) == (2023, 3)
+    assert eqs1.expiry_month("GE", (2010, 6)) == (2010, 6)  # GEM0 expired 2010-06-14
+    assert eqs1.stir_root(date(2022, 3, 31)) == "GE"
+    assert eqs1.stir_root(date(2022, 4, 29)) == "SR3"
+    with pytest.raises(ValueError, match="exactly one"):
+        eqs1.named_month(2019, 3, (9, 10, 11, 12))  # December and March
+    with pytest.raises(ValueError, match="exactly one"):
+        eqs1.named_month(2019, 1, (1,))  # February only
+    with pytest.raises(ValueError, match="1-12"):
+        eqs1.named_month(2019, 13, eqs1.FOUR_QUARTERS)
+    with pytest.raises(ValueError, match="unknown root"):
+        eqs1.expiry_month("ES", (2019, 3))
 
 
 def test_pol1_has_its_own_extract() -> None:

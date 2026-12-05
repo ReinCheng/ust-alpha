@@ -374,3 +374,20 @@ forward = ["2026-12-01", "2028-12-31"]       # new meetings only (about 16): the
 # (2010-2022) makes validation partly seen. No statistic of ZN after T+1 conditioned on the meeting move was
 # ever computed in any window, so the holdout is kept but labelled partly exposed; use is capped at forward
 # watch until the forward window confirms (research/signals/PFD-1/README.md section 2).
+
+[eqs1]
+declared = "2026-12-05"
+development = ["2010-07-01", "2018-12-31"]   # by month-end decision session; 102 decisions, all gate-on (19 at EFFR >= 1.00%, 83 routed eight quarters out)
+validation = ["2019-01-01", "2022-09-30"]    # 45 decisions, 30 gate-on; decisions end 2022-09 so every three-month exit is on or before 2022-12-30
+holdout = ["2023-01-01", "2026-08-31"]       # L1: declared, not run; 44 decisions, 29 gate-on, exits by 2026-11-30; partly exposed (below)
+forward = ["2026-12-01", "2028-11-30"]       # new decisions only (about 24): the one fully clean confirmation
+# Buffers scored in no window: decisions 2022-10..2022-12 (inflation gate off; exits in 2023) and 2026-09..2026-11
+# (already past at registration). Family stir.equity_conditioned_easing_error; footprint GE (to 2022-03) and SR3
+# (from 2022-04) contracts four quarters out (eight at EFFR < 1.00%), ZQ five months out and ZT in secondaries, at
+# month-end 15:00 marks, conditioned on the month's ES return without FOMC days. Prior exposure: ZQ-1 read ZQ and
+# SR3 settlements 2010-2022 for an unconditional long (published by year; its 2023-2026 holdout was NOT run, per
+# its FINAL and registry); STIR-1 read SR1 and ZQ settlements 2018-05..2024-11 for funding spreads; REB-1, XA-1,
+# XMOM-1, VVR-1, TAIL-1, PRE-1 read ES before 2023 (REB-1 to 2023-03-17). No holdout run has read ES, GE, SR3, SR1
+# or ZQ prices, and no equity-conditioned STIR statistic was ever computed. The author knows the public policy
+# history of every window, so validation is close to known and the holdout is labelled partly exposed; use is
+# capped at forward watch until the forward window confirms (research/signals/EQS-1/README.md section 2).

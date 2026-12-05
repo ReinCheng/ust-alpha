@@ -66,6 +66,7 @@ tables. CRV-1 reads the SEAS-1 extract and REF-1 reads the SEAS-2 extract.
 | OPX-1 | [study_extract_opx1.py](../scripts/study_extract_opx1.py) (the CARRY-1 extract plus open interest by strike of ZN and ZF series expiring before 2023 from [build_option_oi.py](../scripts/build_option_oi.py), each series' own underlying bars, and the BLS, FOMC and auction calendars) |
 | SEAS-3 | [study_extract_seas3.py](../scripts/study_extract_seas3.py) (the CARRY-1 extract, rows before 2023 (holdout = the forward window from 2026-12), and the desk cost at USD 3k DV01 only; refuses to overwrite a built extract) · L0 replication: [seas3_l0.py](../research/signals/SEAS-3/L0/seas3_l0.py) (GSW curve rows before 2010 only) |
 | MMOM-1 | [study_extract_mmom1.py](../scripts/study_extract_mmom1.py) (the CARRY-1 research tables plus UB bars, five-root rolls, the FOMC calendar before 2023 and the desk cost at USD 3k DV01 only; refuses to overwrite a built extract) |
+| EQS-1 | [study_extract_eqs1.py](../scripts/study_extract_eqs1.py) (14:00-14:59 New York bars of ES and ZT (front and second) and every outright GE, SR3 and ZQ contract, STIR settlements, EFFR, core CPI, the FOMC calendars and target-range changes, all before 2023, and the desk cost at USD 3k DV01 for ZT only; refuses to overwrite a built extract) |
 
 ## Ideas, notebooks and website
 
