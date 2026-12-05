@@ -1,0 +1,717 @@
+{
+ "study": "SEAS-3 L0",
+ "pre_registration": "research/signals/SEAS-3/L0/README.md",
+ "units": "bp of price (log return x 1e4); 1 bp of yield ~ 10 bp of price (10-year zero)",
+ "data": {
+  "source": "Federal Reserve GSW curve (feds200628.csv), rows dated before 2010-01-01",
+  "curve_rows_parsed": 12667,
+  "last_row_parsed": "2009-12-31",
+  "valid_days": 9563,
+  "holding_months": 456,
+  "max_abs_diff_zero_yield10_vs_SVENY10_pct": 0.0
+ },
+ "primary_10y_zero_excess": {
+  "1972-2009": {
+   "years": 38,
+   "active_months": 228,
+   "mean_annual_contrast_pbps": 336.205,
+   "sd_annual_contrast_pbps": 940.198,
+   "t_years": 2.204,
+   "mean_per_active_month_pbps": 56.034,
+   "nw_t_monthly": 2.393,
+   "hit_rate_years": 0.658,
+   "long_months_mean_xr_pbps": 87.673,
+   "short_months_mean_xr_pbps": -24.395,
+   "by_year_pbps": {
+    "1972": 100.1,
+    "1973": 545.2,
+    "1974": 1562.9,
+    "1975": 454.1,
+    "1976": 701.0,
+    "1977": -244.2,
+    "1978": -116.9,
+    "1979": -1190.1,
+    "1980": -2868.4,
+    "1981": 1819.6,
+    "1982": 1194.3,
+    "1983": 789.9,
+    "1984": 2691.5,
+    "1985": -863.1,
+    "1986": -47.1,
+    "1987": 1139.6,
+    "1988": 1110.7,
+    "1989": -237.3,
+    "1990": 684.4,
+    "1991": 432.3,
+    "1992": -97.0,
+    "1993": -379.5,
+    "1994": 272.1,
+    "1995": -375.6,
+    "1996": 1536.1,
+    "1997": 637.7,
+    "1998": 207.5,
+    "1999": 224.1,
+    "2000": 148.7,
+    "2001": 453.3,
+    "2002": -29.6,
+    "2003": -227.0,
+    "2004": 480.9,
+    "2005": -933.6,
+    "2006": 835.4,
+    "2007": 796.4,
+    "2008": 970.1,
+    "2009": 597.1
+   }
+  },
+  "1972-2003": {
+   "years": 32,
+   "active_months": 192,
+   "mean_annual_contrast_pbps": 313.421,
+   "sd_annual_contrast_pbps": 985.803,
+   "t_years": 1.799,
+   "mean_per_active_month_pbps": 52.237,
+   "nw_t_monthly": 1.947,
+   "hit_rate_years": 0.625,
+   "long_months_mean_xr_pbps": 91.548,
+   "short_months_mean_xr_pbps": -12.926,
+   "by_year_pbps": {
+    "1972": 100.1,
+    "1973": 545.2,
+    "1974": 1562.9,
+    "1975": 454.1,
+    "1976": 701.0,
+    "1977": -244.2,
+    "1978": -116.9,
+    "1979": -1190.1,
+    "1980": -2868.4,
+    "1981": 1819.6,
+    "1982": 1194.3,
+    "1983": 789.9,
+    "1984": 2691.5,
+    "1985": -863.1,
+    "1986": -47.1,
+    "1987": 1139.6,
+    "1988": 1110.7,
+    "1989": -237.3,
+    "1990": 684.4,
+    "1991": 432.3,
+    "1992": -97.0,
+    "1993": -379.5,
+    "1994": 272.1,
+    "1995": -375.6,
+    "1996": 1536.1,
+    "1997": 637.7,
+    "1998": 207.5,
+    "1999": 224.1,
+    "2000": 148.7,
+    "2001": 453.3,
+    "2002": -29.6,
+    "2003": -227.0
+   }
+  },
+  "2004-2009": {
+   "years": 6,
+   "active_months": 36,
+   "mean_annual_contrast_pbps": 457.718,
+   "sd_annual_contrast_pbps": 703.663,
+   "t_years": 1.593,
+   "mean_per_active_month_pbps": 76.286,
+   "nw_t_monthly": 1.792,
+   "hit_rate_years": 0.833,
+   "long_months_mean_xr_pbps": 67.005,
+   "short_months_mean_xr_pbps": -85.568,
+   "by_year_pbps": {
+    "2004": 480.9,
+    "2005": -933.6,
+    "2006": 835.4,
+    "2007": 796.4,
+    "2008": 970.1,
+    "2009": 597.1
+   }
+  },
+  "2005-2009": {
+   "years": 5,
+   "active_months": 30,
+   "mean_annual_contrast_pbps": 453.088,
+   "sd_annual_contrast_pbps": 786.617,
+   "t_years": 1.288,
+   "mean_per_active_month_pbps": 75.515,
+   "nw_t_monthly": 1.581,
+   "hit_rate_years": 0.8,
+   "long_months_mean_xr_pbps": 84.896,
+   "short_months_mean_xr_pbps": -66.134,
+   "by_year_pbps": {
+    "2005": -933.6,
+    "2006": 835.4,
+    "2007": 796.4,
+    "2008": 970.1,
+    "2009": 597.1
+   }
+  }
+ },
+ "gate": {
+  "P1_1972_2003_mean_pos_and_t_ge_1p5": true,
+  "P2_2004_2009_mean_pos": true,
+  "P3_2005_2009_mean_pos": true,
+  "pass": true
+ },
+ "by_calendar_month_xr10": {
+  "1972-2009": {
+   "01": {
+    "mean_pbps": -35.8,
+    "t": -0.75
+   },
+   "02": {
+    "mean_pbps": -38.8,
+    "t": -0.59
+   },
+   "03": {
+    "mean_pbps": -54.1,
+    "t": -1.29
+   },
+   "04": {
+    "mean_pbps": -50.3,
+    "t": -0.87
+   },
+   "05": {
+    "mean_pbps": 31.3,
+    "t": 0.5
+   },
+   "06": {
+    "mean_pbps": 69.2,
+    "t": 1.94
+   },
+   "07": {
+    "mean_pbps": -16.7,
+    "t": -0.27
+   },
+   "08": {
+    "mean_pbps": 51.7,
+    "t": 0.94
+   },
+   "09": {
+    "mean_pbps": 58.7,
+    "t": 1.16
+   },
+   "10": {
+    "mean_pbps": 68.5,
+    "t": 1.06
+   },
+   "11": {
+    "mean_pbps": 135.8,
+    "t": 2.21
+   },
+   "12": {
+    "mean_pbps": 40.6,
+    "t": 0.75
+   }
+  },
+  "1972-2003": {
+   "01": {
+    "mean_pbps": -35.1,
+    "t": -0.69
+   },
+   "02": {
+    "mean_pbps": -54.6,
+    "t": -0.71
+   },
+   "03": {
+    "mean_pbps": -74.5,
+    "t": -1.7
+   },
+   "04": {
+    "mean_pbps": -25.0,
+    "t": -0.4
+   },
+   "05": {
+    "mean_pbps": 60.8,
+    "t": 0.85
+   },
+   "06": {
+    "mean_pbps": 74.2,
+    "t": 1.78
+   },
+   "07": {
+    "mean_pbps": -31.4,
+    "t": -0.44
+   },
+   "08": {
+    "mean_pbps": 17.6,
+    "t": 0.28
+   },
+   "09": {
+    "mean_pbps": 72.9,
+    "t": 1.25
+   },
+   "10": {
+    "mean_pbps": 97.8,
+    "t": 1.33
+   },
+   "11": {
+    "mean_pbps": 104.0,
+    "t": 1.68
+   },
+   "12": {
+    "mean_pbps": 39.4,
+    "t": 0.71
+   }
+  },
+  "2004-2009": {
+   "01": {
+    "mean_pbps": -39.4,
+    "t": -0.27
+   },
+   "02": {
+    "mean_pbps": 45.5,
+    "t": 0.68
+   },
+   "03": {
+    "mean_pbps": 54.8,
+    "t": 0.43
+   },
+   "04": {
+    "mean_pbps": -185.3,
+    "t": -1.33
+   },
+   "05": {
+    "mean_pbps": -126.2,
+    "t": -1.53
+   },
+   "06": {
+    "mean_pbps": 42.9,
+    "t": 1.01
+   },
+   "07": {
+    "mean_pbps": 61.7,
+    "t": 0.78
+   },
+   "08": {
+    "mean_pbps": 233.5,
+    "t": 6.38
+   },
+   "09": {
+    "mean_pbps": -16.7,
+    "t": -0.23
+   },
+   "10": {
+    "mean_pbps": -87.7,
+    "t": -0.83
+   },
+   "11": {
+    "mean_pbps": 305.4,
+    "t": 1.48
+   },
+   "12": {
+    "mean_pbps": 46.9,
+    "t": 0.25
+   }
+  },
+  "2005-2009": {
+   "01": {
+    "mean_pbps": -77.7,
+    "t": -0.46
+   },
+   "02": {
+    "mean_pbps": 13.0,
+    "t": 0.18
+   },
+   "03": {
+    "mean_pbps": 29.0,
+    "t": 0.19
+   },
+   "04": {
+    "mean_pbps": -93.9,
+    "t": -0.73
+   },
+   "05": {
+    "mean_pbps": -133.5,
+    "t": -1.33
+   },
+   "06": {
+    "mean_pbps": 28.2,
+    "t": 0.58
+   },
+   "07": {
+    "mean_pbps": 40.4,
+    "t": 0.43
+   },
+   "08": {
+    "mean_pbps": 200.8,
+    "t": 10.05
+   },
+   "09": {
+    "mean_pbps": -33.0,
+    "t": -0.38
+   },
+   "10": {
+    "mean_pbps": -130.1,
+    "t": -1.09
+   },
+   "11": {
+    "mean_pbps": 417.8,
+    "t": 1.98
+   },
+   "12": {
+    "mean_pbps": 18.1,
+    "t": 0.08
+   }
+  }
+ },
+ "by_decade": {
+  "1972-1979": {
+   "years": 8,
+   "active_months": 48,
+   "mean_annual_contrast_pbps": 226.52,
+   "sd_annual_contrast_pbps": 804.173,
+   "t_years": 0.797,
+   "mean_per_active_month_pbps": 37.753,
+   "nw_t_monthly": 1.003,
+   "hit_rate_years": 0.625,
+   "long_months_mean_xr_pbps": 14.728,
+   "short_months_mean_xr_pbps": -60.779
+  },
+  "1980-1989": {
+   "years": 10,
+   "active_months": 60,
+   "mean_annual_contrast_pbps": 472.981,
+   "sd_annual_contrast_pbps": 1561.041,
+   "t_years": 0.958,
+   "mean_per_active_month_pbps": 78.83,
+   "nw_t_monthly": 1.096,
+   "hit_rate_years": 0.6,
+   "long_months_mean_xr_pbps": 174.039,
+   "short_months_mean_xr_pbps": 16.378
+  },
+  "1990-1999": {
+   "years": 10,
+   "active_months": 60,
+   "mean_annual_contrast_pbps": 314.207,
+   "sd_annual_contrast_pbps": 567.27,
+   "t_years": 1.752,
+   "mean_per_active_month_pbps": 52.368,
+   "nw_t_monthly": 1.657,
+   "hit_rate_years": 0.7,
+   "long_months_mean_xr_pbps": 86.303,
+   "short_months_mean_xr_pbps": -18.433
+  },
+  "2000-2009": {
+   "years": 10,
+   "active_months": 60,
+   "mean_annual_contrast_pbps": 309.175,
+   "sd_annual_contrast_pbps": 582.794,
+   "t_years": 1.678,
+   "mean_per_active_month_pbps": 51.529,
+   "nw_t_monthly": 1.829,
+   "hit_rate_years": 0.7,
+   "long_months_mean_xr_pbps": 61.034,
+   "short_months_mean_xr_pbps": -42.025
+  }
+ },
+ "loo_t_range_1972_2003": [
+  1.46,
+  2.86
+ ],
+ "variants": {
+  "month-end flat (last 3 valid days)": {
+   "1972-2009": {
+    "years": 38,
+    "active_months": 228,
+    "mean_annual_contrast_pbps": 227.393,
+    "sd_annual_contrast_pbps": 838.841,
+    "t_years": 1.671,
+    "mean_per_active_month_pbps": 37.899,
+    "nw_t_monthly": 1.835,
+    "hit_rate_years": 0.711,
+    "long_months_mean_xr_pbps": 52.363,
+    "short_months_mean_xr_pbps": -23.434
+   },
+   "1972-2003": {
+    "years": 32,
+    "active_months": 192,
+    "mean_annual_contrast_pbps": 184.959,
+    "sd_annual_contrast_pbps": 882.146,
+    "t_years": 1.186,
+    "mean_per_active_month_pbps": 30.826,
+    "nw_t_monthly": 1.3,
+    "hit_rate_years": 0.688,
+    "long_months_mean_xr_pbps": 50.598,
+    "short_months_mean_xr_pbps": -11.055
+   },
+   "2004-2009": {
+    "years": 6,
+    "active_months": 36,
+    "mean_annual_contrast_pbps": 453.707,
+    "sd_annual_contrast_pbps": 556.17,
+    "t_years": 1.998,
+    "mean_per_active_month_pbps": 75.618,
+    "nw_t_monthly": 2.148,
+    "hit_rate_years": 0.833,
+    "long_months_mean_xr_pbps": 61.78,
+    "short_months_mean_xr_pbps": -89.456
+   },
+   "2005-2009": {
+    "years": 5,
+    "active_months": 30,
+    "mean_annual_contrast_pbps": 379.881,
+    "sd_annual_contrast_pbps": 588.031,
+    "t_years": 1.445,
+    "mean_per_active_month_pbps": 63.314,
+    "nw_t_monthly": 1.622,
+    "hit_rate_years": 0.8,
+    "long_months_mean_xr_pbps": 55.368,
+    "short_months_mean_xr_pbps": -71.259
+   }
+  },
+  "raw 10-year zero (no financing)": {
+   "1972-2009": {
+    "years": 38,
+    "active_months": 228,
+    "mean_annual_contrast_pbps": 332.886,
+    "sd_annual_contrast_pbps": 941.92,
+    "t_years": 2.179,
+    "mean_per_active_month_pbps": 55.481,
+    "nw_t_monthly": 2.221,
+    "hit_rate_years": 0.658,
+    "long_months_mean_xr_pbps": 136.117,
+    "short_months_mean_xr_pbps": 25.155
+   },
+   "1972-2003": {
+    "years": 32,
+    "active_months": 192,
+    "mean_annual_contrast_pbps": 309.074,
+    "sd_annual_contrast_pbps": 988.701,
+    "t_years": 1.768,
+    "mean_per_active_month_pbps": 51.512,
+    "nw_t_monthly": 1.792,
+    "hit_rate_years": 0.625,
+    "long_months_mean_xr_pbps": 144.717,
+    "short_months_mean_xr_pbps": 41.693
+   },
+   "2004-2009": {
+    "years": 6,
+    "active_months": 36,
+    "mean_annual_contrast_pbps": 459.886,
+    "sd_annual_contrast_pbps": 694.054,
+    "t_years": 1.623,
+    "mean_per_active_month_pbps": 76.648,
+    "nw_t_monthly": 1.806,
+    "hit_rate_years": 0.833,
+    "long_months_mean_xr_pbps": 90.247,
+    "short_months_mean_xr_pbps": -63.049
+   },
+   "2005-2009": {
+    "years": 5,
+    "active_months": 30,
+    "mean_annual_contrast_pbps": 452.635,
+    "sd_annual_contrast_pbps": 775.722,
+    "t_years": 1.305,
+    "mean_per_active_month_pbps": 75.439,
+    "nw_t_monthly": 1.573,
+    "hit_rate_years": 0.8,
+    "long_months_mean_xr_pbps": 109.895,
+    "short_months_mean_xr_pbps": -40.984
+   }
+  },
+  "7-year zero": {
+   "1972-2009": {
+    "years": 38,
+    "active_months": 228,
+    "mean_annual_contrast_pbps": 255.463,
+    "sd_annual_contrast_pbps": 741.456,
+    "t_years": 2.124,
+    "mean_per_active_month_pbps": 42.577,
+    "nw_t_monthly": 2.359,
+    "hit_rate_years": 0.684,
+    "long_months_mean_xr_pbps": 70.744,
+    "short_months_mean_xr_pbps": -14.41
+   },
+   "1972-2003": {
+    "years": 32,
+    "active_months": 192,
+    "mean_annual_contrast_pbps": 228.841,
+    "sd_annual_contrast_pbps": 775.377,
+    "t_years": 1.67,
+    "mean_per_active_month_pbps": 38.14,
+    "nw_t_monthly": 1.846,
+    "hit_rate_years": 0.656,
+    "long_months_mean_xr_pbps": 71.417,
+    "short_months_mean_xr_pbps": -4.863
+   },
+   "2004-2009": {
+    "years": 6,
+    "active_months": 36,
+    "mean_annual_contrast_pbps": 397.45,
+    "sd_annual_contrast_pbps": 558.545,
+    "t_years": 1.743,
+    "mean_per_active_month_pbps": 66.242,
+    "nw_t_monthly": 2.079,
+    "hit_rate_years": 0.833,
+    "long_months_mean_xr_pbps": 67.155,
+    "short_months_mean_xr_pbps": -65.329
+   },
+   "2005-2009": {
+    "years": 5,
+    "active_months": 30,
+    "mean_annual_contrast_pbps": 412.472,
+    "sd_annual_contrast_pbps": 623.116,
+    "t_years": 1.48,
+    "mean_per_active_month_pbps": 68.745,
+    "nw_t_monthly": 1.948,
+    "hit_rate_years": 0.8,
+    "long_months_mean_xr_pbps": 86.85,
+    "short_months_mean_xr_pbps": -50.641
+   }
+  },
+  "10-year par bond": {
+   "1972-2009": {
+    "years": 38,
+    "active_months": 228,
+    "mean_annual_contrast_pbps": 247.726,
+    "sd_annual_contrast_pbps": 675.513,
+    "t_years": 2.261,
+    "mean_per_active_month_pbps": 41.288,
+    "nw_t_monthly": 2.498,
+    "hit_rate_years": 0.658,
+    "long_months_mean_xr_pbps": 64.874,
+    "short_months_mean_xr_pbps": -17.701
+   },
+   "1972-2003": {
+    "years": 32,
+    "active_months": 192,
+    "mean_annual_contrast_pbps": 220.304,
+    "sd_annual_contrast_pbps": 695.766,
+    "t_years": 1.791,
+    "mean_per_active_month_pbps": 36.717,
+    "nw_t_monthly": 1.969,
+    "hit_rate_years": 0.625,
+    "long_months_mean_xr_pbps": 65.925,
+    "short_months_mean_xr_pbps": -7.51
+   },
+   "2004-2009": {
+    "years": 6,
+    "active_months": 36,
+    "mean_annual_contrast_pbps": 393.98,
+    "sd_annual_contrast_pbps": 587.294,
+    "t_years": 1.643,
+    "mean_per_active_month_pbps": 65.663,
+    "nw_t_monthly": 1.881,
+    "hit_rate_years": 0.833,
+    "long_months_mean_xr_pbps": 59.271,
+    "short_months_mean_xr_pbps": -72.056
+   },
+   "2005-2009": {
+    "years": 5,
+    "active_months": 30,
+    "mean_annual_contrast_pbps": 396.066,
+    "sd_annual_contrast_pbps": 656.59,
+    "t_years": 1.349,
+    "mean_per_active_month_pbps": 66.011,
+    "nw_t_monthly": 1.696,
+    "hit_rate_years": 0.8,
+    "long_months_mean_xr_pbps": 76.138,
+    "short_months_mean_xr_pbps": -55.884
+   }
+  },
+  "shift earlier: long Aug-Oct, short Feb-Apr": {
+   "1972-2009": {
+    "years": 38,
+    "active_months": 228,
+    "mean_annual_contrast_pbps": 322.137,
+    "sd_annual_contrast_pbps": 810.075,
+    "t_years": 2.451,
+    "mean_per_active_month_pbps": 53.689,
+    "nw_t_monthly": 2.325,
+    "hit_rate_years": 0.658,
+    "long_months_mean_xr_pbps": 59.638,
+    "short_months_mean_xr_pbps": -47.741
+   },
+   "1972-2003": {
+    "years": 32,
+    "active_months": 192,
+    "mean_annual_contrast_pbps": 342.379,
+    "sd_annual_contrast_pbps": 854.198,
+    "t_years": 2.267,
+    "mean_per_active_month_pbps": 57.063,
+    "nw_t_monthly": 2.152,
+    "hit_rate_years": 0.656,
+    "long_months_mean_xr_pbps": 62.749,
+    "short_months_mean_xr_pbps": -51.377
+   },
+   "2004-2009": {
+    "years": 6,
+    "active_months": 36,
+    "mean_annual_contrast_pbps": 214.18,
+    "sd_annual_contrast_pbps": 561.759,
+    "t_years": 0.934,
+    "mean_per_active_month_pbps": 35.697,
+    "nw_t_monthly": 1.017,
+    "hit_rate_years": 0.667,
+    "long_months_mean_xr_pbps": 43.047,
+    "short_months_mean_xr_pbps": -28.347
+   },
+   "2005-2009": {
+    "years": 5,
+    "active_months": 30,
+    "mean_annual_contrast_pbps": 89.554,
+    "sd_annual_contrast_pbps": 527.237,
+    "t_years": 0.38,
+    "mean_per_active_month_pbps": 14.926,
+    "nw_t_monthly": 0.414,
+    "hit_rate_years": 0.6,
+    "long_months_mean_xr_pbps": 12.553,
+    "short_months_mean_xr_pbps": -17.298
+   }
+  },
+  "placebo +3 months: long Dec-Feb, short Jun-Aug": {
+   "1972-2009": {
+    "years": 38,
+    "active_months": 228,
+    "mean_annual_contrast_pbps": -138.124,
+    "sd_annual_contrast_pbps": 652.002,
+    "t_years": -1.306,
+    "mean_per_active_month_pbps": -23.021,
+    "nw_t_monthly": -1.037,
+    "hit_rate_years": 0.368,
+    "long_months_mean_xr_pbps": -11.305,
+    "short_months_mean_xr_pbps": 34.736
+   },
+   "1972-2003": {
+    "years": 32,
+    "active_months": 192,
+    "mean_annual_contrast_pbps": -110.564,
+    "sd_annual_contrast_pbps": 625.764,
+    "t_years": -0.999,
+    "mean_per_active_month_pbps": -18.427,
+    "nw_t_monthly": -0.722,
+    "hit_rate_years": 0.375,
+    "long_months_mean_xr_pbps": -16.741,
+    "short_months_mean_xr_pbps": 20.114
+   },
+   "2004-2009": {
+    "years": 6,
+    "active_months": 36,
+    "mean_annual_contrast_pbps": -285.108,
+    "sd_annual_contrast_pbps": 828.976,
+    "t_years": -0.842,
+    "mean_per_active_month_pbps": -47.518,
+    "nw_t_monthly": -1.321,
+    "hit_rate_years": 0.333,
+    "long_months_mean_xr_pbps": 17.684,
+    "short_months_mean_xr_pbps": 112.72
+   },
+   "2005-2009": {
+    "years": 5,
+    "active_months": 30,
+    "mean_annual_contrast_pbps": -315.979,
+    "sd_annual_contrast_pbps": 922.959,
+    "t_years": -0.766,
+    "mean_per_active_month_pbps": -52.663,
+    "nw_t_monthly": -1.473,
+    "hit_rate_years": 0.4,
+    "long_months_mean_xr_pbps": -15.525,
+    "short_months_mean_xr_pbps": 89.802
+   }
+  }
+ },
+ "monthly_sd_xr10_pbps": 342.32
+}

@@ -9,6 +9,7 @@ import pandas as pd
 import pytest
 from pandas.testing import assert_frame_equal
 from scripts.study_extract_auc2 import build as build_auc2
+from scripts.study_extract_seas3 import build as build_seas3
 from scripts.study_extract_tail1 import build as build_tail1
 
 from ustalpha.config import CONFIG_DIR, REPO_ROOT
@@ -34,6 +35,7 @@ from ustalpha.studies import (
     pol1,
     pre1,
     reb1,
+    seas3,
     stir1,
     sup1,
     tail1,
@@ -330,6 +332,92 @@ def test_auc2_extract_cuts_the_holdout_and_keeps_only_the_3k_cost(
             tmp_path / "x",
             win=win | {"holdout": ["2022-12-01", "2026-11-20"]},
         )
+
+
+def test_seas3_extract_cuts_the_holdout_and_keeps_only_the_3k_cost(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    win = tomllib.loads((CONFIG_DIR / "holdouts.toml").read_text())["seas3"]
+    carry = tmp_path / "carry1"
+    (carry / "bars_1m" / "root=ZN").mkdir(parents=True)
+    (carry / "curves").mkdir()
+    (carry / "macro").mkdir()
+    manifest = {"study": "CARRY-1", "span": ["2010-06-07", "2023-01-01"], "counts": {}}
+    (carry / "MANIFEST.json").write_text(json.dumps(manifest))
+    days = [date(2022, 12, 29), date(2022, 12, 30), date(2023, 1, 3), date(2026, 12, 1)]
+    zn = pd.DataFrame(
+        {
+            "ts": pd.to_datetime(
+                ["2022-12-29 19:59", "2022-12-30 19:59", "2023-01-03 19:59", "2026-12-01 19:59"],
+                utc=True,
+            ),
+            "session_date": days,
+            "close": [1.0, 2.0, 3.0, 4.0],
+            "is_front": [True] * 4,
+        }
+    )
+    zn.to_parquet(carry / "bars_1m" / "root=ZN" / "part.parquet", index=False)
+    pd.DataFrame({"root": ["ZN"] * 4, "session_date": days}).to_parquet(
+        carry / "rolls.parquet", index=False
+    )
+    pd.DataFrame({"session_date": days, "n_bars": [1] * 4}).to_parquet(
+        carry / "sessions.parquet", index=False
+    )
+    pd.DataFrame(
+        {
+            "date": pd.to_datetime(["2022-12-01", "2022-12-20"], utc=True),
+            "available_at": pd.to_datetime(["2022-12-15", "2023-01-01"], utc=True),
+        }
+    ).to_parquet(carry / "curves" / "gsw.parquet", index=False)
+    pd.DataFrame({"date": ["2022-12-30", "2023-01-03"], "effr": [4.33, 4.33]}).to_csv(
+        carry / "macro" / "effr.csv", index=False
+    )
+    full = (
+        '[instruments.tens]\nroot = "ZN"\ncost1 = -0.03\ncost2 = 0.002\n'
+        "dv01_min_k = 1.0\ndv01_max_k = 50.0\n"
+        '[instruments.ultra]\nroot = "UB"\ncost1 = -0.04\ncost2 = -0.001\n'
+        "dv01_min_k = 1.0\ndv01_max_k = 50.0\n"
+    )
+    (carry / "desk_cost.toml").write_text(full)
+    output = tmp_path / "studies" / "seas3"
+
+    counts = build_seas3(carry, output, win=win)
+    assert counts == {
+        "bars_1m/ZN": 2,
+        "rolls": 2,
+        "sessions": 2,
+        "curves/gsw": 1,
+        "macro/effr": 1,
+    }
+    monkeypatch.setattr(_extract, "DATA_DIR", tmp_path)
+    assert seas3.study_dir() == output
+    assert seas3.ROOTS == carry1.ROOTS
+    bars = seas3.bars_1m("ZN")
+    assert bars["session_date"].max() == date(2022, 12, 30)
+    assert bars["close"].tolist() == [1.0, 2.0]
+    assert len(seas3.rolls()) == 2
+    assert len(seas3.sessions()) == 2
+    assert seas3.gsw()["available_at"].max() < pd.Timestamp("2023-01-01", tz="UTC")
+    assert seas3.effr()["date"].dt.year.tolist() == [2022]
+    assert seas3.manifest()["windows"]["holdout"][0] == "2026-12-01"
+    assert seas3.manifest()["span"] == ["2010-06-07", "2023-01-01"]
+    assert seas3.manifest()["desk_cost_roots"] == ["ZN"]
+    cut = desk_cost.load(output / "desk_cost.toml")
+    assert set(cut) == {"ZN"}
+    assert cut["ZN"].order_cost_bp(3.0) == pytest.approx(
+        desk_cost.parse(full)["ZN"].order_cost_bp(3.0)
+    )
+    assert "0.002" not in (output / "desk_cost.toml").read_text()
+    with pytest.raises(ValueError, match="fitted range"):
+        cut["ZN"].order_cost_bp(5.0)
+    with pytest.raises(ValueError, match="unknown root"):
+        seas3.bars_1m("UB")
+    with pytest.raises(FileExistsError, match="frozen"):
+        build_seas3(carry, output, win=win)
+    with pytest.raises(ValueError, match="holdout"):
+        build_seas3(carry, tmp_path / "x", win=win | {"holdout": ["2022-12-01", "2028-11-30"]})
+    assert (carry / "bars_1m" / "root=ZN" / "part.parquet").is_file()
+    assert len(pd.read_parquet(carry / "bars_1m" / "root=ZN" / "part.parquet")) == 4
 
 
 def test_pol1_has_its_own_extract() -> None:
