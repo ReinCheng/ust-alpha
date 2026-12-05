@@ -1,0 +1,54 @@
+{
+ "id": "ONI-1",
+ "stage": "in study",
+ "verdict": "watch",
+ "use": "none",
+ "candidate_id": "ONI-1/H1/base",
+ "gate": "round 1: development and validation pass at desk-v1 (both Claude and Codex); tick-v1 stress fails in development, so at most watch; L2 (Grok, Antigravity) and the holdout pending",
+ "cost_id": "desk-v1",
+ "decision_size_dv01_usd": 3000,
+ "metrics": [
+  {
+   "sample": "development",
+   "metric": "net_bp_per_trade",
+   "value": 0.164,
+   "unit": "bp",
+   "n_obs": 387,
+   "study": "claude",
+   "nw_t": 2.18
+  },
+  {
+   "sample": "development",
+   "metric": "net_bp_per_trade",
+   "value": 0.164,
+   "unit": "bp",
+   "n_obs": 387,
+   "study": "codex",
+   "nw_t": 2.17
+  },
+  {
+   "sample": "validation",
+   "metric": "net_bp_per_trade",
+   "value": 0.209,
+   "unit": "bp",
+   "n_obs": 173,
+   "study": "claude",
+   "nw_t": 1.78
+  },
+  {
+   "sample": "validation",
+   "metric": "net_bp_per_trade",
+   "value": 0.209,
+   "unit": "bp",
+   "n_obs": 173,
+   "study": "codex",
+   "nw_t": 1.78
+  }
+ ],
+ "evidence": [
+  "research/signals/ONI-1/review_r1.md",
+  "research/signals/ONI-1/claude/REPORT.md",
+  "research/signals/ONI-1/codex/REPORT.md"
+ ],
+ "date": "2026-12-05"
+}

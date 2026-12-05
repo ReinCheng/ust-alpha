@@ -1,0 +1,54 @@
+{
+ "id": "COI-1",
+ "stage": "in review",
+ "verdict": "rejected",
+ "use": "none",
+ "candidate_id": "COI-1/H1/base",
+ "gate": "validation: mean monthly net <= 0 (development passed at t 2.28; both Claude and Codex; Grok and Antigravity pending, fast track)",
+ "cost_id": "desk-v1",
+ "decision_size_dv01_usd": 3000,
+ "metrics": [
+  {
+   "sample": "development",
+   "metric": "net_bp_per_month",
+   "value": 2.667,
+   "unit": "bp",
+   "n_obs": 103,
+   "study": "claude",
+   "nw_t": 2.28
+  },
+  {
+   "sample": "development",
+   "metric": "net_bp_per_month",
+   "value": 2.665,
+   "unit": "bp",
+   "n_obs": 103,
+   "study": "codex",
+   "nw_t": 2.28
+  },
+  {
+   "sample": "validation",
+   "metric": "net_bp_per_month",
+   "value": -6.324,
+   "unit": "bp",
+   "n_obs": 47,
+   "study": "claude",
+   "nw_t": -2.06
+  },
+  {
+   "sample": "validation",
+   "metric": "net_bp_per_month",
+   "value": -6.324,
+   "unit": "bp",
+   "n_obs": 47,
+   "study": "codex",
+   "nw_t": -2.06
+  }
+ ],
+ "evidence": [
+  "research/signals/COI-1/review_r1.md",
+  "research/signals/COI-1/claude/REPORT.md",
+  "research/signals/COI-1/codex/REPORT.md"
+ ],
+ "date": "2026-12-05"
+}
