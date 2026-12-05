@@ -87,3 +87,7 @@ speech-tone result supports SPK-1; funding-calendar SR1/ZQ trades re-checked by 
 Summary in `fed_put_2026-12-05.md` (PARTIAL, read to about a quarter on 2026-12-05). DR#20 on the Fed put:
 stock sell-offs predict unpriced cuts (Schmeling et al. JFE 2022) but only outside the ZLB and in
 low-inflation regimes; inverted in 2022-2023. Ranked rules not yet read.
+
+Summary in `fomc_minutes_sep_2026-12-05.md` (read 2026-12-05). DR#21 on FOMC minutes and SEP dots:
+minutes carry little tradable information (CX-035 dropped); markets converge slowly toward fresh
+dots (half-life ~2.8 quarters, R² 0.02) - CX-208 possible as an L1 with a survey-free surprise.
