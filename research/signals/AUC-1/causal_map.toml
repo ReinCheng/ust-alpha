@@ -1,0 +1,77 @@
+# One-figure explainer (drawn by scripts/build_causal_maps.py; schema in src/ustalpha/causal_map.py).
+# Every number comes from the files in `sources`.
+id = "AUC-1"
+verdict = "watch"
+title = "Treasury auction price pressure"
+title_zh = "国债拍卖的价格压力"
+subtitle = "Do dealers' auction hedges move Treasury futures by enough to trade?"
+subtitle_zh = "一级交易商为拍卖做的对冲，能让国债期货动到值得交易吗？"
+sources = ["research/signals/AUC-1/README.md", "research/signals/AUC-1/FINAL.md", "website/signals/auc-1.md"]
+
+[[stage]]
+title = "Treasury auctions new supply"
+title_zh = "财政部拍卖新发中长期国债"
+evidence = "Coupon auctions close at 13:00 ET; supply is announced days ahead"
+evidence_zh = "拍卖在美东 13:00 截止，发行量提前几天公布"
+
+[[link]]
+verb = "is absorbed by"
+verb_zh = "由交易商承接"
+basis = "literature"
+
+[[stage]]
+title = "Primary dealers take the supply"
+title_zh = "一级交易商承接供给"
+evidence = "They sell duration before the close, cover after (Fleming, Liu and Nguyen 2026)"
+evidence_zh = "截止前卖出或对冲久期，结果出来后再买回（Fleming、Liu 和 Nguyen 2026）"
+
+[[link]]
+verb = "pushes yields"
+verb_zh = "推动收益率"
+basis = "literature"
+
+[[stage]]
+title = "Yields rise before, fall after"
+title_zh = "拍卖前收益率升，拍卖后回落"
+evidence = "An inverted V of 0.68–1.19 bp in cash Treasuries, 1991–2024"
+evidence_zh = "现券呈倒 V 形，幅度 0.68–1.19 个基点（1991–2024）"
+
+[[link]]
+verb = "shows in futures"
+verb_zh = "期货上也看得到"
+basis = "data"
+
+[[stage]]
+title = "Rule: short 10:00–12:59, long 13:05–16:05"
+title_zh = "规则：拍卖前做空，拍卖后做多"
+evidence = "In the tenor-matched future (ZF, ZN, ZB, UB); gross t 3.02"
+evidence_zh = "10:00–12:59 做空、13:05–16:05 做多对应期限的期货；毛收益 t 值 3.02"
+
+[stage.chart]
+labels = ["Auction\ndays", "Control\ndays"]
+labels_zh = ["拍卖日", "对照日"]
+values = [0.441, -0.34]
+decimals = [3, 2]
+unit = "gross bp of yield, 2010–2018"
+unit_zh = "毛收益，收益率基点，2010–2018"
+
+[[link]]
+verb = "two round trips eat it"
+verb_zh = "两次买卖的成本吃掉收益"
+basis = "data"
+broken = true
+
+[[stage]]
+title = "Result: about zero after costs"
+title_zh = "结果：扣成本后约为零"
+evidence = "The UB follow-up (AUC-1b) failed its holdout, t −1.25"
+evidence_zh = "后续的 UB 版本（AUC-1b）在留出样本上失败，t 值 −1.25"
+
+[stage.chart]
+labels = ["Dev", "Val", "1b\nholdout"]
+labels_zh = ["开发", "验证", "1b 留出"]
+values = [0.051, -0.094, -0.281]
+decimals = 3
+emphasis = [2]
+unit = "net bp of yield an auction"
+unit_zh = "扣成本后，每次拍卖收益率基点"

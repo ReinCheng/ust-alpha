@@ -18,6 +18,8 @@ hide:
 <a href="https://github.com/ReinCheng/ust-alpha/tree/main/research/signals/CRV-1">Studies and data trail</a></p>
 </div>
 
+--8<-- "_gen/causal_map_crv-1.md"
+
 <div class="abstract" markdown>
 When the two-year and ten-year Treasury futures move apart within an hour, the curve comes back
 by about +0.045 basis points of yield a trade. A curve trade pays the desk's execution cost on

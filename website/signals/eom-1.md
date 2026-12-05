@@ -18,6 +18,8 @@ hide:
 <a href="https://github.com/ReinCheng/ust-alpha/tree/main/research/signals/EOM-1">Studies and data trail</a></p>
 </div>
 
+--8<-- "_gen/causal_map_eom-1.md"
+
 <div class="abstract" markdown>
 Benchmarked bond investors extend duration when their indices rebalance at month end. We test
 whether this demand is visible and tradable in CME 10-year Treasury futures (ZN): a long position

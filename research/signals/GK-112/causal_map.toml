@@ -1,0 +1,68 @@
+# One-figure explainer (drawn by scripts/build_causal_maps.py; schema in src/ustalpha/causal_map.py).
+# Every number comes from the files in `sources`.
+id = "GK-112"
+verdict = "rejected"
+title = "Post-release first-minute reversal"
+title_zh = "数据公布后首分钟反转"
+subtitle = "Does the first-minute jump after 08:30 data overshoot and come back?"
+subtitle_zh = "08:30 数据公布后第一分钟的跳动，会冲过头再回来吗？"
+sources = ["research/signals/GK-112/README.md", "research/signals/GK-112/FINAL.md", "website/signals/gk-112.md"]
+
+[[stage]]
+title = "08:30 data release"
+title_zh = "08:30 公布经济数据"
+evidence = "Payrolls, CPI, PPI, ECI, import prices; futures reprice within seconds"
+evidence_zh = "非农、CPI、PPI、ECI、进口价格；期货几秒内重新定价"
+
+[[link]]
+verb = "thins the book"
+verb_zh = "让挂单变薄"
+basis = "literature"
+
+[[stage]]
+title = "Market makers pull quotes"
+title_zh = "做市商撤单"
+evidence = "First trades strike a thin book (Fleming and Remolona 1999)"
+evidence_zh = "最早的成交打在很薄的挂单上（Fleming 和 Remolona 1999）"
+
+[[link]]
+verb = "overshoots?"
+verb_zh = "冲过头？"
+basis = "assumption"
+
+[[stage]]
+title = "The first minute overshoots?"
+title_zh = "第一分钟冲过头？"
+evidence = "Our pilot: −3.7 price bp per unit of move, t −1.7, 44 releases"
+evidence_zh = "我们的预试验：每单位首分钟波动 −3.7 价格基点，t 值 −1.7，44 次公布"
+
+[[link]]
+verb = "does not revert"
+verb_zh = "并没有回归"
+basis = "data"
+broken = true
+
+[[stage]]
+title = "Rule: fade the first minute for 30 minutes"
+title_zh = "规则：反向交易首分钟波动，持有 30 分钟"
+evidence = "The market keeps the move and extends it by 1–3 price bp"
+evidence_zh = "市场保留了首分钟的走势，还再走 1–3 个价格基点"
+
+[[link]]
+verb = "loses"
+verb_zh = "亏损"
+basis = "data"
+
+[[stage]]
+title = "Result: loses in every cut"
+title_zh = "结果：各个切分都亏损"
+evidence = "t −3.86 / −1.03; riding the move (GK-112C) is on watch"
+evidence_zh = "t 值 −3.86 / −1.03；顺势版本（GK-112C）列为观察"
+
+[stage.chart]
+labels = ["Dev", "Val"]
+labels_zh = ["开发", "验证"]
+values = [-5.43, -3.09]
+decimals = 2
+unit = "net price bp a release morning"
+unit_zh = "扣成本后，每个公布日上午价格基点"

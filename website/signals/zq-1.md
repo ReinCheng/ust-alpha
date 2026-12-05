@@ -18,6 +18,8 @@ hide:
 <a href="https://github.com/ReinCheng/ust-alpha/tree/main/research/signals/ZQ-1">Studies and data trail</a></p>
 </div>
 
+--8<-- "_gen/causal_map_zq-1.md"
+
 <div class="abstract" markdown>
 A 30-day Fed funds future settles at 100 minus the average effective federal funds rate of its
 contract month, so the price mixes a forecast with a risk premium. Piazzesi and Swanson (2008)

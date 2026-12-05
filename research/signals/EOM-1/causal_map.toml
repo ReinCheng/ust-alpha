@@ -1,0 +1,68 @@
+# One-figure explainer of EOM-1 (drawn by scripts/build_causal_maps.py; schema in
+# src/ustalpha/causal_map.py). Every number comes from the files in `sources`.
+id = "EOM-1"
+verdict = "watch"
+title = "Month-end duration bid"
+title_zh = "月末久期买盘"
+subtitle = "Why buy the 10-year future (ZN) for the last three trading days of each month?"
+subtitle_zh = "为什么在每月最后三个交易日做多 10 年期国债期货 ZN？"
+sources = ["research/signals/EOM-1/README.md", "research/signals/EOM-1/FINAL.md", "website/signals/eom-1.md"]
+
+[[stage]]
+title = "Bond indices rebalance at month end"
+title_zh = "债券指数在月末再平衡"
+evidence = "New, longer bonds enter, aged bonds leave, and the index's duration rises"
+evidence_zh = "新发的长债进入指数，旧债移出，指数久期变长"
+
+[[link]]
+verb = "forces"
+verb_zh = "迫使"
+basis = "literature"
+
+[[stage]]
+title = "Index trackers must buy duration"
+title_zh = "跟踪指数的资金必须买入久期"
+evidence = "Insurers and pension funds buy on predictable dates (Hartley and Schwarz 2019)"
+evidence_zh = "保险和养老金在可预期的日子买入（Hartley 和 Schwarz 2019）"
+
+[[link]]
+verb = "bids up"
+verb_zh = "推高"
+basis = "literature"
+
+[[stage]]
+title = "Long Treasuries rise in the last days"
+title_zh = "月末最后几天长债上涨"
+evidence = "10-year futures gained about 0.17% over the last three days, 1990 to 2018"
+evidence_zh = "1990 到 2018 年，10 年期期货在最后三天约涨 0.17%"
+
+[[link]]
+verb = "only at month end"
+verb_zh = "只在月末出现"
+basis = "data"
+
+[[stage]]
+title = "Rule: long ZN, 15:00 E−3 to 15:00 E"
+title_zh = "规则：E−3 日 15:00 至 E 日 15:00 做多 ZN"
+evidence = "E = last trading day. Same hold on other days: −10.6 in the holdout (t −3.1)"
+evidence_zh = "E 为当月最后交易日。同样的持有放在其他日子，留出样本亏 −10.6（t −3.1）"
+
+[[link]]
+verb = "earns"
+verb_zh = "赚到"
+basis = "data"
+
+[[stage]]
+title = "Result: positive, weaker since 2022"
+title_zh = "结果：仍为正，2022 年后变弱"
+evidence = "t 4.17 / 1.90 / 0.88; the holdout is below the bar for validated"
+evidence_zh = "t 值 4.17 / 1.90 / 0.88，留出样本未过验证门槛"
+
+[stage.chart]
+labels = ["Dev", "Val", "Holdout"]
+labels_zh = ["开发", "验证", "留出"]
+values = [17.35, 15.85, 5.94]
+decimals = 2
+emphasis = [2]
+unit = "net price bp a month"
+unit_zh = "扣成本后，每月价格基点"

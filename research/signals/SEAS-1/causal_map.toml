@@ -1,0 +1,69 @@
+# One-figure explainer (drawn by scripts/build_causal_maps.py; schema in src/ustalpha/causal_map.py).
+# Every number comes from the files in `sources`.
+id = "SEAS-1"
+verdict = "rejected"
+title = "Intraday momentum into the 15:00 settlement"
+title_zh = "15:00 结算前的日内动量"
+subtitle = "Does the day's move continue into the last half hour before settlement?"
+subtitle_zh = "当天的走势会延续到结算前最后半小时吗？"
+sources = ["research/signals/SEAS-1/README.md", "research/signals/SEAS-1/FINAL.md", "website/signals/seas-1.md"]
+
+[[stage]]
+title = "Hedgers must trade with the move"
+title_zh = "对冲方必须顺势交易"
+evidence = "Option dealers short gamma, fund rebalancers (Baltussen et al. 2021)"
+evidence_zh = "空 gamma 的期权交易商、再平衡的基金（Baltussen 等 2021）"
+
+[[link]]
+verb = "lands near the close"
+verb_zh = "集中在收盘前"
+basis = "literature"
+
+[[stage]]
+title = "Their orders cluster before settlement"
+title_zh = "这些订单集中在结算前"
+evidence = "CME Treasury futures settle at 15:00 New York"
+evidence_zh = "CME 国债期货在纽约时间 15:00 结算"
+
+[[link]]
+verb = "extends the move"
+verb_zh = "延续走势"
+basis = "literature"
+
+[[stage]]
+title = "The move predicts the last half hour"
+title_zh = "前面的走势预测最后半小时"
+evidence = "Bond futures: slope 1.90 (t 6.0), Sharpe 1.62 before costs"
+evidence_zh = "债券期货：斜率 1.90，t 值 6.0，未扣成本夏普 1.62"
+
+[[link]]
+verb = "traded by"
+verb_zh = "据此交易"
+basis = "data"
+
+[[stage]]
+title = "Rule: trade ZN 14:30–15:00 with the move"
+title_zh = "规则：最后半小时顺势交易 ZN"
+evidence = "Sign of the move since yesterday's 15:00; ZN gross Sharpe about 1"
+evidence_zh = "14:30–15:00 持仓，方向看昨天 15:00 以来的涨跌；ZN 毛夏普约 1"
+
+[[link]]
+verb = "nothing left after cost"
+verb_zh = "扣成本后所剩无几"
+basis = "data"
+broken = true
+
+[[stage]]
+title = "Result: rejected"
+title_zh = "结果：否决"
+evidence = "ZN +0.009 bp a day (t 0.42); the sized UB follow-up lost on its holdout"
+evidence_zh = "ZN 每天 +0.009 基点，t 值 0.42；按信号强度下单的 UB 版本在留出样本上亏损"
+
+[stage.chart]
+labels = ["Dev", "Val", "Holdout"]
+labels_zh = ["开发", "验证", "留出"]
+values = [0.069, 0.048, -0.034]
+decimals = 3
+emphasis = [2]
+unit = "UB follow-up, net bp of yield a day"
+unit_zh = "UB 版本，扣成本后每天收益率基点"

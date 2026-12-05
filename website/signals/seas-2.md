@@ -17,6 +17,8 @@ hide:
 <a href="https://github.com/ReinCheng/ust-alpha/tree/main/research/signals/SEAS-2">Studies and data trail</a></p>
 </div>
 
+--8<-- "_gen/causal_map_seas-2.md"
+
 <div class="abstract" markdown>
 We test whether CME Treasury futures earn predictable returns at fixed clock hours of the 23-hour
 Globex session. A pre-registered book that holds the 10-year future (ZN) in each hour whose

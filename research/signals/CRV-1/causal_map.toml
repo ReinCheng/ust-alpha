@@ -1,0 +1,68 @@
+# One-figure explainer (drawn by scripts/build_causal_maps.py; schema in src/ustalpha/causal_map.py).
+# Every number comes from the files in `sources`.
+id = "CRV-1"
+verdict = "rejected"
+title = "Intraday curve and butterfly reversion"
+title_zh = "日内曲线与蝶式回归"
+subtitle = "Do large intraday curve moves come back by enough to pay for every leg?"
+subtitle_zh = "曲线的大幅日内波动会回来吗？回来的幅度够付每条腿的成本吗？"
+sources = ["research/signals/CRV-1/README.md", "research/signals/CRV-1/FINAL.md", "research/signals/registry.toml", "website/signals/crv-1.md"]
+
+[[stage]]
+title = "A one-sided flow hits one tenor"
+title_zh = "单边资金冲击某个期限"
+evidence = "A hedger, an auction, an index rebalance or a convexity trade"
+evidence_zh = "对冲方、拍卖、指数再平衡或凸性交易"
+
+[[link]]
+verb = "pushes the curve"
+verb_zh = "推动曲线"
+basis = "assumption"
+
+[[stage]]
+title = "2s10s moves 2 SD in 60 minutes"
+title_zh = "2s10s 在 60 分钟内偏离 2 个标准差"
+evidence = "Relative-value traders lean against it, unless it is policy news"
+evidence_zh = "相对价值交易者会反向操作，除非这是政策消息"
+
+[[link]]
+verb = "comes back"
+verb_zh = "回归"
+basis = "data"
+
+[[stage]]
+title = "The curve retraces"
+title_zh = "曲线回归"
+evidence = "+0.045 bp of yield a trade, gross; a 5s10s30s fly has gross t +20"
+evidence_zh = "每笔毛收益 +0.045 收益率基点；5s10s30s 蝶式毛 t 值 +20"
+
+[[link]]
+verb = "traded by"
+verb_zh = "据此交易"
+basis = "data"
+
+[[stage]]
+title = "Rule: fade it, hold 60 minutes"
+title_zh = "规则：反向交易，持有 60 分钟"
+evidence = "Sell the rich leg, DV01-neutral; every leg pays the cost"
+evidence_zh = "卖出偏贵的一腿，DV01 中性；每条腿都要付成本"
+
+[[link]]
+verb = "cost is about twice the edge"
+verb_zh = "成本约为收益的两倍"
+basis = "data"
+broken = true
+
+[[stage]]
+title = "Result: rejected"
+title_zh = "结果：否决"
+evidence = "The fly nets t −42.7; no round-2 rule reached t 2.5"
+evidence_zh = "蝶式扣成本后 t 值 −42.7；第二轮没有规则达到 t 值 2.5"
+
+[stage.chart]
+labels = ["Dev", "Val"]
+labels_zh = ["开发", "验证"]
+values = [-0.071, -0.054]
+decimals = 3
+unit = "2s10s fade, net bp of yield a day"
+unit_zh = "2s10s 反向交易，扣成本后每天收益率基点"

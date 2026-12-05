@@ -1,0 +1,68 @@
+# One-figure explainer (drawn by scripts/build_causal_maps.py; schema in src/ustalpha/causal_map.py).
+# Every number comes from the files in `sources`.
+id = "FOMC-1"
+verdict = "validated"
+title = "FOMC-window drift"
+title_zh = "议息会议窗口漂移"
+subtitle = "Why hold the 10-year future (ZN) across each scheduled FOMC meeting?"
+subtitle_zh = "为什么在每次定期议息会议前后持有 10 年期国债期货 ZN？"
+sources = ["research/signals/FOMC-1/README.md", "research/signals/FOMC-1/FINAL.md", "website/signals/fomc-1.md"]
+
+[[stage]]
+title = "Scheduled FOMC announcements"
+title_zh = "美联储定期议息会议公布决定"
+evidence = "Decisions and projections shift beliefs about the long-run path of rates"
+evidence_zh = "利率决定和预测改变市场对长期利率路径的看法"
+
+[[link]]
+verb = "revises"
+verb_zh = "修正"
+basis = "literature"
+
+[[stage]]
+title = "Expected long-run rates move down"
+title_zh = "长期利率预期被下调"
+evidence = "Revisions have moved down more often than up (Hillenbrand 2025)"
+evidence_zh = "下调的次数多于上调（Hillenbrand 2025）"
+
+[[link]]
+verb = "pulls down"
+verb_zh = "压低"
+basis = "literature"
+
+[[stage]]
+title = "Long yields fall in FOMC windows"
+title_zh = "长期收益率在会议窗口下行"
+evidence = "About 97% of the 10-year yield decline since 1989 (Hofmann, Li and Wu 2025)"
+evidence_zh = "1989 年以来 10 年期收益率的下行约 97% 发生在会议窗口（Hofmann、Li 和 Wu 2025）"
+
+[[link]]
+verb = "held across it"
+verb_zh = "持有穿越窗口"
+basis = "data"
+
+[[stage]]
+title = "Rule: long ZN, 15:00 T−2 to 15:00 T+1"
+title_zh = "规则：T−2 日 15:00 至 T+1 日 15:00 做多 ZN"
+evidence = "T = statement day. Non-FOMC windows lose −2.9 gross on the holdout"
+evidence_zh = "T 为声明日。非会议窗口在留出样本上毛亏 −2.9"
+
+[[link]]
+verb = "earns, thinly"
+verb_zh = "小幅赚到"
+basis = "data"
+
+[[stage]]
+title = "Result: validated by a thin margin"
+title_zh = "结果：勉强通过验证"
+evidence = "t 1.03 / 1.00 / 1.22; one meeting carries much of the holdout"
+evidence_zh = "t 值 1.03 / 1.00 / 1.22，留出样本的收益主要来自一次会议"
+
+[stage.chart]
+labels = ["Dev", "Val", "Holdout"]
+labels_zh = ["开发", "验证", "留出"]
+values = [9.89, 11.12, 21.20]
+decimals = 2
+emphasis = [2]
+unit = "net price bp a meeting"
+unit_zh = "扣成本后，每次会议价格基点"

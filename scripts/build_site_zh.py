@@ -62,6 +62,9 @@ def assemble() -> tuple[list[str], list[str], list[str]]:
     if OUT.exists():
         shutil.rmtree(OUT)
     shutil.copytree(EN, OUT)
+    # generated snippets with a Chinese twin (_gen/<name>.zh.md, e.g. the causal maps) replace the English
+    for twin in sorted((OUT / "_gen").glob("*.zh.md")) if (OUT / "_gen").is_dir() else []:
+        twin.replace(twin.with_name(twin.name[: -len(".zh.md")] + ".md"))
     done, stale, todo = [], [], []
     for page in sorted(EN.rglob("*.md")):
         rel = page.relative_to(EN)

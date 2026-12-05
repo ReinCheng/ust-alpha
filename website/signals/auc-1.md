@@ -18,6 +18,8 @@ hide:
 <a href="https://github.com/ReinCheng/ust-alpha/tree/main/research/signals/AUC-1">Studies and data trail</a></p>
 </div>
 
+--8<-- "_gen/causal_map_auc-1.md"
+
 <div class="abstract" markdown>
 Primary dealers hedge anticipated Treasury supply ahead of 13:00 ET coupon auctions and unwind
 once allotments are known, producing an intraday inverted-V yield pattern in cash bonds (Fleming,

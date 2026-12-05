@@ -17,6 +17,8 @@ hide:
 <a href="https://github.com/ReinCheng/ust-alpha/tree/main/research/signals/OFI-1">Studies and data trail</a></p>
 </div>
 
+--8<-- "_gen/causal_map_ofi-1.md"
+
 <div class="abstract" markdown>
 We test whether recent order flow predicts the next minutes of CME Treasury futures. The
 pre-registered rule, trading in the direction of five-minute ZN order-flow imbalance, loses in every

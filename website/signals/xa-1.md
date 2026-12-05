@@ -17,6 +17,8 @@ hide:
 <a href="https://github.com/ReinCheng/ust-alpha/tree/main/research/signals/XA-1">Studies and data trail</a></p>
 </div>
 
+--8<-- "_gen/causal_map_xa-1.md"
+
 <div class="abstract" markdown>
 We test whether minute-level moves in equity, oil, gold and currency futures predict the next minutes
 of CME Treasury futures. The pre-registered rule trades ZN in the direction of the gap between the

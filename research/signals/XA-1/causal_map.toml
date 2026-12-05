@@ -1,0 +1,69 @@
+# One-figure explainer (drawn by scripts/build_causal_maps.py; schema in src/ustalpha/causal_map.py).
+# Every number comes from the files in `sources`.
+id = "XA-1"
+verdict = "rejected"
+title = "Equity futures leading Treasury futures"
+title_zh = "股指期货领先国债期货"
+subtitle = "Do stock futures move first, and does ZN's catch-up pay for the trade?"
+subtitle_zh = "股指期货会先动吗？ZN 的追赶够付交易成本吗？"
+sources = ["research/signals/XA-1/README.md", "research/signals/XA-1/FINAL.md", "research/signals/registry.toml", "website/signals/xa-1.md"]
+
+[[stage]]
+title = "News reaches stock futures first"
+title_zh = "消息先到股指期货"
+evidence = "Markets absorb macro news at different speeds"
+evidence_zh = "各个市场消化宏观消息的速度不同"
+
+[[link]]
+verb = "leaves a gap"
+verb_zh = "留下缺口"
+basis = "assumption"
+
+[[stage]]
+title = "ZN lags the move ES implies"
+title_zh = "ZN 落后于 ES 隐含的走势"
+evidence = "The gap between ES's implied move and ZN's own 5-minute move"
+evidence_zh = "ES 隐含的走势与 ZN 自身 5 分钟走势之差"
+
+[[link]]
+verb = "closes because of ES?"
+verb_zh = "缺口因 ES 而收敛？"
+basis = "data"
+broken = true
+
+[[stage]]
+title = "ZN catches up, a little"
+title_zh = "ZN 小幅追赶"
+evidence = "+0.026 bp a trade gross (t 5.5), but a control without ES earns about the same"
+evidence_zh = "每笔毛收益 +0.026 基点，t 值 5.5，但不用 ES 的对照组也差不多"
+
+[[link]]
+verb = "traded by"
+verb_zh = "据此交易"
+basis = "data"
+
+[[stage]]
+title = "Rule: trade ZN 5 minutes toward the gap"
+title_zh = "规则：向缺口方向交易 ZN 5 分钟"
+evidence = "When the gap is 2 SD or more; the edge is about half the round trip"
+evidence_zh = "缺口达到 2 个标准差时进场；优势约为一次买卖成本的一半"
+
+[[link]]
+verb = "pays the round trip?"
+verb_zh = "够付成本？"
+basis = "data"
+broken = true
+
+[[stage]]
+title = "Result: rejected"
+title_zh = "结果：否决"
+evidence = "t −5.87 / −5.63; the gold and yen versions lose in validation"
+evidence_zh = "t 值 −5.87 / −5.63；黄金和日元版本在验证期亏损"
+
+[stage.chart]
+labels = ["Dev", "Val"]
+labels_zh = ["开发", "验证"]
+values = [-0.218, -0.373]
+decimals = 3
+unit = "net bp of yield a day"
+unit_zh = "扣成本后，每天收益率基点"

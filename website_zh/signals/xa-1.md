@@ -1,5 +1,5 @@
 ---
-source_sha: 7b2ec8f2038809926a1c08ebde2c1caaec25a2fb
+source_sha: a6029068b9b898b7444d656c999915f7cfdd180c
 hide:
   - navigation
 ---
@@ -17,6 +17,8 @@ hide:
 <a href="../../papers/xa-1.pdf">PDF</a>
 <a href="https://github.com/ReinCheng/ust-alpha/tree/main/research/signals/XA-1">研究记录与数据来源</a></p>
 </div>
+
+--8<-- "_gen/causal_map_xa-1.md"
 
 <div class="abstract" markdown>
 用股指期货的涨跌判断 10 年期国债期货 ZN 会不会补涨或补跌，开发期每笔毛收益为 +0.026 收益率基点，主要来自 ZN 自身的短期反转，大约只够付一半交易成本。扣成本后，两段样本均亏损。换成黄金或日元来预测 ZF 的规则也在验证期亏损。XA-1 判为<strong>否决</strong>。

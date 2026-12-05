@@ -1,5 +1,5 @@
 ---
-source_sha: e4ed6e0e19504231da3c42d63669f024d7fca6cc
+source_sha: 061edaa79ef42ae5babffa593f725461ef144eed
 hide:
   - navigation
 ---
@@ -18,6 +18,8 @@ hide:
 <a href="../../notebooks/08_eom1_month_end/">研究笔记本</a>
 <a href="https://github.com/ReinCheng/ust-alpha/tree/main/research/signals/EOM-1">研究记录与数据来源</a></p>
 </div>
+
+--8<-- "_gen/causal_map_eom-1.md"
 
 <div class="abstract" markdown>
 月末持有 10 年期美国国债期货 ZN，早期样本每月净赚 +17.35 价格基点。2022 年 7 月至 2026 年 10 月的留出样本（研究期间谁都没看过、最后只检验一次的数据）上，月均仍有 +5.94，t 值（衡量平均收益相对于估计误差的大小）为 0.88，低于预注册的验证门槛。最后两个交易日贡献了大部分收益，近期优势明显变薄，判定为<strong>观察</strong>。

@@ -1,5 +1,5 @@
 ---
-source_sha: 66997659d9568989fcf345ba66cc62fa807e4cd6
+source_sha: faf6f5e37a592f299232a228c2ca1a069fa1bd8e
 hide:
   - navigation
 ---
@@ -17,6 +17,8 @@ hide:
 <a href="../../papers/ref-1.pdf">PDF</a>
 <a href="https://github.com/ReinCheng/ust-alpha/tree/main/research/signals/REF-1">研究记录与数据来源</a></p>
 </div>
+
+--8<-- "_gen/causal_map_ref-1.md"
 
 <div class="abstract" markdown>
 在美国财政部公布季度再融资借款预估前做多长期国债期货 ZB，开发期有收益，验证期转亏。早期的收益集中在月末交易日，离开月末平均是亏损。将公告日历单独作为交易信号，判为<strong>否决</strong>。

@@ -1,0 +1,68 @@
+# One-figure explainer (drawn by scripts/build_causal_maps.py; schema in src/ustalpha/causal_map.py).
+# Every number comes from the files in `sources`.
+id = "SEAS-2"
+verdict = "rejected"
+title = "Time-of-day drift across the 23-hour session"
+title_zh = "23 小时交易时段里的钟点漂移"
+subtitle = "Do Treasury futures drift at fixed hours of the Globex session?"
+subtitle_zh = "国债期货在固定的钟点会有方向性漂移吗？"
+sources = ["research/signals/SEAS-2/README.md", "research/signals/SEAS-2/FINAL.md", "research/signals/registry.toml", "website/signals/seas-2.md"]
+
+[[stage]]
+title = "Order flow differs by hour"
+title_zh = "不同钟点的订单流不同"
+evidence = "Asia, Europe, the 08:30 data, the US afternoon, the evening reopen"
+evidence_zh = "亚洲、欧洲、08:30 数据、美国午后、晚间重新开盘"
+
+[[link]]
+verb = "could give hours a drift"
+verb_zh = "或许让某些钟点漂移"
+basis = "assumption"
+
+[[stage]]
+title = "Rule: hold ZN in the drifting hours"
+title_zh = "规则：只在漂移的钟点持有 ZN"
+evidence = "Hours whose development mean is significant"
+evidence_zh = "选开发期均值显著的钟点"
+
+[[link]]
+verb = "does not repeat"
+verb_zh = "没有重复出现"
+basis = "data"
+broken = true
+
+[[stage]]
+title = "The hour book loses"
+title_zh = "钟点组合亏损"
+evidence = "Development t −0.23, validation t −3.30"
+evidence_zh = "开发期 t 值 −0.23，验证期 t 值 −3.30"
+
+[stage.chart]
+labels = ["Dev", "Val"]
+labels_zh = ["开发", "验证"]
+values = [-0.012, -0.227]
+decimals = 3
+unit = "net bp of yield a day"
+unit_zh = "扣成本后，每天收益率基点"
+
+[[link]]
+verb = "leaves one lead"
+verb_zh = "只剩一条线索"
+basis = "data"
+
+[[stage]]
+title = "Lead: long ZN 18:00–19:00 after a sell-off"
+title_zh = "线索：下跌后 18:00–19:00 做多 ZN"
+evidence = "Three studies chose it; development t 1.41–1.50, below the 2.5 gate"
+evidence_zh = "三项研究都选了它；开发期 t 值 1.41–1.50，低于 2.5 的门槛"
+
+[[link]]
+verb = "needs a forward test"
+verb_zh = "有待前瞻检验"
+basis = "assumption"
+
+[[stage]]
+title = "Result: rejected"
+title_zh = "结果：否决"
+evidence = "SEAS-2c (UB 18:00–00:00) failed its one holdout run: −0.050 bp a day, t −1.08"
+evidence_zh = "SEAS-2c（UB 18:00–00:00）唯一一次留出检验失败：每天 −0.050 基点，t 值 −1.08"

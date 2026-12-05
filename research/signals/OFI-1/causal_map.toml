@@ -1,0 +1,68 @@
+# One-figure explainer (drawn by scripts/build_causal_maps.py; schema in src/ustalpha/causal_map.py).
+# Every number comes from the files in `sources`.
+id = "OFI-1"
+verdict = "watch"
+title = "Strip-wide order-flow fade"
+title_zh = "全曲线订单流反转"
+subtitle = "Does order flow predict the next minutes of Treasury futures?"
+subtitle_zh = "订单流能预测国债期货接下来几分钟的走势吗？"
+sources = ["research/signals/OFI-1/README.md", "research/signals/OFI-1/FINAL.md", "research/signals/registry.toml", "website/signals/ofi-1.md"]
+
+[[stage]]
+title = "Order flow moves prices"
+title_zh = "订单流推动价格"
+evidence = "Up to a quarter of daily yield changes (Brandt and Kavajecz 2004)"
+evidence_zh = "最多能解释四分之一的日收益率变动（Brandt 和 Kavajecz 2004）"
+
+[[link]]
+verb = "is priced within the minute"
+verb_zh = "一分钟内已进价格"
+basis = "data"
+
+[[stage]]
+title = "Following the flow fails (H1)"
+title_zh = "顺着订单流交易失败（H1）"
+evidence = "Trading with 5-minute ZN flow loses every year: −1.88 bp a day, t −41"
+evidence_zh = "顺 5 分钟 ZN 订单流交易每年都亏：每天 −1.88 基点，t 值 −41"
+
+[[link]]
+verb = "except at extremes"
+verb_zh = "极端时例外"
+basis = "assumption"
+
+[[stage]]
+title = "A strip-wide rush overshoots"
+title_zh = "全曲线同时抢单会冲过头"
+evidence = "All five liquid contracts see extreme flow at once (score S of 3 or more)"
+evidence_zh = "五个主要合约同时出现极端订单流（得分 S 达到 3 或以上）"
+
+[[link]]
+verb = "reverts"
+verb_zh = "回归"
+basis = "data"
+
+[[stage]]
+title = "Rule: fade it in ZF for 10 minutes"
+title_zh = "规则：ZF 反向交易 10 分钟"
+evidence = "Long after a selling rush, short after a buying rush; development t 4.01"
+evidence_zh = "抛售潮后做多，抢购潮后做空；开发期 t 值 4.01"
+
+[[link]]
+verb = "earns, fragile"
+verb_zh = "赚到，但脆弱"
+basis = "data"
+
+[[stage]]
+title = "Result: positive but fragile"
+title_zh = "结果：为正但脆弱"
+evidence = "Holdout t 0.84; a one-minute delay or a full tick of cost removes it"
+evidence_zh = "留出样本 t 值 0.84；晚一分钟进场或多付一个最小价位就没了"
+
+[stage.chart]
+labels = ["Dev", "Val", "Holdout"]
+labels_zh = ["开发", "验证", "留出"]
+values = [0.056, 0.013, 0.031]
+decimals = 3
+emphasis = [2]
+unit = "net bp of yield a day"
+unit_zh = "扣成本后，每天收益率基点"

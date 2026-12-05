@@ -18,6 +18,8 @@ hide:
 <a href="https://github.com/ReinCheng/ust-alpha/tree/main/research/signals/FOMC-1">Studies and data trail</a></p>
 </div>
 
+--8<-- "_gen/causal_map_fomc-1.md"
+
 <div class="abstract" markdown>
 Nearly the entire secular decline in long-term U.S. Treasury yields since 1989 occurred in the
 three trading days around Federal Open Market Committee announcements (Hillenbrand 2025; Hofmann,

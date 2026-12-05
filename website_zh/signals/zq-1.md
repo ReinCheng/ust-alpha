@@ -1,5 +1,5 @@
 ---
-source_sha: 517ddd9e77b869a528e653c3f2c3865da3b9874a
+source_sha: 74fc37c99e46eb0289a89d7e045a9ee79b9a1857
 hide:
   - navigation
 ---
@@ -18,6 +18,8 @@ hide:
 <a href="../../notebooks/10_zq1_fed_funds_premium/">研究笔记本</a>
 <a href="https://github.com/ReinCheng/ust-alpha/tree/main/research/signals/ZQ-1">研究记录与数据来源</a></p>
 </div>
+
+--8<-- "_gen/causal_map_zq-1.md"
 
 <div class="abstract" markdown>
 每月买入六个月后到期的联邦基金期货 ZQ，持有至结算，开发期每笔平均净收益为 −0.50 利率基点。加入非农就业增速来决定做多或做空，验证期每笔净收益为 −15.29。降息超预期时，多头能获利。加息比市场定价更快时，多头会亏损。两条规则都触发淘汰标准，判为<strong>否决</strong>。

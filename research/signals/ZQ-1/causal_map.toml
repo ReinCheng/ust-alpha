@@ -1,0 +1,68 @@
+# One-figure explainer (drawn by scripts/build_causal_maps.py; schema in src/ustalpha/causal_map.py).
+# Every number comes from the files in `sources`.
+id = "ZQ-1"
+verdict = "rejected"
+title = "Risk premium in Fed funds futures"
+title_zh = "联邦基金期货的风险溢价"
+subtitle = "Do buyers of Fed funds futures earn a risk premium if they hold to settlement?"
+subtitle_zh = "买入联邦基金期货并持有到交割，能赚到风险溢价吗？"
+sources = ["research/signals/ZQ-1/README.md", "research/signals/ZQ-1/FINAL.md", "website/signals/zq-1.md"]
+
+[[stage]]
+title = "Futures price = forecast + premium"
+title_zh = "期货价格 = 预测 + 溢价"
+evidence = "ZQ settles at 100 minus the month's average fed funds rate"
+evidence_zh = "ZQ 以 100 减去当月平均联邦基金利率交割"
+
+[[link]]
+verb = "pays buyers"
+verb_zh = "回报买方"
+basis = "literature"
+
+[[stage]]
+title = "Buyers earned a premium"
+title_zh = "买方曾赚到溢价"
+evidence = "30.7 bp of rate six months ahead, 1988–2005 (Piazzesi and Swanson 2008)"
+evidence_zh = "提前六个月买入赚 30.7 个利率基点，1988–2005（Piazzesi 和 Swanson 2008）"
+
+[[link]]
+verb = "tested by"
+verb_zh = "用规则检验"
+basis = "data"
+
+[[stage]]
+title = "Rule: buy ZQ six months ahead"
+title_zh = "规则：提前六个月买入 ZQ"
+evidence = "At every month end, held to settlement"
+evidence_zh = "每个月末买入，持有到交割"
+
+[[link]]
+verb = "premium near zero"
+verb_zh = "溢价接近零"
+basis = "data"
+broken = true
+
+[[stage]]
+title = "P&L follows Fed surprises"
+title_zh = "盈亏取决于美联储是否超预期"
+evidence = "Small gains at the zero lower bound, losses when the Fed hiked faster than priced"
+evidence_zh = "零利率时期小赚，加息快于定价时亏损"
+
+[[link]]
+verb = "leaves"
+verb_zh = "导致"
+basis = "data"
+
+[[stage]]
+title = "Result: rejected"
+title_zh = "结果：否决"
+evidence = "t −0.25 / 0.09; outside the zero lower bound (2016–2018): −7.14"
+evidence_zh = "t 值 −0.25 / 0.09；零利率以外的 2016–2018 年：−7.14"
+
+[stage.chart]
+labels = ["Dev", "Val"]
+labels_zh = ["开发", "验证"]
+values = [-0.50, 1.54]
+decimals = 2
+unit = "net bp of rate a trade"
+unit_zh = "扣成本后，每笔利率基点"

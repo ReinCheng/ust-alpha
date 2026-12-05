@@ -1,5 +1,5 @@
 ---
-source_sha: c0f18c53ec2128208e9b16e11fe96ac705aa69dd
+source_sha: 1195f03f9aa23311a72fdb9bad0d3fba19348121
 hide:
   - navigation
 ---
@@ -18,6 +18,8 @@ hide:
 <a href="../../notebooks/09_fomc1_window/">研究笔记本</a>
 <a href="https://github.com/ReinCheng/ust-alpha/tree/main/research/signals/FOMC-1">研究记录与数据来源</a></p>
 </div>
+
+--8<-- "_gen/causal_map_fomc-1.md"
 
 <div class="abstract" markdown>
 在联邦公开市场委员会（FOMC）的例行会议前后做多 10 年期美国国债期货 ZN，留出样本（研究期间谁都没看过、最后只检验一次的数据）上每次会议平均净赚 +21.20 价格基点，t 值为 1.22。t 值衡量平均收益相对于估计误差有多大。主规则 H1 勉强跨过事先定好的门槛，判为<strong>已验证</strong>。收益主要来自政策转向宽松的时期，对个别会议较敏感。另一个只做新闻发布会的日内规则 H2 在验证期亏损，判为<strong>否决</strong>。

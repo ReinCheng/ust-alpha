@@ -82,6 +82,10 @@ convention = "google"
 # Chinese-edition tooling: Chinese punctuation and the minus sign are intended
 "scripts/build_site_zh.py" = ["D", "ANN", "E501", "RUF001"]
 "scripts/check_translation.py" = ["D", "ANN", "E501", "RUF001"]
+# Causal maps: Chinese labels and the true minus sign are intended
+"scripts/build_causal_maps.py" = ["RUF001"]
+"scripts/build_site.py" = ["RUF001"]
+"tests/test_causal_map.py" = ["RUF001"]
 # usage.py must run on the system python3 (3.9): no 3.10+ rewrites (datetime.UTC, zip strict=)
 ".claude/skills/ai-fleet/scripts/usage.py" = ["UP017", "B905"]
 # Published study scripts and notebooks written before the modern-style rules (2026-12-02): frozen so

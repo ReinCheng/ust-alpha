@@ -1,5 +1,5 @@
 ---
-source_sha: c282a0f854660e9ffacf4d67092d3dd5c3e31881
+source_sha: 664ea0f8cb0fde39c73928865db873bec63cd91d
 hide:
   - navigation
 ---
@@ -18,6 +18,8 @@ hide:
 <a href="../../notebooks/11_seas1_close_momentum/">研究笔记本</a>
 <a href="https://github.com/ReinCheng/ust-alpha/tree/main/research/signals/SEAS-1">研究记录与数据来源</a></p>
 </div>
+
+--8<-- "_gen/causal_map_seas-1.md"
 
 <div class="abstract" markdown>
 在国债期货结算前半小时顺着当天方向交易，扣成本前有收益。按交易台成本计算，10 年期国债期货 ZN 的主规则在开发期每天只赚 +0.009 收益率基点，没过预设门槛。换用超长期国债期货 UB 并按涨跌幅调整仓位，早期表现较好，到了留出样本（研究期间谁都没看过、最后只检验一次的数据）日均净收益为 −0.034。两条规则均判为<strong>否决</strong>。

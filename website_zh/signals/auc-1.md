@@ -1,5 +1,5 @@
 ---
-source_sha: b0ac587b1fdb4eec291e1aba9af648bd2e6320f2
+source_sha: 2fc0bca709cd2b6363f960c54fc26b6db9e77b92
 hide:
   - navigation
 ---
@@ -18,6 +18,8 @@ hide:
 <a href="../../notebooks/07_auc1_auction_pressure/">研究笔记本</a>
 <a href="https://github.com/ReinCheng/ust-alpha/tree/main/research/signals/AUC-1">研究记录与数据来源</a></p>
 </div>
+
+--8<-- "_gen/causal_map_auc-1.md"
 
 <div class="abstract" markdown>
 美国国债招标前做空期货，招标后再做多，早期样本中有毛收益。一天两轮开平仓的成本吃掉了大部分收益，到验证期净收益转负。原规则 AUC-1 保留为<strong>观察</strong>。改进版 AUC-1b 在最后才解封的留出样本上，每场招标平均净收益为 −0.281 收益率基点，判为<strong>否决</strong>。

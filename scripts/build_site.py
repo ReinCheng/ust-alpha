@@ -8,6 +8,10 @@ Hand-written pages live in ``website/``; they include generated snippets with
 - copies the executed notebooks (outputs included) to ``website/notebooks/``;
 - copies each signal study's figures (``research/signals/<ID>/**/*.png``) to
   ``website/figures/<id>/`` for the signal pages;
+- writes the causal-map snippet of every signal with a ``causal_map.toml``
+  (``_gen/causal_map_<id>.md`` and its Chinese twin ``_gen/causal_map_<id>.zh.md``, which
+  ``scripts/build_site_zh.py`` swaps in), included at the top of each signal page, and copies the
+  figures drawn by ``scripts/build_causal_maps.py``;
 - imports research documents (data plan, layout, roadmap, pod synthesis, idea list, scorecard,
   research process), demoting their headings one level and pointing relative links at GitHub;
 - writes the signal table and home-page cards from ``research/signals/registry.toml``;
@@ -29,6 +33,7 @@ import sys
 import tomllib
 from pathlib import Path
 
+from ustalpha.causal_map import CausalMap, load_all
 from ustalpha.decisions import overlay
 
 REPO = Path(__file__).resolve().parents[1]
@@ -151,6 +156,64 @@ def copy_figures() -> int:
         shutil.copy2(src, out)
         n += 1
     return n
+
+
+CAUSAL_FILES = ("causal_map.png", "causal_map.svg", "causal_map_zh.png", "causal_map_zh.svg")
+CAUSAL_TEXT = {
+    "en": (
+        "Open the full-size chart",
+        "How the signal is meant to work, from the economic driver to the trade and its result. "
+        "Solid arrows rest on our data, dashed arrows on published studies, dotted arrows on "
+        "assumptions; a red break marks the step our data did not support.",
+        "causal map",
+        "Verdict",
+    ),
+    "zh": (
+        "打开原尺寸图表",
+        "这个信号应当如何起作用：从经济动因到交易和结果。实线箭头以我们的数据为据，虚线箭头以已发表研究"
+        "为据，点线箭头是假设；红色断口标出数据不支持的一步。",
+        "因果链",
+        "判定",
+    ),
+}
+VERDICT_ZH = {"validated": "已验证", "watch": "观察", "rejected": "否决"}
+
+
+def causal_snippet(cmap: CausalMap, lang: str) -> str:
+    """The figure block placed at the top of a signal page (English or Chinese)."""
+    sid = cmap.id.lower()
+    title, caption, kind, verdict_word = CAUSAL_TEXT[lang]
+    verdict = cmap.verdict.value if lang == "en" else VERDICT_ZH[cmap.verdict.value]
+    chain = " → ".join(st.title.get(lang) for st in cmap.stages)
+    alt = f"{cmap.id} {kind}: {chain}. {verdict_word}: {verdict}."
+    alt = html.escape(alt.replace("[", "(").replace("]", ")"), quote=True)
+    png = "causal_map.png" if lang == "en" else "causal_map_zh.png"
+    svg = png.removesuffix(".png") + ".svg"
+    return (
+        '<figure class="causal-map" markdown>\n\n'
+        f'[![{alt}](../figures/{sid}/{png})](../figures/{sid}/{svg}){{ title="{title}" }}\n\n'
+        f"<figcaption>{caption}</figcaption>\n\n</figure>\n"
+    )
+
+
+def causal_maps() -> int:
+    """Write the causal-map snippets and copy their figures; return the number of maps."""
+    maps = load_all()
+    for cmap in maps:
+        sid = cmap.id.lower()
+        (GEN / f"causal_map_{sid}.md").write_text(causal_snippet(cmap, "en"))
+        (GEN / f"causal_map_{sid}.zh.md").write_text(causal_snippet(cmap, "zh"))
+        for name in CAUSAL_FILES:
+            src = REPO / "research" / "signals" / cmap.id / name
+            if not src.is_file():
+                raise SystemExit(
+                    f"causal map missing: research/signals/{cmap.id}/{name}"
+                    " (run scripts/build_causal_maps.py)"
+                )
+            out = WEB / "figures" / sid / name
+            out.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(src, out)
+    return len(maps)
 
 
 def badge(status: str) -> str:
@@ -377,6 +440,7 @@ def main() -> int:
     GEN.mkdir(parents=True)
     nbs = copy_notebooks()
     figs = copy_figures()
+    maps = causal_maps()
     import_docs()
     rows = signals()
     (GEN / "signals_table.md").write_text(signal_table(rows))
@@ -391,8 +455,8 @@ def main() -> int:
     stamp = dt.datetime.now(dt.UTC).strftime("%Y-%m-%d %H:%M UTC")
     (GEN / "built.md").write_text(f"*Site built {stamp}.*\n")
     print(
-        f"site sources: {len(nbs)} notebooks, {figs} figures, {len(IMPORTS)} imported docs,"
-        f" {len(rows)} signals"
+        f"site sources: {len(nbs)} notebooks, {figs} figures, {maps} causal maps,"
+        f" {len(IMPORTS)} imported docs, {len(rows)} signals"
     )
     return 0
 

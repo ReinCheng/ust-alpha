@@ -18,6 +18,8 @@ hide:
 <a href="https://github.com/ReinCheng/ust-alpha/tree/main/research/signals/SEAS-1">Studies and data trail</a></p>
 </div>
 
+--8<-- "_gen/causal_map_seas-1.md"
+
 <div class="abstract" markdown>
 Treasury futures settle at 15:00 New York. Baltussen, Da, Lammers and Martens (2021) found that
 the return from the previous close into the half hour before the close predicts the last half

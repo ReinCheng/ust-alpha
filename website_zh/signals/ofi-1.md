@@ -1,5 +1,5 @@
 ---
-source_sha: a0e0d88bf85d9ca84e08345e05ba1a944d8b13b6
+source_sha: 495556b85f3b30c18c6cd86d1fc9686030898aca
 hide:
   - navigation
 ---
@@ -17,6 +17,8 @@ hide:
 <a href="../../papers/ofi-1.pdf">PDF</a>
 <a href="https://github.com/ReinCheng/ust-alpha/tree/main/research/signals/OFI-1">研究记录与数据来源</a></p>
 </div>
+
+--8<-- "_gen/causal_map_ofi-1.md"
 
 <div class="abstract" markdown>
 顺着 ZN 最近五分钟的买卖压力交易，所有已观察的年份都亏损，主规则 H1 判为<strong>否决</strong>。改进版 OFI-1b 在多个期限同时出现强烈买卖压力时反向做 ZF。留出样本（研究期间谁都没看过、规则定型后只检验一次的数据）上日均净赚 +93 美元。晚一分钟建仓或按一个最小变动价位的价差计费，盈利就消失，判为<strong>观察</strong>。

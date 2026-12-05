@@ -17,6 +17,8 @@ hide:
 <a href="https://github.com/ReinCheng/ust-alpha/tree/main/research/signals/REF-1">Studies and data trail</a></p>
 </div>
 
+--8<-- "_gen/causal_map_ref-1.md"
+
 <div class="abstract" markdown>
 Wang and Zhao (2025) report that long-dated Treasuries gain on the day before the Treasury's
 quarterly refunding borrowing estimates. We test the futures version: long the long-bond future

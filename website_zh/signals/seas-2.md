@@ -1,5 +1,5 @@
 ---
-source_sha: c6c79536706efeff56aa4dc10b3d198455fb1c2f
+source_sha: 4483d833e5cd9f943d295cb57507f66b0fba0a5a
 hide:
   - navigation
 ---
@@ -17,6 +17,8 @@ hide:
 <a href="../../papers/seas-2.pdf">PDF</a>
 <a href="https://github.com/ReinCheng/ust-alpha/tree/main/research/signals/SEAS-2">研究记录与数据来源</a></p>
 </div>
+
+--8<-- "_gen/causal_map_seas-2.md"
 
 <div class="abstract" markdown>
 按固定时段买卖 10 年期国债期货 ZN，扣交易台成本后，开发期接近持平，验证期亏损。隔夜反向交易也在验证期亏损。前一交易时段尾盘下跌后，夜盘开盘有小幅反弹，但开发期的统计把握未达门槛。SEAS-2 判为<strong>否决</strong>，夜盘反弹留待前向测试。

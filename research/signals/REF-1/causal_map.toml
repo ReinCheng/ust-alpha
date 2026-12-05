@@ -1,0 +1,76 @@
+# One-figure explainer (drawn by scripts/build_causal_maps.py; schema in src/ustalpha/causal_map.py).
+# Every number comes from the files in `sources`.
+id = "REF-1"
+verdict = "rejected"
+title = "Pre-refunding gain in the long bond"
+title_zh = "再融资公告前的长债收益"
+subtitle = "Do long bonds gain the day before the Treasury's refunding estimates?"
+subtitle_zh = "财政部公布季度再融资估计的前一天，长债会涨吗？"
+sources = ["research/signals/REF-1/README.md", "research/signals/REF-1/FINAL.md", "website/signals/ref-1.md"]
+
+[[stage]]
+title = "Quarterly refunding estimates"
+title_zh = "季度再融资估计"
+evidence = "The Treasury publishes its borrowing estimates each quarter"
+evidence_zh = "财政部每个季度公布借款估计"
+
+[[link]]
+verb = "lift long bonds?"
+verb_zh = "推高长债？"
+basis = "literature"
+broken = true
+
+[[stage]]
+title = "ZB gains the day before"
+title_zh = "前一天 ZB 上涨"
+evidence = "+2.18 bp an event, t 2.65, 34 events in 2010–2018, as Wang and Zhao (2025) report"
+evidence_zh = "2010–2018 年 34 次，每次 +2.18 基点，t 值 2.65，与 Wang 和 Zhao（2025）一致"
+
+[[link]]
+verb = "splits by month end"
+verb_zh = "按是否月末拆开"
+basis = "data"
+
+[[stage]]
+title = "Only month-end events earn"
+title_zh = "只有月末的那几次赚钱"
+evidence = "26 of 34 fall in the last three trading days of the month"
+evidence_zh = "34 次中有 26 次落在月末最后三个交易日"
+
+[stage.chart]
+labels = ["Month\nend", "Other\ndays"]
+labels_zh = ["月末", "其他日子"]
+values = [3.16, -0.99]
+decimals = 2
+unit = "bp of yield an event, 2010–2018"
+unit_zh = "每次收益率基点，2010–2018"
+
+[[link]]
+verb = "points to"
+verb_zh = "指向"
+basis = "data"
+
+[[stage]]
+title = "It is the month-end bid (EOM-1)"
+title_zh = "其实是月末买盘（EOM-1）"
+evidence = "None of the 15 month-end-free cells passes the development gate"
+evidence_zh = "去掉月末的 15 个组合，没有一个通过开发期门槛"
+
+[[link]]
+verb = "fails"
+verb_zh = "失败"
+basis = "data"
+
+[[stage]]
+title = "Result: rejected"
+title_zh = "结果：否决"
+evidence = "Loses in 2019–2022 (t −0.58); the holdout is left unused"
+evidence_zh = "2019–2022 年亏损，t 值 −0.58；留出样本未动用"
+
+[stage.chart]
+labels = ["Dev", "Val"]
+labels_zh = ["开发", "验证"]
+values = [2.18, -0.42]
+decimals = 2
+unit = "net bp of yield an event"
+unit_zh = "扣成本后，每次收益率基点"

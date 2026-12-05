@@ -1,5 +1,5 @@
 ---
-source_sha: aa63f057f0512b46082979f593cf27787d50bce5
+source_sha: 0c2d8c6bb5c63675d0beea5b7a11c35b787da217
 hide:
   - navigation
 ---
@@ -18,6 +18,8 @@ hide:
 <a href="../../notebooks/12_crv1_curve_reversion/">研究笔记本</a>
 <a href="https://github.com/ReinCheng/ust-alpha/tree/main/research/signals/CRV-1">研究记录与数据来源</a></p>
 </div>
+
+--8<-- "_gen/causal_map_crv-1.md"
 
 <div class="abstract" markdown>
 短端和长端国债期货的走势突然分化后，收益率曲线往往会收回部分变动。做反向交易，2 年与 10 年期限组合每笔平均毛收益约 +0.045 收益率基点，两边合计的交易台成本约 0.09，扣完就亏。三条腿的蝶式交易也有类似结果。主规则和改进版都没过门槛，判为<strong>否决</strong>。
