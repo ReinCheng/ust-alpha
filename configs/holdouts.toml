@@ -357,3 +357,20 @@ holdout = ["2023-01-01", "2026-11-20"]       # L1: declared, not run; speech row
 # 2023-01..2025-07, both unconditional; EOM-1's read month-end 15:00 marks. The [gk112] 08:30 holdout
 # (2024-01..2025-07, 08:25-09:05 on release days) stays untouched: a holdout run drops any event that
 # reads a price inside that footprint. No speech-conditioned price statistic was ever computed.
+
+[pfd1]
+declared = "2026-12-05"
+development = ["2010-06-07", "2018-12-31"]   # by statement date; 69 scheduled meetings (44 at the zero lower bound), 61 trades after 8 of burn-in; 9 hikes
+validation = ["2019-01-01", "2022-12-31"]    # 31 meetings; 2022-12-14 excluded (its 20-session hold ends after the 2023 cut): 30 trades
+holdout = ["2023-01-01", "2026-09-30"]       # L1: declared, not run; 30 meetings (2023-02-01..2026-09-16); partly exposed (below)
+forward = ["2026-12-01", "2028-12-31"]       # new meetings only (about 16): the one fully clean confirmation
+# The 2026-10-28 meeting is a buffer: its hold runs into 2026-11, seen by the quick-test panel and OFI-1F calibration.
+# Family monetary_policy.post_fomc_drift; footprint ZN 15:00 marks from T+1 to T+21 after scheduled statements
+# (ZF, ZT, ZB in secondaries), signed by the ZT move from the 15:00 mark before the statement to T+1 15:00.
+# Prior exposure: FOMC-1's holdout read ZN T-2..T+1 at every 2023-2026 meeting and published the gross per
+# meeting (the signal window's ZN move is public), ZT only as a 20-day trend sign ending at T-2, and ZN 3-day
+# returns on every non-FOMC session 2023-01..2026-10 as one unconditional placebo mean. EOM-1, SEAS-1, SEAS-2c,
+# OFI-1, AUC-1b and COMBO-1 holdouts read 2023-2026 Treasury prices unconditionally. TSM-1's FOMC-week diagnostic
+# (2010-2022) makes validation partly seen. No statistic of ZN after T+1 conditioned on the meeting move was
+# ever computed in any window, so the holdout is kept but labelled partly exposed; use is capped at forward
+# watch until the forward window confirms (research/signals/PFD-1/README.md section 2).

@@ -11,6 +11,7 @@ import pytest
 from pandas.testing import assert_frame_equal
 from scripts.study_extract_auc2 import build as build_auc2
 from scripts.study_extract_mmom1 import build as build_mmom1
+from scripts.study_extract_pfd1 import build as build_pfd1
 from scripts.study_extract_seas3 import build as build_seas3
 from scripts.study_extract_tail1 import build as build_tail1
 
@@ -35,6 +36,7 @@ from ustalpha.studies import (
     oni1,
     ops1,
     opx1,
+    pfd1,
     pol1,
     pre1,
     reb1,
@@ -551,6 +553,88 @@ def test_mmom1_extract_cuts_the_holdout_and_keeps_only_the_3k_cost(
     )
     with pytest.raises(ValueError, match="CARRY-1"):
         build_mmom1(carry, tmp_path / "norm", rolls, calendars, tmp_path / "y", win=win)
+
+
+def test_pfd1_extract_copies_carry1_cuts_the_calendars_and_keeps_only_the_3k_cost(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    win = tomllib.loads((CONFIG_DIR / "holdouts.toml").read_text())["pfd1"]
+    carry = tmp_path / "carry1"
+    (carry / "bars_1m" / "root=ZT").mkdir(parents=True)
+    manifest = {
+        "study": "CARRY-1",
+        "span": ["2010-06-07", "2023-01-01"],
+        "counts": {"bars_1m/ZT": 1},
+    }
+    (carry / "MANIFEST.json").write_text(json.dumps(manifest))
+    zt = pd.DataFrame({"ts": pd.to_datetime(["2022-12-30 19:59"], utc=True), "is_front": [True]})
+    zt.to_parquet(carry / "bars_1m" / "root=ZT" / "part.parquet", index=False)
+    pd.DataFrame({"root": ["ZT", "ZN"]}).to_parquet(carry / "rolls.parquet", index=False)
+    full = (
+        '[instruments.twos]\nroot = "ZT"\ncost1 = -0.02\ncost2 = -0.001\n'
+        "dv01_min_k = 1.0\ndv01_max_k = 50.0\n"
+        '[instruments.tens]\nroot = "ZN"\ncost1 = -0.03\ncost2 = 0.002\n'
+        "dv01_min_k = 1.0\ndv01_max_k = 50.0\n"
+    )
+    (carry / "desk_cost.toml").write_text(full)
+    calendars = tmp_path / "calendars"
+    calendars.mkdir()
+    pd.DataFrame(
+        {
+            "date": ["2022-12-14", "2022-12-21", "2023-02-01"],
+            "kind": ["statement", "minutes", "statement"],
+        }
+    ).to_csv(calendars / "fomc_dates.csv", index=False)
+    pd.DataFrame(
+        {
+            "date": ["2022-12-14", "2023-02-01"],
+            "statement_et": ["14:00", "14:00"],
+            "scheduled": ["1", "1"],
+            "sep": ["1", "0"],
+            "press_conference_et": ["14:30", "14:30"],
+        }
+    ).to_csv(calendars / "fomc_events.csv", index=False)
+    output = tmp_path / "studies" / "pfd1"
+
+    counts = build_pfd1(carry, calendars, output, win=win)
+    assert counts["bars_1m/ZT"] == 1
+    assert counts["calendars/fomc_dates"] == 2
+    assert counts["calendars/fomc_events"] == 1
+    monkeypatch.setattr(_extract, "DATA_DIR", tmp_path)
+    assert pfd1.study_dir() == output
+    assert pfd1.ROOTS == carry1.ROOTS
+    assert pfd1.NAME != carry1.NAME
+    assert_frame_equal(pfd1.bars_1m("ZT"), zt)
+    assert pfd1.rolls()["root"].tolist() == ["ZT", "ZN"]
+    assert pfd1.fomc_dates()["date"].tolist() == ["2022-12-14", "2022-12-21"]
+    assert pfd1.fomc_events().to_dict("list") == {
+        "date": ["2022-12-14"],
+        "statement_et": ["14:00"],
+        "scheduled": ["1"],
+        "sep": ["1"],
+        "press_conference_et": ["14:30"],
+    }
+    assert pfd1.manifest()["windows"]["holdout"][0] == "2023-01-01"
+    assert pfd1.manifest()["desk_cost_roots"] == ["ZT", "ZN"]
+    cut = desk_cost.load(output / "desk_cost.toml")
+    for root, model in desk_cost.parse(full).items():
+        assert cut[model.root or root].order_cost_bp(3.0) == pytest.approx(model.order_cost_bp(3.0))
+    assert cut["ZN"].dv01_max_k == 3.0
+    assert "-0.001" not in (output / "desk_cost.toml").read_text()
+    with pytest.raises(ValueError, match="fitted range"):
+        cut["ZT"].order_cost_bp(5.0)
+    with pytest.raises(ValueError, match="unknown root"):
+        pfd1.bars_1m("UB")
+    with pytest.raises(FileExistsError, match="frozen"):
+        build_pfd1(carry, calendars, output, win=win)
+    with pytest.raises(ValueError, match="holdout"):
+        build_pfd1(
+            carry, calendars, tmp_path / "x", win=win | {"holdout": ["2022-12-01", "2026-09-30"]}
+        )
+    full_span = manifest | {"span": ["2010-06-07", "2026-11-21"]}
+    (carry / "MANIFEST.json").write_text(json.dumps(full_span))
+    with pytest.raises(ValueError, match="CARRY-1"):
+        build_pfd1(carry, calendars, tmp_path / "y", win=win)
 
 
 def test_pol1_has_its_own_extract() -> None:
