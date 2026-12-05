@@ -20,6 +20,7 @@ defines the Databento waves.
 | [fetch_cftc_cot.py](../scripts/fetch_cftc_cot.py) | Fetch CFTC legacy Commitments of Traders open interest (futures only) into `data/cftc/` (COI-1). |
 | [fetch_epu.py](../scripts/fetch_epu.py) | Fetch the Baker-Bloom-Davis US policy uncertainty indices (categorical monthly, daily news) into `data/epu/`, keeping each raw vintage (POL-1). |
 | [fetch_ops.py](../scripts/fetch_ops.py) | Fetch the New York Fed's Treasury and agency MBS operation results and Treasury buyback operations into `data/ops/` (OPS-1). |
+| [fetch_fed_speeches.py](../scripts/fetch_fed_speeches.py) | Fetch the Federal Reserve Board's speech and testimony listings (site feeds, yearly pages, each text's PDF cover time with its zone) and the Board calendar into `data/speeches/`, with FOMC blackout flags (SPK-1). · [Data report](../research/data_reports/fed_speeches.md) |
 | [fetch_supply.py](../scripts/fetch_supply.py) | Fetch the Treasury MSPD by security and the New York Fed SOMA holdings by CUSIP into `data/supply/` (SUP-1). |
 | [build_supply.py](../scripts/build_supply.py) | Build monthly Treasury supply from MSPD, SOMA, GSW and GDP into `data/features/v1/supply/monthly.parquet`. Accepts `--mspd-publications` for verified Fiscal Data release dates. |
 | [build_option_oi.py](../scripts/build_option_oi.py) | Build daily open interest by strike for ZN and ZF futures options into `features/v1/zn_option_oi/` (OPX-1, GAM-1); refuses an existing destination, `--output` names another. · [Data report](../research/data_reports/zn_option_oi.md) |
@@ -58,6 +59,7 @@ tables. CRV-1 reads the SEAS-1 extract and REF-1 reads the SEAS-2 extract.
 | COI-1 | [study_extract_coi1.py](../scripts/study_extract_coi1.py) (CARRY-1 plus CFTC monthly OI, CME daily OI and commodity month-end marks) |
 | VVR-1 | [study_extract_vvr1.py](../scripts/study_extract_vvr1.py) (CARRY-1 plus same-contract equity futures closes and all-outright session volume) |
 | OPS-1 | [study_extract_ops1.py](../scripts/study_extract_ops1.py) (the CARRY-1 research tables plus TN and UB bars, six-root rolls and the Fed operation tables before 2023; no buyback rows) |
+| SPK-1 | [study_extract_spk1.py](../scripts/study_extract_spk1.py) (the CARRY-1 extract plus the Board speech table and calendar rows before 2023) |
 | SUP-1 | [study_extract_sup1.py](../scripts/study_extract_sup1.py) (the CARRY-1 research tables plus monthly supply published before the holdout) · [Supply data report](../research/data_reports/sup1_supply.md) |
 | AUC-2 | [study_extract_auc2.py](../scripts/study_extract_auc2.py) (the CARRY-1 research tables plus UB bars, five-root rolls, the auction and FOMC calendars before 2023 and the desk cost at USD 3k DV01 only; refuses to overwrite a built extract) |
 | OPX-1 | [study_extract_opx1.py](../scripts/study_extract_opx1.py) (the CARRY-1 extract plus open interest by strike of ZN and ZF series expiring before 2023 from [build_option_oi.py](../scripts/build_option_oi.py), each series' own underlying bars, and the BLS, FOMC and auction calendars) |

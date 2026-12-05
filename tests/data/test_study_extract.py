@@ -39,6 +39,7 @@ from ustalpha.studies import (
     pre1,
     reb1,
     seas3,
+    spk1,
     stir1,
     sup1,
     tail1,
@@ -869,3 +870,123 @@ def test_opx1_extract_keeps_expiring_series_before_the_holdout(
         opx1.bars_1m("UB")
     with pytest.raises(FileExistsError, match="already exists"):
         build(carry, panel, norm, output)
+
+
+def _spk1_speech_rows() -> pd.DataFrame:
+    base = {
+        "kind": "speech",
+        "time_feed_et": "12:00",
+        "time_pdf": "12:00",
+        "tz_pdf": "EST",
+        "time_pdf_et": "12:00",
+        "time_et": "12:00",
+        "time_source": "pdf",
+        "time_flag": "agree",
+        "role": "Chair",
+        "speaker": "Chair A",
+        "title": "Outlook",
+        "venue": "At a club",
+        "url": "/newsevents/speech/a.htm",
+        "time_usable": "True",
+        "prerecorded": "False",
+        "listed_in_year_page": "True",
+        "in_blackout": "False",
+        "fomc_statement_day": "False",
+        "fomc_minutes_day": "False",
+        "blackout_meeting": "",
+        "note": "",
+    }
+    rows = [
+        {**base, "date": "2018-11-28", "ts_utc": "2018-11-28T17:00:00+00:00"},
+        {
+            **base,
+            "date": "2022-12-30",
+            "time_et": "",
+            "ts_utc": "",
+            "time_usable": "False",
+            "in_blackout": "True",
+            "blackout_meeting": "December 13-14",
+        },
+        {**base, "date": "2023-01-04", "ts_utc": "2023-01-04T17:00:00+00:00"},
+    ]
+    return pd.DataFrame(rows)
+
+
+def test_spk1_extract_cuts_speeches_at_the_holdout(tmp_path: Path) -> None:
+    build_extract = run_path(str(REPO_ROOT / "scripts" / "study_extract_spk1.py"))["build_extract"]
+    cut = "2023-01-01"
+    source = tmp_path / "carry1"
+    source.mkdir()
+    carry_manifest = {
+        "study": "CARRY-1",
+        "windows": {"holdout": [cut, "2026-11-20"]},
+        "span": ["2010-06-07", cut],
+        "roots": ["ZT", "ZF", "ZN", "ZB"],
+        "counts": {"bars_1m/ZN": 1},
+    }
+    (source / "MANIFEST.json").write_text(json.dumps(carry_manifest))
+    (source / "desk_cost.toml").touch()
+    speeches = tmp_path / "fed_board_speeches.csv"
+    speeches.write_text("# source: synthetic\n" + _spk1_speech_rows().to_csv(index=False))
+    calendar = tmp_path / "board_calendar.csv"
+    pd.DataFrame(
+        {
+            "date": ["2022-12-01", "2023-01-05"],
+            "time": ["10:00 a.m.", "1:00 p.m."],
+            "type": ["Speeches", "Testimony"],
+            "title": ["Speech - Chair A", "Testimony - Chair A"],
+            "description": ["", ""],
+            "location": ["", ""],
+        }
+    ).to_csv(calendar, index=False)
+    output = tmp_path / "spk1"
+
+    assert build_extract(source, speeches, calendar, output) == 2
+    table = pd.read_parquet(output / "speeches" / "fed_board.parquet")
+    assert table["date"].tolist() == ["2018-11-28", "2022-12-30"]
+    assert table["ts_utc"].iloc[0] == pd.Timestamp("2018-11-28T17:00:00Z")
+    assert pd.isna(table["ts_utc"].iloc[1])
+    assert table["time_usable"].tolist() == [True, False]
+    assert table["in_blackout"].tolist() == [False, True]
+    assert pd.read_parquet(output / "speeches" / "board_calendar.parquet")["date"].tolist() == [
+        "2022-12-01"
+    ]
+    manifest = json.loads((output / "MANIFEST.json").read_text())
+    windows = tomllib.loads((CONFIG_DIR / "holdouts.toml").read_text())["spk1"]
+    assert manifest["study"] == "SPK-1"
+    assert manifest["windows"] == windows
+    assert windows["holdout"][0] == cut
+    assert manifest["counts"] == {
+        "bars_1m/ZN": 1,
+        "speeches/fed_board": 2,
+        "speeches/board_calendar": 1,
+    }
+    assert (output / "desk_cost.toml").exists()
+    assert json.loads((source / "MANIFEST.json").read_text()) == carry_manifest
+
+    with pytest.raises(FileExistsError, match="extract already exists"):
+        build_extract(source, speeches, calendar, output)
+    bad = _spk1_speech_rows().assign(time_usable="True", ts_utc="")
+    speeches.write_text(bad.to_csv(index=False))
+    with pytest.raises(ValueError, match="time_usable"):
+        build_extract(source, speeches, calendar, tmp_path / "bad")
+    carry_manifest["span"][1] = "2026-11-21"
+    (source / "MANIFEST.json").write_text(json.dumps(carry_manifest))
+    with pytest.raises(ValueError, match="same exclusive cutoff"):
+        build_extract(source, speeches, calendar, tmp_path / "mismatched")
+
+
+def test_spk1_reads_its_speech_tables(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(_extract, "DATA_DIR", tmp_path)
+    assert spk1.ROOTS == carry1.ROOTS
+    assert spk1.study_dir() != carry1.study_dir()
+    folder = spk1.study_dir() / "speeches"
+    folder.mkdir(parents=True)
+    table = pd.DataFrame({"date": ["2018-11-28"], "ts_utc": [pd.Timestamp("2018-11-28T17:00:00Z")]})
+    table.to_parquet(folder / "fed_board.parquet", index=False)
+    cal = pd.DataFrame({"date": ["2018-11-28"], "time": ["12:00 p.m."]})
+    cal.to_parquet(folder / "board_calendar.parquet", index=False)
+    assert_frame_equal(spk1.speeches(), table)
+    assert_frame_equal(spk1.board_calendar(), cal)
+    with pytest.raises(ValueError, match="unknown root"):
+        spk1.bars_1m("UB")

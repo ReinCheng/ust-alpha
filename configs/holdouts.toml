@@ -344,3 +344,16 @@ holdout = ["2023-01-01", "2026-11-20"]       # L1: declared, not run; removed fr
 # (five-root tick-rule flow and ZF 10-minute returns, US hours 2023-01..2025-07); SEAS-2c's (UB and
 # ZB 18:00-00:00 every session); AUC-1b's (UB 10:00-13:55 on auction days 2024-08..2026-11); COMBO-1
 # replayed those component trades. No holdout run read a ZB 15:00 mark of 2023-2026.
+
+[spk1]
+declared = "2026-12-05"
+development = ["2010-06-07", "2018-12-31"]   # by speech date; inside Swanson and Jayawickrema's 1988-2019 sample
+validation = ["2019-01-01", "2022-12-31"]
+holdout = ["2023-01-01", "2026-11-20"]       # L1: declared, not run; speech rows and bars from 2023 removed
+# Family policy_communication.fed_board_speeches; footprint ZF/ZN (ZT, ZB) from the 15:00 mark of the
+# session before a Board speech or testimony outside the FOMC blackout to 210 minutes after its start.
+# Blackout days (which hold every FOMC-1 window) are excluded, so FOMC-1's holdout never read an SPK-1
+# window. SEAS-1's holdout read 11:00-11:30 and 14:30-15:00 and OFI-1's read ZF 10-minute returns
+# 2023-01..2025-07, both unconditional; EOM-1's read month-end 15:00 marks. The [gk112] 08:30 holdout
+# (2024-01..2025-07, 08:25-09:05 on release days) stays untouched: a holdout run drops any event that
+# reads a price inside that footprint. No speech-conditioned price statistic was ever computed.
