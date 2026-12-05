@@ -25,6 +25,7 @@ from ustalpha.studies import (
     inv1,
     oni1,
     pol1,
+    pre1,
     reb1,
     stir1,
     sup1,
@@ -190,6 +191,13 @@ def test_oni1_refuses_roots_without_flow() -> None:
     assert oni1.ROOTS == carry1.ROOTS
     with pytest.raises(ValueError, match="unknown root"):
         oni1.tickflow_1m("TN")
+
+
+def test_pre1_refuses_roots_without_seconds() -> None:
+    assert pre1.NAME == "pre1"
+    assert pre1.ROOTS == carry1.ROOTS
+    with pytest.raises(ValueError, match="unknown root"):
+        pre1.bars_1s("ZB")
 
 
 def test_pol1_has_its_own_extract() -> None:

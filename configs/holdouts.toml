@@ -253,3 +253,12 @@ holdout = ["2023-01-01", "2026-11-20"]       # L1: declared, not run; CARRY-1 al
 # Family order_flow.overnight_inventory_reversal; footprint ZN 18:30-03:00 ET and strip flow
 # 13:00-16:00 ET. OFI-1's holdout read strip flow and ZF 10-minute returns in US hours; SEAS-2c's
 # holdout read UB 18:00-00:00; SEAS-1's 14:30-15:00. No flow-conditioned overnight return computed.
+
+[pre1]
+declared = "2026-12-04"
+development = ["2010-06-07", "2018-12-31"]   # 10:00 release events; 2010-06..2014-03 inside Kurov et al.'s sample
+validation = ["2019-01-01", "2022-12-31"]
+holdout = ["2023-01-01", "2026-11-20"]       # L2 fast track: runs after four studies; CARRY-1 extract plus 09:25-10:35 bars
+# Family macro_events.release_1000_predrift; footprint ZN/ZF/ES 09:30-10:30 ET on 10:00 release days.
+# SEAS-2 read every clock hour to 2022 (unconditional); SEAS-1's holdout read 11:00-11:30 and
+# 14:30-15:00; AUC-1 read 09:45-16:30 on auction days. No 10:00-release-conditioned statistic.

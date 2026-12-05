@@ -51,6 +51,7 @@ tables. CRV-1 reads the SEAS-1 extract and REF-1 reads the SEAS-2 extract.
 | INTL-1 | [study_extract_intl1.py](../scripts/study_extract_intl1.py) (the CARRY-1 extract plus Bund, Gilt, JGB 10-year yields and GDP from [fetch_intl_yields.py](../scripts/fetch_intl_yields.py)) |
 | POL-1 | [study_extract_pol1.py](../scripts/study_extract_pol1.py) (the CARRY-1 extract plus policy uncertainty from [fetch_epu.py](../scripts/fetch_epu.py) and the VIX) |
 | ONI-1 | [study_extract_oni1.py](../scripts/study_extract_oni1.py) (the CARRY-1 extract plus OFI-1 tick-rule flow before 2023) |
+| PRE-1 | [study_extract_pre1.py](../scripts/study_extract_pre1.py) (the CARRY-1 extract plus 09:25-10:35 ET ZN/ZF 1-second and ES 1-minute bars, and the 10:00 calendar from [build_calendar_1000.py](../scripts/build_calendar_1000.py)) |
 | COI-1 | [study_extract_coi1.py](../scripts/study_extract_coi1.py) (CARRY-1 plus CFTC monthly OI, CME daily OI and commodity month-end marks) |
 | VVR-1 | [study_extract_vvr1.py](../scripts/study_extract_vvr1.py) (CARRY-1 plus same-contract equity futures closes and all-outright session volume) |
 | SUP-1 | [study_extract_sup1.py](../scripts/study_extract_sup1.py) (the CARRY-1 research tables plus monthly supply published before the holdout) · [Supply data report](../research/data_reports/sup1_supply.md) |
