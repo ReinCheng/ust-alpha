@@ -151,3 +151,16 @@ before any study; Claude and Codex study it alone from `research/briefs/signal_o
 FINAL, `decision.json`, trials, registry, page.
 
 ## Amendments
+
+### Amendment 1 (2026-12-05, after Claude's round-1 study, before Codex's; corrections of wording, no rule change)
+
+1. **Sign in definition 7 (typo).** The P&L of one unit long a future, in yield-bp terms, is
+   **+(price bps) / D**: a long gains when the price rises. The minus sign in section 1.7 was a
+   wording slip; definition 7's pair formula P&L = direction × (r_F − r_G) is meant with r = the
+   long leg's P&L in yield bp. Claude's study applied this reading.
+2. **Secondary 4 is not tradable at entry.** Par accepted is published after the operation closes,
+   so sizing by it uses information the entry (15:00 the session before) cannot have. Secondary 4
+   stays in the family (counted in Holm) but is labelled a diagnostic of size, not a candidate rule;
+   a tradable version would use the maximum amount in the published schedule (not in the extract).
+   The same holds for the USD 100 million filter of definition 1: it removes the Desk's announced
+   small-value test operations, which the schedule labelled in advance.
