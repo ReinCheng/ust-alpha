@@ -1,0 +1,54 @@
+{
+ "id": "PRE-1",
+ "stage": "in review",
+ "verdict": "rejected",
+ "use": "none",
+ "candidate_id": "PRE-1/H1/base",
+ "gate": "development: mean net per event <= 0, or NW t < 1.5, or the 2014-04..2018-12 half nets <= 0; validation: mean net <= 0 (development fails on t 0.47 and the post-2014 half -0.002 bp, validation -0.018 bp, in both Claude and Codex; Grok and Antigravity pending, fast track; holdout unspent)",
+ "cost_id": "desk-v1",
+ "decision_size_dv01_usd": 3000,
+ "metrics": [
+  {
+   "sample": "development",
+   "metric": "net_bp_per_event",
+   "value": 0.0237,
+   "unit": "bp",
+   "n_obs": 263,
+   "study": "claude",
+   "nw_t": 0.47
+  },
+  {
+   "sample": "development",
+   "metric": "net_bp_per_event",
+   "value": 0.0237,
+   "unit": "bp",
+   "n_obs": 263,
+   "study": "codex",
+   "nw_t": 0.47
+  },
+  {
+   "sample": "validation",
+   "metric": "net_bp_per_event",
+   "value": -0.0175,
+   "unit": "bp",
+   "n_obs": 136,
+   "study": "claude",
+   "nw_t": -0.15
+  },
+  {
+   "sample": "validation",
+   "metric": "net_bp_per_event",
+   "value": -0.0175,
+   "unit": "bp",
+   "n_obs": 136,
+   "study": "codex",
+   "nw_t": -0.15
+  }
+ ],
+ "evidence": [
+  "research/signals/PRE-1/review_r1.md",
+  "research/signals/PRE-1/claude/REPORT.md",
+  "research/signals/PRE-1/codex/REPORT.md"
+ ],
+ "date": "2026-12-05"
+}

@@ -1,0 +1,58 @@
+{
+ "id": "OPS-1",
+ "stage": "in study",
+ "verdict": "watch",
+ "use": "none",
+ "candidate_id": "OPS-1/H1/base",
+ "gate": "round 1: kill criteria 1-3 pass at desk-v1 in both Claude and Codex (development net per pair > 0 and NW t of the daily net >= 1.5; validation net > 0; H1 beats matched non-operation days in development, +0.207 bp, t 2.34); watch until the holdout: tick-v1 stress negative in both windows, validation t 1.18 without 2020-03-12..04-30 and about 0.3 without 2021, deflated Sharpe 0.58-0.80; L2 (Grok, Antigravity) and the buyback holdout ([ops1]) pending",
+ "cost_id": "desk-v1",
+ "decision_size_dv01_usd": 3000,
+ "metrics": [
+  {
+   "sample": "development",
+   "metric": "net_bp_per_pair",
+   "value": 0.185,
+   "unit": "bp",
+   "n_obs": 532,
+   "study": "claude",
+   "nw_t": 3.61,
+   "note": "NW t on the 515 days with a pair"
+  },
+  {
+   "sample": "development",
+   "metric": "net_bp_per_pair",
+   "value": 0.185,
+   "unit": "bp",
+   "n_obs": 532,
+   "study": "codex",
+   "nw_t": 3.65,
+   "note": "NW t on all 764 eligible operation days, flat days as zero"
+  },
+  {
+   "sample": "validation",
+   "metric": "net_bp_per_pair",
+   "value": 0.115,
+   "unit": "bp",
+   "n_obs": 452,
+   "study": "claude",
+   "nw_t": 1.76,
+   "note": "NW t on the 368 days with a pair"
+  },
+  {
+   "sample": "validation",
+   "metric": "net_bp_per_pair",
+   "value": 0.115,
+   "unit": "bp",
+   "n_obs": 452,
+   "study": "codex",
+   "nw_t": 1.67,
+   "note": "NW t on all 405 eligible operation days"
+  }
+ ],
+ "evidence": [
+  "research/signals/OPS-1/review_r1.md",
+  "research/signals/OPS-1/claude/REPORT.md",
+  "research/signals/OPS-1/codex/REPORT.md"
+ ],
+ "date": "2026-12-05"
+}
