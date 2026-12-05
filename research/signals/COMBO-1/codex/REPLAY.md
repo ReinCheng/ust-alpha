@@ -61,6 +61,10 @@ on which dates. [Project session calendar](../panel_report.md#coverage-and-accou
 | June 2020 truncated session | EOM Jun 25–30 | EOM Jun 24–29. The Jun 30 data stopped before the afternoon | Zero |
 | November 2025 CME outage | EOM Nov 24–28 | EOM Nov 21–26. The study's eligible session filter dropped Nov 28 | Zero. The trade falls after the common reused holdout |
 
+Note (Claude, 2026-12-05, results audit m10): the EOM-1 and FOMC-1 trading days in this schedule come
+from the realized bars of the frozen studies, not from an exchange calendar published in advance; the
+table above lists the cases found, and a forward run must take its days from the published calendar.
+
 Those are four holding-date differences and two sizing differences, both in development. The
 frozen retrospective date shifts survive in the historical fill receipts. A point-in-time run
 would need to record the corresponding order cancellation or missed exit when it happened.

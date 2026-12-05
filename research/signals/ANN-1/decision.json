@@ -1,11 +1,11 @@
-{"id": "ANN-1", "stage": "in review", "verdict": "rejected", "use": "none",
+{"id": "ANN-1", "stage": "in study", "verdict": "watch", "use": "none",
  "candidate_id": "ANN-1/H1/base",
- "gate": "development: mean net per event <= 0 or NW t < 1.5 (Claude t 1.30 rejects; Codex t 1.54 passes only by dropping two post-July-4 NFP events, ruled out by convention C1; Grok and Antigravity pending, fast track)",
+ "gate": "development: mean net per event <= 0 or NW t < 1.5; validation: mean net <= 0. Under the pre-registered drop rule (README Amendment 1, 2026-12-05: an event whose previous session has no 15:00 mark is dropped, here 2013-07-05 in development and 2019-07-05 in validation) both studies pass: development +0.519 bp, t 1.54 (by 0.04), validation +0.220. Round 1 passed; raised to L2 (kill criterion 3): Grok and Antigravity pending, holdout chosen before any holdout data are read. Corrected 2026-12-05 (results audit, finding M3); the round-1 ruling under convention C1 (Claude t 1.30, rejected) is withdrawn.",
  "cost_id": "desk-v1", "decision_size_dv01_usd": 3000,
  "metrics": [
-  {"sample": "development", "metric": "net_bp_per_event", "value": 0.442, "unit": "bp", "n_obs": 265, "study": "claude", "nw_t": 1.30},
+  {"sample": "development", "metric": "net_bp_per_event", "value": 0.519, "unit": "bp", "n_obs": 264, "study": "claude", "nw_t": 1.54, "note": "literal reading; with 2013-07-05 traded (convention C1): +0.442, t 1.30, 265 events"},
   {"sample": "development", "metric": "net_bp_per_event", "value": 0.519, "unit": "bp", "n_obs": 264, "study": "codex", "nw_t": 1.54},
-  {"sample": "validation", "metric": "net_bp_per_event", "value": 0.160, "unit": "bp", "n_obs": 163, "study": "claude", "nw_t": 0.30},
+  {"sample": "validation", "metric": "net_bp_per_event", "value": 0.220, "unit": "bp", "n_obs": 162, "study": "claude", "nw_t": 0.41, "note": "literal reading; with 2019-07-05 traded: +0.160, t 0.30, 163 events"},
   {"sample": "validation", "metric": "net_bp_per_event", "value": 0.220, "unit": "bp", "n_obs": 162, "study": "codex", "nw_t": 0.41}],
- "evidence": ["research/signals/ANN-1/review_r1.md", "research/signals/ANN-1/claude/REPORT.md", "research/signals/ANN-1/codex/REPORT.md"],
- "date": "2026-12-04"}
+ "evidence": ["research/signals/ANN-1/review_r1.md", "research/signals/ANN-1/README.md", "research/signals/ANN-1/claude/REPORT.md", "research/signals/ANN-1/codex/REPORT.md"],
+ "date": "2026-12-05"}

@@ -12,7 +12,7 @@ development and lost 15.3 bp in validation. Codex, Grok and Claude agree to the 
    trade for horizons 1-6 months (t 2.7-3.7), countercyclical, predicted by payroll growth and the
    futures rate; Diercks and Carl (FEDS Notes 2019): premium about −1 bp a month since 2000; Cieslak
    (RFS 2018): forecast errors largest in easings.
-2. Pre-registration (`README.md`, 8949d25) before any excess return was computed; windows by
+2. Pre-registration (`README.md`, c9a2802) before any excess return was computed; windows by
    contract month; the realized rate (calendar-day EFFR average) checked against the 68 exchange
    final settlements in the data (largest difference 0.05 bp).
 3. Round 1: Codex (`max`), Grok (`xhigh`, second launch after a 300-second step timeout), Claude.
@@ -56,3 +56,7 @@ better-founded STIR design.
 - **Grok**: SR3 settlement identity checked to 0.005 bp, concentration lines; identical numbers.
 - **Claude**: pre-registration, extract, EFFR settlement check, study.
 - **Gemini**: pending (quota).
+
+Correction 2026-12-05 (results audit, finding M8): the commit hashes above were replaced with
+the matching commits (same message and time) in the current history, after the 2026-12 history
+rewrite: 8949d25 → c9a2802.

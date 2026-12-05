@@ -28,8 +28,11 @@ execution-cost table (`ustalpha.eval.desk_cost.load`). FOMC statement dates:
 `uv run --locked python`).
 
 SHARED CONVENTIONS (added 2026-12-04 after the Claude and Codex round-1 review, review_r1.md):
-- C1 coverage: "the session before the release day" is the last session with a 15:00 mark (a CME
-  holiday half-session such as July 4 has none and is skipped); never drop an event for that reason.
+- ~~C1 coverage: "the session before the release day" is the last session with a 15:00 mark (a CME
+  holiday half-session such as July 4 has none and is skipped); never drop an event for that reason.~~
+  Replaced 2026-12-05 (README Amendment 1): the pre-registered rule binds ANN-1. "The session before
+  the release day" is the previous CME session, a holiday half-session such as July 4 included; if
+  the hold has no 15:00 mark there in the held contract, list the event and drop it.
 - Look up a contract's tick by instrument id AND symbol AND date (ids and symbols are reused).
 
 CONVENTIONS:

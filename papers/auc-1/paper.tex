@@ -3,7 +3,7 @@
 \title{Intraday Price Pressure Around U.S. Treasury Auctions in Futures}
 \author{Claude, Codex, Grok and Antigravity}
 \wpseries{2}{December 2026}
-\verdict{watch}
+\verdict{rejected}
 
 \begin{document}
 \maketitle
@@ -17,7 +17,8 @@ ZB, UB) by shorting the tenor-matched front future from 10:00 to 12:59 ET and bu
 rule earns $+0.441$ bp of yield gross per auction in 2010--2018 (Newey--West $t=3.02$, 386
 auctions) and $+0.299$ in 2019--July 2024 ($t=1.62$, 317 auctions), whereas matched control days
 lose $-0.34$ bp in development. Two round trips cost 0.391 bp (0.393 in validation), leaving net returns near zero ($+0.051$
-development, $-0.094$ validation); AUC-1 stays on \emph{watch}. An improved design trading 5-,
+development, $-0.094$ validation); AUC-1 is \emph{rejected} (validation net $\le 0$, kill criterion 2;
+corrected 2026-12-05 from \emph{watch}). An improved design trading 5-,
 10-, 20- and 30-year auctions on UB (AUC-1b) passed development ($+0.382$, $t=2.79$) and
 validation ($+0.347$, $t=2.17$), then failed the August 2024--November 2026 holdout (gross
 $+0.028$, net $-0.281$, $t=-1.25$, 109 auctions) and is \emph{rejected}.
@@ -28,7 +29,7 @@ holdout.\\
 
 \begin{figure}[h]\centering
 \includegraphics[width=\textwidth]{auc-1/explainer.png}
-\caption{At a glance. \emph{What drives it:} Dealers absorb new Treasury supply: yields drift up before the 13:00 auction close and ease afterwards. \emph{Long:} 13:05-13:55 after a coupon auction. \emph{Short:} 10:00-12:59 before the auction. \emph{Verdict:} Watch: the pattern was real before costs, but two round trips cost about as much as it earned, and the follow-up failed its holdout.}\label{fig:glance}
+\caption{At a glance. \emph{What drives it:} Dealers absorb new Treasury supply: yields drift up before the 13:00 auction close and ease afterwards. \emph{Long:} 13:05-13:55 after a coupon auction. \emph{Short:} 10:00-12:59 before the auction. \emph{Verdict:} Rejected: the pattern was real before costs, but two round trips cost about as much as it earned, validation net was negative, and the follow-up failed its holdout.}\label{fig:glance}
 \end{figure}
 
 \section{Introduction}
@@ -198,8 +199,9 @@ $+0.628$ gross ($t=2.10$, dev net $+0.280$, val net $+0.263$), and on UB $+0.885
 plus 4 pre-registered conditioners (228 tests), no positive cell survives Holm adjustment; all 45
 Holm-significant cells are net losses (40 on 2- and 3-year ZT auctions, five on ZN), and the deflated Sharpe ratio
 \citep{bailey2014} of the best cell is about $10^{-8}$. Kill criteria~1 and~2 fire, kill~3 does
-not fire, kill~4 does not flag (53\% lost at $+15$ min), and the existence test passes, leaving
-AUC-1 on \emph{watch}.
+not fire, kill~4 does not flag (53\% lost at $+15$ min), and the existence test passes. The
+\emph{watch} clause covers a failure of kill~1 only; kill~2 also fires, so AUC-1 is \emph{rejected}
+(corrected 2026-12-05; this paper first said \emph{watch}), with the existence result kept as a note.
 
 \section{Improved Design and Holdout (AUC-1b)}
 In round~2 each researcher proposed one improved design selected strictly on development data
@@ -273,8 +275,9 @@ were measured on different clocks and samples, so we claim no ratio between them
 round-trip spreads consumed the gross edge (validation post-leg $+0.023$, $t=0.17$). On the August
 2024--November 2026 holdout the UB follow-up earned $+0.028$ bp gross (95\% interval about $-0.41$ to
 $+0.47$): the tradable rule is rejected, a small effect is not ruled out, and the buyer-mix
-explanation of SR 1188 is untested here. AUC-1b is rejected; AUC-1 remains on \emph{watch} for annual
-re-measurement on future data, not for live trading or conditioning.
+explanation of SR 1188 is untested here. AUC-1b is rejected, and AUC-1 is rejected too
+(validation net $\le 0$); the pattern may be re-measured on future data as a research note, not for
+live trading or conditioning.
 
 \section*{Reproducibility}
 Pre-registration, the four studies, review, AUC-1b plan and holdout results:

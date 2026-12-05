@@ -1,7 +1,8 @@
 # Portfolio: combining signals
 
 !!! info "Status"
-    One signal is validated (FOMC-1) and three are on watch (EOM-1, OFI-1b, AUC-1); their combined
+    One signal is validated (FOMC-1) and two are on watch (EOM-1, OFI-1b; AUC-1 was corrected to
+    rejected on 2026-12-05); their combined
     holdout arithmetic is on the [Findings](../findings.md) page. This page describes the method fixed
     in advance (from the `ust-portfolio-optimizer` skill); the combined backtest (COMBO-1) appears
     here once it is run.

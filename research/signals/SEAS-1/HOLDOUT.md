@@ -51,3 +51,16 @@ development +0.069 bp a day (t 3.37), validation +0.048 (t 1.15), holdout −0.0
 −0.037, t −1.76). Unit-size rules (H1, the Codex pick, SEAS-1c, the placebo) are unchanged. The
 Amendment-2 gate was passed under both conventions, and the holdout verdict (reject) is the same.
 Item 7 above (desk views by size) is private.
+
+## Correction (2026-12-05, results audit, finding C1)
+
+The amendment above replaced the published figures of the single run after the run. Because the
+desk's per-unit cost rises with order size, charging a weight-2 order (USD 6k DV01) twice the cost
+of a USD 3k order under-charges it, and the rule's orders are then no longer priced as the decision
+rule above fixed before the run. The original single run of 2026-12-01 is the result of record:
+SEAS-1b development +0.065 bp a day (t 3.21), validation +0.044 (t 1.05), **holdout −0.037
+(t −1.76; −USD 111 a day)**, as in `research/trials.csv`; its output is restored as
+`holdout_seas1_run_of_record.json` (from commit a608849). `holdout_seas1.json` keeps the 2026-12-03
+restatement (−0.034, t −1.62), which is shown only as a labelled restatement; the run of record
+is reproduced by `holdout_seas1.py` as of commit a608849 (the current script gives the
+restatement). Verdict unchanged: rejected.

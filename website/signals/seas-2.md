@@ -27,8 +27,9 @@ yield a day, t −0.23) and loses in 2019-2022 (−0.227, t −3.30); an overnig
 in validation. Of the selected hours only the 18:00 reopen clears the same-direction screen before costs in both windows, and at the desk cost it is flat (−0.009 bp a day in development, +0.039 in validation).
 In a narrow second round, three independent researchers chose the same variant, long ZN from 18:00
 to 19:00 only after the price fell during the previous session's 15:00-17:00 window, and all three find development t of 1.41-1.50,
-below the pre-registered gate of 2.5. We reject SEAS-2, keep its holdout unused, and record the
-reopen reversal as a lead for a forward test only.
+below the pre-registered gate of 2.5. We reject SEAS-2 and record the reopen reversal as a lead for
+a forward test only. The 2023-2026 holdout was spent once by a separate exploratory follow-up
+(SEAS-2c, mined after validation), which failed it; later SEAS-2 rules can only be judged forward.
 </div>
 
 <p class="keywords"><b>Keywords:</b> intraday seasonality, Treasury futures, Globex reopen,
@@ -124,13 +125,16 @@ chosen after round 1 had shown validation results.
 
 ### 5.1 SEAS-2c, the evening long in the Ultra bond { #seas-2c }
 
-The reconciled trial ledger of the peer review surfaced one more rule: long the Ultra bond (UB) from
+SEAS-2c is a separate exploratory follow-up, not a SEAS-2 round-2 rule: its contract, window and
+sign were mined from the trial ledger after validation had been seen (labelled so on 2026-12-05,
+results audit). The reconciled trial ledger of the peer review surfaced one more rule: long the Ultra bond (UB) from
 the 18:00 reopen to midnight, every session. It earned +0.088 bp of yield a day at the desk cost in
 development (t 3.50) and +0.119 in validation (t 1.70), with the one-tick stress positive in both;
 it was chosen after validation had been seen, so it was fixed in Amendment 2 and sent to the unused
 SEAS-2 holdout once. In 2023-2026 it lost −0.050 bp a day (t −1.08, about −USD 151 a day), and its
-gross return was −0.003: the evening drift is gone. **SEAS-2c is rejected**, and the SEAS-2 holdout is
-now used.
+gross return was −0.003: the evening drift is gone. **SEAS-2c is rejected**, and the SEAS-2 family
+holdout is spent: no later SEAS-2 rule, including a Grok round-2 pick, can use it, and any such rule
+can only be judged on a forward window from 2027.
 
 ## 6 Conclusion
 
@@ -138,7 +142,8 @@ The registered fixed clock-hour book and the overnight-reversal rule in ZN do no
 trading them; this does not rule out every fixed-clock trade in Treasury futures. The most robust
 pattern, a partial reversal of late-session selling at the evening reopen, was found
 independently by three researchers but rests on weak development evidence and on a validation window
-already seen. SEAS-2 is rejected; its holdout was used once, for SEAS-2c, which failed it. The reopen reversal is
+already seen. SEAS-2 is rejected; its holdout was spent once, by the exploratory follow-up SEAS-2c,
+which failed it. The reopen reversal is
 carried as a lead for a new pre-registration tested forward from December 2026.
 
 ## Contributions and reproducibility

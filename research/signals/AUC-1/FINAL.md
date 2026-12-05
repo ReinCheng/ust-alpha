@@ -5,20 +5,28 @@ effect was real in futures through July 2024, so AUC-1 keeps the status `watch`.
 long-end design (AUC-1b) was run once on the untouched holdout and is rejected: after July 2024
 the auction-day pattern is gone.**
 
+Correction 2026-12-05 (results audit, finding M1): **AUC-1's verdict is `rejected`, not `watch`.**
+Kill criterion 2 (validation net ≤ 0 → reject, `README.md` section 6) fires at −0.094 bp (t −0.51),
+and the `watch` clause in the same section applies only when kill 1 fails and the existence test
+passes; it does not cover a failure of kill 2. The development existence result (gross +0.441 bp,
+t 3.02; placebo not triggered) stays as a note: the effect was there before costs in 2010-2018. Use:
+none. The annual re-measurement described below is kept as a research note, not a watch status.
+AUC-1b's result is unchanged. `decision.json` records the corrected verdict.
+
 ## How we got here
 
 1. Evidence: Fleming, Liu and Nguyen, FRBNY Staff Report 1188 (2026): on-the-run cash Treasury
    yields rise in the 180 minutes before the competitive close and fall in the 180 minutes after
    the results, 0.7-1.2 bp of yield over 1991-2024 (0.3-0.9 bp since 2015); absent on control days.
-2. Pre-registration (`README.md`, committed 8060f55) before any auction-day return was computed:
+2. Pre-registration (`README.md`, committed 98cc016) before any auction-day return was computed:
    tenor-to-future map, four prices per trade, costs, windows (development 2010-06..2018,
    validation 2019..2024-07, holdout 2024-08..2026-11 removed from the extract), kill criteria.
 3. Round 1: four independent studies (Codex `max`, Grok `xhigh`, Gemini Neon `xhigh`, Claude).
 4. Review (`review_r1.md`): seven shared conventions; dated amendments 1-6 in `README.md`.
 5. Round 2: each study re-ran with the conventions and proposed one improved design, chosen on
    development only, with a gate fixed in advance (development net t ≥ 2.5, validation net > 0).
-6. AUC-1b (`AUC-1b.md`, committed 610ebfc) chosen from the four; the holdout script committed
-   (91f47d1) before its single run; result committed as produced (be12fac).
+6. AUC-1b (`AUC-1b.md`, committed 0f43b8c) chosen from the four; the holdout script committed
+   (f80e8d1) before its single run; result committed as produced (5dbbf80).
 
 ## AUC-1, the pre-registered trade (identical across the four studies)
 
@@ -32,7 +40,8 @@ closing at 13:00 (5y ZF, 7y and 10y ZN, 20y ZB, 30y UB); yield-equivalent bp per
 
 All four studies agree to the third decimal. Kill 1 (development net t < 2) and kill 2
 (validation net ≤ 0) fire; the placebo does not (control days -0.33 bp, auction minus control
-+0.78, t 4.8); existence passes (development gross t 3.0) → `watch`. The development net comes
++0.78, t 4.8); existence passes (development gross t 3.0) → `watch` (corrected 2026-12-05 to
+`rejected`: the `watch` clause does not cover kill 2; see the correction above). The development net comes
 entirely from 22 FOMC-minutes days; the effect halves after 2014 (as SR 1188 reports for cash); the
 7-year shows nothing; 2y/3y on ZT lose 0.6 bp net, as the pre-registration predicted. Secondary
 family (224 cells + 4 conditioners): no positive cell survives Holm; deflated Sharpe of the best
@@ -94,3 +103,7 @@ not yet published), FOMC statement and minutes days, a reusable study-extract re
 ## Desk view (PROCESS.md step 6, added 2026-11-30)
 
 Re-priced at the desk's realized execution cost (parameters private). Results by order size and the P&L-maximising size were kept private until 2026-12-03, when the owner allowed them in public files; they are in `desk_view_auc1.json` and in Table 2b of the web page. Unlike the monthly and meeting trades, AUC-1 trades often and pays two round trips per auction, so cost bites as size grows: the development Sharpe falls from 0.85 at USD 1k to 0.64 at 10k DV01 per order, and validation from 0.56 to 0.35. On validation the P&L-maximising size by contract is ZF 11k (about USD 87k a year), ZB 10k (USD 11k) and UB 8k (USD 14k); ZN has no positive size.
+
+Correction 2026-12-05 (results audit, finding M8): the commit hashes above were replaced with
+the matching commits (same message and time) in the current history, after the 2026-12 history
+rewrite: 8060f55 → 98cc016, 610ebfc → 0f43b8c, 91f47d1 → f80e8d1, be12fac → 5dbbf80.

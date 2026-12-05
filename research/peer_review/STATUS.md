@@ -9,9 +9,9 @@ verdict changed.
 | Signal | Verdict | Independent checks | Paper | Referee |
 |---|---|---|---|---|
 | GK-112 | rejected (GK-112C exploratory watch) | 4 studies agree | WP1, revised | Codex (major revision) → revised |
-| AUC-1 | watch (AUC-1b rejected on holdout) | 4 studies; holdout | WP2, revised | Codex (major) → revised |
+| AUC-1 | rejected (corrected 2026-12-05 from watch: kill 2 fires; AUC-1b rejected on holdout) | 4 studies; holdout | WP2, revised | Codex (major) → revised |
 | EOM-1 | watch | 4 studies; round 2 by 3; holdout; quote replay | WP3, revised | Grok (minor) → revised |
-| FOMC-1 | H1 validated (passes the registered gate; interval −13 to +55), H2 rejected | **4 studies agree** (Antigravity blind) | WP4, revised | Codex (major) → revised |
+| FOMC-1 | H1 validated (passes the registered gate; interval −13 to +55), H2 rejected | **4 studies agree** (Antigravity blind to the other studies, but run 2026-12-02 after the holdout result was published; results audit m12) | WP4, revised | Codex (major) → revised |
 | ZQ-1 | rejected | **4 studies agree on H1** (Antigravity blind) | WP5, revised | Antigravity (minor) → revised |
 | SEAS-1 | rejected | **4 studies agree** (Antigravity blind: H1 +0.0091, t 0.42) | WP6, revised | Antigravity (minor) → revised |
 | CRV-1 | rejected | 4 studies; round 2 by 4; audit | WP7, revised; Figure 1 privacy leak fixed | Antigravity (major) → revised |

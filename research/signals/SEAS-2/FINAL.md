@@ -42,14 +42,24 @@ at 18:30, so the 18:00 rule has no trades before October 2011.
    researchers chose it independently), but it was chosen with validation already seen in round 1,
    and its development evidence is weak (t 1.4-1.5). It is recorded as a lead for a new
    pre-registration tested forward on data from December 2026, not as a result.
-3. Grok's round 2 is outstanding. If its declared pick passes the gate, SEAS-2 reopens for its holdout;
-   otherwise this decision stands.
+3. Grok's round 2 is outstanding. ~~If its declared pick passes the gate, SEAS-2 reopens for its
+   holdout; otherwise this decision stands.~~ Corrected 2026-12-05 (results audit, finding M2): the
+   SEAS-2 family holdout (2023-01-01..2026-11-20) is spent (see SEAS-2c below), so a Grok round 2
+   cannot reopen it; a Grok pick that passes the Amendment-1 gate can only be judged on a forward
+   window from 2027.
 
 ## Peer review
 Four independent round-1 studies and an audit; three independent round-2 studies that agree to
 about the third decimal. Holdout untouched. Paper: Working Paper 11 (`website/signals/seas-2.md`).
 
 ## SEAS-2c: the evening long in the Ultra bond, one holdout run (2026-12-03)
+
+Correction 2026-12-05 (results audit, finding M2): SEAS-2c is a **separate exploratory follow-up**,
+not a SEAS-2 result. Its contract (UB), window (18:00-00:00) and sign were mined from the trial
+ledger after validation had been seen, which Amendment 1 and `PROCESS.md` section 2 step 6 treat as
+a follow-up with its own registration. Its run spent the SEAS-2 family holdout: the same 2023-2026
+overnight footprint cannot be read again for any SEAS-2 or SEAS-2c rule, and later evidence for
+either can only come from a forward window from 2027. The run below is reported as it was produced.
 
 Found by the reconciled trial ledger of the peer review, fixed in README Amendment 2 before the run:
 long UB from the 18:00 reopen to 00:00 every session (development +0.088 bp a day, t 3.50;
@@ -67,4 +77,4 @@ validation +0.119, t 1.70; both chosen after validation was seen). Holdout 2023-
 
 Reported beside it: ZB 18:00-00:00 −0.033 (t −0.67); UB 18:30-00:30 +0.006 (t 0.13), stress
 −0.096. **Verdict: SEAS-2c rejected.** The evening drift in the long end that ran through 2010-2022
-is gone before costs in 2023-2026. The SEAS-2 holdout is now used.
+is gone before costs in 2023-2026. The SEAS-2 family holdout is now spent.

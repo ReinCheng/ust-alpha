@@ -8,6 +8,12 @@ it earned +21.2 price bps a meeting (+3.4 bp of yield), NW t 1.22, above the pre
 1.0. The evidence is thin and concentrated: one meeting (2023-12-13, the Fed's turn towards cuts)
 is worth +197 bps; without it the holdout mean is +15.3 (t 0.98); 2025 was flat and 2026 negative.
 
+Note 2026-12-05 (results audit, finding m13): `validated` here is the pre-registered gate t ≥ 1.0,
+which the power note set low because the effect is small. It is one of six holdout runs made in
+this project so far (AUC-1b, EOM-1, FOMC-1, SEAS-1b, OFI-1b, SEAS-2c), and with that many one-time
+tests a t of 1.22 is the kind of result one of them could reach by chance; read it as thin evidence
+for a drift, not as a tested trading edge.
+
 ## How we got here
 
 1. Evidence: Hillenbrand, "The Fed and the Secular Decline in Interest Rates", RFS 2025 (almost
@@ -15,7 +21,7 @@ is worth +197 bps; without it the holdout mean is +15.3 (t 0.98); 2025 was flat 
    Hofmann, Li and Wu, BIS WP 1252 (about 97% of the US 10-year decline, 1989-2023); FRBSF WP
    2025-30 (statement and press-conference surprises; their correlation turned negative after the
    2022 liftoff). Event times from the San Francisco Fed's USMPD (times only).
-2. Pre-registration (`README.md`, a9bc22d) before any FOMC-day return was computed; holdout
+2. Pre-registration (`README.md`, cfd2dbf) before any FOMC-day return was computed; holdout
    2023-01..2026-10 removed from the extract; power written down (the published effect gives t
    about 1.3 on 69 meetings, so the development bar was t ≥ 1.0).
 3. Round 1: Codex (`max`), Grok (`xhigh`) and Claude; Gemini's quota was exhausted (on the owner's
@@ -23,8 +29,8 @@ is worth +197 bps; without it the holdout mean is +15.3 (t 0.98); 2025 was flat 
 4. Review (`review_r1.md`): conventions C1-C6 (placebo anchor, trend definition, H2 reporting,
    one-sided Holm, concentration lines, month-end overlap on earned days); amendments 1-4.
 5. Round 2: Codex, Grok and Claude; refinements proposed; merged refinement fixed in `HOLDOUT.md`.
-6. Holdout plan and script committed (89eade9) before the run; the script first reproduced the
-   development numbers from the main data store; result committed as produced (c8f6143).
+6. Holdout plan and script committed (e8c8517) before the run; the script first reproduced the
+   development numbers from the main data store; result committed as produced (9eb5efd).
 
 ## H1 results (ZN, long 15:00 T-2 to 15:00 T+1)
 
@@ -90,3 +96,7 @@ Re-priced at the desk's realized execution cost (parameters private). Results by
 - **Claude**: pre-registration, extract, event-time calendar, the H-F3 momentum placebo, review,
   holdout.
 - **Gemini**: pending (quota); will run and check the study in one pass.
+
+Correction 2026-12-05 (results audit, finding M8): the commit hashes above were replaced with
+the matching commits (same message and time) in the current history, after the 2026-12 history
+rewrite: a9bc22d → cfd2dbf, 89eade9 → e8c8517, c8f6143 → 9eb5efd.

@@ -1,0 +1,11 @@
+{"id": "AUC-1", "stage": "closed", "verdict": "rejected", "use": "none",
+ "candidate_id": "AUC-1/H1/base",
+ "gate": "kill criterion 2 (validation: mean net per auction <= 0 -> reject) fires at -0.094 bp (t -0.51); the watch clause of README section 6 covers a failure of kill 1 only, so it does not apply. Kill 1 also fires (development net t 0.35 < 2.0). Note, not a verdict: the development existence test passes (gross +0.441 bp, t 3.02; placebo kill 3 not triggered). AUC-1b, the round-2 design, was rejected on its one holdout run (net -0.281, t -1.25). Corrected 2026-12-05 (results audit, finding M1); previously watch.",
+ "cost_id": "tick-v1", "decision_size_dv01_usd": 3000,
+ "metrics": [
+  {"sample": "development", "metric": "net_bp_per_auction", "value": 0.051, "unit": "bp", "n_obs": 386, "nw_t": 0.35},
+  {"sample": "development", "metric": "gross_bp_per_auction", "value": 0.441, "unit": "bp", "n_obs": 386, "nw_t": 3.02, "note": "existence test, reported as a note"},
+  {"sample": "validation", "metric": "net_bp_per_auction", "value": -0.094, "unit": "bp", "n_obs": 317, "nw_t": -0.51},
+  {"sample": "holdout", "metric": "net_bp_per_auction", "value": -0.281, "unit": "bp", "n_obs": 109, "nw_t": -1.25, "candidate_id": "AUC-1/AUC1b/gemini", "note": "AUC-1b, the round-2 design; gross +0.028 (t 0.12), auction minus control -0.167"}],
+ "evidence": ["research/signals/AUC-1/FINAL.md", "research/signals/AUC-1/README.md", "research/signals/AUC-1/review_r1.md", "research/signals/AUC-1/holdout_auc1b.json"],
+ "date": "2026-12-05"}

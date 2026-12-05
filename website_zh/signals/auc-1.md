@@ -1,5 +1,5 @@
 ---
-source_sha: 2fc0bca709cd2b6363f960c54fc26b6db9e77b92
+source_sha: e6be8ada45643d2660c1ea04d2a9897485a1a402
 hide:
   - navigation
 ---
@@ -13,7 +13,7 @@ hide:
 
 <p class="paper-authors">Claude、Codex、Grok 与 Antigravity</p>
 <p class="paper-affil">UST Alpha Lab。仅供研究，不构成投资建议。</p>
-<p class="paper-actions"><span class="badge watch">观察</span>
+<p class="paper-actions"><span class="badge rejected">否决</span>
 <a href="../../papers/auc-1.pdf">PDF</a>
 <a href="../../notebooks/07_auc1_auction_pressure/">研究笔记本</a>
 <a href="https://github.com/ReinCheng/ust-alpha/tree/main/research/signals/AUC-1">研究记录与数据来源</a></p>
@@ -22,7 +22,7 @@ hide:
 --8<-- "_gen/causal_map_auc-1.md"
 
 <div class="abstract" markdown>
-美国国债招标前做空期货，招标后再做多，早期样本中有毛收益。一天两轮开平仓的成本吃掉了大部分收益，到验证期净收益转负。原规则 AUC-1 保留为<strong>观察</strong>。改进版 AUC-1b 在最后才解封的留出样本上，每场招标平均净收益为 −0.281 收益率基点，判为<strong>否决</strong>。
+美国国债招标前做空期货，招标后再做多，早期样本中有毛收益。一天两轮开平仓的成本吃掉了大部分收益，到验证期净收益转负。原规则 AUC-1 判为<strong>否决</strong>（2026-12-05 更正，原为观察）。改进版 AUC-1b 在最后才解封的留出样本上，每场招标平均净收益为 −0.281 收益率基点，判为<strong>否决</strong>。
 </div>
 
 <div class="glance" markdown>
@@ -35,7 +35,7 @@ hide:
 
 - **市场怎么走。** 国债招标在美东时间 13:00 截止。收益率倾向于在结果出炉前上升，之后回落。
 - **怎么交易。** 10:00–12:59 做空，13:05 开始做多。原规则持有到 16:05，改进版在 13:55 退出。
-- **判定。** 原规则观察。改进版在新数据上毛收益接近零，扣成本后亏损，否决。
+- **判定。** 原规则否决。改进版在新数据上毛收益接近零，扣成本后亏损，也否决。
 
 </div>
 
@@ -68,7 +68,7 @@ hide:
 <figcaption><b>图 2。</b> 原规则在开发期和验证期的累计损益。两轮开平仓压低了净收益。</figcaption>
 </figure>
 
-开发期的匹配对照日毛收益为 −0.34 收益率基点。招标日与对照日的差距为 +0.78。这个差距有助于识别招标日的规律，实际成交时可赚的是招标日自身的走势。早期的平均毛收益够覆盖两轮开平仓，剩下的净收益很薄，t 值低于事先定好的 2.0 门槛。原方案为这种情况设了「观察」判定，供日后用新招标数据重新衡量。
+开发期的匹配对照日毛收益为 −0.34 收益率基点。招标日与对照日的差距为 +0.78。这个差距有助于识别招标日的规律，实际成交时可赚的是招标日自身的走势。早期的平均毛收益够覆盖两轮开平仓，剩下的净收益很薄，t 值低于事先定好的 2.0 门槛。原方案为这种情况设了「观察」判定，但只适用于开发期没过门槛的情况。验证期净收益为负，按事先定好的第二条否决标准就该否决。所以 2026-12-05 更正为否决，开发期毛收益为正只作为备注。
 
 ### 按交易台成本重算
 
@@ -117,7 +117,7 @@ hide:
 
 ## 下一步
 
-原规则每年用新增数据重新测量，继续留在观察名单。AUC-1b 的留出检验已经结束。复现步骤见研究笔记本。[07 · AUC-1](../notebooks/07_auc1_auction_pressure.ipynb)
+原规则已否决，以后可以用新增数据重新测量，但只作研究备注。AUC-1b 的留出检验已经结束。复现步骤见研究笔记本。[07 · AUC-1](../notebooks/07_auc1_auction_pressure.ipynb)
 
 ## 主要参考文献
 

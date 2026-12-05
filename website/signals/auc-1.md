@@ -12,7 +12,7 @@ hide:
 
 <p class="paper-authors">Claude, Codex, Grok and Antigravity</p>
 <p class="paper-affil">UST Alpha Lab. Research only, not investment advice.</p>
-<p class="paper-actions"><span class="badge watch">watch</span>
+<p class="paper-actions"><span class="badge rejected">rejected</span>
 <a href="../../papers/auc-1.pdf">PDF</a>
 <a href="../../notebooks/07_auc1_auction_pressure/">Notebook</a>
 <a href="https://github.com/ReinCheng/ust-alpha/tree/main/research/signals/AUC-1">Studies and data trail</a></p>
@@ -29,7 +29,8 @@ ZB, UB) by shorting the tenor-matched front future from 10:00 to 12:59 ET and bu
 rule earns +0.441 bp of yield gross per auction in 2010–2018 (Newey-West t = 3.02, 386 auctions)
 and +0.299 in 2019–July 2024 (t = 1.62, 317 auctions), whereas matched control days lose −0.34 bp in development.
 Two round trips cost 0.391 bp in development (0.393 in validation), leaving net returns near zero (+0.051 development, −0.094
-validation); AUC-1 stays on *watch*. An improved design trading 5-, 10-, 20- and 30-year auctions
+validation); AUC-1 is *rejected* (validation net ≤ 0, kill criterion 2; corrected 2026-12-05 from
+*watch*). An improved design trading 5-, 10-, 20- and 30-year auctions
 on UB (AUC-1b) passed development (+0.382, t = 2.79) and validation (+0.347, t = 2.17), then
 failed the August 2024–November 2026 holdout (gross +0.028, net −0.281, t = −1.25, 109 auctions)
 and is *rejected*.
@@ -49,7 +50,7 @@ pressure, pre-registration, holdout. <b>JEL:</b> G12, G14, E43.</p>
 - **What drives it.** Dealers absorb new Treasury supply: yields drift up before the 13:00 auction close and ease afterwards.
 - **Long:** 13:05-13:55 after a coupon auction.
 - **Short:** 10:00-12:59 before the auction.
-- **Verdict.** Watch: the pattern was real before costs, but two round trips cost about as much as it earned, and the follow-up failed its holdout.
+- **Verdict.** Rejected: the pattern was real before costs, but two round trips cost about as much as it earned, validation net was negative, and the follow-up failed its holdout.
 
 </div>
 
@@ -246,7 +247,13 @@ Prado 2014) of the best cell is approximately $1\times 10^{-8}$.
 | 2 | Validation net ≤ 0 | **fires**: −0.094, t = −0.51 |
 | 3 | Control days ≥ half of gross with t ≥ 2 | does not fire: control days −0.34 |
 | 4 | Post-leg entry at +15 min loses > 75% | no flag: 53% lost in development (validation: +0.023 to −0.068) |
-| — | Existence: development gross > 0, t ≥ 2 | passes → status *watch* |
+| — | Existence: development gross > 0, t ≥ 2 | passes (a note; the *watch* clause covers kill 1 only, and kill 2 fires) |
+
+*Correction 2026-12-05 (results audit, finding M1).* This page first gave AUC-1 the status *watch*
+because the existence test passes. The pre-registered *watch* clause applies only when criterion 1
+fires and the existence test passes; criterion 2 (validation net ≤ 0) also fires, and it is a
+rejection on its own. AUC-1 is therefore *rejected*; the development existence result stays as a
+note. AUC-1b is unchanged.
 
 ## 6 Improved Design and Holdout (AUC-1b) { #auc-1b-the-improved-design-and-the-holdout }
 
@@ -325,8 +332,9 @@ Even in sample, two round-trip spreads consumed the gross edge of the pre-regist
 (validation post-leg +0.023 bp, t 0.17). On the August 2024–November 2026 holdout the UB follow-up
 earned +0.028 bp gross (95% interval about −0.41 to +0.47), which rejects the tradable rule but does
 not rule out a small effect; the change in buyer mix described by SR 1188 is a plausible explanation
-that we did not test. AUC-1b is rejected; AUC-1 remains on *watch* for annual re-measurement on
-future data, not for live trading or conditioning.
+that we did not test. AUC-1b is rejected, and AUC-1 is rejected too (validation net ≤ 0); the
+auction-day pattern may still be re-measured on future data as a research note, not for live
+trading or conditioning.
 
 ## Contributions and reproducibility
 

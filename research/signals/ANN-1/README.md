@@ -121,3 +121,19 @@ alone from `research/briefs/signal_ann1_study.md`; review; FINAL, `decision.json
 page.
 
 ## Amendments
+
+### Amendment 1 (2026-12-05, after round 1; results audit, finding M3): the registered drop rule binds
+
+Section 1 item 1 says each hold is entered "at its 15:00 mark of the previous session" and that "an
+event without both marks in that contract is listed and dropped". Convention C1 of `PROCESS.md`
+section 2b (a session without a 15:00 mark is skipped, never a reason to drop an event) entered the
+ANN-1 brief in commit bf41bbc, after both round-1 results had been seen, and the round-1 review used
+it to decide between the two studies. A rule adopted after the results cannot decide this study
+(`PROCESS.md`: a study keeps the rules frozen in its own pre-registration). **The pre-registered text
+binds ANN-1:** the previous session of a release day is the previous CME session, a holiday
+half-session included; if it has no 15:00 mark the event is listed and dropped. In round 1 this
+drops two NFP events: 2013-07-05 (development) and 2019-07-05 (validation), each after the July 4
+half-session. Codex's round-1 study already followed this reading; Claude's results are re-scored
+under it in the review addendum (`review_r1.md`). Grok and Antigravity study it under this reading
+(the brief is changed accordingly). C1 continues to apply to studies whose pre-registration adopts
+it.

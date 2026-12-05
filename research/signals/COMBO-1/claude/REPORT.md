@@ -56,8 +56,13 @@ charged at the real order size. Desk net per session at USD 3k DV01 of risk:
 |---|---:|---:|---:|
 | Fixed weight (inverse vol) | USD 214, Sharpe 1.74 | USD 136, Sharpe 1.19 | USD 235, Sharpe 1.52 |
 | **Cap book** | **USD 597, Sharpe 1.31** | **USD 455, Sharpe 1.05** | **USD 778, Sharpe 1.41** |
-| Cap book, OFI-1b one minute late | USD 543, Sharpe 1.19 | USD 473, Sharpe 1.09 | USD 700, Sharpe 1.26 |
+| ~~Cap book, OFI-1b one minute late~~ (superseded, see note) | ~~USD 543, Sharpe 1.19~~ | ~~USD 473, Sharpe 1.09~~ | ~~USD 700, Sharpe 1.26~~ |
 | Sum book (every trade at 3k; breaks the cap) | USD 718, Sharpe 1.41 | USD 611, Sharpe 1.23 | USD 1,006, Sharpe 1.59 |
+
+Superseded 2026-12-05 (results audit, finding M6): the delay row above shifted OFI-1b by its average
+delay effect. Codex's trade-level replay (`../codex/REPLAY.md`), which re-prices every delayed fill,
+gives validation USD 447 on time and USD 423 one minute late (−24; Sharpe 1.06 → 1.00 with 15:00
+marks), development 645 → 597 and the reused holdout 806 → 720: the delay lowers P&L in every window.
 
 The sum book holds more than USD 3k on 291 of 2,142 development sessions (97 of 871 in
 validation, 68 of 643 in the holdout). The cap book keeps 997 of 1,438 OFI-1b trades in
@@ -75,8 +80,10 @@ reused holdouts, Sharpe 1.1-1.5, with up to 51.7k DV01 open at once.
 1. Using the idle budget triples the money at the same risk limit: USD 455 a session on
    validation against 136, at a slightly lower Sharpe (1.05 against 1.19), because the calendar
    trades now carry most of the risk.
-2. The one-minute delay costs OFI-1b little inside the book (it lowers development and holdout, and
-   raises validation); the book does not depend on OFI-1b's first minute.
+2. ~~The one-minute delay costs OFI-1b little inside the book (it lowers development and holdout, and
+   raises validation); the book does not depend on OFI-1b's first minute.~~ Superseded by
+   `../codex/REPLAY.md` (results audit M6): the delay lowers the book in all three windows
+   (validation 447 → 423 a session).
 3. **The USD target is reachable in size, not in risk-adjusted terms.** About USD 3.8k a session
    on validation is there if the desk runs these rules at their P&L-maximising sizes, but that is
    about 50k DV01 of risk and Sharpe about 1.1: the owner's target asks for USD 3k on USD 3k DV01

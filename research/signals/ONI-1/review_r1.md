@@ -16,7 +16,7 @@ The studies agree to the third decimal on every headline, including the 387 and 
 
 ## What it teaches
 
-- **The first round-1 pass of the fast track.** After an extreme one-sided afternoon in the Treasury futures strip, fading it in ZN from 18:30 to 03:00 earns +0.16 bp a trade in development and +0.21 in validation at the desk cost (about USD 100 a session at USD 3k DV01).
+- **The first round-1 pass of the fast track.** After an extreme one-sided afternoon in the Treasury futures strip, fading it in ZN from 18:30 to 03:00 earns +0.16 bp a trade in development and +0.21 in validation at the desk cost (about USD 100 a session at USD 3k DV01). Caveat (results audit m8, 2026-12-05): `desk-v1` is fitted mostly on US-hours fills, and the 18:30 and 03:00 orders are overnight; at `tick-v1` the development edge is −0.009 bp, so the USD figure is an upper bound.
 - **It is thin.** At one tick per round trip the development edge is gone (−0.009 bp), so kill criterion 3 caps the verdict at `watch`; leaving 2018 out drops the development t to 1.33; overnight costs are not in the desk model.
 - **The long side carries it** (after selling: +0.28 bp a trade, t 2.87 in development), as Boyarchenko, Larsen and Whelan find in equities; part of the long/short gap is the unconditional overnight drift.
 - **Flow is not clearly better than price.** In validation the same rule on the afternoon price move earned more (+0.77 bp a trade, t 2.43; H1 minus it t −1.33). The price version is a benchmark, not a test; it is noted for round 2 and COMBO-1.

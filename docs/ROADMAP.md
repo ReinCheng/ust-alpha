@@ -7,7 +7,8 @@ owner's decision and action.
 
 ## Where things stand (2026-12-04)
 
-- One rule validated (FOMC-1 H1, thinly), three on watch (EOM-1, OFI-1b, AUC-1), the rest rejected:
+- One rule validated (FOMC-1 H1, thinly), two on watch (EOM-1, OFI-1b), the rest rejected (AUC-1
+  corrected from watch to rejected by the 2026-12-05 results audit):
   [Findings](https://reincheng.github.io/ust-alpha/findings/).
 - In study: STIR-1, ATT-1, REB-1, VOL-1, CARRY-1, XMOM-1 and COMBO-1
   ([in_study.toml](../research/signals/in_study.toml)).

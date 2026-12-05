@@ -126,3 +126,11 @@ then Grok and Antigravity; review; one improvement round (at most ten variants d
 scoring); one holdout run by Claude; FINAL, `decision.json`, trials, registry, page.
 
 ## Amendments
+
+### Note (2026-12-05, results audit m14; no rule change): power with the scored sample
+
+Section 2's note and section 4 expected about 335 development weeks. Both round-1 studies scored 240
+(Claude) and 239 (Codex) development weeks (review_r1.md): the signal's 104-week warm-up and the
+data start leave about 4.6 years, not 6.5. With t ≈ s × √4.6, t ≥ 1.5 needs an annual Sharpe of
+about 0.70, not 0.59, so the test can find the published effect only if it has decayed by less than
+about 40% (against the 0.52-0.76 swap-fly range, only at its top). The original text stays above.

@@ -23,6 +23,10 @@ as a positive USD loss.
 | 24,000 | 2,943.48 | 1.018 | 1,339,753 | 2,683.87 | 0.928 | 1,394,175 |
 | 52,000 | 3,730.05 | 1.175 | 1,461,426 | 3,400.04 | 1.071 | 1,532,491 |
 
+Note 2026-12-05 (Claude, results audit m16): the Sharpe is not monotone in the limit (1.059, 1.012,
+0.945, 1.018, 1.175); the summary "size adds dollars, not Sharpe" means that no limit lifts the
+Sharpe clearly above 1, not that it falls or stays flat with size.
+
 ![Validation net USD per session and annualized Sharpe at the five declared gross DV01 limits, with desk and stressed costs](sized_frontier.png)
 
 ## Sizing and accounting

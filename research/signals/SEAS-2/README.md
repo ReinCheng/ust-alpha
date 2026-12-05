@@ -148,3 +148,12 @@ stress net > 0 → `validated`; otherwise `watch` (overnight fills may cost more
 which is fitted mostly on US hours). Reported beside it, not decisive: ZB 18:00-00:00, UB
 18:30-00:30, by year, and the 2025-2026 sub-period. The holdout is run once, by Claude, with
 `research/signals/SEAS-2/holdout_seas2c.py`, committed before the run.
+
+## Correction (2026-12-05, results audit, finding M2)
+
+Amendment 2 registered SEAS-2c after validation had been seen, with a contract and window that
+Amendment 1 did not allow and that were mined from the trial ledger. It is therefore labelled a
+separate exploratory follow-up (SEAS-2c), not a SEAS-2 round-2 rule. Its single run spent the SEAS-2
+family holdout (2023-01-01..2026-11-20, overnight footprint). Any later SEAS-2 or SEAS-2c rule,
+including a Grok round-2 pick, can be judged only on a forward window from 2027. Amendment 2's text
+stays as written.

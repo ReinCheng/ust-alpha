@@ -21,13 +21,20 @@ identical gross).
 | **Holdout 2023-01 to 2025-07** | 643 | 0.54 | **+0.031 (0.84)** | **+93** | 0.56 | −0.003 (−0.10) | −0.075 |
 
 Holdout by year: 2023 +0.001, 2024 +0.076, 2025 +0.006 bp a day; the largest day (2024-08-02, the
-yen carry unwind) is a quarter of the total (mean without it +0.018). Gross per trade +0.097 bp, of
+yen carry unwind) is 42% of the total (8.41 of 19.88 bp; mean without it +0.018). Gross per trade +0.097 bp, of
 which +0.036 in the first minute and +0.061 after it.
+
+Correction 2026-12-05 (results audit, finding C2): this paragraph said the largest day was "a
+quarter" of the holdout total; it is 42% (8.41 / 19.88 bp), as the website page already stated.
 
 **Why `watch`, not `validated`:** the holdout is positive (the pre-registered rule says `watch` for
 net > 0 with t < 1.5), but three facts make it fragile: a one-minute delay removes it, the one-tick
 stress loses in every window, and most of the holdout gain is one year and one day. It works only
 with fills at the desk's real cost, close to the signal, in a market-wide liquidity shock.
+
+Caveat 2026-12-05 (results audit, finding m9): decision clocks start at 08:35, minutes after the
+08:30 releases, where `PROCESS.md` section 3 treats `desk-v1` as a floor; the share of trades in
+post-release minutes and a higher-cost view were not quantified.
 
 **What it is worth:** about USD 40-170 a day on USD 3k DV01, Sharpe 0.3-1.4, nearly uncorrelated by
 construction with the calendar sleeves (it trades on liquidity shocks, not dates). It is a candidate

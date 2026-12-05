@@ -1,7 +1,7 @@
 # One-figure explainer (drawn by scripts/build_causal_maps.py; schema in src/ustalpha/causal_map.py).
 # Every number comes from the files in `sources`.
 id = "AUC-1"
-verdict = "watch"
+verdict = "rejected"
 title = "Treasury auction price pressure"
 title_zh = "国债拍卖的价格压力"
 subtitle = "Do dealers' auction hedges move Treasury futures by enough to trade?"
@@ -62,10 +62,10 @@ basis = "data"
 broken = true
 
 [[stage]]
-title = "Result: about zero after costs"
-title_zh = "结果：扣成本后约为零"
-evidence = "The UB follow-up (AUC-1b) failed its holdout, t −1.25"
-evidence_zh = "后续的 UB 版本（AUC-1b）在留出样本上失败，t 值 −1.25"
+title = "Result: rejected (validation negative)"
+title_zh = "结果：否决（验证期为负）"
+evidence = "Kill criterion 2 fired: validation net −0.094 bp (t −0.51); the UB follow-up (AUC-1b) failed its holdout, t −1.25"
+evidence_zh = "否决条件 2 触发：验证期扣成本后 −0.094 基点（t −0.51）；后续的 UB 版本（AUC-1b）在留出样本上失败，t 值 −1.25"
 
 [stage.chart]
 labels = ["Dev", "Val", "1b\nholdout"]

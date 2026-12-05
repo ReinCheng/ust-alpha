@@ -145,7 +145,8 @@ The order can change when a study teaches something new; every change is dated h
   H1 = the paper's monthly 6-month sign rule; the impulse rule is secondary 6) pre-registered and
   started; ANN-1 next.
 - 2026-12-04 (later): TSM-1, HLW-1, ANN-1 round 1 by Claude and Codex: all rejected (ANN-1 at t 1.30,
-  after reconciling a holiday-session difference). Shared mark conventions moved to `PROCESS.md`
+  after reconciling a holiday-session difference; corrected 2026-12-05, results audit M3: under the
+  pre-registered drop rule, README Amendment 1, ANN-1 passes round 1 at t 1.54 and goes to L2). Shared mark conventions moved to `PROCESS.md`
   section 2b. A scout proposed candidates 20-24 (`QUEUE_proposal_2026-12-04.md`): FLY-1 (L2,
   curvature value and carry), INTL-1, TAIL-1, INV-1, CYCLE-1 (L1). FLY-1 pre-registered and started;
   INV-1 next (data held), then INTL-1 and CYCLE-1 (small free downloads), TAIL-1 (ES option panel).

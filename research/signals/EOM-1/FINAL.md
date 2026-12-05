@@ -13,15 +13,15 @@ holdout is positive.
    1990-2018 coupon Treasuries earn their whole term premium in the last days of the month;
    10-year futures +0.17% over the last 3 days; mechanism: index rebalancing (insurers and other
    benchmarked investors buy on rebalancing dates).
-2. Pre-registration (`README.md`, committed 9810f46) before any month-end return was computed;
+2. Pre-registration (`README.md`, committed eaf9b54) before any month-end return was computed;
    holdout 2022-07..2026-10 removed from the extract.
 3. Round 1: four independent studies (Codex `max`, Grok `xhigh`, Gemini Neon `xhigh`, Claude).
 4. Review (`review_r1.md`): all four found that the contract rule cannot price the
    first-notice months; amendments 1-6 fix the calendar, the contract rule and the statistics.
 5. Round 2: Codex, Grok and Claude (Gemini's quota was exhausted; on the owner's instruction the
    study went ahead and Gemini will re-run and check everything later in one pass).
-6. Holdout plan (`HOLDOUT.md`, 5492f7f) and script (ad9ba3d) committed before the run; the
-   script first reproduced the development result from the main data store; result e2bccb3.
+6. Holdout plan (`HOLDOUT.md`, 59f1f29) and script (60403ff) committed before the run; the
+   script first reproduced the development result from the main data store; result b86a3b1.
 
 ## Primary result (ZN, long from 15:00 on E-3 to 15:00 on E)
 
@@ -76,3 +76,7 @@ price bps (+1.41 bp of yield) per month, t 1.22.
 ## Desk view (PROCESS.md step 6, added 2026-11-30)
 
 Re-priced at the desk's realized execution cost (parameters private). Results by order size and the P&L-maximising size were kept private until 2026-12-03, when the owner allowed them in public files; they are in `desk_view_eom1.json` and in Table 2b of the web page. Size barely matters for a trade this large per month: from USD 1k to 20.5k DV01 per order the ZN development Sharpe moves only from 1.35 to 1.32. The P&L-maximising size sits at the largest order the cost model was fitted on (ZN 20.5k, ZF 11k DV01 per order), where the expected P&L is about USD 705k a year for ZN on development and USD 267k on the holdout (ZF: USD 418k and 207k). The unconstrained optimum is far larger, so capacity is set by liquidity, not by cost.
+
+Correction 2026-12-05 (results audit, finding M8): the commit hashes above were replaced with
+the matching commits (same message and time) in the current history, after the 2026-12 history
+rewrite: 9810f46 → eaf9b54, 5492f7f → 59f1f29, ad9ba3d → 60403ff, e2bccb3 → b86a3b1.

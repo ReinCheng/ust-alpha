@@ -27,7 +27,7 @@ and published whether it worked or not.
 
 ## Findings
 
-One rule validated, four on watch, the rest rejected. Most published Treasury effects are real
+One rule validated, two on watch plus one exploratory watch label, the rest rejected. Most published Treasury effects are real
 before costs and gone after them; the survivors are slow, calendar-driven sleeves, and breadth
 across uncorrelated signals is the route to the desk's target. [Read the synthesis](findings.md).
 

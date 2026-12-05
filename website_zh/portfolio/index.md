@@ -1,11 +1,11 @@
 ---
-source_sha: b30d235c9877cb45a6bcb0b6371271fd2bc32921
+source_sha: e50f4356ecf612d06a6a6645ff94be6137b342ed
 ---
 
 # 组合：把信号合在一起
 
 !!! info "当前状态"
-    一个信号已验证（FOMC-1），三个处于观察（EOM-1、OFI-1b、AUC-1）；它们合在一起能到多少，见[研究发现](../findings.md)。本页介绍事先定好的组合方法（来自 `ust-portfolio-optimizer` 技能）；组合回测（COMBO-1）完成后会放在这里。
+    一个信号已验证（FOMC-1），两个处于观察（EOM-1、OFI-1b；AUC-1 已于 2026-12-05 更正为否决）；它们合在一起能到多少，见[研究发现](../findings.md)。本页介绍事先定好的组合方法（来自 `ust-portfolio-optimizer` 技能）；组合回测（COMBO-1）完成后会放在这里。
 
 ## 从信号到头寸
 

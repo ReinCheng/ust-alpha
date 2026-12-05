@@ -82,6 +82,11 @@ waiting for Grok and Antigravity.
 - If a rule passes development and validation in either study, round 2 may go ahead with Claude and
   Codex, but the holdout waits until Grok and Antigravity have reported (L2 needs four studies).
 - Nothing else changes: pre-registration, extracts, intake, review, trials and holdout rules stand.
+- **Order of registration and dispatch** (added 2026-12-05 after the results audit, finding M7): the
+  pre-registration commit is pushed before any study is dispatched, and the dispatch time is logged
+  in `runs/<key>_r1.log`. For CRV-1, XA-1, REB-1, VOL-1, SEAS-2, CARRY-1 and ANN-1 the README came
+  3-14 minutes before the first results commit and no dispatch time was logged: their order of
+  registration and study is not auditable from git (recorded, not changed).
 
 ## 2b. Shared conventions for daily-mark studies (from the TSM-1, HLW-1 and ANN-1 reviews)
 

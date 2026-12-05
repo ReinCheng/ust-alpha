@@ -1,7 +1,9 @@
 # GK-112 · Final aggregation (Claude, 2026-11-30)
 
 **Decision: GK-112 (fade the first minute after 08:30 releases) is rejected.**
-**GK-112C (ride the first minute) is not taken to the holdout; status `watch`.**
+**GK-112C (ride the first minute) is not taken to the holdout; status `watch`.** (Note 2026-12-05,
+results audit m11: GK-112C is an exploratory follow-up that never passed a registered gate; its
+`watch` is an exploratory label, not a verdict under a pre-registered rule.)
 The holdout (2024-01-01..2025-07-31) remains untouched.
 
 ## How we got here
