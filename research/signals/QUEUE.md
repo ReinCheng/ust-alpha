@@ -155,3 +155,12 @@ The order can change when a study teaches something new; every change is dated h
   panel); COI-1 and VVR-1 pre-registered (Codex building both extracts; CFTC open-interest history
   fetched); POL-1 pre-registered (published abstract confirms the sign: short-maturity premia fall
   and long-maturity premia rise with policy uncertainty) and its round 1 started. SUP-1 next.
+- 2026-12-04 (night): POL-1 round 1 rejected by Claude and Codex. SUP-1 pre-registered (MSPD and
+  SOMA fetched, supply table built and reconciled to the NY Fed's SOMA totals) and COI-1, VVR-1, SUP-1
+  round 1 started. TAIL-1 Amendment 1: the archive holds no European ES options and the American
+  serials end in 2016, so the window is 8-100 days with a single-expiry rule (panel being rebuilt).
+  A third scout proposed candidates 30-34 (`QUEUE_proposal_2026-12-05.md`): PRE-1 (drift before
+  10:00 releases), OPX-1 (option-expiry pinning), OPS-1 (Fed purchase operations), ONI-1 (overnight
+  reversal of afternoon flow imbalance), GAM-1 (option gamma). ONI-1 pre-registered and started (held
+  data); PRE-1 next (needs a 10:00 release calendar), then OPX-1 with GAM-1 (one option open-interest
+  panel), then OPS-1.
