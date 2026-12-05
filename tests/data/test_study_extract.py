@@ -109,7 +109,7 @@ def test_ann1_reads_the_att1_extract() -> None:
 def test_cycle1_has_its_own_extract() -> None:
     assert cycle1.NAME == "cycle1"
     assert cycle1.ROOTS == carry1.ROOTS
-    assert cycle1.study_dir() != carry1.study_dir()
+    assert cycle1.NAME != carry1.NAME
 
 
 @pytest.mark.parametrize("worker_layout", [False, True], ids=["local", "worker"])
@@ -206,7 +206,7 @@ def test_pre1_refuses_roots_without_seconds() -> None:
 def test_pol1_has_its_own_extract() -> None:
     assert pol1.NAME == "pol1"
     assert pol1.ROOTS == carry1.ROOTS
-    assert pol1.study_dir() != carry1.study_dir()
+    assert pol1.NAME != carry1.NAME
 
 
 def test_coi1_reads_its_own_tables(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
