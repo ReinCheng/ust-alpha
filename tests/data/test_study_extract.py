@@ -8,14 +8,17 @@ from types import ModuleType
 import pandas as pd
 import pytest
 from pandas.testing import assert_frame_equal
+from scripts.study_extract_auc2 import build as build_auc2
 from scripts.study_extract_tail1 import build as build_tail1
 
 from ustalpha.config import CONFIG_DIR, REPO_ROOT
+from ustalpha.eval import desk_cost
 from ustalpha.studies import (
     _extract,
     ann1,
     att1,
     auc1,
+    auc2,
     carry1,
     coi1,
     cycle1,
@@ -225,6 +228,107 @@ def test_ops1_reads_operations_and_six_roots(
     assert_frame_equal(ops1.bars_1m("UB"), bars)
     with pytest.raises(ValueError, match="unknown root"):
         ops1.bars_1m("ES")
+
+
+def test_auc2_extract_cuts_the_holdout_and_keeps_only_the_3k_cost(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    win = tomllib.loads((CONFIG_DIR / "holdouts.toml").read_text())["auc2"]
+    carry = tmp_path / "carry1"
+    (carry / "bars_1m" / "root=ZN").mkdir(parents=True)
+    manifest = {
+        "study": "CARRY-1",
+        "span": ["2010-06-07", "2023-01-01"],
+        "counts": {"bars_1m/ZN": 1},
+    }
+    (carry / "MANIFEST.json").write_text(json.dumps(manifest))
+    zn = pd.DataFrame({"ts": pd.to_datetime(["2022-12-30 19:59"], utc=True), "is_front": [True]})
+    zn.to_parquet(carry / "bars_1m" / "root=ZN" / "part.parquet", index=False)
+    pd.DataFrame({"root": ["ZN"]}).to_parquet(carry / "rolls.parquet", index=False)
+    full = (
+        '[instruments.ultra]\nroot = "UB"\ncost1 = -0.04\ncost2 = -0.001\n'
+        "dv01_min_k = 1.0\ndv01_max_k = 50.0\n"
+        '[instruments.tens]\nroot = "ZN"\ncost1 = -0.03\ncost2 = 0.002\n'
+        "dv01_min_k = 1.0\ndv01_max_k = 50.0\n"
+    )
+    (carry / "desk_cost.toml").write_text(full)
+    rolls = tmp_path / "rolls_volume.parquet"
+    pd.DataFrame(
+        {
+            "root": ["UB", "UB", "ES"],
+            "session_date": pd.to_datetime(["2022-12-30", "2023-01-03", "2022-12-30"]),
+            "front_id": [11.0, 11.0, 99.0],
+            "second_id": [12.0, 12.0, 98.0],
+        }
+    ).to_parquet(rolls, index=False)
+    part = tmp_path / "norm" / "ohlcv-1m" / "root=UB" / "year=2022" / "part.parquet"
+    part.parent.mkdir(parents=True)
+    ub = pd.DataFrame(
+        {
+            "ts_event": pd.to_datetime(
+                ["2022-12-30 19:59", "2022-12-30 19:59", "2022-12-30 19:59", "2023-01-03 19:59"],
+                utc=True,
+            ),
+            "instrument_id": pd.array([11, 12, 13, 11], dtype="uint32"),
+            "open": [1.0] * 4,
+            "high": [1.0] * 4,
+            "low": [1.0] * 4,
+            "close": [1.0] * 4,
+            "volume": pd.array([1] * 4, dtype="uint64"),
+            "symbol": ["UBH3", "UBM3", "UBU3", "UBH3"],
+            "session_date": [date(2022, 12, 30)] * 3 + [date(2023, 1, 3)],
+        }
+    )
+    ub.to_parquet(part, index=False)
+    calendars = tmp_path / "calendars"
+    calendars.mkdir()
+    pd.DataFrame(
+        {"auction_date": ["2022-12-12", "2023-01-12"], "offering_amt": ["18000000000", ""]}
+    ).to_csv(calendars / "treasury_auctions_notes_bonds.csv", index=False)
+    pd.DataFrame({"date": ["2022-12-14", "2023-02-01"], "kind": ["statement"] * 2}).to_csv(
+        calendars / "fomc_dates.csv", index=False
+    )
+    output = tmp_path / "studies" / "auc2"
+
+    counts = build_auc2(carry, tmp_path / "norm", rolls, calendars, output, win=win)
+    assert counts["bars_1m/UB"] == 2
+    assert counts["rolls"] == 1
+    assert counts["calendars/treasury_auctions_notes_bonds"] == 1
+    assert counts["bars_1m/ZN"] == 1
+    monkeypatch.setattr(_extract, "DATA_DIR", tmp_path)
+    assert auc2.study_dir() == output
+    assert set(carry1.ROOTS) < set(auc2.ROOTS)
+    bars = auc2.bars_1m("UB")
+    assert bars["instrument_id"].tolist() == [11, 12]
+    assert bars["is_front"].tolist() == [True, False]
+    assert_frame_equal(auc2.bars_1m("ZN"), zn)
+    assert auc2.rolls()["root"].tolist() == ["UB"]
+    assert auc2.auctions().to_dict("list") == {
+        "auction_date": ["2022-12-12"],
+        "offering_amt": ["18000000000"],
+    }
+    assert auc2.fomc_dates()["date"].tolist() == ["2022-12-14"]
+    assert auc2.manifest()["windows"]["holdout"][0] == "2023-01-01"
+    cut = desk_cost.load(output / "desk_cost.toml")
+    for root, model in desk_cost.parse(full).items():
+        assert cut[model.root or root].order_cost_bp(3.0) == pytest.approx(model.order_cost_bp(3.0))
+    assert cut["UB"].dv01_max_k == 3.0
+    assert "-0.001" not in (output / "desk_cost.toml").read_text()
+    with pytest.raises(ValueError, match="fitted range"):
+        cut["UB"].order_cost_bp(5.0)
+    with pytest.raises(ValueError, match="unknown root"):
+        auc2.bars_1m("TN")
+    with pytest.raises(FileExistsError, match="frozen"):
+        build_auc2(carry, tmp_path / "norm", rolls, calendars, output, win=win)
+    with pytest.raises(ValueError, match="holdout"):
+        build_auc2(
+            carry,
+            tmp_path / "norm",
+            rolls,
+            calendars,
+            tmp_path / "x",
+            win=win | {"holdout": ["2022-12-01", "2026-11-20"]},
+        )
 
 
 def test_pol1_has_its_own_extract() -> None:

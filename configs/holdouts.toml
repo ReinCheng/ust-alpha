@@ -282,3 +282,20 @@ holdout = ["2024-05-01", "2026-11-20"]       # L1: declared, not run; Treasury b
 # before an operation to its window close. 2023-01..2024-04 is a gap (QT, no operations of size).
 # AUC-1b's holdout read UB on auction days 2024-08..2026-11; SEAS-1's holdout read 14:30-15:00 marks
 # of 2023-2026. No operation- or buyback-conditioned statistic was ever computed.
+
+[auc2]
+declared = "2026-12-05"
+development = ["2010-06-07", "2018-12-31"]   # by auction date; 30-year auctions only (no 20-year before 2020-05)
+validation = ["2019-01-01", "2022-12-31"]    # 30- and 20-year auctions
+holdout = ["2023-01-01", "2026-11-20"]       # L2 fast track: one run after four studies; removed from the extract
+forward = ["2026-12-01", "2027-11-30"]       # new auctions only: the one fully clean confirmation
+# Family supply.long_end_auction_concession (alias neighbour of AUC-1's event_supply.auction_pressure);
+# footprint: the DV01-neutral long-end-minus-ZN spread (UB for 30-year, ZB for 20-year auctions) on
+# 15:00 marks from session T-5 to auction day T, outside month-end and FOMC windows.
+# Prior exposure: AUC-1 read ZF/ZN/ZB/UB 09:45-16:30 on every auction day to 2024-07 (outright);
+# AUC-1b's holdout chose and ran an auction-supply rule on UB 10:00-13:55 on every 5-30-year
+# auction day 2024-08..2026-11, so the auction-day session of the 25 kept 30-year holdout events of
+# 2024-08..2026-11 is mechanism-exposed (ZB on 20-year days and the ZN hedge were not read). Sessions
+# T-5..T-1 were never read conditioned on an auction; SEAS-1, SEAS-2c and COMBO-1 holdouts read some
+# 2023-2026 UB 15:00 and evening prices unconditionally. Holdout pass needs H1 net > 0 AND secondary
+# 6 (T-5 to T-1, never read) net > 0.
