@@ -12,6 +12,7 @@ from ustalpha.studies import (
     att1,
     auc1,
     carry1,
+    coi1,
     cycle1,
     fly1,
     fomc1,
@@ -24,6 +25,7 @@ from ustalpha.studies import (
     stir1,
     tsm1,
     vol1,
+    vvr1,
     xmom1,
     zq1,
 )
@@ -105,6 +107,37 @@ def test_pol1_has_its_own_extract() -> None:
     assert pol1.NAME == "pol1"
     assert pol1.ROOTS == carry1.ROOTS
     assert pol1.study_dir() != carry1.study_dir()
+
+
+def test_coi1_reads_its_own_tables(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(_extract, "DATA_DIR", tmp_path)
+    assert coi1.ROOTS == carry1.ROOTS
+    assert coi1.study_dir() != carry1.study_dir()
+    for table, read in (
+        ("cot/monthly_oi", coi1.monthly_oi),
+        ("cme/daily_oi", coi1.daily_oi),
+        ("cme/month_end_marks", coi1.month_end_marks),
+    ):
+        path = coi1.study_dir() / f"{table}.parquet"
+        path.parent.mkdir(parents=True, exist_ok=True)
+        frame = pd.DataFrame({"root": ["CL"], "ts": [pd.Timestamp("2022-12-30T20:00:00Z")]})
+        frame.to_parquet(path, index=False)
+        assert_frame_equal(read(), frame)
+
+
+def test_vvr1_reads_its_own_equity_root(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(_extract, "DATA_DIR", tmp_path)
+    assert vvr1.ROOTS == carry1.ROOTS
+    assert vvr1.study_dir() != carry1.study_dir()
+    path = vvr1.study_dir() / "equity" / "daily.parquet"
+    path.parent.mkdir(parents=True)
+    frame = pd.DataFrame({"root": ["RTY", "ES"], "session_date": [date(2022, 12, 30)] * 2})
+    frame.to_parquet(path, index=False)
+    assert_frame_equal(vvr1.equity_daily("RTY"), frame.iloc[:1])
+    with pytest.raises(ValueError, match="has no sessions"):
+        vvr1.equity_daily("MES")
+    with pytest.raises(ValueError, match="unknown root"):
+        vvr1.equity_daily("ZN")
 
 
 def test_intl1_refuses_unknown_series() -> None:

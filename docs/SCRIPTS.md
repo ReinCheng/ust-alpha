@@ -49,6 +49,8 @@ tables. CRV-1 reads the SEAS-1 extract and REF-1 reads the SEAS-2 extract.
 | CYCLE-1 | [study_extract_cycle1.py](../scripts/study_extract_cycle1.py) (the CARRY-1 extract plus core CPI) |
 | INTL-1 | [study_extract_intl1.py](../scripts/study_extract_intl1.py) (the CARRY-1 extract plus Bund, Gilt, JGB 10-year yields and GDP from [fetch_intl_yields.py](../scripts/fetch_intl_yields.py)) |
 | POL-1 | [study_extract_pol1.py](../scripts/study_extract_pol1.py) (the CARRY-1 extract plus policy uncertainty from [fetch_epu.py](../scripts/fetch_epu.py) and the VIX) |
+| COI-1 | [study_extract_coi1.py](../scripts/study_extract_coi1.py) (CARRY-1 plus CFTC monthly OI, CME daily OI and commodity month-end marks) |
+| VVR-1 | [study_extract_vvr1.py](../scripts/study_extract_vvr1.py) (CARRY-1 plus same-contract equity futures closes and all-outright session volume) |
 
 ## Ideas, notebooks and website
 
