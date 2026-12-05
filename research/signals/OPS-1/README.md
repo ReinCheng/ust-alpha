@@ -164,3 +164,20 @@ FINAL, `decision.json`, trials, registry, page.
    a tradable version would use the maximum amount in the published schedule (not in the extract).
    The same holds for the USD 100 million filter of definition 1: it removes the Desk's announced
    small-value test operations, which the schedule labelled in advance.
+
+### Amendment 2 (2026-12-05, after both round-1 studies, before the L2 studies; readings fixed, no rule change)
+
+From the round-1 review (`review_r1.md`), so that the Grok and Antigravity studies read the text the
+same way:
+
+1. **Daily series.** The NW t of section 3 is computed on every eligible operation day of the
+   window, a day with no tradable pair counting as zero (Codex's reading: 764 development and 405
+   validation days). The decision metric, net per pair, is unchanged.
+2. **Secondary 4 normaliser.** Size is par accepted divided by the median par accepted of earlier
+   operations covering the same future (at least 10 earlier operations; otherwise the pair is not in
+   S4). S4 stays a diagnostic (Amendment 1).
+3. **08:59 mark.** The overnight / intraday split uses the close of the bar starting 08:59 New York,
+   falling back to the last bar starting 08:45-08:58; a pair with neither is left out of the split
+   only (not out of H1).
+4. **Additional reports (not gates).** H1 without the 18 front-switch pairs, and H1 without
+   2020-03-12..2020-04-30.

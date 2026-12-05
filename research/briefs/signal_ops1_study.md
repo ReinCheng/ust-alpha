@@ -69,3 +69,5 @@ they explain a result.
 
 STANDARDS: `CONTRIBUTING.md` and `AGENTS.md` bind. If a number looks too good, find the bug before
 reporting it. Finish with `make format && make check` passing; delete scratch files you do not deliver.
+
+AMENDMENT 2 (2026-12-05) of the pre-registration binds: daily series includes every eligible operation day (no pair = 0); S4 normaliser = median par accepted of at least 10 earlier operations on the same future; 08:59 mark with an 08:45-08:58 fallback; also report H1 without the 18 front-switch pairs and without 2020-03-12..04-30.
