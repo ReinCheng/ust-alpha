@@ -772,7 +772,10 @@ def read_quotes(con: Any, base: Path, iid: int, a: pd.Timestamp, b: pd.Timestamp
         [iid, a, b],
     ).df()
     ok = ((q["flags"].astype(int) & BAD_QUOTE_FLAGS) == 0) & (q["ask"] > q["bid"]) & (q["bid"] > 0)
-    return q.loc[ok, ["ts_recv", "bid", "ask"]].reset_index(drop=True)
+    out = q.loc[ok, ["ts_recv", "bid", "ask"]].reset_index(drop=True)
+    # ts_recv comes back tz-naive (UTC); trade clocks are tz-aware: fix 2026-12-06
+    out["ts_recv"] = pd.to_datetime(out["ts_recv"], utc=True)
+    return out
 
 
 def quote_replay(p: Pipe, w: str, data: Path) -> dict[str, Any]:

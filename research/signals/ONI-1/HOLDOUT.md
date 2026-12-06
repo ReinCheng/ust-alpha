@@ -230,3 +230,16 @@ is written.
 - Claim created (UTC): _ ; result written (UTC): _
 - SHA-256: `HOLDOUT.md` _ ; `holdout_oni1.py` _
 - Verdict / use: _
+
+## 10a. Run log (orchestrator, 2026-12-06)
+
+- 14:39 New York: stage 1 committed (13239b6): 172 signals, no stop rule.
+- 14:39 the full run created `HOLDOUT_CLAIM.json` and loaded prices, then crashed in the quote
+  replay (a line reported beside, section 4), the last item of stage 2: DuckDB returns the 1-second
+  quotes' `ts_recv` without a time zone and the trade clocks are UTC, so a comparison raised
+  `TypeError`. The decision is computed before the replay, but nothing was written or printed: no
+  `HOLDOUT_RESULT.json`, no report, no number was seen. The claim is kept as
+  `HOLDOUT_CLAIM_crash1.json`.
+- Fix: `read_quotes` converts `ts_recv` to UTC (one line; no rule, window, cost or gate changed).
+  The run is then executed once more from the same commit plus this fix; its result is the result
+  of record.
