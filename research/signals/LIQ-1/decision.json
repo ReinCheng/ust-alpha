@@ -1,0 +1,106 @@
+{
+ "id": "LIQ-1",
+ "stage": "in review",
+ "verdict": "rejected",
+ "use": "none",
+ "candidate_id": "LIQ-1/H1/vix-ratio",
+ "gate": "development: mean Delta <= 0 or NW t < 1.5, or SR(S) <= SR(U); validation: mean Delta <= 0 (H1 fails kill 1 at t 1.41, 85% of development Delta from 2018, and kill 3 at -0.0045 bp a session; Claude and Codex identical trade by trade; H2 OFI-1b exposed, reported only; Grok and Antigravity pending, fast track; LIQ-1 holdout rows to be dropped from ONI-1's holdout run, proposed ONI-1 Amendment 2)",
+ "cost_id": "desk-v1",
+ "decision_size_dv01_usd": 3000,
+ "metrics": [
+  {
+   "sample": "development",
+   "metric": "h1_delta_bp_per_session",
+   "value": 0.00805,
+   "unit": "bp",
+   "n_obs": 1944,
+   "study": "codex",
+   "nw_t": 1.41,
+   "note": "387 trades; Delta = S / w_bar - U; USD 24 a session at 3k"
+  },
+  {
+   "sample": "development",
+   "metric": "h1_delta_bp_per_session",
+   "value": 0.008,
+   "unit": "bp",
+   "n_obs": 1944,
+   "study": "claude",
+   "nw_t": 1.41,
+   "note": "without 2018: +0.0014 (t 0.25)"
+  },
+  {
+   "sample": "validation",
+   "metric": "h1_delta_bp_per_session",
+   "value": -0.00451,
+   "unit": "bp",
+   "n_obs": 1033,
+   "study": "codex",
+   "nw_t": -0.71,
+   "note": "173 trades"
+  },
+  {
+   "sample": "validation",
+   "metric": "h1_delta_bp_per_session",
+   "value": -0.0045,
+   "unit": "bp",
+   "n_obs": 1033,
+   "study": "claude",
+   "nw_t": -0.71,
+   "note": "2020-04-06 is 110% of the total"
+  },
+  {
+   "sample": "development",
+   "metric": "h1_delta_sharpe_annual",
+   "value": 0.072,
+   "unit": "Sharpe",
+   "n_obs": 1944,
+   "study": "codex",
+   "note": "SR 0.783 -> 0.855; 90% interval [-0.104, +0.247]"
+  },
+  {
+   "sample": "validation",
+   "metric": "h1_delta_sharpe_annual",
+   "value": -0.193,
+   "unit": "Sharpe",
+   "n_obs": 1033,
+   "study": "codex",
+   "note": "SR 0.839 -> 0.646; 90% interval [-0.405, +0.072]"
+  },
+  {
+   "sample": "development",
+   "metric": "h1_unscaled_net_bp_per_trade",
+   "value": 0.164,
+   "unit": "bp",
+   "n_obs": 387,
+   "study": "codex",
+   "nw_t": 2.18,
+   "note": "reproduction gate, ONI-1 H1 equal size"
+  },
+  {
+   "sample": "development",
+   "metric": "h2_delta_bp_per_session",
+   "value": 0.0052,
+   "unit": "bp",
+   "n_obs": 2142,
+   "study": "codex",
+   "nw_t": 1.08,
+   "note": "OFI-1b, exposed, reported only"
+  },
+  {
+   "sample": "validation",
+   "metric": "h2_delta_bp_per_session",
+   "value": 0.007,
+   "unit": "bp",
+   "n_obs": 1001,
+   "study": "codex",
+   "nw_t": 1.1,
+   "note": "OFI-1b, exposed, reported only"
+  }
+ ],
+ "evidence": [
+  "research/signals/LIQ-1/review_r1.md",
+  "research/signals/LIQ-1/claude/REPORT.md",
+  "research/signals/LIQ-1/codex/REPORT.md"
+ ],
+ "date": "2026-12-06"
+}

@@ -132,3 +132,10 @@ the previous VIX close relative to its trailing 252-day median. Its holdout stat
 in ONI-1's single holdout run, from the same trades, and reported beside ONI-1's; ONI-1's own
 verdict is decided by its own rules only. The holdout script must list the LIQ-1 rows before it is
 run. Nothing else in this pre-registration changes.
+
+### Amendment 2 (2026-12-06, after LIQ-1 was rejected in round 1, before the holdout; no rule change)
+
+LIQ-1 was rejected by both round-1 studies (`research/signals/LIQ-1/review_r1.md`). As its
+pre-registration (section 2) says, its rows in ONI-1's holdout run are reported as post-rejection
+results only; they decide nothing for LIQ-1 or ONI-1. Because ONI-1's holdout trades and the VIX are
+public, LIQ-1 can afterwards be confirmed only on its forward window.
