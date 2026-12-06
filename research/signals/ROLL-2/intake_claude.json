@@ -1,0 +1,25 @@
+{
+  "signal": "ROLL-2",
+  "agent": "claude",
+  "source_commit": "e2fba19d1d34209e6962061416cfc4c2efa2bf61",
+  "files": {
+    "REPORT.md": "f86d8c224060b4c3d3ef6a6b9881a917a9795d705b16e2d490cd3a34b728d2a1",
+    "results.json": "3c5fa79b21bafbd1c6a284d22379e12b94c38b882871964302587f8e80adb635",
+    "rolls.csv": "7a60ad7f822d02f28b3a526d2daa17084d9f844f0edd52bd61efe3c6bb81f8ca",
+    "study.py": "2e16b4efe114bf2db2247396a9df57a68690e84ac55485bcb39f3dda44361c73",
+    "trials.jsonl": "b5d14347e8d37a0e40716e7fce5c1160318358102bf7156705b44bb91437330d"
+  },
+  "redactions": [
+    {
+      "file": "rolls.csv",
+      "removed_columns": [
+        "entry_level",
+        "exit_level",
+        "cost_bp"
+      ],
+      "reason": "per-roll spread and front-month price levels (vendor data) and per-roll cost (reveals the entry price); P&L in bp kept",
+      "date": "2026-12-06"
+    }
+  ],
+  "privacy_check": "2026-12-06, Claude: rolls.csv, results.json, REPORT.md, study.py and trials.jsonl read for per-row prices (spread levels, outright marks, settlements, open interest), per-row stress or desk columns and desk-table parameters; none found, nothing removed, SHA-256 above unchanged. Per-row spread-v1 cost and gross/net in bp kept (they imply the front's entry mark; AUC-1 precedent; flagged in review_r1.md)"
+}
