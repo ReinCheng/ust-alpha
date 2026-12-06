@@ -413,3 +413,25 @@ forward = ["2026-12-01", "2027-11-30"]       # new data only: the one fully clea
 # trade was ever computed. The VIX file was read after the rule was fixed, only to count states
 # (research/signals/LIQ-1/README.md section 2). The 2025-12..2026-11 OFI-1F calibration year lies inside
 # the holdout and is removed from the extract; 2026-11-21..2026-11-30 is a buffer.
+
+[sep1]
+declared = "2026-12-05"
+development = ["2012-01-01", "2018-12-31"]   # by SEP release (statement) date; 29 releases with dots (2012-01-25..2018-12-19): 29 H1 holds, 28 DOT-1 (H2) decisions (2012-04 too short)
+validation = ["2019-01-01", "2022-09-30"]    # 14 releases (2019-03-20..2022-09-21; no SEP in 2020-03); every hold ends by 2022-12-13; one hold (2019-12-11) runs 125 sessions through March 2020
+holdout = ["2023-01-01", "2026-06-30"]       # L1: declared, not run; 14 releases (2023-03-22..2026-06-17), holds end by 2026-09-15; SR3 only; neighbour-exposed (below)
+forward = ["2026-12-01", "2028-12-31"]       # releases from the December 2026 SEP (about 8 whose holds end in the window): the one fully clean confirmation
+# Buffers scored in no window: the 2022-12-14 release (its hold runs to 2023-03-21; the extract stops at 2022-12-30) and
+# the 2026-09-16 release (its hold runs into December 2026, across this registration and the consumed 2026-10-01..11-20
+# window). DOT-1 (H2) uses the same windows. Family monetary_policy.dot_plot_convergence (H1) and
+# monetary_policy.dot_plot_anchoring (H2); footprint: GE (entries to 2022-03-31) and SR3 contracts named December of the
+# year after the SEP year (ZQ for January after the SEP year and ZT in secondaries), 15:00 marks from the session after
+# each SEP statement to the session before the next one; signed by the median dot (configs/calendars/sep_medians.csv)
+# minus the basis-adjusted market rate. Prior exposure: FOMC-1's holdout read ZN T-2..T+1 at every 2023-2026 meeting
+# (no STIR); PFD-1 (ZN from T+1 for 20 sessions, signed by the meeting's ZT move) read ZN before 2023 only; ZQ-1 read ZQ
+# and SR3 settlements 2010-2022 for an unconditional long, holdout not run; STIR-1 read SR1 and ZQ settlements
+# 2018-05..2024-11 (its validation, 2022-12..2024-11, lies inside this holdout's dates) for SR1-ZQ spreads and funding
+# turns, holdout not run; EQS-1's studies read GE/SR3 contracts four and eight quarters out at month ends 2010-2022
+# (often the same December contracts) conditioned on ES, holdout not run; TSM-1 read ZT/ZF only. No STIR statistic
+# conditioned on the dots was ever computed and no holdout run read GE, SR3, SR1 or ZQ. The dots of every window and the
+# public policy history are known to the author, so the holdout is kept but labelled neighbour-exposed and use is capped
+# at forward watch until the forward window confirms (research/signals/SEP-1/README.md section 2).

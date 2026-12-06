@@ -68,6 +68,7 @@ tables. CRV-1 reads the SEAS-1 extract and REF-1 reads the SEAS-2 extract.
 | MMOM-1 | [study_extract_mmom1.py](../scripts/study_extract_mmom1.py) (the CARRY-1 research tables plus UB bars, five-root rolls, the FOMC calendar before 2023 and the desk cost at USD 3k DV01 only; refuses to overwrite a built extract) |
 | EQS-1 | [study_extract_eqs1.py](../scripts/study_extract_eqs1.py) (14:00-14:59 New York bars of ES and ZT (front and second) and every outright GE, SR3 and ZQ contract, STIR settlements, EFFR, core CPI, the FOMC calendars and target-range changes, all before 2023, and the desk cost at USD 3k DV01 for ZT only; refuses to overwrite a built extract) |
 | LIQ-1 | [study_extract_liq1.py](../scripts/study_extract_liq1.py) (the ONI-1 extract unchanged plus VIX closes, the FOMC calendars and OFI-1's bars and tick-rule flow (ZT-UB, `ofi1/`), all before 2023, and the desk cost at USD 3k DV01 only; refuses to overwrite a built extract) |
+| SEP-1 | [study_extract_sep1.py](../scripts/study_extract_sep1.py) (the frozen EQS-1 extract without ES and core CPI: ZT and every outright GE, SR3 and ZQ contract at 14:00-14:59 New York, STIR settlements, EFFR, FOMC calendars and target-range changes, plus the SEP median dots from `configs/calendars/sep_medians.csv`, all before 2023, and the desk cost at USD 3k DV01 for ZT only; refuses to overwrite a built extract) |
 
 ## Ideas, notebooks and website
 

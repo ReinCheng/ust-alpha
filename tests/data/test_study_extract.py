@@ -16,6 +16,7 @@ from scripts.study_extract_liq1 import build as build_liq1
 from scripts.study_extract_mmom1 import build as build_mmom1
 from scripts.study_extract_pfd1 import build as build_pfd1
 from scripts.study_extract_seas3 import build as build_seas3
+from scripts.study_extract_sep1 import build as build_sep1
 from scripts.study_extract_tail1 import build as build_tail1
 
 from ustalpha.config import CONFIG_DIR, REPO_ROOT
@@ -46,6 +47,7 @@ from ustalpha.studies import (
     pre1,
     reb1,
     seas3,
+    sep1,
     spk1,
     stir1,
     sup1,
@@ -1379,3 +1381,154 @@ def test_liq1_extract_cuts_the_holdout_and_keeps_only_the_3k_cost(
     (oni / "MANIFEST.json").write_text(json.dumps(wrong))
     with pytest.raises(ValueError, match="ONI-1"):
         build_liq1(oni, ofi, vix, calendars, tmp_path / "y", win=win)
+
+
+_SEP_NOTE = "# SEP medians (synthetic)\n# second note line\n"
+_SEP_HEADER = "release_date,year0,median_y0_pct,median_y1_pct,median_y2_pct,n_y1,source\n"
+
+
+def test_sep1_extract_drops_es_keeps_sep_rows_before_2023_and_only_the_zt_3k_cost(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    src = _eqs1_sources(tmp_path)
+    eqs1_dir = tmp_path / "studies" / "eqs1"
+    build_eqs1(src, eqs1_dir, win=tomllib.loads((CONFIG_DIR / "holdouts.toml").read_text())["eqs1"])
+    sep_table = tmp_path / "sep_medians.csv"
+    sep_table.write_text(
+        _SEP_NOTE
+        + _SEP_HEADER
+        + "2022-09-21,2022,4.375,4.625,3.875,19,u\n"
+        + "2022-12-14,2022,4.375,5.125,4.125,19,u\n"
+        + "2023-03-22,2023,5.125,4.25,3.125,18,u\n"
+    )
+    win = tomllib.loads((CONFIG_DIR / "holdouts.toml").read_text())["sep1"]
+    output = tmp_path / "studies" / "sep1"
+
+    counts = build_sep1(eqs1_dir, sep_table, output, win=win)
+    assert counts["calendars/sep_medians"] == 2  # the 2023 release is holdout
+    assert counts["rolls"] == 1  # ZT only
+    assert counts["instruments"] == 2  # no ES
+    assert "bars_1m/ES" not in counts
+    assert "macro/core_cpi" not in counts
+    assert not (output / "bars_1m" / "root=ES").exists()
+    assert not (output / "macro" / "core_cpi.csv").exists()
+    assert (output / "calendars" / "sep_medians.csv").read_text().startswith(_SEP_NOTE)
+    monkeypatch.setattr(_extract, "DATA_DIR", tmp_path)
+    assert sep1.study_dir() == output
+    assert sep1.sep_medians()["release_date"].tolist() == [date(2022, 9, 21), date(2022, 12, 14)]
+    assert sep1.rolls()["root"].tolist() == ["ZT"]
+    assert sep1.instruments()["raw_symbol"].tolist() == ["GEZ3", "ZQV3"]
+    assert sep1.bars_1m("GE")["symbol"].tolist() == ["GEZ3"]
+    assert sep1.bars_1m("ZT")["is_front"].tolist() == [True]
+    assert sep1.settlements("SR3")["trade_date"].tolist() == [date(2022, 12, 30)]
+    assert sep1.effr()["date"].max() == pd.Timestamp("2022-12-29")
+    assert sep1.fomc_events()["date"].tolist() == ["2022-12-14"]
+    assert sep1.target_range()["effective_date"].max() == pd.Timestamp("2022-12-15")
+    man = sep1.manifest()
+    assert man["study"] == "SEP-1"
+    assert man["windows"]["holdout"][0] == "2023-01-01"
+    assert man["desk_cost_roots"] == ["ZT"]
+    cut = desk_cost.load(output / "desk_cost.toml")
+    full = desk_cost.parse(src.desk.read_text())
+    assert cut["ZT"].order_cost_bp(3.0) == pytest.approx(full["twos"].order_cost_bp(3.0))
+    with pytest.raises(ValueError, match="fitted range"):
+        cut["ZT"].order_cost_bp(5.0)
+    with pytest.raises(ValueError, match="unknown root"):
+        sep1.bars_1m("ES")
+    with pytest.raises(FileExistsError, match="frozen"):
+        build_sep1(eqs1_dir, sep_table, output, win=win)
+    with pytest.raises(ValueError, match="holdout"):
+        build_sep1(
+            eqs1_dir, sep_table, tmp_path / "x", win=win | {"holdout": ["2022-12-01", "2026-06-30"]}
+        )
+    with pytest.raises(ValueError, match="2022-09-30"):
+        build_sep1(
+            eqs1_dir,
+            sep_table,
+            tmp_path / "y",
+            win=win | {"validation": ["2019-01-01", "2022-12-31"]},
+        )
+    with pytest.raises(ValueError, match="EQS-1"):
+        build_sep1(output, sep_table, tmp_path / "z", win=win)
+
+
+def test_sep1_dots_contracts_and_weights(tmp_path: Path) -> None:
+    table = tmp_path / "sep.csv"
+    table.write_text(
+        _SEP_NOTE
+        + _SEP_HEADER
+        + "2014-12-17,2014,0.125,1.125,2.5,17,u\n"
+        + "2015-03-18,2015,0.625,1.875,3.125,17,u\n"
+        + "2015-06-17,2015,0.625,1.625,,17,u\n"
+    )
+    med = sep1.read_sep_medians(table)
+    assert sep1.dot_pct(med, date(2015, 3, 18), 2016) == 1.875
+    assert sep1.dot_pct(med, date(2015, 6, 17), 2017) is None  # blank cell
+    assert sep1.dot_pct(med, date(2015, 3, 18), 2018) is None  # beyond the last year
+    assert sep1.stale_dot_pct(med, date(2015, 3, 18), 2016) == 2.5  # December's year after next
+    assert sep1.stale_dot_pct(med, date(2015, 6, 17), 2016) == 1.875
+    assert sep1.stale_dot_pct(med, date(2014, 12, 17), 2015) is None
+    with pytest.raises(ValueError, match="no single SEP release"):
+        sep1.dot_pct(med, date(2015, 4, 1), 2016)
+    assert sep1.target_contract(date(2015, 3, 19), 2016) == ("GE", (2016, 12), (2016, 12))
+    assert sep1.target_contract(date(2022, 6, 16), 2023) == ("SR3", (2023, 12), (2024, 3))
+    assert sep1.basis_named_month(date(2015, 3, 19)) == (2015, 6)
+    assert sep1.basis_named_month(date(2015, 12, 31)) == (2016, 3)
+    assert sep1.basis_zq_months((2015, 12)) == ((2016, 1), (2016, 2))
+    assert sep1.basis_zq_months((2016, 6)) == ((2016, 7), (2016, 8))
+    tr = pd.DataFrame(
+        {
+            "effective_date": pd.to_datetime(["2008-12-16", "2015-12-17"]),
+            "lower_pct": [0.0, 0.25],
+            "upper_pct": [0.25, 0.5],
+        }
+    )
+    assert sep1.target_midpoint_pct(tr, date(2015, 12, 16)) == 0.125
+    assert sep1.target_midpoint_pct(tr, date(2015, 12, 17)) == 0.375
+    with pytest.raises(ValueError, match="no target range"):
+        sep1.target_midpoint_pct(tr, date(2008, 1, 2))
+    assert sep1.gap_weight(50.0) == 1.0
+    assert sep1.gap_weight(-12.5) == -0.5
+    assert sep1.gap_weight(-80.0) == -1.0
+
+
+def test_sep1_event_sessions() -> None:
+    grid = [d.date() for d in pd.bdate_range("2015-01-02", "2015-12-31")]
+    rel = [date(2015, 3, 18), date(2015, 6, 17), date(2015, 7, 4), date(2015, 9, 17)]
+    with pytest.raises(ValueError, match="no holding session"):
+        sep1.sep_events(grid, [date(2015, 3, 18), date(2015, 3, 19)])
+    ev = sep1.sep_events(grid, rel)
+    first = ev[0]
+    assert (first.pre, first.statement, first.entry) == (
+        date(2015, 3, 17),
+        date(2015, 3, 18),
+        date(2015, 3, 19),
+    )
+    assert first.exit == date(2015, 6, 16)
+    assert first.dot_decision == grid[grid.index(date(2015, 3, 18)) + sep1.DOT_LAG_SESSIONS]
+    assert ev[1].dot_decision is None  # the next release is too close
+    assert ev[2].statement == date(2015, 7, 6)  # a Saturday release maps to the next session
+    assert ev[-1].exit is None
+    assert ev[-1].dot_decision is None
+    with pytest.raises(ValueError, match="sorted"):
+        sep1.sep_events(grid[::-1], rel)
+    with pytest.raises(ValueError, match="no pre-release"):
+        sep1.sep_events(grid, [date(2015, 1, 2)])
+
+
+def test_sep1_config_table_matches_the_published_medians_and_window_counts() -> None:
+    med = sep1.read_sep_medians(CONFIG_DIR / "calendars" / "sep_medians.csv")
+    assert len(med) == 59
+    assert med["release_date"].min() == date(2012, 1, 25)
+    for k in range(3):
+        t1, mm = med[f"table1_y{k}_pct"], med[f"median_y{k}_pct"]
+        on = t1.notna() & mm.notna()
+        assert ((mm[on] + 1e-9).round(1) - t1[on]).abs().max() < 0.051
+    assert sep1.dot_pct(med, date(2015, 12, 16), 2016) == 1.375
+    assert sep1.dot_pct(med, date(2012, 12, 12), 2013) == 0.125
+    win = tomllib.loads((CONFIG_DIR / "holdouts.toml").read_text())["sep1"]
+    events: dict[str, int] = {}
+    for name in ("development", "validation", "holdout"):
+        a, b = (date.fromisoformat(x) for x in win[name])
+        events[name] = int(med["release_date"].between(a, b).sum())
+    assert (events["development"], events["validation"], events["holdout"]) == (29, 14, 14)
