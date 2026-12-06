@@ -1,10 +1,10 @@
 {
  "id": "ONI-1",
- "stage": "holdout",
- "verdict": "watch",
+ "stage": "closed",
+ "verdict": "rejected",
  "use": "none",
  "candidate_id": "ONI-1/H1/base",
- "gate": "round 1 and L2: development and validation pass at desk-v1 in all four studies (Claude, Codex, Grok; Antigravity one development trade fewer, 2014-10-02, a reading of the vendor gap); tick-v1 stress fails in development (kill 3), so at most watch; next: the single holdout run (HOLDOUT.md and script first; [oni1] 2023-01-01..2026-11-20 unread); no round 2 (Fable review 2026-12-05)",
+ "gate": "holdout (single run 2026-12-06, HOLDOUT.md; first attempt crashed before any result, see 10a): 172 trades 2023-01..2026-11, mean net -0.033 bp per trade at desk-v1 (daily NW t -0.22) <= 0 -> rejected; gross +0.021 bp, slope on z +0.013 (t 0.20): the development effect (gross 0.22-0.26 bp, slope t -3.4) is absent; family order_flow.overnight_inventory_reversal (with benchmark b and the SEAS-2 reopen lead) spent for 2023-2026",
  "cost_id": "desk-v1",
  "decision_size_dv01_usd": 3000,
  "metrics": [
@@ -80,6 +80,15 @@
    "n_obs": 173,
    "study": "gemini",
    "nw_t": 1.78
+  },
+  {
+   "sample": "holdout",
+   "metric": "net_bp_per_trade",
+   "value": -0.033,
+   "unit": "bp",
+   "n_obs": 172,
+   "study": "claude",
+   "nw_t": -0.22
   }
  ],
  "evidence": [
