@@ -3,7 +3,7 @@
 # (round 1 by Claude and Codex; Grok, Antigravity and the holdout pending): the verdict is the one
 # so far, from decision.json. Every number comes from the files in `sources`.
 id = "ONI-1"
-verdict = "watch"
+verdict = "rejected"
 in_study = true
 title = "Overnight reversal of afternoon flow"
 title_zh = "下午买卖失衡的夜盘反转"
@@ -56,15 +56,16 @@ verb_zh = "小幅赚到"
 basis = "data"
 
 [[stage]]
-title = "Result so far: watch"
-title_zh = "目前结果：观察"
-evidence = "t 2.18 / 1.78 at the desk cost; at one tick of cost the edge is gone (−0.009 bp)"
-evidence_zh = "按交易台成本 t 值 2.18 / 1.78；按一个 tick 的成本，收益没有了（−0.009 基点）"
+title = "Result: rejected in the holdout"
+title_zh = "结果：留出检验否决"
+evidence = "Holdout 2023-2026: −0.033 bp a trade at the desk cost (t −0.22), 172 trades"
+evidence_zh = "2023-2026 留出：按交易台成本每笔 −0.033 基点（t −0.22），172 笔"
 
 [stage.chart]
-labels = ["Dev", "Val"]
-labels_zh = ["开发", "验证"]
-values = [0.164, 0.209]
+labels = ["Dev", "Val", "Holdout"]
+labels_zh = ["开发", "验证", "留出"]
+values = [0.164, 0.209, -0.033]
+emphasis = [2]
 decimals = 3
 unit = "net bp of yield a trade, desk cost"
 unit_zh = "按交易台成本扣除后，每笔收益率基点"
