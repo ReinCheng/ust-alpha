@@ -259,3 +259,13 @@ same way:
    session missing from the grid, and H1 without them, as diagnostics.
 2. **Deflated Sharpe trial set.** Seven rules: H1 and secondaries S1-S6. The benchmarks are
    reported beside, not counted as trials.
+
+### Amendment 2 (2026-12-06, after the Fable review, before any holdout read): holdout stopped for futility
+
+The Fable review (`research/audit/fable_review_2026-12-05/AUC-2.md`) found the round-1 pass rests on
+15 auctions in 2010-2011 (+4.1 bp each, 62% of development profit); 2012-2022 earned +0.25 bp net
+(t 0.6). The registered holdout gate is close to a coin flip with no auction effect (it passes 42% of
+the time), so its result could not settle the question, and the prize is about USD 36-140 a day at
+USD 3k DV01. The L2 studies and the holdout are therefore not run; the 2023-2026 window stays unspent.
+The signal is closed: no live use. Three best-form variants checked by the reviewer (12:59 exit,
+level-neutral hedge, UB against ZB) did not clear a bar declared beforehand.
