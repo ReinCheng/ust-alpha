@@ -66,3 +66,60 @@ title = "Result: rejected"
 title_zh = "结果：否决"
 evidence = "SEAS-2c (UB 18:00–00:00) failed its one holdout run: −0.050 bp a day, t −1.08"
 evidence_zh = "SEAS-2c（UB 18:00–00:00）唯一一次留出检验失败：每天 −0.050 基点，t 值 −1.08"
+
+# ---- Version 2 (scripts/build_signal_figures.py): the chain in short nodes, and what the rule
+# captures, drawn from signal_path.csv (scripts/build_signal_paths.py, development window only).
+
+[[node]]
+text = "Order flow differs by hour"
+text_zh = "不同时段的订单流不同"
+
+[[edge]]
+basis = "assumption"
+
+[[node]]
+text = "Some hours drift the same way"
+text_zh = "某些时段总朝同一方向漂移"
+
+[[edge]]
+basis = "data"
+broken = true
+
+[[node]]
+text = "Rule: hold ZN in the drifting hours"
+text_zh = "规则：在漂移时段持有 ZN"
+
+[path]
+kind = "bucket"
+y_label = "Mean ZN return in each hour of the session, bp of yield (grouped: no time path)"
+y_label_zh = "交易时段内每小时 ZN 的平均收益，收益率基点（按小时分组，不是时间路径）"
+x_label = "Hour of the CME session, New York (the session opens at 18:00)"
+x_label_zh = "CME 交易时段的小时，纽约时间（18:00 开盘）"
+x_ticks = [0, 3, 6, 9, 12, 15, 18, 21]
+x_tick_labels = ["18:00", "21:00", "00:00", "03:00", "06:00", "09:00", "12:00", "15:00"]
+x_tick_labels_zh = ["18:00", "21:00", "00:00", "03:00", "06:00", "09:00", "12:00", "15:00"]
+sample = "Development 2010–2018, up to {n} sessions an hour, 95% intervals; gross. Dark: the hours held"
+sample_zh = "开发期 2010–2018，每小时最多 {n} 个交易时段，竖线为 95% 区间；未扣成本。深色：持有的时段"
+driver = "hours picked on development t, held in the sign of their mean"
+driver_zh = "按开发期 t 值选出的时段，按均值方向持有"
+driver_at = [-0.5, 17.5]
+
+[[path.window]]
+from = -0.5
+to = 0.5
+role = "trade"
+
+[[path.window]]
+from = 2.5
+to = 4.5
+role = "trade"
+
+[[path.window]]
+from = 7.5
+to = 8.5
+role = "trade"
+
+[[path.window]]
+from = 16.5
+to = 17.5
+role = "trade"

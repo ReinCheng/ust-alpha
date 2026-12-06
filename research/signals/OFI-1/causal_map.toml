@@ -66,3 +66,60 @@ decimals = 3
 emphasis = [2]
 unit = "net bp of yield a day"
 unit_zh = "扣成本后，每天收益率基点"
+
+# ---- Version 2 (scripts/build_signal_figures.py): the chain in short nodes, and what the rule
+# captures, drawn from signal_path.csv (scripts/build_signal_paths.py, development window only).
+
+[[node]]
+text = "Order flow is priced within the minute"
+text_zh = "订单流一分钟内就进入价格"
+
+[[edge]]
+basis = "assumption"
+
+[[node]]
+text = "A strip-wide rush overshoots"
+text_zh = "全曲线同时抢单会冲过头"
+
+[[edge]]
+basis = "data"
+
+[[node]]
+text = "Part of it comes back"
+text_zh = "冲过头的部分会回来一些"
+
+[[edge]]
+basis = "data"
+
+[[node]]
+text = "Rule: fade it in ZF for 10 minutes"
+text_zh = "规则：ZF 反向交易 10 分钟"
+
+[path]
+y_label = "ZF move in the fade's direction since entry, bp of yield"
+y_label_zh = "ZF 按反向交易方向计的变化（相对入场），收益率基点"
+x_label = "Minutes from the entry (the minute after the strip score reaches 3)"
+x_label_zh = "距入场的分钟数（全曲线分数达到 3 之后的下一分钟）"
+x_ticks = [-10, -5, 0, 5, 10, 15, 20]
+x_tick_labels = ["−10", "−5", "0", "+5", "+10", "+15", "+20"]
+x_tick_labels_zh = ["−10", "−5", "0", "+5", "+10", "+15", "+20"]
+reference = 0
+sample = "Development 2010–2018: {n} days with a trade (trades averaged within a day), 95% band; gross"
+sample_zh = "开发期 2010–2018：{n} 个有交易的日子（同一天的交易先取平均），阴影为 95% 区间；未扣成本"
+driver = "liquidity providers are paid back"
+driver_zh = "提供流动性的一方收回一部分"
+driver_at = [0, 10]
+
+[[path.window]]
+from = -10
+to = 0
+role = "signal"
+label = "the rush"
+label_zh = "抢单"
+
+[[path.window]]
+from = 0
+to = 10
+role = "trade"
+label = "Fade"
+label_zh = "反向"

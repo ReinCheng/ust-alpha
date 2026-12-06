@@ -21,6 +21,9 @@ Version 2 of the explainer (``scripts/build_signal_figures.py``) adds two option
   offset (where every path is 0), the axis texts, the windows the rule trades (and where the signal
   is measured or the market is closed), marks such as the event itself, and the driver label.
 
+``kind = "bucket"`` draws panel B instead as the mean outcome per group (offset = group index;
+no reference): for rules without a natural event clock (monthly rules, hour-of-day books).
+
 The provenance rules cover these texts too; the event count printed in the sample note comes from
 the CSV, which therefore counts as a source of the spec.
 """
@@ -130,6 +133,13 @@ class Link:
     broken: bool = False  # the data did not support this step
 
 
+class Kind(StrEnum):
+    """How panel B is drawn."""
+
+    PATH = "path"  # mean path in event or calendar time, 0 at the reference offset
+    BUCKET = "bucket"  # mean outcome per group, offset = group index
+
+
 class Role(StrEnum):
     """What a shaded span of event time is."""
 
@@ -179,12 +189,13 @@ class PathSpec:
     x_label: Text
     x_ticks: tuple[float, ...]
     x_tick_labels: tuple[Text, ...]
-    reference: float  # offset where every path is 0
+    reference: float | None  # offset where every path is 0 (None for buckets)
     sample: Text  # "{n}" is replaced by the number of events
     driver: Text
     driver_at: tuple[float, float]
     windows: tuple[Window, ...]
     marks: tuple[Mark, ...] = ()
+    kind: Kind = Kind.PATH
 
     def texts(self, lang: str) -> Iterator[str]:
         """Every text of the panel in ``lang`` except the x tick labels.
@@ -398,12 +409,18 @@ def _path(raw: Any) -> PathSpec:
     windows = tuple(_window(w, i) for i, w in enumerate(windows_raw))
     if not any(w.role is Role.TRADE for w in windows):
         raise CausalMapError(f"{where}: needs at least one window with role 'trade'")
+    try:
+        kind = Kind(str(raw.get("kind", "path")))
+    except ValueError as e:
+        raise CausalMapError(f"{where}: kind must be one of {[k.value for k in Kind]}") from e
+    reference = None if kind is Kind.BUCKET else _number(raw, "reference", where)
     return PathSpec(
+        kind=kind,
         y_label=_text(raw, "y_label", where),
         x_label=_text(raw, "x_label", where),
         x_ticks=ticks_f,
         x_tick_labels=labels,
-        reference=_number(raw, "reference", where),
+        reference=reference,
         sample=_text(raw, "sample", where),
         driver=_text(raw, "driver", where),
         driver_at=(da[0], da[1]),
@@ -553,6 +570,19 @@ def read_path(path: Path) -> PathData:
     )
 
 
+def _reference_problems(sid: str, spec: PathSpec, d: PathData) -> list[str]:
+    """A path is 0 at its reference offset; buckets are numbered 0, 1, 2, ..."""
+    if spec.reference is None:
+        if d.offset != tuple(float(i) for i in range(len(d.offset))):
+            return [f"{sid}: bucket offsets must be 0, 1, 2, ..."]
+        return []
+    if spec.reference not in d.offset:
+        return [f"{sid}: reference {spec.reference} is not an offset of the CSV"]
+    if abs(d.mean[d.offset.index(spec.reference)]) > 1e-6:
+        return [f"{sid}: the mean path is not 0 at the reference offset"]
+    return []
+
+
 def path_problems(cmap: CausalMap, repo: Path = REPO) -> list[str]:
     """Problems with panel B of ``cmap`` and its CSV (empty = fine, or no panel B)."""
     spec = cmap.path
@@ -581,11 +611,10 @@ def path_problems(cmap: CausalMap, repo: Path = REPO) -> list[str]:
         out.append(f"{cmap.id}: a mean lies outside its band")
     if min(d.n) < MIN_EVENTS:
         out.append(f"{cmap.id}: fewer than {MIN_EVENTS} events at some offset")
-    if spec.reference not in d.offset:
-        out.append(f"{cmap.id}: reference {spec.reference} is not an offset of the CSV")
-    elif abs(d.mean[d.offset.index(spec.reference)]) > 1e-6:
-        out.append(f"{cmap.id}: the mean path is not 0 at the reference offset")
+    out += _reference_problems(cmap.id, spec, d)
     lo, hi = d.offset[0], d.offset[-1]
+    if spec.kind is Kind.BUCKET:  # a span may cover a whole group: half a group of margin
+        lo, hi = lo - 0.5, hi + 0.5
     xs = [
         *spec.x_ticks,
         *spec.driver_at,

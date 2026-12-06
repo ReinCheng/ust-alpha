@@ -67,3 +67,62 @@ values = [-0.218, -0.373]
 decimals = 3
 unit = "net bp of yield a day"
 unit_zh = "扣成本后，每天收益率基点"
+
+# ---- Version 2 (scripts/build_signal_figures.py): the chain in short nodes, and what the rule
+# captures, drawn from signal_path.csv (scripts/build_signal_paths.py, development window only).
+
+[[node]]
+text = "News reaches stock futures first"
+text_zh = "消息先到股指期货"
+
+[[edge]]
+basis = "assumption"
+
+[[node]]
+text = "ZN lags the move ES implies"
+text_zh = "ZN 落后于 ES 隐含的走势"
+
+[[edge]]
+basis = "data"
+broken = true
+
+[[node]]
+text = "ZN catches up, a little"
+text_zh = "ZN 小幅追赶"
+
+[[edge]]
+basis = "data"
+broken = true
+
+[[node]]
+text = "Rule: trade ZN 5 minutes toward the gap"
+text_zh = "规则：向缺口方向交易 ZN 5 分钟"
+
+[path]
+y_label = "ZN move in the trade's direction since entry, bp of yield"
+y_label_zh = "ZN 按交易方向计的变化（相对入场），收益率基点"
+x_label = "Minutes from the entry (after the ES-implied gap reaches 2 SD)"
+x_label_zh = "距入场的分钟数（ES 隐含缺口达到 2 个标准差之后）"
+x_ticks = [-5, 0, 5, 10, 15]
+x_tick_labels = ["−5", "0", "+5", "+10", "+15"]
+x_tick_labels_zh = ["−5", "0", "+5", "+10", "+15"]
+reference = 0
+sample = "Development 2010–2018: {n} days with a trade (trades averaged within a day), 95% band; gross"
+sample_zh = "开发期 2010–2018：{n} 个有交易的日子（同一天的交易先取平均），阴影为 95% 区间；未扣成本"
+driver = "ZN catches up with stocks"
+driver_zh = "ZN 追赶股市"
+driver_at = [0, 5]
+
+[[path.window]]
+from = -5
+to = 0
+role = "signal"
+label = "gap opens"
+label_zh = "缺口出现"
+
+[[path.window]]
+from = 0
+to = 5
+role = "trade"
+label = "Follow"
+label_zh = "跟随"

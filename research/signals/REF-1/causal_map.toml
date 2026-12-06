@@ -74,3 +74,52 @@ values = [2.18, -0.42]
 decimals = 2
 unit = "net bp of yield an event"
 unit_zh = "扣成本后，每次收益率基点"
+
+# ---- Version 2 (scripts/build_signal_figures.py): the chain in short nodes, and what the rule
+# captures, drawn from signal_path.csv (scripts/build_signal_paths.py, development window only).
+
+[[node]]
+text = "Refunding estimates come out each quarter"
+text_zh = "财政部每季度公布发债估计"
+
+[[edge]]
+basis = "literature"
+broken = true
+
+[[node]]
+text = "Long bonds gain the day before"
+text_zh = "公布前一天长债上涨"
+
+[[edge]]
+basis = "data"
+
+[[node]]
+text = "Rule: long ZB, 15:00 D−1 to 15:00 D"
+text_zh = "规则：D−1 日 15:00 至 D 日 15:00 做多 ZB"
+
+[path]
+y_label = "ZB gain since 15:00 on D−1, bp of yield"
+y_label_zh = "ZB 相对 D−1 日 15:00 的涨幅，收益率基点"
+x_label = "Trading days to D, the day before the refunding estimates (15:00 prices)"
+x_label_zh = "距 D 的交易日数，D 为发债估计公布前一天（每天 15:00 的价格）"
+x_ticks = [-4, -3, -2, -1, 0, 1, 2]
+x_tick_labels = ["D−4", "D−3", "D−2", "D−1", "D", "D+1", "D+2"]
+x_tick_labels_zh = ["D−4", "D−3", "D−2", "D−1", "D", "D+1", "D+2"]
+reference = -1
+sample = "Development 2010–2018: mean of {n} events, 95% band; gross, before costs"
+sample_zh = "开发期 2010–2018：{n} 次事件的平均，阴影为 95% 区间；未扣成本"
+driver = "mostly the month-end bid (EOM-1)"
+driver_zh = "主要是月末买盘（EOM-1）"
+driver_at = [-1, 0]
+
+[[path.window]]
+from = -1
+to = 0
+role = "trade"
+label = "Long ZB"
+label_zh = "做多 ZB"
+
+[[path.mark]]
+at = 1
+label = "estimates"
+label_zh = "公布估计"

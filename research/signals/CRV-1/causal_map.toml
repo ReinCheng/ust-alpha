@@ -66,3 +66,61 @@ values = [-0.071, -0.054]
 decimals = 3
 unit = "2s10s fade, net bp of yield a day"
 unit_zh = "2s10s 反向交易，扣成本后每天收益率基点"
+
+# ---- Version 2 (scripts/build_signal_figures.py): the chain in short nodes, and what the rule
+# captures, drawn from signal_path.csv (scripts/build_signal_paths.py, development window only).
+
+[[node]]
+text = "One-sided flow pushes one tenor"
+text_zh = "单边资金冲击某个期限"
+
+[[edge]]
+basis = "assumption"
+
+[[node]]
+text = "2s10s moves 2 SD in 60 minutes"
+text_zh = "2s10s 在 60 分钟内偏离 2 个标准差"
+
+[[edge]]
+basis = "data"
+
+[[node]]
+text = "The curve retraces a little"
+text_zh = "曲线回归一小部分"
+
+[[edge]]
+basis = "data"
+broken = true
+
+[[node]]
+text = "Rule: fade it for 60 minutes"
+text_zh = "规则：反向交易，持有 60 分钟"
+
+[path]
+y_label = "2s10s position's P&L since entry (ZN against ZT, equal DV01), bp of yield"
+y_label_zh = "2s10s 头寸自入场以来的盈亏（ZN 对 ZT，等 DV01），收益率基点"
+x_label = "Minutes from the entry (after a 60-minute 2s10s move beyond 2 SD)"
+x_label_zh = "距入场的分钟数（2s10s 60 分钟内偏离超过 2 个标准差之后）"
+x_ticks = [-60, -30, 0, 30, 60, 90]
+x_tick_labels = ["−60", "−30", "0", "+30", "+60", "+90"]
+x_tick_labels_zh = ["−60", "−30", "0", "+30", "+60", "+90"]
+reference = 0
+sample = "Development 2010–2018: {n} days with a trade (trades averaged within a day), 95% band; gross"
+sample_zh = "开发期 2010–2018：{n} 个有交易的日子（同一天的交易先取平均），阴影为 95% 区间；未扣成本"
+driver = "relative-value traders lean against it"
+driver_zh = "相对价值交易者反向承接"
+driver_at = [0, 60]
+
+[[path.window]]
+from = -60
+to = 0
+role = "signal"
+label = "the curve move"
+label_zh = "曲线波动"
+
+[[path.window]]
+from = 0
+to = 60
+role = "trade"
+label = "Fade"
+label_zh = "反向"

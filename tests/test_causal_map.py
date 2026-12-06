@@ -373,3 +373,34 @@ def test_version_2_numbers_need_sources(tmp_path: Path) -> None:
     assert cm.numbers_not_in_sources(cm.parse(raw), tmp_path) == [
         "TEST-1: Chinese 2016 is not in the English text"
     ]
+
+
+def bucket_spec(**changes: Any) -> dict[str, Any]:
+    spec = {k: v for k, v in PATH.items() if k not in {"reference", "mark"}}
+    spec.update(
+        kind="bucket",
+        x_ticks=[0, 1, 2],
+        x_tick_labels=["All", "Low", "High"],
+        x_tick_labels_zh=["全部", "低", "高"],
+        driver_at=[-0.5, 2.5],
+        window=[{"from": -0.5, "to": 0.5, "role": "trade"}],
+    )
+    spec.update(changes)
+    return spec
+
+
+def test_bucket_panel(tmp_path: Path) -> None:
+    m = cm.parse(v2(path=bucket_spec()))
+    assert m.path is not None
+    assert m.path.kind is cm.Kind.BUCKET
+    assert m.path.reference is None  # nothing is normalised
+    write_path(
+        tmp_path, "offset,mean,lower,upper,n\n0,1.0,0.5,1.5,40\n1,2.0,1.0,3.0,20\n2,-1,-2,0,20\n"
+    )
+    assert cm.path_problems(m, tmp_path) == []
+    write_path(
+        tmp_path, "offset,mean,lower,upper,n\n0,1.0,0.5,1.5,40\n2,2.0,1.0,3.0,20\n3,-1,-2,0,20\n"
+    )
+    assert any("0, 1, 2" in p for p in cm.path_problems(m, tmp_path))
+    with pytest.raises(cm.CausalMapError, match="kind"):
+        cm.parse(v2(path=bucket_spec(kind="pie")))

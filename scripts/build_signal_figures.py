@@ -44,6 +44,8 @@ from ustalpha.causal_map import (
     SIGNALS,
     CausalMap,
     CausalMapError,
+    Chart,
+    Kind,
     PathData,
     PathSpec,
     Role,
@@ -62,6 +64,7 @@ BAND_ALPHA = 0.13
 CLOSED_FILL = "#eef1ef"
 HATCH = "#d3dbd6"  # where the signal is measured: quieter than the rule's wash
 mpl.rcParams["hatch.linewidth"] = 0.7
+mpl.rcParams["svg.hashsalt"] = "ust-alpha"  # stable ids: an unchanged figure gives the same SVG
 
 W = 11.0
 MARGIN = 0.32
@@ -122,7 +125,16 @@ class Layout:
     plot_h: float
     y_note: float
     inset_unit: list[str]
+    tick_lines: int  # lines of the tallest x tick label (either language, so both figures match)
     height: float
+
+
+def result_chart(cmap: CausalMap) -> Chart:
+    """The result inset: the chart of the last stage that has one (the published net results)."""
+    for stage in reversed(cmap.stages):
+        if stage.chart is not None:
+            return stage.chart
+    raise CausalMapError(f"{cmap.id}: no stage has a chart (the result inset)")
 
 
 def measure(cmap: CausalMap, pen: v1.Pen) -> Layout:
@@ -158,9 +170,7 @@ def measure(cmap: CausalMap, pen: v1.Pen) -> Layout:
         )
         for i, nd in enumerate(cmap.nodes)
     ]
-    chart = cmap.stages[-1].chart
-    if chart is None:
-        raise CausalMapError(f"{cmap.id}: the last stage needs a chart (the result inset)")
+    chart = result_chart(cmap)
     inset_unit = pen.wrap(
         chart.unit.get(lang), SIZE["note"], INSET_W, budget=2, what=f"{cmap.id} inset unit"
     )
@@ -170,7 +180,12 @@ def measure(cmap: CausalMap, pen: v1.Pen) -> Layout:
     nodes_h = NODE_LINES * lh(SIZE["node"]) + 0.2
     y_head_b = y_nodes + nodes_h + 0.5
     y_plot = y_head_b + lh(SIZE["head"]) + 0.16 + lh(SIZE["axis"]) + 0.1  # y label above plot
-    y_note = y_plot + PLOT_H + 0.12 + lh(SIZE["axis"]) + 0.06 + lh(SIZE["axis"]) + 0.14
+    spec = cmap.path
+    assert spec is not None
+    tick_lines = max(len(t.split("\n")) for lab in spec.x_tick_labels for t in (lab.en, lab.zh))
+    y_note = (
+        y_plot + PLOT_H + 0.12 + tick_lines * (lh(SIZE["axis"]) + 0.08) + lh(SIZE["axis"]) + 0.14
+    )
     return Layout(
         sub=sub,
         verdict=verdict,
@@ -185,6 +200,7 @@ def measure(cmap: CausalMap, pen: v1.Pen) -> Layout:
         plot_h=PLOT_H,
         y_note=y_note,
         inset_unit=inset_unit,
+        tick_lines=tick_lines,
         height=y_note + lh(SIZE["note"]) + 0.3,
     )
 
@@ -312,10 +328,13 @@ def frame(fig: Figure, spec: PathSpec, d: PathData, lay: Layout) -> Frame:
         (left / fw, (fh - lay.y_plot - lay.plot_h) / fh, (right - left) / fw, lay.plot_h / fh)
     )
     x0, x1 = d.offset[0], d.offset[-1]
-    ax.set_xlim(x0 - 0.01 * (x1 - x0), x1 + 0.01 * (x1 - x0))
+    if spec.kind is Kind.BUCKET:
+        ax.set_xlim(x0 - 0.6, x1 + 0.6)
+    else:
+        ax.set_xlim(x0 - 0.01 * (x1 - x0), x1 + 0.01 * (x1 - x0))
     ymin = min(float(np.nanmin(d.lower)), 0.0)
     ymax = max(float(np.nanmax(d.upper)), 0.0)
-    rows_top = 2 * (v1.line_h(SIZE["label"]) + 0.04) + 0.08
+    rows_top = 2 * (v1.line_h(SIZE["label"]) + 0.04) + 0.2  # the bracket clears the data
     rows_bot = (v1.line_h(SIZE["axis"]) + 0.1) if spec.marks else 0.1
     per_in = (ymax - ymin) / (lay.plot_h - rows_top - rows_bot)
     ax.set_ylim(ymin - rows_bot * per_in, ymax + rows_top * per_in)
@@ -405,8 +424,27 @@ def draw_curve(f: Frame, spec: PathSpec, d: PathData) -> None:
             k = (x >= w.start) & (x <= w.end)
             ax.plot(x[k], m[k], ls="none", marker="o", ms=7, color=INTAGLIO, mec=SHEET, mew=1.4,
                     zorder=5)  # fmt: skip
-    ax.plot([spec.reference], [0], ls="none", marker="o", ms=8, mfc=SHEET, mec=INK, mew=1.6,
-            zorder=6)  # fmt: skip
+    if spec.reference is not None:
+        ax.plot([spec.reference], [0], ls="none", marker="o", ms=8, mfc=SHEET, mec=INK, mew=1.6,
+                zorder=6)  # fmt: skip
+
+
+def draw_buckets(f: Frame, spec: PathSpec, d: PathData) -> None:
+    """Mean per group with its 95% interval; groups inside a trade span in full ink."""
+    ax = f.ax
+    x = np.array(d.offset)
+    m, lo, hi = (np.array(v, dtype=float) for v in (d.mean, d.lower, d.upper))
+    traded = np.zeros(len(x), dtype=bool)
+    for w in spec.windows:
+        if w.role is Role.TRADE:
+            traded |= (x >= w.start) & (x <= w.end)
+    ax.axhline(0, color=INK3, lw=0.9, zorder=1)
+    big = len(x) <= 8
+    for on, colour in ((False, INK3), (True, INTAGLIO)):
+        k = traded == on
+        ax.vlines(x[k], lo[k], hi[k], color=colour, lw=3.0 if big else 2.2, zorder=3)
+        ax.plot(x[k], m[k], ls="none", marker="o", ms=11 if big else 7.5, color=colour,
+                mec=SHEET, mew=1.6, zorder=4)  # fmt: skip
 
 
 def style_axes(f: Frame, spec: PathSpec, d: PathData, pen: v1.Pen) -> None:
@@ -440,7 +478,10 @@ def draw_path(fig: Figure, cmap: CausalMap, pen: v1.Pen, lay: Layout) -> None:
     draw_spans(f, cmap, spec, pen)
     draw_driver(f, spec, pen)
     draw_marks(f, spec, pen, lay)
-    draw_curve(f, spec, d)
+    if spec.kind is Kind.BUCKET:
+        draw_buckets(f, spec, d)
+    else:
+        draw_curve(f, spec, d)
     style_axes(f, spec, d, pen)
 
 
@@ -458,7 +499,7 @@ def draw_panel_b(fig: Figure, ax0: Axes, cmap: CausalMap, pen: v1.Pen, lay: Layo
             raise v1.LayoutError(f"{cmap.id} y label wider than the plot: {s!r}")
         v1.put(ax0, (MARGIN, y_ylab), s, pen, SIZE["axis"], color=INK2)
     draw_path(fig, cmap, pen, lay)
-    y_xlab = lay.y_plot + lay.plot_h + 0.12 + v1.line_h(SIZE["axis"]) + 0.06
+    y_xlab = lay.y_plot + lay.plot_h + 0.12 + lay.tick_lines * (v1.line_h(SIZE["axis"]) + 0.08)
     xlab = spec.x_label.get(lang)
     left = MARGIN + 0.62
     if pen.width(xlab, SIZE["axis"]) > right - MARGIN:
@@ -471,8 +512,7 @@ def draw_panel_b(fig: Figure, ax0: Axes, cmap: CausalMap, pen: v1.Pen, lay: Layo
     v1.put(ax0, (MARGIN, lay.y_note), note, pen, SIZE["note"], color=INK3)
 
     # inset: the net result per sample (the published bars of version 1)
-    chart = cmap.stages[-1].chart
-    assert chart is not None
+    chart = result_chart(cmap)
     x = W - MARGIN - INSET_W
     y = lay.y_plot - v1.line_h(SIZE["axis"]) - 0.1
     v1.put(ax0, (x, y), LABELS[lang]["result"], pen, SIZE["note"], bold=True)

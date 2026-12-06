@@ -66,3 +66,54 @@ values = [-0.50, 1.54]
 decimals = 2
 unit = "net bp of rate a trade"
 unit_zh = "扣成本后，每笔利率基点"
+
+# ---- Version 2 (scripts/build_signal_figures.py): the chain in short nodes, and what the rule
+# captures, drawn from signal_path.csv (scripts/build_signal_paths.py, development window only).
+
+[[node]]
+text = "Futures rate = expected rate + premium"
+text_zh = "期货利率 = 预期利率 + 风险溢价"
+
+[[edge]]
+basis = "literature"
+
+[[node]]
+text = "Buyers earned a premium, 1988–2005"
+text_zh = "1988–2005 年买方赚到溢价"
+
+[[edge]]
+basis = "data"
+broken = true
+
+[[node]]
+text = "Rule: buy ZQ six months ahead, hold"
+text_zh = "规则：买入六个月后的 ZQ 并持有到结算"
+
+[path]
+kind = "bucket"
+y_label = "Net return per trade, bp of rate (one tick + fees), grouped by the entry regime"
+y_label_zh = "每笔交易扣成本后收益（一个 tick 加费用），利率基点，按入场时的利率环境分组"
+x_label = "Development trades (contract months 2010–2018), all and split at entry"
+x_label_zh = "开发期交易（合约月份 2010–2018），全部及按入场环境拆分"
+x_ticks = [0, 1, 2]
+x_tick_labels = ["All trades", "Entered at the\nzero lower bound", "Entered\nabove it"]
+x_tick_labels_zh = ["全部交易", "在零利率下限\n时入场", "高于零利率\n时入场"]
+sample = "{n} trades; holds overlap (six open at once), so these 95% intervals are too narrow"
+sample_zh = "{n} 笔交易；持仓互相重叠（同时有六笔），所以这些 95% 区间偏窄"
+driver = "the Fed's path, not a premium"
+driver_zh = "取决于美联储的路径，而不是溢价"
+driver_at = [-0.5, 2.5]
+
+[[path.window]]
+from = -0.5
+to = 0.5
+role = "trade"
+label = "The rule"
+label_zh = "规则"
+
+[[path.window]]
+from = 0.5
+to = 2.5
+role = "signal"
+label = "Split by the regime at entry"
+label_zh = "按入场时的环境拆分"
