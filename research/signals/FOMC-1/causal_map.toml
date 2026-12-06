@@ -66,3 +66,58 @@ decimals = 2
 emphasis = [2]
 unit = "net price bp a meeting"
 unit_zh = "扣成本后，每次会议价格基点"
+
+# ---- Version 2 (scripts/build_signal_figures.py): the chain in short nodes, and what the rule
+# captures, drawn from signal_path.csv (scripts/build_signal_paths.py, development window only).
+
+[[node]]
+text = "Scheduled FOMC announcements"
+text_zh = "美联储定期议息会议公布决定"
+
+[[edge]]
+basis = "literature"
+
+[[node]]
+text = "Expected long-run rates are revised down"
+text_zh = "长期利率预期被下调"
+
+[[edge]]
+basis = "literature"
+
+[[node]]
+text = "Long yields fall in FOMC windows"
+text_zh = "长期收益率在会议窗口下行"
+
+[[edge]]
+basis = "data"
+
+[[node]]
+text = "Rule: long ZN, 15:00 T−2 to 15:00 T+1"
+text_zh = "规则：T−2 日至 T+1 日做多 ZN"
+
+[path]
+y_label = "ZN price change since 15:00 on T−2, price bp"
+y_label_zh = "ZN 价格相对 T−2 日 15:00 的变化，价格基点"
+x_label = "Trading days to the FOMC statement day T (15:00 prices)"
+x_label_zh = "距议息会议声明日 T 的交易日数（每天 15:00 的价格）"
+x_ticks = [-5, -4, -3, -2, -1, 0, 1, 2, 3]
+x_tick_labels = ["T−5", "T−4", "T−3", "T−2", "T−1", "T", "T+1", "T+2", "T+3"]
+x_tick_labels_zh = ["T−5", "T−4", "T−3", "T−2", "T−1", "T", "T+1", "T+2", "T+3"]
+reference = -2
+sample = "Development 2010–2018: mean of {n} scheduled meetings, 95% band; gross, before costs"
+sample_zh = "开发期 2010–2018：{n} 次定期会议的平均，阴影为 95% 区间；未扣成本"
+driver = "Fed news lowers expected rates"
+driver_zh = "会议消息压低利率预期"
+driver_at = [-2, 1]
+
+[[path.window]]
+from = -2
+to = 1
+role = "trade"
+label = "Long ZN"
+label_zh = "做多 ZN"
+
+[[path.mark]]
+at = 0
+label = "statement"
+label_zh = "声明"

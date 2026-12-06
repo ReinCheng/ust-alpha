@@ -66,3 +66,53 @@ decimals = 2
 emphasis = [2]
 unit = "net price bp a month"
 unit_zh = "扣成本后，每月价格基点"
+
+# ---- Version 2 (scripts/build_signal_figures.py): the chain in short nodes, and what the rule
+# captures, drawn from signal_path.csv (scripts/build_signal_paths.py, development window only).
+
+[[node]]
+text = "Bond indices lengthen at month end"
+text_zh = "债券指数在月末拉长久期"
+
+[[edge]]
+basis = "literature"
+
+[[node]]
+text = "Index-tracking funds must buy duration"
+text_zh = "跟踪指数的资金必须买入久期"
+
+[[edge]]
+basis = "literature"
+
+[[node]]
+text = "Long Treasuries rise in the last days"
+text_zh = "月末最后几天长债上涨"
+
+[[edge]]
+basis = "data"
+
+[[node]]
+text = "Rule: long ZN, 15:00 E−3 to 15:00 E"
+text_zh = "规则：E−3 日 15:00 至 E 日 15:00 做多 ZN"
+
+[path]
+y_label = "ZN price change since 15:00 on E−3, price bp"
+y_label_zh = "ZN 价格相对 E−3 日 15:00 的变化，价格基点"
+x_label = "Trading days to the month's last trading day E (15:00 prices)"
+x_label_zh = "距当月最后交易日 E 的交易日数（每天 15:00 的价格）"
+x_ticks = [-9, -6, -3, 0, 3]
+x_tick_labels = ["E−9", "E−6", "E−3", "E", "E+3"]
+x_tick_labels_zh = ["E−9", "E−6", "E−3", "E", "E+3"]
+reference = -3
+sample = "Development 2010–2018: mean of {n} month ends, 95% band; gross, before costs"
+sample_zh = "开发期 2010–2018：{n} 个月末的平均，阴影为 95% 区间；未扣成本"
+driver = "index-extension buying"
+driver_zh = "指数延长久期带来的买盘"
+driver_at = [-3, 0]
+
+[[path.window]]
+from = -3
+to = 0
+role = "trade"
+label = "Long ZN"
+label_zh = "做多 ZN"

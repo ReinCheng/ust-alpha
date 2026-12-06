@@ -1,0 +1,132 @@
+# One-figure explainer of ONI-1 (drawn by scripts/build_causal_maps.py and, version 2, by
+# scripts/build_signal_figures.py; schema in src/ustalpha/causal_map.py). ONI-1 is still in study
+# (round 1 by Claude and Codex; Grok, Antigravity and the holdout pending): the verdict is the one
+# so far, from decision.json. Every number comes from the files in `sources`.
+id = "ONI-1"
+verdict = "watch"
+in_study = true
+title = "Overnight reversal of afternoon flow"
+title_zh = "下午买卖失衡的夜盘反转"
+subtitle = "After one-sided afternoon flow in Treasury futures, does ZN give some of it back overnight?"
+subtitle_zh = "国债期货下午买卖一边倒之后，ZN 会在夜盘回吐一部分吗？"
+sources = ["research/signals/ONI-1/README.md", "research/signals/ONI-1/review_r1.md", "research/signals/ONI-1/decision.json"]
+
+[[stage]]
+title = "Afternoon flow turns one-sided"
+title_zh = "下午的成交一边倒"
+evidence = "Signed volume of five Treasury futures, 13:00–15:59, beyond 1.28 SD"
+evidence_zh = "五个国债期货 13:00–15:59 的带方向成交量，超过 1.28 个标准差"
+
+[[link]]
+verb = "is absorbed by"
+verb_zh = "由交易商承接"
+basis = "literature"
+
+[[stage]]
+title = "Dealers take the other side"
+title_zh = "交易商站到对面"
+evidence = "And unload it when liquidity returns (Grossman and Miller 1988)"
+evidence_zh = "流动性恢复时再卖出，要求价格让步（Grossman 和 Miller 1988）"
+
+[[link]]
+verb = "partly reverses"
+verb_zh = "部分反转"
+basis = "data"
+
+[[stage]]
+title = "ZN gives a little back overnight"
+title_zh = "ZN 夜盘回吐一小部分"
+evidence = "Found in equity futures (Boyarchenko et al. 2023); tested here in ZN"
+evidence_zh = "股指期货上已有证据（Boyarchenko 等 2023），这里在 ZN 上检验"
+
+[[link]]
+verb = "faded by"
+verb_zh = "反向交易"
+basis = "data"
+
+[[stage]]
+title = "Rule: fade it in ZN, 18:30 to 03:00"
+title_zh = "规则：18:30 至 03:00 在 ZN 上反向持有"
+evidence = "One trade a session at USD 3k DV01, against the afternoon's flow"
+evidence_zh = "每个交易时段最多一笔，按 3k DV01，方向与下午的成交相反"
+
+[[link]]
+verb = "earns, thinly"
+verb_zh = "小幅赚到"
+basis = "data"
+
+[[stage]]
+title = "Result so far: watch"
+title_zh = "目前结果：观察"
+evidence = "t 2.18 / 1.78 at the desk cost; at one tick of cost the edge is gone (−0.009 bp)"
+evidence_zh = "按交易台成本 t 值 2.18 / 1.78；按一个 tick 的成本，收益没有了（−0.009 基点）"
+
+[stage.chart]
+labels = ["Dev", "Val"]
+labels_zh = ["开发", "验证"]
+values = [0.164, 0.209]
+decimals = 3
+unit = "net bp of yield a trade, desk cost"
+unit_zh = "按交易台成本扣除后，每笔收益率基点"
+
+# ---- Version 2 (scripts/build_signal_figures.py): the chain in short nodes, and what the rule
+# captures, drawn from signal_path.csv (scripts/build_signal_paths.py, development window only).
+
+[[node]]
+text = "Afternoon flow is unusually one-sided"
+text_zh = "下午成交明显一边倒"
+
+[[edge]]
+basis = "literature"
+
+[[node]]
+text = "Dealers take it on, for a price"
+text_zh = "交易商承接，但要价格让步"
+
+[[edge]]
+basis = "data"
+
+[[node]]
+text = "ZN gives a little back overnight"
+text_zh = "ZN 夜盘回吐一小部分"
+
+[[edge]]
+basis = "data"
+
+[[node]]
+text = "Rule: fade it in ZN, 18:30 to 03:00"
+text_zh = "规则：18:30 至 03:00 反向持有 ZN"
+
+[path]
+y_label = "ZN move in the trade's direction since 13:00, bp of yield"
+y_label_zh = "ZN 按交易方向计的变化（相对 13:00），收益率基点"
+x_label = "New York time, from the signal day's afternoon to the next morning"
+x_label_zh = "纽约时间，从信号日下午到次日早晨"
+x_ticks = [0, 180, 330, 840]
+x_tick_labels = ["13:00", "16:00", "18:30", "03:00"]
+x_tick_labels_zh = ["13:00", "16:00", "18:30", "03:00"]
+reference = 0
+sample = "Development 2011–2018: mean of {n} trades (|z| ≥ 1.28), 95% band; gross, before costs"
+sample_zh = "开发期 2011–2018：{n} 笔交易（|z| ≥ 1.28）的平均，阴影为 95% 区间；未扣成本"
+driver = "dealers unload the imbalance"
+driver_zh = "交易商卸掉承接的头寸"
+driver_at = [330, 840]
+
+[[path.window]]
+from = 0
+to = 180
+role = "signal"
+label = "flow measured"
+label_zh = "测量成交"
+
+[[path.window]]
+from = 240
+to = 300
+role = "closed"
+
+[[path.window]]
+from = 330
+to = 840
+role = "trade"
+label = "Fade the flow"
+label_zh = "反向持有"

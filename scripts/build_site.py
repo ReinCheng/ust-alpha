@@ -11,7 +11,8 @@ Hand-written pages live in ``website/``; they include generated snippets with
 - writes the causal-map snippet of every signal with a ``causal_map.toml``
   (``_gen/causal_map_<id>.md`` and its Chinese twin ``_gen/causal_map_<id>.zh.md``, which
   ``scripts/build_site_zh.py`` swaps in), included at the top of each signal page, and copies the
-  figures drawn by ``scripts/build_causal_maps.py``;
+  figures drawn by ``scripts/build_causal_maps.py`` (version 1) and
+  ``scripts/build_signal_figures.py`` (version 2, chain plus captured path, used when present);
 - imports research documents (data plan, layout, roadmap, pod synthesis, idea list, scorecard,
   research process), demoting their headings one level and pointing relative links at GitHub;
 - writes the signal table and home-page cards from ``research/signals/registry.toml``;
@@ -159,6 +160,12 @@ def copy_figures() -> int:
 
 
 CAUSAL_FILES = ("causal_map.png", "causal_map.svg", "causal_map_zh.png", "causal_map_zh.svg")
+CAUSAL_FILES_V2 = (
+    "causal_map_v2.png",
+    "causal_map_v2.svg",
+    "causal_map_v2_zh.png",
+    "causal_map_v2_zh.svg",
+)
 CAUSAL_TEXT = {
     "en": (
         "Open the full-size chart",
@@ -176,18 +183,43 @@ CAUSAL_TEXT = {
         "判定",
     ),
 }
+CAUSAL_TEXT_V2 = {
+    "en": (
+        "Top: why the signal should work. Solid arrows rest on our data, dashed arrows on "
+        "published studies, dotted arrows on assumptions; a red break marks the step our data did "
+        "not support. Bottom: what the signal captures. The line is the average move of the traded "
+        "contract around the signal's clock in the development sample, set to 0 at the open circle, "
+        "with a 95% band; the shaded span is what the rule holds and its part of the line, in dark "
+        "green, is what the rule earns before costs. The bars give the net result in each sample."
+    ),
+    "zh": (
+        "上半部分：这个信号为什么应当有效。实线箭头以我们的数据为据，虚线箭头以已发表研究为据，点线箭头是"
+        "假设；红色断口标出数据不支持的一步。下半部分：信号捕捉的是哪一段走势。曲线是开发期样本里交易合约"
+        "围绕信号时点的平均走势，空心圆处设为 0，阴影带是 95% 区间；浅绿底色是规则持仓的时段，其中深绿色"
+        "的一段就是规则在扣成本前赚到的部分。右侧柱子是各样本扣成本后的结果。"
+    ),
+}
 VERDICT_ZH = {"validated": "已验证", "watch": "观察", "rejected": "否决"}
 
 
 def causal_snippet(cmap: CausalMap, lang: str) -> str:
-    """The figure block placed at the top of a signal page (English or Chinese)."""
+    """The figure block placed at the top of a signal page (English or Chinese).
+
+    Uses version 2 of the explainer (chain plus captured path) when the spec has one.
+    """
     sid = cmap.id.lower()
     title, caption, kind, verdict_word = CAUSAL_TEXT[lang]
     verdict = cmap.verdict.value if lang == "en" else VERDICT_ZH[cmap.verdict.value]
-    chain = " → ".join(st.title.get(lang) for st in cmap.stages)
+    if cmap.path is not None:
+        chain = " → ".join(nd.text.get(lang) for nd in cmap.nodes)
+        caption = CAUSAL_TEXT_V2[lang]
+        stem = "causal_map_v2"
+    else:
+        chain = " → ".join(st.title.get(lang) for st in cmap.stages)
+        stem = "causal_map"
     alt = f"{cmap.id} {kind}: {chain}. {verdict_word}: {verdict}."
     alt = html.escape(alt.replace("[", "(").replace("]", ")"), quote=True)
-    png = "causal_map.png" if lang == "en" else "causal_map_zh.png"
+    png = f"{stem}.png" if lang == "en" else f"{stem}_zh.png"
     svg = png.removesuffix(".png") + ".svg"
     return (
         '<figure class="causal-map" markdown>\n\n'
@@ -203,12 +235,14 @@ def causal_maps() -> int:
         sid = cmap.id.lower()
         (GEN / f"causal_map_{sid}.md").write_text(causal_snippet(cmap, "en"))
         (GEN / f"causal_map_{sid}.zh.md").write_text(causal_snippet(cmap, "zh"))
-        for name in CAUSAL_FILES:
+        names = CAUSAL_FILES + (CAUSAL_FILES_V2 if cmap.path is not None else ())
+        for name in names:
             src = REPO / "research" / "signals" / cmap.id / name
             if not src.is_file():
+                script = "build_signal_figures" if "_v2" in name else "build_causal_maps"
                 raise SystemExit(
                     f"causal map missing: research/signals/{cmap.id}/{name}"
-                    " (run scripts/build_causal_maps.py)"
+                    f" (run scripts/{script}.py)"
                 )
             out = WEB / "figures" / sid / name
             out.parent.mkdir(parents=True, exist_ok=True)

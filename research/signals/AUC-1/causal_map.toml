@@ -75,3 +75,66 @@ decimals = 3
 emphasis = [2]
 unit = "net bp of yield an auction"
 unit_zh = "扣成本后，每次拍卖收益率基点"
+
+# ---- Version 2 (scripts/build_signal_figures.py): the chain in short nodes, and what the rule
+# captures, drawn from signal_path.csv (scripts/build_signal_paths.py, development window only).
+
+[[node]]
+text = "Treasury auctions add new supply"
+text_zh = "财政部拍卖新发国债"
+
+[[edge]]
+basis = "literature"
+
+[[node]]
+text = "Dealers sell duration before, cover after"
+text_zh = "交易商拍卖前卖出久期，之后买回"
+
+[[edge]]
+basis = "literature"
+
+[[node]]
+text = "Yields rise into 13:00, fall after"
+text_zh = "收益率到 13:00 前升，之后回落"
+
+[[edge]]
+basis = "data"
+broken = true
+
+[[node]]
+text = "Rule: short before, long after"
+text_zh = "规则：拍卖前做空，拍卖后做多"
+
+[path]
+y_label = "Yield change of the auctioned tenor since 10:00, bp (up = prices down)"
+y_label_zh = "拍卖期限的收益率相对 10:00 的变化，基点（向上 = 价格下跌）"
+x_label = "Time on auction day, New York (the auction closes at 13:00)"
+x_label_zh = "拍卖日纽约时间（拍卖 13:00 截止）"
+x_ticks = [-180, -120, -60, 0, 60, 120, 180]
+x_tick_labels = ["10:00", "11:00", "12:00", "13:00", "14:00", "15:00", "16:00"]
+x_tick_labels_zh = ["10:00", "11:00", "12:00", "13:00", "14:00", "15:00", "16:00"]
+reference = -180
+sample = "Development 2010–2018: mean of {n} auctions (ZF, ZN, ZB, UB), 95% band; gross, before costs"
+sample_zh = "开发期 2010–2018：{n} 次拍卖（ZF、ZN、ZB、UB）的平均，阴影为 95% 区间；未扣成本"
+driver = "dealers make room for supply"
+driver_zh = "交易商为新供给腾出空间"
+driver_at = [-180, 0]
+
+[[path.window]]
+from = -180
+to = -1
+role = "trade"
+label = "Short"
+label_zh = "做空"
+
+[[path.window]]
+from = 5
+to = 185
+role = "trade"
+label = "Long"
+label_zh = "做多"
+
+[[path.mark]]
+at = 0
+label = "auction closes"
+label_zh = "拍卖截止"

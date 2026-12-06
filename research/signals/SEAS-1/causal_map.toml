@@ -67,3 +67,66 @@ decimals = 3
 emphasis = [2]
 unit = "UB follow-up, net bp of yield a day"
 unit_zh = "UB 版本，扣成本后每天收益率基点"
+
+# ---- Version 2 (scripts/build_signal_figures.py): the chain in short nodes, and what the rule
+# captures, drawn from signal_path.csv (scripts/build_signal_paths.py, development window only).
+
+[[node]]
+text = "Hedgers must trade with the day's move"
+text_zh = "对冲方必须顺着当天走势交易"
+
+[[edge]]
+basis = "literature"
+
+[[node]]
+text = "Their orders land before the 15:00 settlement"
+text_zh = "这些订单集中在 15:00 结算前"
+
+[[edge]]
+basis = "literature"
+
+[[node]]
+text = "The day's move continues into 15:00"
+text_zh = "当天的走势延续到 15:00"
+
+[[edge]]
+basis = "data"
+broken = true
+
+[[node]]
+text = "Rule: ZN 14:30–15:00, with the move"
+text_zh = "规则：14:30–15:00 顺势交易 ZN"
+
+[path]
+y_label = "ZN move in the direction of the day so far, since 14:30, bp of yield"
+y_label_zh = "ZN 按当天已有走势方向计的变化（相对 14:30），收益率基点"
+x_label = "New York time on the trading day"
+x_label_zh = "交易日纽约时间"
+x_ticks = [-90, -60, -30, 0, 30, 60]
+x_tick_labels = ["13:00", "13:30", "14:00", "14:30", "15:00", "15:30"]
+x_tick_labels_zh = ["13:00", "13:30", "14:00", "14:30", "15:00", "15:30"]
+reference = 0
+sample = "Development 2010–2018: mean of {n} trading days, 95% band; gross, before costs"
+sample_zh = "开发期 2010–2018：{n} 个交易日的平均，阴影为 95% 区间；未扣成本"
+driver = "hedging flow into the settlement"
+driver_zh = "结算前的对冲买卖"
+driver_at = [0, 30]
+
+[[path.window]]
+from = -90
+to = 0
+role = "signal"
+label = "the day so far"
+label_zh = "当天已有走势"
+
+[[path.window]]
+from = 0
+to = 30
+role = "trade"
+label = "With the move"
+label_zh = "顺势"
+
+[[path.mark]]
+at = 30
+label = "settlement"
+label_zh = "结算"

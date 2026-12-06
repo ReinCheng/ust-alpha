@@ -1,6 +1,7 @@
 """Causal-map spec loader and provenance checks (``ustalpha.causal_map``)."""
 
 import copy
+import json
 import tomllib
 from pathlib import Path
 from typing import Any
@@ -217,8 +218,158 @@ def test_every_signal_page_has_a_spec_and_includes_it() -> None:
 def test_real_specs_are_sourced_and_match_the_registry() -> None:
     reg = tomllib.loads((cm.SIGNALS / "registry.toml").read_text())
     status = {r["id"]: r["status"] for r in overlay(list(reg["signal"]))}
+    in_study = {s["id"] for s in tomllib.loads((cm.SIGNALS / "in_study.toml").read_text())["study"]}
     for m in cm.load_all():
         assert cm.numbers_not_in_sources(m) == []
-        assert status[m.id] == m.verdict.value, f"{m.id}: verdict differs from the registry"
-        for name in ("causal_map.png", "causal_map.svg", "causal_map_zh.png", "causal_map_zh.svg"):
+        assert cm.path_problems(m) == []
+        if m.in_study:  # the verdict so far is the study's decision record
+            assert m.id in in_study, f"{m.id}: in_study but not listed in in_study.toml"
+            decision = json.loads((cm.SIGNALS / m.id / "decision.json").read_text())
+            assert decision["verdict"] == m.verdict.value, f"{m.id}: verdict differs from decision"
+        else:
+            assert status[m.id] == m.verdict.value, f"{m.id}: verdict differs from the registry"
+        names = ["causal_map.png", "causal_map.svg", "causal_map_zh.png", "causal_map_zh.svg"]
+        if m.path is not None:
+            names += [n.replace("causal_map", "causal_map_v2") for n in names]
+        for name in names:
             assert (cm.SIGNALS / m.id / name).is_file(), f"{m.id}: {name} not drawn"
+
+
+# --------------------------------------------------------------------------- version 2
+
+NODES = [
+    {"text": "Indices lengthen", "text_zh": "指数拉长久期"},
+    {"text": "Funds must buy", "text_zh": "资金必须买入"},
+    {"text": "Rule: long ZN", "text_zh": "规则：做多 ZN"},
+]
+PATH: dict[str, Any] = {
+    "y_label": "ZN price change, price bp",
+    "y_label_zh": "ZN 价格变化，价格基点",
+    "x_label": "Trading days to E",
+    "x_label_zh": "距 E 的交易日数",
+    "x_ticks": [-3, 0],
+    "x_tick_labels": ["E−3", "E"],
+    "x_tick_labels_zh": ["E−3", "E"],
+    "reference": -3,
+    "sample": "Mean of {n} month ends, 95% band",
+    "sample_zh": "{n} 个月末的平均，95% 区间",
+    "driver": "index buying",
+    "driver_zh": "指数买盘",
+    "driver_at": [-3, 0],
+    "window": [{"from": -3, "to": 0, "role": "trade", "label": "Long", "label_zh": "做多"}],
+    "mark": [{"at": 0, "label": "month end", "label_zh": "月末"}],
+}
+
+
+LONG_NODE = "one two three four five six seven eight nine"
+
+
+LONG_NODE = "one two three four five six seven eight nine"
+
+
+def v2(**changes: Any) -> dict[str, Any]:
+    raw = bad(node=copy.deepcopy(NODES), edge=[{"basis": "literature"}, {"basis": "data"}])
+    raw["path"] = copy.deepcopy(PATH)
+    raw.update(changes)
+    return raw
+
+
+def test_parse_version_2() -> None:
+    m = cm.parse(v2())
+    assert [n.text.en for n in m.nodes] == ["Indices lengthen", "Funds must buy", "Rule: long ZN"]
+    assert [e.basis for e in m.edges] == [cm.Basis.LITERATURE, cm.Basis.DATA]
+    assert m.path is not None
+    assert m.path.reference == -3.0
+    assert m.path.windows[0].role is cm.Role.TRADE
+    assert m.path.marks[0].label.zh == "月末"
+    assert "index buying" in list(m.texts("en"))
+    assert "规则：做多 ZN" in list(m.texts("zh"))
+    assert cm.parse(GOOD).path is None  # version 2 is optional
+
+
+def _path(**changes: Any) -> dict[str, Any]:
+    return {**PATH, **changes}
+
+
+@pytest.mark.parametrize(
+    ("raw", "match"),
+    [
+        (v2(node=NODES[:2], edge=[{"basis": "data"}]), "3-4"),
+        (v2(edge=[{"basis": "data"}]), "one \\[\\[edge\\]\\]"),
+        (v2(node=[*NODES[:2], {"text": LONG_NODE, "text_zh": "九"}]), "more than 8 words"),
+        (v2(edge=[{"basis": "data"}, {"basis": "hunch"}]), "basis"),
+        (v2(path=None), "version 2 needs both"),
+        (bad(path=copy.deepcopy(PATH)), "version 2 needs both"),
+        (v2(path=_path(window=[{"from": -3, "to": 0, "role": "signal"}])), "role 'trade'"),
+        (v2(path=_path(window=[{"from": 0, "to": -3, "role": "trade"}])), "before"),
+        (v2(path=_path(window=[{"from": -3, "to": 0, "role": "hold"}])), "role must be"),
+        (v2(path=_path(x_ticks=[-3])), "x_ticks for"),
+        (v2(path=_path(driver_at=[0])), "driver_at"),
+        (v2(path=_path(reference="E-3")), "reference"),
+        (v2(path=_path(sample_zh="")), "sample_zh"),
+    ],
+)
+def test_version_2_rejects(raw: dict[str, Any], match: str) -> None:
+    with pytest.raises(cm.CausalMapError, match=match):
+        cm.parse(raw)
+
+
+CSV_OK = "offset,mean,lower,upper,n\n-3,0.0,0.0,0.0,40\n-2,1.5,0.5,2.5,40\n0,3.0,1.0,5.0,39\n"
+
+
+def write_path(root: Path, text: str) -> None:
+    path = root / "research" / "signals" / "TEST-1" / cm.PATH_NAME
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(text)
+
+
+def test_read_path_and_problems(tmp_path: Path) -> None:
+    m = cm.parse(v2())
+    assert cm.path_problems(m, tmp_path) == [
+        f"TEST-1: {cm.PATH_NAME} missing (run scripts/build_signal_paths.py)"
+    ]
+    write_path(tmp_path, CSV_OK)
+    d = cm.read_path(tmp_path / "research" / "signals" / "TEST-1" / cm.PATH_NAME)
+    assert d.offset == (-3.0, -2.0, 0.0)
+    assert d.n == (40, 40, 39)
+    assert cm.path_problems(m, tmp_path) == []
+    assert cm.path_problems(cm.parse(GOOD), tmp_path) == []  # no panel B, nothing to check
+
+
+@pytest.mark.parametrize(
+    ("text", "spec", "match"),
+    [
+        ("offset,mean,lo,hi,n\n", PATH, "columns"),
+        ("offset,mean,lower,upper,n\n-3,0,0,0,x\n", PATH, "not a number"),
+        ("offset,mean,lower,upper,n\n-3,0,0,0,1.5\n", PATH, "whole numbers"),
+        (CSV_OK.replace("-2,1.5", "-4,1.5"), PATH, "increase"),
+        (CSV_OK.replace("0,3.0,1.0", "0,9.0,1.0"), PATH, "outside its band"),
+        (CSV_OK.replace(",39", ",9"), PATH, "fewer than"),
+        (CSV_OK.replace("-3,0.0,0.0", "-3,0.5,0.0").replace("0.0,40", "1.0,40"), PATH, "not 0"),
+        (CSV_OK, _path(reference=-1), "not an offset"),
+        (CSV_OK, _path(x_ticks=[-3, 5]), "outside the path"),
+        ("offset,mean,lower,upper,n\n-3,0,0,0,40\n", PATH, "at least 3 rows"),
+        (CSV_OK.replace("1.5,0.5", "nan,0.5"), PATH, "finite"),
+    ],
+)
+def test_path_problems(tmp_path: Path, text: str, spec: dict[str, Any], match: str) -> None:
+    write_path(tmp_path, text)
+    problems = " ".join(cm.path_problems(cm.parse(v2(path=copy.deepcopy(spec))), tmp_path))
+    assert match in problems
+
+
+def test_version_2_numbers_need_sources(tmp_path: Path) -> None:
+    (tmp_path / "source.md").write_text("The rule earns +17.35 in development and −0.50 later.")
+    write_path(tmp_path, CSV_OK)
+    raw = v2()  # "{n}" and "95" (the band) are allowed; 40 and 39 come from the CSV
+    raw["path"]["driver"] = "index buying, 40 events"
+    raw["path"]["driver_zh"] = "指数买盘，40 次"
+    assert cm.numbers_not_in_sources(cm.parse(raw), tmp_path) == []
+    raw["path"]["driver"] = "index buying, 41 events"
+    raw["path"]["driver_zh"] = "指数买盘，41 次"
+    assert cm.numbers_not_in_sources(cm.parse(raw), tmp_path) == ["TEST-1: 41 is in no source file"]
+    raw = v2()
+    raw["node"][0]["text_zh"] = "指数拉长 2016"
+    assert cm.numbers_not_in_sources(cm.parse(raw), tmp_path) == [
+        "TEST-1: Chinese 2016 is not in the English text"
+    ]

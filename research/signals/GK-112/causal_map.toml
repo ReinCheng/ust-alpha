@@ -66,3 +66,47 @@ values = [-5.43, -3.09]
 decimals = 2
 unit = "net price bp a release morning"
 unit_zh = "扣成本后，每个公布日上午价格基点"
+
+# ---- Version 2 (scripts/build_signal_figures.py): the chain in short nodes, and what the rule
+# captures, drawn from signal_path.csv (scripts/build_signal_paths.py, development window only).
+
+[[node]]
+text = "08:30 release: market makers pull quotes"
+text_zh = "08:30 公布数据，做市商撤单"
+
+[[edge]]
+basis = "assumption"
+
+[[node]]
+text = "First trades overshoot on a thin book"
+text_zh = "最早的成交在薄挂单上冲过头"
+
+[[edge]]
+basis = "data"
+broken = true
+
+[[node]]
+text = "Rule: fade the first minute for 30 minutes"
+text_zh = "规则：反向交易首分钟波动，持有 30 分钟"
+
+[path]
+y_label = "The rule's P&L since its 08:31 entry (position −z1 × ZN move), price bp"
+y_label_zh = "规则自 08:31 入场后的盈亏（仓位 −z1 × ZN 变化），价格基点"
+x_label = "Minutes after the 08:30 release"
+x_label_zh = "08:30 公布后的分钟数"
+x_ticks = [1, 10, 20, 30]
+x_tick_labels = ["+1", "+10", "+20", "+30"]
+x_tick_labels_zh = ["+1", "+10", "+20", "+30"]
+reference = 1
+sample = "Development 2010–2019: mean of {n} traded mornings, scaled by position, 95% band; gross, before costs"
+sample_zh = "开发期 2010–2019：{n} 个有交易的公布日上午按仓位加权的平均，阴影为 95% 区间；未扣成本"
+driver = "the move keeps going"
+driver_zh = "首分钟的走势继续延伸"
+driver_at = [1, 31]
+
+[[path.window]]
+from = 1
+to = 31
+role = "trade"
+label = "Fade the first minute"
+label_zh = "反向交易首分钟波动"
