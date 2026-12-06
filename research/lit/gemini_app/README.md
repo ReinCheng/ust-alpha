@@ -92,3 +92,7 @@ SR3 (EQS-1 design); pitfalls: ED-SR3 splice shift, overlapping-return over-rejec
 Summary in `fomc_minutes_sep_2026-12-05.md` (read 2026-12-05). DR#21 on FOMC minutes and SEP dots:
 minutes carry little tradable information (CX-035 dropped); markets converge slowly toward fresh
 dots (half-life ~2.8 quarters, R² 0.02) - CX-208 possible as an L1 with a survey-free surprise.
+
+Summary in `orderflow_2026-12-05.md` (read 2026-12-05). DR#22 on order flow and liquidity provision:
+no unconditional short-horizon flow edge after a tick (confirms OFI-1 PASS); edge is conditional on
+dealer constraints (LIQ-1) and late-day hedging momentum (Baltussen et al. 2021, a candidate).
