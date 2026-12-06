@@ -391,3 +391,25 @@ forward = ["2026-12-01", "2028-11-30"]       # new decisions only (about 24): th
 # or ZQ prices, and no equity-conditioned STIR statistic was ever computed. The author knows the public policy
 # history of every window, so validation is close to known and the holdout is labelled partly exposed; use is
 # capped at forward watch until the forward window confirms (research/signals/EQS-1/README.md section 2).
+
+[liq1]
+declared = "2026-12-05"
+development = ["2010-06-07", "2018-12-31"]   # ONI-1 signal sessions (first trade 2011-06); same dates as [oni1] and [ofi1]
+validation = ["2019-01-01", "2022-12-31"]    # veto only
+holdout = ["2023-01-01", "2026-11-20"]       # = [oni1] holdout; H1 read once, INSIDE ONI-1's single holdout run, never separately
+reused_holdout = ["2023-01-01", "2025-07-31"]  # H2 (OFI-1b): spent by OFI-1b's run on 2026-12-02; reported, never decides
+forward = ["2026-12-01", "2027-11-30"]       # new data only: the one fully clean confirmation (H1 and H2)
+# Family order_flow.liquidity_provision_state (a sizing conditioner on order_flow.overnight_inventory_reversal
+# and microstructure.trade_flow_imbalance); footprint: ONI-1's trades (ZN 18:30-03:00 ET after an extreme
+# 13:00-16:00 strip imbalance) and OFI-1b's (ZF 10-minute fades, 08:35-14:55 ET), sized by the VIX close
+# dated before the decision date relative to its trailing 252-observation median.
+# Prior exposure: ONI-1's development and validation trades were read by Claude and Codex (round 1: by year,
+# long/short, best/worst trades, benchmarks); Grok and Antigravity owe blind ONI-1 studies on the same dates.
+# OFI-1b's development, validation and 2023-01..2025-07 holdout were read by four studies, round 2 and the
+# Fable review (2010-2011 carry about half of development net; the holdout's largest day is 2024-08-02).
+# OFI-1's Codex round 1 read realized-volatility conditioners on 5-minute continuation and large-move
+# reversal cells (development only, not OFI-1b). POL-1 read VIX levels before 2023 for a curve rule. No
+# trade P&L of ONI-1 or OFI-1b was ever split by VIX or any volatility state, and no 2023-2026 ONI-1
+# trade was ever computed. The VIX file was read after the rule was fixed, only to count states
+# (research/signals/LIQ-1/README.md section 2). The 2025-12..2026-11 OFI-1F calibration year lies inside
+# the holdout and is removed from the extract; 2026-11-21..2026-11-30 is a buffer.

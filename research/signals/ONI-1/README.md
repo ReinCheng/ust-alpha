@@ -124,3 +124,11 @@ equity drift disappeared in 2021-2025, which overlaps validation and the holdout
 `research/briefs/signal_oni1_study.md`; review; FINAL, `decision.json`, trials, registry, page.
 
 ## Amendments
+
+### Amendment 1 (2026-12-05, after round 1 and Grok's L2 study, before Antigravity's study and before the holdout; no rule change)
+
+LIQ-1 (`research/signals/LIQ-1/README.md`, pre-registered the same day) scales ONI-1's H1 trades by
+the previous VIX close relative to its trailing 252-day median. Its holdout statistics are computed
+in ONI-1's single holdout run, from the same trades, and reported beside ONI-1's; ONI-1's own
+verdict is decided by its own rules only. The holdout script must list the LIQ-1 rows before it is
+run. Nothing else in this pre-registration changes.

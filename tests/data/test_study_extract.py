@@ -12,6 +12,7 @@ from pandas.testing import assert_frame_equal
 from scripts.study_extract_auc2 import build as build_auc2
 from scripts.study_extract_eqs1 import Sources as Eqs1Sources
 from scripts.study_extract_eqs1 import build as build_eqs1
+from scripts.study_extract_liq1 import build as build_liq1
 from scripts.study_extract_mmom1 import build as build_mmom1
 from scripts.study_extract_pfd1 import build as build_pfd1
 from scripts.study_extract_seas3 import build as build_seas3
@@ -35,6 +36,7 @@ from ustalpha.studies import (
     hlw1,
     intl1,
     inv1,
+    liq1,
     mmom1,
     oni1,
     ops1,
@@ -1266,3 +1268,114 @@ def test_spk1_reads_its_speech_tables(tmp_path: Path, monkeypatch: pytest.Monkey
     assert_frame_equal(spk1.board_calendar(), cal)
     with pytest.raises(ValueError, match="unknown root"):
         spk1.bars_1m("UB")
+
+
+def _liq1_sources(tmp_path: Path) -> tuple[Path, Path, Path, Path, str]:
+    """Synthetic ONI-1 and OFI-1 extracts, VIX and calendars; kept rows sit on 2022-12-30."""
+    oni, ofi = tmp_path / "oni1", tmp_path / "ofi1"
+    (oni / "bars_1m" / "root=ZN").mkdir(parents=True)
+    oni_manifest = {
+        "study": "ONI-1",
+        "span": ["2010-06-07", "2023-01-01"],
+        "roots": ["ZN"],
+        "counts": {"bars_1m/ZN": 1},
+    }
+    (oni / "MANIFEST.json").write_text(json.dumps(oni_manifest))
+    zn = pd.DataFrame({"ts": pd.to_datetime(["2022-12-30 23:30"], utc=True), "is_front": [True]})
+    zn.to_parquet(oni / "bars_1m" / "root=ZN" / "part.parquet", index=False)
+    full = (
+        '[instruments.fives]\nroot = "ZF"\ncost1 = -0.04\ncost2 = -0.001\n'
+        "dv01_min_k = 1.0\ndv01_max_k = 50.0\n"
+        '[instruments.tens]\nroot = "ZN"\ncost1 = -0.03\ncost2 = 0.002\n'
+        "dv01_min_k = 1.0\ndv01_max_k = 50.0\n"
+    )
+    (oni / "desk_cost.toml").write_text(full)
+    windows = {
+        "development": ["2010-06-07", "2018-12-31"],
+        "validation": ["2019-01-01", "2022-12-31"],
+        "calibration": ["2025-12-01", "2026-11-27"],
+    }
+    ofi_manifest = {"study": "OFI-1", "windows": windows}
+    ofi.mkdir()
+    (ofi / "MANIFEST.json").write_text(json.dumps(ofi_manifest))
+    days = pd.to_datetime(["2022-12-30", "2025-12-01"])
+    for table in ("bars_1m", "tickflow_1m", "flow_1m"):
+        for root in liq1.OFI_ROOTS:
+            part = ofi / table / f"root={root}"
+            part.mkdir(parents=True)
+            pd.DataFrame({"session_date": days.date, "x": [1.0, 2.0]}).to_parquet(
+                part / "part.parquet", index=False
+            )
+    for name in ("sessions.parquet", "rolls.parquet"):
+        pd.DataFrame({"session_date": days, "y": [1, 2]}).to_parquet(ofi / name, index=False)
+    pd.DataFrame({"raw_symbol": ["ZFH3"]}).to_parquet(ofi / "instruments.parquet", index=False)
+    pd.DataFrame({"z": [1]}).to_parquet(ofi / "dataset_condition.parquet", index=False)
+    (ofi / "quality.csv").write_text("start,action\n2014-10-03,exclude\n")
+    vix = tmp_path / "vix.csv"
+    vix.write_text(
+        "# source: FRED VIXCLS\ndate,vix\n2022-12-29,21.4\n2022-12-30,21.7\n2023-01-03,22.9\n"
+    )
+    calendars = tmp_path / "calendars"
+    calendars.mkdir()
+    for name in ("fomc_events.csv", "fomc_dates.csv"):
+        pd.DataFrame({"date": ["2022-12-14", "2023-02-01"], "kind": ["statement"] * 2}).to_csv(
+            calendars / name, index=False
+        )
+    return oni, ofi, vix, calendars, full
+
+
+def test_liq1_extract_cuts_the_holdout_and_keeps_only_the_3k_cost(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    win = tomllib.loads((CONFIG_DIR / "holdouts.toml").read_text())["liq1"]
+    oni, ofi, vix, calendars, full = _liq1_sources(tmp_path)
+    output = tmp_path / "studies" / "liq1"
+
+    counts = build_liq1(oni, ofi, vix, calendars, output, win=win)
+    assert counts["bars_1m/ZN"] == 1
+    assert counts["macro/vix"] == 2
+    assert counts["calendars/fomc_events"] == counts["calendars/fomc_dates"] == 1
+    assert counts["ofi1/bars_1m/ZF"] == counts["ofi1/tickflow_1m/UB"] == 1
+    assert counts["ofi1/sessions"] == counts["ofi1/rolls"] == 1
+    assert not (output / "ofi1" / "flow_1m").exists()
+    monkeypatch.setattr(_extract, "DATA_DIR", tmp_path)
+    assert liq1.study_dir() == output
+    assert_frame_equal(liq1.bars_1m("ZN"), pd.read_parquet(oni / "bars_1m" / "root=ZN"))
+    assert liq1.vix()["date"].max() == pd.Timestamp("2022-12-30")
+    assert liq1.vix()["vix"].tolist() == [21.4, 21.7]
+    assert liq1.fomc_events()["date"].tolist() == ["2022-12-14"]
+    assert liq1.ofi1_bars_1m("ZF")["session_date"].tolist() == [date(2022, 12, 30)]
+    assert liq1.ofi1_sessions()["session_date"].max() < pd.Timestamp("2023-01-01")
+    assert liq1.manifest()["windows"]["holdout"][0] == "2023-01-01"
+    assert liq1.manifest()["vix_span"] == ["2022-12-29", "2022-12-30"]
+    sub = json.loads((liq1.ofi1_dir() / "MANIFEST.json").read_text())
+    assert sub["study"] == "OFI-1"
+    assert "calibration" not in sub["windows"]
+    for desk in (output / "desk_cost.toml", liq1.ofi1_dir() / "desk_cost.toml"):
+        cut = desk_cost.load(desk)
+        for root, model in desk_cost.parse(full).items():
+            assert cut[model.root or root].order_cost_bp(3.0) == pytest.approx(
+                model.order_cost_bp(3.0)
+            )
+        assert "-0.001" not in desk.read_text()
+        with pytest.raises(ValueError, match="fitted range"):
+            cut["ZN"].order_cost_bp(5.0)
+    with pytest.raises(ValueError, match="unknown root"):
+        liq1.bars_1m("UB")
+    with pytest.raises(ValueError, match="unknown root"):
+        liq1.ofi1_tickflow_1m("TN")
+    with pytest.raises(FileExistsError, match="frozen"):
+        build_liq1(oni, ofi, vix, calendars, output, win=win)
+    with pytest.raises(ValueError, match="holdout"):
+        build_liq1(
+            oni,
+            ofi,
+            vix,
+            calendars,
+            tmp_path / "x",
+            win=win | {"holdout": ["2022-12-01", "2026-11-20"]},
+        )
+    wrong = {"study": "CARRY-1", "span": ["2010-06-07", "2023-01-01"], "counts": {}}
+    (oni / "MANIFEST.json").write_text(json.dumps(wrong))
+    with pytest.raises(ValueError, match="ONI-1"):
+        build_liq1(oni, ofi, vix, calendars, tmp_path / "y", win=win)
