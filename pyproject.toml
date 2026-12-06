@@ -121,6 +121,13 @@ convention = "google"
 "research/signals/OFI-1/audit/compare.py" = ["PLR0915"]
 "research/signals/REF-1/gemini/study.py" = ["PERF403"]
 "research/signals/SEAS-2/codex/study.py" = ["PERF401"]
+# L2 studies taken in 2026-12-06 after they ran (review_l2.md): frozen so results reproduce; the
+# underscore and probe files are the workers' scratch scripts, kept as taken in, not used by REPORTs.
+"research/signals/ONI-1/gemini/study.py" = ["E501", "PLR0912", "PLR0915", "PLR0917"]
+"research/signals/ONI-1/gemini/_*.py" = ["E501", "PLR0912", "PLR0915"]
+"research/signals/OPS-1/grok/_new_main.py" = ["F821", "PERF401"]
+"research/signals/OPS-1/grok/_schema_probe.py" = ["PTH123"]
+"research/signals/OPS-1/grok/probe.py" = ["E501"]
 
 [tool.ruff.lint.flake8-tidy-imports]
 ban-relative-imports = "all"

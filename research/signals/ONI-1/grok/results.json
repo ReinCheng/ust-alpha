@@ -1,0 +1,2179 @@
+{
+ "signal": "ONI-1",
+ "run_id": "grok-r1-20261205",
+ "code_sha256": "8be6f0d55213e3024e5d8a0c1527b860de52744acc2dbcd70c852847e6f18b03",
+ "cost_id": "desk-v1",
+ "decision_dv01_usd": 3000,
+ "stress_id": "tick-v1",
+ "holdout_run": false,
+ "n_variants_evaluated": 9,
+ "conventions": {
+  "yield_bp": "1e4 * (exit - entry) / entry / 6.3; a long is positive when price rises",
+  "z": "RSV / sample sd of earlier RSV, minimum 250; half-days are not in the scale",
+  "threshold": 1.28,
+  "entry": "earliest ZN front bar starting in 18:30-18:45 ET, filled at its open",
+  "exit": "latest ZN front bar starting in 02:44-02:59 ET, filled at its close",
+  "half_day": "ZN session whose last bar starts before 16:00 ET",
+  "nw_lag": "max(floor(4*(T/100)**(2/9)), 2), Bartlett weights, variance divisor T",
+  "annualizer": 252,
+  "desk_scaling": "a change of |dw| units pays |dw| orders at the USD 3k cost; a round trip is 2|w|",
+  "stress": "one tick at the entry price plus USD 2.50 per contract, times |w|, instead of the desk cost",
+  "s5_window": "14:00-14:59 ET as written in the pre-registration"
+ },
+ "h1": {
+  "candidate_id": "ONI-1/H1/base",
+  "exclusions": {
+   "half_day": 93,
+   "no_input": 2,
+   "burn_in": 250
+  },
+  "development": {
+   "n_sessions": 1892,
+   "n_trades": 387,
+   "share_long": 0.46770025839793283,
+   "share_short": 0.5322997416020672,
+   "mean_gross_per_trade_bp": 0.21855079989574597,
+   "mean_net_per_trade_bp": 0.16421079989574602,
+   "mean_stress_net_per_trade_bp": -0.008704424961164393,
+   "mean_net_per_session_bp": 0.03358857270594805,
+   "mean_stress_net_per_session_bp": -0.001780450560238179,
+   "nw_t_daily_net": 2.1715121907499557,
+   "nw_t_daily_stress": -0.11596795539811915,
+   "nw_lag": 7,
+   "sharpe_annual": 0.793894557863145,
+   "sharpe_per_session": 0.05001065636460617,
+   "hit_rate": 0.5658914728682171,
+   "usd_per_trade": 492.63239968723803,
+   "usd_per_day": 100.76571811784413,
+   "concentration": {
+    "best_bp": 4.126069763765044,
+    "worst_bp": -6.947088828232698,
+    "best_date": "2018-11-01",
+    "worst_date": "2014-08-07",
+    "mean_without_best_bp": 0.15394691656965975,
+    "mean_without_worst_bp": 0.18263385592716685
+   },
+   "leave_one_year_out_t": {
+    "min": 1.3286948983017883,
+    "max": 2.601519016807634,
+    "year_at_min": "2018",
+    "year_at_max": "2011"
+   },
+   "by_year": [
+    {
+     "year": "2011",
+     "n_sessions": 144,
+     "n_trades": 21,
+     "mean_net_per_trade_bp": -0.23970838584149234,
+     "mean_net_per_session_bp": -0.034957472935217636,
+     "nw_t": -0.4007950182418498,
+     "sharpe_annual": -0.5387223998994398,
+     "share_long": 0.19047619047619047
+    },
+    {
+     "year": "2012",
+     "n_sessions": 249,
+     "n_trades": 62,
+     "mean_net_per_trade_bp": 0.17565656623196774,
+     "mean_net_per_session_bp": 0.04373777954370281,
+     "nw_t": 1.0600520993931257,
+     "sharpe_annual": 1.0968365558350093,
+     "share_long": 0.41935483870967744
+    },
+    {
+     "year": "2013",
+     "n_sessions": 250,
+     "n_trades": 39,
+     "mean_net_per_trade_bp": -0.09181695694488913,
+     "mean_net_per_session_bp": -0.014323445283402701,
+     "nw_t": -0.37169500160182933,
+     "sharpe_annual": -0.36973410443477656,
+     "share_long": 0.5384615384615384
+    },
+    {
+     "year": "2014",
+     "n_sessions": 249,
+     "n_trades": 60,
+     "mean_net_per_trade_bp": 0.025943293375034693,
+     "mean_net_per_session_bp": 0.006251395993984272,
+     "nw_t": 0.13153902598822112,
+     "sharpe_annual": 0.1305391799550073,
+     "share_long": 0.55
+    },
+    {
+     "year": "2015",
+     "n_sessions": 250,
+     "n_trades": 31,
+     "mean_net_per_trade_bp": 0.25153262887055966,
+     "mean_net_per_session_bp": 0.0311900459799494,
+     "nw_t": 1.0109638573792865,
+     "sharpe_annual": 0.9619069650897778,
+     "share_long": 0.5806451612903226
+    },
+    {
+     "year": "2016",
+     "n_sessions": 251,
+     "n_trades": 44,
+     "mean_net_per_trade_bp": 0.3698308947345602,
+     "mean_net_per_session_bp": 0.06483091381801054,
+     "nw_t": 1.7871842876662398,
+     "sharpe_annual": 1.6636274929548562,
+     "share_long": 0.5681818181818182
+    },
+    {
+     "year": "2017",
+     "n_sessions": 250,
+     "n_trades": 62,
+     "mean_net_per_trade_bp": 0.13777344347184842,
+     "mean_net_per_session_bp": 0.03416781398101841,
+     "nw_t": 0.9187170051395667,
+     "sharpe_annual": 0.9263165401418968,
+     "share_long": 0.3548387096774194
+    },
+    {
+     "year": "2018",
+     "n_sessions": 249,
+     "n_trades": 68,
+     "mean_net_per_trade_bp": 0.39860276346660356,
+     "mean_net_per_session_bp": 0.10885537315553831,
+     "nw_t": 2.7598652769904533,
+     "sharpe_annual": 2.54588188255036,
+     "share_long": 0.47058823529411764
+    }
+   ],
+   "long": {
+    "n": 181,
+    "mean_net_bp": 0.27596666920109497,
+    "mean_gross_bp": 0.3303066692010949,
+    "mean_stress_net_bp": 0.10259354997965861,
+    "hit_rate": 0.5911602209944752
+   },
+   "short": {
+    "n": 206,
+    "mean_net_bp": 0.06601753608861903,
+    "mean_gross_bp": 0.12035753608861903,
+    "mean_stress_net_bp": -0.10649536410819826,
+    "hit_rate": 0.5436893203883495
+   },
+   "n_no_bar": 1,
+   "n_flat": 1504
+  },
+  "validation": {
+   "n_sessions": 1001,
+   "n_trades": 173,
+   "share_long": 0.4393063583815029,
+   "share_short": 0.5606936416184971,
+   "mean_gross_per_trade_bp": 0.2635969192921224,
+   "mean_net_per_trade_bp": 0.2092569192921225,
+   "mean_stress_net_per_trade_bp": 0.04321935928635087,
+   "mean_net_per_session_bp": 0.03616528175578141,
+   "mean_stress_net_per_session_bp": 0.007469479676861839,
+   "nw_t_daily_net": 1.7841174643008817,
+   "nw_t_daily_stress": 0.37072653876467015,
+   "nw_lag": 6,
+   "sharpe_annual": 0.8527231384512539,
+   "sharpe_per_session": 0.05371650860791708,
+   "hit_rate": 0.5260115606936416,
+   "usd_per_trade": 627.7707578763675,
+   "usd_per_day": 108.49584526734422,
+   "concentration": {
+    "best_bp": 6.240907088448222,
+    "worst_bp": -5.6087309252002715,
+    "best_date": "2021-01-05",
+    "worst_date": "2020-04-06",
+    "mean_without_best_bp": 0.17418918575051726,
+    "mean_without_worst_bp": 0.24308243001591548
+   },
+   "leave_one_year_out_t": {
+    "min": 0.9119071063240254,
+    "max": 2.564446829909593,
+    "year_at_min": "2022",
+    "year_at_max": "2020"
+   },
+   "by_year": [
+    {
+     "year": "2019",
+     "n_sessions": 250,
+     "n_trades": 46,
+     "mean_net_per_trade_bp": 0.15694474125189742,
+     "mean_net_per_session_bp": 0.02887783239034912,
+     "nw_t": 0.7788943268735876,
+     "sharpe_annual": 0.8223193315557983,
+     "share_long": 0.5
+    },
+    {
+     "year": "2020",
+     "n_sessions": 250,
+     "n_trades": 55,
+     "mean_net_per_trade_bp": -0.13260532447170492,
+     "mean_net_per_session_bp": -0.029173171383775082,
+     "nw_t": -0.6763034341561277,
+     "sharpe_annual": -0.6660776195078713,
+     "share_long": 0.45454545454545453
+    },
+    {
+     "year": "2021",
+     "n_sessions": 251,
+     "n_trades": 52,
+     "mean_net_per_trade_bp": 0.3214099557358272,
+     "mean_net_per_session_bp": 0.06658692310064945,
+     "nw_t": 1.4315179615755491,
+     "sharpe_annual": 1.3413548718041,
+     "share_long": 0.3269230769230769
+    },
+    {
+     "year": "2022",
+     "n_sessions": 250,
+     "n_trades": 20,
+     "mean_net_per_trade_bp": 0.9780982043815332,
+     "mean_net_per_session_bp": 0.07824785635052267,
+     "nw_t": 2.2436222783119475,
+     "sharpe_annual": 1.9747107485413031,
+     "share_long": 0.55
+    }
+   ],
+   "long": {
+    "n": 76,
+    "mean_net_bp": 0.3089976191825016,
+    "mean_gross_bp": 0.36333761918250157,
+    "mean_stress_net_bp": 0.14209839704677402,
+    "hit_rate": 0.5789473684210527
+   },
+   "short": {
+    "n": 97,
+    "mean_net_bp": 0.13110956680069144,
+    "mean_gross_bp": 0.18544956680069144,
+    "mean_stress_net_bp": -0.034252876484702335,
+    "hit_rate": 0.4845360824742268
+   },
+   "n_no_bar": 1,
+   "n_flat": 827
+  }
+ },
+ "kill_criteria": {
+  "development_mean_net_per_trade_bp": 0.16421079989574602,
+  "development_nw_t": 2.1715121907499557,
+  "development_fails": false,
+  "validation_mean_net_per_trade_bp": 0.2092569192921225,
+  "validation_fails": false,
+  "development_stress_mean_net_per_trade_bp": -0.008704424961164393,
+  "stress_fails": true,
+  "verdict_on_preregistered_gates": "watch",
+  "gate": "stress: development mean net under tick-v1 <= 0",
+  "holdout_run": false
+ },
+ "benchmarks": {
+  "zero": "the Newey-West t is the test of the daily mean against zero",
+  "price_fade": {
+   "candidate_id": "ONI-1/B/price-fade",
+   "exclusions": {
+    "half_day": 93,
+    "no_input": 4,
+    "burn_in": 250
+   },
+   "development": {
+    "n_sessions": 1892,
+    "n_trades": 145,
+    "share_long": 0.4896551724137931,
+    "share_short": 0.5103448275862069,
+    "mean_gross_per_trade_bp": 0.17035076520580145,
+    "mean_net_per_trade_bp": 0.1160107652058015,
+    "mean_stress_net_per_trade_bp": -0.056396125379859746,
+    "mean_net_per_session_bp": 0.00889088845393299,
+    "mean_stress_net_per_session_bp": -0.004322113203001935,
+    "nw_t_daily_net": 0.6213868384930211,
+    "nw_t_daily_stress": -0.30209794904559295,
+    "nw_lag": 7,
+    "sharpe_annual": 0.220706965189777,
+    "sharpe_per_session": 0.013903231964569987,
+    "hit_rate": 0.5103448275862069,
+    "usd_per_trade": 348.03229561740454,
+    "usd_per_day": 26.67266536179897,
+    "concentration": {
+     "best_bp": 6.977761543546289,
+     "worst_bp": -7.52862256721937,
+     "best_date": "2015-07-07",
+     "worst_date": "2013-06-21",
+     "mean_without_best_bp": 0.06835971813399254,
+     "mean_without_worst_bp": 0.1690984966809763
+    },
+    "leave_one_year_out_t": {
+     "min": -0.07975766703169508,
+     "max": 1.851702163472557,
+     "year_at_min": "2018",
+     "year_at_max": "2013"
+    },
+    "by_year": [
+     {
+      "year": "2011",
+      "n_sessions": 144,
+      "n_trades": 20,
+      "mean_net_per_trade_bp": -0.1658140840902657,
+      "mean_net_per_session_bp": -0.023029733901425778,
+      "nw_t": -0.3251218373776658,
+      "sharpe_annual": -0.33454391116070054,
+      "share_long": 0.3
+     },
+     {
+      "year": "2012",
+      "n_sessions": 249,
+      "n_trades": 10,
+      "mean_net_per_trade_bp": 1.3536573399330194,
+      "mean_net_per_session_bp": 0.05436374859168752,
+      "nw_t": 1.7159822685233876,
+      "sharpe_annual": 1.7511608836883434,
+      "share_long": 0.7
+     },
+     {
+      "year": "2013",
+      "n_sessions": 250,
+      "n_trades": 19,
+      "mean_net_per_trade_bp": -1.353253604359134,
+      "mean_net_per_session_bp": -0.10284727393129418,
+      "nw_t": -1.9140825963279713,
+      "sharpe_annual": -2.005138417366403,
+      "share_long": 0.5789473684210527
+     },
+     {
+      "year": "2014",
+      "n_sessions": 249,
+      "n_trades": 16,
+      "mean_net_per_trade_bp": 0.19254767516848195,
+      "mean_net_per_session_bp": 0.012372541376287995,
+      "nw_t": 0.46826747061550134,
+      "sharpe_annual": 0.4726441313967195,
+      "share_long": 0.4375
+     },
+     {
+      "year": "2015",
+      "n_sessions": 250,
+      "n_trades": 27,
+      "mean_net_per_trade_bp": 0.37768846878220247,
+      "mean_net_per_session_bp": 0.040790354628477854,
+      "nw_t": 0.8483788039437524,
+      "sharpe_annual": 0.8975024612089025,
+      "share_long": 0.5185185185185185
+     },
+     {
+      "year": "2016",
+      "n_sessions": 251,
+      "n_trades": 25,
+      "mean_net_per_trade_bp": -0.04195024668274829,
+      "mean_net_per_session_bp": -0.004178311422584495,
+      "nw_t": -0.10782349308124106,
+      "sharpe_annual": -0.09972092925884851,
+      "share_long": 0.56
+     },
+     {
+      "year": "2017",
+      "n_sessions": 250,
+      "n_trades": 14,
+      "mean_net_per_trade_bp": 0.08733614600674645,
+      "mean_net_per_session_bp": 0.004890824176377802,
+      "nw_t": 0.3137188064116835,
+      "sharpe_annual": 0.30712910401305976,
+      "share_long": 0.42857142857142855
+     },
+     {
+      "year": "2018",
+      "n_sessions": 249,
+      "n_trades": 14,
+      "mean_net_per_trade_bp": 1.3471990273784975,
+      "mean_net_per_session_bp": 0.0757461300534095,
+      "nw_t": 2.191340642994675,
+      "sharpe_annual": 2.2152043116286753,
+      "share_long": 0.42857142857142855
+     }
+    ],
+    "long": {
+     "n": 71,
+     "mean_net_bp": 0.46875537989951294,
+     "mean_gross_bp": 0.523095379899513,
+     "mean_stress_net_bp": 0.2964768334725676,
+     "hit_rate": 0.6056338028169014
+    },
+    "short": {
+     "n": 74,
+     "mean_net_bp": -0.2224333921354623,
+     "mean_gross_bp": -0.16809339213546237,
+     "mean_stress_net_bp": -0.39496342373826976,
+     "hit_rate": 0.4189189189189189
+    },
+    "n_no_bar": 2,
+    "n_flat": 1745
+   },
+   "validation": {
+    "n_sessions": 999,
+    "n_trades": 113,
+    "share_long": 0.5221238938053098,
+    "share_short": 0.47787610619469023,
+    "mean_gross_per_trade_bp": 0.8197830859438568,
+    "mean_net_per_trade_bp": 0.7654430859438568,
+    "mean_stress_net_per_trade_bp": 0.5893123665856775,
+    "mean_net_per_session_bp": 0.08658165036201787,
+    "mean_stress_net_per_session_bp": 0.0666589563805621,
+    "nw_t_daily_net": 2.4274704989000253,
+    "nw_t_daily_stress": 1.9296717710153737,
+    "nw_lag": 6,
+    "sharpe_annual": 1.1845075597609518,
+    "sharpe_per_session": 0.07461696260008231,
+    "hit_rate": 0.6106194690265486,
+    "usd_per_trade": 2296.3292578315704,
+    "usd_per_day": 259.7449510860536,
+    "concentration": {
+     "best_bp": 13.337555731423722,
+     "worst_bp": -17.164260545806467,
+     "best_date": "2020-03-11",
+     "worst_date": "2020-03-09",
+     "mean_without_best_bp": 0.653192080180644,
+     "mean_without_worst_bp": 0.9255297255130565
+    },
+    "leave_one_year_out_t": {
+     "min": 1.1727939061451156,
+     "max": 2.823449935424024,
+     "year_at_min": "2022",
+     "year_at_max": "2019"
+    },
+    "by_year": [
+     {
+      "year": "2019",
+      "n_sessions": 250,
+      "n_trades": 20,
+      "mean_net_per_trade_bp": -0.501318566676056,
+      "mean_net_per_session_bp": -0.04010548533408448,
+      "nw_t": -1.2356642197920022,
+      "sharpe_annual": -1.125422686190656,
+      "share_long": 0.35
+     },
+     {
+      "year": "2020",
+      "n_sessions": 248,
+      "n_trades": 24,
+      "mean_net_per_trade_bp": 0.5434442651512494,
+      "mean_net_per_session_bp": 0.05259138049850803,
+      "nw_t": 0.7614952062772433,
+      "sharpe_annual": 0.4886717970880509,
+      "share_long": 0.625
+     },
+     {
+      "year": "2021",
+      "n_sessions": 251,
+      "n_trades": 11,
+      "mean_net_per_trade_bp": 1.740024425915967,
+      "mean_net_per_session_bp": 0.07625605053814996,
+      "nw_t": 2.6265505010373285,
+      "sharpe_annual": 2.483334577236398,
+      "share_long": 0.36363636363636365
+     },
+     {
+      "year": "2022",
+      "n_sessions": 250,
+      "n_trades": 58,
+      "mean_net_per_trade_bp": 1.1092846378701955,
+      "mean_net_per_session_bp": 0.25735403598588535,
+      "nw_t": 2.3412368628948577,
+      "sharpe_annual": 2.967035781308943,
+      "share_long": 0.5689655172413793
+     }
+    ],
+    "long": {
+     "n": 59,
+     "mean_net_bp": 0.6090439578809007,
+     "mean_gross_bp": 0.6633839578809008,
+     "mean_stress_net_bp": 0.4330185233090314,
+     "hit_rate": 0.5932203389830508
+    },
+    "short": {
+     "n": 54,
+     "mean_net_bp": 0.9363236147533833,
+     "mean_gross_bp": 0.9906636147533832,
+     "mean_stress_net_bp": 0.7600778620175687,
+     "hit_rate": 0.6296296296296297
+    },
+    "n_no_bar": 1,
+    "n_flat": 885
+   }
+  },
+  "h1_minus_price_fade": {
+   "development": {
+    "n_common_sessions": 1892,
+    "mean_net_bp": 0.024697684252015063,
+    "nw_t": 1.3477702127864368
+   },
+   "validation": {
+    "n_common_sessions": 999,
+    "mean_net_bp": -0.05034396563975841,
+    "nw_t": -1.3303026180057376
+   }
+  },
+  "always_long": {
+   "candidate_id": "ONI-1/B/always-long",
+   "exclusions": {
+    "half_day": 0,
+    "no_input": 0,
+    "burn_in": 0
+   },
+   "development": {
+    "n_sessions": 2204,
+    "n_trades": 2194,
+    "share_long": 1.0,
+    "share_short": 0.0,
+    "mean_gross_per_trade_bp": 0.10289367436131014,
+    "mean_net_per_trade_bp": 0.048553674361310174,
+    "mean_stress_net_per_trade_bp": -0.1247412354264509,
+    "mean_net_per_session_bp": 0.04833337638326429,
+    "mean_stress_net_per_session_bp": -0.12417525885918022,
+    "nw_t_daily_net": 1.3631830128961502,
+    "nw_t_daily_stress": -3.49503334752289,
+    "nw_lag": 7,
+    "sharpe_annual": 0.41409842328370666,
+    "sharpe_per_session": 0.026085748721729682,
+    "hit_rate": 0.4986326344576117,
+    "usd_per_trade": 145.6610230839305,
+    "usd_per_day": 145.00012914979288,
+    "concentration": {
+     "best_bp": 32.57963956202164,
+     "worst_bp": -10.837900462075565,
+     "best_date": "2016-06-23",
+     "worst_date": "2011-08-08",
+     "mean_without_best_bp": 0.033719617868989006,
+     "mean_without_worst_bp": 0.05351785773405841
+    },
+    "leave_one_year_out_t": {
+     "min": 0.650033400943462,
+     "max": 1.9554204320338455,
+     "year_at_min": "2015",
+     "year_at_max": "2017"
+    },
+    "by_year": [
+     {
+      "year": "2010",
+      "n_sessions": 149,
+      "n_trades": 149,
+      "mean_net_per_trade_bp": 0.21312734688726323,
+      "mean_net_per_session_bp": 0.21312734688726323,
+      "nw_t": 1.4310226153725125,
+      "sharpe_annual": 1.527542860269178,
+      "share_long": 1.0
+     },
+     {
+      "year": "2011",
+      "n_sessions": 258,
+      "n_trades": 256,
+      "mean_net_per_trade_bp": -0.05239236153492249,
+      "mean_net_per_session_bp": -0.051986219197442465,
+      "nw_t": -0.4280389866573455,
+      "sharpe_annual": -0.3513225712486466,
+      "share_long": 1.0
+     },
+     {
+      "year": "2012",
+      "n_sessions": 258,
+      "n_trades": 256,
+      "mean_net_per_trade_bp": 0.019935824803704177,
+      "mean_net_per_session_bp": 0.019781283526156084,
+      "nw_t": 0.2186009063767281,
+      "sharpe_annual": 0.21009517344927692,
+      "share_long": 1.0
+     },
+     {
+      "year": "2013",
+      "n_sessions": 252,
+      "n_trades": 250,
+      "mean_net_per_trade_bp": 0.06463829869638851,
+      "mean_net_per_session_bp": 0.06412529632578226,
+      "nw_t": 0.6921348564570312,
+      "sharpe_annual": 0.6388923144881963,
+      "share_long": 1.0
+     },
+     {
+      "year": "2014",
+      "n_sessions": 255,
+      "n_trades": 253,
+      "mean_net_per_trade_bp": 0.135950331426885,
+      "mean_net_per_session_bp": 0.13488405431765454,
+      "nw_t": 1.570276986971355,
+      "sharpe_annual": 1.5083511372068141,
+      "share_long": 1.0
+     },
+     {
+      "year": "2015",
+      "n_sessions": 259,
+      "n_trades": 258,
+      "mean_net_per_trade_bp": 0.2296196879213682,
+      "mean_net_per_session_bp": 0.22873312541974128,
+      "nw_t": 2.205529664676308,
+      "sharpe_annual": 1.9871554501896578,
+      "share_long": 1.0
+     },
+     {
+      "year": "2016",
+      "n_sessions": 258,
+      "n_trades": 258,
+      "mean_net_per_trade_bp": 0.18960871868402954,
+      "mean_net_per_session_bp": 0.18960871868402954,
+      "nw_t": 1.2071185685931545,
+      "sharpe_annual": 1.1262882969546797,
+      "share_long": 1.0
+     },
+     {
+      "year": "2017",
+      "n_sessions": 257,
+      "n_trades": 257,
+      "mean_net_per_trade_bp": -0.1596024246502689,
+      "mean_net_per_session_bp": -0.1596024246502689,
+      "nw_t": -2.1984001386548795,
+      "sharpe_annual": -1.9702920598230051,
+      "share_long": 1.0
+     },
+     {
+      "year": "2018",
+      "n_sessions": 258,
+      "n_trades": 257,
+      "mean_net_per_trade_bp": -0.13470215575279515,
+      "mean_net_per_session_bp": -0.13418005437390837,
+      "nw_t": -1.5878536164757115,
+      "sharpe_annual": -1.47835508012119,
+      "share_long": 1.0
+     }
+    ],
+    "long": {
+     "n": 2194,
+     "mean_net_bp": 0.048553674361310174,
+     "mean_gross_bp": 0.10289367436131014,
+     "mean_stress_net_bp": -0.1247412354264509,
+     "hit_rate": 0.4986326344576117
+    },
+    "short": {
+     "n": 0,
+     "mean_net_bp": null,
+     "mean_gross_bp": null,
+     "hit_rate": null
+    },
+    "n_no_bar": 10,
+    "n_flat": 0
+   },
+   "validation": {
+    "n_sessions": 1034,
+    "n_trades": 1031,
+    "share_long": 1.0,
+    "share_short": 0.0,
+    "mean_gross_per_trade_bp": 0.04134517917734071,
+    "mean_net_per_trade_bp": -0.012994820822659278,
+    "mean_stress_net_per_trade_bp": -0.18271018751385643,
+    "mean_net_per_session_bp": -0.01295711824773861,
+    "mean_stress_net_per_session_bp": -0.18218008058683366,
+    "nw_t_daily_net": -0.21499255762128,
+    "nw_t_daily_stress": -3.018578922239718,
+    "nw_lag": 6,
+    "sharpe_annual": -0.09033077905853139,
+    "sharpe_per_session": -0.0056903042172284585,
+    "hit_rate": 0.4772065955383123,
+    "usd_per_trade": -38.984462467977835,
+    "usd_per_day": -38.87135474321583,
+    "concentration": {
+     "best_bp": 13.337555731423722,
+     "worst_bp": -17.164260545806467,
+     "best_date": "2020-03-11",
+     "worst_date": "2020-03-09",
+     "mean_without_best_bp": -0.02595652038794701,
+     "mean_without_worst_bp": 0.0036568934734415174
+    },
+    "leave_one_year_out_t": {
+     "min": -1.0813046048077348,
+     "max": 0.5782750882963426,
+     "year_at_min": "2020",
+     "year_at_max": "2022"
+    },
+    "by_year": [
+     {
+      "year": "2019",
+      "n_sessions": 258,
+      "n_trades": 258,
+      "mean_net_per_trade_bp": -0.0137716686151808,
+      "mean_net_per_session_bp": -0.0137716686151808,
+      "nw_t": -0.14752881767438783,
+      "sharpe_annual": -0.1255501490190983,
+      "share_long": 1.0
+     },
+     {
+      "year": "2020",
+      "n_sessions": 259,
+      "n_trades": 257,
+      "mean_net_per_trade_bp": 0.1737509215452899,
+      "mean_net_per_session_bp": 0.17240921558741115,
+      "nw_t": 1.446343851580482,
+      "sharpe_annual": 1.0859388566020896,
+      "share_long": 1.0
+     },
+     {
+      "year": "2021",
+      "n_sessions": 259,
+      "n_trades": 259,
+      "mean_net_per_trade_bp": -0.05083272239644159,
+      "mean_net_per_session_bp": -0.05083272239644159,
+      "nw_t": -0.45765103375349125,
+      "sharpe_annual": -0.47302115973833075,
+      "share_long": 1.0
+     },
+     {
+      "year": "2022",
+      "n_sessions": 258,
+      "n_trades": 257,
+      "mean_net_per_trade_bp": -0.16082833269224195,
+      "mean_net_per_session_bp": -0.16020496706165185,
+      "nw_t": -1.0446064992407031,
+      "sharpe_annual": -0.8747462725226062,
+      "share_long": 1.0
+     }
+    ],
+    "long": {
+     "n": 1031,
+     "mean_net_bp": -0.012994820822659278,
+     "mean_gross_bp": 0.04134517917734071,
+     "mean_stress_net_bp": -0.18271018751385643,
+     "hit_rate": 0.4772065955383123
+    },
+    "short": {
+     "n": 0,
+     "mean_net_bp": null,
+     "mean_gross_bp": null,
+     "hit_rate": null
+    },
+    "n_no_bar": 3,
+    "n_flat": 0
+   }
+  }
+ },
+ "diagnostics": {
+  "rsv_vs_afternoon_price": {
+   "development": {
+    "n": 2142,
+    "correlation": 0.5599953898759439
+   },
+   "validation": {
+    "n": 999,
+    "correlation": 0.49513077312431697
+   }
+  },
+  "ofi1b": "Not rebuilt. The OFI-1 README gives the amendment gate, not the merged clocks, RMS window, threshold or contract. That rule is in HOLDOUT.md. A partial rebuild would be a different strategy.",
+  "share_of_h1_gross_earned_0200_0300": {
+   "development": {
+    "n_trades": 387,
+    "n_with_0200": 387,
+    "sum_gross_bp": 84.57915955965369,
+    "sum_0200_0300_gross_bp": 25.70983317810559,
+    "mean_0200_0300_gross_bp": 0.06643367746280514,
+    "share_of_gross": 0.3039736184653436
+   },
+   "validation": {
+    "n_trades": 173,
+    "n_with_0200": 173,
+    "sum_gross_bp": 45.602267037537175,
+    "sum_0200_0300_gross_bp": 12.723955134764182,
+    "mean_0200_0300_gross_bp": 0.07354887361135365,
+    "share_of_gross": 0.27902023213649774
+   }
+  },
+  "flow_coverage": {
+   "zn_median_minutes_in_1300_1559": 180.0,
+   "zn_share_with_at_least_150_minutes": 0.9924170616113744,
+   "unsigned_over_buy_plus_sell": 0.0,
+   "extract_max_ny_minute": 959.0
+  },
+  "friday_sunday": {
+   "n_friday_trades": 121,
+   "n_friday_entry_on_sunday": 116
+  },
+  "causality": {
+   "positions_unchanged": true,
+   "gross_changes_when_post_1500_prices_change": true,
+   "afternoon_price_changes_when_post_1500_prices_change": true
+  },
+  "expanding_z_matches_truncated_history": true,
+  "n_half_days": 93,
+  "n_sunday_session_dates": 1,
+  "unique_ticks_used": [
+   0.015625
+  ],
+  "sessions_in_windows": {
+   "development": 2204,
+   "validation": 1034
+  }
+ },
+ "secondary_family": [
+  {
+   "candidate_id": "ONI-1/S1/long-only",
+   "development_nw_t": 2.8663176060592592,
+   "one_sided_p": 0.0020763869137258913,
+   "holm_p": 0.012458321482355348,
+   "development": {
+    "n_sessions": 1892,
+    "n_trades": 181,
+    "share_long": 1.0,
+    "share_short": 0.0,
+    "mean_gross_per_trade_bp": 0.3303066692010949,
+    "mean_net_per_trade_bp": 0.27596666920109497,
+    "mean_stress_net_per_trade_bp": 0.10259354997965861,
+    "mean_net_per_session_bp": 0.026400616873889105,
+    "mean_stress_net_per_session_bp": 0.009814710648159732,
+    "nw_t_daily_net": 2.8663176060592592,
+    "nw_t_daily_stress": 1.0861550768131099,
+    "nw_lag": 7,
+    "sharpe_annual": 1.0339938305362952,
+    "sharpe_per_session": 0.06513548887557384,
+    "hit_rate": 0.5911602209944752,
+    "usd_per_trade": 827.900007603285,
+    "usd_per_day": 79.20185062166732,
+    "concentration": {
+     "best_bp": 4.122769440267335,
+     "worst_bp": -3.604514238814615,
+     "best_date": "2011-09-23",
+     "worst_date": "2013-05-09",
+     "mean_without_best_bp": 0.25459554269517143,
+     "mean_without_worst_bp": 0.29752489646784896
+    },
+    "leave_one_year_out_t": {
+     "min": 2.153055509373178,
+     "max": 3.4835117404068665,
+     "year_at_min": "2014",
+     "year_at_max": "2013"
+    },
+    "by_year": [
+     {
+      "year": "2011",
+      "n_sessions": 144,
+      "n_trades": 4,
+      "mean_net_per_trade_bp": 1.749997645626121,
+      "mean_net_per_session_bp": 0.04861104571183669,
+      "nw_t": 1.2787479311528485,
+      "sharpe_annual": 1.8303921091274449,
+      "share_long": 1.0
+     },
+     {
+      "year": "2012",
+      "n_sessions": 249,
+      "n_trades": 26,
+      "mean_net_per_trade_bp": 0.45887017452014917,
+      "mean_net_per_session_bp": 0.04791415476917219,
+      "nw_t": 1.808485178961862,
+      "sharpe_annual": 1.829429232743741,
+      "share_long": 1.0
+     },
+     {
+      "year": "2013",
+      "n_sessions": 250,
+      "n_trades": 21,
+      "mean_net_per_trade_bp": -0.20385382365499152,
+      "mean_net_per_session_bp": -0.017123721187019283,
+      "nw_t": -0.5893355312161157,
+      "sharpe_annual": -0.5678578374550028,
+      "share_long": 1.0
+     },
+     {
+      "year": "2014",
+      "n_sessions": 249,
+      "n_trades": 33,
+      "mean_net_per_trade_bp": 0.44503266956682785,
+      "mean_net_per_session_bp": 0.05898023331608562,
+      "nw_t": 2.415295906072709,
+      "sharpe_annual": 2.0923185191234284,
+      "share_long": 1.0
+     },
+     {
+      "year": "2015",
+      "n_sessions": 250,
+      "n_trades": 18,
+      "mean_net_per_trade_bp": 0.5570888639988243,
+      "mean_net_per_session_bp": 0.04011039820791534,
+      "nw_t": 1.597582469284168,
+      "sharpe_annual": 1.6484262611940106,
+      "share_long": 1.0
+     },
+     {
+      "year": "2016",
+      "n_sessions": 251,
+      "n_trades": 25,
+      "mean_net_per_trade_bp": 0.23229840786267228,
+      "mean_net_per_session_bp": 0.02313729161978808,
+      "nw_t": 1.1180035693069559,
+      "sharpe_annual": 1.1081375472380703,
+      "share_long": 1.0
+     },
+     {
+      "year": "2017",
+      "n_sessions": 250,
+      "n_trades": 22,
+      "mean_net_per_trade_bp": -0.13546191915671776,
+      "mean_net_per_session_bp": -0.011920648885791163,
+      "nw_t": -0.5099862334017433,
+      "sharpe_annual": -0.5313270315130582,
+      "share_long": 1.0
+     },
+     {
+      "year": "2018",
+      "n_sessions": 249,
+      "n_trades": 32,
+      "mean_net_per_trade_bp": 0.24247833372879612,
+      "mean_net_per_session_bp": 0.03116187421414247,
+      "nw_t": 1.2991143185854093,
+      "sharpe_annual": 1.2619616041793122,
+      "share_long": 1.0
+     }
+    ],
+    "long": {
+     "n": 181,
+     "mean_net_bp": 0.27596666920109497,
+     "mean_gross_bp": 0.3303066692010949,
+     "mean_stress_net_bp": 0.10259354997965861,
+     "hit_rate": 0.5911602209944752
+    },
+    "short": {
+     "n": 0,
+     "mean_net_bp": null,
+     "mean_gross_bp": null,
+     "hit_rate": null
+    },
+    "n_no_bar": 1,
+    "n_flat": 1710
+   },
+   "validation": {
+    "n_sessions": 1001,
+    "n_trades": 76,
+    "share_long": 1.0,
+    "share_short": 0.0,
+    "mean_gross_per_trade_bp": 0.36333761918250157,
+    "mean_net_per_trade_bp": 0.3089976191825016,
+    "mean_stress_net_per_trade_bp": 0.14209839704677402,
+    "mean_net_per_session_bp": 0.02346035869917095,
+    "mean_stress_net_per_session_bp": 0.010788689486068759,
+    "nw_t_daily_net": 1.7325694348329792,
+    "nw_t_daily_stress": 0.81272017401792,
+    "nw_lag": 6,
+    "sharpe_annual": 0.8075405297465152,
+    "sharpe_per_session": 0.050870271793205635,
+    "hit_rate": 0.5789473684210527,
+    "usd_per_trade": 926.9928575475049,
+    "usd_per_day": 70.38107609751285,
+    "concentration": {
+     "best_bp": 3.6451564332502038,
+     "worst_bp": -5.6087309252002715,
+     "best_date": "2022-12-09",
+     "worst_date": "2020-04-06",
+     "mean_without_best_bp": 0.26451550166159893,
+     "mean_without_worst_bp": 0.38790066644093857
+    },
+    "leave_one_year_out_t": {
+     "min": 1.1364546117688037,
+     "max": 1.8022617353775245,
+     "year_at_min": "2019",
+     "year_at_max": "2020"
+    },
+    "by_year": [
+     {
+      "year": "2019",
+      "n_sessions": 250,
+      "n_trades": 23,
+      "mean_net_per_trade_bp": 0.4114372859259687,
+      "mean_net_per_session_bp": 0.03785223030518911,
+      "nw_t": 1.7019831819956588,
+      "sharpe_annual": 1.6104693658063258,
+      "share_long": 1.0
+     },
+     {
+      "year": "2020",
+      "n_sessions": 250,
+      "n_trades": 25,
+      "mean_net_per_trade_bp": 0.1631773468042355,
+      "mean_net_per_session_bp": 0.016317734680423544,
+      "nw_t": 0.4737701640996919,
+      "sharpe_annual": 0.45835693901510827,
+      "share_long": 1.0
+     },
+     {
+      "year": "2021",
+      "n_sessions": 251,
+      "n_trades": 17,
+      "mean_net_per_trade_bp": 0.3793816014367162,
+      "mean_net_per_session_bp": 0.025695168224797504,
+      "nw_t": 0.8432152620027012,
+      "sharpe_annual": 0.7890697189457665,
+      "share_long": 1.0
+     },
+     {
+      "year": "2022",
+      "n_sessions": 250,
+      "n_trades": 11,
+      "mean_net_per_trade_bp": 0.31744005336752584,
+      "mean_net_per_session_bp": 0.013967362348171133,
+      "nw_t": 0.6230090869360568,
+      "sharpe_annual": 0.6223746058697419,
+      "share_long": 1.0
+     }
+    ],
+    "long": {
+     "n": 76,
+     "mean_net_bp": 0.3089976191825016,
+     "mean_gross_bp": 0.36333761918250157,
+     "mean_stress_net_bp": 0.14209839704677402,
+     "hit_rate": 0.5789473684210527
+    },
+    "short": {
+     "n": 0,
+     "mean_net_bp": null,
+     "mean_gross_bp": null,
+     "hit_rate": null
+    },
+    "n_no_bar": 0,
+    "n_flat": 925
+   }
+  },
+  {
+   "candidate_id": "ONI-1/S2/0200-0300",
+   "development_nw_t": 0.28932354987261183,
+   "one_sided_p": 0.38616689619286104,
+   "holm_p": 0.7723337923857221,
+   "development": {
+    "n_sessions": 1892,
+    "n_trades": 387,
+    "share_long": 0.46770025839793283,
+    "share_short": 0.5322997416020672,
+    "mean_gross_per_trade_bp": 0.06643367746280514,
+    "mean_net_per_trade_bp": 0.012093677462805154,
+    "mean_stress_net_per_trade_bp": -0.16081045030653687,
+    "mean_net_per_session_bp": 0.002473706753755596,
+    "mean_stress_net_per_session_bp": -0.032893046653609814,
+    "nw_t_daily_net": 0.28932354987261183,
+    "nw_t_daily_stress": -3.7073029040705014,
+    "nw_lag": 7,
+    "sharpe_annual": 0.10659410504017684,
+    "sharpe_per_session": 0.006714797456233441,
+    "hit_rate": 0.4806201550387597,
+    "usd_per_trade": 36.28103238841546,
+    "usd_per_day": 7.421120261266788,
+    "concentration": {
+     "best_bp": 5.2312441790268025,
+     "worst_bp": -5.856587790794154,
+     "best_date": "2018-02-05",
+     "worst_date": "2011-08-04",
+     "mean_without_best_bp": -0.0014274378262207547,
+     "mean_without_worst_bp": 0.02729751546347084
+    },
+    "leave_one_year_out_t": {
+     "min": -0.28787740352854296,
+     "max": 0.8953482868635328,
+     "year_at_min": "2018",
+     "year_at_max": "2011"
+    },
+    "by_year": [
+     {
+      "year": "2011",
+      "n_sessions": 144,
+      "n_trades": 21,
+      "mean_net_per_trade_bp": -0.3802841297519178,
+      "mean_net_per_session_bp": -0.055458102255488,
+      "nw_t": -1.0335557817940364,
+      "sharpe_annual": -1.376246384656026,
+      "share_long": 0.19047619047619047
+     },
+     {
+      "year": "2012",
+      "n_sessions": 249,
+      "n_trades": 62,
+      "mean_net_per_trade_bp": -0.030479851808842134,
+      "mean_net_per_session_bp": -0.007589360691358284,
+      "nw_t": -0.34196937691105006,
+      "sharpe_annual": -0.3340814729365516,
+      "share_long": 0.41935483870967744
+     },
+     {
+      "year": "2013",
+      "n_sessions": 250,
+      "n_trades": 39,
+      "mean_net_per_trade_bp": -0.1132312730116717,
+      "mean_net_per_session_bp": -0.01766407858982079,
+      "nw_t": -0.9666554829850673,
+      "sharpe_annual": -0.9691894297380109,
+      "share_long": 0.5384615384615384
+     },
+     {
+      "year": "2014",
+      "n_sessions": 249,
+      "n_trades": 60,
+      "mean_net_per_trade_bp": 0.014288036323345939,
+      "mean_net_per_session_bp": 0.0034429003188785395,
+      "nw_t": 0.18519814933670775,
+      "sharpe_annual": 0.16115258585939757,
+      "share_long": 0.55
+     },
+     {
+      "year": "2015",
+      "n_sessions": 250,
+      "n_trades": 31,
+      "mean_net_per_trade_bp": 0.15234267421922104,
+      "mean_net_per_session_bp": 0.018890491603183405,
+      "nw_t": 1.3298487010902045,
+      "sharpe_annual": 1.270871444395763,
+      "share_long": 0.5806451612903226
+     },
+     {
+      "year": "2016",
+      "n_sessions": 251,
+      "n_trades": 44,
+      "mean_net_per_trade_bp": 0.045134376862092096,
+      "mean_net_per_session_bp": 0.007912002318454386,
+      "nw_t": 0.3899862738661029,
+      "sharpe_annual": 0.3819391611767175,
+      "share_long": 0.5681818181818182
+     },
+     {
+      "year": "2017",
+      "n_sessions": 250,
+      "n_trades": 62,
+      "mean_net_per_trade_bp": 0.04301103520569711,
+      "mean_net_per_session_bp": 0.010666736731012882,
+      "nw_t": 0.5433203625851337,
+      "sharpe_annual": 0.5341278807542048,
+      "share_long": 0.3548387096774194
+     },
+     {
+      "year": "2018",
+      "n_sessions": 249,
+      "n_trades": 68,
+      "mean_net_per_trade_bp": 0.1285218899649617,
+      "mean_net_per_session_bp": 0.03509834746031082,
+      "nw_t": 1.1670091146429729,
+      "sharpe_annual": 1.2457168187471903,
+      "share_long": 0.47058823529411764
+     }
+    ],
+    "long": {
+     "n": 181,
+     "mean_net_bp": 0.030288739607630222,
+     "mean_gross_bp": 0.08462873960763023,
+     "mean_stress_net_bp": -0.14304896317048185,
+     "hit_rate": 0.4861878453038674
+    },
+    "short": {
+     "n": 206,
+     "mean_net_bp": -0.003893246072211043,
+     "mean_gross_bp": 0.05044675392778896,
+     "mean_stress_net_bp": -0.17641641715909012,
+     "hit_rate": 0.47572815533980584
+    },
+    "n_no_bar": 1,
+    "n_flat": 1504
+   },
+   "validation": {
+    "n_sessions": 1001,
+    "n_trades": 173,
+    "share_long": 0.4393063583815029,
+    "share_short": 0.5606936416184971,
+    "mean_gross_per_trade_bp": 0.07354887361135365,
+    "mean_net_per_trade_bp": 0.019208873611353657,
+    "mean_stress_net_per_trade_bp": -0.14682228430447322,
+    "mean_net_per_session_bp": 0.003319815319444737,
+    "mean_stress_net_per_session_bp": -0.025374880304369497,
+    "nw_t_daily_net": 0.32654449978761213,
+    "nw_t_daily_stress": -2.3972793366373057,
+    "nw_lag": 6,
+    "sharpe_annual": 0.147262089616785,
+    "sharpe_per_session": 0.009276639682707621,
+    "hit_rate": 0.4682080924855491,
+    "usd_per_trade": 57.62662083406097,
+    "usd_per_day": 9.95944595833421,
+    "concentration": {
+     "best_bp": 3.2895474781863596,
+     "worst_bp": -3.393391458956797,
+     "best_date": "2022-08-18",
+     "worst_date": "2022-08-17",
+     "mean_without_best_bp": 0.00019527707312688326,
+     "mean_without_worst_bp": 0.039049573219308034
+    },
+    "leave_one_year_out_t": {
+     "min": -0.38244283541238194,
+     "max": 0.7402822740495635,
+     "year_at_min": "2022",
+     "year_at_max": "2019"
+    },
+    "by_year": [
+     {
+      "year": "2019",
+      "n_sessions": 250,
+      "n_trades": 46,
+      "mean_net_per_trade_bp": -0.07269792156455857,
+      "mean_net_per_session_bp": -0.013376417567878779,
+      "nw_t": -0.7238081000669514,
+      "sharpe_annual": -0.6830526286908221,
+      "share_long": 0.5
+     },
+     {
+      "year": "2020",
+      "n_sessions": 250,
+      "n_trades": 55,
+      "mean_net_per_trade_bp": -0.052674140937807014,
+      "mean_net_per_session_bp": -0.011588311006317546,
+      "nw_t": -0.6450995049704938,
+      "sharpe_annual": -0.6787011893076377,
+      "share_long": 0.45454545454545453
+     },
+     {
+      "year": "2021",
+      "n_sessions": 251,
+      "n_trades": 52,
+      "mean_net_per_trade_bp": 0.05964114802178784,
+      "mean_net_per_session_bp": 0.012355935048338516,
+      "nw_t": 0.590065640153373,
+      "sharpe_annual": 0.5640975460797963,
+      "share_long": 0.3269230769230769
+     },
+     {
+      "year": "2022",
+      "n_sessions": 250,
+      "n_trades": 20,
+      "mean_net_per_trade_bp": 0.32314887905901474,
+      "mean_net_per_session_bp": 0.025851910324721183,
+      "nw_t": 1.0685520359627616,
+      "sharpe_annual": 0.8715030636704807,
+      "share_long": 0.55
+     }
+    ],
+    "long": {
+     "n": 76,
+     "mean_net_bp": 0.03968069715754143,
+     "mean_gross_bp": 0.09402069715754142,
+     "mean_stress_net_bp": -0.12717895446243174,
+     "hit_rate": 0.5394736842105263
+    },
+    "short": {
+     "n": 97,
+     "mean_net_bp": 0.003169094338051887,
+     "mean_gross_bp": 0.0575090943380519,
+     "mean_stress_net_bp": -0.1622129344899903,
+     "hit_rate": 0.41237113402061853
+    },
+    "n_no_bar": 1,
+    "n_flat": 827
+   }
+  },
+  {
+   "candidate_id": "ONI-1/S3/exit0800",
+   "development_nw_t": 0.27221846113467296,
+   "one_sided_p": 0.3927270238610103,
+   "holm_p": 0.7723337923857221,
+   "development": {
+    "n_sessions": 1892,
+    "n_trades": 387,
+    "share_long": 0.46770025839793283,
+    "share_short": 0.5322997416020672,
+    "mean_gross_per_trade_bp": 0.08311261361216044,
+    "mean_net_per_trade_bp": 0.028772613612160523,
+    "mean_stress_net_per_trade_bp": -0.14414261124474997,
+    "mean_net_per_session_bp": 0.005885307329760095,
+    "mean_stress_net_per_session_bp": -0.029483715936426135,
+    "nw_t_daily_net": 0.27221846113467296,
+    "nw_t_daily_stress": -1.3566816732835276,
+    "nw_lag": 7,
+    "sharpe_annual": 0.09310311311916701,
+    "sharpe_per_session": 0.005864944847600738,
+    "hit_rate": 0.5116279069767442,
+    "usd_per_trade": 86.31784083648157,
+    "usd_per_day": 17.655921989280287,
+    "concentration": {
+     "best_bp": 8.15024808197719,
+     "worst_bp": -14.362834915777563,
+     "best_date": "2011-11-08",
+     "worst_date": "2016-02-10",
+     "mean_without_best_bp": 0.007732521725204489,
+     "mean_without_worst_bp": 0.06605657094218571
+    },
+    "leave_one_year_out_t": {
+     "min": -0.2831257637307597,
+     "max": 0.8219798653284501,
+     "year_at_min": "2017",
+     "year_at_max": "2014"
+    },
+    "by_year": [
+     {
+      "year": "2011",
+      "n_sessions": 144,
+      "n_trades": 21,
+      "mean_net_per_trade_bp": -0.5607488052280976,
+      "mean_net_per_session_bp": -0.08177586742909757,
+      "nw_t": -0.8156559250503218,
+      "sharpe_annual": -0.8832396938248731,
+      "share_long": 0.19047619047619047
+     },
+     {
+      "year": "2012",
+      "n_sessions": 249,
+      "n_trades": 62,
+      "mean_net_per_trade_bp": -0.09240756839663922,
+      "mean_net_per_session_bp": -0.02300911341603066,
+      "nw_t": -0.3681468824648358,
+      "sharpe_annual": -0.37125872825012257,
+      "share_long": 0.41935483870967744
+     },
+     {
+      "year": "2013",
+      "n_sessions": 250,
+      "n_trades": 39,
+      "mean_net_per_trade_bp": 0.1434719759392442,
+      "mean_net_per_session_bp": 0.0223816282465221,
+      "nw_t": 0.46079329491254983,
+      "sharpe_annual": 0.43931488856448814,
+      "share_long": 0.5384615384615384
+     },
+     {
+      "year": "2014",
+      "n_sessions": 249,
+      "n_trades": 60,
+      "mean_net_per_trade_bp": -0.3408210558538575,
+      "mean_net_per_session_bp": -0.08212555562743556,
+      "nw_t": -1.4373140997119394,
+      "sharpe_annual": -1.372438732082316,
+      "share_long": 0.55
+     },
+     {
+      "year": "2015",
+      "n_sessions": 250,
+      "n_trades": 31,
+      "mean_net_per_trade_bp": 0.3788193877283889,
+      "mean_net_per_session_bp": 0.04697360407832023,
+      "nw_t": 1.0992308055505822,
+      "sharpe_annual": 1.069366231587602,
+      "share_long": 0.5806451612903226
+     },
+     {
+      "year": "2016",
+      "n_sessions": 251,
+      "n_trades": 44,
+      "mean_net_per_trade_bp": 0.11855152165330174,
+      "mean_net_per_session_bp": 0.020781940050778006,
+      "nw_t": 0.25103430192413045,
+      "sharpe_annual": 0.24862327408365342,
+      "share_long": 0.5681818181818182
+     },
+     {
+      "year": "2017",
+      "n_sessions": 250,
+      "n_trades": 62,
+      "mean_net_per_trade_bp": 0.3564721879314751,
+      "mean_net_per_session_bp": 0.08840510260700583,
+      "nw_t": 1.701769722165435,
+      "sharpe_annual": 1.604660878153232,
+      "share_long": 0.3548387096774194
+     },
+     {
+      "year": "2018",
+      "n_sessions": 249,
+      "n_trades": 68,
+      "mean_net_per_trade_bp": 0.06518982770311654,
+      "mean_net_per_session_bp": 0.01780284451330092,
+      "nw_t": 0.311261053615561,
+      "sharpe_annual": 0.3061607259759972,
+      "share_long": 0.47058823529411764
+     }
+    ],
+    "long": {
+     "n": 181,
+     "mean_net_bp": 0.14209990413127138,
+     "mean_gross_bp": 0.19643990413127144,
+     "mean_stress_net_bp": -0.03127321509016492,
+     "hit_rate": 0.4972375690607735
+    },
+    "short": {
+     "n": 206,
+     "mean_net_bp": -0.07080136495074771,
+     "mean_gross_bp": -0.016461364950747744,
+     "mean_stress_net_bp": -0.243314265147565,
+     "hit_rate": 0.5242718446601942
+    },
+    "n_no_bar": 1,
+    "n_flat": 1504
+   },
+   "validation": {
+    "n_sessions": 1001,
+    "n_trades": 173,
+    "share_long": 0.4393063583815029,
+    "share_short": 0.5606936416184971,
+    "mean_gross_per_trade_bp": 0.31168462289019844,
+    "mean_net_per_trade_bp": 0.2573446228901984,
+    "mean_stress_net_per_trade_bp": 0.09130706288442678,
+    "mean_net_per_session_bp": 0.04447614361638794,
+    "mean_stress_net_per_session_bp": 0.015780341537468368,
+    "nw_t_daily_net": 1.4908719738365004,
+    "nw_t_daily_stress": 0.5354909177259545,
+    "nw_lag": 6,
+    "sharpe_annual": 0.7293041089581357,
+    "sharpe_per_session": 0.04594184053430429,
+    "hit_rate": 0.5202312138728323,
+    "usd_per_trade": 772.0338686705951,
+    "usd_per_day": 133.42843084916382,
+    "concentration": {
+     "best_bp": 8.731462143735722,
+     "worst_bp": -10.9596140631688,
+     "best_date": "2020-03-04",
+     "worst_date": "2022-02-28",
+     "mean_without_best_bp": 0.2080764977690035,
+     "mean_without_worst_bp": 0.32255949897193675
+    },
+    "leave_one_year_out_t": {
+     "min": 0.4736242280710346,
+     "max": 1.957097965313953,
+     "year_at_min": "2021",
+     "year_at_max": "2022"
+    },
+    "by_year": [
+     {
+      "year": "2019",
+      "n_sessions": 250,
+      "n_trades": 46,
+      "mean_net_per_trade_bp": 0.067124483877214,
+      "mean_net_per_session_bp": 0.012350905033407385,
+      "nw_t": 0.20180382693518015,
+      "sharpe_annual": 0.21696040622403148,
+      "share_long": 0.5
+     },
+     {
+      "year": "2020",
+      "n_sessions": 250,
+      "n_trades": 55,
+      "mean_net_per_trade_bp": 0.22217017297814753,
+      "mean_net_per_session_bp": 0.04887743805519246,
+      "nw_t": 0.809763876076264,
+      "sharpe_annual": 0.7534482072328748,
+      "share_long": 0.45454545454545453
+     },
+     {
+      "year": "2021",
+      "n_sessions": 251,
+      "n_trades": 52,
+      "mean_net_per_trade_bp": 0.6054483631276223,
+      "mean_net_per_session_bp": 0.12543153339695762,
+      "nw_t": 2.7488459665669014,
+      "sharpe_annual": 2.370673349580414,
+      "share_long": 0.3269230769230769
+     },
+     {
+      "year": "2022",
+      "n_sessions": 250,
+      "n_trades": 20,
+      "mean_net_per_trade_bp": -0.11348904473909986,
+      "mean_net_per_session_bp": -0.009079123579127987,
+      "nw_t": -0.1261541645691685,
+      "sharpe_annual": -0.13336390766450038,
+      "share_long": 0.55
+     }
+    ],
+    "long": {
+     "n": 76,
+     "mean_net_bp": 0.4293934614412848,
+     "mean_gross_bp": 0.4837334614412848,
+     "mean_stress_net_bp": 0.2624942393055573,
+     "hit_rate": 0.5394736842105263
+    },
+    "short": {
+     "n": 97,
+     "mean_net_bp": 0.12254347103573894,
+     "mean_gross_bp": 0.17688347103573895,
+     "mean_stress_net_bp": -0.042818972249654814,
+     "hit_rate": 0.5051546391752577
+    },
+    "n_no_bar": 1,
+    "n_flat": 827
+   }
+  },
+  {
+   "candidate_id": "ONI-1/S4/zn-flow",
+   "development_nw_t": 1.626223482391029,
+   "one_sided_p": 0.051951061242796526,
+   "holm_p": 0.2078042449711861,
+   "development": {
+    "n_sessions": 1892,
+    "n_trades": 425,
+    "share_long": 0.47294117647058825,
+    "share_short": 0.5270588235294118,
+    "mean_gross_per_trade_bp": 0.16748658179058556,
+    "mean_net_per_trade_bp": 0.11314658179058561,
+    "mean_stress_net_per_trade_bp": -0.059838189021964895,
+    "mean_net_per_session_bp": 0.02541611905972456,
+    "mean_stress_net_per_session_bp": -0.01344145366508196,
+    "nw_t_daily_net": 1.626223482391029,
+    "nw_t_daily_stress": -0.8643473450952947,
+    "nw_lag": 7,
+    "sharpe_annual": 0.5954605136893139,
+    "sharpe_per_session": 0.03751048654239754,
+    "hit_rate": 0.5411764705882353,
+    "usd_per_trade": 339.43974537175677,
+    "usd_per_day": 76.24835717917367,
+    "concentration": {
+     "best_bp": 4.50573200948495,
+     "worst_bp": -6.947088828232698,
+     "best_date": "2017-07-03",
+     "worst_date": "2014-08-07",
+     "mean_without_best_bp": 0.10278671049885363,
+     "mean_without_worst_bp": 0.12979808039913107
+    },
+    "leave_one_year_out_t": {
+     "min": 0.48256998273868523,
+     "max": 2.305937459183706,
+     "year_at_min": "2018",
+     "year_at_max": "2014"
+    },
+    "by_year": [
+     {
+      "year": "2011",
+      "n_sessions": 144,
+      "n_trades": 22,
+      "mean_net_per_trade_bp": 0.0923884419654117,
+      "mean_net_per_session_bp": 0.014114900855826796,
+      "nw_t": 0.19615326592139204,
+      "sharpe_annual": 0.27718064110638485,
+      "share_long": 0.36363636363636365
+     },
+     {
+      "year": "2012",
+      "n_sessions": 249,
+      "n_trades": 65,
+      "mean_net_per_trade_bp": 0.3323073550168504,
+      "mean_net_per_session_bp": 0.08674689990399709,
+      "nw_t": 2.3001620499550905,
+      "sharpe_annual": 2.2797533039767024,
+      "share_long": 0.46153846153846156
+     },
+     {
+      "year": "2013",
+      "n_sessions": 250,
+      "n_trades": 45,
+      "mean_net_per_trade_bp": -0.1988416247005373,
+      "mean_net_per_session_bp": -0.0357914924460967,
+      "nw_t": -0.9870889274608416,
+      "sharpe_annual": -0.953213700426593,
+      "share_long": 0.5333333333333333
+     },
+     {
+      "year": "2014",
+      "n_sessions": 249,
+      "n_trades": 63,
+      "mean_net_per_trade_bp": -0.23142845481758081,
+      "mean_net_per_session_bp": -0.05855418736348432,
+      "nw_t": -1.3388604546747196,
+      "sharpe_annual": -1.214458817274469,
+      "share_long": 0.4603174603174603
+     },
+     {
+      "year": "2015",
+      "n_sessions": 250,
+      "n_trades": 32,
+      "mean_net_per_trade_bp": 0.10522166815539583,
+      "mean_net_per_session_bp": 0.013468373523890659,
+      "nw_t": 0.4536178664768156,
+      "sharpe_annual": 0.3870732058404614,
+      "share_long": 0.5
+     },
+     {
+      "year": "2016",
+      "n_sessions": 251,
+      "n_trades": 51,
+      "mean_net_per_trade_bp": 0.01880377079882564,
+      "mean_net_per_session_bp": 0.003820686496972537,
+      "nw_t": 0.07686701472856834,
+      "sharpe_annual": 0.07961698603539492,
+      "share_long": 0.47058823529411764
+     },
+     {
+      "year": "2017",
+      "n_sessions": 250,
+      "n_trades": 72,
+      "mean_net_per_trade_bp": 0.1243295421927847,
+      "mean_net_per_session_bp": 0.03580690815152199,
+      "nw_t": 0.8481769678441893,
+      "sharpe_annual": 0.8256016609751962,
+      "share_long": 0.4027777777777778
+     },
+     {
+      "year": "2018",
+      "n_sessions": 249,
+      "n_trades": 75,
+      "mean_net_per_trade_bp": 0.4627310199613739,
+      "mean_net_per_session_bp": 0.13937681324137768,
+      "nw_t": 3.752236012116387,
+      "sharpe_annual": 3.4109472918921226,
+      "share_long": 0.5466666666666666
+     }
+    ],
+    "long": {
+     "n": 201,
+     "mean_net_bp": 0.10115704223464388,
+     "mean_gross_bp": 0.15549704223464383,
+     "mean_stress_net_bp": -0.072559981983142,
+     "hit_rate": 0.527363184079602
+    },
+    "short": {
+     "n": 224,
+     "mean_net_bp": 0.12390505255283688,
+     "mean_gross_bp": 0.17824505255283687,
+     "mean_stress_net_bp": -0.04842265158805153,
+     "hit_rate": 0.5535714285714286
+    },
+    "n_no_bar": 1,
+    "n_flat": 1466
+   },
+   "validation": {
+    "n_sessions": 1001,
+    "n_trades": 189,
+    "share_long": 0.42328042328042326,
+    "share_short": 0.5767195767195767,
+    "mean_gross_per_trade_bp": 0.2705541576527419,
+    "mean_net_per_trade_bp": 0.21621415765274185,
+    "mean_stress_net_per_trade_bp": 0.05121320848518718,
+    "mean_net_per_session_bp": 0.04082365214422399,
+    "mean_stress_net_per_session_bp": 0.00966962677692345,
+    "nw_t_daily_net": 1.891372463574965,
+    "nw_t_daily_stress": 0.4533048868385676,
+    "nw_lag": 6,
+    "sharpe_annual": 0.9009639752428413,
+    "sharpe_per_session": 0.056755395683826496,
+    "hit_rate": 0.5502645502645502,
+    "usd_per_trade": 648.6424729582255,
+    "usd_per_day": 122.47095643267198,
+    "concentration": {
+     "best_bp": 6.240907088448222,
+     "worst_bp": -5.079434063479501,
+     "best_date": "2021-01-05",
+     "worst_date": "2022-07-14",
+     "mean_without_best_bp": 0.18416791865914886,
+     "mean_without_worst_bp": 0.24438249925450908
+    },
+    "leave_one_year_out_t": {
+     "min": 1.2875890283825016,
+     "max": 2.167171503364424,
+     "year_at_min": "2019",
+     "year_at_max": "2020"
+    },
+    "by_year": [
+     {
+      "year": "2019",
+      "n_sessions": 250,
+      "n_trades": 49,
+      "mean_net_per_trade_bp": 0.3311526937488739,
+      "mean_net_per_session_bp": 0.06490592797477929,
+      "nw_t": 1.6804824825253637,
+      "sharpe_annual": 1.875073827693247,
+      "share_long": 0.5102040816326531
+     },
+     {
+      "year": "2020",
+      "n_sessions": 250,
+      "n_trades": 61,
+      "mean_net_per_trade_bp": 0.0036192203012404473,
+      "mean_net_per_session_bp": 0.0008830897535026718,
+      "nw_t": 0.019392854883270375,
+      "sharpe_annual": 0.01905588266705679,
+      "share_long": 0.4098360655737705
+     },
+     {
+      "year": "2021",
+      "n_sessions": 251,
+      "n_trades": 61,
+      "mean_net_per_trade_bp": 0.2545947530106995,
+      "mean_net_per_session_bp": 0.06187362523367598,
+      "nw_t": 1.3350177626374993,
+      "sharpe_annual": 1.207963901056961,
+      "share_long": 0.3442622950819672
+     },
+     {
+      "year": "2022",
+      "n_sessions": 250,
+      "n_trades": 18,
+      "mean_net_per_trade_bp": 0.49371896836916945,
+      "mean_net_per_session_bp": 0.035547765722580206,
+      "nw_t": 0.8071900878753753,
+      "sharpe_annual": 0.7486080683757188,
+      "share_long": 0.5
+     }
+    ],
+    "long": {
+     "n": 80,
+     "mean_net_bp": 0.25122264966185714,
+     "mean_gross_bp": 0.30556264966185703,
+     "mean_stress_net_bp": 0.08516344551922989,
+     "hit_rate": 0.5625
+    },
+    "short": {
+     "n": 109,
+     "mean_net_bp": 0.19051985159100587,
+     "mean_gross_bp": 0.2448598515910059,
+     "mean_stress_net_bp": 0.02629560332258698,
+     "hit_rate": 0.5412844036697247
+    },
+    "n_no_bar": 1,
+    "n_flat": 811
+   }
+  },
+  {
+   "candidate_id": "ONI-1/S5/1400-1500",
+   "development_nw_t": 1.2593610787451877,
+   "one_sided_p": 0.10394997048349164,
+   "holm_p": 0.3118499114504749,
+   "development": {
+    "n_sessions": 1892,
+    "n_trades": 400,
+    "share_long": 0.4775,
+    "share_short": 0.5225,
+    "mean_gross_per_trade_bp": 0.14614562863283698,
+    "mean_net_per_trade_bp": 0.09180562863283699,
+    "mean_stress_net_per_trade_bp": -0.080955035278213,
+    "mean_net_per_session_bp": 0.019409223812439102,
+    "mean_stress_net_per_session_bp": -0.01711522944571099,
+    "nw_t_daily_net": 1.2593610787451877,
+    "nw_t_daily_stress": -1.1142010155198825,
+    "nw_lag": 7,
+    "sharpe_annual": 0.4699924586472619,
+    "sharpe_per_session": 0.02960674199182056,
+    "hit_rate": 0.5325,
+    "usd_per_trade": 275.41688589851094,
+    "usd_per_day": 58.227671437317305,
+    "concentration": {
+     "best_bp": 5.112139878547981,
+     "worst_bp": -6.947088828232698,
+     "best_date": "2017-01-11",
+     "worst_date": "2014-08-07",
+     "mean_without_best_bp": 0.07922333727966617,
+     "mean_without_worst_bp": 0.10944696812372802
+    },
+    "leave_one_year_out_t": {
+     "min": 0.6396350187879872,
+     "max": 1.7454213533678455,
+     "year_at_min": "2018",
+     "year_at_max": "2011"
+    },
+    "by_year": [
+     {
+      "year": "2011",
+      "n_sessions": 144,
+      "n_trades": 20,
+      "mean_net_per_trade_bp": -0.5115264530185017,
+      "mean_net_per_session_bp": -0.07104534069701415,
+      "nw_t": -0.9755395095802586,
+      "sharpe_annual": -1.285519058263806,
+      "share_long": 0.25
+     },
+     {
+      "year": "2012",
+      "n_sessions": 249,
+      "n_trades": 58,
+      "mean_net_per_trade_bp": 0.18613067786104134,
+      "mean_net_per_session_bp": 0.04335574022466023,
+      "nw_t": 1.122854668126678,
+      "sharpe_annual": 1.1912223293825073,
+      "share_long": 0.46551724137931033
+     },
+     {
+      "year": "2013",
+      "n_sessions": 250,
+      "n_trades": 52,
+      "mean_net_per_trade_bp": -0.009709476917153997,
+      "mean_net_per_session_bp": -0.0020195711987680233,
+      "nw_t": -0.05344666142633964,
+      "sharpe_annual": -0.052340777783998926,
+      "share_long": 0.5192307692307693
+     },
+     {
+      "year": "2014",
+      "n_sessions": 249,
+      "n_trades": 49,
+      "mean_net_per_trade_bp": 0.12092722190205767,
+      "mean_net_per_session_bp": 0.023796923185545493,
+      "nw_t": 0.5339107799625643,
+      "sharpe_annual": 0.5269700572181241,
+      "share_long": 0.46938775510204084
+     },
+     {
+      "year": "2015",
+      "n_sessions": 250,
+      "n_trades": 37,
+      "mean_net_per_trade_bp": 0.009434028010773289,
+      "mean_net_per_session_bp": 0.0013962361455944485,
+      "nw_t": 0.04622200351090978,
+      "sharpe_annual": 0.04721470283120041,
+      "share_long": 0.5675675675675675
+     },
+     {
+      "year": "2016",
+      "n_sessions": 251,
+      "n_trades": 48,
+      "mean_net_per_trade_bp": -0.16280493073162144,
+      "mean_net_per_session_bp": -0.031134010657839946,
+      "nw_t": -0.7278490737325841,
+      "sharpe_annual": -0.7345353593701247,
+      "share_long": 0.4375
+     },
+     {
+      "year": "2017",
+      "n_sessions": 250,
+      "n_trades": 59,
+      "mean_net_per_trade_bp": 0.3151299031273396,
+      "mean_net_per_session_bp": 0.07437065713805213,
+      "nw_t": 1.8369414364432917,
+      "sharpe_annual": 1.9587780823182763,
+      "share_long": 0.423728813559322
+     },
+     {
+      "year": "2018",
+      "n_sessions": 249,
+      "n_trades": 77,
+      "mean_net_per_trade_bp": 0.2546697854319713,
+      "mean_net_per_session_bp": 0.07875330714161362,
+      "nw_t": 1.6335582547729073,
+      "sharpe_annual": 1.6840672674002932,
+      "share_long": 0.5454545454545454
+     }
+    ],
+    "long": {
+     "n": 191,
+     "mean_net_bp": 0.25502806791584254,
+     "mean_gross_bp": 0.30936806791584254,
+     "mean_stress_net_bp": 0.08153918810824785,
+     "hit_rate": 0.5497382198952879
+    },
+    "short": {
+     "n": 209,
+     "mean_net_bp": -0.05735937568799586,
+     "mean_gross_bp": -0.0030193756879958885,
+     "mean_stress_net_bp": -0.22945454086105527,
+     "hit_rate": 0.5167464114832536
+    },
+    "n_no_bar": 1,
+    "n_flat": 1491
+   },
+   "validation": {
+    "n_sessions": 999,
+    "n_trades": 162,
+    "share_long": 0.5308641975308642,
+    "share_short": 0.4691358024691358,
+    "mean_gross_per_trade_bp": 0.32688781600672423,
+    "mean_net_per_trade_bp": 0.27254781600672423,
+    "mean_stress_net_per_trade_bp": 0.10575257692035152,
+    "mean_net_per_session_bp": 0.044196943136225554,
+    "mean_stress_net_per_session_bp": 0.017149066527624567,
+    "nw_t_daily_net": 1.546476915018874,
+    "nw_t_daily_stress": 0.606573610431755,
+    "nw_lag": 6,
+    "sharpe_annual": 0.8183048122501292,
+    "sharpe_per_session": 0.051548357853839114,
+    "hit_rate": 0.5123456790123457,
+    "usd_per_trade": 817.6434480201727,
+    "usd_per_day": 132.59082940867665,
+    "concentration": {
+     "best_bp": 11.823426979807795,
+     "worst_bp": -5.135210522482852,
+     "best_date": "2020-11-03",
+     "worst_date": "2021-09-27",
+     "mean_without_best_bp": 0.2008032249272145,
+     "mean_without_worst_bp": 0.30613637711535513
+    },
+    "leave_one_year_out_t": {
+     "min": 1.1999811491637649,
+     "max": 1.468845157529535,
+     "year_at_min": "2022",
+     "year_at_max": "2020"
+    },
+    "by_year": [
+     {
+      "year": "2019",
+      "n_sessions": 250,
+      "n_trades": 39,
+      "mean_net_per_trade_bp": 0.14375830274704318,
+      "mean_net_per_session_bp": 0.02242629522853875,
+      "nw_t": 0.5368719460261047,
+      "sharpe_annual": 0.5241304224408384,
+      "share_long": 0.48717948717948717
+     },
+     {
+      "year": "2020",
+      "n_sessions": 248,
+      "n_trades": 52,
+      "mean_net_per_trade_bp": 0.13297276541632325,
+      "mean_net_per_session_bp": 0.027881386296971015,
+      "nw_t": 0.474643445748361,
+      "sharpe_annual": 0.45011683056009205,
+      "share_long": 0.5192307692307693
+     },
+     {
+      "year": "2021",
+      "n_sessions": 251,
+      "n_trades": 44,
+      "mean_net_per_trade_bp": 0.26865342120603475,
+      "mean_net_per_session_bp": 0.04709462363771129,
+      "nw_t": 1.01122374296087,
+      "sharpe_annual": 1.0300045202420232,
+      "share_long": 0.5227272727272727
+     },
+     {
+      "year": "2022",
+      "n_sessions": 250,
+      "n_trades": 27,
+      "mean_net_per_trade_bp": 0.7337347426385298,
+      "mean_net_per_session_bp": 0.07924335220496122,
+      "nw_t": 1.0059557670553216,
+      "sharpe_annual": 1.2611342860273895,
+      "share_long": 0.6296296296296297
+     }
+    ],
+    "long": {
+     "n": 86,
+     "mean_net_bp": 0.5056226158981807,
+     "mean_gross_bp": 0.5599626158981809,
+     "mean_stress_net_bp": 0.3380316869114013,
+     "hit_rate": 0.5813953488372093
+    },
+    "short": {
+     "n": 76,
+     "mean_net_bp": 0.008805279287444623,
+     "mean_gross_bp": 0.0631452792874446,
+     "mean_stress_net_bp": -0.15708957385899422,
+     "hit_rate": 0.4342105263157895
+    },
+    "n_no_bar": 0,
+    "n_flat": 837
+   }
+  },
+  {
+   "candidate_id": "ONI-1/S6/continuous",
+   "development_nw_t": 2.0962054668053014,
+   "one_sided_p": 0.018031984106526584,
+   "holm_p": 0.09015992053263291,
+   "development": {
+    "n_sessions": 1892,
+    "n_trades": 1884,
+    "share_long": 0.4962845010615711,
+    "share_short": 0.5037154989384289,
+    "mean_gross_per_trade_bp": 0.05907421601729458,
+    "mean_net_per_trade_bp": 0.037430813321605076,
+    "mean_stress_net_per_trade_bp": -0.031222251715839863,
+    "mean_net_per_session_bp": 0.03727254349783508,
+    "mean_stress_net_per_session_bp": -0.03109023373818303,
+    "nw_t_daily_net": 2.0962054668053014,
+    "nw_t_daily_stress": -1.750590963179937,
+    "nw_lag": 7,
+    "sharpe_annual": 0.776900562781787,
+    "sharpe_per_session": 0.048940135298731695,
+    "hit_rate": 0.5116772823779193,
+    "usd_per_trade": 112.29243996481523,
+    "usd_per_day": 111.81763049350525,
+    "concentration": {
+     "best_bp": 4.459125468489129,
+     "worst_bp": -6.947088828232698,
+     "best_date": "2015-08-11",
+     "worst_date": "2014-08-07",
+     "mean_without_best_bp": 0.035082595236014244,
+     "mean_without_worst_bp": 0.04114006432614798
+    },
+    "leave_one_year_out_t": {
+     "min": 1.2623441820198074,
+     "max": 2.420211529032673,
+     "year_at_min": "2018",
+     "year_at_max": "2013"
+    },
+    "by_year": [
+     {
+      "year": "2011",
+      "n_sessions": 144,
+      "n_trades": 142,
+      "mean_net_per_trade_bp": -0.027494434665388822,
+      "mean_net_per_session_bp": -0.027112567517258428,
+      "nw_t": -0.3251828454632375,
+      "sharpe_annual": -0.3933911436961704,
+      "share_long": 0.47183098591549294
+     },
+     {
+      "year": "2012",
+      "n_sessions": 249,
+      "n_trades": 248,
+      "mean_net_per_trade_bp": 0.08065471706947272,
+      "mean_net_per_session_bp": 0.0803308025430893,
+      "nw_t": 1.780975876422671,
+      "sharpe_annual": 1.8819388577685257,
+      "share_long": 0.5443548387096774
+     },
+     {
+      "year": "2013",
+      "n_sessions": 250,
+      "n_trades": 249,
+      "mean_net_per_trade_bp": -0.02414085670703985,
+      "mean_net_per_session_bp": -0.02404429328021169,
+      "nw_t": -0.5511455352469437,
+      "sharpe_annual": -0.5326978159366099,
+      "share_long": 0.4979919678714859
+     },
+     {
+      "year": "2014",
+      "n_sessions": 249,
+      "n_trades": 247,
+      "mean_net_per_trade_bp": 0.015799528549181884,
+      "mean_net_per_session_bp": 0.01567262470541335,
+      "nw_t": 0.32412088258280924,
+      "sharpe_annual": 0.3161941876574196,
+      "share_long": 0.4979757085020243
+     },
+     {
+      "year": "2015",
+      "n_sessions": 250,
+      "n_trades": 249,
+      "mean_net_per_trade_bp": 0.07649747505801147,
+      "mean_net_per_session_bp": 0.07619148515777943,
+      "nw_t": 1.5179688632596635,
+      "sharpe_annual": 1.6251125898105478,
+      "share_long": 0.5140562248995983
+     },
+     {
+      "year": "2016",
+      "n_sessions": 251,
+      "n_trades": 251,
+      "mean_net_per_trade_bp": -0.011182263300517145,
+      "mean_net_per_session_bp": -0.011182263300517145,
+      "nw_t": -0.19753245647232864,
+      "sharpe_annual": -0.2082202180566422,
+      "share_long": 0.5258964143426295
+     },
+     {
+      "year": "2017",
+      "n_sessions": 250,
+      "n_trades": 250,
+      "mean_net_per_trade_bp": 0.04089775537427163,
+      "mean_net_per_session_bp": 0.04089775537427163,
+      "nw_t": 1.0715007887574888,
+      "sharpe_annual": 1.0272417580040798,
+      "share_long": 0.448
+     },
+     {
+      "year": "2018",
+      "n_sessions": 249,
+      "n_trades": 248,
+      "mean_net_per_trade_bp": 0.12122790286686279,
+      "mean_net_per_session_bp": 0.12074104381920471,
+      "nw_t": 3.0930595631313245,
+      "sharpe_annual": 2.9248395513921195,
+      "share_long": 0.4596774193548387
+     }
+    ],
+    "long": {
+     "n": 935,
+     "mean_net_bp": 0.08112548943983029,
+     "mean_gross_bp": 0.10214602748633175,
+     "mean_stress_net_bp": 0.014374457901529716,
+     "hit_rate": 0.5368983957219251
+    },
+    "short": {
+     "n": 949,
+     "mean_net_bp": -0.0056192627274366585,
+     "mean_gross_bp": 0.016637815887105167,
+     "mean_stress_net_bp": -0.07614630176035046,
+     "hit_rate": 0.4868282402528978
+    },
+    "n_no_bar": 8,
+    "n_flat": 0
+   },
+   "validation": {
+    "n_sessions": 1001,
+    "n_trades": 999,
+    "share_long": 0.4894894894894895,
+    "share_short": 0.5105105105105106,
+    "mean_gross_per_trade_bp": 0.06923834474350367,
+    "mean_net_per_trade_bp": 0.04953161487892088,
+    "mean_stress_net_per_trade_bp": -0.011543649387382218,
+    "mean_net_per_session_bp": 0.049432650613428525,
+    "mean_stress_net_per_session_bp": -0.011520585152841992,
+    "nw_t_daily_net": 1.8497469210681918,
+    "nw_t_daily_stress": -0.4308326373775247,
+    "nw_lag": 6,
+    "sharpe_annual": 0.941148648146588,
+    "sharpe_per_session": 0.059286792136678625,
+    "hit_rate": 0.5025025025025025,
+    "usd_per_trade": 148.59484463676264,
+    "usd_per_day": 148.29795184028558,
+    "concentration": {
+     "best_bp": 6.240907088448222,
+     "worst_bp": -4.49250087045463,
+     "best_date": "2021-01-05",
+     "worst_date": "2020-04-06",
+     "mean_without_best_bp": 0.04332783183927228,
+     "mean_without_worst_bp": 0.054082749633764124
+    },
+    "leave_one_year_out_t": {
+     "min": 1.1980044389484337,
+     "max": 1.880256328905173,
+     "year_at_min": "2021",
+     "year_at_max": "2019"
+    },
+    "by_year": [
+     {
+      "year": "2019",
+      "n_sessions": 250,
+      "n_trades": 250,
+      "mean_net_per_trade_bp": 0.013964341099305628,
+      "mean_net_per_session_bp": 0.013964341099305628,
+      "nw_t": 0.3191579705161192,
+      "sharpe_annual": 0.32930337103705587,
+      "share_long": 0.48
+     },
+     {
+      "year": "2020",
+      "n_sessions": 250,
+      "n_trades": 249,
+      "mean_net_per_trade_bp": 0.04048494363367947,
+      "mean_net_per_session_bp": 0.04032300385914475,
+      "nw_t": 0.708136852664185,
+      "sharpe_annual": 0.729153867028953,
+      "share_long": 0.4899598393574297
+     },
+     {
+      "year": "2021",
+      "n_sessions": 251,
+      "n_trades": 251,
+      "mean_net_per_trade_bp": 0.08321610139922372,
+      "mean_net_per_session_bp": 0.08321610139922372,
+      "nw_t": 1.6747981496280075,
+      "sharpe_annual": 1.559680629690038,
+      "share_long": 0.41832669322709165
+     },
+     {
+      "year": "2022",
+      "n_sessions": 250,
+      "n_trades": 249,
+      "mean_net_per_trade_bp": 0.06033335571575986,
+      "mean_net_per_session_bp": 0.06009202229289682,
+      "nw_t": 0.97226548070185,
+      "sharpe_annual": 1.0375611926200556,
+      "share_long": 0.570281124497992
+     }
+    ],
+    "long": {
+     "n": 489,
+     "mean_net_bp": 0.06666302406758277,
+     "mean_gross_bp": 0.085604566044866,
+     "mean_stress_net_bp": 0.007608684445505614,
+     "hit_rate": 0.5173824130879345
+    },
+    "short": {
+     "n": 510,
+     "mean_net_bp": 0.03310561665685093,
+     "mean_gross_bp": 0.05354602667219743,
+     "mean_stress_net_bp": -0.02990735770950408,
+     "hit_rate": 0.48823529411764705
+    },
+    "n_no_bar": 2,
+    "n_flat": 0
+   }
+  }
+ ],
+ "deflated_sharpe_h1_development": {
+  "n_trials": 9.0,
+  "sr_per_session": 0.05001065636460617,
+  "sr0": 0.03148173236832506,
+  "variance_of_trial_sharpes": 0.0004285342062586295,
+  "dsr": 0.7846912941903952
+ }
+}

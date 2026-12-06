@@ -1,0 +1,87 @@
+{
+ "id": "STIR-1",
+ "stage": "closed",
+ "verdict": "rejected",
+ "use": "none",
+ "candidate_id": "STIR-1/H1/base",
+ "gate": "for each of H1-H3: development mean net <= 0 or NW t < 1.0, validation mean net <= 0, development net at 1.5 ticks <= 0 -> reject; all three hypotheses fail all three in Claude, Codex and Grok (trade by trade) and in the Fable recomputation; both round-2 sets produce no rule that passes. Gross +0.25 to +0.42 bp a trade in development below the 0.62 bp two-leg cost as charged (0.83-1.12 bp with the half-bp tick of the entry date for H1 and H2, Fable finding 1). Fable review 2026-12-05: PASS, close; Antigravity cancelled; holdout unread.",
+ "cost_id": "tick-v1",
+ "decision_size_dv01_usd": 3000,
+ "metrics": [
+  {
+   "sample": "development",
+   "metric": "net_bp_per_trade",
+   "value": -0.366,
+   "unit": "bp",
+   "n_obs": 54,
+   "study": "grok",
+   "nw_t": -1.65,
+   "candidate_id": "STIR-1/H1/base"
+  },
+  {
+   "sample": "validation",
+   "metric": "net_bp_per_trade",
+   "value": -0.402,
+   "unit": "bp",
+   "n_obs": 24,
+   "study": "grok",
+   "nw_t": -2.0,
+   "candidate_id": "STIR-1/H1/base"
+  },
+  {
+   "sample": "development",
+   "metric": "net_bp_per_trade",
+   "value": -0.365,
+   "unit": "bp",
+   "n_obs": 54,
+   "study": "claude",
+   "nw_t": -1.64,
+   "candidate_id": "STIR-1/H1/base"
+  },
+  {
+   "sample": "development",
+   "metric": "net_bp_per_trade",
+   "value": -0.301,
+   "unit": "bp",
+   "n_obs": 18,
+   "nw_t": -0.93,
+   "candidate_id": "STIR-1/H2/base",
+   "note": "identical in Claude, Codex and Grok"
+  },
+  {
+   "sample": "validation",
+   "metric": "net_bp_per_trade",
+   "value": -0.941,
+   "unit": "bp",
+   "n_obs": 7,
+   "candidate_id": "STIR-1/H2/base"
+  },
+  {
+   "sample": "development",
+   "metric": "net_bp_per_trade",
+   "value": -0.2,
+   "unit": "bp",
+   "n_obs": 22,
+   "nw_t": -0.31,
+   "candidate_id": "STIR-1/H3/base",
+   "note": "identical in Claude, Codex and Grok"
+  },
+  {
+   "sample": "validation",
+   "metric": "net_bp_per_trade",
+   "value": -0.545,
+   "unit": "bp",
+   "n_obs": 10,
+   "candidate_id": "STIR-1/H3/base"
+  }
+ ],
+ "evidence": [
+  "research/signals/STIR-1/review_l2.md",
+  "research/signals/STIR-1/review_r1.md",
+  "research/signals/STIR-1/README.md",
+  "research/signals/STIR-1/grok/REPORT.md",
+  "research/signals/STIR-1/claude/REPORT.md",
+  "research/signals/STIR-1/codex/REPORT.md"
+ ],
+ "date": "2026-12-06"
+}

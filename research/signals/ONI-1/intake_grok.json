@@ -1,0 +1,24 @@
+{
+  "signal": "ONI-1",
+  "agent": "grok",
+  "source_commit": "be3ed6c4e0e29c3c700063fefbda7e5d7639320c",
+  "files": {
+    "REPORT.md": "2d224d471b465e9a11884f9a46146451bd3b46c9bc5842dc1968cad7d8d1de9c",
+    "daily.csv": "6b2885a2e88bbe1ca4368e934438274bfdfb03e9bb2b7f53c36e1071598807df",
+    "results.json": "9c4dcb00bc7bd8d5c7e3b462c666dc80e10d17b80c4ce9267d15eb2b8d523f39",
+    "study.py": "8be6f0d55213e3024e5d8a0c1527b860de52744acc2dbcd70c852847e6f18b03",
+    "trials.jsonl": "7f31b366d80e5816f435cedd8c9d7449583b612ebd55a9c9383fee20af221e61"
+  },
+  "redactions": [
+    {
+      "file": "daily.csv",
+      "removed_columns": [
+        "stress_net_bp"
+      ],
+      "count": 26378,
+      "reason": "per-row tick-v1 stress net reveals the entry price (vendor data); gross, desk net, z and weight stay; aggregate stress in results.json kept",
+      "how": "column deleted after intake_worker.py (csv module, every other cell byte-identical); SHA-256 above is of the redacted file",
+      "date": "2026-12-06"
+    }
+  ]
+}

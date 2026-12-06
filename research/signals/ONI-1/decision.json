@@ -1,10 +1,10 @@
 {
  "id": "ONI-1",
- "stage": "in study",
+ "stage": "holdout",
  "verdict": "watch",
  "use": "none",
  "candidate_id": "ONI-1/H1/base",
- "gate": "round 1: development and validation pass at desk-v1 (both Claude and Codex); tick-v1 stress fails in development, so at most watch; L2 (Grok, Antigravity) and the holdout pending",
+ "gate": "round 1 and L2: development and validation pass at desk-v1 in all four studies (Claude, Codex, Grok; Antigravity one development trade fewer, 2014-10-02, a reading of the vendor gap); tick-v1 stress fails in development (kill 3), so at most watch; next: the single holdout run (HOLDOUT.md and script first; [oni1] 2023-01-01..2026-11-20 unread); no round 2 (Fable review 2026-12-05)",
  "cost_id": "desk-v1",
  "decision_size_dv01_usd": 3000,
  "metrics": [
@@ -43,12 +43,53 @@
    "n_obs": 173,
    "study": "codex",
    "nw_t": 1.78
+  },
+  {
+   "sample": "development",
+   "metric": "net_bp_per_trade",
+   "value": 0.164,
+   "unit": "bp",
+   "n_obs": 387,
+   "study": "grok",
+   "nw_t": 2.17
+  },
+  {
+   "sample": "development",
+   "metric": "net_bp_per_trade",
+   "value": 0.162,
+   "unit": "bp",
+   "n_obs": 386,
+   "study": "gemini",
+   "nw_t": 2.14,
+   "note": "drops the 2014-10-02 signal (next session missing from the extract's session list; its overnight bars exist)"
+  },
+  {
+   "sample": "validation",
+   "metric": "net_bp_per_trade",
+   "value": 0.209,
+   "unit": "bp",
+   "n_obs": 173,
+   "study": "grok",
+   "nw_t": 1.78
+  },
+  {
+   "sample": "validation",
+   "metric": "net_bp_per_trade",
+   "value": 0.209,
+   "unit": "bp",
+   "n_obs": 173,
+   "study": "gemini",
+   "nw_t": 1.78
   }
  ],
  "evidence": [
+  "research/signals/ONI-1/review_l2.md",
   "research/signals/ONI-1/review_r1.md",
   "research/signals/ONI-1/claude/REPORT.md",
-  "research/signals/ONI-1/codex/REPORT.md"
+  "research/signals/ONI-1/codex/REPORT.md",
+  "research/signals/ONI-1/grok/REPORT.md",
+  "research/signals/ONI-1/gemini/results.json",
+  "research/signals/ONI-1/cost_overnight/REPORT.md"
  ],
- "date": "2026-12-05"
+ "date": "2026-12-06"
 }

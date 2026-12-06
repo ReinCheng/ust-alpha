@@ -1,0 +1,424 @@
+{
+  "manifest_keys": [
+    "counts",
+    "hours_ny",
+    "roots",
+    "sources",
+    "span",
+    "study",
+    "windows"
+  ],
+  "windows": {
+    "declared": "2026-12-05",
+    "development": [
+      "2010-08-01",
+      "2018-12-31"
+    ],
+    "validation": [
+      "2019-01-01",
+      "2022-12-31"
+    ],
+    "holdout": [
+      "2024-05-01",
+      "2026-11-20"
+    ]
+  },
+  "roots": [
+    "ZT",
+    "ZF",
+    "ZN",
+    "TN",
+    "ZB",
+    "UB"
+  ],
+  "row_counts": {
+    "counts": {
+      "bars_1m/ZT": 2916701,
+      "bars_1m/ZF": 4092675,
+      "bars_1m/ZN": 4497470,
+      "bars_1m/ZB": 4138034,
+      "curves/gsw": 16048,
+      "macro/effr": 5650,
+      "bars_1m/TN": 2048558,
+      "bars_1m/UB": 3409903,
+      "ops/fed_tsy_ops": 1592,
+      "ops/fed_ambs_ops": 2803
+    }
+  },
+  "tsy_cols": [
+    "operationId",
+    "auctionStatus",
+    "operationType",
+    "operationDate",
+    "settlementDate",
+    "releaseTime",
+    "closeTime",
+    "maturityRangeStart",
+    "maturityRangeEnd",
+    "operationDirection",
+    "totalParAmtSubmitted",
+    "totalParAmtAccepted"
+  ],
+  "tsy_n": 1592,
+  "types": {
+    "Outright Coupon Purchase": 1240,
+    "Outright TIPS Purchase": 186,
+    "Outright Coupon Sale": 82,
+    "Outright Bill Purchase": 50,
+    "Outright TIPS Sale": 11,
+    "Outright Agency Debt Purchase": 10,
+    "Outright FRN Purchase": 8,
+    "Outright FRN Sale": 3,
+    "Outright Bill Sale": 2
+  },
+  "status": {
+    "Results": 1592
+  },
+  "close_nunique": 30,
+  "close_samples": [
+    "11:00",
+    "11:30",
+    "14:00",
+    "12:05",
+    "11:15",
+    "15:00",
+    "14:15",
+    "10:45",
+    "12:15",
+    "13:00",
+    "13:45",
+    "14:45",
+    "10:30",
+    "12:00",
+    "12:45",
+    "13:30",
+    "10:00",
+    "10:50",
+    "11:40",
+    "12:30",
+    "13:20",
+    "14:10",
+    "15:05",
+    "09:50",
+    "10:40",
+    "12:20",
+    "13:10",
+    "14:50",
+    "11:20",
+    "12:50"
+  ],
+  "date_samples": [
+    "2010-01-07",
+    "2010-01-15",
+    "2010-01-22"
+  ],
+  "date_min": "2010-01-07",
+  "date_max": "2022-12-19",
+  "range_samples": [
+    {
+      "maturityRangeStart": "2016-07-15",
+      "maturityRangeEnd": "2032-07-15"
+    },
+    {
+      "maturityRangeStart": "2011-01-18",
+      "maturityRangeEnd": "2012-01-15"
+    },
+    {
+      "maturityRangeStart": "2012-02-16",
+      "maturityRangeEnd": "2014-01-15"
+    },
+    {
+      "maturityRangeStart": "2016-10-18",
+      "maturityRangeEnd": "2032-07-15"
+    },
+    {
+      "maturityRangeStart": "2012-02-16",
+      "maturityRangeEnd": "2014-01-15"
+    },
+    {
+      "maturityRangeStart": "2011-02-15",
+      "maturityRangeEnd": "2012-01-15"
+    }
+  ],
+  "coupon_n": 1322,
+  "par_na": 0,
+  "par_lt": 6,
+  "par_ge": 1316,
+  "par_eq": 0,
+  "small_max": 75000000.0,
+  "big_min": 188000000.0,
+  "dir": {
+    "P": 1240,
+    "S": 82
+  },
+  "dir_mismatch": 0,
+  "range_empty": 0,
+  "dup_id": 0,
+  "ambs_cols": [
+    "operationId",
+    "auctionStatus",
+    "operationType",
+    "operationDate",
+    "settlementDate",
+    "releaseTime",
+    "closeTime",
+    "operationDirection",
+    "classType",
+    "totalAmtSubmittedPar",
+    "totalAmtAcceptedPar"
+  ],
+  "ambs_types": {
+    "Outright TBA Purchase": 2715,
+    "Dollar Roll": 45,
+    "Outright Specified Pool Sale": 29,
+    "Coupon Swap": 10,
+    "Outright Basket Sale": 4
+  },
+  "ambs_close_samples": [
+    "14:45",
+    "09:45",
+    "11:45",
+    "14:30",
+    "09:55",
+    "10:45",
+    "12:45",
+    "14:20",
+    "15:15",
+    "09:50",
+    "13:30",
+    "10:50",
+    "11:50",
+    "13:20",
+    "10:10"
+  ],
+  "ambs_n": 2803,
+  "ambs_date_min": "2013-11-21",
+  "ambs_date_max": "2022-12-08",
+  "ambs_par_col": "totalAmtAcceptedPar",
+  "tba_n": 2715,
+  "tba_ge": 2654,
+  "tba_na": 0,
+  "roll_cols": [
+    "root",
+    "session_date",
+    "front_id",
+    "front_symbol",
+    "second_id",
+    "second_symbol",
+    "rolled"
+  ],
+  "roll_dtypes": {
+    "root": "str",
+    "session_date": "datetime64[us]",
+    "front_id": "float64",
+    "front_symbol": "str",
+    "second_id": "float64",
+    "second_symbol": "str",
+    "rolled": "bool"
+  },
+  "roll_TN": {
+    "n": 2058,
+    "min": "2010-10-26",
+    "max": "2022-12-30",
+    "rolled": 35,
+    "dup_session": 0
+  },
+  "roll_UB": {
+    "n": 3237,
+    "min": "2010-06-08",
+    "max": "2022-12-30",
+    "rolled": 50,
+    "dup_session": 0
+  },
+  "roll_ZB": {
+    "n": 3237,
+    "min": "2010-06-08",
+    "max": "2022-12-30",
+    "rolled": 50,
+    "dup_session": 0
+  },
+  "roll_ZF": {
+    "n": 3237,
+    "min": "2010-06-08",
+    "max": "2022-12-30",
+    "rolled": 50,
+    "dup_session": 0
+  },
+  "roll_ZN": {
+    "n": 3237,
+    "min": "2010-06-08",
+    "max": "2022-12-30",
+    "rolled": 50,
+    "dup_session": 0
+  },
+  "roll_ZT": {
+    "n": 3237,
+    "min": "2010-06-08",
+    "max": "2022-12-30",
+    "rolled": 50,
+    "dup_session": 0
+  },
+  "inst_cols": [
+    "instrument_id",
+    "raw_symbol",
+    "root",
+    "instrument_class",
+    "security_type",
+    "cfi",
+    "expiration",
+    "activation",
+    "strike_price",
+    "underlying",
+    "underlying_id",
+    "min_price_increment",
+    "display_factor",
+    "contract_multiplier",
+    "unit_of_measure_qty",
+    "currency",
+    "cme_group",
+    "exchange",
+    "user_defined_instrument",
+    "leg_count",
+    "first_seen",
+    "last_seen"
+  ],
+  "fut_n": 401,
+  "display": {
+    "TN": [
+      1.0
+    ],
+    "UB": [
+      1.0
+    ],
+    "ZB": [
+      1.0
+    ],
+    "ZF": [
+      1.0
+    ],
+    "ZN": [
+      1.0
+    ],
+    "ZT": [
+      1.0
+    ]
+  },
+  "ticks": {
+    "TN": [
+      0.015625
+    ],
+    "UB": [
+      0.03125
+    ],
+    "ZB": [
+      0.03125
+    ],
+    "ZF": [
+      0.0078125
+    ],
+    "ZN": [
+      0.015625
+    ],
+    "ZT": [
+      0.00390625,
+      0.0078125
+    ]
+  },
+  "mult": {
+    "TN": [
+      2147483647.0
+    ],
+    "UB": [
+      2147483647.0
+    ],
+    "ZB": [
+      2147483647.0
+    ],
+    "ZF": [
+      2147483647.0
+    ],
+    "ZN": [
+      2147483647.0
+    ],
+    "ZT": [
+      2147483647.0
+    ]
+  },
+  "exp_hours": [
+    15,
+    16,
+    17,
+    18
+  ],
+  "exp_tz": "UTC",
+  "seen_dtype": "datetime64[ns]",
+  "id_dtype": "uint32",
+  "month_mismatch": 0,
+  "raw_symbol_samples": [
+    "ZTH4",
+    "ZBH6",
+    "ZFH7",
+    "UBH4",
+    "TNH7",
+    "ZNU5"
+  ],
+  "symbol_vs_raw_differ": null,
+  "sess_cols": [
+    "session_date",
+    "n_bars",
+    "first_bar_ny",
+    "last_bar_ny",
+    "has_first_hour",
+    "has_last_hour"
+  ],
+  "sess_n": 3238,
+  "sess_dtypes": {
+    "session_date": "object",
+    "n_bars": "int64",
+    "first_bar_ny": "datetime64[ns]",
+    "last_bar_ny": "datetime64[ns]",
+    "has_first_hour": "bool",
+    "has_last_hour": "bool"
+  },
+  "cost_roots_present": [
+    "TN",
+    "UB",
+    "ZB",
+    "ZF",
+    "ZN",
+    "ZT"
+  ],
+  "bar_cols": [
+    "ts",
+    "session_date",
+    "instrument_id",
+    "symbol",
+    "open",
+    "high",
+    "low",
+    "close",
+    "volume",
+    "is_front"
+  ],
+  "bar_n_zn": 4497470,
+  "bar_dtypes": {
+    "ts": "datetime64[ns, UTC]",
+    "session_date": "object",
+    "instrument_id": "uint32",
+    "symbol": "str",
+    "open": "float64",
+    "high": "float64",
+    "low": "float64",
+    "close": "float64",
+    "volume": "uint64",
+    "is_front": "bool"
+  },
+  "is_front_values": [
+    "False",
+    "True"
+  ],
+  "zn_has_1459": 4043,
+  "zn_session_n": 3237,
+  "zn_symbol_n": 40,
+  "zn_front_changes": 50
+}

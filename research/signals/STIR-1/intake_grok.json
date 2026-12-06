@@ -1,0 +1,32 @@
+{
+  "signal": "STIR-1",
+  "agent": "grok",
+  "source_commit": "2f12955c2d47396ecc31597c88eca6ce6eb2f40d",
+  "files": {
+    "REPORT.md": "00f55073b727373f011a6d2daee43d410c72e56438cd898ab5b24c9879f0a9ef",
+    "cumulative_net_by_window.png": "4dbf4e543c3cfdf5440b26d4a6e5abaa99021c7e04b5ffdc8737159f19c19d72",
+    "h1_net_by_contract_month.png": "690dcb73a0218220d335a000b73d85e76a39eb5f5ab60b7e444b25e5bf1aadd2",
+    "results.json": "c5bb69848a5d29575b81251153aac0724dbb550d380397b607249cd9866824f1",
+    "study.py": "2d939620c61abafc458e3a2c1e97b79368686c12f54cb3cb6a182af69ac5393e"
+  },
+  "redactions": [
+    {
+      "file": "results.json",
+      "removed_keys": [
+        "h1.trades[].stress_net_bp",
+        "h1.trades[].entry_spread_bp",
+        "h1.trades[].mark_spread_bp",
+        "h2.trades[].stress_net_bp",
+        "h2.trades[].entry_spread_bp",
+        "h2.trades[].mark_spread_bp",
+        "h3.trades[].stress_net_bp",
+        "h3.trades[].entry_spread_bp",
+        "h3.trades[].mark_spread_bp"
+      ],
+      "count": 405,
+      "reason": "per-row SR1-ZQ settlement spreads at entry and exit (vendor prices) and per-row tick-1.5 stress net; gross, tick-v1 cost and net, ticks, RRP and dates stay; aggregate stress kept",
+      "how": "keys deleted after intake_worker.py (json, rewritten with the file's own indent of 1, key order kept); SHA-256 above is of the redacted file",
+      "date": "2026-12-06"
+    }
+  ]
+}
