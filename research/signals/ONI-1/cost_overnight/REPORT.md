@@ -54,3 +54,14 @@ and flagged snapshots interrupt coverage at 19:00 or 20:00 around UTC midnight. 
 ```sh
 uv run --locked python research/signals/ONI-1/cost_overnight/cost_overnight.py /path/to/main-checkout/data
 ```
+
+## Note added by Claude (2026-12-06): how to read this against desk-v1
+
+The desk confirmed that desk-v1 (about 0.03 bp per order at USD 3k DV01) is the AVERAGE realized
+cost against the mid across all its fills, and that on average the desk never earns on execution:
+it crosses the spread more often than it fills passively. With a one-tick ZN spread (half-spread
+about 0.11 bp), that average implies roughly two-thirds crossing and one-third passive. At 18:30
+New York the spread is one tick in 99.9% of seconds, as in the day session, and displayed size covers
+a 3k order 98% of the time, so desk-v1 is a fair overnight decision cost if the same execution is
+used. Crossing on every order (0.22 bp round trip at half-spread) is the stress line, to be reported
+beside the decision line in ONI-1's holdout.
