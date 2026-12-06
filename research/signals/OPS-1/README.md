@@ -181,3 +181,15 @@ same way:
    only (not out of H1).
 4. **Additional reports (not gates).** H1 without the 18 front-switch pairs, and H1 without
    2020-03-12..2020-04-30.
+
+### Amendment 3 (2026-12-06, after the Fable review, before the L2 studies and before any holdout read; reports added, no rule change)
+
+From the Fable review (`research/audit/fable_review_2026-12-05/OPS-1.md`): nearly all the evidence
+comes from one pair (UB against ZB on days the Fed bought the 20-30 year sector). The L2 studies add
+three reports (not gates): (1) H1 split by purchased future; (2) the same pairs on days the Fed bought
+a different sector (control); (3) the cumulative pair path around the operation close (entry to the
+next session's 15:00). After the L2 studies and before the buyback holdout, a round 2 by Claude and
+Codex (PROCESS 2a) may choose at most ten variants on development (long-end only, risk-weighted,
+with the post-close give-back); the chosen variant and H1 then run in the same single holdout run.
+If the holdout is not passed, the long-end rule is kept as a forward watch for the next Fed purchase
+programme that covers 20-30 years.
