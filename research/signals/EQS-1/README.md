@@ -516,3 +516,10 @@ From the Fable review (`research/audit/fable_review_2026-12-05/EQS-1.md`):
 4. **L2 priority lowered**: Grok and Antigravity add little here; EQS-1 moves to the end of their
    queue. A separate historical test of the frozen rule on 1990-2008 (Fed yield-curve data) is the
    study with real power in the regime that matters; it gets its own pre-registration.
+
+### Note (2026-12-06): historical test EQS-1H
+
+The frozen rule on 1990-2008 (`research/signals/EQS-1H/L0/REPORT.md`): timing contrast +0.76 bp a
+book month, NW t 1.37 (below its pre-set 1.5; permutation p 0.014), carried by 2000-2008; the
+"close" condition (contrast ≤ 0) is not met. EQS-1 stays `watch`; the forward ledger records H1 and
+the one-month hold (S3) side by side. No rule change.
