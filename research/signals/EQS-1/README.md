@@ -500,3 +500,19 @@ same way:
 4. **Subsample D1** (non-overlapping thirds) is labelled by calendar month.
 5. **Tick size:** the instrument definitions are used as delivered (Eurodollar ticks of 0.0025); the
    result at 0.005 is reported beside as a stress.
+
+### Amendment 2 (2026-12-06, after the Fable review and before any holdout price is read; holdout gate tightened, no rule change)
+
+From the Fable review (`research/audit/fable_review_2026-12-05/EQS-1.md`):
+
+1. **Timing contrast added to the holdout gate.** The partly exposed holdout can be passed by being
+   long the contracts at any time. Besides the H1 gate, `validated` now also requires the timing
+   contrast to be positive in the holdout: H1's ledger minus the same exposure (same contracts,
+   same size, same three-month hold) placed on the months the rule did not trade, matched by
+   gate state. If it is not positive, the verdict is at most `watch`.
+2. **Figures of record use the 0.005 deferred Eurodollar tick** for the cost: development +0.514
+   bp a month (t 2.41), validation +0.640. The 0.0025 figures in the studies are kept beside.
+3. **Forward ledger** starts with the decision at the last ES session of December 2026.
+4. **L2 priority lowered**: Grok and Antigravity add little here; EQS-1 moves to the end of their
+   queue. A separate historical test of the frozen rule on 1990-2008 (Fed yield-curve data) is the
+   study with real power in the regime that matters; it gets its own pre-registration.
