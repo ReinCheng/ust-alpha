@@ -15,6 +15,8 @@ from scripts.study_extract_eqs1 import build as build_eqs1
 from scripts.study_extract_liq1 import build as build_liq1
 from scripts.study_extract_mmom1 import build as build_mmom1
 from scripts.study_extract_pfd1 import build as build_pfd1
+from scripts.study_extract_roll2 import Sources as Roll2Sources
+from scripts.study_extract_roll2 import build as build_roll2
 from scripts.study_extract_seas3 import build as build_seas3
 from scripts.study_extract_sep1 import build as build_sep1
 from scripts.study_extract_tail1 import build as build_tail1
@@ -46,6 +48,7 @@ from ustalpha.studies import (
     pol1,
     pre1,
     reb1,
+    roll2,
     seas3,
     sep1,
     spk1,
@@ -1532,3 +1535,238 @@ def test_sep1_config_table_matches_the_published_medians_and_window_counts() -> 
         a, b = (date.fromisoformat(x) for x in win[name])
         events[name] = int(med["release_date"].between(a, b).sum())
     assert (events["development"], events["validation"], events["holdout"]) == (29, 14, 14)
+
+
+def _roll2_definitions() -> pd.DataFrame:
+    """Synthetic definitions of every ZN, ZB and UB roll pair 2010-2022 (symbols reused)."""
+    rows: list[dict[str, object]] = []
+    seen: set[tuple[str, date]] = set()
+    iid = 1000
+    for root in roll2.PRIMARY_ROOTS:
+        sched = roll2.roll_schedule(root, date(2010, 6, 7), date(2023, 3, 31))
+        for r in sched.itertuples():
+            ny, nm0 = divmod(r.delivery.year * 12 + r.delivery.month - 1 + 3, 12)
+            for sym, cls, deliv in (
+                (r.front_symbol, "F", r.delivery),
+                (r.next_symbol, "F", date(ny, nm0 + 1, 1)),
+                (r.spread_symbol, "S", r.delivery),
+            ):
+                if (sym, deliv) in seen:
+                    continue
+                seen.add((sym, deliv))
+                iid += 1
+                rows.append(
+                    {
+                        "instrument_id": iid,
+                        "raw_symbol": sym,
+                        "root": root,
+                        "instrument_class": cls,
+                        "expiration": pd.Timestamp(deliv) + pd.Timedelta(days=20),
+                        "min_price_increment": 0.0078125 if cls == "S" else 0.015625,
+                        "first_seen": pd.Timestamp(deliv) - pd.Timedelta(days=280),
+                        "last_seen": pd.Timestamp(deliv) + pd.Timedelta(days=23),
+                    }
+                )
+    return pd.DataFrame(rows)
+
+
+def _roll2_sources(tmp_path: Path) -> Roll2Sources:
+    """Synthetic raw inputs for the ROLL-2 extract around the 2022-11-30 ZN roll (ZNZ2-ZNH3)."""
+    norm, ref = tmp_path / "norm", tmp_path / "ref"
+    ref.mkdir()
+    defs = _roll2_definitions()
+    defs.to_parquet(ref / "instruments.parquet", index=False)
+    ident = {
+        (s, e.year): int(i)
+        for s, e, i in zip(
+            defs["raw_symbol"], defs["expiration"], defs["instrument_id"], strict=True
+        )
+    }
+    z2, h3, m3 = ident["ZNZ2", 2022], ident["ZNH3", 2023], ident["ZNM3", 2023]
+    sp, u2 = ident["ZNZ2-ZNH3", 2022], ident["ZNU2", 2022]
+
+    def ny(stamp: str) -> pd.Timestamp:
+        return pd.Timestamp(stamp, tz="America/New_York").tz_convert("UTC")
+
+    zn_rows = [  # (New York time, id, symbol)
+        ("2022-11-15 14:59", z2, "ZNZ2"),  # kept: front
+        ("2022-11-15 14:59", h3, "ZNH3"),  # kept: next
+        ("2022-11-15 14:59", sp, "ZNZ2-ZNH3"),  # kept: spread
+        ("2022-11-15 15:14", sp, "ZNZ2-ZNH3"),  # kept: last minute of the clock
+        ("2022-11-15 15:15", sp, "ZNZ2-ZNH3"),  # dropped: after the clock
+        ("2022-11-15 13:59", sp, "ZNZ2-ZNH3"),  # dropped: before the clock
+        ("2022-11-15 14:59", m3, "ZNM3"),  # dropped: not in the pair
+        ("2022-08-31 14:59", z2, "ZNZ2"),  # kept: the next leg of the 2022-08-31 roll
+        ("2022-08-31 14:59", u2, "ZNU2"),  # kept: the front leg of the 2022-08-31 roll
+        ("2022-12-05 14:59", h3, "ZNH3"),  # dropped: after FND+2 of the pair's roll
+        ("2023-01-03 14:59", h3, "ZNH3"),  # dropped: holdout
+        ("2012-11-15 14:59", z2, "ZNZ2"),  # dropped: same id and symbol, a decade earlier
+    ]
+    for root in roll2.ROOTS:
+        rows = zn_rows if root == "ZN" else []
+        part = norm / "ohlcv-1m" / f"root={root}" / "year=2022" / "part.parquet"
+        part.parent.mkdir(parents=True)
+        ts = [ny(t) for t, _, _ in rows]
+        pd.DataFrame(
+            {
+                "ts_event": pd.DatetimeIndex(ts, dtype="datetime64[ns, UTC]"),
+                "instrument_id": pd.array([i for _, i, _ in rows], dtype="uint32"),
+                "open": [1.0] * len(rows),
+                "high": [1.0] * len(rows),
+                "low": [1.0] * len(rows),
+                "close": [1.0] * len(rows),
+                "volume": pd.array([1] * len(rows), dtype="uint64"),
+                "symbol": pd.Series([s for _, _, s in rows], dtype=str),
+                "session_date": pd.Series(
+                    [pd.Timestamp(t[:10]).date() for t, _, _ in rows], dtype=object
+                ),
+            }
+        ).to_parquet(part, index=False)
+        stats = ref / "daily_stats" / f"root={root}" / "part.parquet"
+        stats.parent.mkdir(parents=True)
+        srows = [(sp, "ZNZ2-ZNH3", date(2022, 11, 15)), (h3, "ZNH3", date(2023, 1, 3))]
+        srows = srows if root == "ZN" else []
+        pd.DataFrame(
+            {
+                "instrument_id": pd.array([i for i, _, _ in srows], dtype="uint32"),
+                "symbol": pd.Series([s for _, s, _ in srows], dtype=str),
+                "trade_date": pd.Series([d for _, _, d in srows], dtype=object),
+                "settle_px": [0.5] * len(srows),
+                "settle_final": [True] * len(srows),
+                "settle_at": pd.to_datetime(["2022-11-15 21:30"] * len(srows), utc=True),
+                "open_interest": pd.array([10] * len(srows), dtype="int64"),
+                "open_interest_at": pd.to_datetime(["2022-11-16 12:00"] * len(srows), utc=True),
+            }
+        ).to_parquet(stats, index=False)
+    quality = tmp_path / "data_quality.csv"
+    pd.DataFrame(
+        {"date_from": ["2014-10-03", "2025-11-28"], "root": ["*", "*"], "action": ["exclude"] * 2}
+    ).to_csv(quality, index=False)
+    desk = tmp_path / "desk_cost.toml"
+    desk.write_text(
+        '[instruments.tens]\nroot = "ZN"\ncost1 = -0.03\ncost2 = 0.002\n'
+        "dv01_min_k = 1.0\ndv01_max_k = 50.0\n"
+        '[instruments.ultra]\nroot = "UB"\ncost1 = -0.04\ncost2 = -0.001\n'
+        "dv01_min_k = 1.0\ndv01_max_k = 50.0\n"
+    )
+    return Roll2Sources(norm=norm, ref=ref, quality=quality, desk=desk)
+
+
+def test_roll2_extract_keeps_roll_pairs_before_2023_and_only_the_3k_cost(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    win = tomllib.loads((CONFIG_DIR / "holdouts.toml").read_text())["roll2"]
+    src = _roll2_sources(tmp_path)
+    output = tmp_path / "studies" / "roll2"
+
+    counts = build_roll2(src, output, win=win)
+    assert counts["rolls"] == 3 * 50  # 34 development + 16 validation rolls of ZN, ZB, UB
+    assert counts["bars_1m/ZN"] == 6
+    assert counts["bars_1m/UB"] == 0
+    assert counts["settlements/ZN"] == 1
+    assert counts["quality"] == 1
+    monkeypatch.setattr(_extract, "DATA_DIR", tmp_path)
+    assert roll2.study_dir() == output
+    man = roll2.manifest()
+    assert man["windows"]["holdout"] == ["2023-01-01", "2026-11-30"]
+    assert man["desk_cost_roots"] == ["ZN", "UB"]
+    assert "TN 2016-02-29" in man["rolls_without_definitions"]
+    bars = roll2.bars_1m("ZN")
+    nov = bars[bars["fnd"] == date(2022, 11, 30)]
+    assert sorted(nov["leg"]) == ["front", "next", "spread", "spread"]
+    aug = bars[bars["fnd"] == date(2022, 8, 31)].sort_values("leg")
+    assert aug["symbol"].tolist() == ["ZNU2", "ZNZ2"]
+    assert aug["leg"].tolist() == ["front", "next"]
+    assert bars["session_date"].max() < date(2023, 1, 1)
+    assert roll2.settlements("ZN")["leg"].tolist() == ["spread"]
+    rolls = roll2.rolls()
+    last = rolls[(rolls["root"] == "ZN")].iloc[-1]
+    assert last["spread_symbol"] == "ZNZ2-ZNH3"
+    assert last["fnd"] == date(2022, 11, 30)
+    assert last["fnd_m10"] == date(2022, 11, 15)
+    assert last["fnd_m2"] == date(2022, 11, 28)  # Thanksgiving 2022-11-24 is skipped
+    assert last["start_session"] == date(2022, 9, 1)
+    assert last["spread_tick"] == 0.0078125
+    first = rolls.iloc[0]
+    assert first["start_session"] == date(2010, 6, 7)
+    assert set(roll2.instruments()["root"]) == {"ZN", "ZB", "UB"}
+    cut = desk_cost.load(output / "desk_cost.toml")
+    full = desk_cost.parse(src.desk.read_text())
+    assert cut["ZN"].order_cost_bp(3.0) == pytest.approx(full["tens"].order_cost_bp(3.0))
+    assert "0.002" not in (output / "desk_cost.toml").read_text()
+    with pytest.raises(ValueError, match="unknown root"):
+        roll2.bars_1m("ES")
+    with pytest.raises(FileExistsError, match="frozen"):
+        build_roll2(src, output, win=win)
+    with pytest.raises(ValueError, match="holdout"):
+        build_roll2(src, tmp_path / "x", win=win | {"holdout": ["2022-12-01", "2026-11-30"]})
+    gap = _roll2_definitions()
+    gap = gap[gap["raw_symbol"] != "UBH5-UBM5"]
+    gap.to_parquet(src.ref / "instruments.parquet", index=False)
+    with pytest.raises(ValueError, match="UBH5-UBM5"):
+        build_roll2(src, tmp_path / "y", win=win)
+
+
+def test_roll2_exchange_calendar_and_contracts() -> None:
+    assert roll2.first_notice_day(2021, 6) == date(2021, 5, 28)  # Memorial Day 2021-05-31
+    assert roll2.first_notice_day(2013, 12) == date(2013, 11, 29)  # day after Thanksgiving
+    assert roll2.first_notice_day(2016, 3) == date(2016, 2, 29)
+    assert roll2.add_business_days(date(2021, 11, 30), -2) == date(2021, 11, 26)
+    assert roll2.add_business_days(date(2021, 11, 30), -3) == date(2021, 11, 24)
+    assert roll2.add_business_days(date(2022, 2, 28), -10) == date(2022, 2, 11)  # Presidents' Day
+    assert roll2.add_business_days(date(2022, 2, 28), 0) == date(2022, 2, 28)
+    assert date(2022, 6, 20) in roll2.cbot_holidays(2022)  # Juneteenth observed
+    assert date(2021, 6, 18) not in roll2.cbot_holidays(2021)
+    assert date(2016, 3, 25) in roll2.cbot_holidays(2016)  # Good Friday
+    assert date(2022, 11, 11) not in roll2.cbot_holidays(2022)  # Veterans Day trades
+    assert roll2.contract_symbol("ZN", 2022, 12) == "ZNZ2"
+    sched = roll2.roll_schedule("UB", date(2010, 6, 7), date(2026, 11, 30))
+    assert len(sched) == 66
+    assert sched["spread_symbol"].iloc[0] == "UBU0-UBZ0"
+    assert (sched["fpd"] < sched["fnd"]).all()
+    assert (sched["fnd_m2"] < sched["fpd"]).all()
+    with pytest.raises(ValueError, match="business day"):
+        roll2.add_business_days(date(2022, 11, 24), 1)
+    with pytest.raises(ValueError, match="March, June"):
+        roll2.first_notice_day(2022, 5)
+    with pytest.raises(ValueError, match="unknown root"):
+        roll2.contract_symbol("ES", 2022, 12)
+
+
+def test_roll2_c1_marks_units_and_costs() -> None:
+    ts = (
+        pd.to_datetime(
+            ["2022-11-15 14:40", "2022-11-15 14:59", "2022-11-16 14:10", "2022-11-16 15:00"]
+        )
+        .tz_localize("America/New_York")
+        .tz_convert("UTC")
+    )
+    bars = pd.DataFrame(
+        {
+            "ts": ts,
+            "session_date": [date(2022, 11, 15)] * 2 + [date(2022, 11, 16)] * 2,
+            "instrument_id": [7] * 4,
+            "symbol": ["ZNZ2-ZNH3"] * 4,
+            "close": [0.50, 0.51, 0.49, 0.40],
+        }
+    )
+    m = roll2.c1_marks(bars)
+    assert m["mark"].tolist() == [0.51, 0.49]  # the 15:00 bar is never used
+    assert m["fallback"].tolist() == [False, True]
+    assert m["mark_minute"].tolist() == ["14:59", "14:10"]
+    later = pd.concat([bars, bars.iloc[[3]].assign(close=9.0)], ignore_index=True)
+    assert roll2.c1_marks(later)["mark"].tolist() == m["mark"].tolist()
+    with pytest.raises(ValueError, match="tz-aware"):
+        roll2.c1_marks(bars.assign(ts=bars["ts"].dt.tz_localize(None)))
+    # one ZN spread tick at a 125 price: 10^4 * (1/128) / (125 * 6.3) bp
+    tick_bp = 1e4 / 128 / (125 * 6.3)
+    assert roll2.points_to_bp(1 / 128, 125.0, "ZN") == pytest.approx(tick_bp)
+    assert roll2.spread_v1_bp(1 / 128, 125.0, "ZN") == pytest.approx(
+        tick_bp + 1e4 * 0.005 / (125 * 6.3)
+    )
+    assert roll2.tick_v1_legs_bp(1 / 64, 1 / 64, 125.0, "ZN") == pytest.approx(
+        1e4 * (2 / 64 + 0.005) / (125 * 6.3)
+    )
+    assert roll2.spread_v1_bp(1 / 128, 110.0, "ZT") < roll2.points_to_bp(
+        1 / 128 + 0.005, 110.0, "ZT"
+    )

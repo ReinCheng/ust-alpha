@@ -112,6 +112,7 @@ change for that study.
 | `desk-v1` | the desk's realized all-in cost per order, linear in order size (bp of yield per USD 1k DV01; platform, exchange and clearing fees included); `ustalpha.eval.desk_cost`; covers the Treasury futures roots ZT, ZF, ZN, TN, ZB, UB | decisions for Treasury futures studies registered from 2026-12-01, at **USD 3k DV01 per order** (baskets: every leg at 3k) |
 | `tick-v1` | one tick of the contract on the trade date + USD 2.50 per contract per round trip | decisions for studies registered before 2026-12-01 and for contracts outside `desk-v1` (SR1, SR3, ZQ: STIR-1); the stress for `desk-v1` studies |
 | `tick-1.5` | 1.5 ticks (tick term only) | the stress for `tick-v1` studies |
+| `spread-v1` | one calendar-spread tick of the listed spread on the trade date + USD 2.50 per contract per leg per round trip (added 2026-12-06 for ROLL-2) | decisions for studies that trade exchange-listed calendar spreads, which `desk-v1` does not cover; the stress is `tick-v1` on both outright legs |
 
 Rules:
 

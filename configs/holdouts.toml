@@ -435,3 +435,26 @@ forward = ["2026-12-01", "2028-12-31"]       # releases from the December 2026 S
 # conditioned on the dots was ever computed and no holdout run read GE, SR3, SR1 or ZQ. The dots of every window and the
 # public policy history are known to the author, so the holdout is kept but labelled neighbour-exposed and use is capped
 # at forward watch until the forward window confirms (research/signals/SEP-1/README.md section 2).
+
+[roll2]
+declared = "2026-12-06"
+development = ["2010-06-07", "2018-12-31"]   # by first notice day (FND); 34 quarterly rolls (2010-08-31..2018-11-30) x ZN, ZB, UB = 102 contract-rolls; TN 12 (from 2016-02)
+validation = ["2019-01-01", "2022-12-31"]    # 16 rolls, 48 contract-rolls (TN 16); veto only
+holdout = ["2023-01-01", "2026-11-30"]       # L1: declared, not run; 16 rolls (2023-02-28..2026-11-30), 48 contract-rolls; removed from the extract
+forward = ["2027-01-01", "2028-12-31"]       # rolls from the February 2027 roll (8 rolls, 24 contract-rolls): the one fully clean confirmation
+# ROLL-2 (H1, short the front-minus-next calendar spread FND-10..FND-2) and RREV-1 (H2, fade the spread's
+# settlement change FND-16..FND-11 over the same hold) share these dates and are judged separately.
+# Family calendar.futures_roll_spread; footprint: the listed front-next calendar spreads (and the
+# front-minus-next difference of the two outrights) of ZT, ZF, ZN, TN, ZB, UB from the previous roll's
+# FND to FND+2 of each quarterly roll, 15:00 marks and daily settlements.
+# Prior exposure: no study, extract or holdout run ever read a calendar-spread price or a front-minus-next
+# difference (every extract keeps outrights only: rolls_volume front_id/second_id built from class-F
+# definitions, or outright symbol regexes; PRE-1 drops spread ids; CARRY-1's proposed futures-implied carry
+# from the front-second spread was never run). Outright legs inside the footprint were read for other
+# questions: EOM-1 (all four studies 2010-06..2022-06; holdout ZN, ZF 2022-07..2026-10) read the NEXT
+# contract's 15:00 and 16:00 marks FND-3..FND in roll months and split month-end returns by roll month;
+# SEAS-1, SEAS-2, REF-1, ATT-1, CRV-1, OFI-1, XA-1, REB-1 read the volume front (second from FND) every
+# session; C1 studies (TSM-1, HLW-1, INV-1, CARRY-1, MMOM-1, ...) roll at the volume switch. 2023-2026
+# outrights in the footprint were read by the SEAS-1 (ZN, UB, TN to 2026-11-20), EOM-1, SEAS-2c (UB, ZB
+# evenings), OFI-1 (2023-01..2025-07), AUC-1b (UB on auction days) holdouts and COMBO-1, none conditioned
+# on the roll or differenced across contracts. The holdout is clean for the spread footprint.
