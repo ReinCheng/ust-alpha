@@ -139,3 +139,16 @@ LIQ-1 was rejected by both round-1 studies (`research/signals/LIQ-1/review_r1.md
 pre-registration (section 2) says, its rows in ONI-1's holdout run are reported as post-rejection
 results only; they decide nothing for LIQ-1 or ONI-1. Because ONI-1's holdout trades and the VIX are
 public, LIQ-1 can afterwards be confirmed only on its forward window.
+
+### Amendment 3 (2026-12-06, before the holdout run; no rule change)
+
+Recorded before the single holdout run (`HOLDOUT.md` section 2): (1) ONI-1 H1, its price-fade
+benchmark (b) and the SEAS-2 reopen-reversal lead are one family,
+`order_flow.overnight_inventory_reversal`; this run spends their 2023-2026 footprint together, and
+their forward test is registered together from December 2026. (2) Prior exposure added to section 2:
+SEAS-2's round 2 scored a price-conditioned overnight ZN reversal on the same development and
+validation windows two days before ONI-1 was registered, so validation is weak confirmation; the
+overnight cost study (`cost_overnight/`) read ZN top of book at 18:30 on every session
+2025-12-01..2026-11-30, unconditional on any signal, for cost only. (3) The use rule of `HOLDOUT.md`
+section 6 (a dollar sleeve needs the desk line, the both-sides-crossed line and a slope t of −2.0 or
+lower) is fixed before the run.
