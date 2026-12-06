@@ -1,0 +1,128 @@
+{
+ "id": "SEP-1",
+ "stage": "in review",
+ "verdict": "rejected",
+ "use": "none",
+ "candidate_id": "SEP-1/H1/base",
+ "gate": "development: mean net per event <= 0 or NW t < 1.5 (H1 SEP-1 and H2 DOT-1 judged separately); benchmark (b) in development; validation: mean net <= 0 (H1 fails kills 1 and 3: dev +0.31 t 0.08, val -9.09; H2 DOT-1 fails kills 1 and 2: dev -2.99 t -1.49, -1.78 vs six-week trend; Claude and Codex identical event by event, verdicts the same at the 0.0025 and 0.005 ticks; day-0 pass-through of the dot revision 0.20 t 3.2 is absorbed before T+1 15:00; Grok and Antigravity pending, fast track; holdout unspent)",
+ "cost_id": "tick-v1",
+ "decision_size_dv01_usd": 3000,
+ "metrics": [
+  {
+   "sample": "development",
+   "metric": "h1_net_bp_per_event",
+   "value": 0.3048,
+   "unit": "bp",
+   "n_obs": 29,
+   "study": "codex",
+   "nw_t": 0.08,
+   "note": "tick-v1 at the extract's 0.0025 tick; +0.10 (t 0.03) at the 0.005 deferred tick"
+  },
+  {
+   "sample": "development",
+   "metric": "h1_net_bp_per_event",
+   "value": 0.3051,
+   "unit": "bp",
+   "n_obs": 29,
+   "study": "claude",
+   "nw_t": 0.08,
+   "note": "tick-v1 at the extract's 0.0025 tick; +0.10 (t 0.03) at the 0.005 deferred tick"
+  },
+  {
+   "sample": "development",
+   "metric": "h1_minus_reaction_momentum_bp_per_event",
+   "value": 2.33,
+   "unit": "bp",
+   "n_obs": 29,
+   "study": "claude",
+   "nw_t": 0.51,
+   "note": "kill 2 (benchmark (b)): passes; (b) = -2.03"
+  },
+  {
+   "sample": "development",
+   "metric": "h1_minus_stale_dots_bp_per_event",
+   "value": -0.45,
+   "unit": "bp",
+   "n_obs": 28,
+   "study": "claude",
+   "nw_t": -0.69,
+   "note": "cap (benchmark (c)); correlation 0.99"
+  },
+  {
+   "sample": "validation",
+   "metric": "h1_net_bp_per_event",
+   "value": -9.09,
+   "unit": "bp",
+   "n_obs": 14,
+   "study": "codex",
+   "nw_t": -0.78,
+   "note": "+0.08 without the 2019-12-11 hold (125 sessions through March 2020)"
+  },
+  {
+   "sample": "validation",
+   "metric": "h1_net_bp_per_event",
+   "value": -9.09,
+   "unit": "bp",
+   "n_obs": 14,
+   "study": "claude",
+   "nw_t": -0.78,
+   "note": "+0.08 without the 2019-12-11 hold"
+  },
+  {
+   "sample": "development",
+   "metric": "h2_net_bp_per_event",
+   "value": -2.99,
+   "unit": "bp",
+   "n_obs": 28,
+   "study": "codex",
+   "nw_t": -1.49,
+   "note": "2012-04-25 skipped (38-session hold); -3.18 at the 0.005 tick"
+  },
+  {
+   "sample": "development",
+   "metric": "h2_net_bp_per_event",
+   "value": -2.99,
+   "unit": "bp",
+   "n_obs": 28,
+   "study": "claude",
+   "nw_t": -1.49,
+   "note": "-4.48 (t -3.24) without the best event"
+  },
+  {
+   "sample": "development",
+   "metric": "h2_minus_six_week_trend_bp_per_event",
+   "value": -1.78,
+   "unit": "bp",
+   "n_obs": 28,
+   "study": "claude",
+   "nw_t": -0.46,
+   "note": "kill 2 (benchmark (b)): fails; (b) = -1.21"
+  },
+  {
+   "sample": "validation",
+   "metric": "h2_net_bp_per_event",
+   "value": 12.48,
+   "unit": "bp",
+   "n_obs": 14,
+   "study": "codex",
+   "nw_t": 1.0,
+   "note": "+4.66 without the 2019-12-11 hold"
+  },
+  {
+   "sample": "validation",
+   "metric": "h2_net_bp_per_event",
+   "value": 12.48,
+   "unit": "bp",
+   "n_obs": 14,
+   "study": "claude",
+   "nw_t": 1.0,
+   "note": "+4.66 without the 2019-12-11 hold"
+  }
+ ],
+ "evidence": [
+  "research/signals/SEP-1/review_r1.md",
+  "research/signals/SEP-1/claude/REPORT.md",
+  "research/signals/SEP-1/codex/REPORT.md"
+ ],
+ "date": "2026-12-06"
+}

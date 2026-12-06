@@ -1,0 +1,37 @@
+{
+  "signal": "SEP-1",
+  "agent": "codex",
+  "source_commit": "3d311ce493cf62ae74e3dafe2f69618c747b2531",
+  "files": {
+    "REPORT.md": "6450693e3ff59bcd05df92e45fd6a02673d55e52ac5c48e7da14a19b59841eb6",
+    "events.csv": "2e7e66ec1521ee9534b26cbaf3cec776d84e3ac2a24cb3f62cc9e30511f38312",
+    "results.json": "a3d061ec323572c7655e951aaacf84c64746f856c1887d01d91f1373531756bd",
+    "study.py": "0bb3b59b8a6cb85ba8dcc05c4e1e73ee576ae1a93b3bf1135723a4567c202d54",
+    "trials.jsonl": "d35766042b54308669e33f72dd7af904cb7a65efcb6492953bc82a957c0e0e82"
+  },
+  "redactions": [
+    {
+      "file": "events.csv",
+      "removed_columns": [
+        "b_pre_bp",
+        "b_entry_bp",
+        "b_D_bp"
+      ],
+      "count": 43,
+      "reason": "per-row root basis b (GE/SR3 settlement minus ZQ settlements, 60-date mean, bp): with the public dot, G (or S, g2) and e it gives the 15:00 contract rate 100 - P exactly (r_c = dot - G/100 + (b + e)/100), i.e. a per-row vendor price; G, S, R, Delta, g2, e, rate changes, gross, cost and net stay; aggregate basis sensitivity (diagnostic 6) in results.json kept",
+      "how": "columns deleted after intake_worker.py (csv module, every other cell byte-identical); SHA-256 above is of the redacted file",
+      "date": "2026-12-06"
+    },
+    {
+      "file": "events.csv",
+      "removed_columns": [
+        "H1_stress_net_bp",
+        "H2_stress_net_bp"
+      ],
+      "count": 43,
+      "reason": "per-row tick-1.5 stress net; per-row stress columns are removed at intake by project rule; aggregate stress statistics in results.json kept",
+      "how": "columns deleted after intake_worker.py (csv module, every other cell byte-identical); SHA-256 above is of the redacted file",
+      "date": "2026-12-06"
+    }
+  ]
+}
