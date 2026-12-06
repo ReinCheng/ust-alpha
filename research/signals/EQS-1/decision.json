@@ -1,0 +1,23 @@
+{
+ "id": "EQS-1",
+ "stage": "in study",
+ "verdict": "watch",
+ "use": "none",
+ "candidate_id": "EQS-1/H1/base",
+ "gate": "round 1 (L1): kill criteria 1-3 pass at tick-v1 in both Claude and Codex (development book mean net > 0 and NW t >= 1.5; H1 net per unit-month 5.97 > unconditional long 2.42; validation mean net > 0); caps 4-6 not triggered (e >= 1.00 tranches +3.07 n 5 dev, +5.56 n 5 val; dev without best tranche +0.415; dev tick-1.5 +0.517); watch: validation rests on the 2020-02-28 tranche (65% of net; +0.225 without it) behind a G2 written knowing 2021-22, 27 of 32 dev tranches routed to 8-quarter GE at the zero lower bound, H1 minus rally rule t 0.53, deflated Sharpe 0.91, every tranche GE (LIBOR) while use is SR3; L2 (Grok, Antigravity), then the partly exposed holdout ([eqs1]) once",
+ "cost_id": "tick-v1",
+ "decision_size_dv01_usd": 3000,
+ "metrics": [
+  {"sample": "development", "metric": "net_bp_per_book_month", "value": 0.521, "unit": "bp", "n_obs": 104, "study": "claude", "nw_t": 2.43, "note": "32 tranches (5 four quarters out, 27 routed eight quarters out), all GE"},
+  {"sample": "development", "metric": "net_bp_per_book_month", "value": 0.521, "unit": "bp", "n_obs": 104, "study": "codex", "nw_t": 2.43, "note": "identical tranches and book"},
+  {"sample": "validation", "metric": "net_bp_per_book_month", "value": 0.645, "unit": "bp", "n_obs": 47, "study": "claude", "nw_t": 1.42, "note": "8 tranches; 2020-02-28 gives 65% of net"},
+  {"sample": "validation", "metric": "net_bp_per_book_month", "value": 0.645, "unit": "bp", "n_obs": 47, "study": "codex", "nw_t": 1.42, "note": "identical tranches and book"},
+  {"sample": "development", "metric": "net_bp_per_unit_month_h1_vs_unconditional", "value": 3.54, "unit": "bp", "n_obs": 104, "study": "codex", "note": "kill 2: H1 5.965 vs benchmark (b) 2.424 per unit-month"}
+ ],
+ "evidence": [
+  "research/signals/EQS-1/review_r1.md",
+  "research/signals/EQS-1/claude/REPORT.md",
+  "research/signals/EQS-1/codex/REPORT.md"
+ ],
+ "date": "2026-12-05"
+}

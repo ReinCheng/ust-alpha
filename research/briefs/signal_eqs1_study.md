@@ -134,3 +134,5 @@ DELIVER (all under `research/signals/EQS-1/<you>/`):
 STANDARDS: `CONTRIBUTING.md` and `AGENTS.md` bind. If a number looks too good, find the bug before
 reporting it (one 2020-like month can make a window). Finish with `make format && make check`
 passing; delete scratch files you do not deliver.
+
+AMENDMENT 1 (2026-12-05) of the pre-registration binds: April-2023 conversion contracts matched by symbol (diagnostics only); a trade without an entry mark is excluded and listed, never moved; report by decision year and exit year; D1 labelled by calendar month; Eurodollar ticks as delivered (0.0025) with 0.005 as a stress.

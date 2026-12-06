@@ -486,3 +486,17 @@ Judged at the decision cost `tick-v1` (`desk-v1` for secondary 5 only), unit USD
   2022, or on Eurodollar futures at the zero lower bound.
 
 ## Amendments
+
+### Amendment 1 (2026-12-05, after both round-1 studies, before the L2 studies; readings fixed, no rule change)
+
+From the round-1 review (`review_r1.md`), so that the Grok and Antigravity studies read the text the
+same way:
+
+1. **Eurodollar contracts listed at the April 2023 conversion** are matched by contract symbol (the
+   vendor rewrote their expiry to 2023-04-14); they enter only diagnostics, never H1.
+2. **A trade with no entry mark** (no 14:59 bar and no fallback) is excluded and listed (definition
+   8); it is not moved to a later session.
+3. **Year attribution:** report results by decision year and by exit year.
+4. **Subsample D1** (non-overlapping thirds) is labelled by calendar month.
+5. **Tick size:** the instrument definitions are used as delivered (Eurodollar ticks of 0.0025); the
+   result at 0.005 is reported beside as a stress.

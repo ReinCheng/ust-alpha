@@ -1,0 +1,25 @@
+{
+  "signal": "EQS-1",
+  "agent": "codex",
+  "source_commit": "95d958872f142f976966743917fe445eaa816d40",
+  "files": {
+    "REPORT.md": "15f6c6c4c973143fe36752127c5a4bf4592adb9f922abf04c36a580e1d5edc3b",
+    "book.csv": "d61d6b01fcae8abb3b5c1fb69853eb93ed956d0bab40bfbad823b6438e3102cd",
+    "events.csv": "b3741e6390c72d0545cb04728c6efa51b4cffd566b01c95402f40cbcb9cebb9a",
+    "results.json": "7638274026a271abcc6cf8c37c19c2b658f5228a385c653b1ed86d8c15e046ef",
+    "study.py": "b05f2cf2e90cbbdc6d75442fb15f69cefd2e4188ae8ebed930958595b83bfe6a",
+    "trials.jsonl": "61723d6ef57479fc766ac0a2fe569d31ecd93bcdaeaf75970eaa654bd15508ba"
+  },
+  "redactions": [
+    {
+      "file": "book.csv",
+      "removed_columns": [
+        "stress_net_bp"
+      ],
+      "count": 151,
+      "reason": "per-row tick-1.5 stress net (monthly book rows); per-row stress columns are removed at intake by project rule (they can back out entry prices); aggregate stress statistics in results.json kept",
+      "how": "column deleted after intake_worker.py; SHA-256 above is of the redacted file",
+      "date": "2026-12-05"
+    }
+  ]
+}
