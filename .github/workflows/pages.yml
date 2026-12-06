@@ -13,6 +13,8 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
+    env:
+      PYTHONPATH: src  # build_site.py imports ustalpha.decisions and ustalpha.causal_map (stdlib only)
     steps:
       - uses: actions/checkout@v4
         with:
