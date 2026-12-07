@@ -75,6 +75,7 @@ tables. CRV-1 reads the SEAS-1 extract and REF-1 reads the SEAS-2 extract.
 | ROLL-2 / RREV-1 | [study_extract_roll2.py](../scripts/study_extract_roll2.py) (for every quarterly roll of ZT, ZF, ZN, TN, ZB and UB with first notice day before 2023: 14:00-15:14 New York bars of the calendar-chosen front and next outrights and the listed front-next calendar spread from the previous roll's FND to FND+2, their CME settlements and open interest, the roll schedule with ids and ticks, quality rows before 2023, and the desk cost at USD 3k DV01 only; refuses to overwrite a built extract) |
 | EMR-1 | [study_extract_emr1.py](../scripts/study_extract_emr1.py) (the frozen REB-1 extract's ES bars, sessions, instruments and quality rows unchanged, plus ZF and ZN front and second 1-minute bars 07:00-17:00 New York, checked equal to REB-1 before 16:00; sessions before 2023-03-20 and the desk cost at USD 3k DV01 for ZF and ZN only; refuses to overwrite a built extract) |
 | FPUT-1 | [study_extract_fput1.py](../scripts/study_extract_fput1.py) (front 1-minute bars of ES, ZT and ZF and every SR3 contract, rolls and the desk cost at USD 3k DV01, sessions 2010-06-07 up to 2022-01-01, the layout of `l0_extract.py`; the holdout from 2022 is never extracted; refuses to overwrite) |
+| GAM-1 | [study_extract_gam1.py](../scripts/study_extract_gam1.py) (L0 screen: ZN front 1-minute bars, rolls and the desk cost at USD 3k DV01, plus ZN option open interest by strike from `features/v1/zn_option_oi`, all before 2019-01-01; refuses to overwrite) |
 
 ## Ideas, notebooks and website
 
