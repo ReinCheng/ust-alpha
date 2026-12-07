@@ -1,0 +1,24 @@
+{
+ "id": "TREND-1",
+ "metrics": [
+  {"sample": "development", "metric": "net_bp_per_day", "value": 0.005, "unit": "bp", "n_obs": 1886, "study": "claude", "t": 0.04},
+  {"sample": "development", "metric": "net_bp_per_day", "value": 0.009, "unit": "bp", "n_obs": 2142, "study": "codex", "t": 0.08},
+  {"sample": "validation", "metric": "net_bp_per_day", "value": 0.347, "unit": "bp", "n_obs": 999, "study": "claude", "t": 1.73},
+  {"sample": "validation", "metric": "net_bp_per_day", "value": 0.343, "unit": "bp", "n_obs": 999, "study": "codex", "t": 1.64}
+ ],
+ "evidence": [
+  "research/signals/TREND-1/FINAL.md",
+  "research/signals/TREND-1/review_r1.md",
+  "research/signals/TREND-1/claude/REPORT.md",
+  "research/signals/TREND-1/codex/REPORT.md",
+  "research/signals/TREND-1/README.md"
+ ],
+ "stage": "closed",
+ "verdict": "rejected",
+ "use": "none",
+ "candidate_id": "TREND-1/H1/zn",
+ "gate": "development gate (README kill criteria 1 and 2): development net t 0.04 (Claude) / 0.08 (Codex) below 1.0, alpha vs always-long -0.05; holdout 2023-2026 unread",
+ "cost_id": "desk-v1",
+ "decision_size_dv01_usd": 3000,
+ "date": "2026-12-07"
+}

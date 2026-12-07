@@ -1,0 +1,59 @@
+# One-figure explainer (drawn by scripts/build_causal_maps.py; schema in src/ustalpha/causal_map.py).
+# Closed 2026-12-07: rejected at the development gate; holdout unread. Every number comes from the
+# files in `sources`.
+id = "TREND-1"
+verdict = "rejected"
+title = "Daily trend following in 10-year futures"
+title_zh = "10 年期国债期货的日线趋势跟踪"
+subtitle = "Does a blend of moving-average crossovers, held at the 15:00 mark, earn in ZN and the Ultra 10-year?"
+subtitle_zh = "在 15:00 收盘价上持有的均线交叉组合，在 ZN 和超长 10 年期上能赚钱吗？"
+sources = ["research/signals/TREND-1/README.md", "research/signals/TREND-1/FINAL.md", "research/signals/TREND-1/review_r1.md", "research/signals/TREND-1/claude/REPORT.md", "research/signals/TREND-1/codex/REPORT.md", "website/signals/trend-1.md"]
+
+[[stage]]
+title = "Rates move in long trends"
+title_zh = "利率有长期趋势"
+evidence = "Bond futures momentum (Moskowitz et al.)"
+evidence_zh = "债券期货动量（Moskowitz 等）"
+
+[[link]]
+verb = "read by"
+verb_zh = "用来读取的是"
+basis = "literature"
+
+[[stage]]
+title = "Rule: four EWMAC speeds"
+title_zh = "规则：四个均线交叉速度"
+evidence = "8/32 to 64/256 sessions, vol-scaled"
+evidence_zh = "8/32 到 64/256 个交易日，按波动率缩放"
+
+[[link]]
+verb = "earns in development"
+verb_zh = "在开发期赚钱"
+basis = "assumption"
+broken = true
+
+[[stage]]
+title = "Development 2011-2018: nothing"
+title_zh = "开发期 2011-2018：没有收益"
+evidence = "Net +0.005 bp a day, t 0.04; alpha vs always-long -0.05"
+evidence_zh = "净收益每天 +0.005 bp，t 0.04；相对一直做多的超额 -0.05"
+
+[[link]]
+verb = "then in validation"
+verb_zh = "然后在验证期"
+basis = "data"
+
+[[stage]]
+title = "Result: rejected at the gate"
+title_zh = "结果：开发期门槛否决"
+evidence = "2019-22 +0.347 bp a day (t 1.73); holdout unread"
+evidence_zh = "2019-22 每天 +0.347 bp（t 1.73）；留出未读"
+
+[stage.chart]
+labels = ["Development", "Validation"]
+labels_zh = ["开发期", "验证期"]
+values = [0.005, 0.347]
+emphasis = [0]
+decimals = 3
+unit = "net bp a day, ZN"
+unit_zh = "ZN 每天净收益 bp"
