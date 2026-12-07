@@ -21,7 +21,7 @@ Sleeves: EOM-1. Book windows by calendar: development 2010-06-07..2018-12-31, va
 
 | sleeve | weight (dev sd) | weight (dev+val sd) | risk share | cost ID | holdout already run (reported only) |
 |---|---:|---:|---:|---|---|
-| EOM-1 | 1.000 | 1.000 | 1.000 | desk-v1 | watch, t +0.88 (watch) |
+| EOM-1 | 1.000 | 1.000 | 1.000 | desk-v1 | watch, t +0.88 (watch); its stream: mean +0.0532, ex-best-5 -0.0187, top year 2025 53% |
 
 One sleeve: no correlation to estimate; 20% risk cap infeasible with 1 sleeve(s) (needs at least 5); equal risk kept. Weights sum to one (P&L per USD 3k DV01 unit of total allocation); scaling to a target daily sd leaves Sharpe unchanged.
 
@@ -280,6 +280,6 @@ Dev and val (admission view: each trade in its study's window): sessions / activ
 | XA-1 round-2 picks (`XA-1/R2/*`) | XA-1 | all four lose in validation (registry); aggregates only | registry: all four round-2 picks lose in validation |
 | SEAS-2 ZN 18:00-19:00 lead (`SEAS-2/R2/zn-1800`) | SEAS-2 | a lead for a forward test only; chosen after validation t 3.8 was seen (registry) | development t 1.4-1.5 |
 | EOM-1 single-proposal refinements (ZF 5d, ZB 3d) (`EOM-1/R2/*`) | EOM-1 | superseded by the merged ZF 3-day refinement (FINAL), which is in the ledger | FINAL: ZF 5d +3.77 t 5.0; ZB 3d +2.24 t 4.0 (price bps, development) |
-| INTRA-1 (`INTRA-1/forecast`) | INTRA-1 | a walk-forward forecast, not a trade rule: no committed development/validation net stream; holdout A (2019-2022) not yet run | money about 0 (IC about 0.02) in tuning |
+| INTRA-1 (`INTRA-1/forecast`) | INTRA-1 | a walk-forward forecast, not a trade rule: no committed development/validation net stream; holdout A passed its IC gates without money, holdout B (2023-2026) did not confirm: closed, rejected (INTRA-1/FINAL.md) | money about 0 (IC about 0.02) in tuning |
 | INTRA-2 (`INTRA-2/forecast`) | INTRA-2 | a forecast (IC gate), not a trade rule; rejected by holdout A (INTRA-2/FINAL.md) | holdout A IC 0.024, t 0.55 at 30 minutes |
 | COMBO-1 (`COMBO-1/*`) | COMBO-1 | a combination of other sleeves, not a sleeve | panel_report.md |

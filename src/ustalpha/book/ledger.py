@@ -31,12 +31,12 @@ HOLDOUT_SPENT = "holdout_spent"
 ADMISSION_WINDOWS = (DEVELOPMENT, VALIDATION)
 
 # Keys of configs/holdouts.toml whose decision holdout has been run once, from the holdout ledger
-# research/signals/HOLDOUTS.md (rows 1-10, read 2026-12-07 after the Antigravity audit): AUC-1b
+# research/signals/HOLDOUTS.md (rows 1-11, read 2026-12-07 after the Antigravity re-audit): AUC-1b
 # (auc1), EOM-1, FOMC-1, SEAS-1b (seas1), OFI-1b (ofi1), SEAS-2c (seas2), ONI-1, OPS-1 H1 and R1
-# (ops1), EMR-1 and INTRA-2 (its holdout A). Only the key's ``holdout`` span counts as spent; its
-# other spans (holdout_b, forward, calibration) stay forbidden.
+# (ops1), EMR-1, INTRA-2 (its holdout A) and INTRA-1 (holdout A). Only the key's ``holdout`` span
+# counts as spent; its other spans (holdout_b, forward, calibration) stay forbidden.
 RUN_HOLDOUTS = frozenset(
-    {"auc1", "eom1", "fomc1", "seas1", "ofi1", "seas2", "oni1", "ops1", "emr1", "intra2"}
+    {"auc1", "eom1", "fomc1", "seas1", "ofi1", "seas2", "oni1", "ops1", "emr1", "intra2", "intra1"}
 )
 
 TRADE_COLUMNS = ("entry_day", "exit_day", "gross_bp", "net_bp")

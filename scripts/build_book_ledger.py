@@ -273,6 +273,10 @@ PANEL_RULES = {
 }
 
 
+# One auction is traded in one root at a time (v1.1 re-review N2); other panel rules hold every root.
+PANEL_LEGS = {"AUC-1": 1}
+
+
 def panel_sleeves(windows: Mapping[str, WindowSet]) -> list[Sleeve]:
     """The seven COMBO-1 rules, read from the reconciled panel (desk-v1, USD 3k DV01 per order)."""
     panel = pd.read_parquet(PANEL)
@@ -311,6 +315,7 @@ def panel_sleeves(windows: Mapping[str, WindowSet]) -> list[Sleeve]:
                 selection=selection,
                 source="data/combo1/daily_pnl.parquet (scripts/build_combo1_panel.py)",
                 daily=daily,
+                legs=PANEL_LEGS.get(rule),
             )
         )
     return out
@@ -381,7 +386,7 @@ def committed_sleeves(  # noqa: PLR0915
     x = sig_csv("AUC-2/claude/events.csv")
     x = x.loc[x["reason"].eq("kept")]
     add(name="AUC-2 H1", signal="AUC-2", variant="AUC-2/H1/base", window_key="auc2",
-        roots=("UB", "ZB", "ZN"), cost_id="desk-v1", preregistered=True, selection="registered H1",
+        roots=("UB", "ZB", "ZN"), cost_id="desk-v1", preregistered=True, legs=2, selection="registered H1",
         source="AUC-2/claude/events.csv",
         trades=_events(x, "entry_session", "exit_session", "net_bp", "gross_bp"),
         published=published("AUC-2", "net_bp_per_event"))  # fmt: skip
@@ -423,7 +428,7 @@ def committed_sleeves(  # noqa: PLR0915
     tr = trades_frame(prev_end, month_end, x["gross"], x["net"], x["window"])
     add(name="EQS-1 H1", signal="EQS-1", variant="EQS-1/H1/base", window_key="eqs1",
         roots=("GE", "SR3"), cost_id="tick-v1 (STIR; desk-v1 does not cover GE/SR3)",
-        preregistered=True, selection="registered H1", source="EQS-1/claude/book.csv",
+        preregistered=True, legs=1, selection="registered H1", source="EQS-1/claude/book.csv",
         trades=tr, published=published("EQS-1", "net_bp_per_book_month"),
         notes=["a book-month's P&L is booked at month end; months without exposure are flat"])  # fmt: skip
 
@@ -466,13 +471,13 @@ def committed_sleeves(  # noqa: PLR0915
     x = x.loc[x["role"].eq("primary")]
     add(name="ROLL-2 H1", signal="ROLL-2", variant="ROLL-2/H1/base", window_key="roll2",
         roots=("ZN-spread", "ZB-spread", "UB-spread"), cost_id="spread-v1 (listed calendar spread)",
-        preregistered=True, selection="registered H1", source="ROLL-2/claude/rolls.csv",
+        preregistered=True, legs=1, selection="registered H1", source="ROLL-2/claude/rolls.csv",
         trades=_events(x, "entry_session", "exit_session", "h1_net_bp", "h1_gross_bp"),
         published=published("ROLL-2", "h1_net_bp_per_contract_roll"))  # fmt: skip
     y = x.loc[x["h2_status"].eq("traded")]
     add(name="RREV-1 H2", signal="RREV-1", variant="RREV-1/H2/base", window_key="roll2",
         roots=("ZN-spread", "ZB-spread", "UB-spread"), cost_id="spread-v1 (listed calendar spread)",
-        preregistered=True, selection="registered H2 of the ROLL-2 registration",
+        preregistered=True, legs=1, selection="registered H2 of the ROLL-2 registration",
         source="ROLL-2/claude/rolls.csv",
         trades=_events(y, "entry_session", "exit_session", "h2_net_bp", "h2_gross_bp"),
         published=published("RREV-1", "h2_net_bp_per_traded_roll"))  # fmt: skip
@@ -490,7 +495,7 @@ def committed_sleeves(  # noqa: PLR0915
     x = x.loc[x["h1_outcome"].eq("traded") & x["exit_used"].notna()]
     add(name="SEP-1 H1", signal="SEP-1", variant="SEP-1/H1/base", window_key="sep1",
         roots=("GE", "SR3"), cost_id="tick-v1 (STIR; desk-v1 does not cover GE/SR3)",
-        preregistered=True, selection="registered H1", source="SEP-1/claude/events.csv",
+        preregistered=True, legs=1, selection="registered H1", source="SEP-1/claude/events.csv",
         trades=_events(x, "entry", "exit_used", "h1_net_bp", "h1_gross_bp"),
         published=published("SEP-1", "h1_net_bp_per_event"))  # fmt: skip
 
@@ -502,7 +507,8 @@ def committed_sleeves(  # noqa: PLR0915
         entry = _snap(_d(y["day"].to_numpy()), forward=True)
         prev = SESSIONS.take(SESSIONS.get_indexer(pd.Index(entry)) - 1)
         add(name=f"SPK-1 {hyp}", signal="SPK-1", variant=f"SPK-1/{hyp}/base", window_key="spk1",
-            roots=("ZF",), cost_id="desk-v1", preregistered=True, selection=f"registered {hyp}",
+            roots=("ZF",) if hyp == "H1" else ("ZN",), cost_id="desk-v1", preregistered=True,
+            selection=f"registered {hyp}",
             source="SPK-1/claude/events.csv",
             trades=trades_frame(prev, y["day"], y["gross_bp"], y["net_bp"], y["window"]),
             published=published("SPK-1", f"{hyp.lower()}_net_bp_per_event", "claude"))  # fmt: skip
@@ -561,7 +567,7 @@ def committed_sleeves(  # noqa: PLR0915
     # Monthly duration sleeves stored in results.json.
     monthly = {
         "COI-1": ("COI-1/claude/results.json", "months", "coi1", ("ZN",), "decision", "h1_gross_bp", "h1_net_bp"),
-        "CYCLE-1": ("CYCLE-1/claude/results.json", "months", "cycle1", ("ZF", "ZN"), "decision", "h1_gross_bp", "h1_net_bp"),
+        "CYCLE-1": ("CYCLE-1/claude/results.json", "months", "cycle1", ("ZF",), "decision", "h1_gross_bp", "h1_net_bp"),
         "POL-1": ("POL-1/claude/results.json", "h1_months", "pol1", ("ZT", "ZN"), "decision", "gross_bp", "net_bp"),
         "SUP-1": ("SUP-1/claude/results.json", "h1_months", "sup1", ("ZT", "ZN"), "decision", "gross_bp", "net_bp"),
         "XMOM-1": ("XMOM-1/claude/results.json", "monthly", "xmom1", ("ZF",), "session_date", None, "H1_net_bp"),
@@ -969,7 +975,8 @@ SKIPPED = (
          published="FINAL: ZF 5d +3.77 t 5.0; ZB 3d +2.24 t 4.0 (price bps, development)"),
     Skip(name="INTRA-1", signal="INTRA-1", variant="INTRA-1/forecast",
          reason="a walk-forward forecast, not a trade rule: no committed development/validation "
-                "net stream; holdout A (2019-2022) not yet run", published="money about 0 (IC about 0.02) in tuning"),
+                "net stream; holdout A passed its IC gates without money, holdout B (2023-2026) did not "
+                "confirm: closed, rejected (INTRA-1/FINAL.md)", published="money about 0 (IC about 0.02) in tuning"),
     Skip(name="INTRA-2", signal="INTRA-2", variant="INTRA-2/forecast",
          reason="a forecast (IC gate), not a trade rule; rejected by holdout A (INTRA-2/FINAL.md)",
          published="holdout A IC 0.024, t 0.55 at 30 minutes"),
@@ -1042,7 +1049,8 @@ def build_daily(sleeve: Sleeve, ws: WindowSet) -> Streams:
         # The COMBO-1 panel is daily and its labels equal the calendar windows; the two views
         # coincide.
         d = sleeve.daily
-        return Streams(book=d, admission=d, open=d["active"].astype(np.int64))
+        live = d["window"].isin(ADMISSION_WINDOWS)
+        return Streams(book=d, admission=d, open=(d["active"] & live).astype(np.int64))
     if sleeve.trades is None:
         msg = f"{sleeve.name} has neither trades nor a daily frame"
         raise ValueError(msg)
@@ -1082,7 +1090,8 @@ def build_daily(sleeve: Sleeve, ws: WindowSet) -> Streams:
     return Streams(
         book=sleeve_daily(trades, SESSIONS, ws, **kw),
         admission=study_window_daily(trades, SESSIONS, ws, **kw),
-        open=open_trades(trades, SESSIONS),
+        # Sizing counts open trades of the admission windows only (v1.1 re-review N1).
+        open=open_trades(trades.loc[trades["study_window"].ne("holdout")], SESSIONS),
     )
 
 
@@ -1156,6 +1165,7 @@ class SizeInputs:
     desk_ranges: Mapping[
         str, tuple[tuple[float, float], ...] | None
     ]  # USD k per root; None: not desk-v1
+    covered: Mapping[str, pd.Index]  # "union" / "all_covered": sessions the book stats use (N1)
 
 
 def _range_flag(order_k: float, ranges: tuple[tuple[float, float], ...] | None) -> str:
@@ -1184,7 +1194,7 @@ def usd_target(
             alloc = units * USD_PER_BP_PER_UNIT
             a, b = windows[window]
             days = size.open_trades.index
-            inside = (days >= a) & (days <= b)
+            inside = (days >= a) & (days <= b) & days.isin(size.covered[label])
             legs_open = size.open_trades.loc[inside, list(book.sleeves)].fillna(0)
             weight = book.weights.weights
             gross = (legs_open * pd.Series(size.legs) * weight).sum(axis=1) * alloc
@@ -1368,12 +1378,10 @@ def main() -> None:  # noqa: PLR0912, PLR0915  (one build script; steps follow t
     # development window only (F8); forward weights: development plus validation (reported).
     book_windows = calendar_windows(BOOK_FIRST, BOOK_SPLIT, BOOK_LAST)
     dev_span = book_windows[DEVELOPMENT]
-    sd_dev = pd.Series(
-        {
-            n: float(long.loc[long["sleeve"].eq(n) & long["window"].eq(DEVELOPMENT), "net_bp"].std(ddof=1))
-            for n in admitted
-        }
-    )  # fmt: skip
+    # The development sd uses the book's development span, the same cutoff as the correlation
+    # (v1.1 re-review N3: a sleeve's own development window may run past BOOK_SPLIT).
+    in_dev = (net.index >= dev_span[0]) & (net.index <= dev_span[1])
+    sd_dev = pd.Series({n: float(net.loc[in_dev, n].dropna().std(ddof=1)) for n in admitted})
     sd_pooled = pd.Series({n: float(net[n].dropna().std(ddof=1)) for n in admitted})
     by_sleeve = {s.name: s for s in sleeves}
     book_out: dict[str, Any] = {"admitted": admitted}
@@ -1399,6 +1407,7 @@ def main() -> None:  # noqa: PLR0912, PLR0915  (one build script; steps follow t
                 )
                 for n in admitted
             },
+            covered={"union": book.pnl.index, "all_covered": wide.dropna(how="any").index},
         )
         pairs: dict[str, Any] = {}
         pair_sleeves = admitted + [n for n in auc1_open if n not in admitted]
@@ -1445,12 +1454,7 @@ def main() -> None:  # noqa: PLR0912, PLR0915  (one build script; steps follow t
         "auc1_treated_as_unspent": auc1_open,
     }
     if auc1_open != admitted and len(auc1_open) > 1:
-        sd_open = pd.Series(
-            {
-                n: float(long.loc[long["sleeve"].eq(n) & long["window"].eq(DEVELOPMENT), "net_bp"].std(ddof=1))
-                for n in auc1_open
-            }
-        )  # fmt: skip
+        sd_open = pd.Series({n: float(net.loc[in_dev, n].dropna().std(ddof=1)) for n in auc1_open})
         open_book = build_book(net.loc[:, auc1_open], sd_open, book_windows, corr_span=dev_span)
         book_out["admission_sensitivity"]["auc1_treated_as_unspent_book"] = {
             w: _round(stats_dict_book(st), 4) for w, st in open_book.stats.items()
@@ -1694,6 +1698,13 @@ def render_markdown(r: Mapping[str, Any]) -> str:  # noqa: PLR0912, PLR0915
         for n in b["sleeves"]:
             h = next(x["holdout_run"] for x in r["sleeves"] if x["sleeve"] == n)
             hold = f"{h['status']}, t {_f(h['nw_t'], 2)} ({h['verdict']})" if h else "not run"
+            sp = next(x for x in r["sleeves"] if x["sleeve"] == n)["stats"].get(HOLDOUT_SPENT)
+            if h and sp:  # v1.1 re-review R3: the spent holdout's own stream, beside the verdict
+                hold += (
+                    f"; its stream: mean {_f(sp['mean_bp'], 4)}, ex-best-5 "
+                    f"{_f(sp['mean_ex_best5_bp'], 4)}, top year {sp['top_year']} "
+                    f"{sp['year_share']:.0%}"
+                )
             w(f"| {n} | {_f(b['weights'][n], 3, False)} | {_f(fw['weights'][n], 3, False)} | "
               f"{_f(b['risk_share'][n], 3, False)} | {book['cost_id_per_sleeve'][n]} | {hold} |")  # fmt: skip
         w("")

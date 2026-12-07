@@ -126,3 +126,32 @@ for overlapping holds. The audit's own `test_book_audit.py` demonstrates the v1 
 part of `make check`; three of its tests now fail by design, because they assert the v1 behaviour
 that was fixed (F4 Ledoit-Wolf clipping inside `shrunk_correlation`, F11.3 suppressed correlation
 failure, and F1 superset admission, which the new per-window year checks also refuse).
+
+## Response to the v1.1 re-review (`REVIEW_v1_1.md`, 2026-12-07)
+
+The re-review reproduced ledger v1.1 exactly (53 sleeves, correlation matrix and EOM-1 book to
+machine precision) and confirmed F1-F11. Its new findings change no number of the v1.1 book
+(EOM-1 alone: development Sharpe 1.25, NW t 3.79; validation 0.99, t 1.90); they matter once a
+second sleeve is admitted, so all were fixed before the BOOK-1 forward pre-registration.
+
+- **N1 (fixed).** Open trades for sizing now exclude spent-holdout trades (trade sleeves) and
+  sessions outside development and validation (panel sleeves), and `usd_target` counts only the
+  sessions each book view uses (`union`: the book's sessions; `all_covered`: sessions where every
+  sleeve is covered).
+- **N2 (fixed).** Explicit legs: AUC-1 1, AUC-2 H1 2, ROLL-2 H1 and RREV-1 H2 1 (one listed spread
+  order per roll row), EQS-1 H1 and SEP-1 H1 1. Roots corrected: CYCLE-1 H1 trades ZF only, SPK-1
+  H2 trades ZN. The ledger JSON changes only in those two roots lists.
+- **N3 (fixed).** The development sd for weights is taken on the book's development span (to
+  2018-12-31), the same cutoff as the correlation.
+- **N4 (noted).** Library edge cases (exit outside labels in `study_window_daily`, one-day 2019
+  bucket for straddling development exits, one-hop `contains`, pooled admission correlation): none
+  changes a v1.1 decision; they are recorded for the v2 ledger.
+- **N5 (fixed).** `RUN_HOLDOUTS` includes INTRA-1 (HOLDOUTS rows 11 and 11b), INTRA-1's skip reason
+  reads closed and rejected, and BOOK section 7b's status line is current. The F8 pooled weights
+  on the v1.1 streams are 0.282 / 0.718 (0.300 / 0.700 was v1).
+- **R1-R5 (accepted as limits).** Exit-day booking hides mark-to-market overlap (daily
+  mark-to-market streams are a BOOK v2 item); sizing at 12-14 units is outside the fitted cost
+  range; the ledger now shows EOM-1's spent-holdout stream beside its verdict (mean +0.0532 bp,
+  ex-best-5 -0.0187 bp, 53% of net in 2025), so at the holdout mean USD 5k a day would need about
+  31 units; panel sleeves keep their own coverage (a 0.002 Sharpe effect on EOM-1); two-year
+  dominance and drought-diluted sd are v2 optimizer items.
