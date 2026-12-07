@@ -177,4 +177,29 @@ spreads, gamma, STIR leads and aggregation), Gemini Deep Research #39 (intraday 
 
 ## Results
 
-(filled in after the screens report)
+### I6 AGG-1 (Claude agent, 2026-12-07): stops at L0
+
+`L0/claude/agg1/REPORT.md`. Walk-forward out-of-sample 2012-2018, ZN band 1: gross +0.121 bp/day
+(t 1.43), net -0.878 (t -9.72), 36.8 units traded a day, gross 0.12x cost; sub-periods net 2012
+-1.20, 2013-15 -0.92, 2016-18 -0.73 (gross +0.23, t 1.99); every year negative. Components nearly
+uncorrelated (|r| < 0.10); each alone is negative net (best OFI-1b -0.012, gross t 2.63). Bands 0.5
+and 2 and ZF all negative. EXEC-1 passive saving as a sensitivity lifts net to +0.08 to +0.12 (t
+below 1.5). Lesson: combination cannot rescue edges whose gross per trade is a tenth of one order's
+cost; turnover comes from components switching on and off.
+
+### I3 VOLREV-1, I4 GAMMA-2, I5 STIRLEAD-1 (Claude agent, 2026-12-07): all stop at L0
+
+`L0/claude/b11/REPORT.md`. Development 2010-06..2018-12, desk-v1 at USD 3k DV01 per order.
+- **VOLREV-1** H1 ZN: 2,623 trades, gross -0.031, net -0.085 bp a trade (t -4.05); every root and leg
+  negative. Exploratory reading: the sign is reversed (moves on more than 3x volume reverse about 0.1
+  bp in ZB/UB), still about one round trip.
+- **GAMMA-2** H1 top tercile: 6,066 trades, gross +0.013, net -0.041 (t -5.02). Gamma does not
+  condition the reversal (top minus bottom -0.003, t -0.23). The reversal is real (all days gross t
+  3.1) but 0.3 of the round trip, and most of it happens in the fill minute. Chain is 2-5 days old at
+  decision time in this extract (timestamping).
+- **STIRLEAD-1** H1 ZF: 13,029 trades, gross +0.010 (t 2.0), net -0.030 (t -5.98); ZT gross t 4.4
+  but 0.4 of the round trip; gross fades by 2016-18. The reds do lead, but the catch-up is inside the
+  first minute (fill-minute move +0.014 to +0.046), before a delayed order fills.
+
+Lesson for the intraday line: every gross edge found at minute scale is used up within about a minute.
+It is an execution input (timing orders we already want), not a stand-alone sleeve.
