@@ -1,5 +1,12 @@
 # Daily ZN futures-option implied volatility
 
+> **Note (2026-12-07).** The local panel `features/v1/zn_option_iv/` was built before the fix of
+> Antigravity review finding F1 ([review_agy/OPTION_CHAIN_FIXES.md](review_agy/OPTION_CHAIN_FIXES.md)):
+> on days when a newly listed option had an overnight theoretical reference mark, that mark could
+> win over the afternoon actual settlement. The shared `MARKS_SQL` is fixed; the panel and the
+> counts below are from the old build until it is rebuilt. Studies that used the panel (VOL-1, FPUT-1)
+> read at-the-money options that were listed long before, where the overnight mark does not occur.
+
 Archive snapshot checked on 2026-12-03. The inputs are the local Databento GLBX normalized
 definitions and statistics, the ZN futures daily reference statistics, and the instrument
 reference. The ZN session-volume reference supplies dates of electronic trading when available.

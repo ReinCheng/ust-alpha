@@ -79,7 +79,7 @@ WITH ref AS (
     ANTI JOIN timely t USING (trade_date, underlying, underlying_id)
     WHERE s.root = 'ZN' AND s.stat_type = {SETTLE} AND s.update_action = 1
         AND s.ts_recv >= r.trade_date::TIMESTAMPTZ_NS AND s.ts_recv < r.cutoff
-        AND s.price IS NOT NULL
+        AND isfinite(s.price) AND s.price > 0
     QUALIFY row_number() OVER (
         PARTITION BY r.trade_date, r.underlying, r.underlying_id
         ORDER BY (s.stat_flags & {FINAL}) DESC, s.ts_recv DESC,
@@ -110,7 +110,8 @@ WITH messages AS (
         AND ts_recv < $end::TIMESTAMPTZ_NS + INTERVAL {PUBLICATION_HOURS} HOUR
 ), settlements AS (
     SELECT * FROM messages
-    WHERE stat_type = {SETTLE} AND ref_date BETWEEN $start AND $end AND price IS NOT NULL
+    WHERE stat_type = {SETTLE} AND ref_date BETWEEN $start AND $end
+        AND isfinite(price) AND price >= 0
         AND ts_recv >= ref_date::TIMESTAMPTZ_NS
         AND ts_recv < ref_date::TIMESTAMPTZ_NS + INTERVAL {PUBLICATION_HOURS} HOUR
 ), first_settles AS (
@@ -122,7 +123,13 @@ WITH messages AS (
     FROM settlements
     QUALIFY row_number() OVER (
         PARTITION BY option_root, instrument_id, raw_symbol, ref_date
-        ORDER BY (stat_flags & {FINAL}) DESC, ts_recv DESC, sequence DESC, stat_flags DESC, price DESC
+        -- An actual settlement outranks a theoretical one (flag readable from 2015-11-20), and a
+        -- message received from 15:00 UTC of the trade date outranks an earlier one: overnight
+        -- reference marks of newly listed options are not the afternoon settlement (agy review F1).
+        ORDER BY CASE WHEN ref_date >= DATE '{ACTUAL_FLAG_START}'
+                THEN (stat_flags & {ACTUAL}) <> 0 ELSE true END DESC,
+            ts_recv >= ref_date::TIMESTAMPTZ_NS + INTERVAL 15 HOUR DESC,
+            (stat_flags & {FINAL}) DESC, ts_recv DESC, sequence DESC, stat_flags DESC, price DESC
     ) = 1
 ), quantities AS (
     SELECT m.option_root, m.instrument_id, m.raw_symbol, m.stat_type, m.quantity, m.ts_recv,

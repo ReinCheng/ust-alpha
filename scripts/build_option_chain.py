@@ -65,7 +65,7 @@ WITH live AS (
         CAST(d.expiry_at AS TIMESTAMPTZ_NS) AS expiry_at, d.expiry_date, d.underlying, d.underlying_id,
         CAST(d.definition_at AS TIMESTAMPTZ_NS) AS definition_at,
         CAST(d.listed_from AS TIMESTAMPTZ_NS) AS listed_from,
-        c.trade_date, c.valuation_at, c.available_at,
+        c.trade_date, c.previous_date, c.valuation_at, c.available_at,
         date_diff('day', c.trade_date, d.expiry_date) AS calendar_dte,
         epoch(d.expiry_at - c.valuation_at) / 86400.0 AS time_to_expiry_days
     FROM option_definitions d
@@ -74,16 +74,26 @@ WITH live AS (
         -- Take the version live immediately before expiry if the contract stops by valuation.
         AND (d.definition_until IS NULL OR c.valuation_at < d.definition_until
             OR d.expiry_at <= d.definition_until)
+    -- One row per contract and day (agy review F2): a renamed symbol or a re-listed instrument id
+    -- for the same series, strike and side keeps only the most recently listed definition.
     QUALIFY row_number() OVER (
-        PARTITION BY c.trade_date, d.option_root, d.instrument_id, d.raw_symbol
-        ORDER BY d.definition_at DESC
+        PARTITION BY c.trade_date, d.option_root, d.series, d.strike_px, d.side
+        ORDER BY d.listed_from DESC, d.definition_at DESC, d.instrument_id DESC, d.raw_symbol DESC
     ) = 1
 )
-SELECT l.*, f.* EXCLUDE (trade_date, underlying, underlying_id),
-    m.* EXCLUDE (trade_date, option_root, instrument_id, raw_symbol)
+-- contract_key identifies a contract among those live on a date; series codes carry a one-digit
+-- year, so the same key returns ten years later.
+SELECT l.* EXCLUDE (previous_date),
+    l.option_root || '|' || l.series || '|' || l.side || '|' || CAST(l.strike_px AS VARCHAR)
+        AS contract_key,
+    f.* EXCLUDE (trade_date, underlying, underlying_id),
+    m.* EXCLUDE (trade_date, option_root, instrument_id, raw_symbol),
+    coalesce(p.settle_px = m.settle_px, false) AS unchanged_from_prev
 FROM live l
 LEFT JOIN future_marks f USING (trade_date, underlying, underlying_id)
 LEFT JOIN option_marks m USING (trade_date, option_root, instrument_id, raw_symbol)
+LEFT JOIN option_marks p ON p.trade_date = l.previous_date AND p.option_root = l.option_root
+    AND p.instrument_id = l.instrument_id AND p.raw_symbol = l.raw_symbol
 ORDER BY l.trade_date, l.option_root, l.series, l.expiry_at, l.strike_px, l.side,
     l.instrument_id, l.raw_symbol
 """
@@ -160,6 +170,15 @@ def year_chain(
     )
     con.register("valuation_dates", sessions)
     quotes = utc_frame(con.execute(CHAIN_SQL).df())
+    # One timestamp precision, and the Chicago expiry as a calendar date (agy review F9).
+    stamps = {
+        c: quotes[c].dt.as_unit("ns")
+        for c in quotes.columns
+        if isinstance(quotes[c].dtype, pd.DatetimeTZDtype)
+    }
+    quotes = quotes.assign(**stamps)
+    if isinstance(quotes["expiry_date"].dtype, pd.DatetimeTZDtype):
+        quotes["expiry_date"] = quotes["expiry_date"].dt.tz_convert("UTC").dt.date
     return model_marks(quotes)
 
 

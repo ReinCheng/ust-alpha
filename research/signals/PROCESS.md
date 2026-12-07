@@ -172,6 +172,8 @@ change for that study.
 | `tick-v1` | one tick of the contract on the trade date + USD 2.50 per contract per round trip | decisions for studies registered before 2026-12-01 and for contracts outside `desk-v1` (SR1, SR3, ZQ: STIR-1); the stress for `desk-v1` studies |
 | `tick-1.5` | 1.5 ticks (tick term only) | the stress for `tick-v1` studies |
 | `spread-v1` | one calendar-spread tick of the listed spread on the trade date + USD 2.50 per contract per leg per round trip (added 2026-12-06 for ROLL-2) | decisions for studies that trade exchange-listed calendar spreads, which `desk-v1` does not cover; the stress is `tick-v1` on both outright legs |
+| `opt-v1` | Treasury futures options (`OZN`, `OZF`, `OZB`): two ticks of the option per contract per crossing at that date's tick (`OZF` at 1/64 for every year) + USD 1.71 fees per contract per fill; held to expiry: no exit crossing, USD 0.55 per exercised or assigned contract, delivered futures closed at `desk-v1`; delta hedges in futures pay `desk-v1` per order (added 2026-12-07 for VRP-1; evidence `research/lit/option_costs/`; the at-the-money width is an assumption, not measured) | decisions for option studies; a study on it is a research result until the desk confirms the width |
+| `opt-v1.5` | `opt-v1` with three ticks per crossing (added 2026-12-07) | the stress for `opt-v1` studies |
 | `tape-replay` | no trading cost: an execution measurement that replays orders against the public CME tape (cost = fill price minus decision mid; added 2026-12-07 for EXEC-1) | execution studies only; never a signal verdict |
 
 Rules:

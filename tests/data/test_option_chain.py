@@ -1,4 +1,5 @@
 from datetime import date
+from math import exp
 from pathlib import Path
 from statistics import NormalDist
 
@@ -177,6 +178,7 @@ def test_theoretical_mark_retains_price_and_unknown_legacy_flag():
         settle_at=at + pd.Timedelta(hours=21),
         available_at=at + pd.Timedelta(hours=41),
         time_to_expiry_days=10.0,
+        calendar_dte=10,
         settle_px=0.375,
         settle_flags=[0, FINAL, ACTUAL],
         open_interest=0,
@@ -253,7 +255,7 @@ def test_fixed_entry_coverage_uses_both_legs_and_expected_settlement_days(
             symbol=definition["raw_symbol"],
             instrument_id=definition["instrument_id"],
             px=1.0,
-            flags=FINAL if scenario == "theoretical" and day == expiry else FINAL | ACTUAL,
+            flags=FINAL if scenario == "theoretical" and day == regular else FINAL | ACTUAL,
         )
         for definition in definitions
         for day in (entry, regular, expiry)
@@ -289,5 +291,111 @@ def test_fixed_entry_coverage_uses_both_legs_and_expected_settlement_days(
         ).fetchall() == [(False,)]
         assert con.execute(
             "SELECT complete, non_theoretical, pre_expiry_delta FROM coverage_paths WHERE hi = 45"
-        ).fetchall() == [(scenario != "hole", scenario == "complete", scenario != "hole")]
+        ).fetchall() == [(scenario != "hole", scenario == "complete", scenario == "complete")]
         assert "Treasury option settlement chain coverage" in report.read_text(encoding="utf-8")
+
+
+def test_afternoon_actual_settlement_beats_overnight_theoretical_mark():
+    """agy review F1: an overnight FINAL-only reference mark is not the day's settlement."""
+    friday = date(2024, 6, 14)
+    stats = [
+        _stat(friday, "2024-06-14T00:15Z", flags=FINAL, px=1.25),
+        _stat(friday, "2024-06-14T20:00Z", flags=ACTUAL, px=0.5),
+    ]
+    chain = _build([_definition(CALL, "2024-06-12T16:00Z")], stats, _futures([friday]))
+    mark = chain.loc[chain["trade_date"].eq(friday)].iloc[0]
+    assert mark["settle_px"] == pytest.approx(0.5)
+    assert not bool(mark["settle_theoretical"])
+
+
+def test_renamed_symbol_keeps_one_row_per_contract_and_key():
+    """agy review F2: a strike-format rename of the same id leaves one live row a day."""
+    days = [date(2024, 6, 13), date(2024, 6, 14)]
+    renamed = "WY4M4 C11000"
+    definitions = [
+        _definition(CALL, "2024-06-12T16:00Z"),
+        _definition(renamed, "2024-06-13T22:00Z"),
+    ]
+    stats = [
+        _stat(days[0], "2024-06-13T20:00Z"),
+        _stat(days[1], "2024-06-14T20:00Z", symbol=renamed),
+    ]
+    chain = _build(definitions, stats, _futures(days))
+    assert chain.groupby("trade_date").size().tolist() == [1, 1]
+    assert chain["raw_symbol"].tolist() == [CALL, renamed]
+    assert chain["contract_key"].eq(chain["contract_key"].iloc[0]).all()
+    assert chain["settle_px"].notna().all()
+    # agy review F9: the expiry is a calendar date comparable with the trade date.
+    assert chain["expiry_date"].map(type).eq(date).all()
+
+
+def test_relisted_instrument_id_keeps_the_latest_listing():
+    """agy review F2: a new id for the same symbol, series, strike and side supersedes the old."""
+    friday = date(2024, 6, 14)
+    definitions = [
+        _definition(CALL, "2024-06-10T16:00Z", instrument_id=8),
+        _definition(CALL, "2024-06-12T16:00Z", instrument_id=9, underlying_id=21),
+    ]
+    stats = [_stat(friday, "2024-06-14T20:00Z", instrument_id=9)]
+    futures = pd.concat(
+        [_futures([friday]), _futures([friday], underlying_id=21)], ignore_index=True
+    )
+    chain = _build(definitions, stats, futures)
+    assert chain["instrument_id"].tolist() == [9]
+    assert chain["underlying_id"].tolist() == [21]
+
+
+def test_rounded_preliminary_is_fitted_and_not_theoretical():
+    """agy review F5: flag 4 (rounded preliminary) is not the theoretical flag 1."""
+    day = date(2016, 6, 3)
+    at = pd.to_datetime([day], utc=True)
+    time_years = 10 / ACT_DAYS_PER_YEAR
+    px = float(black76_price(110.0, 110.0, time_years, 0.1, False))
+    quotes = _futures([day]).assign(
+        strike_px=110.0,
+        side="P",
+        settle_at=at + pd.Timedelta(hours=21),
+        available_at=at + pd.Timedelta(hours=41),
+        time_to_expiry_days=10.0,
+        calendar_dte=10,
+        settle_px=px,
+        settle_flags=[4],
+        open_interest=0,
+        cleared_volume=0,
+        open_interest_at=at,
+        cleared_volume_at=at,
+    )
+    mark = model_marks(quotes).iloc[0]
+    assert not bool(mark["settle_theoretical"])
+    assert bool(mark["settle_rounded"])
+    assert mark["iv_ann"] == pytest.approx(0.1, abs=1e-9)
+    assert mark["delta_source"] == "model"
+
+
+def test_iv_on_last_day_before_early_close_and_intrinsic_and_boundary_delta():
+    """agy review F3, F6, F7: early-close eve keeps IV; boundary marks get limit deltas."""
+    day = date(2024, 7, 2)
+    at = pd.to_datetime([day, day, day], utc=True)
+    time_years = 0.9167 / ACT_DAYS_PER_YEAR
+    atm = float(black76_price(110.0, 110.0, time_years, 0.1, True))
+    quotes = _futures([day, day, day]).assign(
+        strike_px=[110.0, 120.0, 100.0],
+        side=["C", "C", "C"],
+        settle_at=at + pd.Timedelta(hours=21),
+        available_at=at + pd.Timedelta(hours=41),
+        time_to_expiry_days=0.9167,
+        calendar_dte=1,
+        settle_px=[atm, 0.0, 10.0 * exp(-0.03 * time_years)],
+        settle_flags=ACTUAL | FINAL,
+        open_interest=0,
+        cleared_volume=0,
+        open_interest_at=at,
+        cleared_volume_at=at,
+    )
+    result = model_marks(quotes)
+    assert result.loc[0, "iv_ann"] == pytest.approx(0.1, abs=1e-9)
+    assert result.loc[0, "delta_source"] == "model"
+    assert result.loc[1, "futures_delta"] == 0.0
+    assert result.loc[1, "delta_source"] == "boundary_intrinsic"
+    assert result.loc[2, "futures_delta"] == 1.0
+    assert result["intrinsic_px"].tolist() == pytest.approx([0.0, 0.0, 10.0])

@@ -6,31 +6,55 @@ import duckdb
 
 from ustalpha.data._duckdb import sql_string_literal
 
-EXPIRY_KEY = "root, family, option_root, series, expiry_date"
+# A series keeps its identity when the vendor moves its expiry date (2011 OZNU1, 2018 mourning day,
+# 2026 Good Friday) or renames its strikes (2016-03-06); its expiry is the last date seen. Series
+# codes carry a one-digit year and repeat every decade, so a cycle number separates their listings.
+EXPIRY_KEY = "root, family, option_root, series, series_cycle"
+
+SERIES_CYCLES_SQL = """
+CREATE TEMP TABLE series_cycles AS
+WITH dates AS (
+    SELECT DISTINCT root, family, option_root, series, expiry_date FROM option_chain_rows
+), starts AS (
+    SELECT *, coalesce(expiry_date - lag(expiry_date) OVER (
+        PARTITION BY root, family, option_root, series ORDER BY expiry_date) > 180, true)::INTEGER
+        AS starts_cycle
+    FROM dates
+)
+SELECT root, family, option_root, series, expiry_date, sum(starts_cycle) OVER (
+    PARTITION BY root, family, option_root, series ORDER BY expiry_date) AS series_cycle
+FROM starts
+"""
 HAS_MARK = "coalesce(isfinite(settle_px) AND settle_px >= 0, false)"
 
 SESSION_COVERAGE_SQL = """
 CREATE TEMP TABLE coverage_sessions AS
-SELECT v.trade_date, f.trade_date IS NOT NULL AS has_future_mark, b.last_bar_at,
+WITH roots AS (SELECT DISTINCT root FROM option_chain),
+marks AS (SELECT DISTINCT left(underlying, 2) AS root, trade_date FROM future_marks),
+last_mark AS (SELECT root, max(trade_date) AS last_mark_date FROM marks GROUP BY root)
+SELECT r.root, v.trade_date, f.trade_date IS NOT NULL AS has_future_mark, b.last_bar_at,
     coalesce(b.last_bar_at < v.valuation_at, false) AS shortened,
     f.trade_date IS NOT NULL
-        OR coalesce(b.last_bar_at >= v.valuation_at, false) AS expects_settlement
-FROM valuation_dates v
-LEFT JOIN (SELECT DISTINCT trade_date FROM future_marks) f USING (trade_date)
-LEFT JOIN last_bars b USING (trade_date)
+        OR (coalesce(b.last_bar_at >= v.valuation_at, false)
+            AND v.trade_date <= l.last_mark_date) AS expects_settlement
+FROM roots r CROSS JOIN valuation_dates v
+LEFT JOIN marks f ON f.root = r.root AND f.trade_date = v.trade_date
+LEFT JOIN last_mark l ON l.root = r.root
+LEFT JOIN last_bars b ON b.root = r.root AND b.trade_date = v.trade_date
 """
 
 LAST_BARS_SQL = """
-SELECT v.trade_date, max(b.known_at) AS last_bar_at
+SELECT b.root, v.trade_date, max(b.known_at) AS last_bar_at
 FROM valuation_dates v JOIN session_volume b ON v.trade_date = b.session_date
 WHERE b.root IN ('ZN', 'ZF', 'ZB') AND b.volume > 0 AND b.known_at < v.available_at
-GROUP BY v.trade_date
+GROUP BY b.root, v.trade_date
 """
 
 EXPIRIES_SQL = f"""
 CREATE TEMP TABLE coverage_expiries AS
 SELECT row_number() OVER (ORDER BY {EXPIRY_KEY}) AS expiry_id,
-    {EXPIRY_KEY}, year(expiry_date) AS expiry_year,
+    {EXPIRY_KEY}, arg_max(expiry_date, trade_date) AS expiry_date,
+    year(arg_max(expiry_date, trade_date)) AS expiry_year,
     min(definition_at::DATE) AS first_definition, min(trade_date) AS first_session,
     min(expiry_at) AS first_expiry_at, count(DISTINCT expiry_at) AS expiry_times
 FROM option_chain GROUP BY {EXPIRY_KEY}
@@ -42,11 +66,12 @@ WITH tenors(lo, hi) AS (VALUES (5, 45), (5, 14), (15, 30), (31, 45)),
 listing_days AS (
     SELECT DISTINCT e.expiry_id, q.trade_date, q.calendar_dte
     FROM option_chain q JOIN coverage_expiries e USING ({EXPIRY_KEY})
-    JOIN coverage_sessions s USING (trade_date)
+    JOIN coverage_sessions s USING (root, trade_date)
     WHERE s.expects_settlement AND q.calendar_dte BETWEEN 5 AND 45
+        AND q.future_settle_px IS NOT NULL
 ), edges AS (
-    SELECT min(trade_date) AS first_day, max(trade_date) AS last_day
-    FROM coverage_sessions WHERE expects_settlement
+    SELECT root, min(trade_date) AS first_day, max(trade_date) AS last_day
+    FROM coverage_sessions WHERE expects_settlement GROUP BY root
 ), starts AS (
     SELECT expiry_id, lo, hi, min(trade_date) AS entry_date
     FROM listing_days JOIN tenors ON calendar_dte BETWEEN lo AND hi
@@ -57,13 +82,13 @@ SELECT e.*, lo, hi, entry_date,
          WHEN entry_date = first_day AND expiry_date - hi < first_day THEN 'left'
          ELSE 'none' END AS censored
 FROM starts JOIN coverage_expiries e USING (expiry_id)
-CROSS JOIN edges
+JOIN edges USING (root)
 """
 
 ATM_LEGS_SQL = f"""
 CREATE TEMP TABLE coverage_atm_legs AS
 WITH ranked AS (
-    SELECT e.expiry_id, e.lo, e.hi, q.*,
+    SELECT e.expiry_id, e.lo, e.hi, e.expiry_date AS final_expiry_date, q.*,
         dense_rank() OVER (PARTITION BY e.expiry_id, e.lo, e.hi
             ORDER BY abs(q.strike_px - q.future_settle_px), q.strike_px,
                 q.underlying, q.underlying_id) AS strike_rank
@@ -85,34 +110,40 @@ WITH expected AS (
         count(*) FILTER (WHERE s.trade_date < e.expiry_date) AS pre_expiry_dates,
         bool_or(s.trade_date = e.expiry_date) AS expiry_in_calendar
     FROM coverage_entries e JOIN coverage_sessions s
-        ON s.trade_date BETWEEN e.entry_date AND e.expiry_date AND s.expects_settlement
+        ON s.root = e.root AND s.trade_date BETWEEN e.entry_date AND e.expiry_date
+            AND s.expects_settlement
     WHERE e.censored = 'none' GROUP BY ALL
 ), matched AS (
+    -- Legs are followed by contract_key, so a strike rename keeps the position (agy F2, F8.5).
+    -- A day counts only with the futures settlement too (agy F8.3). The expiry exit is valued at
+    -- intrinsic, so the theoretical flag is judged on pre-expiry days only (agy F3, F8.1).
     SELECT l.expiry_id, l.lo, l.hi,
-        count(*) FILTER (WHERE {Q_HAS_MARK}) AS marked_legs,
         count(*) FILTER (
-            WHERE {Q_HAS_MARK} AND q.settle_theoretical IS DISTINCT FROM true
+            WHERE {Q_HAS_MARK} AND q.future_settle_px IS NOT NULL
+        ) AS marked_legs,
+        count(*) FILTER (
+            WHERE {Q_HAS_MARK} AND q.future_settle_px IS NOT NULL
+                AND q.trade_date < l.final_expiry_date
+                AND q.settle_theoretical IS DISTINCT FROM true
         ) AS non_theoretical_legs,
         count(*) FILTER (
-            WHERE q.futures_delta IS NOT NULL AND q.trade_date < l.expiry_date
+            WHERE q.futures_delta IS NOT NULL AND q.trade_date < l.final_expiry_date
         ) AS pre_expiry_delta_legs
-    FROM coverage_atm_legs l JOIN option_chain q
-        USING (root, option_root, series, expiry_date, underlying, underlying_id,
-            strike_px, side, instrument_id, raw_symbol)
-    JOIN coverage_sessions s ON q.trade_date = s.trade_date
-    WHERE q.trade_date BETWEEN l.trade_date AND l.expiry_date AND s.expects_settlement
+    FROM coverage_atm_legs l JOIN option_chain q USING (root, contract_key)
+    JOIN coverage_sessions s ON s.root = q.root AND q.trade_date = s.trade_date
+    WHERE q.trade_date BETWEEN l.trade_date AND l.final_expiry_date AND s.expects_settlement
     GROUP BY ALL
 )
 SELECT e.expiry_id, e.lo, e.hi,
     expiry_in_calendar AND coalesce(marked_legs, 0) = 2 * dates AS complete,
-    expiry_in_calendar AND coalesce(non_theoretical_legs, 0) = 2 * dates AS non_theoretical,
+    coalesce(non_theoretical_legs, 0) = 2 * pre_expiry_dates AS non_theoretical,
     coalesce(pre_expiry_delta_legs, 0) = 2 * pre_expiry_dates AS pre_expiry_delta
 FROM expected e LEFT JOIN matched USING (expiry_id, lo, hi)
 """
 
 ANNUAL_SQL = f"""
 WITH marks AS (
-    SELECT root, family, year(expiry_date) AS expiry_year,
+    SELECT root, family, year(trade_date) AS expiry_year,
         count(*) AS rows, count(*) FILTER (WHERE {HAS_MARK}) AS settlements,
         count(*) FILTER (WHERE {HAS_MARK} AND settle_final) AS final,
         count(*) FILTER (WHERE {HAS_MARK} AND settle_final = false) AS preliminary,
@@ -128,21 +159,25 @@ WITH marks AS (
             ORDER BY option_root) AS option_roots
     FROM roots GROUP BY ALL
 )
-SELECT expiry_year AS "Year", family AS "Family", e.expiries AS "Expiries",
+SELECT expiry_year AS "Year", family AS "Family", e.expiries AS "Expiries (by expiry year)",
     e.option_roots AS "Globex option roots (expiries)",
     settlements AS "Marks", final AS "Final", preliminary AS "Prelim.",
     publication_unknown AS "Unknown publication", theoretical AS "Theoretical",
     rows - settlements AS "Missing"
-FROM expiry_counts e JOIN marks USING (root, family, expiry_year)
+FROM marks LEFT JOIN expiry_counts e USING (root, family, expiry_year)
 WHERE root = $root
 ORDER BY family, expiry_year
 """
 
 TENOR_SQL = """
 WITH sizes AS (
-    SELECT root, family, year(expiry_date) AS expiry_year, lo, hi,
-        median(open_interest) AS oi, count(open_interest) AS oi_n,
-        median(cleared_volume) AS vol, count(cleared_volume) AS vol_n
+    -- Friday entries lose their open interest and volume to the +41 h cutoff (agy F4, F8.2).
+    SELECT root, family, year(final_expiry_date) AS expiry_year, lo, hi,
+        median(open_interest) FILTER (WHERE isodow(trade_date) <> 5) AS oi,
+        count(open_interest) FILTER (WHERE isodow(trade_date) <> 5) AS oi_n,
+        median(cleared_volume) FILTER (WHERE isodow(trade_date) <> 5) AS vol,
+        count(cleared_volume) FILTER (WHERE isodow(trade_date) <> 5) AS vol_n,
+        count(*) FILTER (WHERE isodow(trade_date) = 5) AS friday_legs
     FROM coverage_atm_legs GROUP BY ALL
 ), paths AS (
     SELECT e.root, e.family, e.expiry_year, e.lo, e.hi,
@@ -159,8 +194,9 @@ SELECT expiry_year AS "Year", family AS "Family", lo || '-' || hi AS "Entry DTE"
     eligible AS "Eligible", left_censored + right_censored AS "Censored",
     filled AS "Complete", round(100.0 * filled / nullif(eligible, 0), 1) AS "Complete %",
     clean AS "No flagged theory", with_delta AS "With daily delta",
-    oi AS "OI median", coalesce(oi_n, 0) AS "OI n",
-    vol AS "Volume median", coalesce(vol_n, 0) AS "Volume n"
+    oi AS "OI median (Mon-Thu entry)", coalesce(oi_n, 0) AS "OI n",
+    vol AS "Volume median (Mon-Thu entry)", coalesce(vol_n, 0) AS "Volume n",
+    coalesce(friday_legs, 0) AS "Friday-entry legs"
 FROM paths LEFT JOIN sizes USING (root, family, expiry_year, lo, hi)
 WHERE root = $root
 ORDER BY family, expiry_year, (lo = 5 AND hi = 45) DESC, lo
@@ -182,7 +218,7 @@ SELECT r.root AS "Root", year(s.trade_date) AS "Year", count(*) AS "Friday sessi
     count(*) FILTER (WHERE NOT coalesce(w.weekly OR w.standard, false)) AS "Neither",
     string_agg(s.trade_date::VARCHAR, ', ' ORDER BY s.trade_date)
         FILTER (WHERE NOT coalesce(w.weekly OR w.standard, false)) AS "Dates with neither"
-FROM start_dates r JOIN coverage_sessions s ON s.trade_date >= r.first_friday
+FROM start_dates r JOIN coverage_sessions s ON s.root = r.root AND s.trade_date >= r.first_friday
 LEFT JOIN friday_series w ON w.root = r.root AND w.week = date_trunc('week', s.trade_date)
 WHERE dayofweek(s.trade_date) = 5 AND s.expects_settlement
 GROUP BY r.root, year(s.trade_date) ORDER BY r.root, year(s.trade_date)
@@ -222,14 +258,14 @@ FROM coverage_expiries GROUP BY root, family, option_root ORDER BY root, family,
 """
 
 SESSION_ANOMALIES_SQL = """
-SELECT year(trade_date) AS "Year",
+SELECT root AS "Root", year(trade_date) AS "Year",
     count(*) FILTER (WHERE expects_settlement) AS "Expected settlement dates",
     count(*) FILTER (WHERE has_future_mark AND shortened) AS "Shortened with settlements",
     count(*) FILTER (WHERE NOT expects_settlement) AS "Shortened without settlements",
     count(*) FILTER (WHERE expects_settlement AND NOT has_future_mark) AS "Missing futures date",
     string_agg(trade_date::VARCHAR, ', ' ORDER BY trade_date)
         FILTER (WHERE expects_settlement AND NOT has_future_mark) AS "Missing futures dates"
-FROM coverage_sessions GROUP BY year(trade_date) ORDER BY year(trade_date)
+FROM coverage_sessions GROUP BY root, year(trade_date) ORDER BY root, year(trade_date)
 """
 
 
@@ -248,9 +284,14 @@ def prepare_coverage(con: duckdb.DuckDBPyConnection, directory: Path, *, has_vol
     glob = sql_string_literal(directory / "root=*" / "year=*" / "part.parquet")
     # utc_frame stores calendar dates as UTC midnights; the connection runs in UTC.
     con.execute(
-        "CREATE TEMP VIEW option_chain AS SELECT * REPLACE ("
+        "CREATE TEMP VIEW option_chain_rows AS SELECT * REPLACE ("
         "CAST(trade_date AS DATE) AS trade_date, CAST(expiry_date AS DATE) AS expiry_date)"
         f" FROM read_parquet({glob})"
+    )
+    con.execute(SERIES_CYCLES_SQL)
+    con.execute(
+        "CREATE TEMP VIEW option_chain AS SELECT * FROM option_chain_rows"
+        " JOIN series_cycles USING (root, family, option_root, series, expiry_date)"
     )
     con.execute(f"CREATE TEMP VIEW last_bars AS {bars}")
     for sql in (SESSION_COVERAGE_SQL, EXPIRIES_SQL, ENTRIES_SQL, ATM_LEGS_SQL, PATHS_SQL):
