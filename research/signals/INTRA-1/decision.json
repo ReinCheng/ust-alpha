@@ -1,0 +1,21 @@
+{
+ "id": "INTRA-1",
+ "metrics": [
+  {"sample": "holdout", "metric": "ic_spearman", "value": 0.0242, "unit": "ic", "n_obs": 70704, "study": "claude", "t": 2.84, "horizon_min": 30},
+  {"sample": "holdout", "metric": "ic_spearman", "value": 0.0221, "unit": "ic", "n_obs": 70704, "study": "claude", "t": 4.01, "horizon_min": 15}
+ ],
+ "evidence": [
+  "research/signals/INTRA-1/FINAL.md",
+  "research/signals/INTRA-1/holdout_a/REPORT.md",
+  "research/signals/INTRA-1/HOLDOUT.md",
+  "research/signals/INTRA-1/README.md"
+ ],
+ "stage": "holdout",
+ "verdict": "rejected",
+ "use": "combination candidate",
+ "candidate_id": "INTRA-1/M2/iter300",
+ "gate": "holdout A 2019-2022 (README section 5, Amendment A1): gates 1 and 4 pass on both horizons (h30 IC 0.0242 t 2.84, h15 0.0221 t 4.01; 3 of 4 years), gates 2 and 3 fail (net -0.64 and -0.66 RT/trade); rejected as a sleeve, forecast-layer candidate; holdout B on gates 1 and 4 pending",
+ "cost_id": "desk-v1",
+ "decision_size_dv01_usd": 3000,
+ "date": "2026-12-07"
+}

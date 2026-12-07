@@ -20,11 +20,17 @@ holdout NW t >= 2.0.
 | 8a | 2026-12-07 | OPS-1 R1 | same, UB purchased only (round-2 pick), run with H1 | same window as 8 | -0.48 | rejected | `research/signals/OPS-1/FINAL.md` |
 | 9 | 2026-12-07 | EMR-1 | ZF the session after month end against the S&P month sign, 16:00 | 2023-03..2026-10 | -0.69 | rejected | `research/signals/EMR-1/FINAL.md` |
 | 10 | 2026-12-07 | INTRA-2 | event-local ridge forecast of ZN 30 (15) minutes after 08:30 BLS, 13:00 auctions, FOMC (IC gate) | 2019-01..2022-12 (holdout A, 536 events) | 0.55 (IC t; 15m 0.36) | rejected | `research/signals/INTRA-2/FINAL.md` |
+| 11 | 2026-12-07 | INTRA-1 | walk-forward gradient-boosting forecast of ZN 30 (15) minutes on a 5-minute grid, 08:30-14:25 (IC gate; Amendment A1) | 2019-01..2022-12 (holdout A, 982 sessions) | 2.84 (IC t; 15m 4.01); money NW t -1.27 | rejected as a sleeve; forecast-layer candidate, holdout B (IC only) next | `research/signals/INTRA-1/FINAL.md` |
 
 Reading: seven decision holdouts (eight reads of a window counting SEAS-1c). The best t, FOMC-1's
 1.22, is below the 1.35 expected from seven pure-noise draws, so no holdout so far is evidence on its
 own after this count; FOMC-1 and EOM-1 rest on their mechanisms, development and validation, and a
 forward record. COMBO-1 holdout numbers are *reused holdouts* and are not listed.
 
-Next scheduled: INTRA-1 (holdout A 2019-2022; plan to be written). Holdout B of INTRA-2
-(2023-01..2026-11) stays unread.
+Update after row 11 (2026-12-07): INTRA-1's holdout IC (t 2.84 at 30 minutes, 4.01 at 15, the
+15-minute horizon tested first under Holm at 2.24) is the first holdout statistic in this ledger
+above what eleven noise draws would give (about 1.7-2.0 for the best of eleven). It is an IC, not
+money: the same holdout loses after cost.
+
+Next scheduled: INTRA-1 holdout B (2023-01..2026-11, gates 1 and 4 only; code to be written and
+pushed first). Holdout B of INTRA-2 (2023-01..2026-11) stays unread.
