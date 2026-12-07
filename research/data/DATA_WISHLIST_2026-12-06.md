@@ -81,3 +81,53 @@ auction and refunding calendars. No cash prices per CUSIP, no repo by collateral
    research may use and store locally? That would be the cheapest route to Tier 1.
 2. If not, which Tier 1 items should we get quotes for?
 3. Tier 0 needs no purchase: build it now?
+
+## 6. Without the desk's Bloomberg (owner, 2026-12-06: the firm's terminal cannot be used to download data for this research)
+
+Searched 2026-12-06. Sources, with what each can rebuild:
+
+**A. Free, built in house (recommended first).**
+
+| source | what | history | rebuilds |
+|---|---|---|---|
+| TreasuryDirect FedInvest "Historical Prices" | end-of-day clean buy/sell prices of every marketable Treasury by CUSIP | at least 2010 (an R package pulls from 2010); form-based, our scripted request got HTTP 403, so a browser download or a slower polite fetch is needed; the price time of day is to be verified | a daily cash curve per CUSIP; on/off-the-run spreads; with issue data (Treasury Fiscal Data) and the CME conversion-factor formula (RISK-1 already implements it), the CTD, gross basis and implied repo at the daily close |
+| NY Fed SOMA securities lending results | weighted average lending fee per CUSIP, each day at 12:15 | many years (bulk download to verify) | a specialness proxy by CUSIP (catalogue row "SOMA lending fee is the specialness spread") |
+| OFR Short-term Funding Monitor (public API) | DVP and GCF repo rates and volumes by collateral type, tri-party | DVP/GCF from 2018-05 | repo conditioners, funding stress |
+| DTCC GCF Repo Index | GC repo rate | 2005- | GC repo before SOFR, implied-repo comparison |
+| SR3 and GE futures strips (held) | futures-implied forward rates | GE 2010-2023, SR3 2018- | an approximate front-end swap curve (to about 3-5 years) and 2-year swap spreads against the cash curve |
+| DTCC public price dissemination (CFTC rates slices) | every reported swap trade print | 2013-; how far back the bulk files go is to be verified | SOFR (and earlier LIBOR) swap rates by tenor rebuilt from prints, so longer swap spreads |
+| CFTC TFF, FRED TIPS and breakevens, NY Fed primary dealer statistics | positioning, real yields, dealer positions | 2001-2006 onwards | as in Tier 0 above |
+
+**B. Paid, open to an individual buyer.**
+
+| source | what | history | note |
+|---|---|---|---|
+| CME GovPX End-of-Day (CME DataMine) | 3, 4 and 5 p.m. prices for every Treasury issue (bills, notes, bonds, TIPS, FRNs), on and off the run, by CUSIP | 2009- | the best paid fit: its 3 p.m. price lines up with the futures settlement; no public price, quote from cmedatasales@cmegroup.com |
+| BrokerTec U.S. Treasury historical (CME DataMine) | intraday on-the-run cash order book and trades | many years | Tier 2; costly |
+| FINRA Treasury End-of-Day TRACE file | individual on-the-run trades | 2024-03- | USD 750 a month for professionals; history too short |
+| ICE Swap Rate history | daily USD swap rates, 1-30 years | 2014- | paid ICE channels |
+| BlueGamma | SOFR swap rates by tenor with Excel download | to verify | commercial, terms unverified |
+
+**C. Academic.** If anyone on the team has a university WRDS login: GovPX, TRACE and the CRSP
+Treasury file (daily prices by CUSIP since 1961) are there, under academic licence terms that
+usually forbid commercial use.
+
+**Recommendation.** Build A first: FedInvest prices, SOMA lending fees, OFR repo, the SR3/GE swap
+approximation. Together they rebuild a daily cash curve, CTD and basis, specialness and front-end
+swap spreads, enough to test most of the basis, cash RV and repo rows at a daily horizon. Ask CME
+for a GovPX quote in parallel; it removes the time-of-day mismatch of FedInvest. Intraday cash and
+long swap tenors wait.
+
+Sources:
+[FINRA Treasury trade transparency](https://www.finra.org/media-center/newsreleases/2024/finra-enhances-post-trade-transparency-us-treasury-securities-market),
+[FINRA Regulatory Notice 24-06](https://www.finra.org/rules-guidance/notices/24-06),
+[CME GovPX End-of-Day](https://www.cmegroup.com/market-data/browse-data/catalog/govpx-us-treasury-end-of-day.html),
+[GovPX EOD fact sheet](https://www.cmegroup.com/market-data/browse/files/govpx-eod-fact-sheet.pdf),
+[BrokerTec historical data](https://cmegroup.com/market-data/brokertec-us-treasury.html),
+[FedInvest data in an R package](https://rdrr.io/github/grfiv/ustreasuries/man/FedInvestData.html),
+[OFR Short-term Funding Monitor data sets](https://financialresearch.gov/short-term-funding-monitor/datasets/repo),
+[NY Fed securities lending operations](https://www.newyorkfed.org/markets/desk-operations/securities-lending),
+[DTCC public price dissemination dashboard help](https://dtcclearning.com/helpfiles_secure/rds/noa_lp/Content/Topics/service_helps/noa/coveo_exclude/ppd_dashboard.htm),
+[ICE Swap Rate](https://developer.ice.com/fixed-income-data-services/catalog/ice-swap-rate),
+[CME conversion factors](https://www.cmegroup.com/trading/interest-rates/treasury-conversion-factors.html),
+[WRDS GovPX](https://wrds-www.wharton.upenn.edu/pages/about/data-vendors/govpx).
