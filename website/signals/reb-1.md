@@ -140,7 +140,8 @@ t −0.90), and that Claude's TN secondary cell read an older product listed und
 While reviewing the neighbouring cross-asset study XMOM-1, Fable found a different footprint of the
 same mechanism: Treasuries give back part of the month-end rebalancing flow in the session *after*
 the month end. That rule was found by search, so it was registered as **EMR-1** on 2026-12-06 and
-will be decided only on the untouched 2023-2026 month ends and a forward window from December 2026.
+was decided on the untouched 2023-2026 month ends: its one holdout run (2026-12-07) lost (−0.597 bp
+a trade net), so EMR-1 is rejected ([EMR-1](emr-1.md)).
 
 ## 7 Conclusion
 

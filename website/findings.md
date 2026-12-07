@@ -24,9 +24,9 @@ one recommendation each; its corrections are applied here. Results are net of ea
 cost at USD 3k DV01 per order (one tick plus fees for studies registered before December 2026, the
 desk's realised cost after). Four signals are alive: the FOMC drift (validated, thinly), the
 month-end bid (watch), a STIR rule after equity falls (EQS-1, watch) and Fed purchase-day pressure
-(OPS-1, validated thinly on its Treasury buyback holdout). One more (EMR-1) is pre-registered. Everything else studied is rejected or closed,
-including the strip-wide order-flow fade (OFI-1b, closed with no use) and the post-release ride
-(GK-112C, rejected). Since 6 December new ideas first pass a fast screen: fourteen cards and a scan of every textbook
+(OPS-1, validated thinly on its Treasury buyback holdout). Everything else studied is rejected or closed,
+including the strip-wide order-flow fade (OFI-1b, closed with no use), the post-release ride
+(GK-112C, rejected) and the month-end rebalancing giveback (EMR-1, rejected by its holdout). Since 6 December new ideas first pass a fast screen: fourteen cards and a scan of every textbook
 technical rule (2,560 settings on five contracts, two independent implementations) found nothing
 that survives. Many effects are real before costs and gone after them; what survives is slow
 and calendar-driven, and on pooled evidence each live calendar sleeve is a Sharpe of about 0.4-1.0.
@@ -46,7 +46,7 @@ decision cost at USD 3k DV01 per order (`tick-v1`, one tick plus USD 2.50, for F
 | [WP3](signals/eom-1.md) | EOM-1 | long ZN over the last three days of the month | **watch** | holdout +0.94 bp of yield a month, t 0.88 (`tick-v1`; desk view +1.15, t 1.07); over all 196 months +14.0 price bps, t 4.0 |
 | — | EQS-1 | after an equity fall, long the STIR contract a year or two out | **watch** (round 1) | +0.52 bp a book month in development (t 2.4), +0.65 in validation (t 1.4, one tranche); forward ledger from December 2026 |
 | [OPS-1](signals/ops-1.md) | OPS-1 H1 | on Fed purchase days, the bought sector against its neighbour | **validated** (thin), use forward watch | holdout on 137 Treasury buybacks +0.139 bp a pair, t 1.23 (`desk-v1`), zero without its five best days; development +0.185 (t 3.6), validation +0.115 (t 1.7); the round-2 long-end rule R1 lost on the buybacks (−0.058, t −0.48) and is rejected |
-| — | EMR-1 | ZF after month-end rebalancing, signed by the month's equity return | pre-registered 6 December; weakened by its red team | development +1.70 bp a trade (t 4.3), but the equity sign alone adds +0.84 (t 1.5) over a constant short, and five days make 94% of validation; the holdout (44 month ends) decides |
+| [EMR-1](signals/emr-1.md) | EMR-1 H1 | ZF after month-end rebalancing, signed by the month's equity return | **rejected** by its holdout (7 December) | found by search, so development (+1.70 bp a trade, t 4.3) was not evidence; holdout on 44 month ends 2023-2026 −0.597 bp a trade, t −0.69 (`desk-v1`), and the long trades after an equity fall lost −1.35 |
 | [WP8](signals/ofi-1.md) | OFI-1b | fade strip-wide order-flow extremes in ZF, ten minutes | **watch** recorded, use none (closed) | holdout +0.031 bp a day, t 0.84; gone with a one-minute delay; lost in the latest year; +0.006 bp a day (t 0.31) over everything after development |
 | [WP1](signals/gk-112.md) | GK-112, GK-112C | fade, or ride, the first minute after 08:30 releases | rejected (GK-112C corrected from watch on 6 December) | the fade loses before costs; the ride never passed its gate and its gross edge is gone since 2020 outside 2022 |
 | [WP2](signals/auc-1.md), [5](signals/zq-1.md), [6](signals/seas-1.md), [7](signals/crv-1.md), [9](signals/ref-1.md) | AUC-1, ZQ-1, SEAS-1, CRV-1, REF-1, FOMC-1 H2 | auction pressure, fed funds premium, close momentum, curve reversion, pre-refunding gain, press-conference regime | rejected | each fails development, validation or holdout |
@@ -156,7 +156,7 @@ The full plan is on [where we go next](research/next.md). In short:
    replaces the planned EOM-2 forward test, which could not decide anything).
 2. The signals on watch: EQS-1 starts its forward ledger in December 2026; OPS-1 H1 (validated
    thinly on Treasury buybacks; R1 rejected) starts a forward ledger of every buyback from
-   8 December 2026; EMR-1 gets a blind replication and then its holdout.
+   8 December 2026. EMR-1 was rejected by its holdout on 7 December.
 3. Add breadth: signal families that are structurally uncorrelated with the calendar sleeves and
    whose edge per trade exceeds the round trip.
 4. Forward test: OFI-1F on true aggressor flow (December 2026 to February 2027), scored once as

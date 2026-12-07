@@ -136,7 +136,8 @@ One of the review's checks found something else. In the first session after a mo
 against the S&P 500's return over the month just ended (development +1.72 bp a trade gross, t 4.09),
 consistent with balanced funds rebalancing at the month-end index mark and dealers giving the flow
 back. Because it was found by search, it is not a result: it was registered on 2026-12-06 as EMR-1,
-to be judged only on the untouched 2023-2026 month ends and a forward window.
+to be judged only on the untouched 2023-2026 month ends. Its one holdout run (2026-12-07) lost
+(−0.597 bp a trade net), so EMR-1 is rejected ([EMR-1](emr-1.md)).
 
 ## 7 Conclusion
 

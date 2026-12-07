@@ -1,0 +1,70 @@
+# One-figure explainer (drawn by scripts/build_causal_maps.py; schema in src/ustalpha/causal_map.py).
+# Closed 2026-12-07: found by search, rejected by its one holdout run. Every number comes from the
+# files in `sources`.
+id = "EMR-1"
+verdict = "rejected"
+title = "Giveback after month-end rebalancing"
+title_zh = "月末再平衡后的国债回吐"
+subtitle = "After funds rebalance at the month-end mark, does ZF give back the flow the next session?"
+subtitle_zh = "基金在月末定价时点再平衡之后，ZF 第二天会把这笔资金流的影响吐回去吗？"
+sources = ["research/signals/EMR-1/README.md", "research/signals/EMR-1/FINAL.md", "research/signals/EMR-1/review_r1.md", "research/signals/EMR-1/holdout/REPORT.md", "website/signals/emr-1.md"]
+
+[[stage]]
+title = "Equities move over the month"
+title_zh = "股票当月涨或跌"
+evidence = "Fixed-weight funds drift away from their stock-bond targets"
+evidence_zh = "固定比例的基金偏离股债目标权重"
+
+[[link]]
+verb = "rebalance at the mark"
+verb_zh = "在定价时点再平衡"
+basis = "literature"
+
+[[stage]]
+title = "Funds buy bonds after a gain"
+title_zh = "股票涨后基金买债"
+evidence = "Sell them after a loss, at the index close (Harvey et al. 2025)"
+evidence_zh = "股票跌后卖债，在指数收盘时成交（Harvey 等 2025）"
+
+[[link]]
+verb = "given back next session"
+verb_zh = "第二天吐回"
+basis = "assumption"
+broken = true
+
+[[stage]]
+title = "Rule: ZF against the equity month"
+title_zh = "规则：按股票当月反方向持有 ZF"
+evidence = "Month-end mark to the next session's mark, USD 3k DV01"
+evidence_zh = "月末定价时点到下一个交易日同一时点，3k DV01"
+
+[[link]]
+verb = "found by search"
+verb_zh = "搜索中发现"
+basis = "data"
+
+[[stage]]
+title = "Seen data: strong, not evidence"
+title_zh = "已看过的数据：很强，但不算证据"
+evidence = "About 25 looks; development t 4.31, mostly a constant short"
+evidence_zh = "约 25 次查看；开发期 t 4.31，主要来自一直做空"
+
+[[link]]
+verb = "tested once on"
+verb_zh = "只检验一次"
+basis = "data"
+
+[[stage]]
+title = "Result: rejected in the holdout"
+title_zh = "结果：留出检验否决"
+evidence = "44 month ends 2023-2026: −0.597 bp a trade (t −0.69); long trades lost"
+evidence_zh = "2023-2026 年 44 个月末：每笔 −0.597 基点（t −0.69）；做多交易亏损"
+
+[stage.chart]
+labels = ["Dev", "Val", "Holdout"]
+labels_zh = ["开发", "验证", "留出"]
+values = [1.699, 1.625, -0.597]
+emphasis = [2]
+decimals = 3
+unit = "net bp of yield a trade, desk cost"
+unit_zh = "按交易台成本扣除后，每笔收益率基点"

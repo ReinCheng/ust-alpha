@@ -25,9 +25,9 @@ USD 3k of DV01 (about 1 bp of yield a day).
 | EQS-1 | after an equity fall, long the STIR contract about four (or eight) quarters out, three months | **watch** (round 1); Fable KEEP; forward ledger from December 2026 | +0.52 bp a book month in development (t 2.4), +0.65 in validation (t 1.4), but validation rests on one tranche (February 2020) and every trade so far is Eurodollar; the timing contrast against a random-timing long is what must be shown |
 | OPS-1 | on Fed purchase days, the bought sector's future against its unpurchased neighbour | **watch** (round 1 and Grok's L2); Fable KEEP; round 2 and the buyback holdout pending | +0.185 bp a pair in development (t 3.6), +0.115 in validation (t 1.7) at the desk cost; nearly all of it is UB against ZB on 20-30-year purchase days, and the Fed has run no long-end purchases since 2022 |
 
-**Pre-registered, not yet studied:** EMR-1 (2026-12-06): ZF giveback in the session after month-end
-rebalancing, signed by the month's equity return. Development and validation are not evidence (the
-pattern was found by search); one holdout run on 44 month ends decides.
+**Rejected by its holdout (2026-12-07):** EMR-1, ZF giveback in the session after month-end
+rebalancing, signed by the month's equity return (found by search; the one holdout run on 44 month
+ends lost −0.597 bp a trade net; `research/signals/EMR-1/FINAL.md`).
 
 **Closed with a recorded `watch` but no use:** OFI-1b (fade strip-wide order-flow extremes in ZF):
 holdout +0.031 bp a day, t 0.84, gone with a one-minute delay; the frozen rule lost in

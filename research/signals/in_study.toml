@@ -34,16 +34,6 @@ note = "Pre-registered 2026-12-07, first of the slow-sleeve cards after Gemini D
 note_zh = "2026-12-07 预注册，是 Gemini 深度研究 #29 之后慢节奏策略卡片里的第一条。股市大跌后，美联储降息往往比货币市场定价的更多（Schmeling、Schrimpf 和 Steffensen，JFE 2022；Cieslak，RFS 2018）。规则：标普 500 期货 20 天收益比常态低 1.5 个标准差时，买入 ZT（3k DV01），持有 60 个交易日，同一时间只持一笔，成本按 desk-v1。开发期 2010-2017（约 12 笔），验证期 2018-2021，留出期 2022-2026 只跑一次（t >= 2.0 才算验证通过）。功效很低：持有 60 天的 ZT 标准差约 20 bp，只能检测到约 14 bp 的均值，而且 2011-2015 处在零利率下限。留出期包括 2022 年，那年美联储在股市下跌时仍在加息。第一轮由 Codex 和一个 Claude 代理独立完成。"
 
 [[study]]
-id = "EMR-1"
-title = "Treasury giveback in the session after month-end rebalancing, signed by the equity month"
-title_zh = "月末再平衡后一个交易日国债的回吐（按股票当月涨跌定方向）"
-area = "Flows, month-end rebalancing"
-area_zh = "资金流，月末再平衡"
-folder = "research/signals/EMR-1/README.md"
-note = "Pre-registered 2026-12-06 from a by-product of the Fable review of XMOM-1: balanced funds that rebalance at month end buy bonds after an equity gain and sell after a loss, at the index mark (15:00 ET to 2020, 16:00 from 2021); if dealers absorb that flow at a concession, Treasuries give part of it back in the next session. H1: on each month's last Treasury session, from the index mark, hold ZF against the sign of the S&P 500 futures return over the month (short after an up month), USD 3k DV01, closed at the same clock the next session; cost desk-v1. The pattern was found by search (about 30 looks, logged as trials), so development and validation are not evidence: round 1 by Claude and Codex only checks the code against the numbers found (development +1.68 bp a trade gross, t 4.26). The verdict rests on one holdout run on the 44 month ends of 2023-03..2026-10, never examined with this rule: net <= 0, t < 1.0 or losing long trades reject it; otherwise watch and a forward ledger from December 2026 (validated only at t >= 2.0 with forward trades). Round 1 (2026-12-06): Claude and Codex agree on all 152 months (development +1.70 bp net, seen, not evidence); a red team and a blind replication come before the holdout."
-note_zh = "2026-12-06 预注册，来自 Fable 审查 XMOM-1 时的副产品：在月末按固定比例再平衡的平衡型基金，股票涨了的月份要卖股票买国债，跌了的月份反过来，而且在指数定价时点成交（2020 年前是美东 15:00，2021 年起 16:00）；如果交易商吸收这笔资金流时要让价，国债下一个交易日应该回吐一部分。H1：每月最后一个国债交易日，从指数定价时点起，按标普 500 期货当月涨跌的反方向持有 ZF（涨了的月份做空），3k DV01，下一个交易日同一时点平仓；成本按 desk-v1。这个规律是搜索出来的（约 30 次查看，都记入试验日志），所以开发期和验证期不算证据：Claude 和 Codex 第一轮只核对代码能否复现已发现的数字（开发期每笔毛收益 +1.68 bp，t 4.26）。结论只看一次留出检验：2023-03 到 2026-10 的 44 个月末，这条规则从没在这段数据上算过；净收益 <= 0、t < 1.0 或做多的交易亏钱就否决，否则列为观察，并从 2026 年 12 月起记前向账本（前向交易加入后 t >= 2.0 才算验证）。第一轮（2026-12-06）：Claude 和 Codex 152 个月逐笔一致（开发期每笔净 +1.70 bp，已看过，不算证据）；留出检验前还要做红队审查和一次盲复现。"
-
-[[study]]
 id = "SEP-1"
 title = "Slow convergence of STIR futures toward fresh SEP dot-plot medians (with DOT-1)"
 title_zh = "STIR 期货向新点阵图中位数的缓慢收敛（含 DOT-1）"
