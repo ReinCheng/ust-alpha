@@ -111,3 +111,9 @@ Summary in `forced_flows_2026-12-06.md` (read 2026-12-06). DR#26 on forced, rule
 known clocks: ten clock rules ranked; most are already tested here (EOM-1, THR-2, AUC, PRE-1,
 ROLL-2, OPS-1). New high-N leads: leveraged long-bond ETF close on shock days (3:30-4:00 pm, UB/ZB)
 and the weekly option expiry pin (2:30-3:00 pm, ZN). Numbers unverified.
+
+Summary in `calendar_spreads_2026-12-06.md` (read 2026-12-06). DR#27 on CME Treasury calendar
+spreads (owner's request): the spread is forward repo plus CTD tail plus delivery options plus the
+price of absorbing asset managers' roll. ROLL-2/RREV-1 already covered the pre-FND roll rules.
+Testable with held bars: all-quarter residual mean reversion, post-release spread fade, roll-day
+execution window. Numbers unverified.
