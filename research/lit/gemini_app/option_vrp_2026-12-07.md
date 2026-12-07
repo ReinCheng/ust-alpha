@@ -74,3 +74,27 @@ margins, friction shares) are the report's own Black-76 arithmetic, not measurem
 4. The 14:00 CT clock of the chain is the right one; the contrary-instruction risk on Friday-expiring
    options is a limitation of a settlement backtest (stated in VRP-1).
 5. The report's "modeled" stress losses and margin numbers are not used.
+
+## Grok's check of the sources (2026-12-07, `grok_dr36/check.md`)
+
+- **Heston and Todorov** (working paper): the 2.97 is the 10-year daily delta-hedged variance portfolio
+  (28-day, gross, 2006-2020; 30-year 1.41). The ATM straddle column is a long straddle, Sharpe -0.29
+  (10-year) and +0.21 (30-year); the paper does not say it is delta-hedged. Data from IVolatility,
+  "observed prices", not settlements. Partly supported.
+- **Dew-Becker, Giglio and Kelly** (JFE 2021): "about twice as large" for strangles is across 19 CME
+  markets, not a Treasury-only ratio; vega premium near zero for financial underlyings as a group.
+  Partly supported.
+- **Bakshi, Crosby, Gao (and Hansen)**: negative OTM call and put returns confirmed (JFE 2023
+  abstract); the 2019 draft (CME settlements, 1991-2018, 27-day cycles, unhedged) prints buyer losses
+  per cycle of about 41% (puts) and 11% (calls) at 1% out of the money, 71% and 76% at 3%, 93% and 91%
+  at 5%. The "630 weekly cycles 2011-2023" was not found.
+- **Choi, Mueller and Vedolin** (RoF 2017): variance-swap Sharpe "just below two", above one after the
+  bid-ask; the **delta-hedged 10-year ATM straddle earns about -7% a month for the buyer, Sharpe about
+  1.05 (t 4.91)**, sample to May 2012.
+- No measured post-2012 P&L of a short hedged OTM Treasury strangle or condor was found.
+- Exercise rules and listing dates confirmed (Tuesday/Thursday weeklies first traded 2025-06-16).
+
+Effect on VRP-1: the case for the OTM strangle over the straddle rests on the unhedged buyer losses
+rising with moneyness (Bakshi et al.) and the cross-market gamma result, not on a Treasury hedged
+comparison; the hedged ATM straddle has its own pre-2012 evidence (Sharpe about 1). Both stay in the
+registration (H1 strangle, S1 straddle).
