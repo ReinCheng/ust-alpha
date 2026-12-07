@@ -117,3 +117,8 @@ spreads (owner's request): the spread is forward repo plus CTD tail plus deliver
 price of absorbing asset managers' roll. ROLL-2/RREV-1 already covered the pre-FND roll rules.
 Testable with held bars: all-quarter residual mean reversion, post-release spread fade, roll-day
 execution window. Numbers unverified.
+
+Summary in `orderflow_2026-12-07.md` (read 2026-12-07). DR#28 on order-book and order-flow signals
+at 1-30 minutes: price-only one-minute rules have no edge (impact is permanent), sub-second signals
+belong to HFT; candidates at 5-30 minutes need signed trades and depth (Databento `trades`/`mbp-10`,
+history to 2019+), which we do not hold. Gross sizes are the report's estimates.
