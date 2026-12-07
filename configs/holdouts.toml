@@ -506,3 +506,14 @@ forward = ["2026-12-08", "2027-06-30"]       # read once after 120 sessions
 # read by validations (TSM-1, XMOM-1, MMOM-1, SPK-1, SEAS-2, OFI-1) and holdouts (OFI-1 ZF 10-minute
 # returns to 2025-07; SEAS-1 ZN 14:30-15:00 and prior-15:00-to-14:30 marks to 2026-11-20; ONI-1 ZN
 # 18:30-03:00). None chose an input or model here. README section 2a.
+
+[intra2]
+declared = "2026-12-07"
+development = ["2010-06-07", "2018-12-31"]   # train 2010-06-07..2015-12-31; tuning 2016-2018 (walk-forward, chooses ridge c); no gate
+holdout = ["2019-01-01", "2022-12-31"]       # holdout A: one run by Claude, decides (README section 5)
+holdout_b = ["2023-01-01", "2026-11-20"]     # holdout B: one run by Claude after A, same code; confirms or not
+forward = ["2026-12-08", "2027-12-31"]       # read once after 130 events
+# Family forecast.event_local_walk_forward (new). Footprint: ZN yield change 15 and 30 minutes after the
+# fill at e+3 minutes, e = 08:30 BLS releases, 13:00 nominal coupon auctions, scheduled FOMC statements.
+# Event minutes of 2019-2026 were read by GK-112/GK-112C, AUC-1/AUC-1b, FOMC-1 and ANN-1 single rules;
+# none chose an input or c here; gate 5 rejects a pass that is only the first-minute ride. README 2a.

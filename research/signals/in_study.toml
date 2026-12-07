@@ -14,6 +14,16 @@ note = "Pre-registered 2026-12-07 as the main bet of the project-lead plan after
 note_zh = "2026-12-07 预注册，是项目负责人计划里的主攻方向：约 2,700 个单条规则的检验都没找到能覆盖交易成本（ZN 往返约 0.06 bp 收益率）的日内规则。这次不再测成千上万条规则，只测一个模型族：用约 70 个因果输入（ZN 和曲线收益、股指、原油、黄金、外汇、相对同时段常态的波动和成交量、事件时钟）做岭回归或浅层梯度提升，每年 1 月用全部历史重新拟合，在 08:30-14:25 每 5 分钟预测 ZN 未来 15 和 30 分钟的走势。只交易最强的 10% 预测，3k DV01，成本按 desk-v1。2016-2018 用来选模型；2019-2022 一次留出检验做决定（信息系数 t >= 2.0、每日净收益 t >= 1.65、每笔净收益至少半个往返成本、4 年里 3 年为正），2023-2026 再确认。功效：盈亏平衡需要信息系数约 0.035，留出期能检测到约 0.028。第一轮（只用开发期）由一个 Claude 代理和 Codex 独立完成。"
 
 [[study]]
+id = "INTRA-2"
+title = "One walk-forward forecast of ZN's 15 and 30 minutes after 08:30 releases, 13:00 auctions and FOMC statements"
+title_zh = "对 08:30 数据发布、13:00 拍卖和 FOMC 声明之后 ZN 的 15 和 30 分钟走势做一个前向滚动预测"
+area = "Forecast combination, event-local"
+area_zh = "预测组合，事件附近"
+folder = "research/signals/INTRA-2/README.md"
+note = "Pre-registered 2026-12-07, ranked first of eight event sleeves by the literature cards. Around scheduled events ZN's next 30 minutes move 1.3-3.7 yield bp (sd) instead of about 1.0, so a weak forecast is worth more against the same cost; every single-feature rule on those minutes (first-minute fade or ride, auction post leg, FOMC statement) already failed here. One ridge regression on about 30 inputs known two minutes after each event (the first two minutes' move in ZT, ZF, ZN, ZB, equities, oil, gold and FX, curve agreement, pre-event drift, volatility, event type), refitted each January, trades ZN for 15 or 30 minutes when the forecast is in its stronger half, USD 3k DV01, desk-v1 cost. Tuning 2016-2018 chooses the penalty; one holdout run on 2019-2022 (about 540 events) decides: IC t >= 2, net t >= 1.65, net per trade at least half the round trip, positive IC in 3 of 4 years, and the model must beat the first-minute ride alone. Power: only an IC near 0.1 is detectable. Round 1 (development only) by a Claude agent and Codex."
+note_zh = "2026-12-07 预注册，在八个事件策略的文献卡片里排第一。在预定事件附近，ZN 接下来 30 分钟的波动（标准差）是 1.3-3.7 bp 收益率，而平时约 1.0，所以同样弱的预测面对同样的成本更值钱；这些时段上的单一特征规则（第一分钟反向或顺势、拍卖后半段、FOMC 声明）在这里都已失败。用一个岭回归，输入是事件发生两分钟后已知的约 30 个变量（ZT、ZF、ZN、ZB、股指、原油、黄金、外汇在头两分钟的变动，曲线是否同向，事件前的漂移，波动率，事件类型），每年 1 月重新拟合；预测强度在前一半时交易 ZN 15 或 30 分钟，3k DV01，成本按 desk-v1。2016-2018 选惩罚参数；2019-2022（约 540 个事件）一次留出检验做决定：信息系数 t >= 2、净收益 t >= 1.65、每笔净收益至少半个往返成本、4 年里 3 年信息系数为正，而且模型必须胜过只用第一分钟顺势的基准。功效：只能检测到约 0.1 的信息系数。第一轮（只用开发期）由一个 Claude 代理和 Codex 独立完成。"
+
+[[study]]
 id = "EMR-1"
 title = "Treasury giveback in the session after month-end rebalancing, signed by the equity month"
 title_zh = "月末再平衡后一个交易日国债的回吐（按股票当月涨跌定方向）"
