@@ -1,0 +1,459 @@
+{
+ "run_id": "claude-r0-20261206",
+ "sample": "development",
+ "window": [
+  "2010-06-07",
+  "2018-12-31"
+ ],
+ "cost_id": "desk-v1",
+ "order_size_usd_k_dv01": 3.0,
+ "code_sha256": "d12e4d3e9b939fc9ccf419d66f2d0a2a3e9430e6092571217aea4ce294cc150c",
+ "helpers_screen_py_sha256": "7dc4fdd71acb82f5cfd8d96372f04540d8f108e5e8fbb8a9ddc9e62eae6c9d36",
+ "units": "yield bp per trade at USD 3k DV01 per order (ZN 6.3, UB 22); USD = 3,000 x bp",
+ "calendar": {
+  "sessions": 2203,
+  "early_close_sessions": 60,
+  "month_end_sessions": 309,
+  "fomc_statement_days_in_window": 69,
+  "fomc_any_release_days_in_window": 137
+ },
+ "LETF-1": {
+  "H1": {
+   "root": "UB",
+   "stats": {
+    "events": 71,
+    "span_years": 8.4052,
+    "events_per_year": 8.4471,
+    "mean_gross_bp": 0.0404,
+    "mean_net_bp": -0.0072,
+    "sd_net_bp": 0.7345,
+    "nw_lag": 5,
+    "nw_t_gross": 0.3829,
+    "nw_t_net": -0.0681,
+    "hit_rate_net": 0.4225,
+    "gross_over_round_trip": 0.849,
+    "usd_per_trade_net": -21.5365,
+    "largest_event_share_net": null,
+    "best5_removed_mean_net_bp": -0.1231,
+    "best5_removed_nw_t_net": -1.4876,
+    "subperiods": {
+     "2010-12": {
+      "n": 20,
+      "mean_gross_bp": 0.0557,
+      "mean_net_bp": 0.0081,
+      "nw_t_net": 0.031
+     },
+     "2013-15": {
+      "n": 27,
+      "mean_gross_bp": 0.2194,
+      "mean_net_bp": 0.1718,
+      "nw_t_net": 1.344
+     },
+     "2016-18": {
+      "n": 24,
+      "mean_gross_bp": -0.1738,
+      "mean_net_bp": -0.2213,
+      "nw_t_net": -3.7712
+     }
+    },
+    "validation_expected_n_4y": 33.7886,
+    "validation_mde_bp": 0.2527,
+    "daily_sessions": 1683,
+    "daily_mean_net_bp": -0.0003,
+    "daily_nw_t_net": -0.0731
+   },
+   "rules": {
+    "net_t_ge_2": false,
+    "same_sign_2_of_3": true,
+    "subperiods_positive": 2,
+    "gross_ge_3x_round_trip": false,
+    "validation_mde_le_dev_mean": false,
+    "all_pass": false
+   },
+   "counts": {
+    "sessions": 2203,
+    "excluded_early_close": 60,
+    "excluded_roll_day": 31,
+    "excluded_month_end": 295,
+    "excluded_fomc_statement": 52,
+    "no_z_no_trigger_close": 5,
+    "no_z_no_prev_close": 44,
+    "no_z_contract_change": 0,
+    "no_z_short_history": 33,
+    "eligible_sessions": 1683,
+    "triggered": 71,
+    "dropped_no_direction": 0,
+    "dropped_missing_fill_close": 0,
+    "events": 71,
+    "events_long": 30
+   }
+  },
+  "S1": {
+   "root": "ZN",
+   "stats": {
+    "events": 74,
+    "span_years": 8.4052,
+    "events_per_year": 8.8041,
+    "mean_gross_bp": 0.1782,
+    "mean_net_bp": 0.1238,
+    "sd_net_bp": 0.8894,
+    "nw_lag": 5,
+    "nw_t_gross": 1.6623,
+    "nw_t_net": 1.1553,
+    "hit_rate_net": 0.473,
+    "gross_over_round_trip": 3.2786,
+    "usd_per_trade_net": 371.4605,
+    "largest_event_share_net": 0.3582,
+    "best5_removed_mean_net_bp": -0.0312,
+    "best5_removed_nw_t_net": -0.3404,
+    "subperiods": {
+     "2010-12": {
+      "n": 16,
+      "mean_gross_bp": 0.0788,
+      "mean_net_bp": 0.0244,
+      "nw_t_net": 0.1496
+     },
+     "2013-15": {
+      "n": 33,
+      "mean_gross_bp": 0.3509,
+      "mean_net_bp": 0.2966,
+      "nw_t_net": 1.7723
+     },
+     "2016-18": {
+      "n": 25,
+      "mean_gross_bp": 0.0137,
+      "mean_net_bp": -0.0406,
+      "nw_t_net": -0.334
+     }
+    },
+    "validation_expected_n_4y": 35.2163,
+    "validation_mde_bp": 0.2997,
+    "daily_sessions": 1688,
+    "daily_mean_net_bp": 0.0054,
+    "daily_nw_t_net": 1.1492
+   },
+   "rules": {
+    "net_t_ge_2": false,
+    "same_sign_2_of_3": true,
+    "subperiods_positive": 2,
+    "gross_ge_3x_round_trip": true,
+    "validation_mde_le_dev_mean": false,
+    "all_pass": false
+   },
+   "counts": {
+    "sessions": 2203,
+    "excluded_early_close": 60,
+    "excluded_roll_day": 30,
+    "excluded_month_end": 295,
+    "excluded_fomc_statement": 52,
+    "no_z_no_trigger_close": 1,
+    "no_z_no_prev_close": 44,
+    "no_z_contract_change": 0,
+    "no_z_short_history": 33,
+    "eligible_sessions": 1688,
+    "triggered": 74,
+    "dropped_no_direction": 0,
+    "dropped_missing_fill_close": 0,
+    "events": 74,
+    "events_long": 30
+   }
+  },
+  "S2": {
+   "root": "UB",
+   "stats": {
+    "events": 622,
+    "span_years": 8.4052,
+    "events_per_year": 74.0018,
+    "mean_gross_bp": 0.0171,
+    "mean_net_bp": -0.0305,
+    "sd_net_bp": 0.5781,
+    "nw_lag": 5,
+    "nw_t_gross": 0.7708,
+    "nw_t_net": -1.3746,
+    "hit_rate_net": 0.508,
+    "gross_over_round_trip": 0.3593,
+    "usd_per_trade_net": -91.3793,
+    "largest_event_share_net": null,
+    "best5_removed_mean_net_bp": -0.0498,
+    "best5_removed_nw_t_net": -2.5083,
+    "subperiods": {
+     "2010-12": {
+      "n": 178,
+      "mean_gross_bp": 0.0526,
+      "mean_net_bp": 0.0051,
+      "nw_t_net": 0.0884
+     },
+     "2013-15": {
+      "n": 225,
+      "mean_gross_bp": -0.0037,
+      "mean_net_bp": -0.0512,
+      "nw_t_net": -1.5909
+     },
+     "2016-18": {
+      "n": 219,
+      "mean_gross_bp": 0.0095,
+      "mean_net_bp": -0.038,
+      "nw_t_net": -1.5178
+     }
+    },
+    "validation_expected_n_4y": 296.0072,
+    "validation_mde_bp": 0.0672,
+    "daily_sessions": 1683,
+    "daily_mean_net_bp": -0.0113,
+    "daily_nw_t_net": -1.3196
+   },
+   "rules": {
+    "net_t_ge_2": false,
+    "same_sign_2_of_3": false,
+    "subperiods_positive": 1,
+    "gross_ge_3x_round_trip": false,
+    "validation_mde_le_dev_mean": false,
+    "all_pass": false
+   },
+   "counts": {
+    "sessions": 2203,
+    "excluded_early_close": 60,
+    "excluded_roll_day": 31,
+    "excluded_month_end": 295,
+    "excluded_fomc_statement": 52,
+    "no_z_no_trigger_close": 5,
+    "no_z_no_prev_close": 44,
+    "no_z_contract_change": 0,
+    "no_z_short_history": 33,
+    "eligible_sessions": 1683,
+    "triggered": 654,
+    "dropped_no_direction": 32,
+    "dropped_missing_fill_close": 0,
+    "events": 622,
+    "events_long": 350
+   }
+  },
+  "verdict": "stops at L0"
+ },
+ "PIN-1": {
+  "H1": {
+   "root": "ZN",
+   "grid": "half",
+   "weekdays": [
+    4
+   ],
+   "stats": {
+    "events": 39,
+    "span_years": 6.987,
+    "events_per_year": 5.5818,
+    "mean_gross_bp": -0.0435,
+    "mean_net_bp": -0.0978,
+    "sd_net_bp": 0.6354,
+    "nw_lag": 5,
+    "nw_t_gross": -0.3707,
+    "nw_t_net": -0.8338,
+    "hit_rate_net": 0.3846,
+    "gross_over_round_trip": -0.8006,
+    "usd_per_trade_net": -293.5418,
+    "largest_event_share_net": null,
+    "best5_removed_mean_net_bp": -0.2472,
+    "best5_removed_nw_t_net": -2.1724,
+    "subperiods": {
+     "2010-12": {
+      "n": 6,
+      "mean_gross_bp": -0.1527,
+      "mean_net_bp": -0.207,
+      "nw_t_net": -2.7932
+     },
+     "2013-15": {
+      "n": 21,
+      "mean_gross_bp": -0.0858,
+      "mean_net_bp": -0.1402,
+      "nw_t_net": -0.8971
+     },
+     "2016-18": {
+      "n": 12,
+      "mean_gross_bp": 0.0852,
+      "mean_net_bp": 0.0308,
+      "nw_t_net": 0.1136
+     }
+    },
+    "validation_expected_n_4y": 22.3272,
+    "validation_mde_bp": 0.269,
+    "daily_sessions": 342,
+    "daily_mean_net_bp": -0.0112,
+    "daily_nw_t_net": -0.9606
+   },
+   "rules": {
+    "net_t_ge_2": false,
+    "same_sign_2_of_3": false,
+    "subperiods_positive": 1,
+    "gross_ge_3x_round_trip": false,
+    "validation_mde_le_dev_mean": false,
+    "all_pass": false
+   },
+   "counts": {
+    "weekday_sessions": 357,
+    "excluded_early_close": 11,
+    "excluded_roll_day": 4,
+    "excluded_fomc_release": 0,
+    "dropped_no_gate_input_or_trigger_close": 0,
+    "eligible_sessions": 342,
+    "not_quiet_range": 200,
+    "news_shock": 1,
+    "news_shock_literal_unfloored": 37,
+    "quiet_sessions": 141,
+    "on_strike": 5,
+    "within_4_ticks": 39,
+    "dropped_missing_fill_close": 0,
+    "events": 39,
+    "events_long": 16
+   }
+  },
+  "S1": {
+   "root": "ZN",
+   "grid": "quarter",
+   "weekdays": [
+    4
+   ],
+   "stats": {
+    "events": 74,
+    "span_years": 6.987,
+    "events_per_year": 10.5911,
+    "mean_gross_bp": 0.0695,
+    "mean_net_bp": 0.0151,
+    "sd_net_bp": 0.624,
+    "nw_lag": 5,
+    "nw_t_gross": 0.9961,
+    "nw_t_net": 0.2168,
+    "hit_rate_net": 0.473,
+    "gross_over_round_trip": 1.2782,
+    "usd_per_trade_net": 45.3586,
+    "largest_event_share_net": 2.156,
+    "best5_removed_mean_net_bp": -0.0777,
+    "best5_removed_nw_t_net": -1.3309,
+    "subperiods": {
+     "2010-12": {
+      "n": 12,
+      "mean_gross_bp": 0.0821,
+      "mean_net_bp": 0.0278,
+      "nw_t_net": 0.1442
+     },
+     "2013-15": {
+      "n": 35,
+      "mean_gross_bp": 0.0545,
+      "mean_net_bp": 0.0002,
+      "nw_t_net": 0.0021
+     },
+     "2016-18": {
+      "n": 27,
+      "mean_gross_bp": 0.0832,
+      "mean_net_bp": 0.0288,
+      "nw_t_net": 0.22
+     }
+    },
+    "validation_expected_n_4y": 42.3644,
+    "validation_mde_bp": 0.1917,
+    "daily_sessions": 342,
+    "daily_mean_net_bp": 0.0033,
+    "daily_nw_t_net": 0.2139
+   },
+   "rules": {
+    "net_t_ge_2": false,
+    "same_sign_2_of_3": true,
+    "subperiods_positive": 3,
+    "gross_ge_3x_round_trip": false,
+    "validation_mde_le_dev_mean": false,
+    "all_pass": false
+   },
+   "counts": {
+    "weekday_sessions": 357,
+    "excluded_early_close": 11,
+    "excluded_roll_day": 4,
+    "excluded_fomc_release": 0,
+    "dropped_no_gate_input_or_trigger_close": 0,
+    "eligible_sessions": 342,
+    "not_quiet_range": 200,
+    "news_shock": 1,
+    "news_shock_literal_unfloored": 37,
+    "quiet_sessions": 141,
+    "on_strike": 8,
+    "within_4_ticks": 74,
+    "dropped_missing_fill_close": 0,
+    "events": 74,
+    "events_long": 30
+   }
+  },
+  "S2": {
+   "root": "ZN",
+   "grid": "half",
+   "weekdays": [
+    1,
+    3
+   ],
+   "stats": {
+    "events": 98,
+    "span_years": 6.976,
+    "events_per_year": 14.0481,
+    "mean_gross_bp": -0.013,
+    "mean_net_bp": -0.0673,
+    "sd_net_bp": 0.615,
+    "nw_lag": 5,
+    "nw_t_gross": -0.2008,
+    "nw_t_net": -1.0415,
+    "hit_rate_net": 0.4082,
+    "gross_over_round_trip": -0.2388,
+    "usd_per_trade_net": -201.9481,
+    "largest_event_share_net": null,
+    "best5_removed_mean_net_bp": -0.1328,
+    "best5_removed_nw_t_net": -2.0485,
+    "subperiods": {
+     "2010-12": {
+      "n": 15,
+      "mean_gross_bp": -0.1868,
+      "mean_net_bp": -0.2411,
+      "nw_t_net": -4.8917
+     },
+     "2013-15": {
+      "n": 37,
+      "mean_gross_bp": -0.1628,
+      "mean_net_bp": -0.2171,
+      "nw_t_net": -1.8857
+     },
+     "2016-18": {
+      "n": 46,
+      "mean_gross_bp": 0.1642,
+      "mean_net_bp": 0.1099,
+      "nw_t_net": 1.5394
+     }
+    },
+    "validation_expected_n_4y": 56.1923,
+    "validation_mde_bp": 0.1641,
+    "daily_sessions": 692,
+    "daily_mean_net_bp": -0.0095,
+    "daily_nw_t_net": -0.9595
+   },
+   "rules": {
+    "net_t_ge_2": false,
+    "same_sign_2_of_3": false,
+    "subperiods_positive": 1,
+    "gross_ge_3x_round_trip": false,
+    "validation_mde_le_dev_mean": false,
+    "all_pass": false
+   },
+   "counts": {
+    "weekday_sessions": 720,
+    "excluded_early_close": 8,
+    "excluded_roll_day": 10,
+    "excluded_fomc_release": 10,
+    "dropped_no_gate_input_or_trigger_close": 0,
+    "eligible_sessions": 692,
+    "not_quiet_range": 343,
+    "news_shock": 2,
+    "news_shock_literal_unfloored": 100,
+    "quiet_sessions": 347,
+    "on_strike": 11,
+    "within_4_ticks": 98,
+    "dropped_missing_fill_close": 0,
+    "events": 98,
+    "events_long": 41
+   }
+  },
+  "verdict": "stops at L0"
+ }
+}
