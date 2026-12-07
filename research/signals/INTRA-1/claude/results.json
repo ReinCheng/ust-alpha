@@ -1,0 +1,1600 @@
+{
+ "study": "INTRA-1",
+ "agent": "claude",
+ "run_id": "claude-intra1-r1-20261207",
+ "run_utc": "2026-12-07T07:22:52+00:00",
+ "sample": "development extract data/studies/intra1, sessions 2010-06-07..2018-12-31",
+ "seen_note": "2016-2018 is the tuning window: it chose the model and is seen data, not evidence. Only holdout A (2019-2022) decides.",
+ "cost": "desk-v1 at USD 3k DV01 per order; shown only as multiples of the round trip (rt)",
+ "ic": {
+  "15": {
+   "M1_lambda=1": {
+    "2016": {
+     "ic": 0.01221,
+     "se": 0.01051,
+     "t": 1.161708,
+     "n": 17640,
+     "sessions": 245
+    },
+    "2017": {
+     "ic": 0.013874,
+     "se": 0.010343,
+     "t": 1.341382,
+     "n": 17640,
+     "sessions": 245
+    },
+    "2018": {
+     "ic": 0.02384,
+     "se": 0.010173,
+     "t": 2.343514,
+     "n": 17568,
+     "sessions": 244
+    },
+    "pooled": {
+     "ic": 0.016193,
+     "se": 0.006297,
+     "t": 2.571552,
+     "n": 52848,
+     "sessions": 734
+    }
+   },
+   "M1_lambda=10": {
+    "2016": {
+     "ic": 0.013075,
+     "se": 0.010616,
+     "t": 1.231609,
+     "n": 17640,
+     "sessions": 245
+    },
+    "2017": {
+     "ic": 0.021335,
+     "se": 0.009738,
+     "t": 2.191002,
+     "n": 17640,
+     "sessions": 245
+    },
+    "2018": {
+     "ic": 0.025165,
+     "se": 0.009996,
+     "t": 2.517396,
+     "n": 17568,
+     "sessions": 244
+    },
+    "pooled": {
+     "ic": 0.019303,
+     "se": 0.006029,
+     "t": 3.201932,
+     "n": 52848,
+     "sessions": 734
+    }
+   },
+   "M1_lambda=100": {
+    "2016": {
+     "ic": 0.014821,
+     "se": 0.010429,
+     "t": 1.421122,
+     "n": 17640,
+     "sessions": 245
+    },
+    "2017": {
+     "ic": 0.023901,
+     "se": 0.009514,
+     "t": 2.512256,
+     "n": 17640,
+     "sessions": 245
+    },
+    "2018": {
+     "ic": 0.026151,
+     "se": 0.010131,
+     "t": 2.581359,
+     "n": 17568,
+     "sessions": 244
+    },
+    "pooled": {
+     "ic": 0.01953,
+     "se": 0.006348,
+     "t": 3.076663,
+     "n": 52848,
+     "sessions": 734
+    }
+   },
+   "M1_lambda=1000": {
+    "2016": {
+     "ic": 0.015114,
+     "se": 0.01039,
+     "t": 1.454668,
+     "n": 17640,
+     "sessions": 245
+    },
+    "2017": {
+     "ic": 0.023999,
+     "se": 0.009538,
+     "t": 2.51611,
+     "n": 17640,
+     "sessions": 245
+    },
+    "2018": {
+     "ic": 0.026284,
+     "se": 0.010188,
+     "t": 2.579922,
+     "n": 17568,
+     "sessions": 244
+    },
+    "pooled": {
+     "ic": 0.009614,
+     "se": 0.007456,
+     "t": 1.289526,
+     "n": 52848,
+     "sessions": 734
+    }
+   },
+   "M1_lambda=10000": {
+    "2016": {
+     "ic": 0.015148,
+     "se": 0.010386,
+     "t": 1.45845,
+     "n": 17640,
+     "sessions": 245
+    },
+    "2017": {
+     "ic": 0.023997,
+     "se": 0.009542,
+     "t": 2.514804,
+     "n": 17640,
+     "sessions": 245
+    },
+    "2018": {
+     "ic": 0.026287,
+     "se": 0.010195,
+     "t": 2.578497,
+     "n": 17568,
+     "sessions": 244
+    },
+    "pooled": {
+     "ic": 0.008173,
+     "se": 0.007471,
+     "t": 1.094055,
+     "n": 52848,
+     "sessions": 734
+    }
+   },
+   "M2_iter=100": {
+    "2016": {
+     "ic": 0.023818,
+     "se": 0.010136,
+     "t": 2.349837,
+     "n": 17640,
+     "sessions": 245
+    },
+    "2017": {
+     "ic": 0.007132,
+     "se": 0.010694,
+     "t": 0.666939,
+     "n": 17640,
+     "sessions": 245
+    },
+    "2018": {
+     "ic": 0.019278,
+     "se": 0.0098,
+     "t": 1.967132,
+     "n": 17568,
+     "sessions": 244
+    },
+    "pooled": {
+     "ic": 0.017147,
+     "se": 0.006101,
+     "t": 2.810259,
+     "n": 52848,
+     "sessions": 734
+    }
+   },
+   "M2_iter=300": {
+    "2016": {
+     "ic": 0.023128,
+     "se": 0.009966,
+     "t": 2.320741,
+     "n": 17640,
+     "sessions": 245
+    },
+    "2017": {
+     "ic": 0.01078,
+     "se": 0.010584,
+     "t": 1.018517,
+     "n": 17640,
+     "sessions": 245
+    },
+    "2018": {
+     "ic": 0.026878,
+     "se": 0.010152,
+     "t": 2.647665,
+     "n": 17568,
+     "sessions": 244
+    },
+    "pooled": {
+     "ic": 0.020203,
+     "se": 0.006163,
+     "t": 3.27833,
+     "n": 52848,
+     "sessions": 734
+    }
+   },
+   "M2_iter=1000": {
+    "2016": {
+     "ic": 0.017364,
+     "se": 0.009615,
+     "t": 1.805853,
+     "n": 17640,
+     "sessions": 245
+    },
+    "2017": {
+     "ic": 0.014895,
+     "se": 0.011877,
+     "t": 1.254132,
+     "n": 17640,
+     "sessions": 245
+    },
+    "2018": {
+     "ic": 0.023799,
+     "se": 0.009755,
+     "t": 2.439595,
+     "n": 17568,
+     "sessions": 244
+    },
+    "pooled": {
+     "ic": 0.018891,
+     "se": 0.006163,
+     "t": 3.065232,
+     "n": 52848,
+     "sessions": 734
+    }
+   }
+  },
+  "30": {
+   "M1_lambda=1": {
+    "2016": {
+     "ic": 0.013622,
+     "se": 0.014225,
+     "t": 0.9576,
+     "n": 17640,
+     "sessions": 245
+    },
+    "2017": {
+     "ic": 0.002247,
+     "se": 0.013663,
+     "t": 0.164443,
+     "n": 17640,
+     "sessions": 245
+    },
+    "2018": {
+     "ic": 0.025945,
+     "se": 0.014417,
+     "t": 1.79959,
+     "n": 17568,
+     "sessions": 244
+    },
+    "pooled": {
+     "ic": 0.014077,
+     "se": 0.008316,
+     "t": 1.692774,
+     "n": 52848,
+     "sessions": 734
+    }
+   },
+   "M1_lambda=10": {
+    "2016": {
+     "ic": 0.013163,
+     "se": 0.013972,
+     "t": 0.942116,
+     "n": 17640,
+     "sessions": 245
+    },
+    "2017": {
+     "ic": 0.009464,
+     "se": 0.013061,
+     "t": 0.724616,
+     "n": 17640,
+     "sessions": 245
+    },
+    "2018": {
+     "ic": 0.020955,
+     "se": 0.014228,
+     "t": 1.472806,
+     "n": 17568,
+     "sessions": 244
+    },
+    "pooled": {
+     "ic": 0.014898,
+     "se": 0.008047,
+     "t": 1.851447,
+     "n": 52848,
+     "sessions": 734
+    }
+   },
+   "M1_lambda=100": {
+    "2016": {
+     "ic": 0.013055,
+     "se": 0.013711,
+     "t": 0.952213,
+     "n": 17640,
+     "sessions": 245
+    },
+    "2017": {
+     "ic": 0.013545,
+     "se": 0.012381,
+     "t": 1.094004,
+     "n": 17640,
+     "sessions": 245
+    },
+    "2018": {
+     "ic": 0.02021,
+     "se": 0.014056,
+     "t": 1.437814,
+     "n": 17568,
+     "sessions": 244
+    },
+    "pooled": {
+     "ic": 0.014411,
+     "se": 0.008623,
+     "t": 1.671172,
+     "n": 52848,
+     "sessions": 734
+    }
+   },
+   "M1_lambda=1000": {
+    "2016": {
+     "ic": 0.013029,
+     "se": 0.01366,
+     "t": 0.953812,
+     "n": 17640,
+     "sessions": 245
+    },
+    "2017": {
+     "ic": 0.014242,
+     "se": 0.012244,
+     "t": 1.163157,
+     "n": 17640,
+     "sessions": 245
+    },
+    "2018": {
+     "ic": 0.020201,
+     "se": 0.014042,
+     "t": 1.438619,
+     "n": 17568,
+     "sessions": 244
+    },
+    "pooled": {
+     "ic": 0.008816,
+     "se": 0.009835,
+     "t": 0.896371,
+     "n": 52848,
+     "sessions": 734
+    }
+   },
+   "M1_lambda=10000": {
+    "2016": {
+     "ic": 0.013033,
+     "se": 0.013654,
+     "t": 0.954462,
+     "n": 17640,
+     "sessions": 245
+    },
+    "2017": {
+     "ic": 0.014319,
+     "se": 0.012229,
+     "t": 1.170894,
+     "n": 17640,
+     "sessions": 245
+    },
+    "2018": {
+     "ic": 0.020201,
+     "se": 0.014039,
+     "t": 1.438905,
+     "n": 17568,
+     "sessions": 244
+    },
+    "pooled": {
+     "ic": 0.003117,
+     "se": 0.009788,
+     "t": 0.318494,
+     "n": 52848,
+     "sessions": 734
+    }
+   },
+   "M2_iter=100": {
+    "2016": {
+     "ic": 0.030051,
+     "se": 0.013912,
+     "t": 2.160054,
+     "n": 17640,
+     "sessions": 245
+    },
+    "2017": {
+     "ic": -0.004432,
+     "se": 0.014448,
+     "t": -0.306749,
+     "n": 17640,
+     "sessions": 245
+    },
+    "2018": {
+     "ic": 0.030882,
+     "se": 0.015623,
+     "t": 1.976629,
+     "n": 17568,
+     "sessions": 244
+    },
+    "pooled": {
+     "ic": 0.019895,
+     "se": 0.008621,
+     "t": 2.307636,
+     "n": 52848,
+     "sessions": 734
+    }
+   },
+   "M2_iter=300": {
+    "2016": {
+     "ic": 0.037472,
+     "se": 0.015389,
+     "t": 2.434998,
+     "n": 17640,
+     "sessions": 245
+    },
+    "2017": {
+     "ic": 0.007913,
+     "se": 0.014217,
+     "t": 0.556603,
+     "n": 17640,
+     "sessions": 245
+    },
+    "2018": {
+     "ic": 0.02469,
+     "se": 0.016108,
+     "t": 1.532812,
+     "n": 17568,
+     "sessions": 244
+    },
+    "pooled": {
+     "ic": 0.024319,
+     "se": 0.00894,
+     "t": 2.720201,
+     "n": 52848,
+     "sessions": 734
+    }
+   },
+   "M2_iter=1000": {
+    "2016": {
+     "ic": 0.022331,
+     "se": 0.015637,
+     "t": 1.428098,
+     "n": 17640,
+     "sessions": 245
+    },
+    "2017": {
+     "ic": 0.022678,
+     "se": 0.014574,
+     "t": 1.556063,
+     "n": 17640,
+     "sessions": 245
+    },
+    "2018": {
+     "ic": 0.020567,
+     "se": 0.016335,
+     "t": 1.259088,
+     "n": 17568,
+     "sessions": 244
+    },
+    "pooled": {
+     "ic": 0.02207,
+     "se": 0.009021,
+     "t": 2.446421,
+     "n": 52848,
+     "sessions": 734
+    }
+   }
+  }
+ },
+ "money_all_specs": {
+  "15": {
+   "M1_lambda=1": {
+    "trades_per_day": 2.495913,
+    "gross_per_trade_rt": 0.853929,
+    "net_per_trade_rt": -0.146071,
+    "daily_net_mean_bp": -0.019811,
+    "daily_net_nw_t": -0.521164
+   },
+   "M1_lambda=10": {
+    "trades_per_day": 2.715259,
+    "gross_per_trade_rt": 0.664835,
+    "net_per_trade_rt": -0.335165,
+    "daily_net_mean_bp": -0.049453,
+    "daily_net_nw_t": -1.121234
+   },
+   "M1_lambda=100": {
+    "trades_per_day": 2.882834,
+    "gross_per_trade_rt": 0.749616,
+    "net_per_trade_rt": -0.250384,
+    "daily_net_mean_bp": -0.039223,
+    "daily_net_nw_t": -0.928401
+   },
+   "M1_lambda=1000": {
+    "trades_per_day": 2.886921,
+    "gross_per_trade_rt": 0.759587,
+    "net_per_trade_rt": -0.240413,
+    "daily_net_mean_bp": -0.037715,
+    "daily_net_nw_t": -0.884708
+   },
+   "M1_lambda=10000": {
+    "trades_per_day": 2.896458,
+    "gross_per_trade_rt": 0.758653,
+    "net_per_trade_rt": -0.241347,
+    "daily_net_mean_bp": -0.037986,
+    "daily_net_nw_t": -0.889965
+   },
+   "M2_iter=100": {
+    "trades_per_day": 2.758856,
+    "gross_per_trade_rt": 0.775645,
+    "net_per_trade_rt": -0.224355,
+    "daily_net_mean_bp": -0.033634,
+    "daily_net_nw_t": -0.738779
+   },
+   "M2_iter=300": {
+    "trades_per_day": 2.935967,
+    "gross_per_trade_rt": 1.198712,
+    "net_per_trade_rt": 0.198712,
+    "daily_net_mean_bp": 0.031703,
+    "daily_net_nw_t": 0.735762
+   },
+   "M2_iter=1000": {
+    "trades_per_day": 3.158038,
+    "gross_per_trade_rt": 1.037657,
+    "net_per_trade_rt": 0.037657,
+    "daily_net_mean_bp": 0.006462,
+    "daily_net_nw_t": 0.132082
+   }
+  },
+  "30": {
+   "M1_lambda=1": {
+    "trades_per_day": 1.598093,
+    "gross_per_trade_rt": 0.955173,
+    "net_per_trade_rt": -0.044827,
+    "daily_net_mean_bp": -0.003893,
+    "daily_net_nw_t": -0.09334
+   },
+   "M1_lambda=10": {
+    "trades_per_day": 1.788828,
+    "gross_per_trade_rt": 0.533435,
+    "net_per_trade_rt": -0.466565,
+    "daily_net_mean_bp": -0.045352,
+    "daily_net_nw_t": -1.082008
+   },
+   "M1_lambda=100": {
+    "trades_per_day": 1.942779,
+    "gross_per_trade_rt": 0.447064,
+    "net_per_trade_rt": -0.552936,
+    "daily_net_mean_bp": -0.058374,
+    "daily_net_nw_t": -1.303449
+   },
+   "M1_lambda=1000": {
+    "trades_per_day": 1.955041,
+    "gross_per_trade_rt": 0.43523,
+    "net_per_trade_rt": -0.56477,
+    "daily_net_mean_bp": -0.059999,
+    "daily_net_nw_t": -1.379075
+   },
+   "M1_lambda=10000": {
+    "trades_per_day": 1.967302,
+    "gross_per_trade_rt": 0.468132,
+    "net_per_trade_rt": -0.531868,
+    "daily_net_mean_bp": -0.056858,
+    "daily_net_nw_t": -1.302803
+   },
+   "M2_iter=100": {
+    "trades_per_day": 1.912807,
+    "gross_per_trade_rt": 0.61548,
+    "net_per_trade_rt": -0.38452,
+    "daily_net_mean_bp": -0.039968,
+    "daily_net_nw_t": -0.87516
+   },
+   "M2_iter=300": {
+    "trades_per_day": 1.836512,
+    "gross_per_trade_rt": 0.66423,
+    "net_per_trade_rt": -0.33577,
+    "daily_net_mean_bp": -0.033508,
+    "daily_net_nw_t": -0.641698
+   },
+   "M2_iter=1000": {
+    "trades_per_day": 1.993188,
+    "gross_per_trade_rt": 1.225929,
+    "net_per_trade_rt": 0.225929,
+    "daily_net_mean_bp": 0.02447,
+    "daily_net_nw_t": 0.457738
+   }
+  }
+ },
+ "choice": {
+  "15": {
+   "label": "M2_iter=300",
+   "rule": "highest pooled 2016-2018 walk-forward OOS Spearman IC among M1 x 5 penalties and M2 x 3 iteration counts, per horizon (README section 2)"
+  },
+  "30": {
+   "label": "M2_iter=300",
+   "rule": "highest pooled 2016-2018 walk-forward OOS Spearman IC among M1 x 5 penalties and M2 x 3 iteration counts, per horizon (README section 2)"
+  }
+ },
+ "chosen": {
+  "15": {
+   "label": "M2_iter=300",
+   "ic": {
+    "2016": {
+     "ic": 0.023128,
+     "se": 0.009966,
+     "t": 2.320741,
+     "n": 17640,
+     "sessions": 245
+    },
+    "2017": {
+     "ic": 0.01078,
+     "se": 0.010584,
+     "t": 1.018517,
+     "n": 17640,
+     "sessions": 245
+    },
+    "2018": {
+     "ic": 0.026878,
+     "se": 0.010152,
+     "t": 2.647665,
+     "n": 17568,
+     "sessions": 244
+    },
+    "pooled": {
+     "ic": 0.020203,
+     "se": 0.006163,
+     "t": 3.27833,
+     "n": 52848,
+     "sessions": 734
+    }
+   },
+   "thresholds_by_year_bp": {
+    "2016": 0.090993,
+    "2017": 0.084467,
+    "2018": 0.074745
+   },
+   "forecast_sd_oos_bp": 0.046499,
+   "primary_rule": {
+    "trades": 2155,
+    "days": 734,
+    "trades_per_day": 2.935967,
+    "gross_per_trade_rt": 1.198712,
+    "net_per_trade_rt": 0.198712,
+    "gross_trade_nw_t": 4.067962,
+    "hit_rate_net": 0.462645,
+    "hit_rate_gross": 0.462645,
+    "long_share": 0.688631,
+    "daily_net_mean_bp": 0.031703,
+    "daily_net_usd_at_3k": 95.107851,
+    "daily_net_nw_t": 0.735762,
+    "daily_net_sd_bp": 1.332317,
+    "turnover_dv01_usd_per_day": 17615.803815,
+    "worst_day": {
+     "date": "2016-09-02",
+     "net_bp": -8.736604
+    },
+    "corr_daily_pnl_own_daily_return": 0.172628,
+    "by_hour": [
+     {
+      "hour_ny": 8,
+      "trades": 184,
+      "gross_per_trade_rt": 1.393174,
+      "net_sum_bp": 3.931174
+     },
+     {
+      "hour_ny": 9,
+      "trades": 319,
+      "gross_per_trade_rt": 1.953353,
+      "net_sum_bp": 16.525859
+     },
+     {
+      "hour_ny": 10,
+      "trades": 400,
+      "gross_per_trade_rt": 0.949328,
+      "net_sum_bp": -1.101407
+     },
+     {
+      "hour_ny": 11,
+      "trades": 349,
+      "gross_per_trade_rt": 1.224117,
+      "net_sum_bp": 4.250301
+     },
+     {
+      "hour_ny": 12,
+      "trades": 256,
+      "gross_per_trade_rt": 0.64025,
+      "net_sum_bp": -5.004502
+     },
+     {
+      "hour_ny": 13,
+      "trades": 439,
+      "gross_per_trade_rt": 0.693766,
+      "net_sum_bp": -7.305296
+     },
+     {
+      "hour_ny": 14,
+      "trades": 208,
+      "gross_per_trade_rt": 2.059355,
+      "net_sum_bp": 11.973593
+     }
+    ],
+    "by_year": [
+     {
+      "year": 2016,
+      "trades": 869,
+      "net_per_trade_rt": 1.08817,
+      "daily_net_mean_bp": 0.209735,
+      "daily_net_nw_t": 2.257053
+     },
+     {
+      "year": 2017,
+      "trades": 550,
+      "net_per_trade_rt": -0.880007,
+      "daily_net_mean_bp": -0.10735,
+      "daily_net_nw_t": -1.830281
+     },
+     {
+      "year": 2018,
+      "trades": 736,
+      "net_per_trade_rt": -0.045369,
+      "daily_net_mean_bp": -0.007436,
+      "daily_net_nw_t": -0.129535
+     }
+    ],
+    "concentration": {
+     "best_day_share_of_total_net": 0.410129,
+     "net_per_trade_rt_without_best_1pct": -0.379783
+    },
+    "one_bar_later": {
+     "gross_per_trade_rt": 0.834075,
+     "net_per_trade_rt": -0.165925
+    }
+   },
+   "secondary_rule_k3": {
+    "trades": 246,
+    "days": 734,
+    "trades_per_day": 0.33515,
+    "gross_per_trade_rt": 3.425952,
+    "net_per_trade_rt": 2.425952,
+    "gross_trade_nw_t": 2.375863,
+    "hit_rate_net": 0.565041,
+    "hit_rate_gross": 0.565041,
+    "long_share": 0.597561,
+    "daily_net_mean_bp": 0.044182,
+    "daily_net_usd_at_3k": 132.544613,
+    "daily_net_nw_t": 1.626389,
+    "daily_net_sd_bp": 0.681581,
+    "turnover_dv01_usd_per_day": 2010.899183,
+    "worst_day": {
+     "date": "2016-09-02",
+     "net_bp": -5.023878
+    },
+    "corr_daily_pnl_own_daily_return": 0.157516,
+    "by_hour": [
+     {
+      "hour_ny": 8,
+      "trades": 27,
+      "gross_per_trade_rt": 11.030095,
+      "net_sum_bp": 14.715954
+     },
+     {
+      "hour_ny": 9,
+      "trades": 40,
+      "gross_per_trade_rt": -0.93677,
+      "net_sum_bp": -4.209764
+     },
+     {
+      "hour_ny": 10,
+      "trades": 34,
+      "gross_per_trade_rt": -0.730073,
+      "net_sum_bp": -3.196414
+     },
+     {
+      "hour_ny": 11,
+      "trades": 35,
+      "gross_per_trade_rt": 1.159667,
+      "net_sum_bp": 0.303671
+     },
+     {
+      "hour_ny": 12,
+      "trades": 38,
+      "gross_per_trade_rt": 3.509865,
+      "net_sum_bp": 5.182671
+     },
+     {
+      "hour_ny": 13,
+      "trades": 42,
+      "gross_per_trade_rt": 1.388579,
+      "net_sum_bp": 0.886847
+     },
+     {
+      "hour_ny": 14,
+      "trades": 30,
+      "gross_per_trade_rt": 12.499376,
+      "net_sum_bp": 18.746283
+     }
+    ],
+    "by_year": [
+     {
+      "year": 2016,
+      "trades": 157,
+      "net_per_trade_rt": 1.774505,
+      "daily_net_mean_bp": 0.061792,
+      "daily_net_nw_t": 0.932154
+     },
+     {
+      "year": 2017,
+      "trades": 45,
+      "net_per_trade_rt": 4.004918,
+      "daily_net_mean_bp": 0.039972,
+      "daily_net_nw_t": 1.203671
+     },
+     {
+      "year": 2018,
+      "trades": 44,
+      "net_per_trade_rt": 3.135579,
+      "daily_net_mean_bp": 0.030726,
+      "daily_net_nw_t": 0.923937
+     }
+    ],
+    "concentration": {
+     "best_day_share_of_total_net": 0.184195,
+     "net_per_trade_rt_without_best_1pct": 1.502015
+    },
+    "one_bar_later": {
+     "gross_per_trade_rt": 2.497574,
+     "net_per_trade_rt": 1.497574
+    }
+   },
+   "deciles": [
+    {
+     "decile": 1,
+     "n": 5285,
+     "forecast_mean_bp": -0.073255,
+     "realised_mean_bp": -0.025808,
+     "realised_t": -2.819903
+    },
+    {
+     "decile": 2,
+     "n": 5285,
+     "forecast_mean_bp": -0.028594,
+     "realised_mean_bp": -0.012023,
+     "realised_t": -1.586122
+    },
+    {
+     "decile": 3,
+     "n": 5285,
+     "forecast_mean_bp": -0.013792,
+     "realised_mean_bp": -0.003187,
+     "realised_t": -0.423157
+    },
+    {
+     "decile": 4,
+     "n": 5284,
+     "forecast_mean_bp": -0.003466,
+     "realised_mean_bp": -0.004911,
+     "realised_t": -0.678422
+    },
+    {
+     "decile": 5,
+     "n": 5285,
+     "forecast_mean_bp": 0.005419,
+     "realised_mean_bp": 0.000347,
+     "realised_t": 0.048556
+    },
+    {
+     "decile": 6,
+     "n": 5285,
+     "forecast_mean_bp": 0.013991,
+     "realised_mean_bp": 0.009283,
+     "realised_t": 1.269002
+    },
+    {
+     "decile": 7,
+     "n": 5284,
+     "forecast_mean_bp": 0.023448,
+     "realised_mean_bp": 0.005893,
+     "realised_t": 0.780886
+    },
+    {
+     "decile": 8,
+     "n": 5285,
+     "forecast_mean_bp": 0.034948,
+     "realised_mean_bp": 0.010292,
+     "realised_t": 1.375625
+    },
+    {
+     "decile": 9,
+     "n": 5285,
+     "forecast_mean_bp": 0.052106,
+     "realised_mean_bp": 0.016527,
+     "realised_t": 2.016941
+    },
+    {
+     "decile": 10,
+     "n": 5285,
+     "forecast_mean_bp": 0.096522,
+     "realised_mean_bp": 0.027345,
+     "realised_t": 2.724506
+    }
+   ],
+   "permutation_importance_top15": [
+    {
+     "input": "to_auction",
+     "ic_drop": 0.002894
+    },
+    {
+     "input": "ret_ES_60m",
+     "ic_drop": 0.002534
+    },
+    {
+     "input": "since_auction",
+     "ic_drop": 0.002469
+    },
+    {
+     "input": "pos_day_range",
+     "ic_drop": 0.002247
+    },
+    {
+     "input": "ret_ZT_sprev15",
+     "ic_drop": 0.002047
+    },
+    {
+     "input": "ret_ZB_5m",
+     "ic_drop": 0.001652
+    },
+    {
+     "input": "resid_zn_60m",
+     "ic_drop": 0.001648
+    },
+    {
+     "input": "ret_ZB_60m",
+     "ic_drop": 0.001561
+    },
+    {
+     "input": "on_range_bp",
+     "ic_drop": 0.001552
+    },
+    {
+     "input": "ret_6E_s0820",
+     "ic_drop": 0.001343
+    },
+    {
+     "input": "dow",
+     "ic_drop": 0.001189
+    },
+    {
+     "input": "ret_ES_5m",
+     "ic_drop": 0.001049
+    },
+    {
+     "input": "ret_GC_s0820",
+     "ic_drop": 0.00092
+    },
+    {
+     "input": "since_bls",
+     "ic_drop": 0.000694
+    },
+    {
+     "input": "ret_ZT_5m",
+     "ic_drop": 0.000662
+    }
+   ],
+   "block_f": "not run: the ZN option inputs (zn_option_iv) are not in the development extract and the brief allows reading only that extract",
+   "train_sizes": {
+    "2016": 98424,
+    "2017": 116064,
+    "2018": 133704
+   },
+   "train_last_session": {
+    "2016": "2015-12-31",
+    "2017": "2016-12-30",
+    "2018": "2017-12-29"
+   }
+  },
+  "30": {
+   "label": "M2_iter=300",
+   "ic": {
+    "2016": {
+     "ic": 0.037472,
+     "se": 0.015389,
+     "t": 2.434998,
+     "n": 17640,
+     "sessions": 245
+    },
+    "2017": {
+     "ic": 0.007913,
+     "se": 0.014217,
+     "t": 0.556603,
+     "n": 17640,
+     "sessions": 245
+    },
+    "2018": {
+     "ic": 0.02469,
+     "se": 0.016108,
+     "t": 1.532812,
+     "n": 17568,
+     "sessions": 244
+    },
+    "pooled": {
+     "ic": 0.024319,
+     "se": 0.00894,
+     "t": 2.720201,
+     "n": 52848,
+     "sessions": 734
+    }
+   },
+   "thresholds_by_year_bp": {
+    "2016": 0.160334,
+    "2017": 0.14616,
+    "2018": 0.130332
+   },
+   "forecast_sd_oos_bp": 0.080999,
+   "primary_rule": {
+    "trades": 1348,
+    "days": 734,
+    "trades_per_day": 1.836512,
+    "gross_per_trade_rt": 0.66423,
+    "net_per_trade_rt": -0.33577,
+    "gross_trade_nw_t": 1.256484,
+    "hit_rate_net": 0.462166,
+    "hit_rate_gross": 0.462166,
+    "long_share": 0.645401,
+    "daily_net_mean_bp": -0.033508,
+    "daily_net_usd_at_3k": -100.525467,
+    "daily_net_nw_t": -0.641698,
+    "daily_net_sd_bp": 1.411243,
+    "turnover_dv01_usd_per_day": 11019.073569,
+    "worst_day": {
+     "date": "2016-09-02",
+     "net_bp": -10.11927
+    },
+    "corr_daily_pnl_own_daily_return": 0.121139,
+    "by_hour": [
+     {
+      "hour_ny": 8,
+      "trades": 94,
+      "gross_per_trade_rt": 0.261245,
+      "net_sum_bp": -3.77353
+     },
+     {
+      "hour_ny": 9,
+      "trades": 189,
+      "gross_per_trade_rt": 1.753282,
+      "net_sum_bp": 7.7364
+     },
+     {
+      "hour_ny": 10,
+      "trades": 190,
+      "gross_per_trade_rt": -0.014944,
+      "net_sum_bp": -10.478888
+     },
+     {
+      "hour_ny": 11,
+      "trades": 215,
+      "gross_per_trade_rt": -0.39875,
+      "net_sum_bp": -16.341738
+     },
+     {
+      "hour_ny": 12,
+      "trades": 227,
+      "gross_per_trade_rt": 1.276918,
+      "net_sum_bp": 3.415833
+     },
+     {
+      "hour_ny": 13,
+      "trades": 291,
+      "gross_per_trade_rt": 0.397072,
+      "net_sum_bp": -9.534064
+     },
+     {
+      "hour_ny": 14,
+      "trades": 142,
+      "gross_per_trade_rt": 1.567729,
+      "net_sum_bp": 4.380757
+     }
+    ],
+    "by_year": [
+     {
+      "year": 2016,
+      "trades": 631,
+      "net_per_trade_rt": 0.353078,
+      "daily_net_mean_bp": 0.049414,
+      "daily_net_nw_t": 0.43981
+     },
+     {
+      "year": 2017,
+      "trades": 285,
+      "net_per_trade_rt": 0.177594,
+      "daily_net_mean_bp": 0.011226,
+      "daily_net_nw_t": 0.138017
+     },
+     {
+      "year": 2018,
+      "trades": 432,
+      "net_per_trade_rt": -1.680611,
+      "daily_net_mean_bp": -0.161689,
+      "daily_net_nw_t": -2.369237
+     }
+    ],
+    "concentration": {
+     "best_day_share_of_total_net": -0.283487,
+     "net_per_trade_rt_without_best_1pct": -1.112955
+    },
+    "one_bar_later": {
+     "gross_per_trade_rt": 0.462544,
+     "net_per_trade_rt": -0.537456
+    }
+   },
+   "secondary_rule_k3": {
+    "trades": 1040,
+    "days": 734,
+    "trades_per_day": 1.416894,
+    "gross_per_trade_rt": 1.475568,
+    "net_per_trade_rt": 0.475568,
+    "gross_trade_nw_t": 2.412641,
+    "hit_rate_net": 0.473077,
+    "hit_rate_gross": 0.473077,
+    "long_share": 0.633654,
+    "daily_net_mean_bp": 0.036616,
+    "daily_net_usd_at_3k": 109.847588,
+    "daily_net_nw_t": 0.824315,
+    "daily_net_sd_bp": 1.248421,
+    "turnover_dv01_usd_per_day": 8501.362398,
+    "worst_day": {
+     "date": "2016-09-02",
+     "net_bp": -10.11927
+    },
+    "corr_daily_pnl_own_daily_return": 0.12462,
+    "by_hour": [
+     {
+      "hour_ny": 8,
+      "trades": 76,
+      "gross_per_trade_rt": 2.866337,
+      "net_sum_bp": 7.707674
+     },
+     {
+      "hour_ny": 9,
+      "trades": 143,
+      "gross_per_trade_rt": 1.648005,
+      "net_sum_bp": 5.035404
+     },
+     {
+      "hour_ny": 10,
+      "trades": 143,
+      "gross_per_trade_rt": -0.516164,
+      "net_sum_bp": -11.781535
+     },
+     {
+      "hour_ny": 11,
+      "trades": 169,
+      "gross_per_trade_rt": 0.70907,
+      "net_sum_bp": -2.671739
+     },
+     {
+      "hour_ny": 12,
+      "trades": 176,
+      "gross_per_trade_rt": 1.486669,
+      "net_sum_bp": 4.654423
+     },
+     {
+      "hour_ny": 13,
+      "trades": 226,
+      "gross_per_trade_rt": 1.281361,
+      "net_sum_bp": 3.455352
+     },
+     {
+      "hour_ny": 14,
+      "trades": 107,
+      "gross_per_trade_rt": 4.521694,
+      "net_sum_bp": 20.476465
+     }
+    ],
+    "by_year": [
+     {
+      "year": 2016,
+      "trades": 606,
+      "net_per_trade_rt": 0.521442,
+      "daily_net_mean_bp": 0.070086,
+      "daily_net_nw_t": 0.660251
+     },
+     {
+      "year": 2017,
+      "trades": 191,
+      "net_per_trade_rt": 2.1577,
+      "daily_net_mean_bp": 0.091407,
+      "daily_net_nw_t": 1.392212
+     },
+     {
+      "year": 2018,
+      "trades": 243,
+      "net_per_trade_rt": -0.961005,
+      "daily_net_mean_bp": -0.052007,
+      "daily_net_nw_t": -1.210141
+     }
+    ],
+    "concentration": {
+     "best_day_share_of_total_net": 0.259429,
+     "net_per_trade_rt_without_best_1pct": -0.348073
+    },
+    "one_bar_later": {
+     "gross_per_trade_rt": 1.038465,
+     "net_per_trade_rt": 0.038465
+    }
+   },
+   "deciles": [
+    {
+     "decile": 1,
+     "n": 5285,
+     "forecast_mean_bp": -0.134529,
+     "realised_mean_bp": -0.057233,
+     "realised_t": -4.700466
+    },
+    {
+     "decile": 2,
+     "n": 5285,
+     "forecast_mean_bp": -0.050708,
+     "realised_mean_bp": -0.013498,
+     "realised_t": -1.256321
+    },
+    {
+     "decile": 3,
+     "n": 5285,
+     "forecast_mean_bp": -0.024888,
+     "realised_mean_bp": 0.011608,
+     "realised_t": 1.156759
+    },
+    {
+     "decile": 4,
+     "n": 5284,
+     "forecast_mean_bp": -0.006313,
+     "realised_mean_bp": -0.000353,
+     "realised_t": -0.034981
+    },
+    {
+     "decile": 5,
+     "n": 5285,
+     "forecast_mean_bp": 0.009575,
+     "realised_mean_bp": -0.010492,
+     "realised_t": -1.024056
+    },
+    {
+     "decile": 6,
+     "n": 5285,
+     "forecast_mean_bp": 0.024882,
+     "realised_mean_bp": 0.015263,
+     "realised_t": 1.521955
+    },
+    {
+     "decile": 7,
+     "n": 5284,
+     "forecast_mean_bp": 0.041073,
+     "realised_mean_bp": 0.018125,
+     "realised_t": 1.79262
+    },
+    {
+     "decile": 8,
+     "n": 5285,
+     "forecast_mean_bp": 0.060656,
+     "realised_mean_bp": 0.006971,
+     "realised_t": 0.648836
+    },
+    {
+     "decile": 9,
+     "n": 5285,
+     "forecast_mean_bp": 0.089836,
+     "realised_mean_bp": 0.039058,
+     "realised_t": 3.519186
+    },
+    {
+     "decile": 10,
+     "n": 5285,
+     "forecast_mean_bp": 0.160383,
+     "realised_mean_bp": 0.037868,
+     "realised_t": 2.787912
+    }
+   ],
+   "permutation_importance_top15": [
+    {
+     "input": "to_auction",
+     "ic_drop": 0.003
+    },
+    {
+     "input": "ret_ES_s0820",
+     "ic_drop": 0.002305
+    },
+    {
+     "input": "ret_ZT_sprev15",
+     "ic_drop": 0.002249
+    },
+    {
+     "input": "vol30_rel",
+     "ic_drop": 0.002228
+    },
+    {
+     "input": "ret_ZB_5m",
+     "ic_drop": 0.001788
+    },
+    {
+     "input": "ret_ES_5m",
+     "ic_drop": 0.001609
+    },
+    {
+     "input": "since_auction",
+     "ic_drop": 0.001581
+    },
+    {
+     "input": "ret_ZF_sprev15",
+     "ic_drop": 0.001544
+    },
+    {
+     "input": "resid_zn_60m",
+     "ic_drop": 0.001307
+    },
+    {
+     "input": "since_bls",
+     "ic_drop": 0.001281
+    },
+    {
+     "input": "pos_day_range",
+     "ic_drop": 0.001229
+    },
+    {
+     "input": "ret_CL_60m",
+     "ic_drop": 0.001172
+    },
+    {
+     "input": "ret_ES_60m",
+     "ic_drop": 0.001063
+    },
+    {
+     "input": "ret_ZT_s0820",
+     "ic_drop": 0.001056
+    },
+    {
+     "input": "to_fomc",
+     "ic_drop": 0.001046
+    }
+   ],
+   "block_f": "not run: the ZN option inputs (zn_option_iv) are not in the development extract and the brief allows reading only that extract",
+   "train_sizes": {
+    "2016": 98424,
+    "2017": 116064,
+    "2018": 133704
+   },
+   "train_last_session": {
+    "2016": "2015-12-31",
+    "2017": "2016-12-30",
+    "2018": "2017-12-29"
+   }
+  }
+ },
+ "ic_diag_year_demeaned": {
+  "15": {
+   "M1_lambda=1": 0.016015,
+   "M1_lambda=10": 0.018899,
+   "M1_lambda=100": 0.020631,
+   "M1_lambda=1000": 0.02085,
+   "M1_lambda=10000": 0.02087,
+   "M2_iter=100": 0.017007,
+   "M2_iter=300": 0.020256,
+   "M2_iter=1000": 0.018406
+  },
+  "30": {
+   "M1_lambda=1": 0.013783,
+   "M1_lambda=10": 0.014637,
+   "M1_lambda=100": 0.015354,
+   "M1_lambda=1000": 0.015511,
+   "M1_lambda=10000": 0.01553,
+   "M2_iter=100": 0.019597,
+   "M2_iter=300": 0.02424,
+   "M2_iter=1000": 0.021423
+  }
+ },
+ "matrix_hash": {
+  "15": {
+   "2016": {
+    "float32": "c3c8c602d0157887caa4efbf4725b157d818570d880f97c0a852371b8f5a1ac9",
+    "round5": "f1e3d7301f569fa5425ddded3fd2e49ffa9ad318716846b19e775cb9e09e6d68"
+   },
+   "2017": {
+    "float32": "7b8da33ca209d03296edba9c12a3cab20336084e6fd0bb16d76c877b2f11e48d",
+    "round5": "f712bde41bba489db7ce88e6cf0f1688ab94034228a3d95b0bbf7777103eebcd"
+   },
+   "2018": {
+    "float32": "2e0d86a1c26bd8711ff8df682deec524047960db727e3a469738f3980400bdc5",
+    "round5": "173845215e06dbe9e42c46a005de4f1c923f8d10a1ad3ec8d61e3ced3226e1e8"
+   }
+  },
+  "30": {
+   "2016": {
+    "float32": "e91808375441c71a028699e2b3c7f2ab36805ba606bea8810463f71b5d7ae428",
+    "round5": "d8e6408ac72367f26dad1d557aec6234ef3acec534db5f113753542b5d8a0ecc"
+   },
+   "2017": {
+    "float32": "917012f2b1186eecc6aa4cea3797449dcf1dbf76dd4748e1ef1154fa0f40af45",
+    "round5": "2dc467ff207d74d3427ef799d709f569a41688f6181998b6ada96c1bdf4511a0"
+   },
+   "2018": {
+    "float32": "13d9cbe62653296a33268ae52681d81101530ad101ee7039f83f10c253559b07",
+    "round5": "04edac69027a5cfbe0177daa761f18919784f78255371344ff37e26a20cc40be"
+   }
+  }
+ },
+ "replication": {
+  "ZF": {
+   "15": {
+    "label": "M2_iter=300",
+    "ic": {
+     "2016": {
+      "ic": 0.036198,
+      "se": 0.010416,
+      "t": 3.475157,
+      "n": 17640,
+      "sessions": 245
+     },
+     "2017": {
+      "ic": 0.002541,
+      "se": 0.0101,
+      "t": 0.251566,
+      "n": 17640,
+      "sessions": 245
+     },
+     "2018": {
+      "ic": 0.028162,
+      "se": 0.010384,
+      "t": 2.712168,
+      "n": 17568,
+      "sessions": 244
+     },
+     "pooled": {
+      "ic": 0.02419,
+      "se": 0.006291,
+      "t": 3.845063,
+      "n": 52848,
+      "sessions": 734
+     }
+    },
+    "primary_rule": {
+     "trades_per_day": 2.668937,
+     "gross_per_trade_rt": 1.114164,
+     "net_per_trade_rt": 0.114164,
+     "daily_net_mean_bp": 0.012084,
+     "daily_net_nw_t": 0.30439,
+     "hit_rate_net": 0.470648
+    }
+   },
+   "30": {
+    "label": "M2_iter=300",
+    "ic": {
+     "2016": {
+      "ic": 0.04424,
+      "se": 0.015092,
+      "t": 2.931439,
+      "n": 17640,
+      "sessions": 245
+     },
+     "2017": {
+      "ic": 0.010678,
+      "se": 0.013838,
+      "t": 0.771652,
+      "n": 17640,
+      "sessions": 245
+     },
+     "2018": {
+      "ic": 0.039338,
+      "se": 0.01395,
+      "t": 2.820047,
+      "n": 17568,
+      "sessions": 244
+     },
+     "pooled": {
+      "ic": 0.033447,
+      "se": 0.008532,
+      "t": 3.920155,
+      "n": 52848,
+      "sessions": 734
+     }
+    },
+    "primary_rule": {
+     "trades_per_day": 1.720708,
+     "gross_per_trade_rt": 1.599351,
+     "net_per_trade_rt": 0.599351,
+     "daily_net_mean_bp": 0.040902,
+     "daily_net_nw_t": 0.944633,
+     "hit_rate_net": 0.474268
+    }
+   }
+  },
+  "ZB": {
+   "15": {
+    "label": "M2_iter=300",
+    "ic": {
+     "2016": {
+      "ic": 0.007065,
+      "se": 0.011687,
+      "t": 0.604568,
+      "n": 17712,
+      "sessions": 246
+     },
+     "2017": {
+      "ic": -0.010516,
+      "se": 0.009793,
+      "t": -1.073754,
+      "n": 17496,
+      "sessions": 243
+     },
+     "2018": {
+      "ic": 0.020723,
+      "se": 0.009639,
+      "t": 2.149866,
+      "n": 17424,
+      "sessions": 242
+     },
+     "pooled": {
+      "ic": 0.005975,
+      "se": 0.006284,
+      "t": 0.950913,
+      "n": 52632,
+      "sessions": 731
+     }
+    },
+    "primary_rule": {
+     "trades_per_day": 3.316005,
+     "gross_per_trade_rt": 0.278026,
+     "net_per_trade_rt": -0.721974,
+     "daily_net_mean_bp": -0.070529,
+     "daily_net_nw_t": -1.78211,
+     "hit_rate_net": 0.44967
+    }
+   },
+   "30": {
+    "label": "M2_iter=300",
+    "ic": {
+     "2016": {
+      "ic": 0.007748,
+      "se": 0.01566,
+      "t": 0.494792,
+      "n": 17712,
+      "sessions": 246
+     },
+     "2017": {
+      "ic": -0.020003,
+      "se": 0.015846,
+      "t": -1.262355,
+      "n": 17496,
+      "sessions": 243
+     },
+     "2018": {
+      "ic": 0.027895,
+      "se": 0.015364,
+      "t": 1.81566,
+      "n": 17424,
+      "sessions": 242
+     },
+     "pooled": {
+      "ic": 0.004347,
+      "se": 0.009133,
+      "t": 0.475954,
+      "n": 52632,
+      "sessions": 731
+     }
+    },
+    "primary_rule": {
+     "trades_per_day": 2.101231,
+     "gross_per_trade_rt": 0.680032,
+     "net_per_trade_rt": -0.319968,
+     "daily_net_mean_bp": -0.019807,
+     "daily_net_nw_t": -0.45618,
+     "hit_rate_net": 0.465495
+    }
+   }
+  }
+ },
+ "elapsed_s": 154
+}

@@ -1,5 +1,5 @@
 ---
-source_sha: c9e422816f797e2ad10fb5b1e3ea2ebd2e8d5d53
+source_sha: 7d85f3b5a87a515f45d1b86ded9bc1137d762efb
 ---
 
 # 快速筛查和技术分析扫描
@@ -43,7 +43,7 @@ source_sha: c9e422816f797e2ad10fb5b1e3ea2ebd2e8d5d53
 
 来回成本约 0.06 基点，要过“三倍”规则需要扣成本前约 0.16 基点。几乎所有类别、周期、合约都在 +/-0.05 以内。
 
-第二波测试 45 条业内交易员有固定参数、第一波没覆盖的做法（Crabel 窄幅日后的开盘区间、Raschke 和 Connors、Larry Williams、Taylor、市场轮廓日型、从 08:30 数据发布锚定的 VWAP、伦敦时段区间、Camarilla 水平、一篇已发表的债券期货日内动量规则），由 Grok 从网上和 X 上找来（`research/lit/technical_analysis/grok/wave2.md`）。12 月 7 日已预注册，两套独立实现正在筛查。
+第二波测试 45 条业内交易员有固定参数、第一波没覆盖的做法（Crabel 窄幅日后的开盘区间、Raschke 和 Connors、Larry Williams、Taylor、市场轮廓日型、从 08:30 数据发布锚定的 VWAP、伦敦时段区间、Camarilla 水平、一篇已发表的债券期货日内动量规则），由 Grok 从网上和 X 上找来（`research/lit/technical_analysis/grok/wave2.md`）。12 月 7 日预注册，由两套独立实现筛查。**所有合约上都没有一条通过。**用止损单入场的规则，止损时要多付约一个 tick 的滑点，相当于三到四个往返成本；用市价单入场的规则（包括那篇已发表的债券日内动量规则）扣成本前也只赚约零。有一条规则（三天重叠后突破第一小时区间）在其中一套实现里看起来 t 有 9：复查发现止损价可能落在入场价的盈利一侧，于是按比市价更好的价格立刻成交；正确实现后它在 ZN 上每笔亏 0.21 bp。两波合计测试了 2,650 个设置。
 
 ## 结论
 

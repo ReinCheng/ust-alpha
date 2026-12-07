@@ -72,8 +72,14 @@ Wave 2 tests 45 setups that practitioners describe with fixed parameters and tha
 cover (Crabel's opening range after narrow-range days, Raschke and Connors, Larry Williams, Taylor,
 Market Profile day types, anchored VWAP from the 08:30 release, the London range, Camarilla
 levels, and a published bond-futures intraday momentum rule), found by Grok on the web and on X
-(`research/lit/technical_analysis/grok/wave2.md`). It was pre-registered on 7 December and is
-being screened by two independent implementations.
+(`research/lit/technical_analysis/grok/wave2.md`). It was pre-registered on 7 December and
+screened by two independent implementations. **Nothing passes on any contract.** Rules that enter
+with stop orders lose about one tick of slippage on the stop, three to four times the round trip;
+rules that enter at market, including the published bond intraday momentum rule, earn about zero
+before costs. One rule (a three-day overlap, then the first-hour break) looked like t 9 in one
+build: the review found the stop could sit on the winning side of the entry and fill at a price
+better than the market; built correctly it loses 0.21 bp a trade on ZN. Together the two waves
+tested 2,650 settings.
 
 ## What the screens say
 
