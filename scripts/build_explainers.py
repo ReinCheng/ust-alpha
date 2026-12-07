@@ -374,6 +374,9 @@ def zq1() -> Path:
     """Fed funds futures premium: each trade over time, and the zero-lower-bound split."""
     tr = pd.read_csv(SIG / "ZQ-1/claude/trades_h1.csv")
     tr["m"] = pd.to_datetime(tr["contract_month"])
+    # The study charged a quarter tick; the six-month contract trades in half ticks (0.005), so one
+    # tick costs 0.25 bp of rate more (Fable review 2026-12-05, ZQ-1 item 1).
+    tr["net_bp"] = tr["net_bp"] - 100 * (0.005 - 0.0025)
     fig, (a, b) = plt.subplots(1, 2, figsize=(11, 4.2), gridspec_kw={"width_ratios": [1.3, 1]})
     a.bar(
         tr["m"],
@@ -400,32 +403,38 @@ def zq1() -> Path:
     b.set_title("When it pays: not reliably (the split reverses)")
     return finish(fig, "ZQ-1", "ZQ-1 · Buying 6-month fed funds futures to earn a risk premium",
                   "The rule is always long the contract six months ahead, held to settlement. Each bar "
-                  "on the left is one trade. Right: net of one tick plus USD 2.50.")  # fmt: skip
+                  "on the left is one trade. Right: net of one half tick (0.005) plus USD 2.50.")  # fmt: skip
 
 
 # --------------------------------------------------------------------------- REF-1
 
 
 def ref1() -> Path:
-    """Pre-refunding gain: month-end overlap and the split."""
-    res = json.loads((SIG / "REF-1/claude/results.json").read_text())
-    sp = res["h1_month_end_split"]
+    """Pre-refunding gain: month-end overlap and the split (34-event studies, the result of record).
+
+    Reads Codex's ``month_end_split`` (Codex, Grok and Antigravity agree to the third decimal);
+    Claude's study drops five quiet sessions and has 29 development events (Fable review
+    2026-12-05, REF-1 item 1).
+    """
+    res = json.loads((SIG / "REF-1/codex/results.json").read_text())
+    sp = res["month_end_split"]
+    win = ("development", "validation")
     fig, (a, b) = plt.subplots(1, 2, figsize=(11, 4.2), gridspec_kw={"width_ratios": [1, 1]})
-    n_me = [sp["development"]["month_end"]["n_events"], sp["validation"]["month_end"]["n_events"]]
-    n_ot = [sp["development"]["other"]["n_events"], sp["validation"]["other"]["n_events"]]
+    n_me = [sp[w]["in_eom1_window"]["n_events"] for w in win]
+    n_ot = [sp[w]["outside_eom1_window"]["n_events"] for w in win]
     window_bars(a, ["Development\n2010-18", "Validation\n2019-22"],
                 {"trade day is a month-end day": n_me, "other days": n_ot},
                 {"trade day is a month-end day": LINE, "other days": "#b9c3bd"}, "number of events", fmt="{:.0f}")  # fmt: skip
-    a.set_title("What drives it: the day before the release is usually month end")
+    a.set_title("Where it falls: the day before the release is usually month end")
     window_bars(b, ["Development\n2010-18", "Validation\n2019-22"], {
-        "month-end days": [sp["development"]["month_end"]["mean_bp"], sp["validation"]["month_end"]["mean_bp"]],
-        "other days": [sp["development"]["other"]["mean_bp"], sp["validation"]["other"]["mean_bp"]],
+        "month-end days": [sp[w]["in_eom1_window"]["desk"]["mean_bp"] for w in win],
+        "other days": [sp[w]["outside_eom1_window"]["desk"]["mean_bp"] for w in win],
     }, {"month-end days": LONG, "other days": "#b9c3bd"}, "mean net per event, bp of yield")  # fmt: skip
-    b.set_title("When it pays: only on month-end days (it is EOM-1)")
+    b.set_title("When it paid: month-end pre-refunding days, until 2018")
     return finish(fig, "REF-1", "REF-1 · Long the bond the day before refunding estimates",
-                  "Claude's study (29 development and 16 validation events), desk cost at USD 3k DV01. "
-                  "The other studies find 26 of 34 development events on month-end days. Without month "
-                  "end there is nothing to trade.")  # fmt: skip
+                  "34 development and 16 validation events (Codex, Grok and Antigravity agree), desk "
+                  "cost at USD 3k DV01. In 2010-18 the pre-refunding day earned more than other "
+                  "month-end days; after 2018 the gain is gone.")  # fmt: skip
 
 
 # --------------------------------------------------------------------------- SEAS-1

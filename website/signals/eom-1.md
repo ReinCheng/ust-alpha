@@ -125,15 +125,17 @@ of one tick plus USD 2.50. Price basis points a month; Newey-West t in parenthes
 Round 1 under the literal rule gave identical numbers from three researchers (99 months, +16.01,
 t 3.70: the literal rule could not price 19 months); after the review
 fixed the contract rule for first-notice months, round 2 gave identical numbers again (+17.352,
-t 4.175, 103 months). The gain lands on the second-to-last and last trading day (Figure 1); the
-days around them are noise. Whether any of it is given back is unsettled: Claude's study finds
-nothing over the first three days of the next month (−0.6 gross), while Codex and Grok find about
-−9 to −10 price bps (t −1.5 to −1.8).
+t 4.175, 103 months). The gain lands mainly on E−2 (+9.1, t 2.6) and on E (+4.8, t 2.1) (Figure 1);
+E−1 is weaker (+4.9, t 1.6 in development, −1.6 in validation). About half of the gain is given back
+over the first three sessions of the next month, not significantly: −9.06 price bps gross (t −1.48,
+102 months) in development and −5.71 (t −0.58) in validation, as Codex, Grok (−9.73) and Antigravity
+(−8.52) report. Claude's study first showed no give-back (−0.6), because its contract rule dropped
+the 30 roll months from this diagnostic (corrected 2026-12-06 after the Fable review).
 
 <figure markdown>
 ![Mean ZN return by trading day around month end](../figures/eom-1/claude/profile_eom1.png)
 <figcaption><b>Figure 1.</b> Mean ZN return by trading day around month end, development window.
-The bid sits on the last two trading days.</figcaption>
+The bid sits mainly on E−2 (the third-to-last trading day) and on E, the last day.</figcaption>
 </figure>
 
 <figure markdown>
@@ -218,14 +220,14 @@ comes before the close window).
 
 | # | Kill criterion | Outcome |
 |---|---|---|
-| 1 | Development net ≤ 0 or t < 2 | does not fire: +17.35, t 4.17 |
+| 1 | Development net ≤ 0 or t &lt; 2 | does not fire: +17.35, t 4.17 |
 | 2 | Validation net ≤ 0 | does not fire: +15.85 |
 | 3 | Other days earn at least half with t ≥ 2 | does not fire: +1.0, t 0.3 |
 | 4 | Holdout: net ≤ 0 reject; t ≥ 1 validated; else watch | **+5.94, t 0.88: watch** |
 
 ## 6 Conclusion
 
-The month-end duration bid is real, specific to the last two trading days, and cheap to trade: the
+The month-end duration bid is real, specific to the last days of the month, and cheap to trade: the
 round-trip cost is under a tenth of the development effect, and a replay of recent months against
 the displayed bid and offer at 15:00 found exactly the one-tick spread the cost model assumes.
 That replay also lost −9.7 price bps a month over the 11 months from December 2025, a reminder
@@ -234,9 +236,23 @@ holdout the point estimate is about a third of development (+5.94), with a 95% i
 −7 to +19 that rejects neither zero nor the development mean. Its holdout t fell below our bar, so
 the signal is on *watch*. The verdict is locked to the pre-registered cost; at the desk's cost the
 holdout t is 1.07, above the bar of 1, but that later re-pricing does not upgrade it, and the ZF
-refinement does not decide the status. EOM-1 is measured every month and serves as a conditioner for
-intraday books in the last days of the month. Monthly trades cannot
-reach the desk's daily target alone; its value is as one diversifying sleeve.
+refinement does not decide the status. EOM-1 is reported every month and serves as a conditioner
+for intraday books in the last days of the month. Monthly trades cannot reach the desk's daily
+target alone; its value is as one diversifying sleeve.
+
+**After the Fable review (2026-12-05, KEEP).** An independent re-run reproduced every number. Pooled
+over all 196 months the rule earns +14.0 price bps a month (t 4.0), and the gap between month-end
+days and other days was as wide in the holdout (+18.2) as in development (+17.8), so the holdout
+does not show the effect has gone; a fair working range is +6 to +14 price bps a month, an annual
+Sharpe of about 0.4-1.0. Three consequences. (1) Monthly tracking is not a test: with about 50 price
+bps of monthly noise, a year of months gives an expected t of 0.4-1.0, so 2027 will not move the
+status. (2) A retirement rule now exists: at each December review the sleeve is retired if its
+trailing 60-month mean net is at or below zero (it has not been below +8.6 since 2015). (3) The
+planned forward test of a 16:00 exit (EOM-2) is dropped: the 15:00-versus-16:00 difference is worth
+1-2 price bps a month against 6-13 of noise; the 16:00 exit is reported beside the 15:00 one,
+never deciding. One holdout month (November 2025) was scored on the wrong dates because the
+holdout calendar was built from bar counts and a CME outage removed 2025-11-28; the result of record
+stands (the holdout t would reach 1.0 only if the correct window earned about 40 price bps more).
 
 ## Contributions and reproducibility
 

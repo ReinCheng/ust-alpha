@@ -44,3 +44,10 @@ displayed bid and offer at 15:00 (bbo-1s, available from 2025-11-30) for the mon
 
 52 holdout months; a per-month standard deviation of about 40 price bps on ZN gives a standard
 error near 5.5 pbps, so a true +16 would show t ≈ 2.9 and a true +8 (half the effect) t ≈ 1.5.
+
+Note 2026-12-06 (Fable review 2026-12-05, error 2; result of record unchanged): the holdout script
+kept a session only if it had more than 300 one-minute bars on its own date. The CME outage of
+2025-11-28 failed that count, so the November 2025 month was scored with E = 2025-11-26 and entry
+2025-11-21 instead of E = 2025-11-28 and entry 2025-11-24. The correct month was not computed
+(holdout rows are not re-read). The review's bound: the holdout t reaches 1.00 only if the correct
+window earned about 40 price bps more than the mis-dated one. See `FINAL.md`, Fable review section.

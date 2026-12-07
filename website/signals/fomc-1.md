@@ -127,7 +127,7 @@ no effect, the combined false-positive probability is roughly 1.3% for *validate
 *watch*.
 
 **Worked example.** 21 March 2018 (Jerome Powell's first meeting as Chair, a rate hike), contract
-ZNM8: entry 120.375000 at the last trade before 15:00 on 19 March; exit 120.515625 before 15:00
+ZNM8: entry at the last trade before 15:00 on 19 March; exit at the last trade before 15:00
 on 22 March; gross return $+11.68$ price bps; cost (one tick plus USD 2.50) $1.51$ price bps; net
 $+10.18$ price bps ($+1.6$ bp of yield). This equals the development median, though individual
 meetings range from −173 to +237 price bps.

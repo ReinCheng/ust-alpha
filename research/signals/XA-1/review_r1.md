@@ -17,9 +17,10 @@ The audit reproduces the headlines under both codes and strictly causal executio
 a day in development, t ≤ −5.87; −0.37 to −0.38 in validation): verdict stands.
 
 ## 2. What we learned
-- The lead-lag is real before costs: equity futures do lead ZN at five minutes (gross t 5.5), but the
-  edge per trade (+0.026 bp) is about half the desk round trip, and it weakened in 2019-2022
-  (gross t 1.4).
+- The rule is positive before costs at five minutes (gross t 5.5), but the edge per trade (+0.026 bp)
+  is about half the desk round trip, and it weakened in 2019-2022 (gross t 1.4). Correction
+  2026-12-06 (Fable review): this is ZN's own reversal, not an equity lead; the leader-only rule
+  earns nothing before costs (see `FINAL.md`, What we learned, 1).
 - The development cells that clear zero are large gaps with 15-minute holds led by the yen, gold
   or the euro, not ES (Grok). The best, 6J → ZF, L 15, h 15, |z| ≥ 2.5, has development t 1.1-1.3 and
   negative validation; Holm p 1.0 and deflated Sharpe 0.0 over the family.

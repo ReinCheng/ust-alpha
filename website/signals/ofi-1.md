@@ -24,13 +24,14 @@ We test whether recent order flow predicts the next minutes of CME Treasury futu
 pre-registered rule, trading in the direction of five-minute ZN order-flow imbalance, loses in every
 observed year (2010-2022 and the 2025-2026 calibration year): flow is already in the price by the end of the minute, and the next minutes
 revert slightly, so the rule pays the cost on 28 trades a day (−1.88 bp of yield a day, t −41). In a
-bounded second round, three of four independent researchers arrived at related versions of one alternative:
+bounded second round, three researchers replicated one alternative that one of them had selected from a large development search:
 fade *strip-wide* flow extremes, when the average standardised flow across the five liquid
 contracts is extreme, in ZF for ten minutes. It earns +0.056 bp a day in 2010-2018 (t 4.01), +0.013 in 2019-2022, and, on a
 holdout no researcher saw (January 2023 to July 2025), +0.031 bp a day (+USD 93 a day at USD 3k
 DV01, t 0.84; approximate 95% interval −0.041 to +0.103). Under the one-tick stress it loses in every
-window, and a one-minute entry delay turns the holdout to zero. We
-classify the fade as *watch*: a small, fragile sleeve worth combining, not a strategy.
+window, and a one-minute entry delay turns the holdout to zero; the frozen rule lost in the latest
+year (2025-12 to 2026-11). The registered verdict is *watch*; after the Fable review (2026-12-05) its
+use is *none*: it is not counted as a sleeve.
 </div>
 
 <p class="keywords"><b>Keywords:</b> order-flow imbalance, Treasury futures, liquidity provision,
@@ -47,7 +48,7 @@ reversal, pre-registration, holdout. <b>JEL:</b> G12, G14.</p>
 - **What drives it.** When buyers or sellers rush all five Treasury futures at once, the price overshoots and partly comes back.
 - **Long:** ZF for 10 minutes after a strip-wide selling rush (score S of -3 or below).
 - **Short:** ZF for 10 minutes after a strip-wide buying rush (S of +3 or above).
-- **Verdict.** Watch: positive on unseen data but fragile; a one-minute delay or a full tick of cost removes it.
+- **Verdict.** Watch (the frozen rule's recorded outcome), use none since 2026-12-06: positive on unseen data but fragile; a one-minute delay or a full tick of cost removes it, and after development it has earned about zero.
 
 </div>
 
@@ -125,22 +126,30 @@ of the hold (right). The holdout was not available to the researchers.</figcapti
 
 ## 5 Robustness
 
-Holdout by year: 2023 +0.001, 2024 +0.076, 2025 +0.006 bp a day. The largest day, 2 August 2024 (the
-yen carry unwind), is 42% of the total; without it the mean is +0.018. The one-tick
+Holdout by year: 2023 +0.001, 2024 +0.076, 2025 +0.006 bp a day. The largest day, 2 August 2024 (a
+payrolls release day; first described here as the yen carry unwind, corrected 2026-12-06), is 42% of the total; without it the mean is +0.018. The one-tick
 stress loses in every window, and a one-minute delay turns the holdout to zero (in development
 and validation the delayed rule stays positive, +0.029 and +0.021). In the calibration
-year the same rule on true aggressor flow earned +0.006 bp a day (t 0.12). The kill criteria fixed
+year (2025-12 to 2026-11) the same rule on true aggressor flow earned +0.006 bp a day (t 0.12), and
+the frozen rule on tick-rule flow, the version scored on the holdout, lost about −0.088 bp a day
+(−USD 264 a day). The largest validation day, 13 July 2022, is a CPI release day and 86% of the
+validation total. Triggers whose flow window contains an 08:30, 10:00 or 13:01 minute are about
+11-12% of trades but 28% of development net and 58% of validation net. The kill criteria fixed
 before the run map a positive holdout with $t < 1.5$ to *watch*.
 
 ## 6 Conclusion
 
 Minute-level order flow in Treasury futures does not continue; by the time a minute closes the
 flow is in the price. What remains is a small reversal after rare, market-wide flow extremes,
-found in related forms by three researchers and positive on unseen data, but too thin to survive a
+selected from a large development search, positive on unseen data, but too thin to survive a
 one-minute delay or a full tick of cost, and statistically indistinguishable from zero on the
-holdout. Two uses remain hypotheses to test: a weakly correlated sleeve in a combined book (COMBO-1),
-executed close to the signal, and a trigger for passive liquidity provision. The true-flow version (OFI-1F) is being tested forward on
-December 2026 to February 2027 data.
+holdout. Pooled over everything after development (1,892 sessions) the frozen rule earned +0.006 bp
+a day (about USD 17, t 0.31). The gross reversal (0.06-0.12 bp a trade) is smaller than one ZF tick:
+it is a premium for providing liquidity, which a taker cannot harvest; at most a desk can use it to
+time its own passive orders. The Fable review (2026-12-05, PASS) therefore set its use to *none*;
+whether to keep it in the COMBO-1 forward books is left to COMBO-1's own review. The true-flow
+version (OFI-1F) is scored once on December 2026 to February 2027 data, as promised; with about 30
+trades it cannot change this conclusion.
 
 ## Contributions and reproducibility
 

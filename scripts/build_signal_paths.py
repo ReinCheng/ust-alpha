@@ -489,17 +489,28 @@ def ref1() -> tuple[pd.DataFrame, float]:
 
     D = the last trading day before the refunding estimates (D+1); the rule is long from 15:00 on
     D-1 to 15:00 on D. One contract per event (the one traded at entry); yield bp, 0 at D-1.
+
+    The trading calendar is every session with bars in its first and last hour, and the release
+    day need not be one: the 34 development events of Codex, Grok and Antigravity (the result of
+    record). Claude's study filter (at least 1,200 ZN bars, release day a session) drops five
+    quiet sessions and gives 29 (Fable review 2026-12-05, REF-1 item 1).
     """
     st = load_study("REF-1")
     window = development("ref1")
-    days = st.trading_days()
+    s = st.ref1.sessions()
+    ok = s["has_first_hour"] & s["has_last_hour"]
+    days = sorted(pd.to_datetime(s.loc[ok, "session_date"]).dt.date)
     cal = pd.read_csv(REPO / "configs" / "calendars" / "treasury_refunding.csv")
     tra = [
         t
         for t in sorted(pd.to_datetime(cal["estimates_date"]).dt.date)
         if window[0] <= t <= window[1]
     ]
-    events = st.event_days(days, tra)
+    events = []
+    for t in tra:
+        before = [d for d in days if d < t]
+        if len(before) >= 2:
+            events.append((before[-2], before[-1], t))
     st.IIDS["ZB"] = st.iids("ZB", days)
     px = st.Prices("ZB", days)
     pos = {d: i for i, d in enumerate(days)}
@@ -541,7 +552,7 @@ def zq1() -> tuple[pd.DataFrame, None]:
     """ZQ-1 H1: net bp of rate per trade, all development trades and split by the entry regime.
 
     The rule buys ZQ six months ahead at every month end and holds it to settlement (Claude's
-    study functions, one tick + fees). Buckets: 0 all trades; 1 entered at the zero lower bound
+    study functions, one half tick of 0.005 + fees). Buckets: 0 all trades; 1 entered at the zero lower bound
     (front-month implied rate below 0.25%, known at entry, the study's split); 2 entered above it.
     Holds overlap (six a month), so the plain 95% intervals are too narrow.
     """
@@ -554,6 +565,9 @@ def zq1() -> tuple[pd.DataFrame, None]:
     f1 = st.trades(ent, realized, 1).set_index("entry_month")["f_pct"]
     x["zlb"] = x["entry_month"].map(f1) < 0.25
     x = x[x["window"] == "development"]
+    # The study charged the extract's lifetime tick (0.0025); the six-month contract trades in half
+    # ticks (0.005), so one tick costs 0.25 bp of rate more (Fable review 2026-12-05, ZQ-1 item 1).
+    x["net_bp"] = x["net_bp"] - 100 * (0.005 - 0.0025)
     cols = {0: x["net_bp"], 1: x.loc[x["zlb"], "net_bp"], 2: x.loc[~x["zlb"], "net_bp"]}
     frame = pd.DataFrame({k: v.reset_index(drop=True) for k, v in cols.items()})
     return aggregate(frame), None

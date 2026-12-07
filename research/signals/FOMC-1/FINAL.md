@@ -81,7 +81,8 @@ Re-priced at the desk's realized execution cost (parameters private). Results by
 
 ## What we learned
 
-- The FOMC-window drift exists in futures, after costs, outside the papers' samples, and not on
+- The FOMC-window drift exists in futures, after costs, largely after the papers' samples (BIS WP 1252
+  runs to August 2023 and the 2026 Pan-Peng draft to December 2025; reworded 2026-12-06), and not on
   other days; it is the Fed's easing turns that pay, which a long-only rule cannot know in advance.
 - `validated` here means: it passed the pre-registered bar on data nobody had seen, by a small
   margin. It is a candidate for a small paper-trading position and a natural conditioner (be long
@@ -95,8 +96,40 @@ Re-priced at the desk's realized execution cost (parameters private). Results by
   month-end split, the MDP2 split, the payroll/CPI filter.
 - **Claude**: pre-registration, extract, event-time calendar, the H-F3 momentum placebo, review,
   holdout.
-- **Gemini**: pending (quota); will run and check the study in one pass.
+- **Gemini (Antigravity)**: ran after the holdout (`gemini/`); reproduces both primaries.
 
 Correction 2026-12-05 (results audit, finding M8): the commit hashes above were replaced with
 the matching commits (same message and time) in the current history, after the 2026-12 history
 rewrite: a9bc22d → cfd2dbf, 89eade9 → e8c8517, c8f6143 → 9eb5efd.
+
+## Fable review (2026-12-05): KEEP H1 as a small premium sleeve; PASS on H2
+
+`research/audit/fable_review_2026-12-05/FOMC-1.md` reproduced H1 three ways (byte-identical re-run,
+an independent re-computation, the holdout arithmetic) and confirms both verdicts. What it changes
+(applied 2026-12-06):
+
+- **Planning numbers use the pooled estimate, not the holdout.** Over all 131 meetings 2010-06..2026-10
+  H1 earned +12.86 price bps a meeting after costs (plain t 2.10, Newey-West t 1.75): about USD 170-195
+  a day at seven or eight meetings a year on USD 3k DV01 and an annual Sharpe of 0.4-0.5, not the
+  holdout's USD 320 and 0.73. From 2012 on the mean is +5.74 (t 0.95): the evidence is thinner than
+  `validated` reads. `validated` keeps its frozen meaning (the gate was passed).
+- **Forward data cannot decide it**: seven meetings a year give a standard error of about 26.5 price
+  bps against an expected +12.9; about 120 meetings are needed for t = 2. The 2027 result should move
+  the status neither up nor down. Keep the sleeve exactly as frozen in COMBO-1, at a small risk weight.
+- **Shadow lines** (reported, never deciding), to be declared before the December 2026 meeting: exit
+  at 15:00 on T; the merged ZT-trend refinement; meetings under the new communication format (from
+  June 2026).
+- H2 is closed for good.
+
+## Calendar correction (2026-12-06)
+
+Two rows of the public FOMC calendars were wrong against the Federal Reserve's own pages and press
+releases, and are corrected: `configs/calendars/fomc_dates.csv` dated the statement of the
+2020-03-15 (Sunday) emergency meeting 2020-03-23 (the date of the separate 2020-03-23 notation-vote
+statement; the parser read the next block's release date), and now carries both 2020-03-15 and
+2020-03-23; `configs/calendars/fomc_events.csv` dated the statement of the October 2019 unscheduled
+action (conference call of 2019-10-04, statement released 2019-10-11 at 11:00) on 2019-10-04, now
+2019-10-11. Both are unscheduled statements, so no H1, H2, holdout or desk-view number changes
+(H1 trades scheduled meetings only). The one figure that can move is the validation placebo
+(other-days three-day holds, 711 windows, −3.46 gross), whose blackout uses every statement in
+`fomc_events.csv`; it decides nothing (kill 3 is judged on development). Not recomputed.

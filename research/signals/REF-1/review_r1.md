@@ -19,6 +19,12 @@ The development gain of the published effect (Wang and Zhao 2025) in our sample 
 duration bid (EOM-1), because in 2010-2018 most refunding-estimate Mondays fell in the first days of
 February, May, August and November, so D was the last trading day of the previous month.
 
+Correction 2026-12-06 (Fable review, item 3): both statements above are wrong. D was the last
+trading day of the previous month for 13 of the 34 development events, not most; and the
+pre-refunding day earned about 2.8 bp more than other month-end days of the same position (t 3.2)
+in development and nothing extra in 2019-2022. The rejection stands on kill 2 (the gain did not
+persist), not on the month-end explanation. See `FINAL.md`.
+
 ## 2. Decision on round 2
 
 No round 2. The owner's rule is to push each signal until nothing more can be drawn out; here the

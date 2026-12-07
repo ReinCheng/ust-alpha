@@ -1,9 +1,12 @@
 # GK-112 · Final aggregation (Claude, 2026-11-30)
 
 **Decision: GK-112 (fade the first minute after 08:30 releases) is rejected.**
-**GK-112C (ride the first minute) is not taken to the holdout; status `watch`.** (Note 2026-12-05,
-results audit m11: GK-112C is an exploratory follow-up that never passed a registered gate; its
-`watch` is an exploratory label, not a verdict under a pre-registered rule.)
+**GK-112C (ride the first minute) is rejected (exploratory follow-up; no registered gate passed, no
+holdout).** Corrected 2026-12-06 from `watch` after the Fable review
+(`research/audit/fable_review_2026-12-05/GK-112.md`, PASS on both): all four ride proposals fail the
+family's only registered development gate (`README.md`, mean net ≤ 0 or NW t < 2.5 rejects), two on
+sign; DESK-1 found no cell passing Holm at the desk's cost (`research/signals/DESK-1/SUMMARY.md`).
+(Earlier note 2026-12-05, results audit m11: the `watch` was an exploratory label, not a verdict.)
 The holdout (2024-01-01..2025-07-31) remains untouched.
 
 ## How we got here
@@ -47,16 +50,27 @@ about 1-3 bps over the next 1-3 minutes and then stops.
 | Claude | (UB, 3 min, \|z1\| >= 2 best) | 36 | +0.22 / 0.50 | not tradable |
 | Gemini | DV01 basket ZF ZN ZB UB, 30 min, \|mean z\| >= 2 | 48 | +0.47 / 1.43 (DSR 0.21) | best, still weak |
 
-Gross continuation is real (e.g. ZN 3-minute gross +1.7 bps continuous, UB +3.0), but one tick plus
-USD 2.50 round trip (1.4 bps on ZN) consumes it. The strongest design (Gemini's basket) reaches
+Gross continuation was there in development (e.g. ZN 3-minute gross +1.7 bps continuous, UB +3.0),
+but one tick plus USD 2.50 round trip (1.4 bps on ZN) consumes it. Correction 2026-12-06 (Fable
+review, item 2): the gross edge is a 2010-2015 result, not a current fact. ZN, \|z\| ≥ 1, 08:31
+entry, 3-minute hold, gross per trade: +0.24 bp of yield in 2010-06..2015-11 (t 1.95), +0.12 in
+2015-11..2019 (t 1.27), −0.03 in 2020-2023 (t −0.19); the basket's validation gross is 2022 alone
+(`gemini/REPORT.md`, by period; `gemini/results.json`, `round2_continuation.proposal.by_year`). The strongest design (Gemini's basket) reaches
 t = 1.43 after choosing among 48 variants; validation (already seen) is +0.53 gross. **Not taken to
 the holdout:** it would use the only clean sample on a candidate below the 2.5 bar we set for
 development, with ~25 holdout trades (no power).
 
-**Watch conditions** (what would reopen GK-112C): an execution model that does not cross the full
-spread (passive entry, queue data from `mbo`), or a consensus-surprise filter (actual minus forecast)
-that concentrates the trade on genuine surprises. Both need data we do not have free today; the
-accumulating `mbo` archive is the first route.
+**Former watch conditions, withdrawn 2026-12-06.** This section named two routes to reopen GK-112C:
+passive entry from order-book data, or a consensus-surprise filter. The Fable review found both
+unsound: a resting order on a momentum signal fills mainly when the signal is wrong (the missed fills
+are the winners), and the first-minute move already is the market's reading of the surprise; the
+consensus data are not held. It also tested the one version nobody had (the catalogue's original
+idea: enter 5 seconds after the release, low-volume jumps continue more): the catalogue's own kill
+fires (bottom minus top volume quartile −0.02, t −0.08, in development; −0.77, t −1.40, in
+validation). The only clean 08:30 sample (2024-01..2025-07, 08:25-09:05 on release mornings) stays
+unread and is kept for a future 08:30 question that brings new information. Lesson kept for the
+textbook: in the 30 minutes after an 08:30 release the first-minute move says nothing about
+direction, so neither fade it nor chase it.
 
 ## What each researcher contributed
 

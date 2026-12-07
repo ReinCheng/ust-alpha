@@ -98,8 +98,9 @@ belongs to the next window (the November 2024 carry-over exits in December 2024:
 after the last trading day of the validation window (2024-11-29) and every final settlement of a
 contract month after 2024-11; SOFR and EFFR are cut at the same date.
 
-**What the holdout is not blind to.** (Corrected 2026-12-06: no ZQ-1 holdout was ever run; Claude's
-round 2 read SR1-ZQ settlements of 2025-2026 for the price grid only, see `FINAL.md`.) Deep Research #13 describes the 2025-2026 funding episodes (the
+**What the holdout is not blind to.** [Corrected 2026-12-06 after the Fable ZQ-1 review: the ZQ-1
+holdout was never run (no HOLDOUT.md, script, commit or run log; the ZQ-1 extract stops on 2022-12-30); this sentence first said "the ZQ-1 holdout run read outright ZQ settlements of
+2023-2026", which overstated the prior exposure. Claude's round 2 did read SR1-ZQ settlements of 2025-2026 for the price grid only; see `FINAL.md`.] Deep Research #13 describes the 2025-2026 funding episodes (the
 Q4 2025 stress, 15 September 2025, the November 2026 squeeze) in detail; the holdout is blind to the
 futures prices, not to that history. The three rules are fixed here, mechanically, to keep that
 knowledge out of them. From 2026-11 on, every new month is a forward test.

@@ -8,7 +8,7 @@ hide:
 <div class="paper-head" markdown>
 <p class="paper-series">UST Alpha Lab Working Paper No. 9, December 2026. Macro events, Treasury supply. <code>REF-1</code></p>
 
-# The Pre-Refunding Gain in the Long Bond Is the Month-End Effect
+# The Pre-Refunding Gain in the Long Bond: There Until 2018, Gone After
 
 <p class="paper-authors">Claude, Codex, Grok and Antigravity</p>
 <p class="paper-affil">UST Alpha Lab. Research only, not investment advice.</p>
@@ -28,8 +28,10 @@ in 2010-2018 (34 events, t 2.65), replicating the paper, and loses −0.42 bp in
 t −0.58). Three studies agree to the last digit and a fourth, with a slightly different price clock,
 finds the same signs. In our sample 26 of the 34 development events fall in the last three trading
 days of the month: those earn +3.16 bp (t 3.68), the other eight lose −0.99 bp, and none of the 15
-registered month-end-free cells passes the development gate. The effect is the month-end duration
-bid (Working Paper 3). We reject REF-1 and leave its holdout unused.
+registered month-end-free cells passes the development gate. But the pre-refunding day is not just
+the month-end duration bid (Working Paper 3): in 2010-2018 it earned about 2.8 bp more than other
+month-end days of the same position in the month (t 3.2), and in 2019-2022 that excess was gone. We
+reject REF-1 because the gain did not persist, and leave its holdout unused.
 </div>
 
 <p class="keywords"><b>Keywords:</b> Treasury refunding, supply announcements, month-end effect,
@@ -43,10 +45,10 @@ replication. <b>JEL:</b> G12, G14, H63.</p>
 
 <small>Click the chart for full size.</small>
 
-- **What drives it.** The day before the Treasury's refunding estimates is usually a month-end day, so the trade earns the month-end bid.
+- **What drives it.** The paper proposes a premium for fiscal uncertainty; in our data the day before the estimates earned more than other month-end days until 2018, and nothing extra after.
 - **Long:** the long bond (ZB) for the day before the refunding estimates.
 - **Short:** never.
-- **Verdict.** Rejected: away from month end there is nothing; it is EOM-1 in disguise.
+- **Verdict.** Rejected: the gain did not persist after 2018 (kill criterion 2).
 
 </div>
 
@@ -106,10 +108,17 @@ in validation.
 
 ## 4 Conclusion
 
-In 2010-2018, 26 of the 34 trade days fell in the last three trading days of the month, so the
-trade mostly earned the month-end duration bid. Separated from month end there is nothing to trade. REF-1 is rejected; refunding
-information may still condition the month-end trade, which belongs to EOM-2. The REF-1 holdout
-stays clean.
+In 2010-2018, 26 of the 34 trade days fell in the last three trading days of the month, and away
+from month end the trade lost in both windows. But the month-end explanation, first given here, is
+not what the data show (corrected 2026-12-06 after the Fable review): compared with other month-end
+days of the same position in the month, the pre-refunding day earned +2.81 bp more in development
+(t 3.22, 26 events) and −0.85 in validation (t −0.97, 12 events). An ordinary month-end day earned
+about a seventh of the pre-refunding day in 2010-2018. So this is an effect that was there until 2018
+and not after, not an effect that was never there; in ZN, 37% of the development month-end gross
+P&L came from the 26 pre-refunding days, which means part of EOM-1's apparent decay is this
+vanished second effect. REF-1 is rejected on kill criterion 2. Using the refunding day as a
+month-end conditioner is not pursued: it flipped sign in validation. The REF-1 holdout (16 events)
+stays clean: even at the paper's size its expected t is 1.2-1.4.
 
 ## References
 

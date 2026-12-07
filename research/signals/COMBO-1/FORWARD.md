@@ -55,3 +55,25 @@ studied during 2027 do not enter this book; a new sleeve means a new combination
    3k.
 2. The gate, the power line and the stop rules are written as frozen rules rather than proposals.
 3. Code is pinned at `ba5c1dd`, the commit that contains both the cap-book and the sized replay.
+
+## 6. Open points after the Fable reviews (2026-12-06; for Claude, nothing re-run)
+
+Written by the organising pass; no COMBO-1 number was recomputed and no frozen input changed.
+
+1. **ONI-1** was rejected by its holdout (2026-12-06, `research/signals/ONI-1/holdout_report.md`).
+   It was never a sleeve of either book (section 1 lists FOMC-1, EOM-1, OFI-1b), so nothing is
+   dropped; it must not be added.
+2. **OFI-1b** keeps its recorded verdict `watch` but its use is now `none` (Fable OFI-1 review, PASS;
+   `research/signals/OFI-1/decision.json`): after development the frozen rule earned +0.006 bp a day
+   (t 0.31, 1,892 sessions) and lost in 2025-12..2026-11. The review leaves the book decision to
+   COMBO-1's own review: the window opens 2027-01-04, so OFI-1b can still be removed, or both books
+   reported with and without it, without restarting anything. Book B sizes it at 10.7k DV01 from the
+   selected development gross. **Decision needed before 2027-01-04.**
+3. **FOMC-1** expectations should use the pooled estimate (+12.86 price bps a meeting, about USD
+   170-195 a day, Sharpe 0.4-0.5; FOMC-1 `FINAL.md`), not the holdout's USD 320 and 0.73. Book B
+   holds it at ZN 20.5k, the cost-table maximum; the Fable review asks that size be set by risk, not
+   by the cost table.
+4. **EOM-1** stays as frozen (ZN, E-3 to E, 15:00). A retirement rule now exists (EOM-1 `FINAL.md`:
+   retire at a December review if the trailing 60-month mean net is ≤ 0); the 16:00 exit is reported
+   beside, never deciding; tracking must use the exchange holiday calendar, not bar counts.
+5. **GK-112C** (rejected 2026-12-06) is not a candidate sleeve.

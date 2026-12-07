@@ -206,8 +206,9 @@ move T−1 → T+1.
   2020 and 2022 statements paid. Those weeks overlap PFD-1's first one or two hold sessions; the
   meeting-move sign and the 20-session hold were not computed. TSM-1's holdout (2023-2026) was never
   run. TSM-1 is also negative prior evidence on front-end momentum in 2010-2018.
-- **ZQ-1** (holdout run). It read outright ZQ settlements 2023-2026, the priced versus realized
-  policy path. No Treasury future was read.
+- **ZQ-1** (holdout not run; corrected 2026-12-06 after the Fable ZQ-1 review, this line first said
+  "holdout run ... read outright ZQ settlements 2023-2026"). ZQ-1 read ZQ settlements to 2022-12-30
+  only; its holdout was never run (no HOLDOUT.md, script, commit or run log; the ZQ-1 extract stops on 2022-12-30). No Treasury future was read.
 - **HLW-1** (rejected) read ZT, ZF and ZN marks to 2022 for a 6-month reversal of short-rate moves.
   CARRY-1, FLY-1, CYCLE-1, POL-1 and SUP-1 read the same marks to 2022 for other signals; none
   conditioned on FOMC meetings.

@@ -11,7 +11,7 @@ point (fix or rebut) in `<item>__response.md`. Status lives in `STATUS.md`.
 | AUC-1 | 4 studies agree; holdout of AUC-1b | FINAL: watch (AUC-1b rejected) | referee the paper (Codex) |
 | EOM-1 | 4 studies, round 2 by 3, holdout | FINAL: watch | referee the paper (Grok) |
 | FOMC-1 | 3 studies (Antigravity missing), holdout | FINAL: H1 validated, H2 rejected | Antigravity replication; referee (Codex) |
-| ZQ-1 | 3 studies (Antigravity missing), holdout | FINAL: rejected | Antigravity replication; referee (Antigravity) |
+| ZQ-1 | 4 studies (Antigravity filed 2026-12-02); holdout never run (corrected 2026-12-06, Fable review) | FINAL: rejected | Antigravity replication; referee (Antigravity) |
 | SEAS-1 | 3 studies (Antigravity missing), holdout | FINAL: rejected | Antigravity replication; referee (Antigravity) |
 | CRV-1 | 4 studies, round 2 by 4, audit of V18 | FINAL: rejected | add round-2 results to FINAL; referee (Antigravity) |
 | OFI-1 | 4 studies, round 2 by 4, blind replication | holdout plan committed | one holdout run; FINAL; paper; referee (Codex) |

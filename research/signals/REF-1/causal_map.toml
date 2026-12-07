@@ -27,34 +27,34 @@ evidence = "+2.18 bp an event, t 2.65, 34 events in 2010–2018, as Wang and Zha
 evidence_zh = "2010–2018 年 34 次，每次 +2.18 基点，t 值 2.65，与 Wang 和 Zhao（2025）一致"
 
 [[link]]
-verb = "splits by month end"
-verb_zh = "按是否月末拆开"
+verb = "vs month end"
+verb_zh = "比月末"
 basis = "data"
 
 [[stage]]
-title = "Only month-end events earn"
-title_zh = "只有月末的那几次赚钱"
-evidence = "26 of 34 fall in the last three trading days of the month"
-evidence_zh = "34 次中有 26 次落在月末最后三个交易日"
+title = "Beat other month ends"
+title_zh = "公布前一天多赚一截"
+evidence = "+2.81 bp more than other month-end days of the same position, t 3.22, 2010–2018"
+evidence_zh = "2010–2018 年比同位置的其他月末日多 +2.81 基点，t 值 3.22"
 
 [stage.chart]
-labels = ["Month\nend", "Other\ndays"]
-labels_zh = ["月末", "其他日子"]
-values = [3.16, -0.99]
+labels = ["Dev", "Val"]
+labels_zh = ["开发", "验证"]
+values = [2.81, -0.85]
 decimals = 2
-unit = "bp of yield an event, 2010–2018"
-unit_zh = "每次收益率基点，2010–2018"
+unit = "excess, bp of yield"
+unit_zh = "超额，收益率基点"
 
 [[link]]
-verb = "points to"
-verb_zh = "指向"
+verb = "did not persist"
+verb_zh = "没有延续"
 basis = "data"
 
 [[stage]]
-title = "It is the month-end bid (EOM-1)"
-title_zh = "其实是月末买盘（EOM-1）"
-evidence = "None of the 15 month-end-free cells passes the development gate"
-evidence_zh = "去掉月末的 15 个组合，没有一个通过开发期门槛"
+title = "Gone after 2018"
+title_zh = "2018 年后消失"
+evidence = "The excess is −0.85 bp (t −0.97) in 2019–2022"
+evidence_zh = "2019–2022 年超额为 −0.85 基点，t 值 −0.97"
 
 [[link]]
 verb = "fails"
@@ -108,8 +108,8 @@ x_tick_labels_zh = ["D−4", "D−3", "D−2", "D−1", "D", "D+1", "D+2"]
 reference = -1
 sample = "Development 2010–2018: mean of {n} events, 95% band; gross, before costs"
 sample_zh = "开发期 2010–2018：{n} 次事件的平均，阴影为 95% 区间；未扣成本"
-driver = "mostly the month-end bid (EOM-1)"
-driver_zh = "主要是月末买盘（EOM-1）"
+driver = "the pre-refunding day itself, until 2018"
+driver_zh = "公布前一天本身，只到 2018 年"
 driver_at = [-1, 0]
 
 [[path.window]]

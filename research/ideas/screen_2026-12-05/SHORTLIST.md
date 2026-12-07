@@ -48,6 +48,10 @@ CX-051 and GM-264. These are scored as `open`, with a low independence score.
 | not_testable | 577 | 307 paid data (cash, repo, CTD, swaps, Bloomberg); 67 non-US markets; 52 tools; 48 fund profiles; 17 data that start after 2019; 86 rules or descriptive facts with no testable return claim |
 | open | 49 | 24 mechanism families |
 
+Note 2026-12-06: since this screen, AUC-1 (2026-12-05), GK-112C (Fable review), ONI-1 (holdout) were
+rejected and OFI-1b's use set to none, so the 51 rows "covered by passing or watch signals" are now
+covered by rejected or closed ones, except EOM-1's 3.
+
 By book (open in brackets):
 
 | book | rows | studied | proposed | covered | spent | not_testable | open |

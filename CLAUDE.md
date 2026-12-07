@@ -39,13 +39,17 @@ starts). Model floors and flags: `.claude/skills/ai-fleet/SKILL.md`.
 - Research order and why: `research/signals/QUEUE.md`. Status of every signal: `research/signals/registry.toml`.
 - The owner's target: an annual Sharpe of 2-3 earning about USD 3k a day. Since 2026-12-04 research
   may use more than USD 3k DV01 of risk (verdicts still judged at 3k per order; PROCESS.md section 3).
-- Where things stand (2026-12-02): synthesis `research/CONCLUSIONS.md` and the website Findings page;
-  peer review `research/peer_review/` (PLAN, STATUS, referee reports, responses). Verdicts: FOMC-1 H1
-  validated (thin); EOM-1, OFI-1b, GK-112C watch; AUC-1 (2026-12-05 audit), GK-112, ZQ-1, SEAS-1, CRV-1, REF-1, XA-1,
-  SEAS-2 rejected. Working papers 1-11, each refereed and revised (WP10-11 referees still to assign).
-  Baskets are judged with every leg at USD 3k DV01 per order. Survivors combine to about
-  USD 600 a day at Sharpe about 1.1: breadth is the route (next: STIR-1 funding basis, Gemini Deep
-  Research #12 and #13).
+- Where things stand (2026-12-06, after the Fable reviews): synthesis `research/CONCLUSIONS.md` and
+  the website Findings page; peer review `research/peer_review/` (PLAN, STATUS, referee reports,
+  responses). Alive: FOMC-1 H1 validated (thin); EOM-1, EQS-1 (forward ledger) and OPS-1 (round 2
+  and buyback holdout pending) watch. EMR-1 pre-registered 2026-12-06. OFI-1b closed (verdict watch,
+  use none); GK-112C rejected 2026-12-06; ONI-1 rejected by its holdout 2026-12-06; everything else
+  (AUC-1, GK-112, ZQ-1, SEAS-1, CRV-1, REF-1, XA-1, SEAS-2, fast-track studies) rejected or closed.
+  Working papers 1-11, each refereed and revised (WP10-11 referees still to assign). Baskets are
+  judged with every leg at USD 3k DV01 per order. The old "sum of sleeves" (about USD 550-600 a day
+  at Sharpe about 1.0-1.1) is withdrawn; on full samples FOMC-1 gives about USD 170-195 a day at
+  Sharpe 0.4-0.5. COMBO-1 not re-run: decide OFI-1b before its forward test starts 2027-01-04
+  (`research/signals/COMBO-1/FORWARD.md` section 6). Breadth is the route.
 - 2026-12-03: VOL-1 (option skew) H1 rejected by three studies (Grok and Antigravity queued);
   CARRY-1 (2s10s carry) pre-registered, first study rejects, Codex study running; COMBO-1 panel
   part 1 done (survivors uncorrelated), part 2 adds OFI-1b; Gemini DR#16 on combining weak signals
@@ -59,6 +63,12 @@ starts). Model floors and flags: `.claude/skills/ai-fleet/SKILL.md`.
   `scripts/build_causal_maps.py`). Idea screen of the 931-row catalogue:
   `research/ideas/screen_2026-12-05/`. In study: OPS-1 (Claude passes L1), AUC-2, ONI-1 (L2),
   ANN-1 (L2), TAIL-1 and PRE-1 (Claude rejects, Codex pending).
+- 2026-12-06: Fable 5.2 reviews of every studied signal (`research/audit/fable_review_2026-12-05/`,
+  README index) applied: EOM-1 retirement rule (trailing 60-month mean net <= 0 at a December
+  review) and EOM-2 dropped; GK-112C rejected; ZQ-1 half-tick cost (0.005) and no holdout was ever
+  run; REF-1 reason is kill 2 (gain gone after 2018), figure uses 34 events; XA-1 gross edge is ZN's
+  own reversal; FOMC calendar fixed (2020-03-15 emergency meeting, 2019-10-11 statement;
+  `scripts/fetch_calendars.py` still mis-parses notation-vote blocks).
 - Studies between pre-registration and FINAL are listed in `research/signals/in_study.toml` (shown
   on Home and Papers as "Studies in progress", with Chinese fields); move a study to
   `registry.toml` when its FINAL and page are written. Home page is styled as a paper's first page

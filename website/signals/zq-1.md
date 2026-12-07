@@ -30,8 +30,9 @@ CME ZQ under a pre-registered design that three implementations reproduce to the
 contract months from December 2010 to December 2018 the long rule earns −0.50 basis points a trade
 after one tick plus USD 2.50 (t = −0.25, 97 trades). Validation, 2019 through 2022, is +1.54
 (t = 0.09), and 2016–2018, outside the zero lower bound, earns −7.14. The forecast earns +1.79 in
-development (t = 0.57) and −15.29 in validation (t = −1.11). The 2023–2026 holdout was not run.
-We reject the signal.
+development (t = 0.57) and −15.29 in validation (t = −1.11). The study charged a quarter tick;
+the contract trades in half ticks, so every net figure is 0.25 bp lower (development −0.75,
+corrected 2026-12-06). The 2023–2026 holdout was not run. We reject the signal.
 </div>
 
 <p class="keywords"><b>Keywords:</b> Fed funds futures, risk premium, monetary-policy forecasts,
@@ -67,8 +68,8 @@ The desk's question is whether any of that premium survived in 2010–2022, afte
 and whether the published forecast turns the same contract into a long-short trade. The protocol
 is the one used for every paper in this series: a written pre-registration before any excess
 return, a study extract that stops at 30 December 2022, and three independent implementations.
-The holdout is run only if the earlier gates pass. Antigravity did not take part: its quota was
-exhausted, and no catch-up study was filed before the decision.
+The holdout is run only if the earlier gates pass. Antigravity's study was filed after the
+decision (2026-12-02), as a blind fourth implementation.
 
 ## 2 Data
 
@@ -105,8 +106,11 @@ rx^{(6)}_t = 100\,\bigl(P^{\mathrm{final}} - P^{\mathrm{entry}}_t\bigr)
 = 100\,\bigl(f^{(6)}_t - \bar r\bigr),
 $$
 
-Cash settlement means one cost, paid at entry. For these months the tick is 0.25 bp and USD 2.50
-is 0.06 bp, so c_t = 0.31 bp:
+Cash settlement means one cost, paid at entry. The study charged a tick of 0.25 bp plus USD 2.50
+(0.06 bp), c_t = 0.31 bp. *Correction 2026-12-06:* the six-month contract trades in half ticks
+(0.005 = 0.5 bp; only the nearest expiring month has the quarter tick), so the right cost is
+c_t = 0.56 bp and every net result on this page is 0.25 bp too high (H1 development −0.75, t −0.37;
+validation +1.29, t 0.07). The verdict does not change:
 
 $$
 rx^{\mathrm{net}}_t = rx^{(6)}_t - c_t .
@@ -132,7 +136,7 @@ The test statistic is the Newey–West t of the trade series. The lag is the lar
 inside the variance. Overlapping trades stay in the sample.
 
 **Kill criteria** (fixed in advance). For H1: reject if development net is not positive or
-t < 1; reject if validation net is not positive; reject if the 2016–2018 mean, outside the zero
+t &lt; 1; reject if validation net is not positive; reject if the 2016–2018 mean, outside the zero
 lower bound, is not positive; on the holdout, reject if net is not positive, *validated* if
 t ≥ 1, otherwise *watch*. H2 is decided on its own: reject if development or validation net is
 not positive; the same holdout rule if both pass.
@@ -198,7 +202,7 @@ it. The median validation trade is −0.57. The development gate and the 2016–
 
 | # | Kill criterion | Outcome |
 |---|---|---|
-| 1 | Development net ≤ 0 or t < 1.0 | **fires**: −0.50, t −0.25 |
+| 1 | Development net ≤ 0 or t &lt; 1.0 | **fires**: −0.50, t −0.25 |
 | 2 | Validation net ≤ 0 | does not fire: +1.54 (June 2020 carries the mean) |
 | 3 | 2016–2018 net ≤ 0 | **fires**: −7.14 |
 | H2 | Validation net ≤ 0 | **fires**: −15.29 |
@@ -211,15 +215,17 @@ steady premium of 1988–2005, a sample of falling rates, is not in this window.
 the policy surprises themselves, large and one-sided by cycle: cuts paid the long, hikes cost the
 long. The only steady pattern, a few basis points at the zero lower bound while the market priced
 liftoff too early, is a bet on a regime that may not recur. The futures are loaded and checked.
-The 2023–2026 holdout is untouched and remains available for a different short-rate design.
+The 2023–2026 ZQ prices were never read (no ZQ-1 holdout was run), but the window is not blind:
+the policy path of those years is public, so for any rule conditioned on the policy cycle only
+months after the rule is frozen count as evidence.
 
 ## Contributions and reproducibility
 
 The pre-registration and the settlement check came before any excess return. Codex timed H2 so
 that a forecast uses only settled contracts, and reported intervals; Grok checked the SR3
 settlement identity to 0.005 bp. Both matched Claude's numbers to the last digit. Claude wrote
-the pre-registration, the extract, the funds-rate check and the study. Antigravity did not take
-part. The notebook
+the pre-registration, the extract, the funds-rate check and the study. Antigravity's fourth study
+(filed after the decision) reproduces H1 and found that the cost should be a half tick. The notebook
 [10 · ZQ-1](../notebooks/10_zq1_fed_funds_premium.ipynb) recomputes every number (vendor data are
 not published):
 

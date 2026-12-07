@@ -1,0 +1,22 @@
+{
+ "id": "OFI-1",
+ "stage": "closed",
+ "verdict": "watch",
+ "use": "none",
+ "candidate_id": "OFI-1/OFI1b/v01",
+ "gate": "OFI-1b holdout (2023-01..2025-07, run once): net > 0 with NW t < 1.5 gives watch (desk-v1, USD 3k DV01 per order); H1 rejected by kills 1 and 2. Use none since 2026-12-06 (Fable review PASS): pooled after development +0.006 bp a day (t 0.31, 1,892 sessions), frozen rule lost in 2025-12..2026-11 (-USD 264 a day), gone with a one-minute delay on the holdout",
+ "cost_id": "desk-v1",
+ "decision_size_dv01_usd": 3000,
+ "metrics": [
+  {"sample": "development", "metric": "net_bp_per_day", "value": 0.056, "unit": "bp", "n_obs": 2142, "nw_t": 4.01, "note": "OFI-1b v01, selected maximum of a development search"},
+  {"sample": "validation", "metric": "net_bp_per_day", "value": 0.013, "unit": "bp", "n_obs": 1001, "nw_t": 0.54},
+  {"sample": "holdout", "metric": "net_bp_per_day", "value": 0.031, "unit": "bp", "n_obs": 643, "nw_t": 0.84, "note": "holdout_ofi1.json; one minute later -0.003"}
+ ],
+ "evidence": [
+  "research/signals/OFI-1/FINAL.md",
+  "research/signals/OFI-1/holdout_ofi1.json",
+  "research/signals/OFI-1/claude/REPORT.md",
+  "research/audit/fable_review_2026-12-05/OFI-1.md"
+ ],
+ "date": "2026-12-06"
+}
