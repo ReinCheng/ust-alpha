@@ -128,6 +128,7 @@ GEN_LABELS = {
     "E (one month)": "E（一个月）",
     "E (weeks to months), STIR": "E（数周到数月），短端利率",
     "A (intraday)": "A（日内）",
+    "Execution (0-60 s)": "交易执行（0-60 秒）",
     "(leaders ES, NQ, CL, GC, 6E, 6J)": "（领先品种 ES、NQ、CL、GC、6E、6J）",
     ">Read</a>": ">阅读</a>",
     ">Notebook</a>": ">笔记本</a>",

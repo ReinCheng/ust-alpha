@@ -1,0 +1,71 @@
+# One-figure explainer (drawn by scripts/build_causal_maps.py; schema in src/ustalpha/causal_map.py).
+# Closed 2026-12-07: registered gate passed in estimate and confirm; hostile review decomposed the
+# saving into imbalance timing and optimistic trade-through fills; desk-v1 sits far below P2.
+# Every number comes from the files in `sources`.
+id = "EXEC-1"
+verdict = "validated"
+title = "Passive vs immediate ZN execution"
+title_zh = "ZN 被动挂单与立即吃单执行"
+subtitle = "Does imbalance-gated passive resting cut ZN crossing cost at USD 3k DV01 on the public tape, and how much is realisable?"
+subtitle_zh = "在公开 ZN 行情上，按订单簿失衡筛选被动挂单能降低 3k DV01 的吃单成本吗？有多少能真正落袋？"
+sources = ["research/signals/EXEC-1/README.md", "research/signals/EXEC-1/CONFIRM.md", "research/signals/EXEC-1/FINAL.md", "research/signals/EXEC-1/codex/REPORT.md", "research/signals/EXEC-1/confirm/REPORT.md", "research/signals/EXEC-1/review_agy/REVIEW.md", "website/signals/exec-1.md"]
+
+[[stage]]
+title = "Intraday edges die at costs"
+title_zh = "日内优势被成本吃掉"
+evidence = "Most ZN edges are under 0.05 bp; crossing P0 costs 0.117 bp"
+evidence_zh = "多数 ZN 优势不足 0.05 bp；直接吃单 P0 成本 0.117 bp"
+
+[[link]]
+verb = "rest passively?"
+verb_zh = "改用被动挂单？"
+basis = "assumption"
+
+[[stage]]
+title = "Policy P2: rest or cross"
+title_zh = "策略 P2：挂单或吃单"
+evidence = "Cross if side x I > 0.3 (23%); else rest 30s and cross"
+evidence_zh = "失衡有利时立即吃单（23%）；其余挂单 30 秒再吃单"
+
+[[link]]
+verb = "replayed on ZN tape"
+verb_zh = "在 ZN 行情上回放"
+basis = "data"
+
+[[stage]]
+title = "Registered gate passed"
+title_zh = "预注册门槛通过"
+evidence = "Saves 0.0261 bp (t 36.92) est., 0.0300 bp (t 31.37) conf."
+evidence_zh = "估计期省 0.0261 bp（t 36.92），确认期省 0.0300 bp（t 31.37）"
+
+[[link]]
+verb = "all passive capture?"
+verb_zh = "全是被动价差？"
+basis = "data"
+broken = true
+
+[[stage]]
+title = "Review splits the saving"
+title_zh = "审查拆解真实来源"
+evidence = "~55% imbalance timing; 63% trade-through; ~0.17 bp total AS"
+evidence_zh = "约 55% 为失衡择时；63% 靠穿价成交；总逆向选择约 0.17 bp"
+
+[[link]]
+verb = "benchmark only"
+verb_zh = "仅作研究基准"
+basis = "data"
+
+[[stage]]
+title = "Result: validated benchmark"
+title_zh = "结果：已验证的研究基准"
+evidence = "desk-v1 (~0.03 bp) sits far below P2; verdicts unchanged"
+evidence_zh = "desk-v1（约 0.03 bp）远低于 P2；所有信号判定不变"
+
+[stage.chart]
+labels = ["P0", "P2", "desk-v1"]
+labels_zh = ["P0", "P2", "交易台"]
+values = [0.117, 0.087, 0.03]
+emphasis = [1]
+decimals = [3, 3, 2]
+unit = "Confirm cost per order (bp)"
+unit_zh = "确认期每笔成本（基点）"

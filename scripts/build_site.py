@@ -278,7 +278,7 @@ CATEGORIES: dict[str, list[str]] = {
         "Forecast across event types",
     ],
     "Calendar and flows": ["Month end", "Intraday seasonality", "Futures roll"],
-    "Order flow and microstructure": ["Order-book imbalance", "Trade flow"],
+    "Order flow and microstructure": ["Order-book imbalance", "Trade flow", "Execution"],
     "Curve and relative value": ["Curve and butterfly", "Futures basis"],
     "Cross-asset": ["Lead-lag", "Forecast, every bar"],
     "Rate risk premia": ["Fed funds and SOFR futures"],
@@ -403,7 +403,12 @@ def ledger(rows: list[dict[str, str]]) -> str:
     """The plain count line under the home masthead."""
     reg = registry()
     papers = sum(1 for r in reg.get("signal", []) if "#" not in r["page"])
-    st = [r.get("status", "") for r in reg.get("signal", [])]
+    # Execution measurements (cost ID tape-replay) are not signals: keep them out of the verdict counts.
+    st = [
+        r.get("status", "")
+        for r in reg.get("signal", [])
+        if not r.get("book", "").startswith("Execution")
+    ]
     trials = count_csv(REPO / "research" / "trials.csv")
     ideas = count_csv(REPO / "research" / "ideas" / "catalog.csv", "pass")
     cells = [
