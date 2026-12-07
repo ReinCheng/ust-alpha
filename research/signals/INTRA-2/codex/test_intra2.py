@@ -17,6 +17,7 @@ from intra2 import (
     EventType,
     Market,
     Standardizer,
+    _matrix_summary,
     assemble_features,
     event_frame,
     feature_block,
@@ -218,6 +219,81 @@ def test_other_root_carry_is_asof_within_session() -> None:
     assert z.transform(unavailable).to_numpy(dtype=float)[0].tolist() == [0.0, 0.0]
 
 
+def test_pre30_zn_uses_asof_bar_and_summary_uses_filled_input() -> None:
+    """Recover a missing e-30 close and retain its missingness in the audit column."""
+    day = date(2018, 8, 28)
+    event = _event(day, 13, 0, "auction")
+    calendar = event_frame([event])
+    market = _market([day])
+    market = replace(market, bars=market.bars.drop(event.e - 29 * MINUTE))
+    raw, filled = zip(
+        *(feature_block(calendar, market, r) for r in (*DURATION, *CROSS)), strict=True
+    )
+    start, end = market.bars.loc[[event.e - 30 * MINUTE, event.e], "close"]
+    expected_bp = (1.0 - end / start) * 1e4 / DURATION["ZN"]
+    before = assemble_features(calendar, raw)
+    after = assemble_features(calendar, filled)
+    assert before["pre30_ZN"].isna().iloc[0]
+    assert after.loc[0, "pre30_ZN"] == pytest.approx(expected_bp)
+    summary = _matrix_summary(calendar, before, after).set_index("input").loc["pre30_ZN"]
+    assert summary["n"] == 1
+    assert summary["mean"] == pytest.approx(expected_bp)
+    assert summary["share_missing"] == 1.0
+    assert summary["share_missing_after_bar_carry"] == 0.0
+
+
+def test_rv60_uses_simple_yield_moves_and_asof_endpoints() -> None:
+    """Use missing-endpoint sessions in the same-clock median during warm-up."""
+    days = [date(2018, 7, day) for day in (9, 10, 11)]
+    events = [_event(day, 8, 30) for day in days]
+    first, second, last = (event.e for event in events)
+    prices = pd.Series(
+        {
+            first - 60 * MINUTE: 100.0,
+            first: 110.0,
+            second - 61 * MINUTE: 100.0,
+            second - MINUTE: 120.0,
+            last - 61 * MINUTE: 200.0,
+            last - 45 * MINUTE: 180.0,
+            last - MINUTE: 216.0,
+            last + MINUTE: 1_000.0,
+        }
+    )
+    market = _market(days)
+    market = replace(market, bars=market.bars.loc[prices.index].assign(close=prices))
+    raw, filled = feature_block(event_frame(events), market, "ZN")
+    assert raw["rv60_rel"].isna().all()
+    assert pd.isna(filled.loc[0, "rv60_rel"])
+    assert filled.loc[1, "rv60_rel"] == pytest.approx(0.2 / 0.1)
+    assert filled.loc[2, "rv60_rel"] == pytest.approx(np.hypot(0.1, 0.2) / 0.15)
+
+
+def test_reaction_volume_counts_missing_minutes_as_zero() -> None:
+    """Count no prints as zero volume, and keep absent sessions missing."""
+    days = [date(2018, 7, day) for day in (9, 10, 11, 12, 13)]
+    events = [_event(day, 8, 30) for day in days]
+    first, second, _, fourth, last = (event.e for event in events)
+    volumes = pd.Series(
+        {
+            first + MINUTE: 10.0,
+            first + 2 * MINUTE: 30.0,
+            second + MINUTE: 80.0,
+            last + MINUTE: 30.0,
+            last + 2 * MINUTE: 30.0,
+        }
+    )
+    no_prints = [second + 2 * MINUTE, fourth + MINUTE, fourth + 2 * MINUTE]
+    market = _market([day for day in days if day != days[2]])
+    bars = market.bars.drop(no_prints)
+    market = replace(market, bars=bars.assign(volume=volumes.combine_first(bars["volume"])))
+    _, filled = feature_block(event_frame(events), market, "ZN")
+    assert pd.isna(filled.loc[0, "vol_rx_rel"])
+    assert filled.loc[1, "vol_rx_rel"] == pytest.approx(80.0 / 40.0)
+    assert pd.isna(filled.loc[2, "vol_rx_rel"])
+    assert filled.loc[3, "vol_rx_rel"] == 0.0
+    assert filled.loc[4, "vol_rx_rel"] == pytest.approx(60.0 / 40.0)
+
+
 def test_walk_forward_uses_only_preyear_events_and_available_labels() -> None:
     """Check every fit's cutoff and perturb held-out features and outcomes across years."""
     calendar = event_frame(
@@ -241,6 +317,9 @@ def test_walk_forward_uses_only_preyear_events_and_available_labels() -> None:
         assert pd.Timestamp(fit.last_train_event_utc) < cutoff
         assert pd.Timestamp(fit.last_train_label_close_utc) == label_ready.loc[expected].max()
         assert pd.Timestamp(fit.last_train_label_close_utc) < cutoff
+        for kind in EVENT_TYPES:
+            targets = frame.loc[expected & frame["type"].eq(kind), "y_30"].to_numpy(dtype=float)
+            assert fit.type_target_sd_bp[kind] == pytest.approx(np.std(targets, ddof=0))
 
     corrupted = frame.assign(
         rx_ZN=frame["rx_ZN"].where(frame["year"].le(2016), 10_000.0),

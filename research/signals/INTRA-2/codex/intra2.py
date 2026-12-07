@@ -232,8 +232,9 @@ def _reaction(
     calendar: pd.DataFrame, market: Market, root: str, *, carry: bool = False
 ) -> pd.DataFrame:
     days = calendar["day"].to_numpy()
-    prior = market.at(_closes(calendar, -1), days, carry=carry)
-    decision = market.at(_closes(calendar, 1), days, carry=carry)
+    carry_reaction = carry and root != "ZN"
+    prior = market.at(_closes(calendar, -1), days, carry=carry_reaction)
+    decision = market.at(_closes(calendar, 1), days, carry=carry_reaction)
     block = pd.DataFrame({f"rx_{root}": _returns(root, prior, decision)}, index=calendar.index)
     if root in {"ZN", "ES"}:
         pre = market.at(_closes(calendar, -30), days, carry=carry)
@@ -261,9 +262,13 @@ def _settlement_return(calendar: pd.DataFrame, market: Market) -> Floats:
 
 def _event_volume(calendar: pd.DataFrame, market: Market) -> pd.Series:
     days = calendar["day"].to_numpy()
-    volume = market.at(_closes(calendar, 0), days, field="volume") + market.at(
-        _closes(calendar, 1), days, field="volume"
+    decision = _closes(calendar, 1)
+    minute_volumes = np.column_stack(
+        [market.at(close, days, field="volume") for close in (decision - MINUTE, decision)]
     )
+    # Distinguish no prints in the reaction window from no session observed by the decision.
+    has_session = np.isfinite(market.at(decision, days, carry=True))
+    volume = np.where(has_session, np.nansum(minute_volumes, axis=1), np.nan)
     unique = calendar.assign(volume=volume).drop_duplicates("event_id")
     med = unique.groupby("type")["volume"].transform(
         lambda values: values.shift(1).rolling(20, min_periods=1).median()
@@ -272,7 +277,7 @@ def _event_volume(calendar: pd.DataFrame, market: Market) -> pd.Series:
     return calendar["event_id"].map(rel)
 
 
-def _relative_volatility(calendar: pd.DataFrame, market: Market) -> pd.Series:
+def _relative_volatility(calendar: pd.DataFrame, market: Market) -> tuple[pd.Series, pd.Series]:
     sessions = sorted(market.front)
     session_days = np.asarray(sessions, dtype=object)
     event_minutes = calendar["e_ny"].dt.hour * 60 + calendar["e_ny"].dt.minute
@@ -282,12 +287,19 @@ def _relative_volatility(calendar: pd.DataFrame, market: Market) -> pd.Series:
         grid_ns = end.as_unit("ns").asi8[:, None] + np.arange(-60, 1) * MINUTE.value
         grid = pd.DatetimeIndex(grid_ns.ravel(), tz="UTC")
         dense = market.at(grid, np.repeat(session_days, 61), carry=True).reshape(-1, 61)
-        endpoints = market.at(end - 60 * MINUTE, session_days) * market.at(end, session_days)
-        vol = np.sqrt(np.square(np.diff(np.log(dense), axis=1)).sum(axis=1))
-        rv = pd.Series(np.where(np.isfinite(endpoints), vol, np.nan), index=end, dtype=float)
-        med = rv.shift(1).rolling(20, min_periods=1).median()
-        baseline.append(rv / med.where(med.gt(0)))
-    return calendar["e"].map(pd.concat(baseline))
+        changes_bp = _returns("ZN", dense[:, :-1], dense[:, 1:])
+        vol_bp = np.sqrt(np.nansum(np.square(changes_bp), axis=1))
+        observed = np.isfinite(changes_bp).any(axis=1)
+        rv = pd.Series(np.where(observed, vol_bp, np.nan), index=end)
+        # Keep the exact-endpoint view for the pre-carry missingness diagnostic.
+        exact = np.isfinite(market.at(end - 60 * MINUTE, session_days)) & np.isfinite(
+            market.at(end, session_days)
+        )
+        vols = pd.DataFrame({"raw": rv.where(exact), "carried": rv})
+        med = vols.shift(1).rolling(20, min_periods=1).median()
+        baseline.append(vols / med.where(med.gt(0)))
+    by_time = pd.concat(baseline)
+    return calendar["e"].map(by_time["raw"]), calendar["e"].map(by_time["carried"])
 
 
 def _overnight_range(calendar: pd.DataFrame, market: Market) -> pd.Series:
@@ -309,15 +321,16 @@ def feature_block(
 ) -> tuple[pd.DataFrame, pd.DataFrame]:
     """Build a root's raw and as-of-filled input blocks using bars known at decision close."""
     raw = _reaction(calendar, market, root)
+    filled = _reaction(calendar, market, root, carry=True)
     if root != "ZN":
-        return raw, _reaction(calendar, market, root, carry=True)
-    raw = raw.assign(
-        presett_ZN=_settlement_return(calendar, market),
-        vol_rx_rel=_event_volume(calendar, market),
-        rv60_rel=_relative_volatility(calendar, market),
-        on_range_bp=_overnight_range(calendar, market),
-    )
-    return raw, raw
+        return raw, filled
+    raw_rv, filled_rv = _relative_volatility(calendar, market)
+    state = {
+        "presett_ZN": _settlement_return(calendar, market),
+        "vol_rx_rel": _event_volume(calendar, market),
+        "on_range_bp": _overnight_range(calendar, market),
+    }
+    return raw.assign(**state, rv60_rel=raw_rv), filled.assign(**state, rv60_rel=filled_rv)
 
 
 def assemble_features(calendar: pd.DataFrame, blocks: Sequence[pd.DataFrame]) -> pd.DataFrame:
@@ -489,7 +502,7 @@ def walk_forward(
         standardizer = Standardizer.fit(train[list(inputs)])
         train_x = standardizer.transform(train[list(inputs)])
         test_x = standardizer.transform(test[list(inputs)])
-        type_sd = train.groupby("type")[y_col].std(ddof=1)
+        type_sd = train.groupby("type")[y_col].std(ddof=0)
         train_scale = train["type"].map(type_sd).to_numpy(dtype=float)
         test_scale = test["type"].map(type_sd).to_numpy(dtype=float)
         scales = np.concatenate([train_scale, test_scale])
@@ -900,8 +913,8 @@ def _matrix_summary(
 ) -> pd.DataFrame:
     summary: list[dict[str, str | int | float]] = []
     for year, group in calendar.groupby("year"):
-        values = raw.loc[group.index]
-        after = filled.loc[group.index]
+        before = raw.loc[group.index]
+        values = filled.loc[group.index]
         summary.extend(
             {
                 "input": feature,
@@ -910,8 +923,8 @@ def _matrix_summary(
                 "n_kept": len(group),
                 "mean": values[feature].mean(),
                 "sd": values[feature].std(ddof=1),
-                "share_missing": values[feature].isna().mean(),
-                "share_missing_after_bar_carry": after[feature].isna().mean(),
+                "share_missing": before[feature].isna().mean(),
+                "share_missing_after_bar_carry": values[feature].isna().mean(),
             }
             for feature in FEATURES
         )
@@ -960,6 +973,54 @@ class Study:
     zn_impulse: dict[str, list[ImpulsePoint]]
 
 
+def _reconciliation() -> str:
+    return """## Reconciliation with Claude
+
+The two round-1 builds agreed on the eligible event IDs. The reconciled inputs use the
+registration and the brief's last-bar rule.
+[Claude's reconciliation](../claude/REPORT.md#reconciliation-with-codex)
+[Pre-registration, section 1](../README.md#1-definitions)
+
+- `pre30_ZN` uses the last close of the same session at or before the e-30 bar's close. The
+  pre-event anchor is a feature bar. This recovers `20110912-1300-auction` and
+  `20180828-1300-auction`.
+- `rv60_rel` is the square root of the sum of squared simple one-minute yield changes, using the
+  registered ZN duration to convert price returns to yield bp. Each close on the e-60 through e
+  grid carries the last completed bar of that session, including both endpoints. The normaliser is
+  the median available RV at the same New York minute over the preceding 20 sessions, using the
+  history available during warm-up.
+- Each fit scales its target by the population SD (`ddof=0`) of the event type in its training
+  window and multiplies the forecasts by that same SD. The registration leaves the divisor open,
+  so the target uses the same convention as the inputs.
+- `vol_rx_rel` counts a missing minute as zero volume when a ZN session has been observed by the
+  decision. The sum for bars starting at e and e+1 is divided by the median available volume of
+  the preceding 20 candidate events of the same type, with available history during warm-up.
+- The matrix summary reports `n`, mean and sample SD of the values after the
+  last-bar carry, before winsorisation. `share_missing` tracks missingness before the carry, and
+  `share_missing_after_bar_carry` tracks missingness after it. [Matrix summary](matrix_summary.csv)
+
+### Standardised matrix comparison
+
+The SHA-256 comparison uses the frozen extract and the same 12-decimal CSV format for both
+horizons. [Claude's reference hashes](../claude/results.json)
+
+| Forecast year | Full | M0 |
+|---:|---|---|
+| 2016 | Equal | Equal |
+| 2017 | Different | Equal |
+| 2018 | Equal | Equal |
+
+The 2017 full matrix differs in one serialized cell, `on_range_bp` for `20170727-1300-auction`.
+Codex multiplies the simple price range by `10_000 / 6.3`. Claude multiplies by `10_000` and then
+divides by `6.3`. The z-scores differ by 2.2e-16 and straddle the 12-decimal rounding boundary,
+giving `-0.598293285016` and `-0.598293285015`, respectively. The Codex standardiser reproduces
+Claude's hash on Claude's inputs. Both builds follow the registered yield-bp conversion.
+
+Pooled IC agrees to floating-point precision across all 20 grid trials. The 30-minute fit
+selects `c = 0.01` with IC 0.07168, close to 0.07166 at `c = 0.1`.
+"""
+
+
 def _readings() -> str:
     return """## Readings
 
@@ -990,27 +1051,19 @@ def _readings() -> str:
   sign specified by its yield target and the brief. A positive forecast shorts the futures, so gross
   P&L in yield-bp-equivalent units is forecast sign x realized yield change. A long earns minus
   the yield change. Cross-asset inputs use log price returns x 10,000.
-- Reaction volume sums the starts e and e+1. Its denominator is the median available volume of
-  the preceding 20 calendar events of the same type, independent of label and trade eligibility.
-  RV is the square root of the sum of squared one-minute log returns across 61 closes from e-60
-  through e. Interior no-print minutes use the last close of that session, with exact first and
-  last closes required. The ratio uses the median available RV from the prior 20 listed sessions
-  at the same New York time. Both medians use the available history during warm-up. The overnight
-  range converts the ratio of the observed session high and low from 18:00 up to the 08:20 close.
+- The overnight range converts the ratio of the observed session high and low from 18:00 up to
+  the 08:20 close.
 - `presett_ZN` uses the exact 15:00 close of the immediately preceding listed session and requires
   the same contract. It is the registered return across two sessions. Missing same-contract marks
   leave it undefined. The count of prior events includes strictly earlier scheduled event minutes
   of any registered type, including dates with missing data. BLS other is represented by `is_bls`
   with both `is_nfp` and `is_cpi` equal to zero, using the brief's canonical column set.
 - Other-root feature endpoints can carry the most recent completed bar of that session forward
-  to the requested endpoint. The raw CSV moments are before that carry, with `n` counting finite
-  observations, `n_kept` counting all kept rows and `sd` using n-1. The final column measures the
-  share still missing before standardization. Agreement and twist propagate missing constituents.
+  to the requested endpoint. Agreement and twist propagate missing constituents.
 - Each fit uses only the expanding pre-year training window to estimate linear 1% and 99%
   quantiles, clipped means and population input SDs. Constant training inputs are centered with
   scale one. Unavailable standardized inputs become zero. Annual expansion follows the
-  registration and freezes the transform for a whole predicted year. Training target scales
-  are sample SDs by event type. They are multiplied back into fitted and held-out forecasts.
+  registration and freezes the transform for a whole predicted year.
 - The selected c maximizes pooled signed tuning IC separately for each horizon. An exact tie goes
   to the larger c. M0 is shown at the selected c and across the registered grid. Spearman uses
   average ranks, recomputed in each of 2,000 resamples of complete observed Monday-to-Sunday New
@@ -1285,6 +1338,7 @@ def _report(study: Study) -> str:
         "values, training label cutoffs and type scales are in [results.json](results.json).",
         "",
         *[line for h, result in study.horizons.items() for line in _fit_lines(h, result)],
+        _reconciliation(),
         _readings(),
     ]
     return "\n".join(lines)

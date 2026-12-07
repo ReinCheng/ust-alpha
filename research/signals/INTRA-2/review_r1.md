@@ -40,3 +40,19 @@ last-bar fill. Fed Codex's inputs, Claude's code reproduces Codex's IC grid exac
 15 minutes c 0.001 IC 0.118 (t 2.06, still the grid edge); 30 minutes c 0.001/0.01/0.1 = 0.0714 /
 0.0717 / 0.0717 (a tie in the fifth decimal). The registered rule (highest pooled IC) stands; once
 both builds produce identical matrices it gives one answer, which `HOLDOUT.md` will record.
+
+## Reconciliation, step 2 (Codex, 2026-12-07) and the look-ahead review
+
+- Codex applied the five changes. Per-year standardised matrix hashes now match Claude's for 2016
+  and 2018 (full and M0) and for 2017 M0; the 2017 full hash differs in one `on_range_bp` cell
+  (20170727 auction), z-scores 2.2e-16 apart across a 12-decimal rounding edge. Pooled IC agrees to
+  floating point across the grid; both builds choose c = 0.001 at 15 minutes (IC 0.118) and
+  c = 0.01 at 30 minutes (IC 0.0717, a near tie with c = 0.1).
+- Antigravity (`review_agy/REVIEW.md`): no look-ahead in features, fits, scales, thresholds or
+  fills; the corruption test (every bar after 200 decisions overwritten, 10 roots) leaves all 200
+  decisions bitwise identical, and the walk-forward coefficients unchanged. Findings to carry into
+  `HOLDOUT.md`: (1) a phantom Sunday row (2018-08-05) in `rolls.parquet` shifts `rv60_rel` on nine
+  2018 events by up to 0.014 (IC changes in the fourth decimal); filter weekend rows. (2) The common
+  sample requires both exits, coupling h = 15 and h = 30 (4 auction events in development); kept,
+  as both builds do it, and stated in `HOLDOUT.md`. (3) Half days are detected from the observed
+  bars; on holdout data use a static early-close list instead.

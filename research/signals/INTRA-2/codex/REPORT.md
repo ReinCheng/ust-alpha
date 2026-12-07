@@ -23,119 +23,119 @@ Each cell is Spearman IC (calendar-week bootstrap t). Full-model pooled IC choos
 
 | Hold min | Model | c | 2016 | 2017 | 2018 | Pooled |
 |---:|---|---:|---:|---:|---:|---:|
-| 15 | full | 0.001 | +0.1409 (+1.57) | +0.2501 (+2.34) | -0.0375 (-0.40) | +0.1196 (+2.09) |
-| 15 | M0 | 0.001 | +0.0610 (+0.53) | -0.0983 (-0.82) | +0.0155 (+0.15) | -0.0035 (-0.06) |
-| 15 | full | 0.01 | +0.1264 (+1.39) | +0.2465 (+2.25) | -0.0353 (-0.36) | +0.1102 (+1.89) |
-| 15 | M0 | 0.01 | +0.0592 (+0.52) | -0.0983 (-0.82) | +0.0155 (+0.15) | -0.0043 (-0.07) |
-| 15 | full | 0.1 | +0.0913 (+0.95) | +0.2291 (+2.08) | -0.0498 (-0.47) | +0.0811 (+1.36) |
-| 15 | M0 | 0.1 | +0.0576 (+0.50) | -0.1053 (-0.89) | +0.0151 (+0.15) | -0.0077 (-0.13) |
-| 15 | full | 1 | +0.0392 (+0.41) | +0.1854 (+1.84) | -0.0173 (-0.17) | +0.0495 (+0.86) |
-| 15 | M0 | 1 | +0.0552 (+0.47) | -0.1338 (-1.19) | -0.0483 (-0.48) | -0.0279 (-0.48) |
-| 15 | full | 10 | +0.0938 (+0.98) | -0.0416 (-0.36) | -0.0153 (-0.15) | +0.0029 (+0.05) |
-| 15 | M0 | 10 | +0.0552 (+0.47) | -0.1338 (-1.19) | -0.0493 (-0.49) | -0.0515 (-0.90) |
-| 30 | full | 0.001 | +0.2509 (+2.63) | +0.0773 (+0.72) | -0.1673 (-1.81) | +0.0719 (+1.21) |
-| 30 | M0 | 0.001 | +0.0696 (+0.70) | +0.0209 (+0.18) | -0.0438 (-0.45) | +0.0203 (+0.35) |
-| 30 | full | 0.01 | +0.2453 (+2.58) | +0.0635 (+0.58) | -0.1479 (-1.57) | +0.0704 (+1.19) |
-| 30 | M0 | 0.01 | +0.0684 (+0.69) | +0.0209 (+0.18) | -0.0438 (-0.45) | +0.0196 (+0.34) |
-| 30 | full | 0.1 | +0.2315 (+2.41) | +0.0420 (+0.37) | -0.0909 (-0.98) | +0.0707 (+1.21) |
-| 30 | M0 | 0.1 | +0.0709 (+0.71) | +0.0151 (+0.13) | -0.0479 (-0.49) | +0.0189 (+0.33) |
-| 30 | full | 1 | +0.2327 (+2.38) | +0.0044 (+0.04) | -0.0699 (-0.76) | +0.0673 (+1.15) |
-| 30 | M0 | 1 | +0.0838 (+0.79) | -0.0379 (-0.35) | -0.0465 (-0.48) | -0.0060 (-0.11) |
-| 30 | full | 10 | +0.1607 (+1.43) | -0.0841 (-0.74) | -0.0624 (-0.62) | -0.0121 (-0.20) |
+| 15 | full | 0.001 | +0.1404 (+1.56) | +0.2470 (+2.31) | -0.0332 (-0.35) | +0.1184 (+2.06) |
+| 15 | M0 | 0.001 | +0.0614 (+0.54) | -0.0976 (-0.81) | +0.0155 (+0.15) | -0.0032 (-0.05) |
+| 15 | full | 0.01 | +0.1262 (+1.39) | +0.2420 (+2.20) | -0.0339 (-0.34) | +0.1082 (+1.85) |
+| 15 | M0 | 0.01 | +0.0604 (+0.53) | -0.0978 (-0.81) | +0.0155 (+0.15) | -0.0041 (-0.07) |
+| 15 | full | 0.1 | +0.0932 (+0.97) | +0.2255 (+2.05) | -0.0505 (-0.48) | +0.0800 (+1.34) |
+| 15 | M0 | 0.1 | +0.0576 (+0.50) | -0.1053 (-0.89) | +0.0157 (+0.15) | -0.0070 (-0.12) |
+| 15 | full | 1 | +0.0391 (+0.41) | +0.1828 (+1.80) | -0.0177 (-0.17) | +0.0500 (+0.86) |
+| 15 | M0 | 1 | +0.0552 (+0.47) | -0.1338 (-1.19) | -0.0483 (-0.48) | -0.0277 (-0.47) |
+| 15 | full | 10 | +0.0921 (+0.97) | -0.0434 (-0.38) | -0.0104 (-0.10) | +0.0036 (+0.06) |
+| 15 | M0 | 10 | +0.0552 (+0.47) | -0.1338 (-1.19) | -0.0493 (-0.49) | -0.0516 (-0.90) |
+| 30 | full | 0.001 | +0.2523 (+2.65) | +0.0765 (+0.71) | -0.1656 (-1.79) | +0.0714 (+1.20) |
+| 30 | M0 | 0.001 | +0.0683 (+0.69) | +0.0209 (+0.18) | -0.0438 (-0.45) | +0.0200 (+0.35) |
+| 30 | full | 0.01 | +0.2503 (+2.62) | +0.0650 (+0.60) | -0.1478 (-1.58) | +0.0717 (+1.21) |
+| 30 | M0 | 0.01 | +0.0685 (+0.69) | +0.0209 (+0.18) | -0.0438 (-0.45) | +0.0203 (+0.35) |
+| 30 | full | 0.1 | +0.2315 (+2.42) | +0.0446 (+0.39) | -0.0911 (-0.99) | +0.0717 (+1.22) |
+| 30 | M0 | 0.1 | +0.0718 (+0.72) | +0.0151 (+0.13) | -0.0479 (-0.49) | +0.0190 (+0.33) |
+| 30 | full | 1 | +0.2364 (+2.44) | +0.0053 (+0.04) | -0.0721 (-0.79) | +0.0687 (+1.17) |
+| 30 | M0 | 1 | +0.0842 (+0.79) | -0.0379 (-0.35) | -0.0465 (-0.48) | -0.0060 (-0.11) |
+| 30 | full | 10 | +0.1609 (+1.44) | -0.0845 (-0.74) | -0.0615 (-0.62) | -0.0115 (-0.19) |
 | 30 | M0 | 10 | +0.0589 (+0.57) | -0.0510 (-0.48) | -0.0956 (-1.09) | -0.0274 (-0.47) |
 
 ## Selected ZN fits and trading rules
 
 ### 15 minutes
 
-Selected c = 0.001. Pooled IC is +0.1196 against -0.0035 for M0 at the same c, a difference of +0.1231.
+Selected c = 0.001. Pooled IC is +0.1184 against -0.0032 for M0 at the same c, a difference of +0.1217.
 
 | Rule | Events | Days | Trades | Trades/year | Gross/trade RT | Net/trade RT | Net/event RT | Net/day RT | NW t | Net hit rate |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| Primary | 379 | 330 | 179 | 59.7 | +1.801 | +0.801 | +0.378 | +0.434 | +0.535 | 50.3% |
-| Stress 2x cost | 379 | 330 | 179 | 59.7 | +1.801 | -0.199 | -0.094 | -0.108 | -0.133 | 50.3% |
-| Secondary 3x entry threshold | 379 | 330 | 210 | 70.0 | +2.273 | +1.273 | +0.705 | +0.810 | +0.991 | 50.0% |
+| Primary | 379 | 330 | 180 | 60.0 | +1.862 | +0.862 | +0.409 | +0.470 | +0.576 | 50.0% |
+| Stress 2x cost | 379 | 330 | 180 | 60.0 | +1.862 | -0.138 | -0.066 | -0.075 | -0.092 | 50.0% |
+| Secondary 3x entry threshold | 379 | 330 | 209 | 69.7 | +2.427 | +1.427 | +0.787 | +0.904 | +1.100 | 50.7% |
 | M0 primary | 379 | 330 | 177 | 59.0 | +1.093 | +0.093 | +0.044 | +0.050 | +0.065 | 48.6% |
-| Primary on delay comparison sample | 378 | 329 | 178 | 59.3 | +1.811 | +0.811 | +0.382 | +0.439 | +0.539 | 50.6% |
-| Entry and exit one minute later | 378 | 329 | 178 | 59.3 | +1.387 | +0.387 | +0.182 | +0.210 | +0.290 | 49.4% |
+| Primary on delay comparison sample | 378 | 329 | 179 | 59.7 | +1.872 | +0.872 | +0.413 | +0.475 | +0.580 | 50.3% |
+| Entry and exit one minute later | 378 | 329 | 179 | 59.7 | +1.409 | +0.409 | +0.194 | +0.222 | +0.307 | 49.2% |
 
-Primary gross mean is +0.977 RT per event-day with NW t +1.208. The trade-level gross NW t is +1.259.
+Primary gross mean is +1.016 RT per event-day with NW t +1.250. The trade-level gross NW t is +1.286.
 
 | Slice | Events | Trades | IC | Net/trade RT | Net/day RT | NW t |
 |---|---:|---:|---:|---:|---:|---:|
-| auction | 201 | 100 | -0.0008 | +1.239 | +0.616 | +1.420 |
-| bls | 154 | 60 | +0.0965 | -0.375 | -0.146 | -0.119 |
-| fomc | 24 | 19 | +0.1530 | +2.207 | +1.747 | +0.385 |
-| 2016 | 126 | 67 | +0.1409 | +3.732 | +2.213 | +1.426 |
-| 2017 | 126 | 57 | +0.2501 | +1.507 | +0.774 | +0.706 |
-| 2018 | 127 | 55 | -0.0375 | -3.502 | -1.817 | -1.355 |
+| auction | 201 | 102 | -0.0010 | +1.643 | +0.834 | +1.912 |
+| bls | 154 | 59 | +0.1017 | -0.922 | -0.353 | -0.287 |
+| fomc | 24 | 19 | +0.1478 | +2.207 | +1.747 | +0.385 |
+| 2016 | 126 | 65 | +0.1404 | +3.546 | +2.040 | +1.319 |
+| 2017 | 126 | 57 | +0.2470 | +1.507 | +0.774 | +0.706 |
+| 2018 | 127 | 58 | -0.0332 | -2.779 | -1.521 | -1.076 |
 
 | Forecast quintile | Events | Mean forecast yield bp | Mean realized yield bp |
 |---:|---:|---:|---:|
-| 1 | 76 | -0.444 | -0.188 |
-| 2 | 76 | -0.229 | -0.056 |
-| 3 | 76 | -0.150 | -0.145 |
-| 4 | 76 | -0.038 | -0.002 |
+| 1 | 76 | -0.443 | -0.196 |
+| 2 | 76 | -0.229 | -0.025 |
+| 3 | 76 | -0.150 | -0.166 |
+| 4 | 76 | -0.039 | -0.004 |
 | 5 | 75 | +0.280 | +0.139 |
 
-Best day 2016-08-16, +78.171 RT. Worst day 2016-02-05, -77.980 RT. Best event 20160816-0830-bls, +78.171 RT. Best-day and best-event shares of positive pooled net in percent are +54.5 and +54.5. Excluding the five best days gives -0.483 RT per day with NW t -0.683.
+Best day 2016-08-16, +78.171 RT. Worst day 2016-02-05, -77.980 RT. Best event 20160816-0830-bls, +78.171 RT. Best-day and best-event shares of positive pooled net in percent are +50.4 and +50.4. Excluding the five best days gives -0.446 RT per day with NW t -0.628.
 
 | Rule | Events | Days | Trades | Trades/year | Gross/trade RT | Net/trade RT | Net/event RT | Net/day RT | NW t | Net hit rate |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| Best 1% of trades flattened | 379 | 330 | 177 | 59.0 | +0.946 | -0.054 | -0.025 | -0.029 | -0.037 | 49.7% |
-| Excluding 2016 | 253 | 217 | 112 | 56.0 | +0.047 | -0.953 | -0.422 | -0.492 | -0.552 | 43.8% |
-| Excluding 2017 | 253 | 219 | 122 | 61.0 | +1.471 | +0.471 | +0.227 | +0.262 | +0.243 | 48.4% |
-| Excluding 2018 | 252 | 224 | 124 | 62.0 | +3.709 | +2.709 | +1.333 | +1.500 | +1.558 | 58.1% |
+| Best 1% of trades flattened | 379 | 330 | 178 | 59.3 | +1.013 | +0.013 | +0.006 | +0.007 | +0.009 | 49.4% |
+| Excluding 2016 | 253 | 217 | 115 | 57.5 | +0.345 | -0.655 | -0.298 | -0.347 | -0.381 | 44.3% |
+| Excluding 2017 | 253 | 219 | 123 | 61.5 | +1.563 | +0.563 | +0.274 | +0.316 | +0.290 | 48.0% |
+| Excluding 2018 | 252 | 224 | 122 | 61.0 | +3.593 | +2.593 | +1.255 | +1.412 | +1.472 | 57.4% |
 
 ### 30 minutes
 
-Selected c = 0.001. Pooled IC is +0.0719 against +0.0203 for M0 at the same c, a difference of +0.0516.
+Selected c = 0.01. Pooled IC is +0.0717 against +0.0203 for M0 at the same c, a difference of +0.0514.
 
 | Rule | Events | Days | Trades | Trades/year | Gross/trade RT | Net/trade RT | Net/event RT | Net/day RT | NW t | Net hit rate |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| Primary | 379 | 330 | 186 | 62.0 | +2.942 | +1.942 | +0.953 | +1.095 | +1.141 | 49.5% |
-| Stress 2x cost | 379 | 330 | 186 | 62.0 | +2.942 | +0.942 | +0.462 | +0.531 | +0.556 | 49.5% |
-| Secondary 3x entry threshold | 379 | 330 | 262 | 87.3 | +2.604 | +1.604 | +1.109 | +1.273 | +1.222 | 50.4% |
-| M0 primary | 379 | 330 | 175 | 58.3 | +1.514 | +0.514 | +0.237 | +0.272 | +0.264 | 50.3% |
-| Primary on delay comparison sample | 377 | 328 | 185 | 61.7 | +2.917 | +1.917 | +0.941 | +1.081 | +1.116 | 49.2% |
-| Entry and exit one minute later | 377 | 328 | 185 | 61.7 | +2.494 | +1.494 | +0.733 | +0.842 | +0.881 | 46.5% |
+| Primary | 379 | 330 | 188 | 62.7 | +2.715 | +1.715 | +0.851 | +0.977 | +1.038 | 48.9% |
+| Stress 2x cost | 379 | 330 | 188 | 62.7 | +2.715 | +0.715 | +0.355 | +0.407 | +0.434 | 48.9% |
+| Secondary 3x entry threshold | 379 | 330 | 258 | 86.0 | +2.373 | +1.373 | +0.934 | +1.073 | +1.044 | 50.4% |
+| M0 primary | 379 | 330 | 176 | 58.7 | +1.406 | +0.406 | +0.188 | +0.216 | +0.210 | 50.0% |
+| Primary on delay comparison sample | 377 | 328 | 187 | 62.3 | +2.689 | +1.689 | +0.838 | +0.963 | +1.014 | 48.7% |
+| Entry and exit one minute later | 377 | 328 | 187 | 62.3 | +2.248 | +1.248 | +0.619 | +0.711 | +0.765 | 47.1% |
 
-Primary gross mean is +1.658 RT per event-day with NW t +1.719. The trade-level gross NW t is +1.696.
+Primary gross mean is +1.547 RT per event-day with NW t +1.638. The trade-level gross NW t is +1.643.
 
 | Slice | Events | Trades | IC | Net/trade RT | Net/day RT | NW t |
 |---|---:|---:|---:|---:|---:|---:|
-| auction | 201 | 100 | +0.0285 | +0.488 | +0.243 | +0.417 |
-| bls | 154 | 65 | +0.0557 | +0.703 | +0.297 | +0.205 |
-| fomc | 24 | 21 | +0.4591 | +12.704 | +11.116 | +1.650 |
-| 2016 | 126 | 64 | +0.2509 | +8.577 | +4.858 | +2.613 |
-| 2017 | 126 | 65 | +0.0773 | +0.468 | +0.274 | +0.169 |
-| 2018 | 127 | 57 | -0.1673 | -3.827 | -2.058 | -2.375 |
+| auction | 201 | 102 | +0.0265 | +0.174 | +0.088 | +0.152 |
+| bls | 154 | 65 | +0.0446 | +0.582 | +0.246 | +0.169 |
+| fomc | 24 | 21 | +0.5017 | +12.704 | +11.116 | +1.650 |
+| 2016 | 126 | 62 | +0.2503 | +7.922 | +4.347 | +2.379 |
+| 2017 | 126 | 66 | +0.0650 | +0.391 | +0.232 | +0.143 |
+| 2018 | 127 | 60 | -0.1478 | -3.243 | -1.835 | -2.054 |
 
 | Forecast quintile | Events | Mean forecast yield bp | Mean realized yield bp |
 |---:|---:|---:|---:|
-| 1 | 76 | -0.745 | -0.134 |
-| 2 | 76 | -0.341 | -0.143 |
-| 3 | 76 | -0.193 | +0.002 |
-| 4 | 76 | -0.034 | -0.078 |
-| 5 | 75 | +0.299 | +0.290 |
+| 1 | 76 | -0.736 | -0.153 |
+| 2 | 76 | -0.335 | -0.066 |
+| 3 | 76 | -0.200 | +0.027 |
+| 4 | 76 | -0.046 | -0.210 |
+| 5 | 75 | +0.286 | +0.339 |
 
-Best day 2016-04-27, +80.189 RT. Worst day 2016-02-05, -67.483 RT. Best event 20160427-1400-fomc, +80.189 RT. Best-day and best-event shares of positive pooled net in percent are +22.2 and +22.2. Excluding the five best days gives +0.054 RT per day with NW t +0.062.
+Best day 2016-04-27, +80.189 RT. Worst day 2016-02-05, -67.483 RT. Best event 20160427-1400-fomc, +80.189 RT. Best-day and best-event shares of positive pooled net in percent are +24.9 and +24.9. Excluding the five best days gives -0.066 RT per day with NW t -0.078.
 
 | Rule | Events | Days | Trades | Trades/year | Gross/trade RT | Net/trade RT | Net/event RT | Net/day RT | NW t | Net hit rate |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| Best 1% of trades flattened | 379 | 330 | 184 | 61.3 | +2.101 | +1.101 | +0.535 | +0.614 | +0.677 | 48.9% |
-| Excluding 2016 | 253 | 217 | 122 | 61.0 | -0.538 | -1.538 | -0.742 | -0.865 | -0.907 | 44.3% |
-| Excluding 2017 | 253 | 219 | 121 | 60.5 | +3.734 | +2.734 | +1.308 | +1.511 | +1.278 | 48.8% |
-| Excluding 2018 | 252 | 224 | 129 | 64.5 | +5.491 | +4.491 | +2.299 | +2.587 | +2.014 | 55.0% |
+| Best 1% of trades flattened | 379 | 330 | 186 | 62.0 | +1.880 | +0.880 | +0.432 | +0.496 | +0.557 | 48.4% |
+| Excluding 2016 | 253 | 217 | 126 | 63.0 | -0.339 | -1.339 | -0.667 | -0.778 | -0.812 | 45.2% |
+| Excluding 2017 | 253 | 219 | 122 | 61.0 | +3.431 | +2.431 | +1.172 | +1.354 | +1.181 | 48.4% |
+| Excluding 2018 | 252 | 224 | 128 | 64.0 | +5.039 | +4.039 | +2.051 | +2.308 | +1.825 | 53.1% |
 
 ## Frozen ZF and ZB replications
 
 | Root | Hold min | c | Events | 2016 IC | 2017 IC | 2018 IC | Pooled IC | Bootstrap t | M0 IC | Trades/year | Net/trade RT | Net/day RT | NW t | 2x net/trade RT |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| ZF | 15 | 0.001 | 370 | +0.1758 | +0.2808 | +0.0317 | +0.1528 | +2.827 | -0.0155 | 60.3 | +1.996 | +1.118 | +1.038 | +0.996 |
-| ZF | 30 | 0.001 | 370 | +0.2532 | +0.0852 | -0.0151 | +0.1238 | +2.210 | +0.0356 | 60.7 | +3.118 | +1.757 | +1.398 | +2.118 |
-| ZB | 15 | 0.001 | 371 | +0.1796 | +0.0398 | -0.0677 | +0.0621 | +1.102 | -0.0080 | 55.3 | +4.948 | +2.543 | +1.858 | +3.948 |
-| ZB | 30 | 0.001 | 371 | +0.1854 | +0.0241 | -0.1566 | +0.0309 | +0.541 | -0.0267 | 58.7 | +3.723 | +2.029 | +1.235 | +2.723 |
+| ZF | 15 | 0.001 | 370 | +0.1769 | +0.2782 | +0.0316 | +0.1529 | +2.821 | -0.0160 | 60.0 | +2.273 | +1.267 | +1.179 | +1.273 |
+| ZF | 30 | 0.01 | 370 | +0.2724 | +0.0786 | +0.0075 | +0.1332 | +2.330 | +0.0358 | 62.3 | +4.090 | +2.368 | +1.832 | +3.090 |
+| ZB | 15 | 0.001 | 371 | +0.1812 | +0.0404 | -0.0665 | +0.0633 | +1.121 | -0.0078 | 56.0 | +4.502 | +2.342 | +1.677 | +3.502 |
+| ZB | 30 | 0.01 | 371 | +0.2042 | +0.0198 | -0.1409 | +0.0400 | +0.689 | -0.0260 | 58.7 | +3.943 | +2.148 | +1.255 | +2.943 |
 
 [Replication breakdowns and annual fits](results.json) include root-specific attrition, both rules, stress, slicing and coefficients.
 
@@ -169,86 +169,131 @@ Coefficients map standardized inputs to the event-type-scaled target. Full-preci
 | Coefficient | Full 2016 | Full 2017 | Full 2018 | M0 2016 | M0 2017 | M0 2018 |
 |---|---:|---:|---:|---:|---:|---:|
 | Training events | 716 | 842 | 968 | 716 | 842 | 968 |
-| Intercept | -0.091469 | -0.096492 | -0.093110 | -0.091469 | -0.096492 | -0.093110 |
-| `rx_ZN` | +0.035165 | -0.069706 | -0.192788 | +0.013358 | +0.022332 | +0.022678 |
-| `rx_ZT` | -0.074321 | -0.204993 | -0.160343 | — | — | — |
-| `rx_ZF` | +0.227248 | +0.459580 | +0.488269 | — | — | — |
-| `rx_ZB` | -0.186130 | -0.080482 | -0.105430 | — | — | — |
-| `rx_ZN_abs` | +0.178269 | +0.118278 | +0.099136 | — | — | — |
-| `agree_TFN` | +0.018774 | +0.011135 | +0.002427 | — | — | — |
-| `twist_TB` | +0.028480 | +0.093849 | +0.068628 | — | — | — |
-| `vol_rx_rel` | -0.080707 | -0.060409 | -0.068569 | — | — | — |
-| `rx_ES` | +0.114800 | +0.109328 | +0.099336 | — | — | — |
-| `rx_NQ` | -0.044910 | -0.063172 | -0.050610 | — | — | — |
-| `rx_CL` | +0.054240 | +0.059747 | +0.048536 | — | — | — |
-| `rx_GC` | +0.132918 | +0.135260 | +0.147586 | — | — | — |
-| `rx_6E` | +0.020467 | +0.033221 | +0.047970 | — | — | — |
-| `rx_6J` | -0.183791 | -0.175550 | -0.170688 | — | — | — |
-| `pre30_ZN` | -0.006439 | -0.019686 | -0.023110 | — | — | — |
-| `presett_ZN` | -0.017845 | -0.026906 | -0.020460 | — | — | — |
-| `pre30_ES` | +0.046295 | +0.061052 | +0.064703 | — | — | — |
-| `rv60_rel` | +0.036725 | +0.037207 | +0.026699 | — | — | — |
-| `on_range_bp` | -0.043632 | -0.021094 | -0.016722 | — | — | — |
-| `is_bls` | +0.037023 | +0.043366 | +0.044612 | — | — | — |
-| `is_auction` | -0.021808 | -0.026680 | -0.031991 | — | — | — |
-| `is_fomc` | -0.029882 | -0.032706 | -0.024318 | — | — | — |
-| `is_nfp` | -0.084485 | -0.026085 | -0.004530 | — | — | — |
-| `is_cpi` | +0.039667 | +0.052725 | +0.038802 | — | — | — |
-| `auc_tenor_y` | +0.038215 | +0.066144 | +0.076694 | — | — | — |
-| `auc_reopen` | +0.028264 | +0.004032 | -0.006464 | — | — | — |
-| `fomc_sep` | +0.183426 | +0.180991 | +0.177070 | — | — | — |
-| `fomc_pc` | -0.163019 | -0.166596 | -0.157530 | — | — | — |
-| `n_prior_events` | +0.012136 | -0.000288 | -0.014652 | — | — | — |
-| `rx_ZN_x_bls` | -0.070049 | -0.132622 | -0.046293 | — | — | — |
-| `rx_ZN_x_auction` | +0.020263 | +0.002751 | +0.042962 | — | — | — |
-| `rx_ZN_x_fomc` | +0.008400 | -0.018597 | +0.015978 | — | — | — |
+| Intercept | -0.091630 | -0.096662 | -0.093244 | -0.091630 | -0.096662 | -0.093244 |
+| `rx_ZN` | +0.035735 | -0.067899 | -0.191252 | +0.013430 | +0.022442 | +0.022791 |
+| `rx_ZT` | -0.073600 | -0.204735 | -0.159784 | — | — | — |
+| `rx_ZF` | +0.226550 | +0.459151 | +0.487503 | — | — | — |
+| `rx_ZB` | -0.183339 | -0.078508 | -0.103892 | — | — | — |
+| `rx_ZN_abs` | +0.179445 | +0.118903 | +0.099763 | — | — | — |
+| `agree_TFN` | +0.018810 | +0.011181 | +0.002427 | — | — | — |
+| `twist_TB` | +0.028954 | +0.094434 | +0.069100 | — | — | — |
+| `vol_rx_rel` | -0.080069 | -0.059769 | -0.068069 | — | — | — |
+| `rx_ES` | +0.115505 | +0.110166 | +0.100207 | — | — | — |
+| `rx_NQ` | -0.045694 | -0.064099 | -0.051569 | — | — | — |
+| `rx_CL` | +0.054448 | +0.059776 | +0.048570 | — | — | — |
+| `rx_GC` | +0.133877 | +0.136363 | +0.148481 | — | — | — |
+| `rx_6E` | +0.020018 | +0.032967 | +0.047818 | — | — | — |
+| `rx_6J` | -0.183684 | -0.175379 | -0.170594 | — | — | — |
+| `pre30_ZN` | -0.006410 | -0.019713 | -0.023135 | — | — | — |
+| `presett_ZN` | -0.018156 | -0.027016 | -0.020533 | — | — | — |
+| `pre30_ES` | +0.046812 | +0.061395 | +0.064995 | — | — | — |
+| `rv60_rel` | +0.031252 | +0.032682 | +0.022418 | — | — | — |
+| `on_range_bp` | -0.042983 | -0.020309 | -0.016033 | — | — | — |
+| `is_bls` | +0.037082 | +0.043505 | +0.044719 | — | — | — |
+| `is_auction` | -0.021990 | -0.026780 | -0.032138 | — | — | — |
+| `is_fomc` | -0.029627 | -0.032781 | -0.024234 | — | — | — |
+| `is_nfp` | -0.084716 | -0.026148 | -0.004533 | — | — | — |
+| `is_cpi` | +0.040084 | +0.053111 | +0.038984 | — | — | — |
+| `auc_tenor_y` | +0.038150 | +0.066318 | +0.076846 | — | — | — |
+| `auc_reopen` | +0.028431 | +0.004067 | -0.006412 | — | — | — |
+| `fomc_sep` | +0.184801 | +0.182393 | +0.178283 | — | — | — |
+| `fomc_pc` | -0.164054 | -0.167717 | -0.158536 | — | — | — |
+| `n_prior_events` | +0.012524 | -0.000104 | -0.014578 | — | — | — |
+| `rx_ZN_x_bls` | -0.072210 | -0.134753 | -0.047887 | — | — | — |
+| `rx_ZN_x_auction` | +0.018972 | +0.001505 | +0.041954 | — | — | — |
+| `rx_ZN_x_fomc` | +0.008269 | -0.018984 | +0.015732 | — | — | — |
 
-- Full 2016 standardized matrix SHA-256 `fe64d87f575b9f96b8fa9ce58d3966a8f24c0baa9d8c14fdc6eebd6f9421fc8d`.
-- Full 2017 standardized matrix SHA-256 `52169e16a615acaa1564a8921304e1f57d4851c98236462b6e4d10bc80d3cd6b`.
-- Full 2018 standardized matrix SHA-256 `b6625506ad8d8da8eed02545a0d9eed1295ea2ad8d858d6ab948af884a79442c`.
+- Full 2016 standardized matrix SHA-256 `0a875bdcb5d9f58c9830b31b43896c96c9ce30c91c2c818ba1b338942bfd508d`.
+- Full 2017 standardized matrix SHA-256 `dfb6fd8994af3e66bb915706188715dd12bd111d3b4440c205afe1842894b638`.
+- Full 2018 standardized matrix SHA-256 `65e3b6ef1cb4049798d386ba778e96e81ad4b5979aab8a8c6d70844065561852`.
 
 ### 30 minutes
 
 | Coefficient | Full 2016 | Full 2017 | Full 2018 | M0 2016 | M0 2017 | M0 2018 |
 |---|---:|---:|---:|---:|---:|---:|
 | Training events | 716 | 842 | 968 | 716 | 842 | 968 |
-| Intercept | -0.138549 | -0.132594 | -0.114390 | -0.138549 | -0.132594 | -0.114390 |
-| `rx_ZN` | -0.418288 | -0.425126 | -0.631534 | +0.048912 | +0.044109 | +0.043911 |
-| `rx_ZT` | -0.242563 | -0.319348 | -0.249059 | — | — | — |
-| `rx_ZF` | +0.445047 | +0.566901 | +0.642706 | — | — | — |
-| `rx_ZB` | +0.114451 | +0.157877 | +0.077559 | — | — | — |
-| `rx_ZN_abs` | +0.090730 | +0.063691 | +0.014692 | — | — | — |
-| `agree_TFN` | +0.038790 | +0.043683 | +0.041139 | — | — | — |
-| `twist_TB` | +0.176331 | +0.220794 | +0.177539 | — | — | — |
-| `vol_rx_rel` | -0.049089 | -0.042708 | -0.036614 | — | — | — |
-| `rx_ES` | +0.044903 | +0.115573 | +0.069433 | — | — | — |
-| `rx_NQ` | -0.047859 | -0.147530 | -0.101523 | — | — | — |
-| `rx_CL` | +0.060442 | +0.080561 | +0.086487 | — | — | — |
-| `rx_GC` | +0.123596 | +0.148085 | +0.134432 | — | — | — |
-| `rx_6E` | +0.037626 | +0.049794 | +0.073118 | — | — | — |
-| `rx_6J` | -0.109579 | -0.102820 | -0.095120 | — | — | — |
-| `pre30_ZN` | -0.038774 | -0.059733 | -0.065939 | — | — | — |
-| `presett_ZN` | +0.015679 | +0.006756 | +0.006617 | — | — | — |
-| `pre30_ES` | +0.023223 | +0.039193 | +0.038641 | — | — | — |
-| `rv60_rel` | +0.026992 | +0.025294 | +0.018001 | — | — | — |
-| `on_range_bp` | -0.021930 | -0.007389 | -0.006363 | — | — | — |
-| `is_bls` | +0.064319 | +0.066377 | +0.065653 | — | — | — |
-| `is_auction` | -0.050491 | -0.044106 | -0.043891 | — | — | — |
-| `is_fomc` | -0.026024 | -0.043349 | -0.042331 | — | — | — |
-| `is_nfp` | -0.165552 | -0.134896 | -0.064280 | — | — | — |
-| `is_cpi` | +0.036012 | +0.038479 | +0.026488 | — | — | — |
-| `auc_tenor_y` | +0.074229 | +0.077336 | +0.088261 | — | — | — |
-| `auc_reopen` | +0.000523 | -0.004254 | -0.018687 | — | — | — |
-| `fomc_sep` | +0.154848 | +0.158038 | +0.153236 | — | — | — |
-| `fomc_pc` | -0.167453 | -0.154125 | -0.138049 | — | — | — |
-| `n_prior_events` | -0.014040 | -0.002896 | -0.008211 | — | — | — |
-| `rx_ZN_x_bls` | +0.193198 | +0.136126 | +0.251976 | — | — | — |
-| `rx_ZN_x_auction` | +0.090235 | +0.080062 | +0.150927 | — | — | — |
-| `rx_ZN_x_fomc` | +0.046857 | +0.023487 | +0.069445 | — | — | — |
+| Intercept | -0.138855 | -0.132857 | -0.114586 | -0.138855 | -0.132857 | -0.114586 |
+| `rx_ZN` | -0.176081 | -0.187073 | -0.306122 | +0.048586 | +0.043812 | +0.043613 |
+| `rx_ZT` | -0.171558 | -0.210854 | -0.161171 | — | — | — |
+| `rx_ZF` | +0.310571 | +0.395612 | +0.449599 | — | — | — |
+| `rx_ZB` | +0.044276 | +0.067876 | +0.006763 | — | — | — |
+| `rx_ZN_abs` | +0.103359 | +0.078698 | +0.033084 | — | — | — |
+| `agree_TFN` | +0.037117 | +0.041513 | +0.039082 | — | — | — |
+| `twist_TB` | +0.147043 | +0.174176 | +0.147809 | — | — | — |
+| `vol_rx_rel` | -0.052786 | -0.047871 | -0.041976 | — | — | — |
+| `rx_ES` | +0.045661 | +0.096903 | +0.066319 | — | — | — |
+| `rx_NQ` | -0.041169 | -0.123215 | -0.091224 | — | — | — |
+| `rx_CL` | +0.059564 | +0.079585 | +0.084889 | — | — | — |
+| `rx_GC` | +0.120853 | +0.144211 | +0.131201 | — | — | — |
+| `rx_6E` | +0.034798 | +0.047138 | +0.068818 | — | — | — |
+| `rx_6J` | -0.097512 | -0.093505 | -0.083714 | — | — | — |
+| `pre30_ZN` | -0.034591 | -0.055410 | -0.062081 | — | — | — |
+| `presett_ZN` | +0.014318 | +0.006548 | +0.006111 | — | — | — |
+| `pre30_ES` | +0.022736 | +0.038176 | +0.037723 | — | — | — |
+| `rv60_rel` | +0.021311 | +0.020328 | +0.011994 | — | — | — |
+| `on_range_bp` | -0.020549 | -0.005890 | -0.005586 | — | — | — |
+| `is_bls` | +0.062379 | +0.064072 | +0.063431 | — | — | — |
+| `is_auction` | -0.048851 | -0.042377 | -0.042223 | — | — | — |
+| `is_fomc` | -0.025478 | -0.042248 | -0.041272 | — | — | — |
+| `is_nfp` | -0.166110 | -0.137367 | -0.068271 | — | — | — |
+| `is_cpi` | +0.035972 | +0.037442 | +0.025667 | — | — | — |
+| `auc_tenor_y` | +0.071900 | +0.074912 | +0.084366 | — | — | — |
+| `auc_reopen` | +0.001377 | -0.003124 | -0.016672 | — | — | — |
+| `fomc_sep` | +0.146400 | +0.150168 | +0.145677 | — | — | — |
+| `fomc_pc` | -0.154300 | -0.141548 | -0.123794 | — | — | — |
+| `n_prior_events` | -0.013772 | -0.003191 | -0.008040 | — | — | — |
+| `rx_ZN_x_bls` | +0.093558 | +0.057873 | +0.121403 | — | — | — |
+| `rx_ZN_x_auction` | +0.047774 | +0.045401 | +0.091568 | — | — | — |
+| `rx_ZN_x_fomc` | +0.020670 | -0.000182 | +0.027696 | — | — | — |
 
-- Full 2016 standardized matrix SHA-256 `fe64d87f575b9f96b8fa9ce58d3966a8f24c0baa9d8c14fdc6eebd6f9421fc8d`.
-- Full 2017 standardized matrix SHA-256 `52169e16a615acaa1564a8921304e1f57d4851c98236462b6e4d10bc80d3cd6b`.
-- Full 2018 standardized matrix SHA-256 `b6625506ad8d8da8eed02545a0d9eed1295ea2ad8d858d6ab948af884a79442c`.
+- Full 2016 standardized matrix SHA-256 `0a875bdcb5d9f58c9830b31b43896c96c9ce30c91c2c818ba1b338942bfd508d`.
+- Full 2017 standardized matrix SHA-256 `dfb6fd8994af3e66bb915706188715dd12bd111d3b4440c205afe1842894b638`.
+- Full 2018 standardized matrix SHA-256 `65e3b6ef1cb4049798d386ba778e96e81ad4b5979aab8a8c6d70844065561852`.
+
+## Reconciliation with Claude
+
+The two round-1 builds agreed on the eligible event IDs. The reconciled inputs use the
+registration and the brief's last-bar rule.
+[Claude's reconciliation](../claude/REPORT.md#reconciliation-with-codex)
+[Pre-registration, section 1](../README.md#1-definitions)
+
+- `pre30_ZN` uses the last close of the same session at or before the e-30 bar's close. The
+  pre-event anchor is a feature bar. This recovers `20110912-1300-auction` and
+  `20180828-1300-auction`.
+- `rv60_rel` is the square root of the sum of squared simple one-minute yield changes, using the
+  registered ZN duration to convert price returns to yield bp. Each close on the e-60 through e
+  grid carries the last completed bar of that session, including both endpoints. The normaliser is
+  the median available RV at the same New York minute over the preceding 20 sessions, using the
+  history available during warm-up.
+- Each fit scales its target by the population SD (`ddof=0`) of the event type in its training
+  window and multiplies the forecasts by that same SD. The registration leaves the divisor open,
+  so the target uses the same convention as the inputs.
+- `vol_rx_rel` counts a missing minute as zero volume when a ZN session has been observed by the
+  decision. The sum for bars starting at e and e+1 is divided by the median available volume of
+  the preceding 20 candidate events of the same type, with available history during warm-up.
+- The matrix summary reports `n`, mean and sample SD of the values after the
+  last-bar carry, before winsorisation. `share_missing` tracks missingness before the carry, and
+  `share_missing_after_bar_carry` tracks missingness after it. [Matrix summary](matrix_summary.csv)
+
+### Standardised matrix comparison
+
+The SHA-256 comparison uses the frozen extract and the same 12-decimal CSV format for both
+horizons. [Claude's reference hashes](../claude/results.json)
+
+| Forecast year | Full | M0 |
+|---:|---|---|
+| 2016 | Equal | Equal |
+| 2017 | Different | Equal |
+| 2018 | Equal | Equal |
+
+The 2017 full matrix differs in one serialized cell, `on_range_bp` for `20170727-1300-auction`.
+Codex multiplies the simple price range by `10_000 / 6.3`. Claude multiplies by `10_000` and then
+divides by `6.3`. The z-scores differ by 2.2e-16 and straddle the 12-decimal rounding boundary,
+giving `-0.598293285016` and `-0.598293285015`, respectively. The Codex standardiser reproduces
+Claude's hash on Claude's inputs. Both builds follow the registered yield-bp conversion.
+
+Pooled IC agrees to floating-point precision across all 20 grid trials. The 30-minute fit
+selects `c = 0.01` with IC 0.07168, close to 0.07166 at `c = 0.1`.
 
 ## Readings
 
@@ -279,27 +324,19 @@ Coefficients map standardized inputs to the event-type-scaled target. Full-preci
   sign specified by its yield target and the brief. A positive forecast shorts the futures, so gross
   P&L in yield-bp-equivalent units is forecast sign x realized yield change. A long earns minus
   the yield change. Cross-asset inputs use log price returns x 10,000.
-- Reaction volume sums the starts e and e+1. Its denominator is the median available volume of
-  the preceding 20 calendar events of the same type, independent of label and trade eligibility.
-  RV is the square root of the sum of squared one-minute log returns across 61 closes from e-60
-  through e. Interior no-print minutes use the last close of that session, with exact first and
-  last closes required. The ratio uses the median available RV from the prior 20 listed sessions
-  at the same New York time. Both medians use the available history during warm-up. The overnight
-  range converts the ratio of the observed session high and low from 18:00 up to the 08:20 close.
+- The overnight range converts the ratio of the observed session high and low from 18:00 up to
+  the 08:20 close.
 - `presett_ZN` uses the exact 15:00 close of the immediately preceding listed session and requires
   the same contract. It is the registered return across two sessions. Missing same-contract marks
   leave it undefined. The count of prior events includes strictly earlier scheduled event minutes
   of any registered type, including dates with missing data. BLS other is represented by `is_bls`
   with both `is_nfp` and `is_cpi` equal to zero, using the brief's canonical column set.
 - Other-root feature endpoints can carry the most recent completed bar of that session forward
-  to the requested endpoint. The raw CSV moments are before that carry, with `n` counting finite
-  observations, `n_kept` counting all kept rows and `sd` using n-1. The final column measures the
-  share still missing before standardization. Agreement and twist propagate missing constituents.
+  to the requested endpoint. Agreement and twist propagate missing constituents.
 - Each fit uses only the expanding pre-year training window to estimate linear 1% and 99%
   quantiles, clipped means and population input SDs. Constant training inputs are centered with
   scale one. Unavailable standardized inputs become zero. Annual expansion follows the
-  registration and freezes the transform for a whole predicted year. Training target scales
-  are sample SDs by event type. They are multiplied back into fitted and held-out forecasts.
+  registration and freezes the transform for a whole predicted year.
 - The selected c maximizes pooled signed tuning IC separately for each horizon. An exact tie goes
   to the larger c. M0 is shown at the selected c and across the registered grid. Spearman uses
   average ranks, recomputed in each of 2,000 resamples of complete observed Monday-to-Sunday New
