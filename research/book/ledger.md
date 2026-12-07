@@ -71,7 +71,7 @@ Dev and val: sessions / active sessions, mean net bp per session, sqrt(252) Shar
 | 2 | EOM-1 ZF | `EOM-1/merged/ZF-3d` | desk-v1 | 2199/421 | +0.1499 | +1.39 | +4.20 | +0.1104 | 904/168 | +0.1417 | +1.15 | +2.20 | +0.0373 | 0.17 | — | read +1.22 | **admitted** | — |
 | 3 | OFI-1b | `OFI-1/OFI1b/v01` | desk-v1 | 2142/841 | +0.0556 | +1.40 | +4.01 | +0.0436 | 1001/353 | +0.0128 | +0.28 | +0.54 | -0.0119 | 0.31 | -0.02 | watch +0.84 | not admitted | val mean ex best 5 > 0 |
 | 4 | EOM-1 | `EOM-1/H1/base (ZN)` | desk-v1 | 2212/421 | +0.1363 | +1.25 | +3.79 | +0.1002 | 900/168 | +0.1222 | +0.99 | +1.90 | +0.0208 | 0.17 | +0.97 | watch +0.88 | not admitted | corr with admitted < 0.3 |
-| 5 | EMR-1 H1 | `EMR-1/H1/base` | desk-v1 | 2174/212 | +0.0799 | +1.18 | +3.54 | +0.0532 | 1088/106 | +0.0743 | +0.77 | +1.60 | +0.0039 | 0.22 | -0.01 | — | not admitted | pre-registered rule |
+| 5 | EMR-1 H1 | `EMR-1/H1/base` | desk-v1 | 2174/212 | +0.0799 | +1.18 | +3.54 | +0.0532 | 1088/106 | +0.0743 | +0.77 | +1.60 | +0.0039 | 0.22 | -0.01 | failed -0.69 | not admitted | holdout spent and failed; pre-registered rule |
 | 6 | OPS-1 H1 | `OPS-1/H1/base` | desk-v1 | 2163/846 | +0.0455 | +1.14 | +3.52 | +0.0332 | 1034/525 | +0.0505 | +0.81 | +1.60 | +0.0150 | 0.30 | +0.01 | passed +1.23 | **admitted** | — |
 | 7 | SEAS-2c | `SEAS-2/c/UB-1800-0000` | desk-v1 | 1926/1237 | +0.0878 | +1.33 | +3.50 | +0.0648 | 991/981 | +0.1185 | +0.90 | +1.70 | +0.0503 | 0.48 | +0.02 | failed -1.08 | not admitted | holdout spent and failed; pre-registered rule; no year > 40% of net |
 | 8 | AUC-1b | `AUC-1/b/gemini-UB` | desk-v1 | 2211/290 | +0.0639 | +1.17 | +3.41 | +0.0449 | 1443/248 | +0.0860 | +1.23 | +3.10 | +0.0556 | 0.17 | +0.03 | failed -1.25 | not admitted | holdout spent and failed |
@@ -200,6 +200,7 @@ Dev and val: sessions / active sessions, mean net bp per session, sqrt(252) Shar
 | AUC-1 | failed | -1.25 | rejected (family holdout) | HOLDOUTS.md #1; AUC-1/decision.json; COMBO-1/panel_report.md ('AUC-1b owns the released holdout') | the [auc1] holdout was released to AUC-1b, AUC-1's round-2 design on the same auctions (daily correlation 0.65 here), and failed; AUC-1's own H1 was never run on it. Judgement: treated as spent and failed (sensitivity reported) |
 | SEAS-1b | failed | -1.76 | rejected | HOLDOUTS.md #4; SEAS-1/FINAL.md |  |
 | SEAS-2c | failed | -1.08 | rejected | HOLDOUTS.md #6; SEAS-2/FINAL.md |  |
+| EMR-1 H1 | failed | -0.69 | rejected | HOLDOUTS.md #9; EMR-1/FINAL.md | 44 month ends 2023-03..2026-10: net -0.597 bp a trade; long trades -1.350 |
 | ONI-1 H1 | failed | -0.22 | rejected | HOLDOUTS.md #7; ONI-1/HOLDOUT.md | net -0.033 bp per trade, 172 trades, 2023-01..2026-11 |
 | LIQ-1 H1 | failed | -0.22 | rejected (same trades as ONI-1) | HOLDOUTS.md #7; LIQ-1/decision.json | LIQ-1 H1 trades ONI-1's overnight trades filtered by the VIX ratio (daily correlation 0.95 here); ONI-1's holdout run, which contains them, failed |
 | OPS-1 H1 | passed | +1.23 | validated (thin; gate t >= 1.0; ex-best-5 about 0) | OPS-1/holdout/REPORT.md; OPS-1/HOLDOUT.md | buyback holdout: net +0.139 bp per pair, 127 pairs on 137 days; without the five best days -0.003; 2025 negative |

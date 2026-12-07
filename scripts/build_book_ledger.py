@@ -846,6 +846,9 @@ HOLDOUT_EVIDENCE: Final[Mapping[str, HoldoutEvidence]] = {
     "EOM-1 ZF": HoldoutEvidence(
         status="read", nw_t=1.22, verdict="refinement, reported never deciding", source="EOM-1/FINAL.md",
         note="+1.41 bp of yield per month on the EOM-1 holdout; would pass EOM-1's gate t >= 1.0"),
+    "EMR-1 H1": HoldoutEvidence(
+        status="failed", nw_t=-0.69, verdict="rejected", source="HOLDOUTS.md #9; EMR-1/FINAL.md",
+        note="44 month ends 2023-03..2026-10: net -0.597 bp a trade; long trades -1.350"),
     "OPS-1 R1": HoldoutEvidence(
         status="failed", nw_t=-0.48, verdict="rejected", source="OPS-1/holdout/REPORT.md; OPS-1/HOLDOUT.md",
         note="buyback holdout 2024-05..2026-11: net -0.058 bp per pair, 30 UB pairs"),

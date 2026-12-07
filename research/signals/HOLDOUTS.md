@@ -18,6 +18,7 @@ holdout NW t >= 2.0.
 | 7 | 2026-12-06 | ONI-1 | overnight fade of strip imbalance, ZN | holdout of ONI-1 | -0.22 | rejected | `research/signals/ONI-1/HOLDOUT.md` |
 | 8 | 2026-12-07 | OPS-1 H1 | Treasury buybacks: purchased future vs nearest unpurchased neighbour | 2024-05-01..2026-11-20 | 1.23 | validated (thin; gate t >= 1.0) | `research/signals/OPS-1/FINAL.md` |
 | 8a | 2026-12-07 | OPS-1 R1 | same, UB purchased only (round-2 pick), run with H1 | same window as 8 | -0.48 | rejected | `research/signals/OPS-1/FINAL.md` |
+| 9 | 2026-12-07 | EMR-1 | ZF the session after month end against the S&P month sign, 16:00 | 2023-03..2026-10 | -0.69 | rejected | `research/signals/EMR-1/FINAL.md` |
 
 Reading: seven decision holdouts (eight reads of a window counting SEAS-1c). The best t, FOMC-1's
 1.22, is below the 1.35 expected from seven pure-noise draws, so no holdout so far is evidence on its
