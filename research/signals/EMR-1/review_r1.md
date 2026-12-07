@@ -75,3 +75,12 @@ README plus Amendment 1 by an agent that has read neither study nor this red tea
 listing the extra report lines above (benchmark b, leave-best-five, leave-one-year, 15:00 clock),
 which never change the verdict. Prior that the holdout passes the watch gate: below the one in
 three of section 6.
+
+## Blind replication (Antigravity, 2026-12-07)
+
+Antigravity rebuilt H1 from `README.md` and Amendment 1 only (all study folders removed from its
+worktree): development 102 trades, net +1.699 bp (NW t 4.31); validation 50, net +1.625 (t 1.64);
+every month and both windows equal to the round-1 ledger. Its readings (ES chaining across the
+mid-quarter switch, contract `front(E+1)` at entry, degraded sessions included, NW lag rule) are the
+ones round 1 used. At intake Claude removed the rows that stated the desk cost per trade, its USD
+value and the gross-to-cost ratio (private cost table). Next: `HOLDOUT.md`, then one run.
