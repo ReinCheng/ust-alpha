@@ -1,0 +1,4458 @@
+{
+ "run_id": "claude-r0-20261207",
+ "sample": "development",
+ "window": [
+  "2010-06-07",
+  "2018-12-31"
+ ],
+ "out_of_sample_years": [
+  2014,
+  2015,
+  2016,
+  2017,
+  2018
+ ],
+ "cost_id": "desk-v1",
+ "order_size_usd_k_dv01": 3.0,
+ "code_sha256": "fcf3d1d9976b4c268cd2bb697cc8c6635ab8898a5e925f159afc82471c470e9b",
+ "chart1_data_py_sha256": "bc0845dbea419c61673e4abcdf998527f3b5207b6783e383056077acf57f866a",
+ "model": {
+  "library": "torch 2.15.0",
+  "device": "mps",
+  "cnn_weights_daily": 708866,
+  "seeds": [
+   0,
+   1,
+   2,
+   3,
+   4
+  ],
+  "intraday_seeds": [
+   0
+  ],
+  "lr": 1e-05,
+  "batch": 128,
+  "patience": 2,
+  "max_epochs": 60
+ },
+ "determinism": {
+  "device": "mps",
+  "check": "img5, 2014, seed 0 refitted from scratch",
+  "identical": true
+ },
+ "units": "yield bp per unit of USD 3k DV01 (bp = price ratio x 1e4 / duration; ZT 1.9, ZF 4.4, ZN 6.3, TN 8.0, ZB 15, UB 22); USD = 3,000 x bp",
+ "data": {
+  "chains": {
+   "ZT": {
+    "sessions": 2142,
+    "rolls": 34,
+    "fill_fallbacks": 0
+   },
+   "ZF": {
+    "sessions": 2142,
+    "rolls": 34,
+    "fill_fallbacks": 0
+   },
+   "ZN": {
+    "sessions": 2142,
+    "rolls": 34,
+    "fill_fallbacks": 0
+   },
+   "TN": {
+    "sessions": 744,
+    "rolls": 12,
+    "fill_fallbacks": 0
+   },
+   "ZB": {
+    "sessions": 2142,
+    "rolls": 34,
+    "fill_fallbacks": 0
+   },
+   "UB": {
+    "sessions": 2142,
+    "rolls": 34,
+    "fill_fallbacks": 2
+   }
+  },
+  "daily_images": {
+   "ZT": 2104,
+   "ZF": 2104,
+   "ZN": 2104,
+   "TN": 706,
+   "ZB": 2104,
+   "UB": 2104
+  },
+  "intraday_images": {
+   "ZT": 2142,
+   "ZF": 2142,
+   "ZN": 2142,
+   "TN": 744,
+   "ZB": 2142,
+   "UB": 2142
+  }
+ },
+ "fits": {
+  "img5": {
+   "n_fits": 25,
+   "capped": 0,
+   "mean_epochs": 3.32,
+   "mean_best_epoch": 1.32,
+   "rows": [
+    {
+     "year": 2014,
+     "fit_rows": 3375,
+     "val_rows": 850
+    },
+    {
+     "year": 2015,
+     "fit_rows": 4370,
+     "val_rows": 1100
+    },
+    {
+     "year": 2016,
+     "fit_rows": 5370,
+     "val_rows": 1350
+    },
+    {
+     "year": 2017,
+     "fit_rows": 6535,
+     "val_rows": 1642
+    },
+    {
+     "year": 2018,
+     "fit_rows": 7728,
+     "val_rows": 1944
+    }
+   ]
+  },
+  "vec5": {
+   "n_fits": 25,
+   "capped": 3,
+   "mean_epochs": 17.32,
+   "mean_best_epoch": 15.52,
+   "rows": [
+    {
+     "year": 2014,
+     "fit_rows": 3375,
+     "val_rows": 850
+    },
+    {
+     "year": 2015,
+     "fit_rows": 4370,
+     "val_rows": 1100
+    },
+    {
+     "year": 2016,
+     "fit_rows": 5370,
+     "val_rows": 1350
+    },
+    {
+     "year": 2017,
+     "fit_rows": 6535,
+     "val_rows": 1642
+    },
+    {
+     "year": 2018,
+     "fit_rows": 7728,
+     "val_rows": 1944
+    }
+   ]
+  },
+  "img5_zn": {
+   "n_fits": 25,
+   "capped": 0,
+   "mean_epochs": 3.44,
+   "mean_best_epoch": 1.44,
+   "rows": [
+    {
+     "year": 2014,
+     "fit_rows": 675,
+     "val_rows": 170
+    },
+    {
+     "year": 2015,
+     "fit_rows": 874,
+     "val_rows": 220
+    },
+    {
+     "year": 2016,
+     "fit_rows": 1074,
+     "val_rows": 270
+    },
+    {
+     "year": 2017,
+     "fit_rows": 1275,
+     "val_rows": 320
+    },
+    {
+     "year": 2018,
+     "fit_rows": 1475,
+     "val_rows": 370
+    }
+   ]
+  },
+  "vec5_zn": {
+   "n_fits": 25,
+   "capped": 0,
+   "mean_epochs": 3.0,
+   "mean_best_epoch": 1.0,
+   "rows": [
+    {
+     "year": 2014,
+     "fit_rows": 675,
+     "val_rows": 170
+    },
+    {
+     "year": 2015,
+     "fit_rows": 874,
+     "val_rows": 220
+    },
+    {
+     "year": 2016,
+     "fit_rows": 1074,
+     "val_rows": 270
+    },
+    {
+     "year": 2017,
+     "fit_rows": 1275,
+     "val_rows": 320
+    },
+    {
+     "year": 2018,
+     "fit_rows": 1475,
+     "val_rows": 370
+    }
+   ]
+  },
+  "img20": {
+   "n_fits": 25,
+   "capped": 0,
+   "mean_epochs": 3.44,
+   "mean_best_epoch": 1.44,
+   "rows": [
+    {
+     "year": 2014,
+     "fit_rows": 3240,
+     "val_rows": 835
+    },
+    {
+     "year": 2015,
+     "fit_rows": 4235,
+     "val_rows": 1085
+    },
+    {
+     "year": 2016,
+     "fit_rows": 5235,
+     "val_rows": 1335
+    },
+    {
+     "year": 2017,
+     "fit_rows": 6385,
+     "val_rows": 1627
+    },
+    {
+     "year": 2018,
+     "fit_rows": 7566,
+     "val_rows": 1926
+    }
+   ]
+  },
+  "vec20": {
+   "n_fits": 25,
+   "capped": 1,
+   "mean_epochs": 12.08,
+   "mean_best_epoch": 10.16,
+   "rows": [
+    {
+     "year": 2014,
+     "fit_rows": 3240,
+     "val_rows": 835
+    },
+    {
+     "year": 2015,
+     "fit_rows": 4235,
+     "val_rows": 1085
+    },
+    {
+     "year": 2016,
+     "fit_rows": 5235,
+     "val_rows": 1335
+    },
+    {
+     "year": 2017,
+     "fit_rows": 6385,
+     "val_rows": 1627
+    },
+    {
+     "year": 2018,
+     "fit_rows": 7566,
+     "val_rows": 1926
+    }
+   ]
+  },
+  "intra_img": {
+   "n_fits": 5,
+   "capped": 0,
+   "mean_epochs": 3.0,
+   "mean_best_epoch": 1.0,
+   "rows": [
+    {
+     "year": 2014,
+     "fit_rows": 3570,
+     "val_rows": 895
+    },
+    {
+     "year": 2015,
+     "fit_rows": 4565,
+     "val_rows": 1145
+    },
+    {
+     "year": 2016,
+     "fit_rows": 5565,
+     "val_rows": 1395
+    },
+    {
+     "year": 2017,
+     "fit_rows": 6765,
+     "val_rows": 1695
+    },
+    {
+     "year": 2018,
+     "fit_rows": 7968,
+     "val_rows": 1992
+    }
+   ]
+  },
+  "intra_vec": {
+   "n_fits": 5,
+   "capped": 0,
+   "mean_epochs": 14.6,
+   "mean_best_epoch": 12.6,
+   "rows": [
+    {
+     "year": 2014,
+     "fit_rows": 3570,
+     "val_rows": 895
+    },
+    {
+     "year": 2015,
+     "fit_rows": 4565,
+     "val_rows": 1145
+    },
+    {
+     "year": 2016,
+     "fit_rows": 5565,
+     "val_rows": 1395
+    },
+    {
+     "year": 2017,
+     "fit_rows": 6765,
+     "val_rows": 1695
+    },
+    {
+     "year": 2018,
+     "fit_rows": 7968,
+     "val_rows": 1992
+    }
+   ]
+  },
+  "img5_lr1e-4": {
+   "n_fits": 25,
+   "capped": 0,
+   "mean_epochs": 3.56,
+   "mean_best_epoch": 1.56,
+   "rows": [
+    {
+     "year": 2014,
+     "fit_rows": 3375,
+     "val_rows": 850
+    },
+    {
+     "year": 2015,
+     "fit_rows": 4370,
+     "val_rows": 1100
+    },
+    {
+     "year": 2016,
+     "fit_rows": 5370,
+     "val_rows": 1350
+    },
+    {
+     "year": 2017,
+     "fit_rows": 6535,
+     "val_rows": 1642
+    },
+    {
+     "year": 2018,
+     "fit_rows": 7728,
+     "val_rows": 1944
+    }
+   ]
+  },
+  "vec5_lr1e-4": {
+   "n_fits": 25,
+   "capped": 0,
+   "mean_epochs": 21.68,
+   "mean_best_epoch": 19.68,
+   "rows": [
+    {
+     "year": 2014,
+     "fit_rows": 3375,
+     "val_rows": 850
+    },
+    {
+     "year": 2015,
+     "fit_rows": 4370,
+     "val_rows": 1100
+    },
+    {
+     "year": 2016,
+     "fit_rows": 5370,
+     "val_rows": 1350
+    },
+    {
+     "year": 2017,
+     "fit_rows": 6535,
+     "val_rows": 1642
+    },
+    {
+     "year": 2018,
+     "fit_rows": 7728,
+     "val_rows": 1944
+    }
+   ]
+  }
+ },
+ "classification": {
+  "img5": {
+   "pooled": {
+    "n": 6921,
+    "n_eff": 1384.2,
+    "share_up": 0.53374,
+    "share_pred_up": 0.55339,
+    "accuracy": 0.49776,
+    "accuracy_t_vs_half": -0.16664,
+    "accuracy_majority_class": 0.53374,
+    "ic_spearman": -0.03108,
+    "ic_pearson": -0.0214,
+    "ic_t": -1.15606,
+    "p_mean": 0.51504,
+    "p_sd": 0.07706,
+    "by_year": {
+     "2014": {
+      "n": 1245,
+      "accuracy": 0.47791,
+      "ic_spearman": 0.06502
+     },
+     "2015": {
+      "n": 1250,
+      "accuracy": 0.508,
+      "ic_spearman": -0.03085
+     },
+     "2016": {
+      "n": 1462,
+      "accuracy": 0.4699,
+      "ic_spearman": -0.04349
+     },
+     "2017": {
+      "n": 1500,
+      "accuracy": 0.54267,
+      "ic_spearman": 0.11602
+     },
+     "2018": {
+      "n": 1464,
+      "accuracy": 0.4877,
+      "ic_spearman": -0.04215
+     }
+    }
+   },
+   "by_root": {
+    "ZT": {
+     "n": 1244,
+     "n_eff": 248.8,
+     "share_up": 0.50884,
+     "share_pred_up": 0.5418,
+     "accuracy": 0.47508,
+     "accuracy_t_vs_half": -0.78613,
+     "accuracy_majority_class": 0.50884,
+     "ic_spearman": -0.06008,
+     "ic_pearson": -0.05083,
+     "ic_t": -0.9456,
+     "p_mean": 0.5142,
+     "p_sd": 0.07837,
+     "by_year": {
+      "2014": {
+       "n": 249,
+       "accuracy": 0.4739,
+       "ic_spearman": 0.00167
+      },
+      "2015": {
+       "n": 250,
+       "accuracy": 0.492,
+       "ic_spearman": -0.06492
+      },
+      "2016": {
+       "n": 251,
+       "accuracy": 0.50598,
+       "ic_spearman": 0.02649
+      },
+      "2017": {
+       "n": 250,
+       "accuracy": 0.468,
+       "ic_spearman": 0.03083
+      },
+      "2018": {
+       "n": 244,
+       "accuracy": 0.43443,
+       "ic_spearman": 0.0175
+      }
+     }
+    },
+    "ZF": {
+     "n": 1244,
+     "n_eff": 248.8,
+     "share_up": 0.5209,
+     "share_pred_up": 0.53135,
+     "accuracy": 0.5008,
+     "accuracy_t_vs_half": 0.02536,
+     "accuracy_majority_class": 0.5209,
+     "ic_spearman": -0.04106,
+     "ic_pearson": -0.02885,
+     "ic_t": -0.64552,
+     "p_mean": 0.51267,
+     "p_sd": 0.07572,
+     "by_year": {
+      "2014": {
+       "n": 249,
+       "accuracy": 0.53414,
+       "ic_spearman": 0.1594
+      },
+      "2015": {
+       "n": 250,
+       "accuracy": 0.448,
+       "ic_spearman": -0.09709
+      },
+      "2016": {
+       "n": 251,
+       "accuracy": 0.46215,
+       "ic_spearman": -0.10749
+      },
+      "2017": {
+       "n": 250,
+       "accuracy": 0.524,
+       "ic_spearman": 0.06831
+      },
+      "2018": {
+       "n": 244,
+       "accuracy": 0.53689,
+       "ic_spearman": -0.02853
+      }
+     }
+    },
+    "ZN": {
+     "n": 1244,
+     "n_eff": 248.8,
+     "share_up": 0.54743,
+     "share_pred_up": 0.54019,
+     "accuracy": 0.49437,
+     "accuracy_t_vs_half": -0.17751,
+     "accuracy_majority_class": 0.54743,
+     "ic_spearman": -0.0284,
+     "ic_pearson": -0.0267,
+     "ic_t": -0.44639,
+     "p_mean": 0.5135,
+     "p_sd": 0.07442,
+     "by_year": {
+      "2014": {
+       "n": 249,
+       "accuracy": 0.46988,
+       "ic_spearman": 0.06129
+      },
+      "2015": {
+       "n": 250,
+       "accuracy": 0.496,
+       "ic_spearman": -0.03494
+      },
+      "2016": {
+       "n": 251,
+       "accuracy": 0.44223,
+       "ic_spearman": -0.08569
+      },
+      "2017": {
+       "n": 250,
+       "accuracy": 0.58,
+       "ic_spearman": 0.21821
+      },
+      "2018": {
+       "n": 244,
+       "accuracy": 0.48361,
+       "ic_spearman": -0.07792
+      }
+     }
+    },
+    "TN": {
+     "n": 701,
+     "n_eff": 140.2,
+     "share_up": 0.52354,
+     "share_pred_up": 0.6776,
+     "accuracy": 0.50927,
+     "accuracy_t_vs_half": 0.21958,
+     "accuracy_majority_class": 0.52354,
+     "ic_spearman": -0.00539,
+     "ic_pearson": 0.01773,
+     "ic_t": -0.06331,
+     "p_mean": 0.53501,
+     "p_sd": 0.08323,
+     "by_year": {
+      "2016": {
+       "n": 207,
+       "accuracy": 0.47343,
+       "ic_spearman": -0.11377
+      },
+      "2017": {
+       "n": 250,
+       "accuracy": 0.564,
+       "ic_spearman": 0.09645
+      },
+      "2018": {
+       "n": 244,
+       "accuracy": 0.48361,
+       "ic_spearman": -0.03436
+      }
+     }
+    },
+    "ZB": {
+     "n": 1244,
+     "n_eff": 248.8,
+     "share_up": 0.54582,
+     "share_pred_up": 0.54662,
+     "accuracy": 0.50241,
+     "accuracy_t_vs_half": 0.07608,
+     "accuracy_majority_class": 0.54582,
+     "ic_spearman": -0.00702,
+     "ic_pearson": -0.00017,
+     "ic_t": -0.1103,
+     "p_mean": 0.51208,
+     "p_sd": 0.07429,
+     "by_year": {
+      "2014": {
+       "n": 249,
+       "accuracy": 0.43373,
+       "ic_spearman": 0.0691
+      },
+      "2015": {
+       "n": 250,
+       "accuracy": 0.56,
+       "ic_spearman": 0.04931
+      },
+      "2016": {
+       "n": 251,
+       "accuracy": 0.45418,
+       "ic_spearman": -0.00104
+      },
+      "2017": {
+       "n": 250,
+       "accuracy": 0.568,
+       "ic_spearman": 0.16699
+      },
+      "2018": {
+       "n": 244,
+       "accuracy": 0.4959,
+       "ic_spearman": -0.00863
+      }
+     }
+    },
+    "UB": {
+     "n": 1244,
+     "n_eff": 248.8,
+     "share_up": 0.55145,
+     "share_pred_up": 0.53698,
+     "accuracy": 0.50965,
+     "accuracy_t_vs_half": 0.30431,
+     "accuracy_majority_class": 0.55145,
+     "ic_spearman": -0.03094,
+     "ic_pearson": -0.02406,
+     "ic_t": -0.48629,
+     "p_mean": 0.51153,
+     "p_sd": 0.0771,
+     "by_year": {
+      "2014": {
+       "n": 249,
+       "accuracy": 0.47791,
+       "ic_spearman": 0.04637
+      },
+      "2015": {
+       "n": 250,
+       "accuracy": 0.544,
+       "ic_spearman": -0.01119
+      },
+      "2016": {
+       "n": 251,
+       "accuracy": 0.48207,
+       "ic_spearman": 0.03752
+      },
+      "2017": {
+       "n": 250,
+       "accuracy": 0.552,
+       "ic_spearman": 0.10018
+      },
+      "2018": {
+       "n": 244,
+       "accuracy": 0.4918,
+       "ic_spearman": -0.09662
+      }
+     }
+    }
+   }
+  },
+  "vec5": {
+   "pooled": {
+    "n": 6921,
+    "n_eff": 1384.2,
+    "share_up": 0.53374,
+    "share_pred_up": 0.68921,
+    "accuracy": 0.50152,
+    "accuracy_t_vs_half": 0.11289,
+    "accuracy_majority_class": 0.53374,
+    "ic_spearman": -0.03682,
+    "ic_pearson": -0.0225,
+    "ic_t": -1.36999,
+    "p_mean": 0.54424,
+    "p_sd": 0.08911,
+    "by_year": {
+     "2014": {
+      "n": 1245,
+      "accuracy": 0.50522,
+      "ic_spearman": -0.06363
+     },
+     "2015": {
+      "n": 1250,
+      "accuracy": 0.5216,
+      "ic_spearman": 0.06946
+     },
+     "2016": {
+      "n": 1462,
+      "accuracy": 0.51163,
+      "ic_spearman": -0.01252
+     },
+     "2017": {
+      "n": 1500,
+      "accuracy": 0.47067,
+      "ic_spearman": -0.08294
+     },
+     "2018": {
+      "n": 1464,
+      "accuracy": 0.50273,
+      "ic_spearman": -0.03129
+     }
+    }
+   },
+   "by_root": {
+    "ZT": {
+     "n": 1244,
+     "n_eff": 248.8,
+     "share_up": 0.50884,
+     "share_pred_up": 0.68971,
+     "accuracy": 0.49116,
+     "accuracy_t_vs_half": -0.27895,
+     "accuracy_majority_class": 0.50884,
+     "ic_spearman": -0.04311,
+     "ic_pearson": -0.02993,
+     "ic_t": -0.67792,
+     "p_mean": 0.54218,
+     "p_sd": 0.08691,
+     "by_year": {
+      "2014": {
+       "n": 249,
+       "accuracy": 0.48193,
+       "ic_spearman": -0.09312
+      },
+      "2015": {
+       "n": 250,
+       "accuracy": 0.556,
+       "ic_spearman": 0.09214
+      },
+      "2016": {
+       "n": 251,
+       "accuracy": 0.50199,
+       "ic_spearman": -0.02742
+      },
+      "2017": {
+       "n": 250,
+       "accuracy": 0.444,
+       "ic_spearman": -0.09842
+      },
+      "2018": {
+       "n": 244,
+       "accuracy": 0.47131,
+       "ic_spearman": -0.03083
+      }
+     }
+    },
+    "ZF": {
+     "n": 1244,
+     "n_eff": 248.8,
+     "share_up": 0.5209,
+     "share_pred_up": 0.67846,
+     "accuracy": 0.49678,
+     "accuracy_t_vs_half": -0.10144,
+     "accuracy_majority_class": 0.5209,
+     "ic_spearman": -0.04428,
+     "ic_pearson": -0.03395,
+     "ic_t": -0.69627,
+     "p_mean": 0.54209,
+     "p_sd": 0.08822,
+     "by_year": {
+      "2014": {
+       "n": 249,
+       "accuracy": 0.47791,
+       "ic_spearman": -0.09832
+      },
+      "2015": {
+       "n": 250,
+       "accuracy": 0.496,
+       "ic_spearman": 0.06038
+      },
+      "2016": {
+       "n": 251,
+       "accuracy": 0.50199,
+       "ic_spearman": -0.00094
+      },
+      "2017": {
+       "n": 250,
+       "accuracy": 0.496,
+       "ic_spearman": -0.11182
+      },
+      "2018": {
+       "n": 244,
+       "accuracy": 0.5123,
+       "ic_spearman": -0.04448
+      }
+     }
+    },
+    "ZN": {
+     "n": 1244,
+     "n_eff": 248.8,
+     "share_up": 0.54743,
+     "share_pred_up": 0.67122,
+     "accuracy": 0.50161,
+     "accuracy_t_vs_half": 0.05072,
+     "accuracy_majority_class": 0.54743,
+     "ic_spearman": -0.04245,
+     "ic_pearson": -0.02893,
+     "ic_t": -0.6675,
+     "p_mean": 0.54141,
+     "p_sd": 0.09034,
+     "by_year": {
+      "2014": {
+       "n": 249,
+       "accuracy": 0.49799,
+       "ic_spearman": -0.09901
+      },
+      "2015": {
+       "n": 250,
+       "accuracy": 0.524,
+       "ic_spearman": 0.07744
+      },
+      "2016": {
+       "n": 251,
+       "accuracy": 0.51394,
+       "ic_spearman": 0.00783
+      },
+      "2017": {
+       "n": 250,
+       "accuracy": 0.452,
+       "ic_spearman": -0.12583
+      },
+      "2018": {
+       "n": 244,
+       "accuracy": 0.52049,
+       "ic_spearman": -0.03609
+      }
+     }
+    },
+    "TN": {
+     "n": 701,
+     "n_eff": 140.2,
+     "share_up": 0.52354,
+     "share_pred_up": 0.76462,
+     "accuracy": 0.50214,
+     "accuracy_t_vs_half": 0.05067,
+     "accuracy_majority_class": 0.52354,
+     "ic_spearman": -0.06343,
+     "ic_pearson": -0.04246,
+     "ic_t": -0.74713,
+     "p_mean": 0.55863,
+     "p_sd": 0.08341,
+     "by_year": {
+      "2016": {
+       "n": 207,
+       "accuracy": 0.53623,
+       "ic_spearman": -0.02055
+      },
+      "2017": {
+       "n": 250,
+       "accuracy": 0.48,
+       "ic_spearman": -0.10178
+      },
+      "2018": {
+       "n": 244,
+       "accuracy": 0.4959,
+       "ic_spearman": -0.03761
+      }
+     }
+    },
+    "ZB": {
+     "n": 1244,
+     "n_eff": 248.8,
+     "share_up": 0.54582,
+     "share_pred_up": 0.67685,
+     "accuracy": 0.4992,
+     "accuracy_t_vs_half": -0.02536,
+     "accuracy_majority_class": 0.54582,
+     "ic_spearman": -0.02808,
+     "ic_pearson": -0.00826,
+     "ic_t": -0.44137,
+     "p_mean": 0.54293,
+     "p_sd": 0.09118,
+     "by_year": {
+      "2014": {
+       "n": 249,
+       "accuracy": 0.53012,
+       "ic_spearman": -0.03655
+      },
+      "2015": {
+       "n": 250,
+       "accuracy": 0.504,
+       "ic_spearman": 0.06295
+      },
+      "2016": {
+       "n": 251,
+       "accuracy": 0.51394,
+       "ic_spearman": -0.01444
+      },
+      "2017": {
+       "n": 250,
+       "accuracy": 0.456,
+       "ic_spearman": -0.05799
+      },
+      "2018": {
+       "n": 244,
+       "accuracy": 0.4918,
+       "ic_spearman": -0.026
+      }
+     }
+    },
+    "UB": {
+     "n": 1244,
+     "n_eff": 248.8,
+     "share_up": 0.55145,
+     "share_pred_up": 0.6873,
+     "accuracy": 0.51849,
+     "accuracy_t_vs_half": 0.58326,
+     "accuracy_majority_class": 0.55145,
+     "ic_spearman": -0.00755,
+     "ic_pearson": 0.00836,
+     "ic_t": -0.11855,
+     "p_mean": 0.54447,
+     "p_sd": 0.09118,
+     "by_year": {
+      "2014": {
+       "n": 249,
+       "accuracy": 0.53815,
+       "ic_spearman": -0.01377
+      },
+      "2015": {
+       "n": 250,
+       "accuracy": 0.528,
+       "ic_spearman": 0.07961
+      },
+      "2016": {
+       "n": 251,
+       "accuracy": 0.50598,
+       "ic_spearman": -0.02761
+      },
+      "2017": {
+       "n": 250,
+       "accuracy": 0.496,
+       "ic_spearman": 0.00873
+      },
+      "2018": {
+       "n": 244,
+       "accuracy": 0.52459,
+       "ic_spearman": -0.00747
+      }
+     }
+    }
+   }
+  },
+  "img5_zn": {
+   "pooled": {
+    "n": 1244,
+    "n_eff": 248.8,
+    "share_up": 0.54743,
+    "share_pred_up": 0.58521,
+    "accuracy": 0.51849,
+    "accuracy_t_vs_half": 0.58326,
+    "accuracy_majority_class": 0.54743,
+    "ic_spearman": 0.02276,
+    "ic_pearson": 0.02237,
+    "ic_t": 0.35764,
+    "p_mean": 0.50589,
+    "p_sd": 0.01915,
+    "by_year": {
+     "2014": {
+      "n": 249,
+      "accuracy": 0.49799,
+      "ic_spearman": 0.01468
+     },
+     "2015": {
+      "n": 250,
+      "accuracy": 0.56,
+      "ic_spearman": -0.01252
+     },
+     "2016": {
+      "n": 251,
+      "accuracy": 0.47012,
+      "ic_spearman": 0.06673
+     },
+     "2017": {
+      "n": 250,
+      "accuracy": 0.552,
+      "ic_spearman": 0.16685
+     },
+     "2018": {
+      "n": 244,
+      "accuracy": 0.5123,
+      "ic_spearman": 0.018
+     }
+    }
+   },
+   "by_root": {
+    "ZT": {
+     "n": 0
+    },
+    "ZF": {
+     "n": 0
+    },
+    "ZN": {
+     "n": 1244,
+     "n_eff": 248.8,
+     "share_up": 0.54743,
+     "share_pred_up": 0.58521,
+     "accuracy": 0.51849,
+     "accuracy_t_vs_half": 0.58326,
+     "accuracy_majority_class": 0.54743,
+     "ic_spearman": 0.02276,
+     "ic_pearson": 0.02237,
+     "ic_t": 0.35764,
+     "p_mean": 0.50589,
+     "p_sd": 0.01915,
+     "by_year": {
+      "2014": {
+       "n": 249,
+       "accuracy": 0.49799,
+       "ic_spearman": 0.01468
+      },
+      "2015": {
+       "n": 250,
+       "accuracy": 0.56,
+       "ic_spearman": -0.01252
+      },
+      "2016": {
+       "n": 251,
+       "accuracy": 0.47012,
+       "ic_spearman": 0.06673
+      },
+      "2017": {
+       "n": 250,
+       "accuracy": 0.552,
+       "ic_spearman": 0.16685
+      },
+      "2018": {
+       "n": 244,
+       "accuracy": 0.5123,
+       "ic_spearman": 0.018
+      }
+     }
+    },
+    "TN": {
+     "n": 0
+    },
+    "ZB": {
+     "n": 0
+    },
+    "UB": {
+     "n": 0
+    }
+   }
+  },
+  "vec5_zn": {
+   "pooled": {
+    "n": 1244,
+    "n_eff": 248.8,
+    "share_up": 0.54743,
+    "share_pred_up": 0.51447,
+    "accuracy": 0.50402,
+    "accuracy_t_vs_half": 0.1268,
+    "accuracy_majority_class": 0.54743,
+    "ic_spearman": -0.02456,
+    "ic_pearson": -0.00756,
+    "ic_t": -0.38599,
+    "p_mean": 0.50547,
+    "p_sd": 0.0658,
+    "by_year": {
+     "2014": {
+      "n": 249,
+      "accuracy": 0.47791,
+      "ic_spearman": -0.07451
+     },
+     "2015": {
+      "n": 250,
+      "accuracy": 0.54,
+      "ic_spearman": 0.07084
+     },
+     "2016": {
+      "n": 251,
+      "accuracy": 0.52191,
+      "ic_spearman": 0.00523
+     },
+     "2017": {
+      "n": 250,
+      "accuracy": 0.456,
+      "ic_spearman": -0.14281
+     },
+     "2018": {
+      "n": 244,
+      "accuracy": 0.52459,
+      "ic_spearman": -0.01161
+     }
+    }
+   },
+   "by_root": {
+    "ZT": {
+     "n": 0
+    },
+    "ZF": {
+     "n": 0
+    },
+    "ZN": {
+     "n": 1244,
+     "n_eff": 248.8,
+     "share_up": 0.54743,
+     "share_pred_up": 0.51447,
+     "accuracy": 0.50402,
+     "accuracy_t_vs_half": 0.1268,
+     "accuracy_majority_class": 0.54743,
+     "ic_spearman": -0.02456,
+     "ic_pearson": -0.00756,
+     "ic_t": -0.38599,
+     "p_mean": 0.50547,
+     "p_sd": 0.0658,
+     "by_year": {
+      "2014": {
+       "n": 249,
+       "accuracy": 0.47791,
+       "ic_spearman": -0.07451
+      },
+      "2015": {
+       "n": 250,
+       "accuracy": 0.54,
+       "ic_spearman": 0.07084
+      },
+      "2016": {
+       "n": 251,
+       "accuracy": 0.52191,
+       "ic_spearman": 0.00523
+      },
+      "2017": {
+       "n": 250,
+       "accuracy": 0.456,
+       "ic_spearman": -0.14281
+      },
+      "2018": {
+       "n": 244,
+       "accuracy": 0.52459,
+       "ic_spearman": -0.01161
+      }
+     }
+    },
+    "TN": {
+     "n": 0
+    },
+    "ZB": {
+     "n": 0
+    },
+    "UB": {
+     "n": 0
+    }
+   }
+  },
+  "img20": {
+   "pooled": {
+    "n": 6831,
+    "n_eff": 341.55,
+    "share_up": 0.52891,
+    "share_pred_up": 0.65173,
+    "accuracy": 0.52584,
+    "accuracy_t_vs_half": 0.95503,
+    "accuracy_majority_class": 0.52891,
+    "ic_spearman": 0.04464,
+    "ic_pearson": 0.04223,
+    "ic_t": 0.8234,
+    "p_mean": 0.54066,
+    "p_sd": 0.08542,
+    "by_year": {
+     "2014": {
+      "n": 1245,
+      "accuracy": 0.4249,
+      "ic_spearman": -0.12633
+     },
+     "2015": {
+      "n": 1250,
+      "accuracy": 0.488,
+      "ic_spearman": -0.10669
+     },
+     "2016": {
+      "n": 1462,
+      "accuracy": 0.54241,
+      "ic_spearman": 0.11184
+     },
+     "2017": {
+      "n": 1500,
+      "accuracy": 0.57667,
+      "ic_spearman": 0.19589
+     },
+     "2018": {
+      "n": 1374,
+      "accuracy": 0.5786,
+      "ic_spearman": 0.29018
+     }
+    }
+   },
+   "by_root": {
+    "ZT": {
+     "n": 1229,
+     "n_eff": 61.45,
+     "share_up": 0.47844,
+     "share_pred_up": 0.65582,
+     "accuracy": 0.48902,
+     "accuracy_t_vs_half": -0.17222,
+     "accuracy_majority_class": 0.52156,
+     "ic_spearman": -0.00625,
+     "ic_pearson": 0.00128,
+     "ic_t": -0.04818,
+     "p_mean": 0.5428,
+     "p_sd": 0.09041,
+     "by_year": {
+      "2014": {
+       "n": 249,
+       "accuracy": 0.45382,
+       "ic_spearman": -0.1245
+      },
+      "2015": {
+       "n": 250,
+       "accuracy": 0.508,
+       "ic_spearman": -0.22255
+      },
+      "2016": {
+       "n": 251,
+       "accuracy": 0.52988,
+       "ic_spearman": 0.0881
+      },
+      "2017": {
+       "n": 250,
+       "accuracy": 0.476,
+       "ic_spearman": 0.00797
+      },
+      "2018": {
+       "n": 229,
+       "accuracy": 0.47598,
+       "ic_spearman": 0.36983
+      }
+     }
+    },
+    "ZF": {
+     "n": 1229,
+     "n_eff": 61.45,
+     "share_up": 0.51017,
+     "share_pred_up": 0.62815,
+     "accuracy": 0.49634,
+     "accuracy_t_vs_half": -0.05741,
+     "accuracy_majority_class": 0.51017,
+     "ic_spearman": 0.01305,
+     "ic_pearson": 0.03138,
+     "ic_t": 0.10062,
+     "p_mean": 0.53926,
+     "p_sd": 0.08426,
+     "by_year": {
+      "2014": {
+       "n": 249,
+       "accuracy": 0.40964,
+       "ic_spearman": -0.10759
+      },
+      "2015": {
+       "n": 250,
+       "accuracy": 0.44,
+       "ic_spearman": -0.18509
+      },
+      "2016": {
+       "n": 251,
+       "accuracy": 0.55777,
+       "ic_spearman": 0.07324
+      },
+      "2017": {
+       "n": 250,
+       "accuracy": 0.46,
+       "ic_spearman": 0.05784
+      },
+      "2018": {
+       "n": 229,
+       "accuracy": 0.62445,
+       "ic_spearman": 0.41259
+      }
+     }
+    },
+    "ZN": {
+     "n": 1229,
+     "n_eff": 61.45,
+     "share_up": 0.54679,
+     "share_pred_up": 0.6664,
+     "accuracy": 0.54353,
+     "accuracy_t_vs_half": 0.68248,
+     "accuracy_majority_class": 0.54679,
+     "ic_spearman": 0.0564,
+     "ic_pearson": 0.04379,
+     "ic_t": 0.43558,
+     "p_mean": 0.5413,
+     "p_sd": 0.08272,
+     "by_year": {
+      "2014": {
+       "n": 249,
+       "accuracy": 0.41767,
+       "ic_spearman": -0.17005
+      },
+      "2015": {
+       "n": 250,
+       "accuracy": 0.52,
+       "ic_spearman": -0.11572
+      },
+      "2016": {
+       "n": 251,
+       "accuracy": 0.5498,
+       "ic_spearman": 0.17076
+      },
+      "2017": {
+       "n": 250,
+       "accuracy": 0.616,
+       "ic_spearman": 0.27725
+      },
+      "2018": {
+       "n": 229,
+       "accuracy": 0.62009,
+       "ic_spearman": 0.29998
+      }
+     }
+    },
+    "TN": {
+     "n": 686,
+     "n_eff": 34.3,
+     "share_up": 0.49125,
+     "share_pred_up": 0.65015,
+     "accuracy": 0.58746,
+     "accuracy_t_vs_half": 1.02448,
+     "accuracy_majority_class": 0.50875,
+     "ic_spearman": 0.23138,
+     "ic_pearson": 0.19029,
+     "ic_t": 1.35168,
+     "p_mean": 0.5356,
+     "p_sd": 0.08642,
+     "by_year": {
+      "2016": {
+       "n": 207,
+       "accuracy": 0.51208,
+       "ic_spearman": 0.12431
+      },
+      "2017": {
+       "n": 250,
+       "accuracy": 0.636,
+       "ic_spearman": 0.30139
+      },
+      "2018": {
+       "n": 229,
+       "accuracy": 0.60262,
+       "ic_spearman": 0.29195
+      }
+     }
+    },
+    "ZB": {
+     "n": 1229,
+     "n_eff": 61.45,
+     "share_up": 0.5655,
+     "share_pred_up": 0.65745,
+     "accuracy": 0.52889,
+     "accuracy_t_vs_half": 0.45286,
+     "accuracy_majority_class": 0.5655,
+     "ic_spearman": 0.04276,
+     "ic_pearson": 0.03986,
+     "ic_t": 0.33003,
+     "p_mean": 0.54179,
+     "p_sd": 0.08517,
+     "by_year": {
+      "2014": {
+       "n": 249,
+       "accuracy": 0.4257,
+       "ic_spearman": -0.13093
+      },
+      "2015": {
+       "n": 250,
+       "accuracy": 0.496,
+       "ic_spearman": 0.06467
+      },
+      "2016": {
+       "n": 251,
+       "accuracy": 0.54183,
+       "ic_spearman": 0.07396
+      },
+      "2017": {
+       "n": 250,
+       "accuracy": 0.6,
+       "ic_spearman": 0.27425
+      },
+      "2018": {
+       "n": 229,
+       "accuracy": 0.58515,
+       "ic_spearman": 0.31438
+      }
+     }
+    },
+    "UB": {
+     "n": 1229,
+     "n_eff": 61.45,
+     "share_up": 0.56469,
+     "share_pred_up": 0.65175,
+     "accuracy": 0.53702,
+     "accuracy_t_vs_half": 0.58043,
+     "accuracy_majority_class": 0.56469,
+     "ic_spearman": -0.0053,
+     "ic_pearson": -0.02202,
+     "ic_t": -0.04084,
+     "p_mean": 0.54098,
+     "p_sd": 0.08365,
+     "by_year": {
+      "2014": {
+       "n": 249,
+       "accuracy": 0.41767,
+       "ic_spearman": -0.11728
+      },
+      "2015": {
+       "n": 250,
+       "accuracy": 0.476,
+       "ic_spearman": -0.05255
+      },
+      "2016": {
+       "n": 251,
+       "accuracy": 0.55777,
+       "ic_spearman": 0.14206
+      },
+      "2017": {
+       "n": 250,
+       "accuracy": 0.672,
+       "ic_spearman": 0.2601
+      },
+      "2018": {
+       "n": 229,
+       "accuracy": 0.56332,
+       "ic_spearman": 0.19702
+      }
+     }
+    }
+   }
+  },
+  "vec20": {
+   "pooled": {
+    "n": 6831,
+    "n_eff": 341.55,
+    "share_up": 0.52891,
+    "share_pred_up": 0.63051,
+    "accuracy": 0.50461,
+    "accuracy_t_vs_half": 0.17044,
+    "accuracy_majority_class": 0.52891,
+    "ic_spearman": -0.02785,
+    "ic_pearson": -0.02788,
+    "ic_t": -0.51337,
+    "p_mean": 0.52823,
+    "p_sd": 0.08671,
+    "by_year": {
+     "2014": {
+      "n": 1245,
+      "accuracy": 0.51004,
+      "ic_spearman": -0.13404
+     },
+     "2015": {
+      "n": 1250,
+      "accuracy": 0.5384,
+      "ic_spearman": -0.01558
+     },
+     "2016": {
+      "n": 1462,
+      "accuracy": 0.50479,
+      "ic_spearman": 0.03988
+     },
+     "2017": {
+      "n": 1500,
+      "accuracy": 0.48467,
+      "ic_spearman": -0.01098
+     },
+     "2018": {
+      "n": 1374,
+      "accuracy": 0.49054,
+      "ic_spearman": -0.02926
+     }
+    }
+   },
+   "by_root": {
+    "ZT": {
+     "n": 1229,
+     "n_eff": 61.45,
+     "share_up": 0.47844,
+     "share_pred_up": 0.63303,
+     "accuracy": 0.51017,
+     "accuracy_t_vs_half": 0.15946,
+     "accuracy_majority_class": 0.52156,
+     "ic_spearman": -0.01303,
+     "ic_pearson": -0.02861,
+     "ic_t": -0.1005,
+     "p_mean": 0.52687,
+     "p_sd": 0.08598,
+     "by_year": {
+      "2014": {
+       "n": 249,
+       "accuracy": 0.51004,
+       "ic_spearman": -0.07518
+      },
+      "2015": {
+       "n": 250,
+       "accuracy": 0.556,
+       "ic_spearman": 0.04172
+      },
+      "2016": {
+       "n": 251,
+       "accuracy": 0.49801,
+       "ic_spearman": 0.00743
+      },
+      "2017": {
+       "n": 250,
+       "accuracy": 0.46,
+       "ic_spearman": 0.02722
+      },
+      "2018": {
+       "n": 229,
+       "accuracy": 0.52838,
+       "ic_spearman": 0.01543
+      }
+     }
+    },
+    "ZF": {
+     "n": 1229,
+     "n_eff": 61.45,
+     "share_up": 0.51017,
+     "share_pred_up": 0.62327,
+     "accuracy": 0.49471,
+     "accuracy_t_vs_half": -0.08292,
+     "accuracy_majority_class": 0.51017,
+     "ic_spearman": -0.02562,
+     "ic_pearson": -0.02883,
+     "ic_t": -0.1976,
+     "p_mean": 0.52729,
+     "p_sd": 0.08627,
+     "by_year": {
+      "2014": {
+       "n": 249,
+       "accuracy": 0.48193,
+       "ic_spearman": -0.1079
+      },
+      "2015": {
+       "n": 250,
+       "accuracy": 0.524,
+       "ic_spearman": -0.02145
+      },
+      "2016": {
+       "n": 251,
+       "accuracy": 0.51793,
+       "ic_spearman": 0.06666
+      },
+      "2017": {
+       "n": 250,
+       "accuracy": 0.456,
+       "ic_spearman": -0.00314
+      },
+      "2018": {
+       "n": 229,
+       "accuracy": 0.49345,
+       "ic_spearman": 0.0021
+      }
+     }
+    },
+    "ZN": {
+     "n": 1229,
+     "n_eff": 61.45,
+     "share_up": 0.54679,
+     "share_pred_up": 0.61188,
+     "accuracy": 0.51993,
+     "accuracy_t_vs_half": 0.31254,
+     "accuracy_majority_class": 0.54679,
+     "ic_spearman": -0.04155,
+     "ic_pearson": -0.04258,
+     "ic_t": -0.32061,
+     "p_mean": 0.52653,
+     "p_sd": 0.08737,
+     "by_year": {
+      "2014": {
+       "n": 249,
+       "accuracy": 0.50201,
+       "ic_spearman": -0.15265
+      },
+      "2015": {
+       "n": 250,
+       "accuracy": 0.548,
+       "ic_spearman": -0.01713
+      },
+      "2016": {
+       "n": 251,
+       "accuracy": 0.54183,
+       "ic_spearman": 0.06004
+      },
+      "2017": {
+       "n": 250,
+       "accuracy": 0.516,
+       "ic_spearman": -0.01785
+      },
+      "2018": {
+       "n": 229,
+       "accuracy": 0.48908,
+       "ic_spearman": -0.02589
+      }
+     }
+    },
+    "TN": {
+     "n": 686,
+     "n_eff": 34.3,
+     "share_up": 0.49125,
+     "share_pred_up": 0.66764,
+     "accuracy": 0.50583,
+     "accuracy_t_vs_half": 0.0683,
+     "accuracy_majority_class": 0.50875,
+     "ic_spearman": 0.01366,
+     "ic_pearson": 0.01752,
+     "ic_t": 0.07766,
+     "p_mean": 0.5343,
+     "p_sd": 0.0811,
+     "by_year": {
+      "2016": {
+       "n": 207,
+       "accuracy": 0.50242,
+       "ic_spearman": 0.06904
+      },
+      "2017": {
+       "n": 250,
+       "accuracy": 0.536,
+       "ic_spearman": -0.0053
+      },
+      "2018": {
+       "n": 229,
+       "accuracy": 0.47598,
+       "ic_spearman": -0.06155
+      }
+     }
+    },
+    "ZB": {
+     "n": 1229,
+     "n_eff": 61.45,
+     "share_up": 0.5655,
+     "share_pred_up": 0.62978,
+     "accuracy": 0.49308,
+     "accuracy_t_vs_half": -0.10843,
+     "accuracy_majority_class": 0.5655,
+     "ic_spearman": -0.04368,
+     "ic_pearson": -0.0357,
+     "ic_t": -0.33711,
+     "p_mean": 0.52774,
+     "p_sd": 0.08839,
+     "by_year": {
+      "2014": {
+       "n": 249,
+       "accuracy": 0.5261,
+       "ic_spearman": -0.19931
+      },
+      "2015": {
+       "n": 250,
+       "accuracy": 0.532,
+       "ic_spearman": -0.0401
+      },
+      "2016": {
+       "n": 251,
+       "accuracy": 0.48606,
+       "ic_spearman": 0.03081
+      },
+      "2017": {
+       "n": 250,
+       "accuracy": 0.452,
+       "ic_spearman": -0.03966
+      },
+      "2018": {
+       "n": 229,
+       "accuracy": 0.46725,
+       "ic_spearman": -0.06075
+      }
+     }
+    },
+    "UB": {
+     "n": 1229,
+     "n_eff": 61.45,
+     "share_up": 0.56469,
+     "share_pred_up": 0.63385,
+     "accuracy": 0.50448,
+     "accuracy_t_vs_half": 0.07016,
+     "accuracy_majority_class": 0.56469,
+     "ic_spearman": -0.03302,
+     "ic_pearson": -0.02513,
+     "ic_t": -0.25477,
+     "p_mean": 0.52931,
+     "p_sd": 0.08839,
+     "by_year": {
+      "2014": {
+       "n": 249,
+       "accuracy": 0.53012,
+       "ic_spearman": -0.1926
+      },
+      "2015": {
+       "n": 250,
+       "accuracy": 0.532,
+       "ic_spearman": -0.03528
+      },
+      "2016": {
+       "n": 251,
+       "accuracy": 0.48207,
+       "ic_spearman": 0.01228
+      },
+      "2017": {
+       "n": 250,
+       "accuracy": 0.488,
+       "ic_spearman": -0.0216
+      },
+      "2018": {
+       "n": 229,
+       "accuracy": 0.48908,
+       "ic_spearman": -0.03093
+      }
+     }
+    }
+   }
+  },
+  "intra_img": {
+   "pooled": {
+    "n": 6989,
+    "n_eff": 6989.0,
+    "share_up": 0.45128,
+    "share_pred_up": 0.56961,
+    "accuracy": 0.49621,
+    "accuracy_t_vs_half": -0.63397,
+    "accuracy_majority_class": 0.54872,
+    "ic_spearman": -0.00645,
+    "ic_pearson": -0.00702,
+    "ic_t": -0.53938,
+    "p_mean": 0.50274,
+    "p_sd": 0.14888,
+    "by_year": {
+     "2014": {
+      "n": 1245,
+      "accuracy": 0.449,
+      "ic_spearman": 0.06847
+     },
+     "2015": {
+      "n": 1250,
+      "accuracy": 0.4584,
+      "ic_spearman": -0.04834
+     },
+     "2016": {
+      "n": 1500,
+      "accuracy": 0.52933,
+      "ic_spearman": 0.03948
+     },
+     "2017": {
+      "n": 1500,
+      "accuracy": 0.48333,
+      "ic_spearman": -0.03389
+     },
+     "2018": {
+      "n": 1494,
+      "accuracy": 0.54685,
+      "ic_spearman": -0.03864
+     }
+    }
+   },
+   "by_root": {
+    "ZT": {
+     "n": 1249,
+     "n_eff": 1249.0,
+     "share_up": 0.38511,
+     "share_pred_up": 0.54043,
+     "accuracy": 0.4956,
+     "accuracy_t_vs_half": -0.31125,
+     "accuracy_majority_class": 0.61489,
+     "ic_spearman": 0.00506,
+     "ic_pearson": 0.01099,
+     "ic_t": 0.17855,
+     "p_mean": 0.47923,
+     "p_sd": 0.1567,
+     "by_year": {
+      "2014": {
+       "n": 249,
+       "accuracy": 0.3494,
+       "ic_spearman": 0.04123
+      },
+      "2015": {
+       "n": 250,
+       "accuracy": 0.428,
+       "ic_spearman": -0.10282
+      },
+      "2016": {
+       "n": 251,
+       "accuracy": 0.59363,
+       "ic_spearman": 0.06531
+      },
+      "2017": {
+       "n": 250,
+       "accuracy": 0.536,
+       "ic_spearman": 0.03844
+      },
+      "2018": {
+       "n": 249,
+       "accuracy": 0.57028,
+       "ic_spearman": -0.06167
+      }
+     }
+    },
+    "ZF": {
+     "n": 1249,
+     "n_eff": 1249.0,
+     "share_up": 0.45797,
+     "share_pred_up": 0.60448,
+     "accuracy": 0.51882,
+     "accuracy_t_vs_half": 1.32989,
+     "accuracy_majority_class": 0.54203,
+     "ic_spearman": 0.01706,
+     "ic_pearson": 0.00877,
+     "ic_t": 0.60254,
+     "p_mean": 0.51652,
+     "p_sd": 0.14556,
+     "by_year": {
+      "2014": {
+       "n": 249,
+       "accuracy": 0.45783,
+       "ic_spearman": 0.01236
+      },
+      "2015": {
+       "n": 250,
+       "accuracy": 0.504,
+       "ic_spearman": -0.08386
+      },
+      "2016": {
+       "n": 251,
+       "accuracy": 0.55777,
+       "ic_spearman": 0.13301
+      },
+      "2017": {
+       "n": 250,
+       "accuracy": 0.5,
+       "ic_spearman": 0.01459
+      },
+      "2018": {
+       "n": 249,
+       "accuracy": 0.5743,
+       "ic_spearman": -0.02944
+      }
+     }
+    },
+    "ZN": {
+     "n": 1249,
+     "n_eff": 1249.0,
+     "share_up": 0.45717,
+     "share_pred_up": 0.59408,
+     "accuracy": 0.50921,
+     "accuracy_t_vs_half": 0.6508,
+     "accuracy_majority_class": 0.54283,
+     "ic_spearman": 0.01812,
+     "ic_pearson": -0.00749,
+     "ic_t": 0.64001,
+     "p_mean": 0.50821,
+     "p_sd": 0.14884,
+     "by_year": {
+      "2014": {
+       "n": 249,
+       "accuracy": 0.44578,
+       "ic_spearman": 0.07547
+      },
+      "2015": {
+       "n": 250,
+       "accuracy": 0.488,
+       "ic_spearman": -0.01042
+      },
+      "2016": {
+       "n": 251,
+       "accuracy": 0.56175,
+       "ic_spearman": 0.04393
+      },
+      "2017": {
+       "n": 250,
+       "accuracy": 0.516,
+       "ic_spearman": -0.00748
+      },
+      "2018": {
+       "n": 249,
+       "accuracy": 0.53414,
+       "ic_spearman": -0.02074
+      }
+     }
+    },
+    "TN": {
+     "n": 744,
+     "n_eff": 744.0,
+     "share_up": 0.46909,
+     "share_pred_up": 0.36828,
+     "accuracy": 0.48253,
+     "accuracy_t_vs_half": -0.95321,
+     "accuracy_majority_class": 0.53091,
+     "ic_spearman": -0.05998,
+     "ic_pearson": -0.06669,
+     "ic_t": -1.6367,
+     "p_mean": 0.44808,
+     "p_sd": 0.14104,
+     "by_year": {
+      "2016": {
+       "n": 245,
+       "accuracy": 0.49796,
+       "ic_spearman": -0.04231
+      },
+      "2017": {
+       "n": 250,
+       "accuracy": 0.448,
+       "ic_spearman": -0.01316
+      },
+      "2018": {
+       "n": 249,
+       "accuracy": 0.50201,
+       "ic_spearman": -0.1569
+      }
+     }
+    },
+    "ZB": {
+     "n": 1249,
+     "n_eff": 1249.0,
+     "share_up": 0.46757,
+     "share_pred_up": 0.60769,
+     "accuracy": 0.47078,
+     "accuracy_t_vs_half": -2.06558,
+     "accuracy_majority_class": 0.53243,
+     "ic_spearman": -0.03845,
+     "ic_pearson": -0.01193,
+     "ic_t": -1.35892,
+     "p_mean": 0.51872,
+     "p_sd": 0.14545,
+     "by_year": {
+      "2014": {
+       "n": 249,
+       "accuracy": 0.4739,
+       "ic_spearman": 0.06524
+      },
+      "2015": {
+       "n": 250,
+       "accuracy": 0.428,
+       "ic_spearman": -0.01307
+      },
+      "2016": {
+       "n": 251,
+       "accuracy": 0.49402,
+       "ic_spearman": 0.05467
+      },
+      "2017": {
+       "n": 250,
+       "accuracy": 0.444,
+       "ic_spearman": -0.17511
+      },
+      "2018": {
+       "n": 249,
+       "accuracy": 0.51406,
+       "ic_spearman": -0.00834
+      }
+     }
+    },
+    "UB": {
+     "n": 1249,
+     "n_eff": 1249.0,
+     "share_up": 0.47798,
+     "share_pred_up": 0.6213,
+     "accuracy": 0.4948,
+     "accuracy_t_vs_half": -0.36784,
+     "accuracy_majority_class": 0.52202,
+     "ic_spearman": -0.00861,
+     "ic_pearson": 0.00209,
+     "ic_t": -0.30393,
+     "p_mean": 0.52359,
+     "p_sd": 0.141,
+     "by_year": {
+      "2014": {
+       "n": 249,
+       "accuracy": 0.51807,
+       "ic_spearman": 0.11034
+      },
+      "2015": {
+       "n": 250,
+       "accuracy": 0.444,
+       "ic_spearman": -0.01549
+      },
+      "2016": {
+       "n": 251,
+       "accuracy": 0.47012,
+       "ic_spearman": -0.01948
+      },
+      "2017": {
+       "n": 250,
+       "accuracy": 0.456,
+       "ic_spearman": -0.07503
+      },
+      "2018": {
+       "n": 249,
+       "accuracy": 0.58635,
+       "ic_spearman": 0.0771
+      }
+     }
+    }
+   }
+  },
+  "intra_vec": {
+   "pooled": {
+    "n": 6989,
+    "n_eff": 6989.0,
+    "share_up": 0.45128,
+    "share_pred_up": 0.33825,
+    "accuracy": 0.51095,
+    "accuracy_t_vs_half": 1.83014,
+    "accuracy_majority_class": 0.54872,
+    "ic_spearman": -0.00495,
+    "ic_pearson": 0.00101,
+    "ic_t": -0.41406,
+    "p_mean": 0.41776,
+    "p_sd": 0.19336,
+    "by_year": {
+     "2014": {
+      "n": 1245,
+      "accuracy": 0.50683,
+      "ic_spearman": 0.01472
+     },
+     "2015": {
+      "n": 1250,
+      "accuracy": 0.516,
+      "ic_spearman": -0.00845
+     },
+     "2016": {
+      "n": 1500,
+      "accuracy": 0.53133,
+      "ic_spearman": 0.0456
+     },
+     "2017": {
+      "n": 1500,
+      "accuracy": 0.508,
+      "ic_spearman": -0.01915
+     },
+     "2018": {
+      "n": 1494,
+      "accuracy": 0.49264,
+      "ic_spearman": -0.06475
+     }
+    }
+   },
+   "by_root": {
+    "ZT": {
+     "n": 1249,
+     "n_eff": 1249.0,
+     "share_up": 0.38511,
+     "share_pred_up": 0.35869,
+     "accuracy": 0.52842,
+     "accuracy_t_vs_half": 2.00899,
+     "accuracy_majority_class": 0.61489,
+     "ic_spearman": -0.0009,
+     "ic_pearson": 0.02269,
+     "ic_t": -0.03188,
+     "p_mean": 0.43194,
+     "p_sd": 0.19436,
+     "by_year": {
+      "2014": {
+       "n": 249,
+       "accuracy": 0.48594,
+       "ic_spearman": -0.03898
+      },
+      "2015": {
+       "n": 250,
+       "accuracy": 0.556,
+       "ic_spearman": 0.04912
+      },
+      "2016": {
+       "n": 251,
+       "accuracy": 0.57769,
+       "ic_spearman": 0.12529
+      },
+      "2017": {
+       "n": 250,
+       "accuracy": 0.528,
+       "ic_spearman": -0.09593
+      },
+      "2018": {
+       "n": 249,
+       "accuracy": 0.49398,
+       "ic_spearman": -0.06662
+      }
+     }
+    },
+    "ZF": {
+     "n": 1249,
+     "n_eff": 1249.0,
+     "share_up": 0.45797,
+     "share_pred_up": 0.33947,
+     "accuracy": 0.51801,
+     "accuracy_t_vs_half": 1.2733,
+     "accuracy_majority_class": 0.54203,
+     "ic_spearman": 0.00994,
+     "ic_pearson": 0.01145,
+     "ic_t": 0.35087,
+     "p_mean": 0.41583,
+     "p_sd": 0.19144,
+     "by_year": {
+      "2014": {
+       "n": 249,
+       "accuracy": 0.53815,
+       "ic_spearman": 0.05151
+      },
+      "2015": {
+       "n": 250,
+       "accuracy": 0.528,
+       "ic_spearman": 0.03258
+      },
+      "2016": {
+       "n": 251,
+       "accuracy": 0.53386,
+       "ic_spearman": 0.04829
+      },
+      "2017": {
+       "n": 250,
+       "accuracy": 0.512,
+       "ic_spearman": 0.04411
+      },
+      "2018": {
+       "n": 249,
+       "accuracy": 0.47791,
+       "ic_spearman": -0.14734
+      }
+     }
+    },
+    "ZN": {
+     "n": 1249,
+     "n_eff": 1249.0,
+     "share_up": 0.45717,
+     "share_pred_up": 0.33547,
+     "accuracy": 0.50681,
+     "accuracy_t_vs_half": 0.48103,
+     "accuracy_majority_class": 0.54283,
+     "ic_spearman": 0.01127,
+     "ic_pearson": 0.00948,
+     "ic_t": 0.39808,
+     "p_mean": 0.41846,
+     "p_sd": 0.19408,
+     "by_year": {
+      "2014": {
+       "n": 249,
+       "accuracy": 0.49398,
+       "ic_spearman": 0.01027
+      },
+      "2015": {
+       "n": 250,
+       "accuracy": 0.536,
+       "ic_spearman": 0.04865
+      },
+      "2016": {
+       "n": 251,
+       "accuracy": 0.50598,
+       "ic_spearman": 0.05027
+      },
+      "2017": {
+       "n": 250,
+       "accuracy": 0.484,
+       "ic_spearman": 0.01574
+      },
+      "2018": {
+       "n": 249,
+       "accuracy": 0.51406,
+       "ic_spearman": -0.07587
+      }
+     }
+    },
+    "TN": {
+     "n": 744,
+     "n_eff": 744.0,
+     "share_up": 0.46909,
+     "share_pred_up": 0.33468,
+     "accuracy": 0.51075,
+     "accuracy_t_vs_half": 0.58659,
+     "accuracy_majority_class": 0.53091,
+     "ic_spearman": -0.01536,
+     "ic_pearson": -0.00955,
+     "ic_t": -0.41855,
+     "p_mean": 0.42051,
+     "p_sd": 0.18633,
+     "by_year": {
+      "2016": {
+       "n": 245,
+       "accuracy": 0.53469,
+       "ic_spearman": 0.03672
+      },
+      "2017": {
+       "n": 250,
+       "accuracy": 0.492,
+       "ic_spearman": -0.03353
+      },
+      "2018": {
+       "n": 249,
+       "accuracy": 0.50602,
+       "ic_spearman": -0.06757
+      }
+     }
+    },
+    "ZB": {
+     "n": 1249,
+     "n_eff": 1249.0,
+     "share_up": 0.46757,
+     "share_pred_up": 0.34027,
+     "accuracy": 0.5044,
+     "accuracy_t_vs_half": 0.31125,
+     "accuracy_majority_class": 0.53243,
+     "ic_spearman": -0.02342,
+     "ic_pearson": -0.02316,
+     "ic_t": -0.82741,
+     "p_mean": 0.41525,
+     "p_sd": 0.19646,
+     "by_year": {
+      "2014": {
+       "n": 249,
+       "accuracy": 0.51807,
+       "ic_spearman": 0.02514
+      },
+      "2015": {
+       "n": 250,
+       "accuracy": 0.48,
+       "ic_spearman": -0.09148
+      },
+      "2016": {
+       "n": 251,
+       "accuracy": 0.50598,
+       "ic_spearman": 0.00409
+      },
+      "2017": {
+       "n": 250,
+       "accuracy": 0.52,
+       "ic_spearman": -0.0194
+      },
+      "2018": {
+       "n": 249,
+       "accuracy": 0.49799,
+       "ic_spearman": -0.03613
+      }
+     }
+    },
+    "UB": {
+     "n": 1249,
+     "n_eff": 1249.0,
+     "share_up": 0.47798,
+     "share_pred_up": 0.31946,
+     "accuracy": 0.4972,
+     "accuracy_t_vs_half": -0.19807,
+     "accuracy_majority_class": 0.52202,
+     "ic_spearman": -0.02059,
+     "ic_pearson": -0.01472,
+     "ic_t": -0.72712,
+     "p_mean": 0.40568,
+     "p_sd": 0.1936,
+     "by_year": {
+      "2014": {
+       "n": 249,
+       "accuracy": 0.49799,
+       "ic_spearman": 0.0196
+      },
+      "2015": {
+       "n": 250,
+       "accuracy": 0.48,
+       "ic_spearman": -0.09235
+      },
+      "2016": {
+       "n": 251,
+       "accuracy": 0.52988,
+       "ic_spearman": 0.01393
+      },
+      "2017": {
+       "n": 250,
+       "accuracy": 0.512,
+       "ic_spearman": -0.0303
+      },
+      "2018": {
+       "n": 249,
+       "accuracy": 0.46586,
+       "ic_spearman": -0.00886
+      }
+     }
+    }
+   }
+  },
+  "img5_lr1e-4": {
+   "pooled": {
+    "n": 6921,
+    "n_eff": 1384.2,
+    "share_up": 0.53374,
+    "share_pred_up": 0.67129,
+    "accuracy": 0.53273,
+    "accuracy_t_vs_half": 2.43517,
+    "accuracy_majority_class": 0.53374,
+    "ic_spearman": 0.0449,
+    "ic_pearson": 0.04514,
+    "ic_t": 1.6709,
+    "p_mean": 0.53641,
+    "p_sd": 0.10957,
+    "by_year": {
+     "2014": {
+      "n": 1245,
+      "accuracy": 0.6,
+      "ic_spearman": 0.13766
+     },
+     "2015": {
+      "n": 1250,
+      "accuracy": 0.5288,
+      "ic_spearman": 0.00997
+     },
+     "2016": {
+      "n": 1462,
+      "accuracy": 0.51026,
+      "ic_spearman": -0.02503
+     },
+     "2017": {
+      "n": 1500,
+      "accuracy": 0.55533,
+      "ic_spearman": 0.16903
+     },
+     "2018": {
+      "n": 1464,
+      "accuracy": 0.47814,
+      "ic_spearman": -0.06925
+     }
+    }
+   },
+   "by_root": {
+    "ZT": {
+     "n": 1244,
+     "n_eff": 248.8,
+     "share_up": 0.50884,
+     "share_pred_up": 0.69373,
+     "accuracy": 0.51608,
+     "accuracy_t_vs_half": 0.50718,
+     "accuracy_majority_class": 0.50884,
+     "ic_spearman": -0.00436,
+     "ic_pearson": -0.0201,
+     "ic_t": -0.06856,
+     "p_mean": 0.54223,
+     "p_sd": 0.11007,
+     "by_year": {
+      "2014": {
+       "n": 249,
+       "accuracy": 0.58635,
+       "ic_spearman": 0.0575
+      },
+      "2015": {
+       "n": 250,
+       "accuracy": 0.528,
+       "ic_spearman": -0.05926
+      },
+      "2016": {
+       "n": 251,
+       "accuracy": 0.51394,
+       "ic_spearman": -0.05792
+      },
+      "2017": {
+       "n": 250,
+       "accuracy": 0.488,
+       "ic_spearman": 0.01194
+      },
+      "2018": {
+       "n": 244,
+       "accuracy": 0.46311,
+       "ic_spearman": -0.00901
+      }
+     }
+    },
+    "ZF": {
+     "n": 1244,
+     "n_eff": 248.8,
+     "share_up": 0.5209,
+     "share_pred_up": 0.66318,
+     "accuracy": 0.53778,
+     "accuracy_t_vs_half": 1.19188,
+     "accuracy_majority_class": 0.5209,
+     "ic_spearman": 0.01302,
+     "ic_pearson": 0.01854,
+     "ic_t": 0.20456,
+     "p_mean": 0.53487,
+     "p_sd": 0.10785,
+     "by_year": {
+      "2014": {
+       "n": 249,
+       "accuracy": 0.59438,
+       "ic_spearman": 0.11261
+      },
+      "2015": {
+       "n": 250,
+       "accuracy": 0.512,
+       "ic_spearman": -0.06657
+      },
+      "2016": {
+       "n": 251,
+       "accuracy": 0.48606,
+       "ic_spearman": -0.07192
+      },
+      "2017": {
+       "n": 250,
+       "accuracy": 0.58,
+       "ic_spearman": 0.16836
+      },
+      "2018": {
+       "n": 244,
+       "accuracy": 0.51639,
+       "ic_spearman": -0.08007
+      }
+     }
+    },
+    "ZN": {
+     "n": 1244,
+     "n_eff": 248.8,
+     "share_up": 0.54743,
+     "share_pred_up": 0.69373,
+     "accuracy": 0.55466,
+     "accuracy_t_vs_half": 1.72442,
+     "accuracy_majority_class": 0.54743,
+     "ic_spearman": 0.07968,
+     "ic_pearson": 0.0767,
+     "ic_t": 1.2558,
+     "p_mean": 0.5379,
+     "p_sd": 0.10779,
+     "by_year": {
+      "2014": {
+       "n": 249,
+       "accuracy": 0.61446,
+       "ic_spearman": 0.18373
+      },
+      "2015": {
+       "n": 250,
+       "accuracy": 0.556,
+       "ic_spearman": 0.0166
+      },
+      "2016": {
+       "n": 251,
+       "accuracy": 0.50199,
+       "ic_spearman": -0.01245
+      },
+      "2017": {
+       "n": 250,
+       "accuracy": 0.612,
+       "ic_spearman": 0.28736
+      },
+      "2018": {
+       "n": 244,
+       "accuracy": 0.4877,
+       "ic_spearman": -0.10705
+      }
+     }
+    },
+    "TN": {
+     "n": 701,
+     "n_eff": 140.2,
+     "share_up": 0.52354,
+     "share_pred_up": 0.59344,
+     "accuracy": 0.50499,
+     "accuracy_t_vs_half": 0.11824,
+     "accuracy_majority_class": 0.52354,
+     "ic_spearman": 0.0266,
+     "ic_pearson": 0.0571,
+     "ic_t": 0.31283,
+     "p_mean": 0.52279,
+     "p_sd": 0.12594,
+     "by_year": {
+      "2016": {
+       "n": 207,
+       "accuracy": 0.47343,
+       "ic_spearman": -0.05941
+      },
+      "2017": {
+       "n": 250,
+       "accuracy": 0.552,
+       "ic_spearman": 0.19341
+      },
+      "2018": {
+       "n": 244,
+       "accuracy": 0.48361,
+       "ic_spearman": -0.07898
+      }
+     }
+    },
+    "ZB": {
+     "n": 1244,
+     "n_eff": 248.8,
+     "share_up": 0.54582,
+     "share_pred_up": 0.68569,
+     "accuracy": 0.54502,
+     "accuracy_t_vs_half": 1.42011,
+     "accuracy_majority_class": 0.54582,
+     "ic_spearman": 0.07857,
+     "ic_pearson": 0.07442,
+     "ic_t": 1.23811,
+     "p_mean": 0.53847,
+     "p_sd": 0.10567,
+     "by_year": {
+      "2014": {
+       "n": 249,
+       "accuracy": 0.64257,
+       "ic_spearman": 0.1986
+      },
+      "2015": {
+       "n": 250,
+       "accuracy": 0.516,
+       "ic_spearman": 0.1119
+      },
+      "2016": {
+       "n": 251,
+       "accuracy": 0.55378,
+       "ic_spearman": 0.00401
+      },
+      "2017": {
+       "n": 250,
+       "accuracy": 0.552,
+       "ic_spearman": 0.20086
+      },
+      "2018": {
+       "n": 244,
+       "accuracy": 0.45902,
+       "ic_spearman": -0.05496
+      }
+     }
+    },
+    "UB": {
+     "n": 1244,
+     "n_eff": 248.8,
+     "share_up": 0.55145,
+     "share_pred_up": 0.66399,
+     "accuracy": 0.52572,
+     "accuracy_t_vs_half": 0.81149,
+     "accuracy_majority_class": 0.55145,
+     "ic_spearman": 0.06896,
+     "ic_pearson": 0.0478,
+     "ic_t": 1.086,
+     "p_mean": 0.53624,
+     "p_sd": 0.10574,
+     "by_year": {
+      "2014": {
+       "n": 249,
+       "accuracy": 0.56225,
+       "ic_spearman": 0.14677
+      },
+      "2015": {
+       "n": 250,
+       "accuracy": 0.532,
+       "ic_spearman": 0.0481
+      },
+      "2016": {
+       "n": 251,
+       "accuracy": 0.5259,
+       "ic_spearman": 0.08162
+      },
+      "2017": {
+       "n": 250,
+       "accuracy": 0.548,
+       "ic_spearman": 0.16724
+      },
+      "2018": {
+       "n": 244,
+       "accuracy": 0.45902,
+       "ic_spearman": -0.07154
+      }
+     }
+    }
+   }
+  },
+  "vec5_lr1e-4": {
+   "pooled": {
+    "n": 6921,
+    "n_eff": 1384.2,
+    "share_up": 0.53374,
+    "share_pred_up": 0.81144,
+    "accuracy": 0.51308,
+    "accuracy_t_vs_half": 0.97299,
+    "accuracy_majority_class": 0.53374,
+    "ic_spearman": -0.02974,
+    "ic_pearson": -0.02177,
+    "ic_t": -1.1062,
+    "p_mean": 0.56553,
+    "p_sd": 0.07514,
+    "by_year": {
+     "2014": {
+      "n": 1245,
+      "accuracy": 0.52691,
+      "ic_spearman": -0.03447
+     },
+     "2015": {
+      "n": 1250,
+      "accuracy": 0.5072,
+      "ic_spearman": 0.04963
+     },
+     "2016": {
+      "n": 1462,
+      "accuracy": 0.51436,
+      "ic_spearman": -0.06932
+     },
+     "2017": {
+      "n": 1500,
+      "accuracy": 0.52733,
+      "ic_spearman": 0.01808
+     },
+     "2018": {
+      "n": 1464,
+      "accuracy": 0.49044,
+      "ic_spearman": -0.02779
+     }
+    }
+   },
+   "by_root": {
+    "ZT": {
+     "n": 1244,
+     "n_eff": 248.8,
+     "share_up": 0.50884,
+     "share_pred_up": 0.77331,
+     "accuracy": 0.49598,
+     "accuracy_t_vs_half": -0.1268,
+     "accuracy_majority_class": 0.50884,
+     "ic_spearman": -0.04381,
+     "ic_pearson": -0.03076,
+     "ic_t": -0.68898,
+     "p_mean": 0.55638,
+     "p_sd": 0.07764,
+     "by_year": {
+      "2014": {
+       "n": 249,
+       "accuracy": 0.51004,
+       "ic_spearman": -0.02477
+      },
+      "2015": {
+       "n": 250,
+       "accuracy": 0.524,
+       "ic_spearman": 0.02446
+      },
+      "2016": {
+       "n": 251,
+       "accuracy": 0.52988,
+       "ic_spearman": -0.03714
+      },
+      "2017": {
+       "n": 250,
+       "accuracy": 0.48,
+       "ic_spearman": -0.04237
+      },
+      "2018": {
+       "n": 244,
+       "accuracy": 0.43443,
+       "ic_spearman": -0.00713
+      }
+     }
+    },
+    "ZF": {
+     "n": 1244,
+     "n_eff": 248.8,
+     "share_up": 0.5209,
+     "share_pred_up": 0.791,
+     "accuracy": 0.49518,
+     "accuracy_t_vs_half": -0.15215,
+     "accuracy_majority_class": 0.5209,
+     "ic_spearman": -0.02703,
+     "ic_pearson": -0.0225,
+     "ic_t": -0.42475,
+     "p_mean": 0.56123,
+     "p_sd": 0.0758,
+     "by_year": {
+      "2014": {
+       "n": 249,
+       "accuracy": 0.48193,
+       "ic_spearman": -0.03018
+      },
+      "2015": {
+       "n": 250,
+       "accuracy": 0.496,
+       "ic_spearman": 0.07937
+      },
+      "2016": {
+       "n": 251,
+       "accuracy": 0.49801,
+       "ic_spearman": -0.08454
+      },
+      "2017": {
+       "n": 250,
+       "accuracy": 0.496,
+       "ic_spearman": 0.0068
+      },
+      "2018": {
+       "n": 244,
+       "accuracy": 0.5041,
+       "ic_spearman": 0.00115
+      }
+     }
+    },
+    "ZN": {
+     "n": 1244,
+     "n_eff": 248.8,
+     "share_up": 0.54743,
+     "share_pred_up": 0.80305,
+     "accuracy": 0.5209,
+     "accuracy_t_vs_half": 0.65934,
+     "accuracy_majority_class": 0.54743,
+     "ic_spearman": -0.03374,
+     "ic_pearson": -0.0289,
+     "ic_t": -0.53033,
+     "p_mean": 0.56586,
+     "p_sd": 0.07611,
+     "by_year": {
+      "2014": {
+       "n": 249,
+       "accuracy": 0.51004,
+       "ic_spearman": -0.07861
+      },
+      "2015": {
+       "n": 250,
+       "accuracy": 0.532,
+       "ic_spearman": 0.07908
+      },
+      "2016": {
+       "n": 251,
+       "accuracy": 0.50598,
+       "ic_spearman": -0.09602
+      },
+      "2017": {
+       "n": 250,
+       "accuracy": 0.544,
+       "ic_spearman": 0.01248
+      },
+      "2018": {
+       "n": 244,
+       "accuracy": 0.5123,
+       "ic_spearman": -0.0302
+      }
+     }
+    },
+    "TN": {
+     "n": 701,
+     "n_eff": 140.2,
+     "share_up": 0.52354,
+     "share_pred_up": 0.85592,
+     "accuracy": 0.51926,
+     "accuracy_t_vs_half": 0.45606,
+     "accuracy_majority_class": 0.52354,
+     "ic_spearman": -0.0214,
+     "ic_pearson": -0.00493,
+     "ic_t": -0.25164,
+     "p_mean": 0.57272,
+     "p_sd": 0.07106,
+     "by_year": {
+      "2016": {
+       "n": 207,
+       "accuracy": 0.50725,
+       "ic_spearman": -0.03855
+      },
+      "2017": {
+       "n": 250,
+       "accuracy": 0.56,
+       "ic_spearman": 0.01697
+      },
+      "2018": {
+       "n": 244,
+       "accuracy": 0.4877,
+       "ic_spearman": -0.04963
+      }
+     }
+    },
+    "ZB": {
+     "n": 1244,
+     "n_eff": 248.8,
+     "share_up": 0.54582,
+     "share_pred_up": 0.82958,
+     "accuracy": 0.51849,
+     "accuracy_t_vs_half": 0.58326,
+     "accuracy_majority_class": 0.54582,
+     "ic_spearman": -0.03582,
+     "ic_pearson": -0.02594,
+     "ic_t": -0.56311,
+     "p_mean": 0.57053,
+     "p_sd": 0.07441,
+     "by_year": {
+      "2014": {
+       "n": 249,
+       "accuracy": 0.55422,
+       "ic_spearman": -0.03743
+      },
+      "2015": {
+       "n": 250,
+       "accuracy": 0.488,
+       "ic_spearman": 0.05832
+      },
+      "2016": {
+       "n": 251,
+       "accuracy": 0.52191,
+       "ic_spearman": -0.10366
+      },
+      "2017": {
+       "n": 250,
+       "accuracy": 0.532,
+       "ic_spearman": 0.04471
+      },
+      "2018": {
+       "n": 244,
+       "accuracy": 0.4959,
+       "ic_spearman": -0.04982
+      }
+     }
+    },
+    "UB": {
+     "n": 1244,
+     "n_eff": 248.8,
+     "share_up": 0.55145,
+     "share_pred_up": 0.83521,
+     "accuracy": 0.53135,
+     "accuracy_t_vs_half": 0.98901,
+     "accuracy_majority_class": 0.55145,
+     "ic_spearman": -0.0169,
+     "ic_pearson": -0.0162,
+     "ic_t": -0.26551,
+     "p_mean": 0.56958,
+     "p_sd": 0.07274,
+     "by_year": {
+      "2014": {
+       "n": 249,
+       "accuracy": 0.57831,
+       "ic_spearman": -0.03188
+      },
+      "2015": {
+       "n": 250,
+       "accuracy": 0.496,
+       "ic_spearman": 0.02589
+      },
+      "2016": {
+       "n": 251,
+       "accuracy": 0.52191,
+       "ic_spearman": -0.0277
+      },
+      "2017": {
+       "n": 250,
+       "accuracy": 0.552,
+       "ic_spearman": 0.06848
+      },
+      "2018": {
+       "n": 244,
+       "accuracy": 0.5082,
+       "ic_spearman": -0.01822
+      }
+     }
+    }
+   }
+  },
+  "logit5": {
+   "pooled": {
+    "n": 6921,
+    "n_eff": 1384.2,
+    "share_up": 0.53374,
+    "share_pred_up": 0.78991,
+    "accuracy": 0.51698,
+    "accuracy_t_vs_half": 1.26328,
+    "accuracy_majority_class": 0.53374,
+    "ic_spearman": 0.0011,
+    "ic_pearson": -0.00134,
+    "ic_t": 0.04097,
+    "p_mean": 0.55781,
+    "p_sd": 0.07586,
+    "by_year": {
+     "2014": {
+      "n": 1245,
+      "accuracy": 0.56867,
+      "ic_spearman": 0.16082
+     },
+     "2015": {
+      "n": 1250,
+      "accuracy": 0.5048,
+      "ic_spearman": -0.00948
+     },
+     "2016": {
+      "n": 1462,
+      "accuracy": 0.49726,
+      "ic_spearman": -0.09278
+     },
+     "2017": {
+      "n": 1500,
+      "accuracy": 0.54467,
+      "ic_spearman": 0.12808
+     },
+     "2018": {
+      "n": 1464,
+      "accuracy": 0.47473,
+      "ic_spearman": -0.09101
+     }
+    }
+   },
+   "by_root": {
+    "ZT": {
+     "n": 1244,
+     "n_eff": 248.8,
+     "share_up": 0.50884,
+     "share_pred_up": 0.73232,
+     "accuracy": 0.50161,
+     "accuracy_t_vs_half": 0.05072,
+     "accuracy_majority_class": 0.50884,
+     "ic_spearman": -0.01864,
+     "ic_pearson": -0.00331,
+     "ic_t": -0.29281,
+     "p_mean": 0.54136,
+     "p_sd": 0.08398,
+     "by_year": {
+      "2014": {
+       "n": 249,
+       "accuracy": 0.5502,
+       "ic_spearman": 0.14155
+      },
+      "2015": {
+       "n": 250,
+       "accuracy": 0.512,
+       "ic_spearman": -0.05608
+      },
+      "2016": {
+       "n": 251,
+       "accuracy": 0.4741,
+       "ic_spearman": -0.12043
+      },
+      "2017": {
+       "n": 250,
+       "accuracy": 0.496,
+       "ic_spearman": 0.05277
+      },
+      "2018": {
+       "n": 244,
+       "accuracy": 0.47541,
+       "ic_spearman": 0.04194
+      }
+     }
+    },
+    "ZF": {
+     "n": 1244,
+     "n_eff": 248.8,
+     "share_up": 0.5209,
+     "share_pred_up": 0.7701,
+     "accuracy": 0.51286,
+     "accuracy_t_vs_half": 0.40575,
+     "accuracy_majority_class": 0.5209,
+     "ic_spearman": -0.00066,
+     "ic_pearson": 0.00518,
+     "ic_t": -0.01037,
+     "p_mean": 0.55146,
+     "p_sd": 0.07759,
+     "by_year": {
+      "2014": {
+       "n": 249,
+       "accuracy": 0.57831,
+       "ic_spearman": 0.18205
+      },
+      "2015": {
+       "n": 250,
+       "accuracy": 0.496,
+       "ic_spearman": -0.04445
+      },
+      "2016": {
+       "n": 251,
+       "accuracy": 0.47012,
+       "ic_spearman": -0.11302
+      },
+      "2017": {
+       "n": 250,
+       "accuracy": 0.512,
+       "ic_spearman": 0.0887
+      },
+      "2018": {
+       "n": 244,
+       "accuracy": 0.5082,
+       "ic_spearman": -0.03539
+      }
+     }
+    },
+    "ZN": {
+     "n": 1244,
+     "n_eff": 248.8,
+     "share_up": 0.54743,
+     "share_pred_up": 0.78617,
+     "accuracy": 0.52331,
+     "accuracy_t_vs_half": 0.73542,
+     "accuracy_majority_class": 0.54743,
+     "ic_spearman": 0.02001,
+     "ic_pearson": 0.00863,
+     "ic_t": 0.31442,
+     "p_mean": 0.56129,
+     "p_sd": 0.07563,
+     "by_year": {
+      "2014": {
+       "n": 249,
+       "accuracy": 0.56225,
+       "ic_spearman": 0.16269
+      },
+      "2015": {
+       "n": 250,
+       "accuracy": 0.536,
+       "ic_spearman": 0.03587
+      },
+      "2016": {
+       "n": 251,
+       "accuracy": 0.46614,
+       "ic_spearman": -0.12263
+      },
+      "2017": {
+       "n": 250,
+       "accuracy": 0.56,
+       "ic_spearman": 0.14646
+      },
+      "2018": {
+       "n": 244,
+       "accuracy": 0.4918,
+       "ic_spearman": -0.07093
+      }
+     }
+    },
+    "TN": {
+     "n": 701,
+     "n_eff": 140.2,
+     "share_up": 0.52354,
+     "share_pred_up": 0.81312,
+     "accuracy": 0.51641,
+     "accuracy_t_vs_half": 0.38849,
+     "accuracy_majority_class": 0.52354,
+     "ic_spearman": -0.02316,
+     "ic_pearson": -0.00288,
+     "ic_t": -0.27228,
+     "p_mean": 0.55846,
+     "p_sd": 0.06434,
+     "by_year": {
+      "2016": {
+       "n": 207,
+       "accuracy": 0.52657,
+       "ic_spearman": -0.08773
+      },
+      "2017": {
+       "n": 250,
+       "accuracy": 0.584,
+       "ic_spearman": 0.14554
+      },
+      "2018": {
+       "n": 244,
+       "accuracy": 0.43852,
+       "ic_spearman": -0.12544
+      }
+     }
+    },
+    "ZB": {
+     "n": 1244,
+     "n_eff": 248.8,
+     "share_up": 0.54582,
+     "share_pred_up": 0.81752,
+     "accuracy": 0.51125,
+     "accuracy_t_vs_half": 0.35503,
+     "accuracy_majority_class": 0.54582,
+     "ic_spearman": 0.00259,
+     "ic_pearson": -0.01386,
+     "ic_t": 0.04068,
+     "p_mean": 0.56873,
+     "p_sd": 0.07341,
+     "by_year": {
+      "2014": {
+       "n": 249,
+       "accuracy": 0.57831,
+       "ic_spearman": 0.18324
+      },
+      "2015": {
+       "n": 250,
+       "accuracy": 0.472,
+       "ic_spearman": 0.04344
+      },
+      "2016": {
+       "n": 251,
+       "accuracy": 0.50996,
+       "ic_spearman": -0.09496
+      },
+      "2017": {
+       "n": 250,
+       "accuracy": 0.552,
+       "ic_spearman": 0.13064
+      },
+      "2018": {
+       "n": 244,
+       "accuracy": 0.44262,
+       "ic_spearman": -0.16593
+      }
+     }
+    },
+    "UB": {
+     "n": 1244,
+     "n_eff": 248.8,
+     "share_up": 0.55145,
+     "share_pred_up": 0.83039,
+     "accuracy": 0.53617,
+     "accuracy_t_vs_half": 1.14116,
+     "accuracy_majority_class": 0.55145,
+     "ic_spearman": -0.00088,
+     "ic_pearson": -0.02359,
+     "ic_t": -0.01381,
+     "p_mean": 0.56583,
+     "p_sd": 0.07066,
+     "by_year": {
+      "2014": {
+       "n": 249,
+       "accuracy": 0.5743,
+       "ic_spearman": 0.10322
+      },
+      "2015": {
+       "n": 250,
+       "accuracy": 0.508,
+       "ic_spearman": -0.02008
+      },
+      "2016": {
+       "n": 251,
+       "accuracy": 0.54183,
+       "ic_spearman": 0.00677
+      },
+      "2017": {
+       "n": 250,
+       "accuracy": 0.564,
+       "ic_spearman": 0.17186
+      },
+      "2018": {
+       "n": 244,
+       "accuracy": 0.4918,
+       "ic_spearman": -0.19312
+      }
+     }
+    }
+   }
+  },
+  "img5_vs_20session_return": {
+   "ZN": {
+    "n": 1229,
+    "n_eff": 61.45,
+    "share_up": 0.54679,
+    "share_pred_up": 0.53702,
+    "accuracy": 0.51017,
+    "accuracy_t_vs_half": 0.15946,
+    "accuracy_majority_class": 0.54679,
+    "ic_spearman": -0.02299,
+    "ic_pearson": -0.03266,
+    "ic_t": -0.17734,
+    "p_mean": 0.51304,
+    "p_sd": 0.07443,
+    "by_year": {
+     "2014": {
+      "n": 249,
+      "accuracy": 0.41767,
+      "ic_spearman": 0.01803
+     },
+     "2015": {
+      "n": 250,
+      "accuracy": 0.432,
+      "ic_spearman": -0.23266
+     },
+     "2016": {
+      "n": 251,
+      "accuracy": 0.58964,
+      "ic_spearman": 0.17126
+     },
+     "2017": {
+      "n": 250,
+      "accuracy": 0.592,
+      "ic_spearman": 0.27221
+     },
+     "2018": {
+      "n": 229,
+      "accuracy": 0.51965,
+      "ic_spearman": 0.02072
+     }
+    }
+   }
+  }
+ },
+ "threshold_m": {
+  "ZT": {
+   "2014": 0.0541,
+   "2015": 0.05636,
+   "2016": 0.07967,
+   "2017": 0.07471,
+   "2018": 0.11069
+  },
+  "ZF": {
+   "2014": 0.05117,
+   "2015": 0.05273,
+   "2016": 0.07453,
+   "2017": 0.07919,
+   "2018": 0.11873
+  },
+  "ZN": {
+   "2014": 0.05317,
+   "2015": 0.05413,
+   "2016": 0.07265,
+   "2017": 0.07939,
+   "2018": 0.12135
+  },
+  "TN": {
+   "2014": 0.05381,
+   "2015": 0.05445,
+   "2016": 0.07519,
+   "2017": 0.087,
+   "2018": 0.12294
+  },
+  "ZB": {
+   "2014": 0.05437,
+   "2015": 0.05568,
+   "2016": 0.07257,
+   "2017": 0.08067,
+   "2018": 0.12345
+  },
+  "UB": {
+   "2014": 0.05586,
+   "2015": 0.05385,
+   "2016": 0.0758,
+   "2017": 0.07577,
+   "2018": 0.11606
+  }
+ },
+ "H1_ZN": {
+  "trades": 379,
+  "holding_sessions": 5,
+  "days": 1240,
+  "trades_per_year": 75.8,
+  "share_sessions_in_market": 0.7438,
+  "mean_gross_bp_per_trade": 0.03353,
+  "mean_net_bp_per_trade": -0.02453,
+  "sd_gross_bp_per_trade": 9.19385,
+  "mde_bp_per_trade_t2": 1.16762,
+  "nw_t_gross_trade": 0.05623,
+  "nw_t_net_trade": -0.04115,
+  "mean_net_day_bp": -0.0015,
+  "mean_gross_day_bp": 0.00205,
+  "nw_t_net_day": -0.03978,
+  "nw_t_gross_day": 0.05436,
+  "usd_per_day_at_3k": -4.49918,
+  "sharpe_annual_net": -0.01697,
+  "mean_rolls_per_trade": 0.0686,
+  "gross_over_round_trip": 0.61711,
+  "long": {
+   "n": 203,
+   "mean_gross_bp": 0.19469,
+   "mean_net_bp": 0.13714,
+   "hit_rate_net": 0.53202,
+   "nw_t_net_trade": 0.19551
+  },
+  "short": {
+   "n": 176,
+   "mean_gross_bp": -0.15234,
+   "mean_net_bp": -0.21101,
+   "hit_rate_net": 0.47159,
+   "nw_t_net_trade": -0.21942
+  },
+  "subperiods": {
+   "2014-15": {
+    "days": 499,
+    "mean_net_day_bp": 0.00587,
+    "nw_t_net_day": 0.10206,
+    "trades": 155,
+    "mean_net_trade_bp": 0.08796
+   },
+   "2016-17": {
+    "days": 501,
+    "mean_net_day_bp": 0.02914,
+    "nw_t_net_day": 0.47185,
+    "trades": 145,
+    "mean_net_trade_bp": 0.51687
+   },
+   "2018": {
+    "days": 240,
+    "mean_net_day_bp": -0.08077,
+    "nw_t_net_day": -0.98736,
+    "trades": 79,
+    "mean_net_trade_bp": -1.23896
+   }
+  },
+  "regimes": {
+   "2014-15": {
+    "mean_net_day_bp": 0.00587,
+    "nw_t_net_day": 0.10206
+   },
+   "2016-18": {
+    "mean_net_day_bp": -0.00646,
+    "nw_t_net_day": -0.12933
+   }
+  },
+  "concentration": {
+   "best_day_share_of_net": null,
+   "best_trade_share_of_net": null,
+   "leave_one_year_out_mean_net_day_bp": {
+    "2014": -0.00382,
+    "2015": -0.0029,
+    "2016": 0.01243,
+    "2017": -0.03092,
+    "2018": 0.01753
+   },
+   "without_best_1pct_trades_mean_net_bp": -0.31394
+  }
+ },
+ "rules": {
+  "net_nw_t_ge_2": false,
+  "sign_in_2_of_3_subperiods": false,
+  "subperiods_with_overall_sign": 1,
+  "gross_ge_3x_round_trip": false,
+  "ic_above_benchmark": true,
+  "all_pass": false
+ },
+ "verdict": "stops at L0",
+ "H1_other_roots": {
+  "ZT": {
+   "trades": 400,
+   "holding_sessions": 5,
+   "days": 1246,
+   "trades_per_year": 80.0,
+   "share_sessions_in_market": 0.76541,
+   "mean_gross_bp_per_trade": -0.54119,
+   "mean_net_bp_per_trade": -0.57914,
+   "sd_gross_bp_per_trade": 6.00952,
+   "mde_bp_per_trade_t2": 0.76137,
+   "nw_t_gross_trade": -1.39151,
+   "nw_t_net_trade": -1.48916,
+   "mean_net_day_bp": -0.03718,
+   "mean_gross_day_bp": -0.03475,
+   "nw_t_net_day": -1.38483,
+   "nw_t_gross_day": -1.29419,
+   "usd_per_day_at_3k": -111.55092,
+   "sharpe_annual_net": -0.5377,
+   "mean_rolls_per_trade": 0.0575,
+   "gross_over_round_trip": -15.08339,
+   "long": {
+    "n": 221,
+    "mean_gross_bp": -0.51537,
+    "mean_net_bp": -0.55288,
+    "hit_rate_net": 0.42534,
+    "nw_t_net_trade": -1.09648
+   },
+   "short": {
+    "n": 179,
+    "mean_gross_bp": -0.57307,
+    "mean_net_bp": -0.61155,
+    "hit_rate_net": 0.45251,
+    "nw_t_net_trade": -1.00928
+   },
+   "subperiods": {
+    "2014-15": {
+     "days": 499,
+     "mean_net_day_bp": -0.0869,
+     "nw_t_net_day": -2.2322,
+     "trades": 147,
+     "mean_net_trade_bp": -1.42874
+    },
+    "2016-17": {
+     "days": 501,
+     "mean_net_day_bp": 0.00929,
+     "nw_t_net_day": 0.23822,
+     "trades": 148,
+     "mean_net_trade_bp": 0.10596
+    },
+    "2018": {
+     "days": 246,
+     "mean_net_day_bp": -0.03097,
+     "nw_t_net_day": -0.419,
+     "trades": 105,
+     "mean_net_trade_bp": -0.35535
+    }
+   },
+   "regimes": {
+    "2014-15": {
+     "mean_net_day_bp": -0.0869,
+     "nw_t_net_day": -2.2322
+    },
+    "2016-18": {
+     "mean_net_day_bp": -0.00397,
+     "nw_t_net_day": -0.11091
+    }
+   },
+   "concentration": {
+    "best_day_share_of_net": null,
+    "best_trade_share_of_net": null,
+    "leave_one_year_out_mean_net_day_bp": {
+     "2014": -0.0377,
+     "2015": -0.01176,
+     "2016": -0.05626,
+     "2017": -0.0415,
+     "2018": -0.03871
+    },
+    "without_best_1pct_trades_mean_net_bp": -0.77727
+   }
+  },
+  "ZF": {
+   "trades": 395,
+   "holding_sessions": 5,
+   "days": 1237,
+   "trades_per_year": 79.0,
+   "share_sessions_in_market": 0.74139,
+   "mean_gross_bp_per_trade": -0.06165,
+   "mean_net_bp_per_trade": -0.10372,
+   "sd_gross_bp_per_trade": 9.26104,
+   "mde_bp_per_trade_t2": 1.17758,
+   "nw_t_gross_trade": -0.09729,
+   "nw_t_net_trade": -0.16369,
+   "mean_net_day_bp": -0.00662,
+   "mean_gross_day_bp": -0.00394,
+   "nw_t_net_day": -0.1568,
+   "nw_t_gross_day": -0.09317,
+   "usd_per_day_at_3k": -19.8711,
+   "sharpe_annual_net": -0.07502,
+   "mean_rolls_per_trade": 0.06076,
+   "gross_over_round_trip": -1.55435,
+   "long": {
+    "n": 206,
+    "mean_gross_bp": -0.22605,
+    "mean_net_bp": -0.26783,
+    "hit_rate_net": 0.49515,
+    "nw_t_net_trade": -0.39141
+   },
+   "short": {
+    "n": 189,
+    "mean_gross_bp": 0.11755,
+    "mean_net_bp": 0.07516,
+    "hit_rate_net": 0.49735,
+    "nw_t_net_trade": 0.06526
+   },
+   "subperiods": {
+    "2014-15": {
+     "days": 499,
+     "mean_net_day_bp": -0.0176,
+     "nw_t_net_day": -0.25792,
+     "trades": 157,
+     "mean_net_trade_bp": -0.22641
+    },
+    "2016-17": {
+     "days": 501,
+     "mean_net_day_bp": 0.0319,
+     "nw_t_net_day": 0.46901,
+     "trades": 145,
+     "mean_net_trade_bp": 0.49336
+    },
+    "2018": {
+     "days": 237,
+     "mean_net_day_bp": -0.06494,
+     "nw_t_net_day": -0.7755,
+     "trades": 93,
+     "mean_net_trade_bp": -0.82752
+    }
+   },
+   "regimes": {
+    "2014-15": {
+     "mean_net_day_bp": -0.0176,
+     "nw_t_net_day": -0.25792
+    },
+    "2016-18": {
+     "mean_net_day_bp": 0.0008,
+     "nw_t_net_day": 0.01486
+    }
+   },
+   "concentration": {
+    "best_day_share_of_net": null,
+    "best_trade_share_of_net": null,
+    "leave_one_year_out_mean_net_day_bp": {
+     "2014": -0.0135,
+     "2015": 0.00581,
+     "2016": -0.00935,
+     "2017": -0.02346,
+     "2018": 0.0072
+    },
+    "without_best_1pct_trades_mean_net_bp": -0.41077
+   }
+  },
+  "TN": {
+   "trades": 205,
+   "holding_sessions": 5,
+   "days": 740,
+   "trades_per_year": 41.0,
+   "share_sessions_in_market": 0.66398,
+   "mean_gross_bp_per_trade": 0.57109,
+   "mean_net_bp_per_trade": 0.5277,
+   "sd_gross_bp_per_trade": 10.08029,
+   "mde_bp_per_trade_t2": 1.65719,
+   "nw_t_gross_trade": 0.52842,
+   "nw_t_net_trade": 0.48837,
+   "mean_net_day_bp": 0.02924,
+   "mean_gross_day_bp": 0.03164,
+   "nw_t_net_day": 0.46017,
+   "nw_t_gross_day": 0.49783,
+   "usd_per_day_at_3k": 87.71234,
+   "sharpe_annual_net": 0.31367,
+   "mean_rolls_per_trade": 0.06829,
+   "gross_over_round_trip": 14.05944,
+   "long": {
+    "n": 150,
+    "mean_gross_bp": 0.50153,
+    "mean_net_bp": 0.45766,
+    "hit_rate_net": 0.54667,
+    "nw_t_net_trade": 0.46421
+   },
+   "short": {
+    "n": 55,
+    "mean_gross_bp": 0.76083,
+    "mean_net_bp": 0.71873,
+    "hit_rate_net": 0.43636,
+    "nw_t_net_trade": 0.24894
+   },
+   "subperiods": {
+    "2014-15": {
+     "days": 0,
+     "mean_net_day_bp": null,
+     "nw_t_net_day": null,
+     "trades": 0,
+     "mean_net_trade_bp": null
+    },
+    "2016-17": {
+     "days": 495,
+     "mean_net_day_bp": 0.08437,
+     "nw_t_net_day": 1.07119,
+     "trades": 126,
+     "mean_net_trade_bp": 1.65688
+    },
+    "2018": {
+     "days": 245,
+     "mean_net_day_bp": -0.08214,
+     "nw_t_net_day": -0.80115,
+     "trades": 79,
+     "mean_net_trade_bp": -1.27327
+    }
+   },
+   "regimes": {
+    "2014-15": {
+     "mean_net_day_bp": null,
+     "nw_t_net_day": null
+    },
+    "2016-18": {
+     "mean_net_day_bp": 0.02924,
+     "nw_t_net_day": 0.46017
+    }
+   },
+   "concentration": {
+    "best_day_share_of_net": 0.80808,
+    "best_trade_share_of_net": 0.41769,
+    "leave_one_year_out_mean_net_day_bp": {
+     "2014": 0.02924,
+     "2015": 0.02924,
+     "2016": 0.03301,
+     "2017": -0.03026,
+     "2018": 0.08437
+    },
+    "without_best_1pct_trades_mean_net_bp": -0.07544
+   }
+  },
+  "ZB": {
+   "trades": 364,
+   "holding_sessions": 5,
+   "days": 1244,
+   "trades_per_year": 72.8,
+   "share_sessions_in_market": 0.75661,
+   "mean_gross_bp_per_trade": -0.08264,
+   "mean_net_bp_per_trade": -0.1142,
+   "sd_gross_bp_per_trade": 8.67857,
+   "mde_bp_per_trade_t2": 1.10041,
+   "nw_t_gross_trade": -0.15074,
+   "nw_t_net_trade": -0.20833,
+   "mean_net_day_bp": -0.00668,
+   "mean_gross_day_bp": -0.00484,
+   "nw_t_net_day": -0.1942,
+   "nw_t_gross_day": -0.14053,
+   "usd_per_day_at_3k": -20.05011,
+   "sharpe_annual_net": -0.08114,
+   "mean_rolls_per_trade": 0.07143,
+   "gross_over_round_trip": -2.80518,
+   "long": {
+    "n": 185,
+    "mean_gross_bp": 0.22219,
+    "mean_net_bp": 0.19066,
+    "hit_rate_net": 0.51351,
+    "nw_t_net_trade": 0.29135
+   },
+   "short": {
+    "n": 179,
+    "mean_gross_bp": -0.39769,
+    "mean_net_bp": -0.42929,
+    "hit_rate_net": 0.46369,
+    "nw_t_net_trade": -0.43962
+   },
+   "subperiods": {
+    "2014-15": {
+     "days": 499,
+     "mean_net_day_bp": -0.07074,
+     "nw_t_net_day": -1.50947,
+     "trades": 147,
+     "mean_net_trade_bp": -1.14923
+    },
+    "2016-17": {
+     "days": 501,
+     "mean_net_day_bp": 0.06133,
+     "nw_t_net_day": 0.99779,
+     "trades": 138,
+     "mean_net_trade_bp": 1.07618
+    },
+    "2018": {
+     "days": 244,
+     "mean_net_day_bp": -0.01533,
+     "nw_t_net_day": -0.22076,
+     "trades": 79,
+     "mean_net_trade_bp": -0.26769
+    }
+   },
+   "regimes": {
+    "2014-15": {
+     "mean_net_day_bp": -0.07074,
+     "nw_t_net_day": -1.50947
+    },
+    "2016-18": {
+     "mean_net_day_bp": 0.03622,
+     "nw_t_net_day": 0.76358
+    }
+   },
+   "concentration": {
+    "best_day_share_of_net": null,
+    "best_trade_share_of_net": null,
+    "leave_one_year_out_mean_net_day_bp": {
+     "2014": 0.01429,
+     "2015": 0.00448,
+     "2016": -0.01884,
+     "2017": -0.02882,
+     "2018": -0.00457
+    },
+    "without_best_1pct_trades_mean_net_bp": -0.42494
+   }
+  },
+  "UB": {
+   "trades": 403,
+   "holding_sessions": 5,
+   "days": 1244,
+   "trades_per_year": 80.6,
+   "share_sessions_in_market": 0.7558,
+   "mean_gross_bp_per_trade": -0.30039,
+   "mean_net_bp_per_trade": -0.35041,
+   "sd_gross_bp_per_trade": 7.40819,
+   "mde_bp_per_trade_t2": 0.93933,
+   "nw_t_gross_trade": -0.6432,
+   "nw_t_net_trade": -0.75051,
+   "mean_net_day_bp": -0.0227,
+   "mean_gross_day_bp": -0.01946,
+   "nw_t_net_day": -0.71002,
+   "nw_t_gross_day": -0.60884,
+   "usd_per_day_at_3k": -68.11042,
+   "sharpe_annual_net": -0.30374,
+   "mean_rolls_per_trade": 0.05211,
+   "gross_over_round_trip": -6.31876,
+   "long": {
+    "n": 205,
+    "mean_gross_bp": -0.0998,
+    "mean_net_bp": -0.14942,
+    "hit_rate_net": 0.54146,
+    "nw_t_net_trade": -0.23389
+   },
+   "short": {
+    "n": 198,
+    "mean_gross_bp": -0.50808,
+    "mean_net_bp": -0.5585,
+    "hit_rate_net": 0.40909,
+    "nw_t_net_trade": -0.68126
+   },
+   "subperiods": {
+    "2014-15": {
+     "days": 499,
+     "mean_net_day_bp": -0.07805,
+     "nw_t_net_day": -1.79987,
+     "trades": 165,
+     "mean_net_trade_bp": -1.19284
+    },
+    "2016-17": {
+     "days": 501,
+     "mean_net_day_bp": 0.05534,
+     "nw_t_net_day": 1.13309,
+     "trades": 147,
+     "mean_net_trade_bp": 0.94189
+    },
+    "2018": {
+     "days": 244,
+     "mean_net_day_bp": -0.06976,
+     "nw_t_net_day": -0.78702,
+     "trades": 91,
+     "mean_net_trade_bp": -0.91049
+    }
+   },
+   "regimes": {
+    "2014-15": {
+     "mean_net_day_bp": -0.07805,
+     "nw_t_net_day": -1.79987
+    },
+    "2016-18": {
+     "mean_net_day_bp": 0.01437,
+     "nw_t_net_day": 0.32471
+    }
+   },
+   "concentration": {
+    "best_day_share_of_net": null,
+    "best_trade_share_of_net": null,
+    "leave_one_year_out_mean_net_day_bp": {
+     "2014": -0.00579,
+     "2015": -0.01184,
+     "2016": -0.04098,
+     "2017": -0.04378,
+     "2018": -0.01122
+    },
+    "without_best_1pct_trades_mean_net_bp": -0.65534
+   }
+  }
+ },
+ "H1_pooled_six_roots_daily": {
+  "mean_net_day_bp": -0.01026,
+  "nw_t_net_day": -0.65978
+ },
+ "ZN_variants": {
+  "stress_tick_fee": {
+   "trades": 379,
+   "holding_sessions": 5,
+   "days": 1240,
+   "trades_per_year": 75.8,
+   "share_sessions_in_market": 0.7438,
+   "mean_gross_bp_per_trade": 0.03353,
+   "mean_net_bp_per_trade": -0.21168,
+   "sd_gross_bp_per_trade": 9.19385,
+   "mde_bp_per_trade_t2": 1.16762,
+   "nw_t_gross_trade": 0.05623,
+   "nw_t_net_trade": -0.35521,
+   "mean_net_day_bp": -0.01294,
+   "mean_gross_day_bp": 0.00205,
+   "nw_t_net_day": -0.3434,
+   "nw_t_gross_day": 0.05436,
+   "usd_per_day_at_3k": -38.81949,
+   "sharpe_annual_net": -0.14645,
+   "mean_rolls_per_trade": 0.0686,
+   "gross_over_round_trip": 0.61711,
+   "long": {
+    "n": 203,
+    "mean_gross_bp": 0.19469,
+    "mean_net_bp": -0.05193,
+    "hit_rate_net": 0.52709,
+    "nw_t_net_trade": -0.07406
+   },
+   "short": {
+    "n": 176,
+    "mean_gross_bp": -0.15234,
+    "mean_net_bp": -0.39593,
+    "hit_rate_net": 0.47159,
+    "nw_t_net_trade": -0.41201
+   },
+   "subperiods": {
+    "2014-15": {
+     "days": 499,
+     "mean_net_day_bp": -0.00569,
+     "nw_t_net_day": -0.09918,
+     "trades": 155,
+     "mean_net_trade_bp": -0.09871
+    },
+    "2016-17": {
+     "days": 501,
+     "mean_net_day_bp": 0.0187,
+     "nw_t_net_day": 0.30318,
+     "trades": 145,
+     "mean_net_trade_bp": 0.33588
+    },
+    "2018": {
+     "days": 240,
+     "mean_net_day_bp": -0.09405,
+     "nw_t_net_day": -1.14632,
+     "trades": 79,
+     "mean_net_trade_bp": -1.43835
+    }
+   },
+   "regimes": {
+    "2014-15": {
+     "mean_net_day_bp": -0.00569,
+     "nw_t_net_day": -0.09918
+    },
+    "2016-18": {
+     "mean_net_day_bp": -0.01782,
+     "nw_t_net_day": -0.35654
+    }
+   },
+   "concentration": {
+    "best_day_share_of_net": null,
+    "best_trade_share_of_net": null,
+    "leave_one_year_out_mean_net_day_bp": {
+     "2014": -0.01481,
+     "2015": -0.01472,
+     "2016": 0.00031,
+     "2017": -0.04219,
+     "2018": 0.00653
+    },
+    "without_best_1pct_trades_mean_net_bp": -0.50125
+   }
+  },
+  "entry_one_bar_later": {
+   "trades": 379,
+   "holding_sessions": 5,
+   "days": 1240,
+   "trades_per_year": 75.8,
+   "share_sessions_in_market": 0.7438,
+   "mean_gross_bp_per_trade": 0.0592,
+   "mean_net_bp_per_trade": 0.00113,
+   "sd_gross_bp_per_trade": 9.21443,
+   "mde_bp_per_trade_t2": 1.17023,
+   "nw_t_gross_trade": 0.09917,
+   "nw_t_net_trade": 0.0019,
+   "mean_net_day_bp": 7e-05,
+   "mean_gross_day_bp": 0.00362,
+   "nw_t_net_day": 0.00184,
+   "nw_t_gross_day": 0.09591,
+   "usd_per_day_at_3k": 0.20806,
+   "sharpe_annual_net": 0.00078,
+   "mean_rolls_per_trade": 0.0686,
+   "gross_over_round_trip": 1.08948,
+   "long": {
+    "n": 203,
+    "mean_gross_bp": 0.22429,
+    "mean_net_bp": 0.16673,
+    "hit_rate_net": 0.52709,
+    "nw_t_net_trade": 0.23928
+   },
+   "short": {
+    "n": 176,
+    "mean_gross_bp": -0.13121,
+    "mean_net_bp": -0.18987,
+    "hit_rate_net": 0.48295,
+    "nw_t_net_trade": -0.19637
+   },
+   "subperiods": {
+    "2014-15": {
+     "days": 499,
+     "mean_net_day_bp": 0.00692,
+     "nw_t_net_day": 0.11976,
+     "trades": 155,
+     "mean_net_trade_bp": 0.10491
+    },
+    "2016-17": {
+     "days": 501,
+     "mean_net_day_bp": 0.03084,
+     "nw_t_net_day": 0.49983,
+     "trades": 145,
+     "mean_net_trade_bp": 0.54346
+    },
+    "2018": {
+     "days": 240,
+     "mean_net_day_bp": -0.0784,
+     "nw_t_net_day": -0.96193,
+     "trades": 79,
+     "mean_net_trade_bp": -1.19789
+    }
+   },
+   "regimes": {
+    "2014-15": {
+     "mean_net_day_bp": 0.00692,
+     "nw_t_net_day": 0.11976
+    },
+    "2016-18": {
+     "mean_net_day_bp": -0.00455,
+     "nw_t_net_day": -0.09116
+    }
+   },
+   "concentration": {
+    "best_day_share_of_net": 82.95948,
+    "best_trade_share_of_net": 88.29565,
+    "leave_one_year_out_mean_net_day_bp": {
+     "2014": -0.00176,
+     "2015": -0.00155,
+     "2016": 0.01406,
+     "2017": -0.02948,
+     "2018": 0.0189
+    },
+    "without_best_1pct_trades_mean_net_bp": -0.28738
+   }
+  },
+  "netted_positions": {
+   "trades": 379,
+   "holding_sessions": 5,
+   "days": 1240,
+   "trades_per_year": 75.8,
+   "share_sessions_in_market": 0.7438,
+   "mean_gross_bp_per_trade": 0.03353,
+   "mean_net_bp_per_trade": -0.02453,
+   "sd_gross_bp_per_trade": 9.19385,
+   "mde_bp_per_trade_t2": 1.16762,
+   "nw_t_gross_trade": 0.05623,
+   "nw_t_net_trade": -0.04115,
+   "mean_net_day_bp": -0.00055,
+   "mean_gross_day_bp": 0.00205,
+   "nw_t_net_day": -0.01455,
+   "nw_t_gross_day": 0.05436,
+   "usd_per_day_at_3k": -1.64633,
+   "sharpe_annual_net": -0.00621,
+   "mean_rolls_per_trade": 0.0686,
+   "gross_over_round_trip": 0.61711,
+   "long": {
+    "n": 203,
+    "mean_gross_bp": 0.19469,
+    "mean_net_bp": 0.13714,
+    "hit_rate_net": 0.53202,
+    "nw_t_net_trade": 0.19551
+   },
+   "short": {
+    "n": 176,
+    "mean_gross_bp": -0.15234,
+    "mean_net_bp": -0.21101,
+    "hit_rate_net": 0.47159,
+    "nw_t_net_trade": -0.21942
+   },
+   "subperiods": {
+    "2014-15": {
+     "days": 499,
+     "mean_net_day_bp": 0.00667,
+     "nw_t_net_day": 0.11601,
+     "trades": 155,
+     "mean_net_trade_bp": 0.08796
+    },
+    "2016-17": {
+     "days": 501,
+     "mean_net_day_bp": 0.03003,
+     "nw_t_net_day": 0.48618,
+     "trades": 145,
+     "mean_net_trade_bp": 0.51687
+    },
+    "2018": {
+     "days": 240,
+     "mean_net_day_bp": -0.07939,
+     "nw_t_net_day": -0.97093,
+     "trades": 79,
+     "mean_net_trade_bp": -1.23896
+    }
+   },
+   "regimes": {
+    "2014-15": {
+     "mean_net_day_bp": 0.00667,
+     "nw_t_net_day": 0.11601
+    },
+    "2016-18": {
+     "mean_net_day_bp": -0.00541,
+     "nw_t_net_day": -0.10835
+    }
+   },
+   "concentration": {
+    "best_day_share_of_net": null,
+    "best_trade_share_of_net": null,
+    "leave_one_year_out_mean_net_day_bp": {
+     "2014": -0.00291,
+     "2015": -0.00182,
+     "2016": 0.01345,
+     "2017": -0.03001,
+     "2018": 0.01837
+    },
+    "without_best_1pct_trades_mean_net_bp": -0.31394
+   }
+  },
+  "zn_only_model": {
+   "trades": 408,
+   "holding_sessions": 5,
+   "days": 1245,
+   "trades_per_year": 81.6,
+   "share_sessions_in_market": 0.751,
+   "mean_gross_bp_per_trade": 0.87912,
+   "mean_net_bp_per_trade": 0.82199,
+   "sd_gross_bp_per_trade": 9.9221,
+   "mde_bp_per_trade_t2": 1.25758,
+   "nw_t_gross_trade": 1.18605,
+   "nw_t_net_trade": 1.10913,
+   "mean_net_day_bp": 0.05387,
+   "mean_gross_day_bp": 0.05762,
+   "nw_t_net_day": 1.00723,
+   "nw_t_gross_day": 1.07639,
+   "usd_per_day_at_3k": 161.62434,
+   "sharpe_annual_net": 0.51602,
+   "mean_rolls_per_trade": 0.05147,
+   "gross_over_round_trip": 16.1782,
+   "long": {
+    "n": 254,
+    "mean_gross_bp": 0.65267,
+    "mean_net_bp": 0.59576,
+    "hit_rate_net": 0.52362,
+    "nw_t_net_trade": 0.69637
+   },
+   "short": {
+    "n": 154,
+    "mean_gross_bp": 1.25262,
+    "mean_net_bp": 1.19511,
+    "hit_rate_net": 0.49351,
+    "nw_t_net_trade": 0.8389
+   },
+   "subperiods": {
+    "2014-15": {
+     "days": 499,
+     "mean_net_day_bp": -0.00183,
+     "nw_t_net_day": -0.02807,
+     "trades": 147,
+     "mean_net_trade_bp": 0.05538
+    },
+    "2016-17": {
+     "days": 501,
+     "mean_net_day_bp": 0.12854,
+     "nw_t_net_day": 1.27779,
+     "trades": 165,
+     "mean_net_trade_bp": 1.88012
+    },
+    "2018": {
+     "days": 245,
+     "mean_net_day_bp": 0.01464,
+     "nw_t_net_day": 0.12699,
+     "trades": 96,
+     "mean_net_trade_bp": 0.17719
+    }
+   },
+   "regimes": {
+    "2014-15": {
+     "mean_net_day_bp": -0.00183,
+     "nw_t_net_day": -0.02807
+    },
+    "2016-18": {
+     "mean_net_day_bp": 0.09113,
+     "nw_t_net_day": 1.17221
+    }
+   },
+   "concentration": {
+    "best_day_share_of_net": 0.25977,
+    "best_trade_share_of_net": 0.11822,
+    "leave_one_year_out_mean_net_day_bp": {
+     "2014": 0.06573,
+     "2015": 0.06995,
+     "2016": 0.01952,
+     "2017": 0.0506,
+     "2018": 0.06349
+    },
+    "without_best_1pct_trades_mean_net_bp": 0.39503
+   }
+  },
+  "lr_1e-4_model": {
+   "trades": 254,
+   "holding_sessions": 5,
+   "days": 1248,
+   "trades_per_year": 50.8,
+   "share_sessions_in_market": 0.53563,
+   "mean_gross_bp_per_trade": 0.3484,
+   "mean_net_bp_per_trade": 0.29128,
+   "sd_gross_bp_per_trade": 8.92006,
+   "mde_bp_per_trade_t2": 1.12921,
+   "nw_t_gross_trade": 0.45773,
+   "nw_t_net_trade": 0.38271,
+   "mean_net_day_bp": 0.01186,
+   "mean_gross_day_bp": 0.01418,
+   "nw_t_net_day": 0.34307,
+   "nw_t_gross_day": 0.41014,
+   "usd_per_day_at_3k": 35.57014,
+   "sharpe_annual_net": 0.15185,
+   "mean_rolls_per_trade": 0.05118,
+   "gross_over_round_trip": 6.41156,
+   "long": {
+    "n": 197,
+    "mean_gross_bp": 0.19812,
+    "mean_net_bp": 0.14103,
+    "hit_rate_net": 0.57868,
+    "nw_t_net_trade": 0.17295
+   },
+   "short": {
+    "n": 57,
+    "mean_gross_bp": 0.86779,
+    "mean_net_bp": 0.81059,
+    "hit_rate_net": 0.54386,
+    "nw_t_net_trade": 0.46461
+   },
+   "subperiods": {
+    "2014-15": {
+     "days": 499,
+     "mean_net_day_bp": -0.00324,
+     "nw_t_net_day": -0.07973,
+     "trades": 68,
+     "mean_net_trade_bp": -0.11901
+    },
+    "2016-17": {
+     "days": 501,
+     "mean_net_day_bp": 0.06629,
+     "nw_t_net_day": 0.96429,
+     "trades": 131,
+     "mean_net_trade_bp": 1.26751
+    },
+    "2018": {
+     "days": 248,
+     "mean_net_day_bp": -0.06771,
+     "nw_t_net_day": -1.10697,
+     "trades": 55,
+     "mean_net_trade_bp": -1.52665
+    }
+   },
+   "regimes": {
+    "2014-15": {
+     "mean_net_day_bp": -0.00324,
+     "nw_t_net_day": -0.07973
+    },
+    "2016-18": {
+     "mean_net_day_bp": 0.02192,
+     "nw_t_net_day": 0.43175
+    }
+   },
+   "concentration": {
+    "best_day_share_of_net": 0.4402,
+    "best_trade_share_of_net": 0.29404,
+    "leave_one_year_out_mean_net_day_bp": {
+     "2014": 0.00312,
+     "2015": 0.02815,
+     "2016": 0.03281,
+     "2017": -0.0364,
+     "2018": 0.03159
+    },
+    "without_best_1pct_trades_mean_net_bp": 0.03768
+   }
+  },
+  "benchmark_lagged_returns_rule": {
+   "trades": 393,
+   "holding_sessions": 5,
+   "days": 1244,
+   "trades_per_year": 78.6,
+   "share_sessions_in_market": 0.747,
+   "mean_gross_bp_per_trade": -0.32217,
+   "mean_net_bp_per_trade": -0.37997,
+   "sd_gross_bp_per_trade": 10.17231,
+   "mde_bp_per_trade_t2": 1.28981,
+   "nw_t_gross_trade": -0.51912,
+   "nw_t_net_trade": -0.61225,
+   "mean_net_day_bp": -0.02401,
+   "mean_gross_day_bp": -0.02036,
+   "nw_t_net_day": -0.60463,
+   "nw_t_gross_day": -0.51282,
+   "usd_per_day_at_3k": -72.02349,
+   "sharpe_annual_net": -0.28622,
+   "mean_rolls_per_trade": 0.06361,
+   "gross_over_round_trip": -5.92886,
+   "long": {
+    "n": 314,
+    "mean_gross_bp": -0.43782,
+    "mean_net_bp": -0.49511,
+    "hit_rate_net": 0.49045,
+    "nw_t_net_trade": -0.6472
+   },
+   "short": {
+    "n": 79,
+    "mean_gross_bp": 0.1375,
+    "mean_net_bp": 0.07766,
+    "hit_rate_net": 0.4557,
+    "nw_t_net_trade": 0.06711
+   },
+   "subperiods": {
+    "2014-15": {
+     "days": 499,
+     "mean_net_day_bp": 0.0122,
+     "nw_t_net_day": 0.20628,
+     "trades": 172,
+     "mean_net_trade_bp": 0.24533
+    },
+    "2016-17": {
+     "days": 501,
+     "mean_net_day_bp": -0.03153,
+     "nw_t_net_day": -0.46349,
+     "trades": 140,
+     "mean_net_trade_bp": -0.64545
+    },
+    "2018": {
+     "days": 244,
+     "mean_net_day_bp": -0.08261,
+     "nw_t_net_day": -1.02648,
+     "trades": 81,
+     "mean_net_trade_bp": -1.24891
+    }
+   },
+   "regimes": {
+    "2014-15": {
+     "mean_net_day_bp": 0.0122,
+     "nw_t_net_day": 0.20628
+    },
+    "2016-18": {
+     "mean_net_day_bp": -0.04826,
+     "nw_t_net_day": -0.91482
+    }
+   },
+   "concentration": {
+    "best_day_share_of_net": null,
+    "best_trade_share_of_net": null,
+    "leave_one_year_out_mean_net_day_bp": {
+     "2014": -0.0156,
+     "2015": -0.0506,
+     "2016": -0.03906,
+     "2017": -0.00518,
+     "2018": -0.00971
+    },
+    "without_best_1pct_trades_mean_net_bp": -0.68299
+   }
+  }
+ },
+ "intraday": {
+  "ZT": {
+   "trades": 1249,
+   "mean_gross_bp": 0.00892,
+   "nw_t_gross": 0.36019,
+   "mean_net_bp": -0.02696,
+   "nw_t_net": -1.08902,
+   "gross_over_round_trip": 0.24854
+  },
+  "ZF": {
+   "trades": 1249,
+   "mean_gross_bp": 0.03364,
+   "nw_t_gross": 1.03987,
+   "mean_net_bp": -0.00602,
+   "nw_t_net": -0.18626,
+   "gross_over_round_trip": 0.84809
+  },
+  "ZN": {
+   "trades": 1249,
+   "mean_gross_bp": 0.0241,
+   "nw_t_gross": 0.77679,
+   "mean_net_bp": -0.03024,
+   "nw_t_net": -0.97477,
+   "gross_over_round_trip": 0.44349
+  },
+  "TN": {
+   "trades": 744,
+   "mean_gross_bp": -0.09615,
+   "nw_t_gross": -2.51265,
+   "mean_net_bp": -0.13677,
+   "nw_t_net": -3.57421,
+   "gross_over_round_trip": -2.36694
+  },
+  "ZB": {
+   "trades": 1249,
+   "mean_gross_bp": -0.00773,
+   "nw_t_gross": -0.32435,
+   "mean_net_bp": -0.03719,
+   "nw_t_net": -1.55973,
+   "gross_over_round_trip": -0.26255
+  },
+  "UB": {
+   "trades": 1249,
+   "mean_gross_bp": 0.00328,
+   "nw_t_gross": 0.14295,
+   "mean_net_bp": -0.04426,
+   "nw_t_net": -1.92989,
+   "gross_over_round_trip": 0.06896
+  }
+ },
+ "trend_overlap": {
+  "sessions": 1249,
+  "corr_position_vs_trend1_sign": -0.26638,
+  "corr_position_vs_trend1_sign_active_only": -0.48098,
+  "agreement_active_vs_trend1_sign": 0.27105,
+  "corr_p_vs_trend1_forecast": -0.41724,
+  "corr_position_vs_20d_return_sign": -0.12648,
+  "corr_p_vs_20d_return": -0.16947,
+  "corr_position_vs_last_day_return_sign": -0.07472,
+  "corr_p_benchmark_vs_p_image": 0.09993
+ },
+ "impulse_zn": {
+  "k_sessions": [
+   -20,
+   -19,
+   -18,
+   -17,
+   -16,
+   -15,
+   -14,
+   -13,
+   -12,
+   -11,
+   -10,
+   -9,
+   -8,
+   -7,
+   -6,
+   -5,
+   -4,
+   -3,
+   -2,
+   -1,
+   0,
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   7,
+   8,
+   9,
+   10
+  ],
+  "long": {
+   "n": 203,
+   "mean": [
+    3.56904,
+    3.12429,
+    2.45481,
+    1.99346,
+    1.8094,
+    1.48602,
+    1.71486,
+    2.03536,
+    2.32862,
+    2.11804,
+    1.70234,
+    1.76974,
+    1.45619,
+    1.1124,
+    0.88726,
+    1.14444,
+    0.18855,
+    0.016,
+    0.10981,
+    0.49471,
+    0.0,
+    0.25054,
+    -0.10284,
+    -0.26633,
+    -0.20207,
+    0.19469,
+    0.34293,
+    0.50057,
+    0.43879,
+    0.43217,
+    0.41474
+   ],
+   "band_2se": [
+    5.36289,
+    5.31928,
+    5.03799,
+    4.86316,
+    4.80086,
+    4.77004,
+    4.61953,
+    4.44962,
+    4.17671,
+    3.94717,
+    3.74161,
+    3.56042,
+    3.45199,
+    3.31311,
+    3.01799,
+    2.79868,
+    2.42305,
+    2.03585,
+    1.60012,
+    1.22003,
+    0.0,
+    1.23845,
+    1.71874,
+    1.93603,
+    2.26927,
+    2.55311,
+    2.81588,
+    3.02193,
+    3.14518,
+    3.22455,
+    3.42265
+   ]
+  },
+  "short": {
+   "n": 176,
+   "mean": [
+    -6.97146,
+    -7.1061,
+    -6.57936,
+    -6.3752,
+    -6.38251,
+    -5.86149,
+    -5.82456,
+    -6.3968,
+    -6.85863,
+    -5.66326,
+    -5.40741,
+    -5.36496,
+    -4.76507,
+    -4.38784,
+    -4.33688,
+    -3.9868,
+    -3.24935,
+    -2.385,
+    -1.58,
+    -0.84376,
+    0.0,
+    0.27032,
+    0.46138,
+    0.48848,
+    0.62838,
+    0.15234,
+    -0.32251,
+    0.20332,
+    0.33643,
+    0.62917,
+    0.85177
+   ],
+   "band_2se": [
+    6.187,
+    5.91843,
+    5.79816,
+    5.59639,
+    5.29521,
+    5.11958,
+    5.06996,
+    4.8161,
+    4.7323,
+    4.51953,
+    4.25092,
+    4.04948,
+    3.90694,
+    3.57494,
+    3.4955,
+    3.36368,
+    2.85353,
+    2.61074,
+    2.42155,
+    1.80523,
+    0.0,
+    1.64366,
+    2.21541,
+    2.67492,
+    3.05586,
+    3.47301,
+    3.83969,
+    4.08429,
+    4.45692,
+    4.84494,
+    5.05206
+   ]
+  }
+ },
+ "runtime_s": 35.60234
+}
