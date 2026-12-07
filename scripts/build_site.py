@@ -274,6 +274,7 @@ CATEGORIES: dict[str, list[str]] = {
         "Economic data releases (08:30)",
         "Central bank (FOMC)",
         "Treasury supply (auctions)",
+        "Official purchase operations",
     ],
     "Calendar and flows": ["Month end", "Intraday seasonality", "Futures roll"],
     "Order flow and microstructure": ["Order-book imbalance", "Trade flow"],

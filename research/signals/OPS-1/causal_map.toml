@@ -1,0 +1,68 @@
+# One-figure explainer (drawn by scripts/build_causal_maps.py; schema in src/ustalpha/causal_map.py).
+# Every number comes from the files in `sources`.
+id = "OPS-1"
+verdict = "validated"
+title = "Official purchase operations"
+title_zh = "官方买债操作"
+subtitle = "Does the futures sector the Fed buys richen against its neighbour?"
+subtitle_zh = "美联储买入的期限段，对应期货会比相邻期限涨得多吗？"
+sources = ["research/signals/OPS-1/README.md", "research/signals/OPS-1/FINAL.md", "website/signals/ops-1.md"]
+
+[[stage]]
+title = "A buyer in one sector"
+title_zh = "一个期限段出现大买家"
+evidence = "Pre-announced coupon purchases in a published maturity range"
+evidence_zh = "事先公布日期和期限范围的附息国债买入"
+
+[[link]]
+verb = "richens it"
+verb_zh = "推高价格"
+basis = "literature"
+
+[[stage]]
+title = "Purchased bonds richen"
+title_zh = "被买入的债券变贵"
+evidence = "About 3.5 bp on operation days (D'Amico and King 2013)"
+evidence_zh = "操作日约 3.5 bp（D'Amico 和 King 2013）"
+
+[[link]]
+verb = "seen in one deliverable"
+verb_zh = "通过可交割券传到期货"
+basis = "assumption"
+
+[[stage]]
+title = "Rule: long bought future, short neighbour"
+title_zh = "规则：做多被买期货，做空相邻期货"
+evidence = "Equal DV01, 15:00 the day before to the operation close"
+evidence_zh = "DV01 相等，前一天 15:00 到操作结束"
+
+[[link]]
+verb = "beats nearby days"
+verb_zh = "胜过附近的日子"
+basis = "data"
+
+[[stage]]
+title = "Fed days pay, thinly"
+title_zh = "美联储操作日小幅赚钱"
+evidence = "Loses at one tick; UB against ZB carries most of it"
+evidence_zh = "按一个 tick 成本会亏；大部分来自 UB 对 ZB"
+
+[[link]]
+verb = "carries over to buybacks"
+verb_zh = "延续到财政部回购"
+basis = "data"
+
+[[stage]]
+title = "Result: validated by a thin margin"
+title_zh = "结果：勉强通过验证"
+evidence = "Holdout t 1.23, zero without the five best days; long-end R1 rejected"
+evidence_zh = "留出样本 t 值 1.23，去掉最好的五天就是零；长端 R1 否决"
+
+[stage.chart]
+labels = ["Dev", "Val", "Holdout"]
+labels_zh = ["开发", "验证", "留出"]
+values = [0.185, 0.115, 0.139]
+decimals = 3
+emphasis = [2]
+unit = "net bp of yield a pair"
+unit_zh = "扣成本后，每对收益率基点"

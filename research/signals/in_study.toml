@@ -114,16 +114,6 @@ note = "Pre-registered 2026-12-05 as a transfer of equity-option pinning (Ni, Pe
 note_zh = "2026-12-05 预注册，把股票期权的“钉住”效应（Ni、Pearson 和 Poteshman，JFE 2005；Golez 和 Jackwerth，JFE 2012）搬到国债：在没有 8:30 BLS 数据和 FOMC 声明的 ZN 期权到期日，10:00 起朝到期系列持仓量最大的行权价方向持有期货，到 15:00 结算平仓。先验较弱（国债上没有证据）。开发期 2011-2018，验证期 2019-2022。Claude 和 Codex 第一轮（交易只差一笔）：否决；按交易台成本，开发期每笔 -0.042 bp（t -0.14，77 笔），验证期约 -0.04 bp，也不比瞄准持仓量小的行权价好（每天 -0.049 bp）。扣成本前只有约 +0.04 bp，也看不出价格被推离行权价。Grok 和 Antigravity 随后做。"
 
 [[study]]
-id = "OPS-1"
-title = "Fed purchase operations and the purchased sector of the curve"
-title_zh = "美联储买债操作和被买入的期限段"
-area = "Supply, official purchase operations"
-area_zh = "供给，官方买债操作"
-folder = "research/signals/OPS-1/FINAL.md"
-note = "Pre-registered 2026-12-05 from D'Amico and King (JFE 2013) and NY Fed Staff Report 1183 (2026): on days the Fed buys (or sells) Treasuries in one maturity sector, hold the matching future against its nearest unpurchased neighbour (equal DV01) from 15:00 the day before to the operation's close. Development 2010-2014, validation 2019-2022; the holdout is the Treasury's buybacks since 2024. Round 1 by Claude and Codex and the L2 studies by Grok and Antigravity (all four trade the same 984 pairs): passes; +0.185 bp a pair in development (t 3.6) and +0.115 in validation (t 1.7) at the desk cost, and it beats nearby days without operations. Thin: it loses at one tick of cost, validation rests on 2021 (t 1.2 without March-April 2020), and most of the gain is the ultra bond against the bond on days the Fed bought 20-30 years, a gain that peaks at the operation's close and is gone by the next afternoon; a watch for now. Round 2 chose R1 (the long end only). Holdout run once on 137 Treasury buybacks 2024-05..2026-11 (2026-12-07): H1 +0.139 bp a pair, t 1.23, validated but thin (nothing without its five best days; 2025 lost); R1 -0.058, t -0.48, rejected. Use: forward watch. Final: research/signals/OPS-1/FINAL.md."
-note_zh = "2026-12-05 按 D'Amico 和 King（JFE 2013）及纽约联储工作论文 1183（2026）预注册：美联储在某个期限段买（或卖）国债的日子，从前一天 15:00 到操作结束，做多对应期货、做空旁边没被买的期货（DV01 相等）。开发期 2010-2014，验证期 2019-2022；留出检验用 2024 年起财政部的回购。Claude 和 Codex 第一轮，加上 Grok 和 Antigravity 的 L2 研究（四方交易的 984 对完全相同）：通过；按交易台成本，开发期每对 +0.185 bp（t 3.6），验证期 +0.115 bp（t 1.7），而且比附近没有操作的日子好。但很薄：按一个 tick 的成本就亏钱，验证期主要靠 2021 年（去掉 2020 年 3-4 月后 t 1.2），大部分收益来自美联储买 20-30 年期那几天的超长债对长债，而且这部分在操作结束时最高、到第二天下午就没了；所以暂定为观察。第二轮选了 R1（只做长端）。2026-12-07 在 2024-05 到 2026-11 的 137 次财政部回购上跑了唯一一次留出检验：H1 每对 +0.139 bp，t 1.23，按规则通过但很薄（去掉最好的五天就不赚钱，2025 年亏）；R1 每对 -0.058，t -0.48，否决。用途：前向观察。总结见 research/signals/OPS-1/FINAL.md。"
-
-[[study]]
 id = "PRE-1"
 title = "ZN price drift before 10:00 economic releases"
 title_zh = "10 点经济数据公布前 ZN 的价格漂移"
