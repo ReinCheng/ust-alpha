@@ -1,0 +1,429 @@
+{
+  "batch13_dev_note": "GE quarterly and ZQ pos-4 prices in 2010-06-07..2018-12-31 are usable only with named guards (drop all-unmarked holiday sessions before differencing, avoid three_month_stir_changes, guard the 5 shifted 2017-2018 expiry days, do not filter on settle_final or open_interest, fix pack legs as of t).",
+  "checks": [
+    {
+      "check": "1_positions",
+      "metrics": {
+        "contract_month_inversion_dates": [
+          "2023-04-14"
+        ],
+        "contract_month_order_inversions": 1,
+        "duplicate_contract_key_rows": 0,
+        "duplicate_live_position_rows": 0,
+        "duplicate_position_rows": 0,
+        "non_consecutive_position_rows": 0,
+        "past_last_trade_rows": 0,
+        "position_ne_live_position_days": 16,
+        "position_ne_live_position_rows": 280,
+        "position_settle_null_mismatch_rows": 0,
+        "primary_month_gap_details": [
+          {
+            "contract_key": "GE|2023-06",
+            "family": "quarterly",
+            "position": 39,
+            "root": "GE",
+            "trade_date": "2023-04-14"
+          },
+          {
+            "contract_key": "SR1|2020-05",
+            "family": "monthly",
+            "position": 8,
+            "root": "SR1",
+            "trade_date": "2019-09-27"
+          }
+        ],
+        "primary_month_gap_rows": 2,
+        "quarterly_in_serial_month_rows": 0,
+        "serial_flag_mismatch_rows": 0,
+        "serial_in_quarterly_month_rows": 0,
+        "shifted_days_by_root_family_year": {
+          "GE|quarterly|2017": 2,
+          "GE|quarterly|2018": 3,
+          "GE|quarterly|2022": 1,
+          "GE|serial|2017": 4,
+          "GE|serial|2018": 6
+        },
+        "shifted_quarterly_dates": [
+          "2017-09-18",
+          "2017-12-18",
+          "2018-03-19",
+          "2018-06-18",
+          "2018-09-17",
+          "2022-09-19"
+        ]
+      },
+      "passed": false,
+      "summary": "FAIL: 280 rows shifted (position != live_position) across 16 root-family-days, 2 primary month-gap rows, 1 contract-month order inversions"
+    },
+    {
+      "check": "2_expiry_reformation",
+      "metrics": {
+        "by_root_family": {
+          "GE|quarterly": {
+            "clean_plus1_top16_shifts": 53,
+            "front_rolls": 54,
+            "irregular_top16_shift_dates": [
+              "2023-04-17"
+            ],
+            "marked_day_pairs": 3281,
+            "premature_roll_dates": [
+              "2017-09-18",
+              "2017-12-18",
+              "2018-03-19",
+              "2018-06-18",
+              "2018-09-17",
+              "2023-04-14"
+            ],
+            "premature_rolls_on_or_before_prev_ltd": 6
+          },
+          "GE|serial": {
+            "clean_plus1_top16_shifts": 97,
+            "front_rolls": 103,
+            "irregular_top16_shift_dates": [],
+            "marked_day_pairs": 3263,
+            "premature_roll_dates": [
+              "2011-01-18",
+              "2017-07-17",
+              "2017-08-14",
+              "2017-10-16",
+              "2017-11-13",
+              "2018-04-16",
+              "2018-05-14",
+              "2018-07-16",
+              "2018-08-13",
+              "2018-10-15",
+              "2018-11-19"
+            ],
+            "premature_rolls_on_or_before_prev_ltd": 11
+          },
+          "SR1|monthly": {
+            "clean_plus1_top16_shifts": 102,
+            "front_rolls": 102,
+            "irregular_top16_shift_dates": [
+              "2019-09-30"
+            ],
+            "marked_day_pairs": 2153,
+            "premature_roll_dates": [],
+            "premature_rolls_on_or_before_prev_ltd": 0
+          },
+          "SR3|quarterly": {
+            "clean_plus1_top16_shifts": 33,
+            "front_rolls": 33,
+            "irregular_top16_shift_dates": [],
+            "marked_day_pairs": 2155,
+            "premature_roll_dates": [],
+            "premature_rolls_on_or_before_prev_ltd": 0
+          },
+          "SR3|serial": {
+            "clean_plus1_top16_shifts": 35,
+            "front_rolls": 35,
+            "irregular_top16_shift_dates": [],
+            "marked_day_pairs": 1094,
+            "premature_roll_dates": [],
+            "premature_rolls_on_or_before_prev_ltd": 0
+          },
+          "ZQ|monthly": {
+            "clean_plus1_top16_shifts": 197,
+            "front_rolls": 197,
+            "irregular_top16_shift_dates": [],
+            "marked_day_pairs": 4150,
+            "premature_roll_dates": [],
+            "premature_rolls_on_or_before_prev_ltd": 0
+          }
+        },
+        "irregular_primary_shift_days": 2,
+        "post_expiry_settle_rows": 0,
+        "premature_primary_front_rolls": 6,
+        "red_pack_roll_weight_divergence": {
+          "GE": {
+            "quarterly_roll_days": 54,
+            "reds_cur_vs_prev_weight_diff_days": 46,
+            "reds_max_abs_diff_bp": 3.0
+          },
+          "SR3": {
+            "quarterly_roll_days": 33,
+            "reds_cur_vs_prev_weight_diff_days": 31,
+            "reds_max_abs_diff_bp": 3.5
+          }
+        }
+      },
+      "passed": false,
+      "summary": "FAIL: 2 irregular top-16 shifts and 6 premature primary-family rolls on/before prior last_trade_date"
+    },
+    {
+      "check": "3_point_in_time",
+      "metrics": {
+        "bad_available_at_rows": 0,
+        "bad_flag_bitmask_rows": 0,
+        "cleared_volume_ge_available_at_rows": 0,
+        "definition_ge_17ct_cutoff_rows": 0,
+        "definition_ge_available_at_rows": 0,
+        "friday_2016plus_cleared_vol_rows": 90,
+        "friday_2016plus_final_rows": 80,
+        "friday_2016plus_marked_rows": 67165,
+        "friday_2016plus_oi_rows": 90,
+        "open_interest_ge_available_at_rows": 0,
+        "prev_available_at_ge_cur_min_settle_days": 7,
+        "prev_available_at_overlap_root_dates": [
+          "GE|2021-04-02",
+          "SR1|2021-04-02",
+          "SR1|2026-04-03",
+          "SR3|2021-04-02",
+          "SR3|2026-04-03",
+          "ZQ|2021-04-02",
+          "ZQ|2026-04-03"
+        ],
+        "prev_max_settle_ge_cur_min_settle_days": 0,
+        "settle_before_15utc_non_ltd_rows": 0,
+        "settle_before_15utc_total_rows": 53,
+        "settle_before_19utc_non_ltd_dates": [
+          "2021-04-02",
+          "2026-04-03"
+        ],
+        "settle_before_trade_date_utc0_rows": 0,
+        "settle_ge_available_at_rows": 0
+      },
+      "passed": true,
+      "summary": "PASS: zero publication-cutoff or timestamp leaks (caveat: Friday 2016+ final=80/67165, vol=90/67165; 7 Good-Friday half-day available_at overlaps)"
+    },
+    {
+      "check": "4_prices_and_units",
+      "metrics": {
+        "bad_tick_rows": 0,
+        "calendar_by_root": {
+          "GE": {
+            "all_unmarked_non_holiday": 0,
+            "all_unmarked_non_holiday_dates": [],
+            "all_unmarked_on_us_holiday": 64,
+            "all_unmarked_sessions": 64,
+            "first_date": "2010-06-07",
+            "last_date": "2023-06-19",
+            "marked_sessions": 3288,
+            "missing_regular_marked_sessions": 6,
+            "missing_regular_session_dates": [
+              "2014-06-12",
+              "2014-06-13",
+              "2014-09-23",
+              "2014-09-24",
+              "2014-09-25",
+              "2014-12-31"
+            ],
+            "missing_regular_sessions": 6,
+            "total_sessions": 3352
+          },
+          "SR1": {
+            "all_unmarked_non_holiday": 5,
+            "all_unmarked_non_holiday_dates": [
+              "2026-11-30",
+              "2026-12-01",
+              "2026-12-02",
+              "2026-12-03",
+              "2026-12-04"
+            ],
+            "all_unmarked_on_us_holiday": 55,
+            "all_unmarked_sessions": 60,
+            "first_date": "2018-05-07",
+            "last_date": "2026-12-04",
+            "marked_sessions": 2154,
+            "missing_regular_marked_sessions": 8,
+            "missing_regular_session_dates": [
+              "2018-06-06",
+              "2018-06-18",
+              "2018-10-08"
+            ],
+            "missing_regular_sessions": 3,
+            "total_sessions": 2214
+          },
+          "SR3": {
+            "all_unmarked_non_holiday": 5,
+            "all_unmarked_non_holiday_dates": [
+              "2026-11-30",
+              "2026-12-01",
+              "2026-12-02",
+              "2026-12-03",
+              "2026-12-04"
+            ],
+            "all_unmarked_on_us_holiday": 51,
+            "all_unmarked_sessions": 56,
+            "first_date": "2018-05-07",
+            "last_date": "2026-12-04",
+            "marked_sessions": 2156,
+            "missing_regular_marked_sessions": 6,
+            "missing_regular_session_dates": [
+              "2018-05-21"
+            ],
+            "missing_regular_sessions": 1,
+            "total_sessions": 2212
+          },
+          "ZQ": {
+            "all_unmarked_non_holiday": 7,
+            "all_unmarked_non_holiday_dates": [
+              "2020-02-27",
+              "2020-06-30",
+              "2026-11-30",
+              "2026-12-01",
+              "2026-12-02",
+              "2026-12-03",
+              "2026-12-04"
+            ],
+            "all_unmarked_on_us_holiday": 95,
+            "all_unmarked_sessions": 102,
+            "first_date": "2010-06-07",
+            "last_date": "2026-12-04",
+            "marked_sessions": 4151,
+            "missing_regular_marked_sessions": 8,
+            "missing_regular_session_dates": [
+              "2014-10-03"
+            ],
+            "missing_regular_sessions": 1,
+            "total_sessions": 4253
+          }
+        },
+        "dv01_constants_match_cme": true,
+        "max_abs_daily_move_bp": 306.0,
+        "moves_gt_50bp_by_root_family": {
+          "GE|quarterly": 7,
+          "GE|serial": 2,
+          "SR1|monthly": 22,
+          "SR3|quarterly": 7,
+          "SR3|serial": 1,
+          "ZQ|monthly": 66
+        },
+        "moves_gt_50bp_non_svb_by_root": {
+          "GE": 2,
+          "SR1": 9,
+          "ZQ": 6
+        },
+        "moves_gt_50bp_non_svb_rows": 17,
+        "moves_gt_50bp_svb_rows": 88,
+        "moves_gt_50bp_total_rows": 105,
+        "non_finite_settle_rows": 0,
+        "off_tick_ltd_rows": 126,
+        "off_tick_non_ltd_rows": 20,
+        "price_out_of_80_101_rows": 0,
+        "rate_pct_mismatch_rows": 0,
+        "sr3_front_quarterly_tick_005_rows": 5,
+        "stale_runs_pos1_8_gt5": {
+          "GE": {
+            "max_run_len": 20,
+            "obs_in_runs_gt5": 346,
+            "runs_gt20": 0,
+            "runs_gt5": 40,
+            "runs_in_pos5_8": 1
+          },
+          "SR1": {
+            "max_run_len": 39,
+            "obs_in_runs_gt5": 1156,
+            "runs_gt20": 5,
+            "runs_gt5": 137,
+            "runs_in_pos5_8": 42
+          },
+          "SR3": {
+            "max_run_len": 14,
+            "obs_in_runs_gt5": 326,
+            "runs_gt20": 0,
+            "runs_gt5": 45,
+            "runs_in_pos5_8": 9
+          },
+          "ZQ": {
+            "max_run_len": 54,
+            "obs_in_runs_gt5": 7276,
+            "runs_gt20": 26,
+            "runs_gt5": 763,
+            "runs_in_pos5_8": 223
+          }
+        },
+        "zq_front_month_tick_005_lag_rows": 94
+      },
+      "passed": false,
+      "summary": "FAIL: 17 non-SVB >50bp moves (max 306.0 bp), 94 MDP-2 ZQ front tick lags, 20 off-tick non-LTD marks, 11 missing regular days, 17 unmarked non-holiday days"
+    },
+    {
+      "check": "5_ge_sr3_switch",
+      "metrics": {
+        "first_sr3_session_change_is_nan": true,
+        "ge_pos1_accruing_days": 0,
+        "ge_pos1_marked_days": 3282,
+        "pre_run_2022_06_13_to_07_01_observable": 11,
+        "pre_run_2022_06_13_to_07_01_sr3_wins": 11,
+        "run_window_missing_vol_fridays": 4,
+        "run_window_observable_sessions": 16,
+        "run_window_sr3_wins": 16,
+        "source_assignment_exact": true,
+        "sr3_pos1_accruing_days": 2126,
+        "sr3_pos1_marked_days": 2156,
+        "switch_date": "2022-08-01",
+        "switch_date_pos1_8_ref_start_mismatches": 8,
+        "unmarked_holidays_breaking_pre_run": [
+          "2022-06-20",
+          "2022-07-04"
+        ]
+      },
+      "passed": false,
+      "summary": "FAIL: no cross-root mixing (boundary NaN=True) and 16/16 observable run sessions confirm SR3>GE, but 2 unmarked US holidays broke the pre-July-5 run and SR3 pos 1 is an accruing stub on 2126/2156 days (8/8 pos 1-8 reference-period shifts on switch)"
+    },
+    {
+      "check": "6_structures",
+      "metrics": {
+        "by_root": {
+          "GE": {
+            "max_change_abs_err_bp": 0.0,
+            "max_level_abs_err_bp": 9.947598300641403e-14,
+            "sampled_change_dates": 20,
+            "sampled_level_dates": 20
+          },
+          "SR1": {
+            "all_nan_as_documented": 20,
+            "sampled_dates": 20
+          },
+          "SR3": {
+            "max_change_abs_err_bp": 1.1368683772161603e-13,
+            "max_level_abs_err_bp": 1.4210854715202004e-13,
+            "sampled_change_dates": 19,
+            "sampled_level_dates": 20
+          },
+          "ZQ": {
+            "all_nan_as_documented": 20,
+            "sampled_dates": 20
+          }
+        },
+        "sample_size": 20,
+        "seed": 42
+      },
+      "passed": true,
+      "summary": "PASS: exact recomputation of whites, reds, fly_1_2_3, and pack_fly on up to 20 random dates per root (tolerance 1e-09 bp)"
+    },
+    {
+      "check": "7_backtest_biases",
+      "metrics": {
+        "batch13_ge_dev_all_unmarked_holidays": 42,
+        "batch13_ge_dev_front_shifted_expiry_days": 5,
+        "batch13_ge_dev_marked_sessions": 2156,
+        "batch13_ge_dev_total_sessions": 2198,
+        "post_holiday_nan_returns_batch13_dev": 42,
+        "post_holiday_nan_returns_by_source": {
+          "GE": 65,
+          "SR3": 30
+        },
+        "post_holiday_nan_returns_dropped": 95,
+        "stitched_marked_sessions": 4148,
+        "trailing_unmarked_sessions_by_root": {
+          "GE": 0,
+          "SR1": 5,
+          "SR3": 5,
+          "ZQ": 5
+        }
+      },
+      "passed": false,
+      "summary": "FAIL: three_month_stir_changes drops 95 post-holiday marked returns (42 in Batch 13 dev); trailing unmarked sessions={'GE': 0, 'SR1': 5, 'SR3': 5, 'ZQ': 5}"
+    }
+  ],
+  "rows_by_root": {
+    "GE": 145700,
+    "SR1": 31722,
+    "SR3": 86746,
+    "ZQ": 189582
+  },
+  "total_rows": 453750,
+  "verdict": "must be rebuilt"
+}
