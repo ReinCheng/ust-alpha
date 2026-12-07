@@ -293,8 +293,9 @@ primary rule's money.</p>
   −1.64 and −1.66; the secondary rule: −1.04 at 30 minutes and −0.35 at 15.
 - **Options add nothing**: block F changes the IC by +0.0001 (t 0.04) at 30 minutes and −0.0016
   (t −0.66) at 15.
-- **Uncorrelated with the book.** Daily P&L correlates −0.05 to +0.05 with the book's streams
-  (EOM-1 ZF, OPS-1 H1, FOMC-1 H1).
+- **Uncorrelated with the book.** Daily P&L correlates −0.05 to +0.05 with the pre-v1.1 candidate
+  book streams tested (EOM-1 ZF, OPS-1 H1, FOMC-1 H1; under ledger v1.1, only EOM-1 on ZN is
+  admitted to the book).
 
 This is the outcome the pre-registration wrote down in advance: about 0.02 of information, below
 the IC of about 0.035-0.05 needed to pay a round trip at USD 3k DV01.

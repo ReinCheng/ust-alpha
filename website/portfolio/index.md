@@ -1,13 +1,45 @@
 # Portfolio: combining signals
 
-!!! info "Status"
-    One signal is validated (FOMC-1) and two are on watch (EOM-1, OFI-1b; AUC-1 was corrected to
-    rejected on 2026-12-05); their combined
-    holdout arithmetic is on the [Findings](../findings.md) page. This page describes the method fixed
-    in advance (from the `ust-portfolio-optimizer` skill); the combined backtest (COMBO-1) appears
-    here once it is run.
+!!! info "Status (updated 7 December 2026)"
+    Two rules are validated thinly (`FOMC-1`, `OPS-1`, both `use: forward watch`), `EOM-1` is on
+    watch, `OFI-1b` and `AUC-2` are closed with `use: none`, and `EQS-1` stays in study as `watch`.
+    `COMBO-1` is complete and frozen for 2027 ([Findings](../findings.md)). The active book design
+    is now ledger v1.1 (`research/book/ledger.md`) and `research/book/FORWARD_BOOK-1.md`, summarised
+    on [The book](../research/book.md).
 
-## From signals to positions
+## Active book design (version 1, 7 December 2026)
+
+From `research/BOOK_2026-12-07.md`, `research/book/ledger.md` (v1.1) and
+`research/book/FORWARD_BOOK-1.md`:
+
+- **Weights.** Equal risk per sleeve from development-plus-validation daily standard deviations,
+  using a Schäfer-Strimmer shrunk correlation matrix. **No expected-return or IC input** is used
+  until 120 forward sessions exist (means are too noisy). A 20% risk cap per sleeve applies once
+  five or more sleeves are admitted; same-contract orders at the same minute are netted before cost.
+- **Current admission (ledger v1.1).** Out of 53 rebuilt sleeves, **only `EOM-1` (ZN, H1)** passes
+  the admission rules (development Sharpe +1.25, validation +0.99). One sleeve is not yet a
+  multi-sleeve book: `BOOK-1` reads `COMBO-1`'s frozen 2027 `EOM-1` sleeve as monitoring only and
+  activates at the first calendar quarter start with at least two sleeves meeting the frozen joining
+  rule.
+
+## Combined backtest: COMBO-1 (complete, frozen for 2027)
+
+`COMBO-1` (`FOMC-1`, `EOM-1`, `OFI-1b`) is complete (`research/signals/COMBO-1/codex/REPLAY.md`,
+`SIZED.md`, `FORWARD.md`; full table on [Findings](../findings.md)):
+
+- **Cap book (USD 3k gross DV01 limit):** validation USD 447 a session, Sharpe 1.06 (trade-level
+  replay with 15:00 daily marks).
+- **Sized book (USD 52k gross DV01 limit):** validation USD 3,730 a session, Sharpe 1.18 (at 1.5 ×
+  cost: USD 3,400, Sharpe 1.07).
+- **Superseded as active design:** `OFI-1b` was closed (`use: none`) on 6 December 2026 (removal or
+  dual reporting to be decided before 4 January 2027), and ledger v1.1 + `FORWARD_BOOK-1.md`
+  replace `COMBO-1` as the active book protocol.
+
+## Later optimizer design (version 2, after 120 forward sessions)
+
+The mean-variance design below (from the `ust-portfolio-optimizer` skill, originally fixed in
+advance) is deferred until at least 120 forward sessions exist (`research/BOOK_2026-12-07.md`,
+section 3):
 
 ```mermaid
 flowchart LR
@@ -38,7 +70,3 @@ flowchart LR
 
 5. **Backtest.** Walk-forward: every input is refit on past data only; costs are charged on every
    trade; results are reported per signal and combined.
-
-## Combined backtest
-
-*Pending: COMBO-1.*

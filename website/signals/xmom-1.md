@@ -28,7 +28,8 @@ yield a month after the desk's cost (Newey-West t 0.68) against a gate of 1.5; t
 long-only versions fail as well, and the equity filter makes the rule worse than the bond's own trend
 in both windows. The paper's own table implies a bond-leg Sharpe of about 0.15, below buy-and-hold,
 so the result is what the paper predicts for this leg. We reject XMOM-1. A by-product of the review,
-a one-session reversal after month-end rebalancing, is registered separately as EMR-1.
+a one-session reversal after month-end rebalancing, was registered separately as EMR-1 and rejected
+on its 2023–2026 holdout on 7 December 2026 (−0.597 bp a trade, t −0.69).
 </div>
 
 <p class="keywords"><b>Keywords:</b> cross-asset momentum, time-series momentum, Treasury futures,
@@ -60,7 +61,8 @@ library's event-driven sleeves.
 One-minute bars of ES, ZF and ZN futures (the REB-1 study extract, sessions 2010-06-07 to
 2023-03-17). Development decisions are month-ends 2011-06 to 2018-12 (91; the first needs 12 months of
 history), validation 2019-01 to 2023-02 (50). The holdout, 2023-03-20 to 2026-11-20, was never read
-for any equity-conditioned statistic.
+for XMOM-1 (its month-end dates were later tested and neighbour-exposed by EMR-1 on 7 December
+2026, which lost −0.597 bp a trade, t −0.69).
 
 ## 3 Method
 

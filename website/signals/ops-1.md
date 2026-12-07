@@ -296,7 +296,11 @@ the best of eight noise holdouts would show, so the use is **forward watch**, as
 [FOMC-1](fomc-1.md). At about 55 buybacks a year and USD 390 a buyback day, one unit earns about
 USD 21k a year at a Sharpe near 0.8 on the holdout window: small, and thin.
 
-The long-end rule R1 leaves the book. It stays a forward watch for the next Fed purchase programme
+The long-end rule R1 leaves the book. Following the Antigravity audit and ledger v1.1 (7 December
+2026), OPS-1 H1 is also not admitted to the book—it fails the family-overlap rule once R1's failed
+UB pairs are excluded and fails validation single-year concentration after leaving out the
+daily-announced March–April 2020 pairs—so it remains a thin validated rule tracked separately on
+forward watch. R1 stays a forward watch for the next Fed purchase programme
 that covers 20–30 years, since the buyback failure does not test the Fed buyer. The front-end (ZT)
 and 10–20 year (ZB) buyback pairs, and dropping coupon auction days, look better on the holdout but
 were chosen by reading it; each needs its own pre-registration and a new holdout.

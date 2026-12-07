@@ -18,8 +18,9 @@ fed funds futures</p>
 <div class="abstract home-abstract" markdown>
 
 A US Treasury desk's search for trading rules that survive execution costs. Every idea is
-pre-registered, studied independently by four AI researchers, judged once on data none of them saw,
-and published whether it worked or not.
+pre-registered, implemented independently in separate workspaces (four studies on early papers;
+role-split builds and red-team review since December 2026), judged once on unseen holdout data when
+it passes development and validation, and published whether it worked or not.
 
 </div>
 
@@ -27,21 +28,25 @@ and published whether it worked or not.
 
 ## Findings
 
-One rule validated, two on watch plus one exploratory watch label, the rest rejected. Most published Treasury effects are real
+Two rules validated thinly (`FOMC-1`, `OPS-1`, both on forward watch), three on watch (`EOM-1`, plus
+`OFI-1` and `AUC-2` closed with no use; `EQS-1` stays in study as watch), and the rest rejected
+(`GK-112C` was corrected to rejected on 6 December 2026). Most published Treasury effects are real
 before costs and gone after them; the survivors are slow, calendar-driven sleeves, and breadth
 across uncorrelated signals is the route to the desk's target. [Read the synthesis](findings.md).
 
 ## Working papers
 
-Newest first. Each paper has a web version with its equations and tables, a PDF typeset in LaTeX
-and a notebook that recomputes every number.
+Newest first. All 29 papers have a web version with their equations and tables; 11 also ship a
+typeset LaTeX PDF and 7 include a notebook that recomputes their numbers.
 
 --8<-- "_gen/papers_index_home.md"
 
-## Studies in progress
+## Studies without a working paper yet
 
-Pre-registered and under study; each becomes a working paper when its four studies, review and
-holdout are done. The links open the study folder with its pre-registration and reports.
+Pre-registered studies currently in study, frozen for forward tracking, or closed after round 1
+(Grok and Antigravity L2 copies were cancelled on 6 December 2026; rules rejected in development or
+validation close without a holdout). The links open the study folder with its pre-registration and
+reports.
 
 --8<-- "_gen/in_study.md"
 
@@ -49,12 +54,15 @@ holdout are done. The links open the study folder with its pre-registration and 
 
 1. **Pre-registration.** Hypothesis, data, exact rule, costs, windows and kill criteria are written
    down before any result is computed; the holdout window is removed from the research data.
-2. **Four independent studies.** Codex, Grok, Antigravity and Claude implement the same plan in
-   separate workspaces. Agreement to the last digit is the first test that the code is right.
-3. **Review and one improvement round.** Disagreements become shared conventions; each researcher
+2. **Independent builds and red-team review.** Early papers ran four independent studies (Codex,
+   Grok, Antigravity and Claude) in separate workspaces. Since 6–7 December 2026, studies use two
+   independent builds (Claude and Codex) that must agree trade by trade, plus a red-team review by
+   Grok or Antigravity and a blind replication before any holdout.
+3. **Review and one improvement round.** Disagreements become shared conventions; surviving rules
    may try a small number of declared variants, scored on development data only.
-4. **One holdout run.** A surviving rule is run once on the untouched window; the verdict is
-   `validated`, `watch` or `rejected`, and failures keep their paper.
+4. **One holdout run.** Rules rejected in development or validation close without a holdout. A
+   surviving rule is run once on the untouched window; the verdict is `validated`, `watch` or
+   `rejected`, and failures keep their record.
 
 Details: [research process](research/index.md), [data](data/index.md),
 [combining signals](portfolio/index.md), [research order](signals/queue.md).

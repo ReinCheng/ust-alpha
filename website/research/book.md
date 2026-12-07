@@ -11,8 +11,10 @@ USD 5k a day is USD 1.26m a year. At a book Sharpe of 2.5 the daily P&L would sw
 32k (one standard deviation), with a worst day of about USD -84k roughly once a year if returns
 were normal (real tails are fatter). At Sharpe 2.0 the swing is about USD 40k; at 3.0 about USD
 26k. At USD 3k DV01 one yield bp is USD 3k, so USD 5k a day is 1.67 bp a day per 3k unit. The
-best sleeves we hold earn 0.05-0.12 bp a session per unit. So the book needs both many sleeves,
-for Sharpe, and size, for dollars. How much risk that means is a later step with the owner.
+best sleeves we hold earn about 0.05-0.14 bp a session per unit (under ledger v1.1, the sole
+admitted sleeve EOM-1 earns +0.1363 bp in development, +0.1222 in validation and +0.0532 on its
+spent holdout). So the book needs both many sleeves, for Sharpe, and size, for dollars. How much
+risk that means is a later step with the owner.
 
 ## Breadth is where the Sharpe comes from
 
@@ -42,21 +44,29 @@ holdouts. So the hard test moves from the sleeve to the book:
   with the book below 0.3. A sleeve that passes is a book candidate, not validated. Since the
   audit below, also: no year above 40% of development net or 60% of validation net, and a sleeve
   that holds the trades of a sleeve whose holdout failed enters only without them.
-- **The book test** (the decision): the construction rule is fixed in advance, then the combined
-  book is run once on data no admitted sleeve used for selection, then in a forward paper ledger.
-  It passes at a net Sharpe of at least 1.0 with t of at least 2.0. A book of noise sleeves shows
-  a Sharpe near zero there, whatever each sleeve looked like before. Every sleeve admitted so far
-  has already used its historical holdout, so the current book is judged on its forward ledger
-  only.
+- **The book test and forward protocol (`research/book/FORWARD_BOOK-1.md`, revised 7 December 2026):**
+  every sleeve admitted so far has already used its historical holdout, so the current book is judged
+  on its forward ledger only (the original design gate was net Sharpe at least 1.0 with t at least
+  2.0 on an unspent holdout). Under `FORWARD_BOOK-1.md`, while only `EOM-1` is admitted there is no
+  separate `BOOK-1` ledger: it reads `COMBO-1`'s frozen 2027 `EOM-1` sleeve as monitoring only.
+  `BOOK-1` activates at the first calendar quarter start with at least two sleeves meeting the frozen
+  joining rule (ledger v1.1 checks, correlation below 0.30 on all shared sessions and below 0.40 on
+  both-active and top-5% volatility sessions, and a validated holdout with NW t ≥ 2.0 for studies
+  registered from 7 December 2026 or a passed forward window). Once active, the gate is read at
+  December reviews with at least 250 sessions since activation: NW t ≥ 2.0 on at least 500 sessions
+  for `book validated`, stopping if mean ≤ 0 on at least 500 sessions.
 
 ## How the sleeves are combined
 
-1. **Per contract, intraday:** all intraday signals on a contract go into one forecast (INTRA-1),
-   so opposite trades net before they are sent and the cost is paid once.
-2. **Across sleeves:** equal risk per sleeve, a shrunk correlation matrix, no sleeve above 20% of
-   book risk, positions netted per contract before costs, each sleeve's own kill rule, and a book
-   drawdown rule that halves size after a loss of three daily standard deviations. Expected
-   returns are not used until 120 forward sessions exist: they are too noisy to estimate.
+1. **Per contract, intraday (closed 7 December 2026):** originally planned as one per-contract
+   intraday forecast (`INTRA-1` / `INTRA-2`) so opposite trades net before cost. Both were rejected
+   by their holdouts on 7 December and neither enters the book.
+2. **Across sleeves:** equal risk per sleeve (from development-plus-validation daily sd), a
+   Schäfer-Strimmer shrunk correlation matrix, no sleeve above 20% of book risk (once five or more
+   sleeves are in), positions netted per contract before costs, and each sleeve's own kill rule. The
+   earlier 3-SD book drawdown stop was withdrawn in the 7 December revision of `FORWARD_BOOK-1.md`
+   before any forward data: no size, weight or sample is revised in response to P&L. Expected returns
+   are not used until 120 forward sessions exist: they are too noisy to estimate.
 
 ## Where the sleeves come from
 
@@ -80,38 +90,45 @@ forecast of step 1 above. The forecast row of the table above therefore adds no 
 
 ## Honest expectation
 
-If the re-read finds four to six admissible sleeves at Sharpe 0.4-0.8, the first book is near
-Sharpe 1.0-1.9 before the new work lands. Reaching 2-3 needs roughly ten more sleeves from the
-forecast and event work. That is months of work, and the book's holdout may still say no.
+*Morning of 7 December (before the re-read and holdouts):* if the re-read found four to six
+admissible sleeves at Sharpe 0.4-0.8, the first book would sit near Sharpe 1.0-1.9 before new work
+landed, and reaching 2-3 would need roughly ten more sleeves from the forecast and event work.
+
+*End of day, 7 December:* the re-read is complete and admitted only one sleeve (`EOM-1`, development
+Sharpe 1.25 / validation 0.99); the forecast work (`INTRA-1` and `INTRA-2`) closed with zero
+sleeves; and Deep Research #33 and #34 estimate that thin US-rates sleeves cap around Sharpe
+1.4-1.8 at best, with five G10 government bond futures sleeves adding only about 0.1-0.2.
 
 ## First count (7 December 2026)
 
-We rebuilt the daily P&L of 51 studied sleeves and applied the admission rule, adding one check:
-a sleeve whose own holdout was already run and failed is out. Two sleeves pass: the long end around
-Fed Treasury purchase operations (OPS-1 R1) and the five-year month-end extension (EOM-1 ZF). Their
-equal-risk book shows a Sharpe of 2.33 in development and 1.74 in validation, at about USD 140-150 a
-day per USD 3k DV01 unit. These are the windows used to choose the sleeves, so the numbers are
-optimistic, and one sleeve carries most of the weight before its own holdout. At that rate USD 5k
-a day would need about USD 100k DV01. Two sleeves is a start; the target needs ten or more. Details:
-`research/book/ledger.md`.
+*Ledger v1 (superseded the same day):* we rebuilt the daily P&L of 51 studied sleeves and applied the
+admission rule, adding one check: a sleeve whose own holdout was already run and failed is out. Two
+sleeves passed: the long end around Fed Treasury purchase operations (OPS-1 R1) and the five-year
+month-end extension (EOM-1 ZF). Their equal-risk book showed a Sharpe of 2.33 in development and
+1.74 in validation, at about USD 140-150 a day per USD 3k DV01 unit. These were the windows used to
+choose the sleeves, so the numbers were optimistic, and one sleeve carried most of the weight before
+its own holdout. At that rate USD 5k a day would have needed about USD 100k DV01.
 
-**Update the same day: the buyback holdout.** The heavy sleeve's one-time test on the Treasury's
-buybacks (2024-2026) failed: the long-end pairs lost money (−0.058 bp a pair, t −0.48), so OPS-1 R1
-is out. The registered broad rule, OPS-1 H1, passed its bar (+0.139 bp a pair, t 1.23), but only
-just: without its five best days it earns nothing, and 2025 lost. With R1 out, H1 takes its place.
-The book is now EOM-1 ZF and OPS-1 H1: Sharpe 1.77 in development and 1.30 in validation, about
-USD 220 a day per unit, so USD 5k a day would need about USD 66-69k DV01. Still two sleeves, both
-thin.
+**Update the same day: the buyback holdout (*ledger v1a, superseded by ledger v1.1 below*).** The
+heavy sleeve's one-time test on the Treasury's buybacks (2024-2026) failed: the long-end pairs lost
+money (−0.058 bp a pair, t −0.48), so OPS-1 R1 went out. The registered broad rule, OPS-1 H1, passed
+its bar (+0.139 bp a pair, t 1.23), but only just: without its five best days it earns nothing, and
+2025 lost. With R1 out, H1 briefly took its place: before the audit below, ledger v1a held EOM-1 ZF
+and OPS-1 H1 (Sharpe 1.77 in development and 1.30 in validation, about USD 220 a day per unit,
+needing about USD 66-69k DV01 for USD 5k a day).
 
-**Audit and ledger 1.1 (same day).** An independent audit (Antigravity) reproduced the ledger
-exactly but found that its rules let too much through. OPS-1 H1 earned most of its history from
-the long-end pairs whose holdout had just failed; without them it fails. Its validation also leaned
-on March-April 2020, when the Fed announced schedules day by day, so those pairs are now left out.
-EOM-1 ZF was a refinement chosen with validation results on the table, so only each study's
-pre-registered rules can now enter. Smaller fixes: each trade is judged in the window its study
-gave it, year shares are checked per window, and validation is scored with weights set on
-development only. One sleeve passes: the month-end index extension's pre-registered ten-year
-rule (EOM-1), with a Sharpe of 1.25 in development and 0.99 in validation, about USD 370-410 a day
-per unit; USD 5k a day would need orders of about USD 37-41k DV01, outside the sizes the desk cost
-table was fitted on. One sleeve is not a book. Details: `research/book/ledger.md` and
-`research/book/review_agy/RESPONSE.md`.
+**Audit and ledger 1.1 (current, same day).** An independent audit (Antigravity) reproduced the
+ledger exactly but found that its rules let too much through. OPS-1 H1 earned most of its history
+from the long-end pairs whose holdout had just failed; without them it fails. Its validation also
+leaned on March-April 2020, when the Fed announced schedules day by day, so those pairs are now left
+out. EOM-1 ZF was a refinement chosen with validation results on the table, so only each study's
+pre-registered rules can now enter. Smaller fixes: each trade is judged in the window its study gave
+it, year shares are checked per window, correlation shrinkage uses Schäfer-Strimmer on off-diagonal
+terms, and validation is scored with weights set on development only. Across **53 rebuilt sleeves**
+(16 variants skipped), **one sleeve passes**: the month-end index extension's pre-registered
+ten-year rule (`EOM-1`, ZN H1), with a Sharpe of 1.25 in development (+0.1363 bp/session, USD
+409/day/unit) and 0.99 in validation (+0.1222 bp/session, USD 367/day/unit); USD 5k a day would need
+12.2-13.6 units (orders of about USD 36.7k-40.9k DV01), outside the sizes the desk cost table was
+fitted on. One sleeve is not a book: under `research/book/FORWARD_BOOK-1.md`, `BOOK-1` activates
+only once at least two sleeves qualify. Details: `research/book/ledger.md`,
+`research/book/FORWARD_BOOK-1.md` and `research/book/review_agy/RESPONSE.md`.

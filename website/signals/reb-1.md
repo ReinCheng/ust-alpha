@@ -27,8 +27,10 @@ direction the rebalancing flow should push it. Two independent studies find +0.0
 yield a day after the desk's cost in 2010-2018 (t 0.63 and 0.70), against a pre-registered gate of
 2.0; each researcher's best of ten declared round-2 variants also fails. An independent review shows
 that even this small mean is the rule's average long position in a rising bond market: what the
-signal adds by timing is zero. The rebalancing effect in our data is in equities. We reject REB-1 and
-leave its holdout unread; the month-end part of the mechanism continues as EMR-1.
+signal adds by timing is zero. The rebalancing effect in our data is in equities. We reject REB-1;
+the month-end part of the mechanism was tested as EMR-1 on 7 December 2026 and rejected on its
+2023–2026 holdout (−0.597 bp a trade, t −0.69), neighbour-exposing REB-1's 2023–2026 holdout dates
+(any REB-1 follow-up requires a forward window).
 </div>
 
 <p class="keywords"><b>Keywords:</b> portfolio rebalancing, balanced funds, flows, Treasury futures,
@@ -61,7 +63,8 @@ outperformed, by enough to pay for trading it daily?
 One-minute bars of the front ES and ZN contracts (ES: the previous day's most traded outright, ZN:
 the front or the second from first notice). Development 2010-06-07 to 2018-12-31, validation
 2019-01-01 to 2023-03-17; both lie inside the paper's sample. The holdout, 2023-03-20 to 2026-11-20,
-after the paper's sample, was removed from the extract and never read.
+after the paper's sample, was removed from the extract and never read for REB-1 (its month-end
+dates were later used and neighbour-exposed by EMR-1 on 7 December 2026).
 
 ## 3 Method
 

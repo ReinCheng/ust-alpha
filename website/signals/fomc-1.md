@@ -30,8 +30,11 @@ independent implementations agree to the last digit: net of one tick plus USD 2.
 2019–2022 (t = 1.00, 31 meetings). On the one-time holdout (2023–2026, 31 meetings), it earns
 +21.20 price basis points (+3.36 bp of yield, t = 1.22), while non-FOMC windows lose −2.9 gross.
 FOMC-1 H1 is *validated* by a thin margin, with gains concentrated in easing turns and one meeting
-carrying much of the holdout statistic. A companion intraday press-conference regime rule (H2)
-loses in validation (−2.42) and is *rejected*.
+carrying much of the holdout statistic. Pooled over all 131 meetings (2010–2026), H1 earns +12.86
+price basis points a meeting (plain t = 2.10, Newey-West t = 1.75; from 2012 on +5.74, t = 0.95;
+Fable review, 6 December 2026); its desk use is *forward watch* and it is not admitted to ledger
+v1.1. A companion intraday press-conference regime rule (H2) loses in validation (−2.42) and is
+*rejected*.
 </div>
 
 <p class="keywords"><b>Keywords:</b> Treasury futures, FOMC announcements, monetary policy drift,
@@ -315,11 +318,15 @@ approximate 95% interval for the holdout mean is −13 to +55 price bps a meetin
 December 2023 drops t to 0.98, and the 26 holdout meetings after the BIS paper's sample average
 +14.79 (t 0.81). Returns are concentrated in easing turns, flat in 2025 and negative in 2026; about
 97% of validation profit came from meetings that overlap month end. Non-FOMC windows earned less, but
-we did not test the FOMC-minus-control difference directly. Its practical role is a modest
-paper-trading sleeve, not a stand-alone book; the front-end trend filter earns more per trade but less
-per scheduled meeting, so its value to a duration book is open. The intraday
-statement-versus-press-conference regime rule (H2) adapts too slowly to correlation shifts and is
-rejected.
+we did not test the FOMC-minus-control difference directly. Under the 6 December 2026 Fable review,
+planning uses the pooled 131-meeting estimate (+12.86 price bps a meeting, plain t = 2.10,
+Newey-West t = 1.75; about USD 170–195 a day at Sharpe 0.4–0.5, well below the holdout's USD 320
+and Sharpe 0.73; from 2012 on +5.74, t = 0.95). Its holdout t = 1.22 is below the 1.35 expected
+maximum of seven noise holdouts (`HOLDOUTS.md`), and about 120 forward meetings are needed to reach
+t = 2. Its practical use is *forward watch* (not admitted to ledger v1.1), not a stand-alone book;
+the front-end trend filter earns more per trade but less per scheduled meeting, so its value to a
+duration book is open. The intraday statement-versus-press-conference regime rule (H2) adapts too
+slowly to correlation shifts and is rejected.
 
 ## Contributions and reproducibility
 

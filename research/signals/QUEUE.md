@@ -1,5 +1,14 @@
 # Research order
 
+> **Status update (2026-12-07).** The tables, target, and candidate cards below are historical
+> records as of 2026-12-03/04 (with the 2026-12-06 Day-0 note) and are kept intact for provenance.
+> Current position as of 2026-12-07:
+>
+> - **Target:** USD 5k a day at annual Sharpe 2–3 ([BOOK_2026-12-07.md](../BOOK_2026-12-07.md), replacing the USD 3k/day target stated below).
+> - **Registry and studies:** 29 working papers (33 rows in [registry.toml](registry.toml)): two validated thinly (`FOMC-1`, `OPS-1`, both `forward watch`), three on watch (`EOM-1`, plus `OFI-1` and `AUC-2` closed with `use: none`), and 28 rejected. In [in_study.toml](in_study.toml), 16 round-1-rejected studies are closed, `EQS-1` stays in study (`watch`), and `COMBO-1` is frozen for 2027.
+> - **Corrections to historical entries below:** `GK-112C` was corrected to `rejected` (2026-12-06); `AUC-1` was corrected to `rejected` (2026-12-05); `OFI-1` was closed with `use: none` (2026-12-06); `REF-1` was **not** the month-end effect in disguise (corrected 2026-12-06: +2.81 bp above other month-end days in development, t 3.22, gone after 2018); all nine studies in rows 10–19 (`STIR-1`, `ATT-1`, `REB-1`, `VOL-1`, `CARRY-1`, `TSM-1`, `HLW-1`, `XMOM-1`, `ANN-1`) are closed and rejected; and the 2026-12-05 `ANN-1` round-1 pass at t 1.54 noted in card 19 below was withdrawn on 2026-12-06 ([ANN-1/FINAL.md](ANN-1/FINAL.md)).
+> - **Holdouts and active book:** eleven decision holdout runs through 2026-12-07 are logged in [HOLDOUTS.md](HOLDOUTS.md) (including `SEAS-1b`, `OFI-1b`, `SEAS-2c`, `ONI-1`, `OPS-1` H1/R1, `EMR-1`, `INTRA-2`, and `INTRA-1` A and B; next scheduled: none). Ledger v1.1 ([ledger.md](../book/ledger.md)) admits only `EOM-1`, governed forward by [FORWARD_BOOK-1.md](../book/FORWARD_BOOK-1.md).
+
 Agreed with the owner on 2026-11-30. The roadmap (`docs/ROADMAP.md`, step 5) fixed only the first
 study; after each study the next one is chosen by the rules below, and this file records the order and
 the reason for each place. Statuses live in `registry.toml`.

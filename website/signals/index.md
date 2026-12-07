@@ -8,10 +8,12 @@ keep their paper, so the same idea is not tested twice. The code after each titl
 
 --8<-- "_gen/papers_index.md"
 
-## Studies in progress
+## Studies without a working paper yet
 
-Pre-registered and under study; each becomes a working paper when its four studies, review and
-holdout are done. The order and the reasons for it are on the [research order](queue.md) page.
+Pre-registered studies currently open, frozen for forward tracking, or closed after round 1. Early
+papers ran four independent studies; since 6–7 December 2026 studies use two independent builds
+(Claude and Codex) plus red-team review, and rules rejected in development or validation close
+without a holdout. The order and the reasons for it are on the [research order](queue.md) page.
 
 --8<-- "_gen/in_study.md"
 

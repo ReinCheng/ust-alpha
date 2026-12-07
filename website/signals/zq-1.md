@@ -26,13 +26,14 @@ contract month, so the price mixes a forecast with a risk premium. Piazzesi and 
 found that buying the contract and holding it to settlement earned 2.9 basis points of rate one
 month ahead and 30.7 basis points six months ahead over 1988–2005 (t from 2.7 to 3.7). We test
 that six-month long rule, and a forecast using the futures rate and payroll growth (latest-vintage payrolls), on
-CME ZQ under a pre-registered design that three implementations reproduce to the last digit. For
-contract months from December 2010 to December 2018 the long rule earns −0.50 basis points a trade
-after one tick plus USD 2.50 (t = −0.25, 97 trades). Validation, 2019 through 2022, is +1.54
-(t = 0.09), and 2016–2018, outside the zero lower bound, earns −7.14. The forecast earns +1.79 in
-development (t = 0.57) and −15.29 in validation (t = −1.11). The study charged a quarter tick;
-the contract trades in half ticks, so every net figure is 0.25 bp lower (development −0.75,
-corrected 2026-12-06). The 2023–2026 holdout was not run. We reject the signal.
+CME ZQ under a pre-registered design that three implementations reproduce to the last digit. At the
+contract's actual CME half-tick cost (0.50 bp plus USD 2.50 = 0.56 bp, corrected 6 December 2026
+from the study's quarter-tick 0.31 bp, which overstated every net figure by 0.25 bp), the long rule
+earns −0.75 basis points a trade for contract months December 2010 to December 2018 (t = −0.37, 97
+trades; originally reported −0.50, t = −0.25), +1.29 in validation 2019 through 2022 (t = 0.07;
+originally +1.54, t = 0.09), and −7.39 in 2016–2018 outside the zero lower bound (originally
+−7.14). The forecast earns +1.54 in development (originally +1.79, t = 0.57) and −15.54 in
+validation (originally −15.29, t = −1.11). The 2023–2026 holdout was not run. We reject the signal.
 </div>
 
 <p class="keywords"><b>Keywords:</b> Fed funds futures, risk premium, monetary-policy forecasts,
@@ -144,14 +145,16 @@ not positive; the same holdout rule if both pass.
 ## 4 Results
 
 <p class="tbl-caption"><b>Table 1.</b> ZQ six months ahead, held to final settlement. Basis points
-of rate per trade, net of one tick plus USD 2.50. Newey–West t in parentheses.</p>
+of rate per trade. Corrected net uses the actual CME half-tick cost (0.56 bp, corrected 2026-12-06);
+original quarter-tick net (0.31 bp, superseded) is kept beside it for reproducibility. Newey–West t
+in parentheses.</p>
 
-| Rule | Trades | Gross | Net (t) | Median | Hit |
-|---|---:|---:|---:|---:|---:|
-| H1 development (2010-12 to 2018-12) | 97 | −0.19 | **−0.50 (−0.25)** | +1.36 | 60% |
-| H1 validation (2019 to 2022) | 48 | +1.85 | +1.54 (0.09) | −0.57 | 44% |
-| H2 development | 55 | +2.10 | +1.79 (0.57) | +1.87 | 65% |
-| H2 validation | 48 | −14.98 | **−15.29 (−1.11)** | −4.43 | 27% |
+| Rule | Trades | Gross | Corrected net, 0.56 bp (t) | Original net, 0.31 bp (t) | Median (0.31 bp) | Hit |
+|---|---:|---:|---:|---:|---:|---:|
+| H1 development (2010-12 to 2018-12) | 97 | −0.19 | **−0.75 (−0.37)** | −0.50 (−0.25) | +1.36 | 60% |
+| H1 validation (2019 to 2022) | 48 | +1.85 | +1.29 (0.07) | +1.54 (0.09) | −0.57 | 44% |
+| H2 development | 55 | +2.10 | +1.54 | +1.79 (0.57) | +1.87 | 65% |
+| H2 validation | 48 | −14.98 | **−15.54** | −15.29 (−1.11) | −4.43 | 27% |
 
 Codex, Grok and Claude agree to the last digit on H1; Antigravity's blind fourth study, run after
 publication, reproduces it exactly. On H2, Claude and Codex use contracts settled strictly before
@@ -174,12 +177,12 @@ zero lower bound (front-month futures rate below 0.25 percent; 66 development tr
 +3.25 bp (t 3.06); the other 31 earned −8.49 (t −2.23). (The 2010-2015 calendar slice, 61 trades,
 earned +3.42, t 2.93.) In validation the pattern reversed: zero-lower-bound entries lost −17.75 bp
 (t −1.41) and the others earned +20.82, so even the zero-lower-bound drift is not dependable. The 2016–2018 slice, the pre-registered test
-outside the zero lower bound, earned −7.14 (t −1.9).
+outside the zero lower bound, earned −7.39 at the corrected half-tick cost (originally −7.14, t −1.9).
 
 ### 4.1 The published forecast (H2) { #h2-the-published-forecast }
 
-H2 earned +1.79 bp a trade in development (t 0.57, 55 trades) and **−15.29 in validation
-(t −1.11)**. It was short all twelve 2019 contracts, a year in which the long rule earned +14.7,
+H2 earned +1.54 bp a trade in development at the corrected half-tick cost (originally +1.79, t 0.57,
+55 trades) and **−15.54 in validation** (originally −15.29, t −1.11). It was short all twelve 2019 contracts, a year in which the long rule earned +14.7,
 and long all twelve 2022 contracts, a year in which the long rule lost 64.7. The fitted slope on
 the futures rate turned negative once the 2017-2018 post-liftoff losses paired high futures rates
 with negative returns. **Verdict:
@@ -197,15 +200,16 @@ cost stress leaves H1 at −0.62 bp (development) and +1.41 (validation); enteri
 clear Holm at 5% (payroll weakness, with the wrong sign, and the zero-lower-bound split above), and
 the deflated Sharpe of the best cell is 0.38-0.53.
 
-The validation mean of H1, +1.54, does not fail its own gate, and one trade, June 2020, carries
-it. The median validation trade is −0.57. The development gate and the 2016–2018 gate both fire.
+The validation mean of H1, +1.29 at the corrected half-tick cost (originally +1.54), does not fail
+its own gate, and one trade, June 2020, carries it. The median validation trade is −0.57 (at 0.31
+bp cost). The development gate and the 2016–2018 gate both fire.
 
-| # | Kill criterion | Outcome |
+| # | Kill criterion | Outcome (corrected 0.56 bp; original 0.31 bp in parentheses) |
 |---|---|---|
-| 1 | Development net ≤ 0 or t &lt; 1.0 | **fires**: −0.50, t −0.25 |
-| 2 | Validation net ≤ 0 | does not fire: +1.54 (June 2020 carries the mean) |
-| 3 | 2016–2018 net ≤ 0 | **fires**: −7.14 |
-| H2 | Validation net ≤ 0 | **fires**: −15.29 |
+| 1 | Development net ≤ 0 or t &lt; 1.0 | **fires**: −0.75, t −0.37 (originally −0.50, t −0.25) |
+| 2 | Validation net ≤ 0 | does not fire: +1.29, t 0.07 (originally +1.54; June 2020 carries the mean) |
+| 3 | 2016–2018 net ≤ 0 | **fires**: −7.39 (originally −7.14) |
+| H2 | Validation net ≤ 0 | **fires**: −15.54 (originally −15.29) |
 | 4 | Holdout | not run; stays clean |
 
 ## 6 Conclusion

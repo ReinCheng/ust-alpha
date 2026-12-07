@@ -23,13 +23,17 @@ hide:
 We test whether minute-level moves in equity, oil, gold and currency futures predict the next minutes
 of CME Treasury futures. The pre-registered rule trades ZN in the direction of the gap between the
 move implied by S&amp;P 500 futures (ES) over the previous five minutes and ZN's own move. The rule earns
-+0.026 bp of yield a trade before costs (t 5.5 on daily gross P&amp;L) in 2010-2018, but a control
-without the equity signal earns about the same, so most of that edge is ZN's own five-minute
-reversal; it is about half the desk's round trip, and the rule loses at the desk cost in development (−0.218 bp a day, t −5.87) and
-validation (−0.373, t −5.63). In a bounded second round, four independent researchers each declared
-up to twenty variants before scoring; all four chose gold or the yen leading the 5-year future (ZF)
-over fifteen minutes with a large gap. The best development t-statistics are 2.10 to 2.53 and every
-pick loses in 2019-2022. We reject XA-1 and leave its holdout unused.
++0.026 bp of yield a trade before costs (t 5.5 on daily gross P&amp;L) in 2010-2018, but the
+6 December 2026 Fable review shows there is zero cross-asset lead-lag even before costs: an
+equity-only rule earns −0.001 bp in development (t −0.2) and −0.014 in validation (t −2.4), while the
+zero-beta ZN reversal accounts for +0.023 of the +0.026 (all of the gross edge is ZN's own
+first-minute reversal on trade prints); it is about half the desk's round trip, and the rule loses
+at the desk cost in development (−0.218 bp a day, t −5.87) and validation (−0.373, t −5.63). In a
+bounded second round, four independent researchers each declared up to twenty variants before
+scoring; all four chose gold or the yen leading the 5-year future (ZF) over fifteen minutes with a
+large gap (ZF's own 15-minute reversal with a leader's name on it). The best development
+t-statistics are 2.10 to 2.53 and every pick loses in 2019-2022. We reject XA-1 and leave its
+holdout unused.
 </div>
 
 <p class="keywords"><b>Keywords:</b> lead-lag, cross-asset predictability, Treasury futures,
@@ -43,10 +47,10 @@ transaction costs, pre-registration. <b>JEL:</b> G12, G14.</p>
 
 <small>Click the chart for full size.</small>
 
-- **What drives it.** Stock futures move first; Treasury futures catch up a little over the next minutes.
+- **What drives it.** Tested hypothesis: whether stock futures move first and Treasury futures catch up over the next minutes (6 December 2026 Fable review: zero cross-asset lead-lag before costs; the gross edge is ZN's own reversal).
 - **Long:** ZN for 5 minutes when stocks imply it should be higher (gap of 2 standard deviations or more).
 - **Short:** ZN for 5 minutes when stocks imply it should be lower.
-- **Verdict.** Rejected: the gross catch-up is about half a round trip and mostly ZN's own reversal; the gold and yen versions lose in validation.
+- **Verdict.** Rejected: there is zero equity lead-lag before costs (the gross edge is about half a round trip and is all ZN's own reversal); the gold and yen versions lose in validation.
 
 <small>The chart counts overlapping threshold crossings and ignores the FOMC blackout: it illustrates the rule, it does not reproduce the trade count.</small>
 
@@ -100,9 +104,11 @@ net basis points of yield, Newey-West t in parentheses.</p>
 | Antigravity | −0.239 (−6.43) | −0.380 (−5.75) | positive |
 
 Codex (−USD 687 and −USD 977 a session) and Grok (negative in both windows) agree; an independent
-audit reproduced the headlines under strictly causal execution. Setting the slope to zero earns about
-the same as H1, so most of the gross edge is ZN's own five-minute reversal rather than the equity
-lead. None of the 324 cells of the registered family (six leaders, three targets, three lookbacks,
+audit reproduced the headlines under strictly causal execution. Corrected 6 December 2026 (Fable
+review): there is zero cross-asset lead-lag even before costs. An equity-only rule earns −0.001 bp
+a trade gross in development (t −0.2) and −0.014 in validation (t −2.4), while setting the slope to
+zero (ZN's own reversal) accounts for +0.023 of the +0.026, most of it in the first minute on trade
+prints. None of the 324 cells of the registered family (six leaders, three targets, three lookbacks,
 three holds, two thresholds) is positive at the desk cost in both windows.
 
 <p class="tbl-caption"><b>Table 2.</b> Round 2: each researcher's development pick among declared
@@ -137,10 +143,13 @@ earns in 2010-2011 and 2014-2015 and loses in 2020.
 ## 6 Conclusion
 
 The pre-registered equity rule earns a small gross edge, about half (47%) of its development round
-trip, and a Treasury-only reversal control earns most of it: adding the equity signal does not
-improve the gross P&amp;L significantly (Antigravity's paired test, t 0.60). The round-2 picks
-(gold or the yen leading ZF over fifteen minutes) earned more than their cost in development (Claude's
-gold rule: +0.086 bp a day gross against about 0.037 of cost) and lost in 2019-2022. Four
+trip, and the 6 December 2026 Fable review shows all of it is ZN's own first-minute reversal on
+trade prints (+0.023 of +0.026; an equity-only rule earns −0.001 bp gross in development, t −0.2,
+and −0.014 in validation, t −2.4): adding the equity signal adds nothing (Antigravity's paired test,
+t 0.60). The round-2 picks (ZF's own 15-minute reversal with a gold or yen leader's name on it: the
+ZF-only twin has gross t 3.41 and paired desk-net difference +0.007 bp a day, t 0.52) earned more
+than their cost in development (Claude's gold rule: +0.086 bp a day gross against about 0.037 of
+cost) and lost in 2019-2022. Four
 implementations on the same data agree on the negative trading verdict; that agreement shows the
 result reproduces, not that cross-asset leadership is absent in general, and these tests do not show
 that cross-asset moves would work as conditioners. XA-1 is rejected; its holdout was not used for

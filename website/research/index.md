@@ -1,41 +1,39 @@
 # Research process
 
-## Four independent studies, one critique, one aggregation
+## Workflow at a glance (role-split builds since 6–7 December 2026)
+
+Early working papers ran four independent copies (Claude, Codex, Grok and Antigravity) in separate
+workspaces. Under the current protocol in `PROCESS.md` below, new studies pass a Day-0 power gate
+and split roles across two independent builds plus red-team review; rules rejected in development or
+validation close without running a holdout.
 
 ```mermaid
 flowchart LR
-    P["Pre-registration<br/>(design fixed before results)"] --> C1["Codex study"]
-    P --> C2["Grok study"]
-    P --> C3["Gemini study"]
-    P --> C4["Claude study"]
-    C1 & C2 & C3 & C4 --> R["Critique<br/>what each did well / badly"]
-    R --> V1["Codex revision"]
-    R --> V2["Grok revision"]
-    R --> V3["Gemini revision"]
-    V1 & V2 & V3 --> A["Aggregation by Claude<br/>best design, gates end to end"]
-    A --> H["Holdout, once"]
-    H --> W["Signal page + notebook"]
+    D0["Day-0 card + power gate<br/>(L0 screen / pre-registration)"] --> C1["Claude<br/>mechanism + H1"]
+    D0 --> C2["Codex<br/>implementation + H1"]
+    C1 & C2 --> ID["Trade-by-trade identity check<br/>+ review"]
+    ID --> RT["Red team<br/>(Grok or Antigravity)"]
+    RT --> R2["Round 2 (optional)<br/>dev selection, val veto"]
+    R2 --> BR["Blind replication<br/>(before holdout)"]
+    BR --> H["Holdout, once<br/>(NW t ≥ 2.0 from 2026-12-07)"]
+    H --> W["FINAL + decision.json + paper"]
 ```
 
 --8<-- "_gen/process.md"
 
-## Validation gates (fail-closed, in order)
+## Summary of binding status and decision rules
 
-A signal must pass every gate in order; the first failure ends the study and the signal is logged as
-rejected with the reason.
+Per `PROCESS.md` sections 4 and 6 above:
 
-| Gate | Pass condition (defaults, tightened per signal) |
-|---|---|
-| G0 data trust | ≥ 98% of session bars present; no duplicate or backward timestamps; rolls handled; spot-checks against a second source |
-| G1 predictive | Information coefficient at the target horizon with Newey-West t ≥ 3; same sign in ≥ 70% of months |
-| G2 decay and delay | Plausible decay over 1-60 minutes; ≥ 70% of the effect left after a realistic entry delay |
-| G3 robustness | Holds across years, volatility regimes, event and non-event periods and at least two adjacent tenors; no knife-edge parameters |
-| G4 economics | Net of spread, fees and 1.5x slippage stress: mean net bp per trade > 0 with t ≥ 2; capacity reported |
-| G5 multiple testing | Every variant logged; deflated Sharpe probability > 0.95 or survives Holm / White reality check; probability of backtest overfitting < 0.3 |
-| G6 incremental | Adds out-of-sample value to the signals already combined |
-
-Decisions: `reject` · `watch` (promising, blocked by data or sample) · `research-pass` (G0-G4) ·
-`combinable` (G0-G6) · `production-candidate` (combinable + at least 4 weeks of paper trading).
+- **Holdout bar:** from 2026-12-07 a new registration reaches `validated` only at holdout Newey-West
+  $t \ge 2.0$ ($1.0 \le t < 2.0$ gives `watch` with a forward ledger); earlier frozen studies keep
+  their own pre-registered gates.
+- **Three-field status (`decision.json`):**
+  - `stage`: `queued` · `pre-registered` · `in study` · `in review` · `round 2` · `holdout` · `closed`
+  - `verdict`: `rejected` · `watch` · `validated`
+  - `use`: `none` · `research benchmark` · `combination candidate` · `forward watch`
+- **No live trading from this repository:** nothing in this repository places orders; any live
+  trading is the owner's separate decision and action.
 
 ## Rules that apply to every study
 

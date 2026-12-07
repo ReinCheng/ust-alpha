@@ -411,7 +411,16 @@ def ledger(rows: list[dict[str, str]]) -> str:
         (str(st.count("validated")), "validated"),
         (str(st.count("watch")), "on watch"),
         (str(st.count("rejected")), "rejected, kept on record"),
-        (str(len(in_study())), "in study now"),
+        (
+            str(
+                sum(
+                    1
+                    for s in in_study()
+                    if not s.get("status", "in study").startswith(("closed", "frozen"))
+                )
+            ),
+            "in study now",
+        ),
         (f"{trials:,}", "trials logged, failures included"),
         (f"{ideas:,}", "sourced ideas in the library"),
     ]
@@ -425,14 +434,27 @@ def in_study() -> list[dict[str, str]]:
     return list(tomllib.loads(path.read_text()).get("study", [])) if path.is_file() else []
 
 
+def _study_badge(status: str) -> str:
+    cls = (
+        "rejected"
+        if "rejected" in status
+        else "watch"
+        if "watch" in status
+        else "validated"
+        if "validated" in status
+        else "researching"
+    )
+    return f'<span class="badge {cls}">{html.escape(status)}</span>'
+
+
 def in_study_index() -> str:
-    """The "Studies in progress" list: what each open study asks and where it stands."""
+    """The "Studies in progress" list: open, frozen, or round-1-closed studies without a paper yet."""
     items = [
         f'<li><span class="wp-no">{html.escape(s["id"])}</span><div>'
         f'<p class="wp-title"><a href="{BLOB}{s["folder"]}">{html.escape(s["title"])}</a></p>'
         f'<p class="wp-meta">{html.escape(s["area"])}</p>'
         f'<p class="wp-abstract">{html.escape(s["note"])}</p></div>'
-        '<div class="wp-side"><span class="badge researching">in study</span></div></li>'
+        f'<div class="wp-side">{_study_badge(s.get("status", "in study"))}</div></li>'
         for s in in_study()
     ]
     return '<ul class="wp-index wp-study">\n' + "\n".join(items) + "\n</ul>\n" if items else ""

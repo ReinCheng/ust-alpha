@@ -16,8 +16,9 @@ hide:
 
 <div class="abstract" markdown>
 We studied published and practitioner anomalies in CME Treasury, SOFR, Eurodollar and fed funds
-futures from 2010 to 2026: eleven in working papers 1-11 and some thirty more on a fast track since
-4 December. Each was pre-registered and implemented independently by two to four AI researchers; a
+futures from 2010 to 2026: 29 published working papers (33 registry rows) plus 17 signal studies
+opened on the fast track since 4 December (16 closed and rejected after round 1; 1 in study as
+watch). Each was pre-registered and implemented independently by two to four AI researchers; a
 rule that passed development and validation was judged once on a holdout window no researcher saw.
 On 5-6 December the strongest model available (Fable 5.2) re-checked every studied signal and gave
 one recommendation each; its corrections are applied here. Results are net of each study's decision
@@ -152,9 +153,19 @@ at limits of 3k, 6k, 12k, 24k and 52k, all within noise of 1):
 | 24k | 2,943 | 1.02 | 1,339,753 | 2,684, Sharpe 0.93 |
 | 52k (each rule at its P&L-maximising size) | 3,730 | 1.18 | 1,461,426 | 3,400, Sharpe 1.07 |
 
-The dollar target is reached only near 52k DV01, with a worst validation day of USD 363,318; the
-Sharpe stays near 1 at every size. The combination is frozen for a forward window from January 2027; before it opens, its review
-decides whether OFI-1b stays in.
+That 52k DV01 replay (USD 3,730 a session) cleared the former USD 3k a day target (revised on 7
+December 2026 to **USD 5k a day** in `research/BOOK_2026-12-07.md`), with a worst validation day of
+USD 363,318; the Sharpe stays near 1 at every size. `COMBO-1` is frozen for a forward window from
+January 2027; before it opens, its review decides whether OFI-1b stays in.
+
+**Active book design (7 December 2026):** `research/BOOK_2026-12-07.md`, `research/book/ledger.md`
+(v1.1) and `research/book/FORWARD_BOOK-1.md` supersede `COMBO-1` as the active book protocol
+([The book](research/book.md)). Out of 53 rebuilt sleeves, ledger v1.1 admits only `EOM-1` (ZN, H1;
+development Sharpe 1.25, +0.1363 bp/session, USD 409 a day per USD 3k DV01 unit; validation Sharpe
+0.99, +0.1222 bp/session, USD 367 a day per unit). Reaching the USD 5k a day target on `EOM-1` alone
+would take 12.2-13.6 units (USD 36.7k-40.9k DV01), outside the desk cost table's fitted range. Under
+`FORWARD_BOOK-1.md`, one sleeve is monitoring only (reading `COMBO-1`'s frozen 2027 `EOM-1` sleeve);
+`BOOK-1` activates only once at least two sleeves qualify under the frozen joining rule.
 
 ## 4 What comes next
 
@@ -174,17 +185,19 @@ The full plan is on [where we go next](research/next.md). In short:
 5. The intraday search changes method (7 December): a walk-forward forecast that combines weak
    predictors (closed on 7 December: INTRA-1 and its event-minute half INTRA-2 were both rejected
    by their holdouts), event sleeves with large edges per trade (post-auction,
-   post-release, Fed purchases, settlement, quarter end), option dealer gamma and trade-flow
-   signals from the data we hold, relative value with one cost, and execution timing.
+   post-release, Fed purchases, settlement, quarter end), trade-flow signals from the data we hold
+   (option dealer gamma was closed without registration after Deep Research #32 found no direct
+   evidence or public data that signs dealer gamma), relative value with one cost, and execution
+   timing.
 
 ## 5 How this was checked
 
 Every paper's numbers were traced to the study records, an independent results audit
 (5 December 2026) re-checked every published result, and the Fable reviews (5-6 December) re-ran
 every studied signal; their corrections are applied here and indexed in
-`research/audit/fable_review_2026-12-05/README.md`. Every study
-had at least three independent implementations (a fourth, blind, is under way for FOMC-1, ZQ-1 and SEAS-1); every paper is being
-refereed by a researcher who did not write it. Referee reports and responses are published in the
-repository under `research/peer_review/`.
+`research/audit/fable_review_2026-12-05/README.md`. Early papers had three or four independent
+implementations (including Antigravity's completed replications for FOMC-1 and ZQ-1); fast-track and
+role-split studies since 4-7 December run two independent builds (Claude and Codex) plus red-team
+review. Referee reports and responses are published in the repository under `research/peer_review/`.
 
 </div>

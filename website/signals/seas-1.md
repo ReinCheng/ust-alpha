@@ -233,7 +233,8 @@ nothing. It is unstable across contracts and years. The contract that looked bes
 the Ultra bond, reversed in 2025 and 2026, while the 10-year, rejected at the start, was positive
 in the holdout. The desk's cost is decisive at this edge. One tick turns every variant in Table 1
 negative on the holdout. Even at the desk cost, a gross edge of about 0.1 bp leaves about 0.05.
-A once-a-day half-hour trade is also too slow for a book that needs about USD 3k a day: the best
+A once-a-day half-hour trade is also too slow for a book targeting USD 5k a day (revised on 7
+December 2026 from the earlier USD 3k a day target): the best
 development rule made about USD 200 a day. What the sample does leave is a microstructure
 question. Most of the 2010–2022 Ultra bond net sat in the last five minutes before settlement.
 That question belongs to the order-flow study.

@@ -18,10 +18,10 @@ translated from. This script:
 
 from __future__ import annotations
 
+import hashlib
 import html
 import re
 import shutil
-import subprocess
 import sys
 from pathlib import Path
 
@@ -41,8 +41,8 @@ FRONT = re.compile(r"\A---\n.*?\n---\n", re.DOTALL)
 
 def blob_sha(path: Path) -> str:
     """The git blob hash of a file (what ``source_sha`` records)."""
-    return subprocess.run(["git", "hash-object", str(path)], capture_output=True, text=True,
-                          check=True).stdout.strip()  # fmt: skip
+    data = path.read_bytes()
+    return hashlib.sha1(f"blob {len(data)}\0".encode() + data).hexdigest()
 
 
 def split_front(text: str) -> tuple[str, str]:
@@ -96,20 +96,36 @@ GEN_LABELS = {
     "<span>rejected, kept on record</span>": "<span>否决（保留记录）</span>",
     "<span>in study now</span>": "<span>项研究进行中</span>",
     'class="badge researching">in study<': 'class="badge researching">研究中<',
+    'class="badge rejected">closed (rejected)<': 'class="badge rejected">已结题（否决）<',
+    'class="badge watch">in study (watch)<': 'class="badge watch">研究中（观察）<',
+    'class="badge researching">frozen (forward 2027)<': 'class="badge researching">已冻结（2027 前向）<',
     "<span>trials logged, failures included</span>": "<span>次试验已记录（含失败）</span>",
     "<span>sourced ideas in the library</span>": "<span>个有出处的想法</span>",
     'class="badge validated">validated<': 'class="badge validated">已验证<',
     'class="badge watch">watch<': 'class="badge watch">观察<',
     'class="badge rejected">rejected<': 'class="badge rejected">否决<',
     "A (intraday 10 min)": "A（日内 10 分钟）",
+    "A (intraday 15-30 min)": "A（日内 15-30 分钟）",
     "A (intraday 5-30 min)": "A（日内 5-30 分钟）",
     "A (intraday 5-60 min)": "A（日内 5-60 分钟）",
     "A/B (intraday, 30 minutes)": "A/B（日内，30 分钟）",
     "A/B (minutes to hours)": "A/B（几分钟到几小时）",
     "B (intraday hours)": "B（日内数小时）",
+    "B (overnight)": "B（隔夜）",
     "B/C (hours, overnight)": "B/C（数小时，隔夜）",
+    "C (one day)": "C（一天）",
+    "C (one session)": "C（一个交易日）",
     "C (overnight to days)": "C（隔夜到数天）",
     "C (overnight)": "C（隔夜）",
+    "C/D (days)": "C/D（数天）",
+    "C/D (eight sessions)": "C/D（八个交易日）",
+    "C/D (five days)": "C/D（五天）",
+    "D (one to five days)": "D（一到五天）",
+    "D (one week)": "D（一周）",
+    "D/E (weeks)": "D/E（数周）",
+    "E (60 sessions)": "E（60 个交易日）",
+    "E (a week to a month), STIR": "E（一周到一个月），短端利率",
+    "E (one month)": "E（一个月）",
     "E (weeks to months), STIR": "E（数周到数月），短端利率",
     "A (intraday)": "A（日内）",
     "(leaders ES, NQ, CL, GC, 6E, 6J)": "（领先品种 ES、NQ、CL、GC、6E、6J）",
@@ -161,9 +177,9 @@ def localise_generated() -> None:
         for sid, (title_en, summary_en) in reg.items():
             if sid in zh:
                 title_zh, summary_zh = zh[sid]
-                text = text.replace(f">{title_en}<", f">{title_zh}<")
+                text = text.replace(f">{html.escape(title_en)}<", f">{html.escape(title_zh)}<")
                 text = text.replace(f"[{title_en}]", f"[{title_zh}]")
-                text = text.replace(summary_en.replace("'", "&#x27;"), summary_zh)
+                text = text.replace(html.escape(summary_en), html.escape(summary_zh))
                 text = text.replace(summary_en, summary_zh)
         for en, cn in in_study_text():
             text = text.replace(f">{html.escape(en)}<", f">{html.escape(cn)}<")
@@ -211,10 +227,10 @@ def write_config() -> None:
             in_nav = False
         if in_nav:
             # quoted labels may contain a colon ("... 15:00 ..."); unquoted ones may not
-            m = re.match(r'^(\s*- )(?:"([^"]+)"|([^":]+?)):(.*)$', line)
-            label = m and (m.group(2) or m.group(3) or "").strip()
+            m = re.match(r"""^(\s*- )(?:"([^"]+)"|'([^']+)'|([^"':]+?)):(.*)$""", line)
+            label = m and (m.group(2) or m.group(3) or m.group(4) or "").strip()
             if m and label in labels:
-                out_lines.append(f'{m.group(1)}"{labels[label]}":{m.group(4)}')
+                out_lines.append(f'{m.group(1)}"{labels[label]}":{m.group(5)}')
                 continue
         out_lines.append(line)
     CFG.parent.mkdir(parents=True, exist_ok=True)
