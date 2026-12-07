@@ -75,11 +75,7 @@ DURATION: Final[dict[str, float]] = {"ZT": 1.9, "ZF": 4.4, "ZN": 6.3, "ZB": 15.0
 WINDOWS_A: Final = ("1m", "5m", "15m", "60m", "s0820", "sprev15")
 WINDOWS_B: Final = ("5m", "15m", "60m", "s0820")
 LAG_MIN: Final[dict[str, int]] = {"1m": 1, "5m": 5, "15m": 15, "60m": 60}
-NEIGHBOURS: Final[dict[str, tuple[str, str]]] = {
-    "ZN": ("ZF", "ZB"),
-    "ZF": ("ZT", "ZN"),
-    "ZB": ("ZF", "ZN"),
-}
+RESID_ROOTS: Final = ("ZN", "ZF", "ZB")  # residual of ZN on ZF and ZB, in every build
 EVENTS: Final = ("bls", "auction", "fomc", "fedop")
 CAP: Final = 480
 
@@ -104,15 +100,14 @@ SEEN_NOTE: Final = (
 # ---------------------------------------------------------------------------------------------
 
 
-def resid_names(own: str) -> tuple[str, str]:
-    """Names of the two curve-residual inputs (``resid_zn_*`` for the primary build)."""
-    o = own.lower()
-    return f"resid_{o}_15m", f"resid_{o}_60m"
+def resid_names() -> tuple[str, str]:
+    """Names of the two curve-residual inputs (always the ZN residual, replication included)."""
+    return "resid_zn_15m", "resid_zn_60m"
 
 
-def input_names(own: str = OWN) -> list[str]:
+def input_names() -> list[str]:
     """Canonical input order (blocks A-E, as the brief lists them)."""
-    a = [f"ret_{r}_{w}" for r in RATES for w in WINDOWS_A] + list(resid_names(own))
+    a = [f"ret_{r}_{w}" for r in RATES for w in WINDOWS_A] + list(resid_names())
     b = [f"ret_{r}_{w}" for r in CROSS for w in WINDOWS_B]
     c = ["rv30_rel", "vol30_rel", "pos_on_range", "pos_day_range", "on_range_bp"]
     d = ["min_since_0820"]
@@ -139,6 +134,7 @@ class Panel:
     low: FloatArray  # (S, NCOL) raw, NaN where no bar
     volume: FloatArray  # (S, NCOL) 0 where no bar
     has_bar: BoolArray  # (S, NCOL)
+    non_weekday: tuple[date, ...] = ()  # session rows dated Saturday or Sunday, dropped
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)
@@ -160,8 +156,14 @@ def ffill_rows(a: FloatArray) -> FloatArray:
 def panel_from_minutes(minutes: pd.DataFrame, root: str) -> Panel:
     """Dense panel from ``ustalpha.ta.bars.minute_bars`` output (one contract per session).
 
-    Bars closing after 15:00 New York or before 18:00 of the previous evening are ignored.
+    Bars closing after 15:00 New York or before 18:00 of the previous evening are ignored. Session
+    rows dated on a weekend are dropped (reconciliation R2): "the previous session" always means
+    the previous weekday session.
     """
+    sd = minutes["session_date"].to_numpy(dtype=object)
+    weekday = np.array([d.weekday() < 5 for d in sd], dtype=bool)
+    non_weekday = tuple(sorted({date.fromisoformat(str(d)) for d in sd[~weekday]}))
+    minutes = minutes.loc[weekday]
     codes, uniques = pd.factorize(minutes["session_date"].to_numpy(dtype=object), sort=True)
     sessions = tuple(date.fromisoformat(str(d)) for d in uniques)
     n_s = len(sessions)
@@ -192,6 +194,7 @@ def panel_from_minutes(minutes: pd.DataFrame, root: str) -> Panel:
         low=low,
         volume=vol,
         has_bar=has,
+        non_weekday=non_weekday,
     )
 
 
@@ -225,9 +228,12 @@ def _offset(hhmm: str) -> int:
     return int(hh) * 60 + int(mm) + 360
 
 
-def _ampm_offset(s: str) -> int:
-    t = datetime.strptime(s.strip(), "%I:%M %p").time()
-    return t.hour * 60 + t.minute + 360
+def _ampm_offset(text: str) -> int:
+    """Offset of a time written as ``01:00 PM`` (12-hour clock, New York)."""
+    hhmm, ampm = text.strip().split()
+    hh, mm = (int(v) for v in hhmm.split(":"))
+    hh = hh % 12 + (12 if ampm.upper() == "PM" else 0)
+    return _offset(f"{hh:02d}:{mm:02d}")
 
 
 def calendars_from_frames(
@@ -245,7 +251,11 @@ def calendars_from_frames(
 
     ev: dict[str, dict[date, tuple[int, ...]]] = {}
     ev["bls"] = collect(list(bls["date"]), [_offset(x) for x in bls["time_et"]])
-    cpn = auctions.loc[auctions["floating_rate"].astype(str).str.strip() != "Yes"]
+    # Reconciliation R4 (lead's decision, step 2): each event's actual scheduled time from the
+    # calendar; coupon auctions = Note/Bond rows that are not floating-rate notes (TIPS kept).
+    cpn = auctions.loc[
+        auctions["security_type"].isin(["Note", "Bond"]) & (auctions["floating_rate"] != "Yes")
+    ]
     ev["auction"] = collect(
         list(cpn["auction_date"]), [_ampm_offset(x) for x in cpn["closing_time_comp"]]
     )
@@ -399,8 +409,9 @@ def _clip01(x: FloatArray) -> FloatArray:
 
 
 def _range_pos(price: FloatArray, lo: FloatArray, hi: FloatArray) -> FloatArray:
+    # Reconciliation R7: a zero-width range has no position (missing, then the in-session fill).
     with np.errstate(divide="ignore", invalid="ignore"):
-        pos = np.where(hi > lo, (price - lo) / (hi - lo), 0.5)
+        pos = np.where(hi > lo, (price - lo) / (hi - lo), np.nan)
     return _clip01(np.where(np.isfinite(price) & np.isfinite(lo) & np.isfinite(hi), pos, np.nan))
 
 
@@ -420,14 +431,16 @@ def _event_inputs(
                 continue
             all_ev.extend(offs)
             ev = np.asarray(offs, dtype=float)[:, None]
-            to = np.where(ev > g, ev - g, np.inf).min(axis=0)
+            # Reconciliation R3: an event at t itself is 0 minutes away both ways.
+            to = np.where(ev >= g, ev - g, np.inf).min(axis=0)
             since = np.where(ev <= g, g - ev, np.inf).min(axis=0)
             out[f"to_{e}"][i] = np.minimum(to, CAP)
             out[f"since_{e}"][i] = np.minimum(since, CAP)
         if all_ev:
             ev = np.asarray(all_ev, dtype=float)[:, None]
             for h in horizons:
-                flag[h][i] = ((ev > g) & (ev <= g + 1 + h)).any(axis=0).astype(float)
+                # Reconciliation R5: README "inside the next h minutes" = (t, t + h].
+                flag[h][i] = ((ev > g) & (ev <= g + h)).any(axis=0).astype(float)
     return out, flag
 
 
@@ -483,14 +496,15 @@ def build_base(  # noqa: PLR0915
         q = panels[r]
         pos = kidx if r == own else _align(q, dates)
         inputs |= {n: _take(v, pos) for n, v in price_inputs(q, windows).items()}
-    # Curve residuals: betas from the previous sessions' grid.
-    n1, n2 = NEIGHBOURS[own]
+    # Curve residual of ZN on ZF and ZB, betas over the previous kept sessions' grid. The ZF/ZB
+    # replication keeps this ZN residual (reconciliation step 2: the pipeline is frozen).
+    r0, n1, n2 = RESID_ROOTS
     beta = _rolling_betas(
-        inputs[f"ret_{own}_5m"], inputs[f"ret_{n1}_5m"], inputs[f"ret_{n2}_5m"], beta_sessions
+        inputs[f"ret_{r0}_5m"], inputs[f"ret_{n1}_5m"], inputs[f"ret_{n2}_5m"], beta_sessions
     )
-    for w, name in zip(("15m", "60m"), resid_names(own), strict=True):
+    for w, name in zip(("15m", "60m"), resid_names(), strict=True):
         inputs[name] = (
-            inputs[f"ret_{own}_{w}"]
+            inputs[f"ret_{r0}_{w}"]
             - beta[:, [0]] * inputs[f"ret_{n1}_{w}"]
             - beta[:, [1]] * inputs[f"ret_{n2}_{w}"]
         )
@@ -537,8 +551,12 @@ def build_base(  # noqa: PLR0915
     for n, v in per_session.items():
         inputs[n] = np.broadcast_to(v[:, None], (k, NGRID)).copy()
     # Block E and targets.
-    s5 = np.sign(np.where(np.isfinite(inputs[f"ret_{own}_5m"]), inputs[f"ret_{own}_5m"], 0.0))
-    inputs["sum_ret5_session"] = np.cumsum(s5, axis=1)
+    # Reconciliation R1: the sum of the session's 5-minute returns (yield bp) over the intervals
+    # ending 08:25, 08:30, ..., t (it starts at 08:20).
+    ends = np.arange(OFF_0820 + 5, GRID[-1] + 1, 5, dtype=np.int64)
+    r5 = _ret(close[:, ends], close[:, ends - 5], own)
+    cum = np.where(np.isfinite(r5).cumsum(axis=1) > 0, np.nancumsum(r5, axis=1), np.nan)
+    inputs["sum_ret5_session"] = cum[:, 1:]
     target: dict[int, FloatArray] = {}
     late: dict[int, FloatArray] = {}
     prev: dict[int, FloatArray] = {}
@@ -553,7 +571,8 @@ def build_base(  # noqa: PLR0915
     return Base(
         own=own,
         dates=dates,
-        reasons=dict(zip(p.sessions, reason.tolist(), strict=True)),
+        reasons=dict(zip(p.sessions, reason.tolist(), strict=True))
+        | dict.fromkeys(p.non_weekday, "non_weekday"),
         inputs=inputs,
         target=target,
         target_late=late,
@@ -583,7 +602,7 @@ class Matrix:
 
 def matrix_for(base: Base, h: int) -> Matrix:
     """Assemble the canonical input matrix for horizon h."""
-    names = input_names(base.own)
+    names = input_names()
     cols: list[FloatArray] = []
     filled: list[FloatArray] = []
     for n in names:
@@ -712,8 +731,8 @@ def block_f_inputs(  # noqa: PLR0915
       file is stamped about noon of the next day, so this is usually the session before T).
       Each series takes its own ATM IV (``atm_iv_ann``); a series without one takes the median of
       that date's ATM IVs.
-    - ``f_gamma_oi`` = sum over options of sign x OI x Black-76 gamma(F_T, K, IV, time from c to
-      expiry), sign +1 for calls and -1 for puts (contracts of futures delta per point).
+    - ``f_gamma_oi`` = sum over options of OI x Black-76 gamma(F_T, K, IV, time from c to
+      expiry), unsigned (reconciliation F1; contracts of futures delta per point).
     Returns the two (K,) arrays and how stale the dates were.
     """
     sess_ord = np.array(sorted(d.toordinal() for d in all_sessions), dtype=np.int64)
@@ -768,7 +787,7 @@ def block_f_inputs(  # noqa: PLR0915
         sig = np.where(np.isfinite(sig), sig, float(ivd["atm_iv_ann"].median()))
         tau = (r["expiry_at"] - c).dt.total_seconds().to_numpy(dtype=float) / (365.25 * 86400)
         g = black76_gamma(np.full(len(k), fut), k, sig, tau)
-        gx[i] = float((sign * q * g).sum())
+        gx[i] = float((q * g).sum())
     lag_oi = np.asarray(oi_lag)
     lag_iv = np.asarray(iv_lag)
     info: dict[str, Any] = {
@@ -957,6 +976,20 @@ def spearman(f: FloatArray, y: FloatArray) -> float:
     return float(a @ b) / den if den > 0 else math.nan
 
 
+def block_picks(n_s: int, draws: int = DRAWS, block: int = BLOCK, seed: int = SEED) -> IntArray:
+    """Session indices of every draw: non-circular overlapping moving blocks.
+
+    Each draw takes ceil(S / w) block starts uniformly from 0..S-w (w = min(S, block)), the w
+    consecutive sessions from each start, and keeps the first S (reconciliation step 2: the
+    Codex scheme; all starts are drawn in one call, as in the Codex build).
+    """
+    w = min(n_s, block)
+    rng = np.random.default_rng(seed)
+    st = rng.integers(0, n_s - w + 1, size=(draws, math.ceil(n_s / w)))
+    picks = (st[:, :, None] + np.arange(w)).reshape(draws, -1)[:, :n_s]
+    return np.asarray(picks, dtype=np.int64)
+
+
 def ic_bootstrap(
     f: FloatArray,
     y: FloatArray,
@@ -966,23 +999,20 @@ def ic_bootstrap(
     block: int = BLOCK,
     seed: int = SEED,
 ) -> dict[str, float]:
-    """Spearman IC with a circular moving-block bootstrap of sessions (blocks of ``block``).
+    """Spearman IC with a non-circular moving-block bootstrap of sessions (``block_picks``).
 
-    Rows must be sorted by session. Each draw picks ceil(S / block) block starts uniformly, takes
-    ``block`` consecutive sessions from each (wrapping), keeps the first S sessions and recomputes
-    the Spearman IC (ranks recomputed in the draw).
+    Rows must be sorted by session. Each draw repeats the rows of the picked sessions and
+    recomputes the Spearman IC (ranks recomputed in the draw, average ranks for ties).
     """
     ok = np.isfinite(f) & np.isfinite(y)
     f, y, sess = f[ok], y[ok], sess[ok]
     ic = spearman(f, y)
     uniq, start, count = np.unique(sess, return_index=True, return_counts=True)
     n_s = len(uniq)
-    rng = np.random.default_rng(seed)
-    nb = math.ceil(n_s / block)
+    picks = block_picks(n_s, draws, block, seed)
     vals = np.empty(draws)
     for b in range(draws):
-        st = rng.integers(0, n_s, nb)
-        pick = ((st[:, None] + np.arange(block)[None, :]) % n_s).reshape(-1)[:n_s]
+        pick = picks[b]
         cnt = count[pick]
         first = start[pick]
         tot = int(cnt.sum())
@@ -1009,12 +1039,10 @@ def ic_diff_bootstrap(
     diff = spearman(f1, y) - spearman(f0, y)
     uniq, start, count = np.unique(sess, return_index=True, return_counts=True)
     n_s = len(uniq)
-    rng = np.random.default_rng(seed)
-    nb = math.ceil(n_s / block)
+    picks = block_picks(n_s, draws, block, seed)
     vals = np.empty(draws)
     for b in range(draws):
-        st = rng.integers(0, n_s, nb)
-        pick = ((st[:, None] + np.arange(block)[None, :]) % n_s).reshape(-1)[:n_s]
+        pick = picks[b]
         cnt = count[pick]
         shift = np.repeat(start[pick] - np.concatenate([[0], np.cumsum(cnt)[:-1]]), cnt)
         rows = np.arange(int(cnt.sum())) + shift
@@ -1029,7 +1057,8 @@ def run_trades(
     """Trade sign(f) for h minutes where |f| >= thr, at most one open position.
 
     A decision at offset g fills at g + 1 and exits at g + 1 + h; a decision while a position is
-    open (g < exit offset of the open trade) is skipped. Rows must be sorted by session and time.
+    open (g < exit offset of the open trade) is skipped, and so is a decision whose exit falls
+    after the 14:55 flat time (the 14:25 decision at h = 30). Rows sorted by session and time.
     """
     rows: list[tuple[int, int, int, float]] = []
     cur = -1
@@ -1039,7 +1068,7 @@ def run_trades(
         if s != cur:
             cur, busy_until = s, -1
         g = int(offset[i])
-        if g < busy_until:
+        if g < busy_until or g + 1 + h > OFF_1455:
             continue
         fi, ti = f[i], thr[i]
         if not (np.isfinite(fi) and np.isfinite(ti) and np.isfinite(y[i])) or fi == 0:
@@ -1169,13 +1198,30 @@ def decile_table(f: FloatArray, y: FloatArray) -> list[dict[str, float]]:
     ]
 
 
-def matrix_hash(z: npt.NDArray[np.float32]) -> dict[str, str]:
-    """SHA-256 of the standardised matrix: float32 bytes, and float64 rounded to 5 decimals."""
+def decision_utc_ns(m: Matrix, idx: IntArray) -> npt.NDArray[np.int64]:
+    """UTC nanoseconds of the decision time t of each row (offset minutes from 18:00 NY)."""
+    d = pd.to_datetime([m.dates[s] for s in m.sess[idx]])
+    local = d - pd.Timedelta(hours=6) + pd.to_timedelta(m.offset[idx], unit="min")
+    utc = pd.DatetimeIndex(local).tz_localize(tabars.NY).tz_convert("UTC").as_unit("ns")
+    return np.asarray(utc.asi8, dtype="<i8")
+
+
+def matrix_hash(z: npt.NDArray[np.float32], utc_ns: npt.NDArray[np.int64]) -> dict[str, str]:
+    """SHA-256 of a predicted year's standardised matrix, in the Codex build's format.
+
+    ``float32_sha256``: little-endian float32, row-major, negative zero made positive;
+    ``round6_sha256``: the same values as little-endian float64 rounded to 6 decimals;
+    ``utc_ns_sha256``: little-endian int64 UTC nanoseconds of the rows' decision times. Columns
+    in ``input_names`` order, rows by session then time (UTC order).
+    """
+    x = np.array(z, dtype="<f4", order="C", copy=True)
+    x[x == 0.0] = 0.0
+    r = np.round(x.astype("<f8"), decimals=6)
+    r[r == 0.0] = 0.0
     return {
-        "float32": hashlib.sha256(np.ascontiguousarray(z, dtype=np.float32).tobytes()).hexdigest(),
-        "round5": hashlib.sha256(
-            np.ascontiguousarray(np.round(z.astype(np.float64), 5) + 0.0).tobytes()
-        ).hexdigest(),
+        "float32_sha256": hashlib.sha256(x.tobytes()).hexdigest(),
+        "round6_sha256": hashlib.sha256(r.tobytes()).hexdigest(),
+        "utc_ns_sha256": hashlib.sha256(np.ascontiguousarray(utc_ns, dtype="<i8")).hexdigest(),
     }
 
 
@@ -1322,16 +1368,103 @@ def grid_counts(base: Base) -> pd.DataFrame:
     df = pd.DataFrame({"date": list(base.reasons), "reason": list(base.reasons.values())})
     df = df.assign(year=[d.year for d in df["date"]])
     t = df.pivot_table(index="year", columns="reason", values="date", aggfunc="count", fill_value=0)
-    for c in ("roll", "half_day", "coverage", "kept"):
+    reasons = ("non_weekday", "roll", "half_day", "coverage")
+    for c in (*reasons, "kept"):
         if c not in t.columns:
             t[c] = 0
-    t = t.loc[:, ["roll", "half_day", "coverage", "kept"]]
+    t = t.loc[:, [*reasons, "kept"]]
     t.insert(0, "sessions_total", t.sum(axis=1))
-    t = t.rename(columns={c: f"dropped_{c}" for c in ("roll", "half_day", "coverage")})
+    t = t.rename(columns={c: f"dropped_{c}" for c in reasons})
     t = t.rename(columns={"kept": "sessions_kept"})
     t["decisions"] = t["sessions_kept"] * NGRID
     t.insert(0, "root", base.own)
     return t.reset_index()
+
+
+CODEX_DIR: Final = OUT.parent / "codex"
+
+
+def compare_with_codex(codex_dir: Path = CODEX_DIR) -> tuple[pd.DataFrame, pd.DataFrame] | None:
+    """Per-input and per-year comparison with the Codex build's summaries (if present).
+
+    Per input (both horizons, every year): max over years of |sd diff| / Codex sd, max |mean
+    diff| / Codex sd, and the range of the difference in non-missing counts. Grid: sessions kept
+    per root and year. Writes ``codex_comparison.csv``; returns (inputs, grid) or None.
+    """
+    p_ms, p_gc = codex_dir / "matrix_summary.csv", codex_dir / "grid_counts.csv"
+    if not (p_ms.exists() and p_gc.exists()):
+        return None
+    key = ["horizon", "input", "year"]
+    mine = pd.read_csv(OUT / "matrix_summary.csv")
+    cx = pd.read_csv(p_ms).replace(
+        {"input": {"zn_call_minus_put_oi_near": "f_oi_cp_atm1", "zn_oi_gamma_near": "f_gamma_oi"}}
+    )
+    m = mine.merge(cx, on=key, suffixes=("_claude", "_codex"), how="inner")
+    sd_c = m["sd_codex"].abs()
+    m = m.assign(
+        sd_rel=(m["sd_claude"] - m["sd_codex"]).abs() / sd_c,
+        mean_rel=(m["mean_claude"] - m["mean_codex"]).abs() / sd_c,
+        n_diff=m["n_claude"] - m["n_codex"],
+    )
+    out = (
+        m.groupby("input", sort=False)
+        .agg(
+            sd_rel_max=("sd_rel", "max"),
+            mean_rel_max=("mean_rel", "max"),
+            n_diff_min=("n_diff", "min"),
+            n_diff_max=("n_diff", "max"),
+        )
+        .reset_index()
+    )
+    only = sorted(set(mine["input"]) ^ set(cx["input"]))
+    out = pd.concat(
+        [out, pd.DataFrame({"input": only, "note": "in one build only"})], ignore_index=True
+    )
+    out.to_csv(OUT / "codex_comparison.csv", index=False, float_format="%.6g")
+    gm = pd.read_csv(OUT / "grid_counts.csv")[["root", "year", "sessions_kept"]]
+    gx = pd.read_csv(p_gc)
+    gx = gx.loc[gx["horizon"] == gx["horizon"].min(), ["root", "year", "sessions_kept"]]
+    grid = gm.merge(gx, on=["root", "year"], suffixes=("_claude", "_codex"), how="outer")
+    return out, grid
+
+
+def codex_report(cmp: tuple[pd.DataFrame, pd.DataFrame] | None) -> list[str]:
+    """REPORT.md section: agreed readings and the per-input comparison after the change."""
+    lines = ["", "## Reconciliation with Codex", "", RECONCILIATION]
+    if cmp is None:
+        return [*lines, "Codex summaries not found; no comparison.", ""]
+    inp, grid = cmp
+    both = inp.loc[inp["sd_rel_max"].notna()]
+    big = both.loc[(both["sd_rel_max"] > 0.01) | (both["mean_rel_max"] > 0.01)]
+    big = big.sort_values("sd_rel_max", ascending=False)
+    gd = grid.loc[grid["sessions_kept_claude"] != grid["sessions_kept_codex"]]
+    lines += [
+        "### Comparison after the change (raw inputs, `codex_comparison.csv`)",
+        "",
+        "Against the Codex summaries present when this report was written (Codex's step-1 build "
+        "until Codex reruns with step 2): inputs still listed are those where Codex has not yet "
+        "adopted a reading (R6, R8, F2, F4, F5, and the R4 actual clocks).",
+        "",
+        f"Sessions kept per root and year: {len(grid) - len(gd)} of {len(grid)} root-years "
+        "identical" + ("." if gd.empty else f"; differ: {gd.to_dict('records')}."),
+        "",
+        f"Of {len(both)} common inputs, {len(big)} differ by more than 1% of Codex's sd in sd or "
+        "mean in some year (both horizons, 2010-2018); "
+        f"{int(((both['n_diff_min'] == 0) & (both['n_diff_max'] == 0)).sum())} have identical "
+        "non-missing counts in every year.",
+        "",
+        "| input | max sd diff / sd | max mean diff / sd | n diff (min, max) |",
+        "|---|---|---|---|",
+    ]
+    lines += [
+        f"| `{r['input']}` | {_fmt(float(r['sd_rel_max']), 4)} | "
+        f"{_fmt(float(r['mean_rel_max']), 4)} | {int(r['n_diff_min'])}, {int(r['n_diff_max'])} |"
+        for r in big.to_dict("records")
+    ]
+    only = inp.loc[inp["sd_rel_max"].isna(), "input"].tolist()
+    if only:
+        lines += ["", "In one build only: " + ", ".join(f"`{x}`" for x in only) + "."]
+    return [*lines, ""]
 
 
 def _clean(x: Any) -> Any:
@@ -1369,7 +1502,7 @@ def permutation_importance(
     return out
 
 
-def main(workers: int) -> None:  # noqa: PLR0915
+def main(workers: int, codex_dir: Path = CODEX_DIR) -> None:  # noqa: PLR0915
     """Build the matrices, run every walk-forward fit, choose, and write the outputs."""
     t0 = datetime.now(UTC)
     costs = desk_cost.parse((DATA_DIR / "desk_cost.toml").read_text())
@@ -1439,6 +1572,7 @@ def main(workers: int) -> None:  # noqa: PLR0915
         "choice": {},
         "chosen": {},
         "ic_diag_year_demeaned": {},
+        "feature_order": input_names(),
         "matrix_hash": {},
         "replication": {},
     }
@@ -1501,7 +1635,9 @@ def main(workers: int) -> None:  # noqa: PLR0915
                 tr["chosen"] = True
         # Matrix hashes (standardised, per predicted year; the standardiser is model-free).
         results["matrix_hash"][str(h)] = {
-            str(ft.year): matrix_hash(ft.std.transform(m.x[ft.test_idx]))
+            str(ft.year): matrix_hash(
+                ft.std.transform(m.x[ft.test_idx]), decision_utc_ns(m, ft.test_idx)
+            )
             for ft in fits[key, best.label]
         }
         f, thr = fc[key, best.label]
@@ -1612,7 +1748,7 @@ def main(workers: int) -> None:  # noqa: PLR0915
     results["elapsed_s"] = (datetime.now(UTC) - t0).seconds
     (OUT / "results.json").write_text(json.dumps(_clean(results), indent=1) + "\n")
     (OUT / "trials.jsonl").write_text("".join(json.dumps(_clean(t)) + "\n" for t in trials))
-    write_report()
+    write_report(codex_dir)
     print(f"done ({results['elapsed_s']}s)", flush=True)
 
 
@@ -1626,9 +1762,12 @@ Choices the README and brief leave open, fixed before the tuning result was read
 1. **Clock.** Bars are placed at their close; offsets count minutes from 18:00 New York of the
    previous calendar day. Prices are forward-filled inside a session and contract only.
 2. **Fill and exit.** Fill at the close of the minute ending t+1, exit at the close of the minute
-   ending t+1+h (README section 1). The 14:25 decision at h = 30 therefore exits at 14:56, one
-   minute after the "flat by 14:55" in the README; the literal target definition is kept.
-3. **Dropped sessions** (in this order): `roll` = ZN front differs from the previous session's;
+   ending t+1+h (README section 1). The 14:25 decision at h = 30 would exit at 14:56, after the
+   registered 14:55 flat time: it stays on the forecast grid (IC, hashes) but is never traded
+   (reconciliation step 2).
+3. **Dropped sessions** (in this order): `non_weekday` = a session row dated Saturday or Sunday
+   (one in the extract; removed before anything else, so it is never a "previous session");
+   `roll` = ZN front differs from the previous session's;
    `half_day` = no ZN bar closing in [14:55, 15:00]; `coverage` = fewer than 360 of the 400
    minutes closing in (08:20, 15:00] have a bar. Counts in `grid_counts.csv`.
 4. **Other roots** are read on their own front contract (by volume) for the same session date; a
@@ -1641,20 +1780,24 @@ Choices the README and brief leave open, fixed before the tuning result was read
    minutes ending t; vol30 = ZN volume over the same minutes; each divided by its median at the
    same grid time over the previous 20 kept sessions (missing for the first 20).
 7. **Ranges:** overnight = bar highs and lows closing in (18:00, 08:20]; the day's range = bars
-   closing in (08:20, t]. Both positions are clipped to [0, 1] ("0-1" in the README);
+   closing in (08:20, t]. Both positions are clipped to [0, 1] ("0-1" in the README); a
+   zero-width range gives a missing position;
    `on_range_bp` = (high / low - 1) x 1e4 / 6.3.
-8. **Events:** BLS 08:30 releases (every row of `us_bls_0830.csv`); coupon auctions at their
-   `closing_time_comp` (13:00, a few 11:30), floating-rate notes excluded; FOMC statements with
-   `scheduled = 1` at `statement_et`; Fed Treasury operations at `closeTime`, agency-debt
-   operations excluded. `since_E` counts an event at t itself (0); `to_E` only events after t;
-   `evt_in_h` = any event in (t, t+1+h].
+8. **Events** (each event's actual scheduled time from the calendar files; the README's
+   08:30 / 13:00 / 14:00 are read as labels, reconciliation step 2): BLS releases at `time_et`
+   (08:30, every row of `us_bls_0830.csv`); coupon auctions = `security_type` Note or Bond, not
+   floating-rate (TIPS kept), at `closing_time_comp` (13:00, some 11:30); FOMC statements with
+   `scheduled = 1` at `statement_et` (14:00 from 2013, 14:15 and 12:30 before); Fed Treasury
+   operations at their `closeTime`, agency-debt operations excluded. An event at t is 0 minutes
+   away in both `since_E` and `to_E`;
+   `evt_in_h` = any event in (t, t+h] ("next h minutes"; the brief's t+1+h gives the same flags
+   because every event time is on the 5-minute grid).
 9. **days_to_me** = ZN sessions after today in the same calendar month; **refund_wk** = the
    ISO week (Mon-Fri) of a February, May, August or November original 10-year note auction.
 10. **prev_target_h** = the target of the latest grid decision t' with t'+1+h <= t (t' = t-20 at
-    h = 15, t-35 at h = 30), same session. **sum_ret5_session** = the running sum over the
-    session's grid times up to t of sign(`ret_ZN_5m`) (the count of up minus down 5-minute
-    intervals since 08:25); read "signed" as the sign. This is the reading most likely to differ
-    from the other build.
+    h = 15, t-35 at h = 30), same session. **sum_ret5_session** = the running sum of the
+    5-minute ZN yield-bp returns over consecutive intervals from 08:20 to t (08:20-08:25 is the
+    first), each with its sign ("signed" returns); missing until one interval has a price.
 11. **Standardisation:** 1st/99th percentiles by numpy's linear interpolation on training rows,
     then mean and population sd of the clipped training values; an input with zero training sd
     is set to 0. Missing after the in-session forward fill becomes 0.
@@ -1663,18 +1806,25 @@ Choices the README and brief leave open, fixed before the tuning result was read
     error, other settings at sklearn defaults, random_state 20261207).
 13. **Choice:** per horizon, the spec with the highest pooled 2016-2018 IC (README: "one model
     per horizon").
-14. **IC bootstrap:** circular moving blocks of 5 consecutive kept sessions, ceil(S/5) blocks per
-    draw truncated to S sessions, 2000 draws, seed 20261207 (same draws for every spec); ranks are
-    recomputed in each draw; t = IC / bootstrap sd.
+14. **IC bootstrap:** non-circular overlapping moving blocks of 5 consecutive scored sessions:
+    ceil(S/5) starts per draw, uniform on 0..S-5, all 2000 x ceil(S/5) starts drawn in one call
+    with seed 20261207 (the Codex scheme, reconciliation step 2), truncated to S sessions; the
+    same draws for every spec; ranks recomputed in each draw (average ranks for ties); t = IC /
+    bootstrap sd (ddof 1).
 15. **Trade rule:** a decision at t is skipped while a position is open (t < its exit minute
-    t'+1+h); the threshold is the 90th percentile of |fitted| on the training rows of the fit that
-    made the forecast. Net = gross - one round trip (two orders at USD 3k DV01).
-16. **Matrix hash:** SHA-256 of the standardised rows of each predicted year (columns in the
-    order of `input_names`, rows by session then time), as float32 bytes and as float64 rounded to
-    5 decimals.
-17. **Replication (ZF, ZB):** the same code with the traded root replaced: target, block C, block
-    E, dropped sessions and the residual use the replicated root (residual on ZT and ZN for ZF, on
-    ZF and ZN for ZB); blocks A, B and D unchanged; model and hyperparameter frozen from ZN.
+    t'+1+h) and when its exit t+1+h is after 14:55; the threshold is the 90th percentile of
+    |fitted| on the training rows of the fit that made the forecast. Net = gross - one round trip
+    (two orders at USD 3k DV01).
+16. **Matrix hash** (the Codex format): for each predicted year, the standardised A-E matrix of
+    every grid row of the year (columns in `input_names` order, identical to Codex's
+    `feature_order`; rows by session then time) as little-endian float32 row-major with
+    negative zero made positive (`float32_sha256`), the same values as float64 rounded to 6
+    decimals (`round6_sha256`), and the rows' decision times as int64 UTC nanoseconds
+    (`utc_ns_sha256`).
+17. **Replication (ZF, ZB):** the frozen pipeline with the traded root replaced: target, cost,
+    dropped sessions, block C and block E use the replicated root; blocks A, B and D and the ZN
+    curve residual (`resid_zn_*`, reconciliation step 2) are unchanged; model and hyperparameter
+    frozen from ZN.
 
 Block F (secondary; added 2026-12-07 when option data arrived in the extract, after the A-E
 result had been read; it changes no choice):
@@ -1694,64 +1844,159 @@ result had been read; it changes no choice):
     (`future_settle_px` of the OI rows).
 20. **`f_oi_cp_atm1`** = call OI less put OI over strikes with |K - F_T| <= 1 point (contracts,
     every expiry together, not scaled by total OI).
-21. **`f_gamma_oi`** = sum over the same options of (+1 call, -1 put) x OI x Black-76 gamma per
-    point of the futures, with F_T, the strike, that series' ATM IV (`atm_iv_ann`; the date's
-    median ATM IV when the series has none) and the time from 08:20 on S to `expiry_at` (zero
-    rate). It is the calls-less-puts ("dealers long calls, short puts") sign convention; an
-    unsigned total would be the other reading. The two inputs are both computed from the same
-    near-the-money OI, so they are close to collinear (Spearman about 0.95 over sessions).
+21. **`f_gamma_oi`** = sum over the same options of OI x Black-76 gamma per point of the
+    futures (unsigned; reconciliation F1), with F_T, the strike, that series' ATM IV
+    (`atm_iv_ann`; the date's median ATM IV when the series has none) and the time from 08:20 on
+    S to `expiry_at` (zero rate).
+"""
+
+RECONCILIATION: Final = """\
+Codex's independent build (`../codex/`) was read after both round-1 builds were finished, to
+explain each raw input whose per-year sd differed by more than 1%. The rule applied: the reading
+that follows README section 1 and the brief literally; where both are silent, the simpler and
+more causal one (marked "silent"). Step 1 below lists each cause; step 2 records the lead's
+decisions (2026-12-07), which override step 1 where they differ. Readings 2, 3, 7, 8, 10, 14,
+15, 16, 17 and 21 below are the agreed ones; the tuning above was rerun with them (A-E, then F).
+
+### Step 2: the lead's decisions (applied; Codex gets the same list)
+
+- **R4 event clocks: actual scheduled times** (overrides step 1). Each event at its time in the
+  calendar files: FOMC `statement_et` (12:30 and 14:15 included), auctions at
+  `closing_time_comp`; coupon auctions = `security_type` Note or Bond, floating-rate notes
+  excluded, TIPS kept. The README's 13:00 / 14:00 are labels; the calendar is causal. Both
+  sides change (Claude back to its first reading, now with the security-type filter).
+- **F3:** two Block F inputs, as registered; Codex drops its third. **F1** unsigned stays; it was
+  changed after the first F result was seen (Doubts); F is secondary and cannot decide.
+- **R6, R8, F2, F4, F5:** Claude's readings; Codex adopts them.
+- **IC bootstrap:** non-circular overlapping moving blocks of 5 sessions, drawn as in the Codex
+  build (reading 14). Claude changes.
+- **14:25 decision at h = 30:** never traded, because its exit (14:56) is after the registered
+  14:55 flat time; it stays on the forecast grid for the IC and the hashes, as in the Codex build
+  (reading 15). Claude changes.
+- **ZF/ZB replication:** the frozen pipeline keeps the ZN curve residual (`resid_zn_*`); the
+  target and the cost change. Claude changes. Block C (own state), block E and the session
+  screen still use the replicated root in both builds (reading 17); "only the target and cost
+  change" read literally would also keep C and E on ZN, which neither build does: flagged.
+- **Hashes:** per predicted year in the Codex format (reading 16, section "Matrix hashes"), so
+  the builds can be compared bitwise once Codex has adopted R6, R8 and the R4 clocks.
+
+### Step 1: causes and first readings
+
+- **R1** (`sum_ret5_session`). Cause: Claude summed the signs of the 5-minute returns from
+  08:25; Codex summed the returns from 08:20. Agreed: the running sum of 5-minute ZN yield-bp
+  returns, first interval 08:20-08:25 (README: "sum of signed 5m returns"; "signed" = the
+  returns carry their sign). Changes: Claude.
+- **R2** (`days_to_me`, every `sprev15`, `prev` session lookups). Cause: the extract carries one
+  Sunday session row (2018); Claude kept it as a session and dropped it as a half day, so the
+  previous session of the next Monday was the Sunday. Agreed: weekday sessions only; weekend
+  rows are dropped before anything else (`non_weekday` in `grid_counts.csv`) (silent; simpler).
+  Changes: Claude.
+- **R3** (`to_bls`, `to_fedop`, `to_auction`, `to_fomc`). Cause: an event exactly at t: Claude's
+  `to_E` counted only events after t (so `to_bls` was 480 at every 08:30 decision); Codex gives
+  0. Agreed: an event at t is 0 minutes away in both `since_E` and `to_E` (silent; symmetric and
+  causal: the event time is scheduled). Changes: Claude.
+- **R4** (`since_fomc`, `to_fomc`, `since_auction`, `to_auction`, `evt_in_h`). Cause: Claude
+  used each row's actual time (FOMC `statement_et`; auction `closing_time_comp`, FRNs excluded);
+  Codex used the README's registered clocks. Step 1 reading: README literally (13:00 on every
+  auction row, 14:00 FOMC). Superseded by step 2: actual times; both sides change.
+- **R5** (`evt_in_h`). Cause: brief: event in (t, t+1+h]; README: "next h minutes". Agreed: (t,
+  t+h] (the README wins over the brief); no event in the extract is off the 5-minute grid, so
+  both give the same flags here. Changes: Claude.
+- **R6** (`ret_ZT_*`, other `ret_*` by 1-2%, `resid_*`, `sprev15`, targets). Cause: Codex takes
+  exact endpoint closes (a missing bar at t or t-k gives a missing return, then the input is
+  forward-filled on the grid); Claude takes the last close at or before each endpoint within the
+  session. Agreed: last close at or before the endpoint, inside the session and contract (the
+  brief's "forward-fill within the session" applied to prices, the TA-SCAN convention the README
+  cites); a ZT minute with no trade means no price change, not an unknown one. Changes: Codex.
+- **R7** (`on_range_pos`, `day_range_pos`). Cause: zero-width range: Claude 0.5, Codex missing.
+  Agreed: missing (silent; a position in an empty range is undefined). Changes: Claude.
+- **R8** (`rv30_rel`, `vol30_rel`). Cause: Codex requires all 30 one-minute bars; Claude treats
+  a minute with no bar as zero volume and zero return. Agreed: no bar = zero volume and
+  unchanged price (silent; the simpler reading, and the one that matches R6). Changes: Codex.
+- **R9** (sessions kept). Cause: different half-day tests (Claude: no ZN bar closing in [14:55,
+  15:00]; Codex: last daytime close before 15:00 and no day bars). Agreed: either; kept sessions
+  are identical in every root and year once R2 is applied. Changes: neither.
+- **F1** (`f_gamma_oi`). Cause: Claude signed (calls +, puts -); Codex unsigned. Agreed:
+  unsigned sum of OI x gamma (README: "OI-weighted gamma proxy"; a sign convention would have
+  been stated). Changes: Claude.
+- **F2** (`f_gamma_oi`). Cause: Codex uses only the prior session's IV published by 08:20, which
+  is mostly not yet published (the IV file is stamped about noon of the next day), so gamma is
+  often missing; Claude uses the latest IV published by 08:20. Agreed: the latest IV published
+  by 08:20 on S (the coordinator's "previous session's values", respecting `available_at`;
+  missing on most days is not the registered input). Changes: Codex.
+- **F3** (Block F input count). Cause: Codex adds total OI within +/-1 point as a third input.
+  Agreed: two inputs (OI calls less puts; gamma proxy), as registered and as the coordinator
+  specified. Changes: Codex (flagged for the coordinator).
+- **F4** (both F inputs, about 8% of sessions). Cause: Codex reads only options on the previous
+  session's ZN front, so between that contract's last option expiry and the futures roll no
+  option is live and the inputs are missing; Claude then uses the next contract's options
+  (reading 19). Agreed: the traded front's options where any are live, else the next
+  contract's (the coordinator: "the traded ZN front where possible"). Changes: Codex.
+- **F5** (`f_gamma_oi` level; Codex's mean is about half of Claude's). Cause: the Black-76
+  formula is the same, but Codex sums only the options whose own expiry has a timely IV row
+  (the others drop out of the sum) and takes the time to expiry from the IV file as of T;
+  Claude sums every option counted in `f_oi_cp_atm1`, with the date's median ATM IV for a
+  series that has none, and the time from 08:20 on S. Agreed (silent): Claude's, so both F
+  inputs cover the same options and a missing IV row does not shrink the proxy. Changes: Codex.
+- Not inputs, settled in step 2: the bootstrap blocks, the 14:25 decision at h = 30 and the
+  replication residual.
 """
 
 DOUBTS: Final = """\
-- **The choice is close to a coin flip.** At h = 15 the top pooled ICs (M2_iter=300 0.0202,
-  M1_lambda=100 0.0195, M1_lambda=10 0.0193, M2_iter=1000 0.0189) differ by much less than one
-  bootstrap standard error (about 0.006); at h = 30 M2_iter=300 (0.0243) leads M2_iter=1000
-  (0.0221) and M2_iter=100 (0.0199) by under half a standard error. Another build with slightly
-  different readings may pick another spec.
+- **The choice is close to a coin flip.** Across the reconciliation the h = 15 choice went
+  M2_iter=300 (round 1) -> M2_iter=1000 (step 1) -> M2_iter=300 (step 2). At h = 15
+  M2_iter=300 (0.0200) leads M1_lambda=100 (0.0194), M1_lambda=10 (0.0191) and M2_iter=1000
+  (0.0190) by a fraction of
+  one bootstrap standard error (about 0.006); at h = 30 M2_iter=300 (0.0233) leads M2_iter=1000
+  (0.0223) by under a fifth of one. Small reading changes move the choice; the holdout, not
+  this ranking, is the test.
 - **Pooled IC mixes year-level shifts.** The registered statistic ranks all 2016-2018 decisions
   together. With a heavy ridge penalty the forecast's spread inside a year is tiny next to the
   change of the fitted intercept from one yearly fit to the next, so the pooled IC of
-  M1_lambda=1000 and 10000 falls below each of their single-year ICs (the year-demeaned column
-  shows what the ranking inside years gives). Read that way, M1_lambda=1000 (0.0209) would be
-  chosen at h = 15 instead of M2_iter=300 (0.0203); at h = 30 M2_iter=300 stays first. The choice
-  rule follows the README literally; the holdout statistic will pool four yearly fits in the
-  same way.
-- **Money fails as the README expected.** IC is positive (t 3.3 at 15 minutes, 2.7 at 30) but
-  the primary rule's net per trade is +0.20 rt at 15 minutes (daily NW t 0.74, all of it from
-  2016; negative in 2017 and 2018; negative one bar later and without the best 1% of trades) and
-  -0.34 rt at 30 minutes. Gross per trade is about 1 rt: the edge is the size of the cost, not
-  three times it.
-- **What drives the forecast.** Permutation importance is spread thin (no input above 0.003 IC);
-  the top inputs at both horizons are the auction clock (`to_auction`, `since_auction`), which
-  may be a time-of-day effect on auction days rather than information. The model is long 65-69%
-  of the time and its daily P&L correlates 0.17 (15 minutes) and 0.12 (30 minutes) with ZN's
-  own daily return: part of the P&L is a long-duration exposure, not timing.
-- **Replication is mixed:** ZF reproduces (pooled IC 0.024 and 0.033, t near 4), ZB does not
-  (0.006 and 0.004, 2017 negative).
-- **Inputs that carry nothing on this grid:** `to_bls` is always 480 (every BLS release is at
-  08:30, the first decision, and `to_E` counts only events after t) and is zeroed by the
-  standardiser; `since_fomc` and `to_fomc` are 480 on all but about 8 sessions a year.
-- **`sum_ret5_session`** is read as a count of signs; if the other build summed the returns, the
-  matrix hashes will differ on that column only (check the per-year summaries first).
+  M1_lambda=1000 and 10000 falls below each of their single-year ICs. Ranked inside years (the
+  year-demeaned column) M1_lambda=1000 (0.0206) would be chosen at h = 15 instead of
+  M2_iter=300 (0.0200); at h = 30 M2_iter=300 stays first. The README rule is followed.
+- **Money fails as the README expected.** IC is positive (t 3.3 at 15 minutes, 2.6 at 30) but
+  the primary rule nets +0.07 rt per trade at 15 minutes (daily NW t 0.25) and +0.09 rt at 30
+  (t 0.19); gross per trade is about 1.1 rt, so the edge is the size of the cost, not three
+  times it. Entry one bar later turns both negative (-0.33 and -0.22 rt), and without the best 1%
+  of trades both are negative. The secondary rule (|forecast| >= 3 rt) nets +1.68 rt at 15
+  minutes (t 1.24) on only 0.35 trades a day and +0.33 rt (t 0.61) at 30.
+- **What drives the forecast.** Permutation importance is spread thin (no input above 0.004 IC);
+  the auction clock (`to_auction`, `since_auction`) ranks high at both horizons, which may be a
+  time-of-day effect on auction days rather than information. The model is long 67-68% of the
+  time and its daily P&L correlates 0.12-0.14 with ZN's own daily return: part of the P&L is a
+  long-duration exposure, not timing.
+- **Replication is mixed:** ZF reproduces (pooled IC 0.025 and 0.033, t near 4); ZB does not
+  (0.007 and 0.008, t about 1, 2017 negative at both horizons).
+- **Event clocks** follow the calendar's actual times (step 2); before 2013 FOMC statements
+  were at 14:15 or 12:30, so `to_fomc` and `since_fomc` mean slightly different things across
+  years. `to_bls` and `since_bls` are 0 at 08:30 on release days and the cap otherwise;
+  `since_fomc` and `to_fomc` are at the cap on all but about 8 sessions a year.
 - **Target outliers.** The target is not winsorised (the README does not say to); squared-error
-  fits are pulled by release minutes. Worst day for both horizons is 2016-09-02 (payrolls).
+  fits are pulled by release minutes. The worst days are 2016-02-05 (15 minutes) and 2016-09-02
+  (30 minutes), both payroll days.
 - Session selection uses the whole session's bar coverage (to 15:00), as registered: it is a
   sample filter that peeks at whether bars exist later that day, not at their values;
   `days_to_me` counts the month's remaining sessions from the extract's session list (a holiday
   calendar known in advance).
-- Correlation with the live sleeves is not computed: no sleeve P&L is in the extract.
-- **Block F adds nothing to the IC.** With F the pooled IC moves by +0.0009 (t 0.38) at 15
-  minutes and -0.0007 (t -0.18) at 30; only `f_gamma_oi` at 30 minutes ranks high in importance
-  (7th of 72, 0.0019). The 30-minute primary rule does turn from -0.34 to +0.66 rt net per trade
-  (daily NW t 1.37), but with an unchanged IC that is a different draw of which trades cross the
-  threshold, not a better forecast: the same refit at 15 minutes loses money against A-E. Read
-  it as noise unless the holdout says otherwise (and F never decides).
-- **Block F** was added after the A-E result was read (the option data arrived later), so its
-  readings 18-21 were fixed with the A-E numbers known, though before any F number was seen.
-  The raw OI levels drift with the market's size over 2010-2018 (the training-window
-  standardisation does not remove that). The extract's `oi_expiries.parquet` holds contract rows
-  dated after 2018 (listings to 2026); it was not read beyond its first rows and nothing here
-  uses it.
+- Correlation with the live sleeves is not computed: no sleeve P&L in the extract.
+- **Block F adds nothing to the forecast.** With F the pooled IC moves by +0.0007 (t 0.26) at 15
+  minutes and -0.0014 (t -0.36) at 30; `f_gamma_oi` ranks 71st-72nd of 72 and `f_oi_cp_atm1`
+  22nd-61st. At 30 minutes the primary rule with F nets +0.99 rt (daily NW t 1.99) against +0.09
+  without; with an unchanged IC that is a different draw of which trades cross the threshold,
+  not a better forecast (the same refit at 15 minutes does worse than A-E). Noise unless the
+  holdout says otherwise; F never decides.
+- **Block F was fixed late.** It was added after the A-E result was read (the option data
+  arrived later), so readings 18-21 were fixed with the A-E numbers known, though before any F
+  number was seen; F1 (unsigned gamma) was changed after the first F result was seen, to agree
+  with the Codex build (the lead kept it, step 2). The raw OI levels drift with the market's
+  size over 2010-2018. The extract's `oi_expiries.parquet` holds contract rows dated after 2018;
+  nothing here uses it.
+- **Bitwise comparison is pending.** The UTC-time hashes equal Codex's for every year (same
+  sessions and grid rows); the matrix hashes cannot match until Codex adopts R6, R8 and the R4
+  actual clocks. Even then the float32 hash can differ in the last bit from a different
+  summation order in the standardiser; the round6 hash is the one to compare.
 """
 
 
@@ -1834,6 +2079,35 @@ def block_f_report(res: Mapping[str, Any]) -> list[str]:
     return lines
 
 
+def hash_report(res: Mapping[str, Any], codex_dir: Path) -> list[str]:
+    """Matrix hashes in the Codex format, with a match column when Codex's results exist."""
+    p = codex_dir / "results.json"
+    cx = json.loads(p.read_text()).get("horizons", {}) if p.exists() else {}
+    keys = ("float32_sha256", "round6_sha256", "utc_ns_sha256")
+    lines = [
+        "",
+        "## Matrix hashes (blocks A-E standardised, per predicted year; Codex format)",
+        "",
+        "Columns in `input_names` order (identical to Codex's `feature_order`), every grid row of "
+        "the predicted year in UTC order. Match = the same hash in Codex's `results.json` "
+        "(f = float32, r = round6, u = UTC times).",
+        "",
+        "| h | year | float32_sha256 | round6_sha256 | utc_ns_sha256 | match with Codex |",
+        "|---|---|---|---|---|---|",
+    ]
+    for h, d in res["matrix_hash"].items():
+        for y, v in d.items():
+            other = cx.get(h, {}).get("hashes", {}).get(y)
+            if other is None:
+                match = "n/a"
+            else:
+                match = " ".join(f"{k[0]}:{'yes' if other.get(k) == v[k] else 'no'}" for k in keys)
+            lines.append(
+                f"| {h} | {y} | `{v[keys[0]]}` | `{v[keys[1]]}` | `{v[keys[2]]}` | {match} |"
+            )
+    return lines
+
+
 def _fmt(x: Any, nd: int = 3) -> str:
     if x is None:
         return "n/a"
@@ -1842,7 +2116,7 @@ def _fmt(x: Any, nd: int = 3) -> str:
     return str(x)
 
 
-def write_report() -> None:
+def write_report(codex_dir: Path = CODEX_DIR) -> None:
     """REPORT.md from results.json (numbers are read, never retyped)."""
     res = json.loads((OUT / "results.json").read_text())
     gc = pd.read_csv(OUT / "grid_counts.csv")
@@ -1859,17 +2133,18 @@ def write_report() -> None:
         "",
         "## Grid",
         "",
-        "| year | sessions | dropped roll | dropped half day | dropped coverage | kept "
-        "| decisions |",
-        "|---|---|---|---|---|---|---|",
+        "| year | sessions | dropped non-weekday | dropped roll | dropped half day | "
+        "dropped coverage | kept | decisions |",
+        "|---|---|---|---|---|---|---|---|",
     ]
     lines += [
-        f"| {r.year} | {r.sessions_total} | {r.dropped_roll} | {r.dropped_half_day} | "
-        f"{r.dropped_coverage} | {r.sessions_kept} | {r.decisions} |"
+        f"| {r.year} | {r.sessions_total} | {r.dropped_non_weekday} | {r.dropped_roll} | "
+        f"{r.dropped_half_day} | {r.dropped_coverage} | {r.sessions_kept} | {r.decisions} |"
         for r in zn.itertuples()
     ]
     lines += [
-        f"| all | {zn.sessions_total.sum()} | {zn.dropped_roll.sum()} | "
+        f"| all | {zn.sessions_total.sum()} | {zn.dropped_non_weekday.sum()} | "
+        f"{zn.dropped_roll.sum()} | "
         f"{zn.dropped_half_day.sum()} | {zn.dropped_coverage.sum()} | {zn.sessions_kept.sum()} | "
         f"{zn.decisions.sum()} |",
         "",
@@ -2018,13 +2293,9 @@ def write_report() -> None:
             )
     if "block_f" in res:
         lines += block_f_report(res)
-    lines += ["", "## Matrix hashes (standardised, per predicted year)", ""]
-    for h, d in res["matrix_hash"].items():
-        lines += [
-            f"- h = {h}, {y}: float32 `{v['float32'][:16]}`, round5 `{v['round5'][:16]}`"
-            for y, v in d.items()
-        ]
-    lines += ["", "## Readings", "", READINGS, "## Doubts", "", DOUBTS]
+    lines += hash_report(res, codex_dir)
+    lines += codex_report(compare_with_codex(codex_dir))
+    lines += ["## Readings", "", READINGS, "## Doubts", "", DOUBTS]
     (OUT / "REPORT.md").write_text("\n".join(lines).rstrip() + "\n")
 
 
@@ -2032,8 +2303,11 @@ if __name__ == "__main__":
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--workers", type=int, default=12)
     ap.add_argument("--report-only", action="store_true")
+    ap.add_argument(
+        "--codex-dir", type=Path, default=CODEX_DIR, help="Codex build folder (comparison only)"
+    )
     a = ap.parse_args()
     if a.report_only:
-        write_report()
+        write_report(a.codex_dir)
     else:
-        main(a.workers)
+        main(a.workers, a.codex_dir)

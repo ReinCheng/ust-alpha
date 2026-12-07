@@ -154,11 +154,12 @@ def test_events_prev_target_and_flags(world: tuple) -> None:
     assert m.raw[row[1015], to_fed] == 5
     assert m.raw[row[1015], since_fed] == m1.CAP
     assert m.raw[row[1020], since_fed] == 0
-    assert m.raw[row[1020], to_fed] == m1.CAP
+    assert m.raw[row[1020], to_fed] == 0  # an event at t is 0 minutes away both ways
     flag = names.index("evt_in_h")
-    assert m.raw[row[1005], flag] == 1  # 1020 in (1005, 1021]
+    assert m.raw[row[1005], flag] == 1  # 1020 in (1005, 1020]
     assert m.raw[row[1000], flag] == 0  # (1000, 1016] holds no event
     assert m.raw[row[870], names.index("since_bls")] == 0
+    assert m.raw[row[870], names.index("to_bls")] == 0
     assert m.raw[row[870], names.index("refund_wk")] == 1
     # prev_target_h at t is the target of the decision t - 20 (h = 15), t - 35 (h = 30).
     pt = names.index("prev_target_h")
@@ -166,10 +167,10 @@ def test_events_prev_target_and_flags(world: tuple) -> None:
     assert m.raw[row[890], pt] == m.y[row[870]]
     m30 = mats[30]
     assert m30.raw[row[905], pt] == m30.y[row[870]]
-    # sum_ret5_session counts signs of the 5-minute returns since 08:25.
+    # sum_ret5_session adds each grid time's 5-minute return to the running sum.
     j5, js = names.index("ret_ZN_5m"), names.index("sum_ret5_session")
-    rows = [row[o] for o in range(870, 1001, 5)]
-    assert m.raw[row[1000], js] == np.sign(m.raw[rows, j5]).sum()
+    step = m.raw[row[1000], js] - m.raw[row[995], js]
+    assert step == pytest.approx(m.raw[row[1000], j5], rel=1e-5)
 
 
 def test_target_and_returns_known_answer(world: tuple) -> None:
@@ -188,6 +189,10 @@ def test_target_and_returns_known_answer(world: tuple) -> None:
     assert m.y[i] == pytest.approx((px(931) / px(901) - 1) * 1e4 / 6.3, rel=1e-12)
     j = list(m.names).index("ret_ZN_15m")
     assert m.raw[i, j] == pytest.approx((px(900) / px(885) - 1) * 1e4 / 6.3, rel=1e-12)
+    # sum_ret5_session = sum of the 5-minute returns from 08:20 (offset 860) to t.
+    k = list(m.names).index("sum_ret5_session")
+    want = sum((px(e) / px(e - 5) - 1) * 1e4 / 6.3 for e in range(865, 901, 5))
+    assert m.raw[i, k] == pytest.approx(want, rel=1e-9)
 
 
 def _toy_matrix(seed: int = 0) -> m1.Matrix:
@@ -265,6 +270,69 @@ def test_trade_rule_one_position_and_threshold() -> None:
     assert tr["row"].tolist() == [0, 4, 8, 15]
     assert tr["side"].tolist() == [1, -1, -1, 1]
     np.testing.assert_allclose(tr["gross_bp"], [0.0, -0.4, -0.8, 1.5])
+
+
+def test_trade_rule_flat_by_1455() -> None:
+    off = m1.GRID[-3:]  # 14:15, 14:20, 14:25
+    sess = np.zeros(3, dtype=np.int64)
+    f = np.array([0.0, 0.0, 1.0])
+    y = np.ones(3)
+    thr = np.full(3, 0.5)
+    # h = 30: the 14:25 decision would exit at 14:56, after the 14:55 flat time.
+    assert m1.run_trades(f, y, sess, off, thr, h=30).empty
+    assert m1.run_trades(f, y, sess, off, thr, h=15)["row"].tolist() == [2]
+    f2 = np.array([0.0, 1.0, 0.0])  # 14:20 at h = 30 exits 14:51: traded
+    assert m1.run_trades(f2, y, sess, off, thr, h=30)["row"].tolist() == [1]
+
+
+def test_block_picks_non_circular() -> None:
+    picks = m1.block_picks(23, draws=400, block=5, seed=1)
+    assert picks.shape == (400, 23)
+    assert picks.min() == 0
+    assert picks.max() == 22  # never wraps past the last session
+    # Every block is 5 consecutive sessions (the last one truncated).
+    blocks = picks[:, :20].reshape(400, 4, 5)
+    assert (np.diff(blocks, axis=2) == 1).all()
+
+
+def test_calendar_actual_clocks() -> None:
+    bls = pd.DataFrame({"date": ["2016-01-08"], "time_et": ["08:30"]})
+    auctions = pd.DataFrame(
+        {
+            "auction_date": ["2016-01-12", "2016-01-27", "2016-01-21", "2016-02-09"],
+            "security_type": ["Note", "Note", "Bond", "Note"],
+            "security_term": ["10-Year", "2-Year", "30-Year", "10-Year"],
+            "closing_time_comp": ["01:00 PM", "11:30 AM", "11:30 AM", "01:00 PM"],
+            "reopening": ["Yes", "No", "No", "No"],
+            "inflation_index_security": ["No", "No", "Yes", "No"],
+            "floating_rate": ["No", "Yes", "No", "No"],
+        }
+    )
+    fomc = pd.DataFrame(
+        {
+            "date": ["2011-06-22", "2016-01-27", "2016-03-01"],
+            "statement_et": ["12:30", "14:00", "10:00"],
+            "scheduled": [1, 1, 0],
+        }
+    )
+    ops = pd.DataFrame(
+        {
+            "operationDate": ["2016-01-13", "2016-01-13"],
+            "closeTime": ["11:00", "10:15"],
+            "operationType": ["Outright Coupon Purchase", "Outright Agency Debt Purchase"],
+        }
+    )
+    ev = m1.calendars_from_frames(bls, auctions, fomc, ops).events
+    assert ev["auction"] == {
+        date(2016, 1, 12): (m1._offset("13:00"),),
+        date(2016, 1, 21): (m1._offset("11:30"),),  # TIPS kept, actual time
+        date(2016, 2, 9): (m1._offset("13:00"),),
+    }  # the FRN (2016-01-27) is excluded
+    assert ev["fomc"] == {
+        date(2011, 6, 22): (m1._offset("12:30"),),
+        date(2016, 1, 27): (m1._offset("14:00"),),
+    }
+    assert ev["fedop"] == {date(2016, 1, 13): (m1._offset("11:00"),)}
 
 
 def test_ic_bootstrap_known() -> None:
@@ -381,8 +449,7 @@ def test_block_f_known_answer() -> None:
     cut = m1.decision_cutoff(sessions[2])
     tau = (prev["expiry_at"] - cut).dt.total_seconds().to_numpy() / (365.25 * 86400)
     g = m1.black76_gamma(np.full(len(prev), fut), prev["strike_px"].to_numpy(), sig, tau)
-    sign = np.where(prev["side"].to_numpy() == "C", 1.0, -1.0)
-    want = float((sign * prev["open_interest"].to_numpy() * g).sum())
+    want = float((prev["open_interest"].to_numpy() * g).sum())
     assert f["f_gamma_oi"][2] == pytest.approx(want)
 
 
