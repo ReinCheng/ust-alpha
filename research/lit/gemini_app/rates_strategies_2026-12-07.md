@@ -66,3 +66,26 @@ and 0.9 and claims 2.0-2.4 net, with a "structural wall" at 3.0.
 - Next: Grok verifies the headline numbers (Choi et al.; Heston and Todorov; Klingler and
   Sundaresan; the FOMC straddle evidence); Codex checks what Treasury options data we hold (OZN/OZF/OZT
   prices, not only open interest) and its span. If the data exist, VRP-1 is pre-registered next.
+
+## Grok's check (2026-12-07, `grok_dr35/check.md`)
+
+- **Heston and Todorov** (SSRN 4373509; AFA/ASSA January 2024; working paper): 28-day option
+  portfolios on 10-year and 30-year CBOT Treasury options, held to expiry, delta-hedged daily in
+  the futures; the *long* variance portfolio prints Sharpe -2.97 (10-year) and -1.41 (30-year),
+  January 2006-October 2020, **before bid-ask** (no cost table). The short is +2.97 / +1.41 gross.
+  No post-2020 result. The report's 1.59-2.28 net is its own estimate, not in the paper.
+- **Choi, Mueller and Vedolin** ("Bond Variance Risk Premiums", *Review of Finance* 2017): short
+  one-month Treasury variance swaps, Sharpe "just below two" before costs (1.4-2.7 by tenor), **1.1-2.4
+  after bid-ask**, sample June 1990-May 2012. The simpler **delta-hedged ATM straddle has Sharpe only
+  0.5 (30-year) to 1.1 (10-year)**, and an unhedged short straddle is about zero.
+- No opened study shows a short Treasury-option volatility Sharpe that survived 2013, March 2020,
+  2022, March 2023 and April 2025, or that is net of 1-2 ticks per OZN/OZF leg.
+- FOMC one-day short Eurodollar straddles: 1.4-2.2 is printed (gross, annualised by sqrt 8), in a PDF
+  whose authors and sample did not render. Klingler-Sundaresan 0.72-0.78 and the 0.39-0.49 auction
+  figure were not found.
+
+**Claude's revised reading:** the Treasury option variance premium is real and large before 2012-2020
+in published samples, but the part a futures desk can harvest simply (a delta-hedged ATM straddle)
+was about 0.5-1.1 gross before costs, and nobody has published the 2021-2026 stress years. It is
+still the one new, uncorrelated family we can test on data we hold (ZN option settlements from
+2010). Expect a sleeve near Sharpe 0.5-1, not 2. VRP-1 will be pre-registered with this prior.
