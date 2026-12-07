@@ -131,3 +131,15 @@ with-versus-without evaluations of every skill, and Claude's number check of eve
 the study files. The results audit of 2026-12-05 (`research/audit/results_audit_2026-12-05/`) and the
 Fable reviews of 2026-12-05/06 (`research/audit/fable_review_2026-12-05/`) re-checked every result;
 their corrections are applied in the study files and on the pages.
+
+## Update 2026-12-07: fast screens, technical analysis, and the plan ahead
+
+Fourteen L0 cards (6-7 December) and TA-SCAN wave 1 (82 textbook technical rules, 2,560 settings on
+ZN, ZF, TN, ZB and UB, Claude and Codex independently) found nothing: no card passes L0 and no
+technical setting survives Romano-Wolf on any contract; gross per trade sits within +/-0.05 bp of
+yield against a desk round trip of about 0.06 bp (website: Research > Fast screens and technical
+analysis). TA wave 2 (45 practitioner setups) is pre-registered and running. The project lead's
+plan after these results is `research/STRATEGY_2026-12-07.md` (website: Research > Where we go
+next): combine weak predictors in one walk-forward intraday forecast (INTRA-1/2), event sleeves
+with large edges per trade, option dealer gamma and trade-flow signals from data already held,
+relative value with one cost, execution timing, and risk-equal sizing of the survivors.

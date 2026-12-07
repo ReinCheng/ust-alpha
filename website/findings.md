@@ -6,7 +6,7 @@ hide:
 <div class="paper" markdown>
 
 <div class="paper-head" markdown>
-<p class="paper-series">UST Alpha Lab. Synthesis of the working papers and every closed study, December 2026 (updated 6 December after the Fable reviews).</p>
+<p class="paper-series">UST Alpha Lab. Synthesis of the working papers and every closed study, December 2026 (updated 7 December: fast screens, the technical-analysis scan and the plan ahead).</p>
 
 # What Our Pre-Registered Treasury Futures Studies Found
 
@@ -26,7 +26,9 @@ desk's realised cost after). Four signals are alive: the FOMC drift (validated, 
 month-end bid (watch), a STIR rule after equity falls (EQS-1, watch) and Fed purchase-day pressure
 (OPS-1, watch). One more (EMR-1) is pre-registered. Everything else studied is rejected or closed,
 including the strip-wide order-flow fade (OFI-1b, closed with no use) and the post-release ride
-(GK-112C, rejected). Many effects are real before costs and gone after them; what survives is slow
+(GK-112C, rejected). Since 6 December new ideas first pass a fast screen: fourteen cards and a scan of every textbook
+technical rule (2,560 settings on five contracts, two independent implementations) found nothing
+that survives. Many effects are real before costs and gone after them; what survives is slow
 and calendar-driven, and on pooled evidence each live calendar sleeve is a Sharpe of about 0.4-1.0.
 Forward tracking of such sleeves cannot confirm them for years. Reaching a Sharpe of 2-3 requires
 many more weakly correlated signals and netting of trades between them, not a better single signal.
@@ -43,12 +45,13 @@ decision cost at USD 3k DV01 per order (`tick-v1`, one tick plus USD 2.50, for F
 | [WP4](signals/fomc-1.md) | FOMC-1 H1 | long ZN around scheduled FOMC meetings | **validated** (thin) | holdout +21.2 price bps a meeting, t 1.22 (`tick-v1`; desk view +22.5, t 1.29); over all 131 meetings +12.86, plain t 2.10, Newey-West t 1.75 |
 | [WP3](signals/eom-1.md) | EOM-1 | long ZN over the last three days of the month | **watch** | holdout +0.94 bp of yield a month, t 0.88 (`tick-v1`; desk view +1.15, t 1.07); over all 196 months +14.0 price bps, t 4.0 |
 | — | EQS-1 | after an equity fall, long the STIR contract a year or two out | **watch** (round 1) | +0.52 bp a book month in development (t 2.4), +0.65 in validation (t 1.4, one tranche); forward ledger from December 2026 |
-| — | OPS-1 | on Fed purchase days, the bought sector against its neighbour | **watch** (round 1) | +0.185 bp a pair in development (t 3.6), +0.115 in validation (t 1.7); almost all of it UB against ZB; round 2 and the buyback holdout pending |
-| — | EMR-1 | ZF after month-end rebalancing, signed by the month's equity return | pre-registered 6 December | the holdout (44 month ends) decides |
+| — | OPS-1 | on Fed purchase days, the bought sector against its neighbour | **watch** (round 2) | H1 +0.185 bp a pair in development (t 3.6), +0.115 in validation (t 1.7); round 2 (Claude and Codex agree) chose R1, UB against ZB only: +0.254 in development (t 6.4), +0.271 in validation (t 3.0); blind replication, then one buyback holdout |
+| — | EMR-1 | ZF after month-end rebalancing, signed by the month's equity return | pre-registered 6 December; weakened by its red team | development +1.70 bp a trade (t 4.3), but the equity sign alone adds +0.84 (t 1.5) over a constant short, and five days make 94% of validation; the holdout (44 month ends) decides |
 | [WP8](signals/ofi-1.md) | OFI-1b | fade strip-wide order-flow extremes in ZF, ten minutes | **watch** recorded, use none (closed) | holdout +0.031 bp a day, t 0.84; gone with a one-minute delay; lost in the latest year; +0.006 bp a day (t 0.31) over everything after development |
 | [WP1](signals/gk-112.md) | GK-112, GK-112C | fade, or ride, the first minute after 08:30 releases | rejected (GK-112C corrected from watch on 6 December) | the fade loses before costs; the ride never passed its gate and its gross edge is gone since 2020 outside 2022 |
 | [WP2](signals/auc-1.md), [5](signals/zq-1.md), [6](signals/seas-1.md), [7](signals/crv-1.md), [9](signals/ref-1.md) | AUC-1, ZQ-1, SEAS-1, CRV-1, REF-1, FOMC-1 H2 | auction pressure, fed funds premium, close momentum, curve reversion, pre-refunding gain, press-conference regime | rejected | each fails development, validation or holdout |
 | [WP10](signals/xa-1.md), [11](signals/seas-2.md) | XA-1, SEAS-2 | other futures leading Treasuries; time-of-day drift | rejected | XA-1's gross edge is ZN's own reversal, not a lead; SEAS-2's hours fail validation |
+| [L0](research/screens.md) | 14 fast-screen cards and TA-SCAN (82 technical rules, 2,560 settings) | weekend drift, trend flips, the owner's momentum rules, leveraged-ETF close, option pinning, calendar spreads, every textbook technical rule | stop at L0 | no card passes; no technical setting survives Romano-Wolf on any contract; gross per trade within +/-0.05 bp of yield |
 | — | ONI-1 and the fast-track studies | overnight flow reversal (rejected on its holdout); some thirty more | rejected or closed | listed on the Signals page and in `research/CONCLUSIONS.md` |
 
 ## 2 What we learned
@@ -78,6 +81,16 @@ decision cost at USD 3k DV01 per order (`tick-v1`, one tick plus USD 2.50, for F
    a year of EOM-1 months gives an expected t of 0.4-1.0. Each sleeve therefore carries a rule
    written in advance (EOM-1 is retired if its trailing 60-month mean net is at or below zero at a
    December review).
+
+6. **Price-only intraday rules have no edge.** The owner's quiet-hour momentum rules lose before
+   costs over 13,000 trades, and 2,560 technical-analysis settings (trend, oscillators, volatility,
+   session levels, candlesticks, chart patterns, published intraday momentum) find only what chance
+   gives, in two independent implementations ([fast screens](research/screens.md)). The desk round
+   trip is about 0.06 bp of yield; intraday effects earn 0.00-0.05 bp a trade.
+7. **Single weak predictors cannot pay the cost; combined ones might.** Every anomaly we tested is
+   one predictor. The plan from 7 December ([where we go next](research/next.md)) combines them
+   in one walk-forward forecast and trades only its large values, adds event sleeves with large
+   edges per trade, and uses the trade-flow and option-positioning data we hold.
 
 ## 3 How far combination can go
 
@@ -135,16 +148,23 @@ decides whether OFI-1b stays in.
 
 ## 4 What comes next
 
+The full plan is on [where we go next](research/next.md). In short:
+
 1. COMBO-1, before its forward window opens on 4 January 2027: OFI-1b in or out, planning numbers on
    pooled estimates, FOMC-1 sized by risk rather than by the cost table. FOMC-1 and EOM-1 stay
    exactly as frozen, with shadow lines reported beside them and never deciding (EOM-1's 16:00 exit
    replaces the planned EOM-2 forward test, which could not decide anything).
-2. The signals on watch: EQS-1 starts its forward ledger in December 2026; OPS-1 runs round 2 before
-   its one buyback holdout run; EMR-1 runs its round 1 and holdout.
+2. The signals on watch: EQS-1 starts its forward ledger in December 2026; OPS-1 (round 2 done,
+   R1 chosen) gets a blind replication and then its one buyback holdout run; EMR-1 gets a blind
+   replication and then its holdout.
 3. Add breadth: signal families that are structurally uncorrelated with the calendar sleeves and
    whose edge per trade exceeds the round trip.
 4. Forward test: OFI-1F on true aggressor flow (December 2026 to February 2027), scored once as
    promised; it cannot change OFI-1b's status.
+5. The intraday search changes method (7 December): a walk-forward forecast that combines weak
+   predictors (INTRA-1, INTRA-2), event sleeves with large edges per trade (post-auction,
+   post-release, Fed purchases, settlement, quarter end), option dealer gamma and trade-flow
+   signals from the data we hold, relative value with one cost, and execution timing.
 
 ## 5 How this was checked
 

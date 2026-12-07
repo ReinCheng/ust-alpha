@@ -1,0 +1,84 @@
+# Fast screens and the technical-analysis scan
+
+From 6 December 2026 new ideas first pass a fast screen (L0) on development data only
+(2010-06 to 2018-12): net Newey-West t of at least 2, the same sign in two of three sub-periods,
+gross at least three times the desk round trip, and enough trades for the validation window to
+detect the development mean. Only a card that passes goes on to a full study with independent
+implementations and a holdout. The cost is the desk's own (`desk-v1`) at USD 3k DV01 per order,
+about 0.06 bp of yield for a round trip.
+
+## The fourteen cards
+
+| Card | What it trades | Net per trade (bp of yield) | Why it stopped |
+|---|---|---|---|
+| THR-1 | ZF against the bond flow when a 60/40 portfolio breaches its band early in the month | +3.05 (t 1.0, 4 trades) | too few events |
+| WKD-1 | long ZN over long weekends and holidays | +0.54 (t 2.5, 419 nights) | an ordinary night earns the same; validation could not detect it |
+| PEX-1 | fed funds futures after a weak equity month | -0.54 (13) | all four rules fail |
+| CTA-1 | ZN when the CTA trend signal flips | +0.36 (t 0.9, 130) | t and power |
+| CVX-1 | ZN after a new one-year yield high or low | +0.29 (t 0.2, 25) | t and power |
+| RPV-1 | short ZN after a jump in realised volatility | +0.19 (t 0.1, 11) | t and power |
+| FTQ-1 | short ZN the day after a flight-to-quality rally | +1.09 (t 0.9, 25) | t and power |
+| CUST-1 | ZN after falls in foreign official custody holdings | +0.15 (t 0.1, 111) | t and power |
+| THR-2 | 60/40 drift without a calendar reset | +0.64 (t 0.4, 19) | t and power |
+| MOM-1 | the owner's quiet-hour EMA trend entry, 1-60 minutes | -0.068 (gross -0.014, 12,958 trades) | negative before costs |
+| MOM-2 | the owner's quiet 30-minute range breakout | -0.084 (gross -0.030, 5,631) | negative before costs |
+| LETF-1 | UB into the 16:00 leveraged-ETF rebalance on big days | -0.007 (gross +0.040, 71) | no edge, little power |
+| PIN-1 | ZN pinned to the nearest option strike on Friday afternoons | -0.098 (39) | no pin |
+| CSR-1 | fade the ZN calendar spread's residual | -0.179 (gross +0.024, 51) | no gross edge; listed spreads are stale outside the roll |
+
+Two lessons came out of the cards. Rare events cannot reach power: a card with fewer than about
+a hundred events needs an effect of several basis points to be seen at all. And price-only rules on
+one-minute bars have no edge before costs, so trading more often only adds cost.
+
+## TA-SCAN: every textbook technical rule
+
+The owner asked for a systematic pass through technical analysis, from the beginner's books to the
+advanced literature (map and sources: `research/lit/technical_analysis/README.md`). Wave 1 took 82
+rules with their textbook default parameters (no tuning):
+
+- trend following: moving-average crosses, MACD, Donchian and Turtle breakouts, Bollinger, Keltner,
+  ADX, Parabolic SAR, Supertrend, Ichimoku, Aroon, KAMA and others;
+- oscillators: RSI, Connors RSI(2), Stochastic, Williams %R, CCI, money flow, divergences;
+- volatility: squeeze, NR7, inside bars, range expansion;
+- session levels: opening-range breakouts, initial balance, prior-day and overnight high and low,
+  floor pivots, VWAP and its bands, round numbers, the Market Profile 80% rule, the gap, Fibonacci;
+- published intraday momentum (Gao et al. 2018; Baltussen et al. 2021), volume rules, Nison
+  candlesticks, the Lo-Mamaysky-Wang chart patterns, multi-timeframe alignment and ES lead rules.
+
+Each ran on 5, 15, 30 and 60-minute bars, with and without the owner's quiet-hours filter: 512
+settings on each of ZN, ZF, TN, ZB and UB, 2,560 in all. Fills came one minute after the signal;
+every position was flat by 14:55. Because so many settings were tried, the decision used
+Romano-Wolf stepdown (family-wise error 5%), Hansen's SPA test and Benjamini-Hochberg (FDR 10%).
+Claude and Codex implemented the scan independently.
+
+**Result: nothing survives on any contract.** Romano-Wolf rejects no setting on any of the five
+contracts in either implementation, the Benjamini-Hochberg set is empty, and SPA p-values for the
+best setting are 0.76-1.00. The best ZN setting (a Lo-Mamaysky-Wang broadening pattern on 60-minute
+bars) has a t of 1.8-2.0, about what the best of 512 random rules gives. Both implementations pick
+the same best settings on ZN, ZF and ZB, and their gross maps agree to about 0.01 bp.
+
+| Family | Mean gross per trade on ZN, by bar size (bp of yield; 5 / 15 / 30 / 60 minutes) |
+|---|---|
+| Trend following | -0.004 / +0.016 / -0.022 / -0.012 |
+| Oscillators (fade) | +0.008 / -0.001 / +0.018 / +0.009 |
+| Volatility | -0.012 / +0.008 / -0.006 / +0.015 |
+
+The round trip is about 0.06 bp and a rule needs roughly 0.16 bp before costs to pass the
+three-times rule. Almost every family, bar size and contract sits within +/-0.05 bp. The loose
+shapes in the map (oscillator fades slightly positive on ZF, ZN and TN; trend slightly positive on
+ZB and UB) do not survive the family test.
+
+Wave 2 tests 45 setups that practitioners describe with fixed parameters and that wave 1 did not
+cover (Crabel's opening range after narrow-range days, Raschke and Connors, Larry Williams, Taylor,
+Market Profile day types, anchored VWAP from the 08:30 release, the London range, Camarilla
+levels, and a published bond-futures intraday momentum rule), found by Grok on the web and on X
+(`research/lit/technical_analysis/grok/wave2.md`). It was pre-registered on 7 December and is
+being screened by two independent implementations.
+
+## What the screens say
+
+Bars alone carry no tradable information for Treasury futures at 5 to 60 minutes. That agrees with
+the literature: technical rules that looked profitable in older data rarely survive corrections
+for data snooping, and Treasury futures are among the most liquid and most automated markets.
+The next step is not more bar rules but more information per trade: see
+[where we go next](next.md).

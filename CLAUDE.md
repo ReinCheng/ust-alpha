@@ -69,6 +69,11 @@ starts). Model floors and flags: `.claude/skills/ai-fleet/SKILL.md`.
   run; REF-1 reason is kill 2 (gain gone after 2018), figure uses 34 events; XA-1 gross edge is ZN's
   own reversal; FOMC calendar fixed (2020-03-15 emergency meeting, 2019-10-11 statement;
   `scripts/fetch_calendars.py` still mis-parses notation-vote blocks).
+- 2026-12-07: all 14 L0 cards and TA-SCAN wave 1 (2,560 technical settings, Claude + Codex) dead;
+  TA wave 2 (45 practitioner setups, `research/signals/L0/batch_2026-12-07_ta2.md`) running. Owner
+  asked for a lead's plan: `research/STRATEGY_2026-12-07.md` (website Research > Where we go next):
+  INTRA-1/2 walk-forward forecast is the main bet, then event sleeves, GAMMA-1/flow, RV with one
+  cost, EXEC-1, sizing of survivors. OPS-1 round 2 chose R1 (Claude = Codex); EMR-1 red team weakens it.
 - Studies between pre-registration and FINAL are listed in `research/signals/in_study.toml` (shown
   on Home and Papers as "Studies in progress", with Chinese fields); move a study to
   `registry.toml` when its FINAL and page are written. Home page is styled as a paper's first page
