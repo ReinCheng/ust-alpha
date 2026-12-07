@@ -57,3 +57,26 @@ showing "researching" after three hours and is left open.
   any return is read.
 - Costs on our side: our STIR cost rule applies, not the report's non-member schedule.
 - Source check owed (Grok) before an L1: Kurth et al. 2026, Sihvonen tables, BIS WP 1195.
+
+## Source check (Grok, 2026-12-07)
+
+Grok opened the cited pages (`grok_check/dr41_check.md`, `grok_check/dr41_sources.md`):
+
+- **Kurth, Eisler, Rej and Bouchaud (arXiv 2607.01550): PARTLY.**
+  - The paper exists. Its post-2008 large-tick Sharpe of 1.0-1.2 is a mixed basket of bond
+    futures and most commodities (equal-risk book).
+  - It is not labelled pre-cost. A separate impact estimate puts the cost drag at roughly 0.1.
+  - The 101-contract list has no Eurodollar, SOFR or Fed funds futures, and no rates-only or STIR
+    Sharpe is printed.
+  - Batch 13's "pre-cost Sharpe 1.0-1.2" wording overstates the paper's match to STIR. The
+    motivation is weaker than stated; the screen stands as pre-registered.
+- **Sihvonen (yield curve momentum): PARTLY.**
+  - The t statistics 3.01, 3.70 and 1.99 and the 1971-2019 sample are in an author draft.
+  - The data are monthly zero-coupon Treasuries, not futures packs. The journal PDF did not open.
+- **BIS WP 1195 (post-FOMC drift reversed after the GFC): VERIFIED.**
+- **Winton (December 2013): VERIFIED.** Eurodollar is one of twenty contracts, with no pack split.
+- **Schmeling, Schrimpf and Steffensen: PARTLY.**
+  - The equity-drawdown asymmetry is in the text ("up to 19 bp" after a 10% monthly stock drop).
+  - The −1.77 slope was not found, and the sample ends September 2021.
+- **Trend on Eurodollar or SOFR packs after 2009: NOT FOUND.** No paper reports it. Batch 13 is
+  therefore a first test, not a replication.
