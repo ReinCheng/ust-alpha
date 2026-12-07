@@ -1,84 +1,100 @@
-# BOOK-1 · Forward paper ledger, pre-registered (Claude, 2026-12-07)
+# BOOK-1 · Forward protocol (Claude, 2026-12-07; revised the same day before any forward data)
 
-This freezes the first version of the book (`research/BOOK_2026-12-07.md` section 3) before any
-forward data exist. It is a **paper ledger**: simulated orders on market data, nothing is sent to a
-broker; live trading is the owner's decision and action. A change to a rule, size, cost, mark or
-calendar after today is an amendment with a date and a reason, and starts a new segment (section 5).
+This fixes how the book (`research/BOOK_2026-12-07.md` section 3) is tested forward. It is a
+**paper ledger** protocol: simulated orders on market data, nothing is sent to a broker; live
+trading is the owner's decision and action.
 
-## 1. Why this exists and what it can show
+**Revision note.** The first draft of this file (commit 5cc5e54) started a separate EOM-1 paper
+ledger on 2026-12-28 with a volatility-scaled and a USD 5k-a-day book beside it. Antigravity's
+hostile review (`research/book/review_agy/FORWARD_REVIEW.md`, 16 findings) showed that it:
+- double-counted every 2027 EOM-1 trade with the frozen COMBO-1 forward window;
+- overstated what one monthly sleeve can show;
+- contradicted EOM-1's own frozen rule on calendar, marks and DV01;
+- had a drawdown stop that changed the size of the book meant to be constant;
+- left the rule for new sleeves open to weak entries and forking paths.
 
-Ledger v1.1 (`research/book/ledger.md`, rebuilt after the second Antigravity review,
-`research/book/review_agy/RESPONSE.md`) admits one sleeve: **EOM-1 H1** (long ZN from the 15:00
-mark three CME sessions before the month's last session to the 15:00 mark of the last session).
-Development Sharpe 1.25 (NW t 3.79), validation 0.99 (t 1.90), about +0.12-0.14 bp a session per
-USD 3k DV01 unit. Its historical holdout is already spent (2022-07..2026-10: +0.053 bp a session,
-t 1.03, negative without its five best months, 53% of net in 2025), so **the book has no unspent
-historical holdout; this ledger is its only test.**
+The draft was withdrawn before any forward session existed. This version replaces it. Nothing
+in it was chosen with forward data.
 
-Power, stated now: one sleeve trading once a month. If the validation mean and sd hold, a year
-gives t ≈ 0.99 × √1 ≈ 1.0 and five years t ≈ 2.2. The ledger can confirm the sign within a year or
-two and the Sharpe only over several years. A book that earns USD 5k a day needs more sleeves;
-this document fixes how they join (section 5) so that each addition is judged out of sample too.
+## 1. While the book has one sleeve: no separate ledger
 
-## 2. What is frozen
+Ledger v1.1 (`research/book/ledger.md`) admits one sleeve, EOM-1 H1 (ZN, E−3 to E, 15:00).
+Its forward record is the **EOM-1 sleeve of COMBO-1's frozen forward window**:
+- the window runs 2027-01-04 .. 2027-12-31 and was frozen 2026-12-04 (`research/signals/COMBO-1/FORWARD.md`);
+- EOM-1's monthly tracking (`research/signals/EOM-1/FINAL.md`) also records it.
 
-| Item | Frozen value |
-|---|---|
-| Sleeves | EOM-1 H1 exactly as `research/signals/EOM-1/README.md` section 1 (ZN; entry clock on E−3, exit clock on E; front contract of the entry session by the previous session's volume leader, switched to the second contract when its first notice day is on or before the exit; never switched inside a hold) |
-| Calendar | CME holiday and early-close calendar in force at each decision; E = the month's last CME session with a regular close; never a calendar built from bar counts (EOM-1 `FINAL.md` item 4). On an early close the mark is the last trade of the session |
-| Marks | 15:00 New York: the close of the 14:59 1-minute bar of the held contract (as COMBO-1 `FORWARD.md`); a missing mark is carried and flagged, never filled from another source without an amendment |
-| Unit | USD 3,000 DV01 per order, DV01 from the CTD as in the EOM-1 studies |
-| Cost | `desk-v1` at USD 3k per order (primary) and `tick-v1` (reported); gross shown beside both |
-| Book A (decides) | Constant size: one unit per EOM-1 trade |
-| Book B (reported, never deciding) | Volatility-scaled size, per the DR#33 evidence (`research/lit/gemini_app/book_construction_2026-12-07.md`): units = clip(s* / ŝ, 0.5, 2.0), where ŝ is the sd of ZN 15:00-to-15:00 yield-equivalent changes over the 60 sessions ending at the entry mark and s* is the median of ŝ over 2010-06-07..2018-12-31 (development only, computed once before the first entry and written into the ledger); the active-day gross DV01 cap is USD 6,000 |
-| Book C (reported, never deciding) | Book A at 13 units (USD 39k DV01 per order, the USD 5k-a-day size of the ledger), costed with `desk-v1` and flagged outside the fitted size range |
-| Retirement | EOM-1's own rule: at each December review, retire if the trailing 60-month mean net (ZN, `tick-v1`) is at or below zero (history before the ledger counts) |
-| Book stop | A drawdown of 3 × the book's validation daily sd (in bp per unit) halves Book A and B size until a new high (BOOK section 3 item 5) |
+BOOK-1 reads that record and never books the same trades again. It never counts them as a
+second forward confirmation. The calendar, marks, contract choice, DV01 and cost are those
+frozen in EOM-1's README, its amendments and COMBO-1's FORWARD.md. EOM-1 keeps its own
+retirement rule.
 
-Nothing else enters: no forecast layer (INTRA-1 and INTRA-2 are rejected), no netting (one
-sleeve), no 16:00 exit (reported in EOM-1's monthly tracking, never deciding).
+**What one sleeve can show (stated now).**
+- Validation Sharpe (0.99) is selection-optimistic. The spent holdout realised 0.49 (`desk-v1`, daily) and 0.41 (`tick-v1`, monthly).
+- At those Sharpes, twelve months give an expected t of about 0.4-1.0, as EOM-1's FINAL says.
+- A "mean > 0" read passes a dead sleeve half the time.
+- 80% power for a one-sided 5% test of the sign takes about 6 years at Sharpe 0.99 and about 26 at 0.49 (Antigravity's appendix A).
 
-## 3. Window, records and evaluation
+The one-sleeve record is monitoring, not a test. The book becomes testable only with more
+uncorrelated sleeves.
 
-- **Start:** the December 2026 month end (entry mark on E−3 = 2026-12-28, exit on E = 2026-12-31,
-  both regular CME sessions on the calendar as published today; the calendar in force on the day
-  decides). No end date.
-- **Records:** local per-trade rows (entry and exit sessions, contract, marks' existence flags,
-  units, gross and net bp per unit, USD) in `$USTALPHA_DATA_DIR/book/forward/`; committed: a
-  quarterly summary only (trades, mean net bp, sd, NW t, hit rate, worst trade, per book), as
-  `research/book/forward_summary.md`. No daily or per-trade P&L series and no price level is
-  committed or published.
-- **Reads:** a summary after each quarter; the first decision read on 2027-12-31 (13 trades).
-- **Gate (frozen):** Book A mean net > 0 at the decision read → the book stays `forward watch`;
-  ≤ 0 → it stays in the ledger but is marked `forward fail`, and the owner is told before any size
-  is discussed. Retirement acts only through the retirement rule. Book B and Book C are reported
-  beside Book A for the owner's sizing decision; they never pass or fail anything.
+## 2. Activation
 
-## 4. Stops (operational, never on P&L)
+The BOOK-1 forward ledger starts at the first calendar quarter start at which **at least two
+sleeves** meet the joining rule (section 3). EOM-1 is the founding sleeve: it entered by ledger
+admission, and its historical holdout was spent before this rule existed (watch, desk-v1 t 1.03,
+tick-v1 t 0.88). This is disclosed, not hidden.
 
-Skip a new paper entry when the calendar or the contract choice cannot be confirmed, a mark is
-missing at entry, or the code does not reproduce the development stream (section 6). Carry and
-flag an open position whose exit mark is missing. Resume only after Claude reconciles. Never
-revise a score, a size or a sample in response to P&L.
+Activation is an amendment here, written and pushed before the quarter's first session. It must:
+- register `[book1]` in `configs/holdouts.toml` (window, footprint, overlap with COMBO-1 and any other forward window);
+- pin the code commit;
+- name each sleeve with its frozen rule and implementation commit;
+- give the weights (section 4) and the data the ledger reads.
 
-## 5. How a sleeve joins (segments)
+## 3. Joining rule (frozen now)
 
-A sleeve joins only after it is admitted by the ledger under the rules in force at the time
-(pre-registered rule, development and validation checks, correlation < 0.3) **and** its own
-historical holdout has been run once and passed, or it was pre-registered before any of its
-forward data existed. It joins at the first calendar quarter start after its admission, by a
-dated amendment here that names the sleeve, its implementation commit and the new weights (equal
-risk on development sd, Schäfer-Strimmer correlation on development, 20% risk cap once five or more
-sleeves are in). Each amendment opens segment k+1; segments are scored separately and pooled,
-and a sleeve's own forward trades before it joined are reported, never counted.
+A sleeve joins automatically at the next calendar quarter start. There is no discretion to
+delay or withhold an eligible sleeve. It joins only if all of these hold:
 
-## 6. Implementation before the first entry
+1. **Ledger checks.** It passes every standalone check of ledger v1.1, as implemented at commit
+   80d7084. A later ledger version may tighten a check. Loosening one closes BOOK-1; a new ID
+   (BOOK-2) starts.
+2. **Correlation with every sleeve already in.** Each must hold:
+   - below 0.30 on all shared sessions;
+   - below 0.40 on sessions where both are active (when there are at least 20);
+   - below 0.40 on the top 5% of volatility sessions (PROCESS.md section 9).
+3. **Out-of-sample evidence**, one of:
+   - (a) its own historical holdout was run once and reached `validated` under its frozen
+     pre-registered gate (holdout NW t ≥ 2.0 for studies registered from 2026-12-07);
+   - (b) it has no runnable historical holdout, this was declared in `configs/holdouts.toml`
+     before its data, and its own pre-registered forward window has reached its frozen minimum
+     sample with mean net > 0 before the joining quarter.
 
-The paper ledger code does not exist yet. Before 2026-12-28 it is written (Codex), reviewed and
-committed, and must (a) reproduce EOM-1's development and validation per-trade net from the
-committed study within 1e-6 bp, (b) refuse to read any session before 2026-12-08, and (c) write
-only the local records and the quarterly summary. **Data:** the current Databento extract ends on
-2026-11-20, so forward marks need a ZN 1-minute update for the entry and exit sessions of each
-month; that update is a data purchase for the owner to approve (a few sessions of one contract a
-month). Until approved, the ledger records the entries as `pending data` and fills them when the
-data arrive; the rule does not change.
+A sleeve's forward trades before it joins are reported, never counted.
+
+## 4. Scoring once active (frozen now)
+
+- **Stream.** The deciding stream is the pooled daily session net of Book A since activation, in
+  bp per unit of book allocation. Segments that open when sleeves join are reported, never deciding.
+- **Weights.** Equal risk from each sleeve's development-plus-validation daily sd, with
+  Schäfer-Strimmer correlation on shared development-plus-validation sessions (the forward
+  weights of `ledger.md`). The 20% risk cap applies once five or more sleeves are in. Weights are
+  re-set only when a sleeve joins or leaves.
+- **Orders.** Each sleeve's active-day DV01 in Book A is capped at USD 3,000 per order.
+  Same-contract orders at the same minute are netted before cost (BOOK section 3 item 4).
+  `desk-v1` is charged at each order's actual DV01, with `tick-v1` and gross reported beside it.
+- **Gate.** Read at each December review that has at least 250 sessions since activation:
+  - pooled mean > 0 and NW t ≥ 1.0: the book stays `forward watch`;
+  - NW t ≥ 2.0 on at least 500 sessions: `book validated`;
+  - mean ≤ 0 on at least 500 sessions: the book stops, and the owner is told.
+
+  Each sleeve keeps its own kill rule. No size, weight or sample is revised in response to P&L.
+- **Sizing.** Volatility scaling and larger sizes are not pre-registered here. The owner analyses
+  the risk level later. Any sizing variant is defined in an amendment before its first session
+  and is reported only, never deciding.
+
+## 5. Records and publication
+
+- Local per-trade and per-session records sit under `$USTALPHA_DATA_DIR/book/forward/`.
+- Committed: a quarterly summary of aggregates only (sessions, trades, mean, sd, NW t, worst day).
+  A summary is published only once it covers at least 20 trades.
+- No daily or per-trade series and no price level is committed or published.
