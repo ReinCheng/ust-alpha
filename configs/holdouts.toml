@@ -461,3 +461,33 @@ forward = ["2027-01-01", "2028-12-31"]       # rolls from the February 2027 roll
 # outrights in the footprint were read by the SEAS-1 (ZN, UB, TN to 2026-11-20), EOM-1, SEAS-2c (UB, ZB
 # evenings), OFI-1 (2023-01..2025-07), AUC-1b (UB on auction days) holdouts and COMBO-1, none conditioned
 # on the roll or differenced across contracts. The holdout is clean for the spread footprint.
+
+[emr1]
+declared = "2026-12-06"
+development = ["2010-06-07", "2018-12-31"]   # by month-end session E; 102 trades (E 2010-07..2018-12, 15:00 clock); SEEN, not evidence, no gate
+validation = ["2019-01-01", "2023-03-17"]    # 50 trades (E 2019-01..2023-02; 15:00 to 2020-12, 16:00 from 2021-01); SEEN at 15:00, not evidence, no gate
+holdout = ["2023-03-20", "2026-11-20"]       # 44 trades (E 2023-03-31..2026-10-30, exits by 2026-11-02), all at the 16:00 clock; L2: one run by Claude; decides reject or watch
+forward = ["2026-12-01", "2029-11-30"]       # month ends E from 2026-12 (first trade 2026-12-31 -> 2027-01-04); read once at 24 trades (E to 2028-11), once more at 36 (E to 2029-11)
+# The month turn 2026-11-30 -> 2026-12-01 is a buffer (after the holdout end, before this registration): scored in no window.
+# Family flows.month_end_rebalancing_reversal (alias neighbour of REB-1's flows.balanced_rebalancing, same mechanism, the
+# session after the rebalance instead of the days before it; and of EOM-1's calendar_flow.month_end_extension). Footprint:
+# ZF (ZN in a secondary) from the mark on the month's last session E to the mark on the next session E+1 (15:00 New York to
+# 2020-12, 16:00 from 2021-01), signed against the ES return of the month to five minutes before the mark.
+# Found AFTER THE FACT by the Fable review of XMOM-1 (research/audit/fable_review_2026-12-05/XMOM-1.md section 4.3): about
+# 25 statistics on development and validation at the 15:00 clock, so those windows are not evidence (README section 2).
+# Prior exposure of the holdout dates: the ZF E -> E+1 return was never computed at either clock, conditioned or not. EOM-1's
+# holdout read ZF and ZN 15:00 marks on E and E-3 of 2022-07..2026-10 (its placebo starts on a month's third session; no
+# E+1 mark); no 16:00 mark of E was read. FOMC-1's holdout read ZN 15:00 three-session holds spanning E -> E+1 at four
+# meetings (2023-11-01, 2024-01-31, 2024-05-01, 2024-07-31; gross per meeting published). SEAS-1's holdout read the ZN, UB
+# and TN move from the previous 15:00 to 14:30 and 14:30-15:00 on every session to 2026-11-20 (E+1 included, unconditional).
+# OFI-1's holdout read ZF 10-minute returns 08:35-14:55 and five-root flow to 2025-07; ONI-1's read ZN 18:30-03:00 after
+# strip flow 13:00-16:00 (ZF included) on every session to 2026-11-20; SEAS-2c, AUC-1b and COMBO-1 read UB/ZB or replays.
+# No ES bar dated 2023-03-18 or later was read by any extract or holdout run; ES futures settlements of 2023-2026 (month ends
+# included) were read by the TAIL-1 option panel build (research/data_reports/es_option_tail.md) to price options, with no
+# ES return and no Treasury statistic. The S&P 500's monthly path of 2023-2026 is public knowledge to the author.
+# Unrun holdouts on these or overlapping dates whose footprint holds ZF or ZN month turns: [reb1] and [xmom1] (same dates,
+# ES-conditioned; REB-1's month-end weight takes the OPPOSITE sign on E -> E+1), [eqs1] (ES month returns, STIR and ZT),
+# [pre1] (ZF, ZN, ES 09:30-10:30 on ISM days = E+1), [vvr1], [tail1], [cycle1], [mmom1], [tsm1], [hlw1], [fly1], [roll2].
+# This run reads ZF and ZN at E and E+1 (16:00 and 15:00 marks and the E+1 10:00 mark) and ES month-end marks; afterwards an
+# XMOM-1 or REB-1 holdout on these dates is neighbour-exposed and needs a forward window ([xmom1] already says so for REB-1),
+# and the others list this run as prior exposure. Gates: research/signals/EMR-1/README.md section 7.
