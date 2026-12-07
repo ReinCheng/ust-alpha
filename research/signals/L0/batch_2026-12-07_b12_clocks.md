@@ -26,7 +26,7 @@ outright (AUC-1, AUC-2), release continuation outright (GK-112C), curve reversio
   `calendars/us_bls_0830.csv`). TN rows before 2016-01-11 are dropped. No new data.
 - New York time; a bar is known at its close; entries at the close of the bar named in the card (always
   at least one minute after the deciding bar); P&L in yield bp per USD 3k DV01 with the duration proxies
-  of `src/ustalpha/ta/engine.py`; a curve trade sizes each leg at USD 3k DV01. A session with a missing
+  of `src/ustalpha/ta/engine.py` plus ZT 1.9 (the engine has no ZT; fixed here before dispatch); a curve trade sizes each leg at USD 3k DV01. A session with a missing
   entry or exit bar is skipped and counted.
 - Costs: `desk-v1` per order at USD 3k DV01 (two orders per leg per trade). Stress: one tick of each
   traded leg plus USD 2.50 per contract per round trip.
