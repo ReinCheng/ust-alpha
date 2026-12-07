@@ -106,3 +106,8 @@ cash-plumbing effects (TGA, quarter-end, GSE float) show in repo rates, not in f
 what survives in futures after 2019 is month-end and threshold rebalancing (Harvey, Mazzoleni and
 Melone 2025: +4.1 bp next-day ZN per sd of portfolio drift), pre-refunding drift and refunding
 duration surprises. Lead: a continuous threshold-rebalancing card for L0 batch 3.
+
+Summary in `forced_flows_2026-12-06.md` (read 2026-12-06). DR#26 on forced, rule-driven flows on
+known clocks: ten clock rules ranked; most are already tested here (EOM-1, THR-2, AUC, PRE-1,
+ROLL-2, OPS-1). New high-N leads: leveraged long-bond ETF close on shock days (3:30-4:00 pm, UB/ZB)
+and the weekly option expiry pin (2:30-3:00 pm, ZN). Numbers unverified.
