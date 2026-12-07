@@ -55,11 +55,24 @@ def desk_toml(text: str, roots: list[str]) -> tuple[str, list[str]]:
 
 
 def build(
-    name: str, roots: list[str], end: str, data: Path, all_contracts: tuple[str, ...] = ()
+    name: str,
+    roots: list[str],
+    end: str,
+    data: Path,
+    all_contracts: tuple[str, ...] = (),
+    *,
+    cap: str | None = None,
+    study: str | None = None,
 ) -> dict[str, int]:
-    """Write ``data/studies/<name>``; return row counts per root."""
-    if end > DEV_END:
-        raise ValueError(f"an L0 extract stops at the end of development ({DEV_END}); got {end}")
+    """Write ``data/studies/<name>``; return row counts per root.
+
+    ``cap`` is the latest allowed ``end``: development for an L0 screen; an L1 study passes the
+    first day of its declared holdout (its own extract script reads it from the holdouts file).
+    ``None`` means the module's ``DEV_END`` at call time.
+    """
+    cap = DEV_END if cap is None else cap
+    if end > cap:
+        raise ValueError(f"this extract stops at {cap}; got {end}")
     output = (data / "studies" / name).resolve()
     if output.exists():
         raise FileExistsError(f"extract already exists (frozen; use a new name): {output}")
@@ -107,7 +120,7 @@ def build(
             text, desk_roots = desk_toml(table.read_text(), roots)
             (out / "desk_cost.toml").write_text(text)
         manifest = {
-            "study": f"L0 screen {name}",
+            "study": study or f"L0 screen {name}",
             "span": [START, end],
             "excluded": f"every session on or after {end} (validation, holdout and later)",
             "roots": roots,

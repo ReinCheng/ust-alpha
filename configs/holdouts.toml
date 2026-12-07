@@ -526,3 +526,16 @@ holdout = ["2022-01-01", "2026-08-20"]       # trigger sessions; exits by 2026-1
 # Family slow.equity_drawdown_front_end (new). Footprint: ZT 60-session holds after ES 20-day drawdowns
 # (z < -1.5). Only the trigger count 2011-2018 and the unconditional ZT 60-session sd were read before
 # registration. No ZT return conditioned on drawdowns was ever computed here.
+
+[trend1]
+declared = "2026-12-07"
+development = ["2010-06-07", "2018-12-31"]   # daily decisions at the 15:00 New York mark; the slowest filter needs about 256 sessions
+validation = ["2019-01-01", "2022-12-31"]    # veto only (contains the 2020 rally and the 2022 sell-off)
+holdout = ["2023-01-01", "2026-11-20"]       # declared, not run at L1; one run by Claude if raised to L2
+# Family momentum.daily_trend_multispeed (new). Footprint: ZN and TN (UXY) outright positions sized from
+# a blend of daily moving-average crossovers, rebalanced at the 15:00 mark; ZT ZF ZB UB as breadth.
+# Prior exposure: TSM-1 (ZT 21-session sign, weekly; rejected) and XMOM-1 (ZF 12-month own trend,
+# month-ends) chose trend rules on development and validation; FOMC-1's holdout run computed ZT's
+# 20-session trend sign before 31 meetings of 2023-2026; EMR-1's holdout (ZF, equity-filtered 12-month
+# trend, 2023-03..2026-11) was run and rejected; INTRA-1 holdout B read ZN 2023-2026 intraday. No
+# ZN or TN daily multi-speed trend statistic of any window was computed before this registration.
