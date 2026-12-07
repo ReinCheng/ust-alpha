@@ -213,5 +213,13 @@ coarse against the curve's DV01. Per spread: BOB has the largest gross (+0.085, 
 2016-18 gross +0.044 (t 2.4), net -0.179. Passive entry proxy loses (adverse selection: gross -0.11).
 Listed spread tape is thin: 77-99% of minutes have no trade in the selected front.
 
+### I1 CHART-2 (Claude agent, 2026-12-07): stops at L0
+
+`L0/claude/chart2/REPORT.md`. CNN on 60-minute six-instrument images, walk-forward 2014-2018 (91,263
+decisions): pooled IC 0.016 at 30 minutes (tabular benchmark 0.012), 0.010 at 15 (benchmark 0.020).
+H1: 10,303 trades, gross +0.004 bp a trade (0.08x the round trip), net -0.050 (daily t -4.58),
+negative in every sub-period. Both models mostly learned the one-hour reversal already known from
+XA-1; nothing moves after entry.
+
 Lesson for the intraday line: every gross edge found at minute scale is used up within about a minute.
 It is an execution input (timing orders we already want), not a stand-alone sleeve.
