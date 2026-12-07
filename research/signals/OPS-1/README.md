@@ -193,3 +193,23 @@ Codex (PROCESS 2a) may choose at most ten variants on development (long-end only
 with the post-close give-back); the chosen variant and H1 then run in the same single holdout run.
 If the holdout is not passed, the long-end rule is kept as a forward watch for the next Fed purchase
 programme that covers 20-30 years.
+
+### Amendment 4 (2026-12-06, after the L2 studies and the Grok red team, before round 2 and before any holdout read; the round-2 list is fixed)
+
+Round 2 (Amendment 3) scores, on development only (2010-08..2018-12), the eight variants R1-R8:
+R1-R7 exactly as written in `review_l2.md` ("Round 2 under Amendment 3: what to declare"), and
+
+- **R8 clean hedge** (from the red team, `grok_redteam/redteam.md` section 2): H1, except that a
+  hedge future whose deliverable basket has at least 25% of its par inside the day's purchase
+  ranges is replaced by the nearest future with under 10% inside; pairs with no such future keep
+  H1's hedge. Overlap uses the deliverable basket known at entry. **Labelled validation-seen**: the
+  red team reported its effect on both windows before this list was written, so R8 can be chosen
+  only on development like the others, and its validation number is a veto only.
+
+Selection rule as in `review_l2.md` (highest development daily NW t of desk net with development
+`tick-v1` net per pair > 0). Validation can only veto (net per pair ≤ 0 → out). Beside every
+variant, round 2 reports, as diagnostics (not gates): the result without the five best development
+days, without each development year in turn, and the overnight (15:00 to 08:59) and intraday
+(08:59 to 15:00) slices. Every variant is logged and counted with the seven round-1 rules in the
+deflated Sharpe. H1 is unchanged. After round 2, the chosen variant gets a blind replication by an
+agent that wrote no round-2 code, then the buyback holdout runs H1 and the chosen variant once.
