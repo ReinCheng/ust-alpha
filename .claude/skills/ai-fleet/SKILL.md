@@ -46,7 +46,7 @@ check and update. Checked 2026-12-06:
 |---|---|---|---|
 | codex | `codex` on PATH (npm global; preferred over the ChatGPT app's bundled alpha build) | 0.174.0 stable | `npm view @openai/codex dist-tags` then `npm install -g @openai/codex@<latest>` |
 | grok | `~/.grok/bin/grok` | 1.0.104 stable | `grok update --check`, then `grok update` |
-| agy | `/Applications/Gemini.app/Contents/Helpers/agy` (bundled with the Gemini app) | 1.5.5 | `agy update` when no agy job is running; the Gemini app's own updates also replace it |
+| agy | `/Applications/Gemini.app/Contents/Helpers/agy` (bundled with the Gemini app) | 1.5.5 (Gemini app 1.153.4, 2026-12-06) | `agy update` cannot write into the app bundle (Helpers is read-only); agy is updated only by updating the Gemini app itself |
 | gemini (gemini-cli, not used by fleet) | Homebrew | 0.72.0 | `brew upgrade gemini-cli` |
 | uv | `~/.local/bin/uv` (standalone installer) | 0.13.13 | `uv self update` |
 | gh | Homebrew | 2.106.1 | `brew upgrade gh` |
