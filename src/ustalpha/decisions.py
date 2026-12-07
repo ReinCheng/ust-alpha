@@ -23,7 +23,7 @@ VERDICTS: Final = frozenset({"rejected", "watch", "validated"})
 USES: Final = frozenset({"none", "research benchmark", "combination candidate", "forward watch"})
 SAMPLES: Final = frozenset({"development", "validation", "holdout", "reused holdout", "forward"})
 COST_IDS: Final = frozenset(
-    {"desk-v1", "tick-v1", "tick-1.5", "spread-v1", "tape-replay", "opt-v1", "opt-v1.5"}
+    {"desk-v1", "tick-v1", "tick-1.5", "spread-v1", "tape-replay", "opt-v1", "opt-v1.5", "opt-m1"}
 )
 CANDIDATE: Final = re.compile(r"^[A-Z0-9]+-[0-9A-Za-z]+/[A-Za-z0-9]+/[A-Za-z0-9_.-]+$")
 RUN: Final = re.compile(r"^(claude|codex|grok|gemini)(-[a-z])?-r[0-9]-[0-9]{8}$")
