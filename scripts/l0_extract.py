@@ -8,6 +8,7 @@ default 2019-01-01), so that validation and holdout stay unread for every candid
 Writes ``data/studies/<NAME>/`` (local, never committed; refuses to overwrite: frozen once built):
 
 - ``bars_1m/root=<R>/part.parquet``: every 1-minute OHLCV bar of each session's front contract
+  (every listed contract for roots named in ``--all-contracts``)
   (by volume, ``data/ref/v1/rolls_volume.parquet``), all hours, with ``session_date`` and ``symbol``;
 - ``rolls.parquet``: the front and second contract of each root and session;
 - ``desk_cost.toml``: the desk-v1 cost per order at USD 3k DV01 for the roots the table covers
@@ -53,7 +54,9 @@ def desk_toml(text: str, roots: list[str]) -> tuple[str, list[str]]:
     return "\n".join(lines) + "\n", found
 
 
-def build(name: str, roots: list[str], end: str, data: Path) -> dict[str, int]:
+def build(
+    name: str, roots: list[str], end: str, data: Path, all_contracts: tuple[str, ...] = ()
+) -> dict[str, int]:
     """Write ``data/studies/<name>``; return row counts per root."""
     if end > DEV_END:
         raise ValueError(f"an L0 extract stops at the end of development ({DEV_END}); got {end}")
@@ -76,13 +79,18 @@ def build(name: str, roots: list[str], end: str, data: Path) -> dict[str, int]:
             src = data / "norm" / "v1" / "ohlcv-1m" / f"root={root}" / "**" / "*.parquet"
             dst = out / "bars_1m" / f"root={root}"
             dst.mkdir(parents=True)
+            front = (
+                ""
+                if root in all_contracts
+                else f"""JOIN (SELECT session_date::DATE AS sd, front_id FROM read_parquet({lit(rolls)})
+                      WHERE root = {lit(root)}) f
+                  ON f.sd = b.session_date AND b.instrument_id = f.front_id"""
+            )
             q = f"""
                 SELECT b.ts_event AS ts, b.session_date, b.instrument_id, b.symbol,
                        b.open, b.high, b.low, b.close, b.volume
                 FROM read_parquet({lit(src)}, hive_partitioning = true, union_by_name = true) b
-                JOIN (SELECT session_date::DATE AS sd, front_id FROM read_parquet({lit(rolls)})
-                      WHERE root = {lit(root)}) f
-                  ON f.sd = b.session_date AND b.instrument_id = f.front_id
+                {front}
                 WHERE b.session_date >= DATE '{START}' AND b.session_date < DATE '{end}'
                 ORDER BY b.ts_event
             """
@@ -103,6 +111,7 @@ def build(name: str, roots: list[str], end: str, data: Path) -> dict[str, int]:
             "span": [START, end],
             "excluded": f"every session on or after {end} (validation, holdout and later)",
             "roots": roots,
+            "all_contracts": list(all_contracts),
             "source": "Databento GLBX.MDP3 ohlcv-1m (norm v1), front contract by volume",
             "desk_cost_roots": desk_roots,
             "counts": counts,
@@ -120,9 +129,10 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("name")
     p.add_argument("--roots", nargs="+", required=True)
     p.add_argument("--end", default=DEV_END)
+    p.add_argument("--all-contracts", nargs="*", default=[], help="roots kept with every contract")
     p.add_argument("--data", type=Path, default=DATA_DIR)
     a = p.parse_args(argv)
-    print(json.dumps(build(a.name, a.roots, a.end, a.data), indent=1))
+    print(json.dumps(build(a.name, a.roots, a.end, a.data, tuple(a.all_contracts)), indent=1))
     return 0
 
 
