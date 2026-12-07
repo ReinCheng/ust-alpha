@@ -37,6 +37,31 @@ Run long jobs with Bash `run_in_background: true`; never poll.
 
 `fleet.py` enforces this and **fails closed**: it refuses lower models/effort and never falls back (e.g. to Gemini 4 Hydrogen). fleet checks `agy models` before each agy run; Gemini 4 Neon is offered on the user's Google AI Pro sign-in (checked 2026-11-28). `python3 $F --doctor` shows the status. Owner approval (2026-12-01): Antigravity also offers Claude models from a separate quota pool; `--agy-model claude-opus-5-5-high` (Claude Opus 5.5 High, the best one offered; no GPT model is offered) may be used when Gemini's quota is exhausted or for extra capacity. Use it for verification, audits and build work, not to stand in for Gemini as an independent researcher (it is the same model family as Claude); label its folders `audit/` or `agyclaude`. Verify the model actually used from the run log (`codex.log` header shows `model:` and `reasoning effort:`); don't trust a model's self-report.
 
+## CLI versions (owner rule 2026-12-06: always the latest stable)
+
+Harness quality and prompt-cache hit rates depend on the CLI version, so before a large dispatch
+check and update. Checked 2026-12-06:
+
+| CLI | path fleet uses | version | how to update |
+|---|---|---|---|
+| codex | `codex` on PATH (npm global; preferred over the ChatGPT app's bundled alpha build) | 0.174.0 stable | `npm view @openai/codex dist-tags` then `npm install -g @openai/codex@<latest>` |
+| grok | `~/.grok/bin/grok` | 1.0.104 stable | `grok update --check`, then `grok update` |
+| agy | `/Applications/Gemini.app/Contents/Helpers/agy` (bundled with the Gemini app) | 1.5.5 | `agy update` when no agy job is running; the Gemini app's own updates also replace it |
+| gemini (gemini-cli, not used by fleet) | Homebrew | 0.72.0 | `brew upgrade gemini-cli` |
+| uv | `~/.local/bin/uv` (standalone installer) | 0.13.13 | `uv self update` |
+| gh | Homebrew | 2.106.1 | `brew upgrade gh` |
+| claude (Claude Code) | managed by the Claude desktop app | 2.1.335 | updates with the app |
+
+Never install an alpha or preview build for fleet work; do not update a CLI while one of its jobs runs.
+
+## Roles in a signal study (PROCESS.md section 2, from 2026-12-07)
+
+Mechanism researcher = Claude; implementation researcher = Codex; red team = Grok or Antigravity
+(whichever has quota; output `redteam.md`, attacks shared assumptions, no second estimate); blind
+replicator = an agent that wrote none of the frozen code, before the holdout. No more four identical
+copies of one rule. Blinded worktrees hide `review_*.md`, `redteam*.md`, `decision.json`,
+`intake_*.json`, `trials.jsonl`, `FINAL.md`, `HOLDOUT*` and the other agents' folders.
+
 ## Who does what
 
 | Worker | Best at | Default mode |

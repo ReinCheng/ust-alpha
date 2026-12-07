@@ -1,7 +1,9 @@
 # How a signal is researched, judged and published
 
 This file is the project's single source for process, cost, holdout, status and publication rules
-(rewritten 2026-12-04 after the architecture review of 2026-12-03). `AGENTS.md`, `CLAUDE.md`, the
+(rewritten 2026-12-04 after the architecture review of 2026-12-03; revised 2026-12-06 after the
+research review in `research/audit/alpha_research_review_2026-12-06.md`, reasoning in
+`alpha_research_review_2026-12-06_response.md`). `AGENTS.md`, `CLAUDE.md`, the
 briefs and the website point here instead of restating it. The skills (`ust-alpha-research`,
 `quant-alpha-research`, `quant-signal-fleet`) give general method; where they differ from this file
 on a project rule, this file wins. A study keeps the rules frozen in its own pre-registration: a
@@ -13,7 +15,9 @@ recomputed from inputs known at the time, trade by trade and day by day?
 
 ## 1. Before pre-registration: the candidate card and the study level
 
-Every candidate in `QUEUE.md` carries a card with four short fields, written before any data is read:
+Every candidate in `QUEUE.md` carries a card, written before any data is read. The first four
+fields are from 2026-12-04; the last four were added 2026-12-06 and are required for every card
+written from then on:
 
 | field | content |
 |---|---|
@@ -21,6 +25,10 @@ Every candidate in `QUEUE.md` carries a card with four short fields, written bef
 | sample | independent events, months or effective observations; overlap of holds; the smallest net effect the sample can detect (a long history of bars is coverage, not sample) |
 | portfolio fit | overlap with existing sleeves in mechanism, direction, holding period, active window and common stress periods |
 | level | L0, L1 or L2 below, with the samples and compute it may use |
+| counterparty | who pays us and why they cannot stop: the constraint that forces price-insensitive trading (index rebalancing, benchmark clock, margin call, hedging, issuance, regulation, delivery), and why dealers and fast traders have not competed the edge away. "A paper found it" is not an answer |
+| expression | the purest instrument for the mechanism: which curve factor it should move, and the target used (outright, listed spread, or a return with level/slope removed, PROCESS 2c) |
+| power gate | N_eff (independent events after overlap), the volatility of the target in the regimes that matter, MDE = 2.0 x sd / sqrt(N_eff), and the largest economically plausible effect. **If the MDE exceeds the plausible effect the candidate stops at L0**: no extract, no dispatch |
+| regimes and execution | a pre-mortem written before data: how it should behave in 2010-15 (zero rates, QE), 2022-23 (hikes) and 2024-26 (deficits, term premium), and when it would lose; the normaliser (rolling or cross-sectional by default; expanding only with a reason); when it trades, how liquid the book is at that minute, and whether a listed spread exists |
 
 Levels:
 
@@ -31,8 +39,8 @@ Levels:
   verdict line with the power stated. Used for under-powered questions (a pass would need an
   effect well above the literature's). An L1 that passes development and validation may be raised
   to L2: the other studies start blind from the same brief, and the holdout is still unspent.
-- **L2 confirmation.** The full process in section 2: four independent studies, review, round 2,
-  one holdout run. Kept for questions where the sample can detect the effect the literature reports.
+- **L2 confirmation.** The full process in section 2: the role-split studies, review, round 2, a
+  blind replication, one holdout run. Kept for questions that pass the power gate.
 
 The level is chosen before pre-registration. Studies already registered keep their roster and
 gates (XMOM-1 and CARRY-1 are L2 by registration although their power notes say the test is weak;
@@ -47,10 +55,22 @@ their negative results are read in the light of that power).
 2. **Study extract**: `scripts/study_extract_<id>.py` writes `data/studies/<id>/` with the holdout
    physically removed; reader `ustalpha.studies.<id>`. A frozen extract is never rebuilt in place:
    a new version gets a new manifest.
-3. **Independent studies**: Codex, Grok, Gemini (Antigravity CLI) and Claude each study the signal
-   alone, in their own git worktree (`~/Desktop/ust-alpha-studies/<id>-<agent>`), from one brief
-   (`research/briefs/signal_<id>_study.md`), at the highest effort each tool accepts
-   (`fleet.py --preset research`). Workers never see each other's folders.
+3. **Studies by role** (studies registered from 2026-12-07; earlier studies keep their roster). Each
+   works alone in its own git worktree (`~/Desktop/ust-alpha-studies/<id>-<agent>`) from one brief
+   (`research/briefs/signal_<id>_study.md`, which includes `research/briefs/STUDY_REQUIREMENTS.md`),
+   at the highest effort each tool accepts; workers never see each other's folders.
+   - **Mechanism researcher (Claude):** the impulse-response path, mechanism fingerprints
+     (monotonicity across tenors, size interaction, placebo dates), regime table, level/slope exposure.
+   - **Implementation researcher (Codex):** the registered rule exactly, the pure trade function the
+     holdout will call, costs and stress, execution sensitivity.
+   - Both compute the registered H1 independently; they must agree trade by trade (the old identity
+     check, now between two researchers with different jobs).
+   - **Red team (Grok or Antigravity, whichever has quota):** after round 1, attacks the shared
+     assumptions: duration/DV01 proxy, roll and session boundaries, single-day and single-year
+     concentration, overlap with live sleeves, data errors, cost at the trading minute. Writes
+     `redteam.md` with findings and the checks run, not a second estimate of the effect.
+   - L1 studies use the two researchers only. Four identical copies of one deterministic rule are no
+     longer run: they share every common-mode error.
 4. **Intake**: `scripts/intake_worker.py <ID> <agent> <worktree>` stages the worker's folder,
    checks every path, type and secret, and moves it into `research/signals/<ID>/<agent>/` only if
    the whole set passes (section 7).
@@ -60,7 +80,10 @@ their negative results are read in the light of that power).
    Rules are chosen on development data only; validation can only veto. Every evaluated candidate
    is logged (section 5). A new direction, contract, parameter range or sample proposed after
    results were seen is a follow-up with its own registration.
-7. **Holdout** (Claude only, once): the plan and script are committed first; the run claims the
+7. **Blind replication, then holdout.** Before the holdout one agent that wrote none of the frozen
+   code re-implements the frozen rule from the README and amendments alone and must match the
+   development trades one by one. Then the holdout (Claude only, once): the plan and script are
+   committed first; the run claims the
    window once (`quant-signal-fleet/scripts/holdout_once.py` for new studies); the receipt is
    recorded in `HOLDOUT.md`.
 8. **Close**: `FINAL.md` (reasoning, limits, reproduction), `decision.json` (section 6), trials,
@@ -82,6 +105,10 @@ waiting for Grok and Antigravity.
 - If a rule passes development and validation in either study, round 2 may go ahead with Claude and
   Codex, but the holdout waits until Grok and Antigravity have reported (L2 needs four studies).
 - Nothing else changes: pre-registration, extracts, intake, review, trials and holdout rules stand.
+- **Superseded 2026-12-06** (research review): Grok and Antigravity no longer owe L2 copies of a rule.
+  Copies still listed in `pending_studies.toml` for rules Claude and Codex rejected are cancelled
+  (they cannot change a verdict); such studies close on the two round-1 studies plus any red-team
+  note. Grok and Antigravity now do red-team reviews and blind replications (section 2, step 3 and 7).
 - **Order of registration and dispatch** (added 2026-12-05 after the results audit, finding M7): the
   pre-registration commit is pushed before any study is dispatched, and the dispatch time is logged
   in `runs/<key>_r1.log`. For CRV-1, XA-1, REB-1, VOL-1, SEAS-2, CARRY-1 and ANN-1 the README came
@@ -101,6 +128,29 @@ Every brief for a study on 15:00 marks includes these; a study that departs from
   ids; CME reuses symbols a decade apart).
 - **Rolls.** The old contract has no bars on the day the front switches: positions roll at 15:00 on
   the session before the switch; a return never spans two contracts.
+
+## 2c. What every study must show (from 2026-12-06; `research/briefs/STUDY_REQUIREMENTS.md`)
+
+Round 1 reports these beside the registered statistics. They describe and never change a verdict
+unless the pre-registration says so.
+
+1. **Impulse-response path**: the mean cumulative return of the target from well before the signal
+   to well after the exit (event time or minutes), with bands, by regime. Drawn on day one, not in
+   round 2.
+2. **Gross-edge register**: gross mean, gross t and the gross/cost ratio at the decision cost, for H1
+   and each secondary, written to `trials.jsonl` with metric `gross_*`, even when net fails. These
+   feed FEAT-1 (section 10).
+3. **Exposure**: for any pair, curve, fly or basket, the beta of the P&L to the level (ZN, or a
+   causal rolling PCA1) and to the slope (PCA2), and the H1 statistics on the level-residual P&L.
+   A "neutral" trade whose P&L loads on the level is reported as a directional trade.
+4. **Concentration**: share of P&L from the best day and best event, leave-one-year-out, and the
+   result without the best 1% of trades.
+5. **Regime table**: 2010-15, 2016-18, 2019-21, 2022-23, 2024-26 (the holdout's years only in the
+   holdout run).
+6. **Execution sensitivity**: entry one bar later; for trades in the first minutes after a release
+   or at an auction or fixing, the cost at that minute's spread and depth where `bbo-1s`/`tbbo`
+   exist (a stress, beside the decision cost).
+7. **Normalisers**: rolling or cross-sectional; an expanding-window z-score needs a written reason.
 
 ## 3. Costs: which model decides, and its version
 
@@ -127,6 +177,12 @@ Rules:
   never print or write the parameters. New extracts should give workers only the fixed 3k
   per-order cost per root, not the whole table.
 - A change to the desk table is a new cost ID (`desk-v2`), recorded here with its date.
+- **Listed spreads first** (2026-12-06): a curve, fly or calendar trade is costed on the exchange-listed
+  calendar or inter-commodity spread when one exists for that pair (cost ID `spread-v1`; an `ics-v1`
+  for inter-commodity spreads is defined by EXEC-1 before first use); legging each outright is the
+  stress, not the decision.
+- **`max_pnl_size` is a cost-curve diagnostic**, not a sizing rule: it has no risk term. Sizes for a
+  book come from section 9.
 - **Risk budget** (owner, 2026-12-04): research may size rules and combinations above USD 3k DV01.
   The 3k per-order gate stays the decision size for verdicts and kill criteria (frozen studies keep
   theirs); a sized result is a *use* question and always states the order size, the book's gross
@@ -149,6 +205,12 @@ dates, lists which Treasury prices other holdouts read, and records that REB-1 w
 window). Reading prices for another question is allowed and recorded; choosing a rule on the same
 target from those prices is not, and makes the window a forward window for that family. A window
 spent under one ID is spent for every alias of the same family and footprint.
+
+**Holdout ledger and the bar for `validated`** (2026-12-06). `research/signals/HOLDOUTS.md` lists
+every holdout run in order with its t. Seven had been run by 2026-12-06 (AUC-1b, EOM-1, FOMC-1,
+SEAS-1b, OFI-1b, SEAS-2c, ONI-1); the expected maximum t of seven pure-noise holdouts is about 1.35.
+For studies registered from 2026-12-07 a holdout gives `validated` only at holdout NW t >= 2.0;
+1.0 <= t < 2.0 gives `watch` with a forward ledger; frozen studies keep their own gates.
 
 Sample labels used everywhere (pages, papers, trials):
 
@@ -183,7 +245,8 @@ and how many families were tested; the deflated Sharpe and Holm counts use disti
 | **use** (portfolio) | none · research benchmark · combination candidate · forward watch |
 
 `validated` keeps its frozen meaning (FOMC-1 H1 passed the holdout gate t ≥ 1.0 with t = 1.22: thin);
-the use field says what the desk may do with it. Nothing reaches live trading from this repository.
+the use field says what the desk may do with it. FOMC-1's use is forward watch: its holdout t is
+below the expected maximum of seven noise holdouts (section 4). Nothing reaches live trading from this repository.
 
 Each closed study from XMOM-1 on writes `research/signals/<ID>/decision.json`:
 
@@ -236,3 +299,27 @@ stays as the reconciliation layer); the gross-DV01 limit is checked after every 
 The combination rule, sleeve versions, limits, priorities, netting, costs and stop conditions are
 frozen before a forward window starts. A book above USD 3k gross DV01 (section 3, risk budget) is
 replayed under the same rules at each declared limit before any of them is frozen.
+
+From 2026-12-06: sleeve sizes come from volatility targeting (each sleeve's causal trailing
+volatility) times a shrunk mean (the development mean pulled toward zero by its standard error),
+never from `max_pnl_size`; and every combination report shows the correlation of sleeves on days
+both are active and on the top 5% of volatility days, beside the full-sample number (a full-sample
+correlation diluted by empty days is not evidence of diversification: FOMC-1 and EOM-1 are 0.03 in
+full but +0.34 on their 151 joint days).
+
+## 10. Workstreams beyond single rules (2026-12-06)
+
+Single rules at the decision cost remain the unit of evidence, but three workstreams now run beside
+them, each pre-registered like a study:
+
+- **RISK-1, curve risk library** (Codex): causal dynamic futures DV01 and causal rolling PCA hedge
+  weights in `src/ustalpha/`, with `assert_causal` tests; then a diagnostic re-score of past pair and
+  fly sleeves (FLY-1, OPS-1, POL-1, MMOM-1) for level exposure. Verdicts are unchanged.
+- **EXEC-1, execution** (Claude + Codex, `execution-research` skill): markouts at 1 s to 1 h,
+  passive fill probability and adverse selection by contract, time of day and event minute, on
+  `tbbo` (2025-11-30 on) and `mbo` (2026-10-29 on); the `ics-v1` spread cost; the event-minute
+  stress for OFI-1b, GK-112C and ANN-1.
+- **FEAT-1, combined forecast** (after RISK-1 and the gross-edge register): continuous features from
+  studied mechanisms on one time grid, a multi-horizon forecast of level-residual returns with
+  strong shrinkage, and a cost-aware optimizer with a no-trade band so several weak signals share
+  one order. Judged only on windows none of its components spent, or forward.

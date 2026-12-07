@@ -18,6 +18,15 @@ the reason for each place. Statuses live in `registry.toml`.
    ran its holdout).
 5. **Rotate the books**: intraday (A, B), one to ten days (C, D), weeks (E), STIR.
 
+**Since 2026-12-06 (research review, `research/audit/alpha_research_review_2026-12-06_response.md`)**
+a candidate must also pass the Day-0 gate before any extract: a named forced counterparty and why
+the edge survives competition; the purest expression (listed spread or level-residual target where
+the mechanism is relative); the power gate (MDE at t 2.0 below the plausible effect, or it stops at
+L0); and a written regime pre-mortem (PROCESS.md section 1). Order of work now: RISK-1 (curve risk
+library), EXEC-1 (execution on `tbbo`/`mbo`), then FEAT-1 (combined forecast of the gross-edge
+register); new single rules favour forced-flow mechanisms (index and benchmark clocks, Fed and
+Treasury operations, month and quarter ends, delivery).
+
 ## Done
 
 | # | Signal | Book | Why it came here | Status |

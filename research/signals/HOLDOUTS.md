@@ -1,0 +1,26 @@
+# Holdout ledger
+
+Every holdout run, in order (PROCESS.md section 4, from the 2026-12-06 research review). The ledger
+exists so that one holdout t is read against how many holdouts the project has run: with k
+independent pure-noise holdouts the expected largest t is about 0.0 (k = 1), 0.85 (3), 1.03 (4), 1.16 (5),
+1.27 (6), 1.35 (7) and 1.42 (8). From 2026-12-07 a new registration gives `validated` only at
+holdout NW t >= 2.0.
+
+| # | date | study | rule | holdout window | NW t (net) | verdict | source |
+|---|---|---|---|---|---:|---|---|
+| 1 | 2026-11-30 | AUC-1b | auction pressure, UB legs, Antigravity round-2 pick | 2024-08-01..2026-11-20 | -1.25 | rejected | `research/trials.csv` (AUC-1b holdout) |
+| 2 | 2026-11-30 | EOM-1 | month-end index extension, ZN | 2022-07..2026-10 | 0.88 | watch | `research/signals/EOM-1/FINAL.md` |
+| 3 | 2026-11-30 | FOMC-1 H1 | FOMC-day hold, ZN | 2023-01..2026-10 | 1.22 | validated (thin; gate t >= 1.0) | `research/signals/FOMC-1/FINAL.md` |
+| 4 | 2026-12-01 | SEAS-1b | UB sign x size, 14:30-15:00 | holdout of SEAS-1 | -1.76 | rejected | `research/trials.csv` (SEAS-1b) |
+| 4a | 2026-12-01 | SEAS-1c | TN 14:55-15:00, chosen from 8,598 rules (exploratory) | same window as 4 | 1.38 | not a candidate | `research/trials.csv` (SEAS-1c); the same window read again, not an independent holdout |
+| 5 | 2026-12-02 | OFI-1b | fade strip-wide 10-minute flow, ZF | holdout of OFI-1 | 0.84 | watch | `research/signals/OFI-1/FINAL.md` |
+| 6 | 2026-12-03 | SEAS-2c | long UB 18:00-00:00 (chosen after validation) | 2023-01..2026-11-20 | -1.08 | rejected | `research/trials.csv` (SEAS-2c) |
+| 7 | 2026-12-06 | ONI-1 | overnight fade of strip imbalance, ZN | holdout of ONI-1 | -0.22 | rejected | `research/signals/ONI-1/HOLDOUT.md` |
+
+Reading: seven decision holdouts (eight reads of a window counting SEAS-1c). The best t, FOMC-1's
+1.22, is below the 1.35 expected from seven pure-noise draws, so no holdout so far is evidence on its
+own after this count; FOMC-1 and EOM-1 rest on their mechanisms, development and validation, and a
+forward record. COMBO-1 holdout numbers are *reused holdouts* and are not listed.
+
+Next scheduled: EMR-1 (registered 2026-12-06, gate: watch at best), OPS-1 (buyback holdout after
+round 2).
