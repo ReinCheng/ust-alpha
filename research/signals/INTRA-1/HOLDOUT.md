@@ -100,3 +100,25 @@ The script refuses without the flag, refuses if `holdout_a/results.json` exists,
 this file, the README and the engine equal HEAD, writes `holdout_a/REPORT.md` and
 `holdout_a/results.json` with the commit hash and the SHA-256 of the engine, the wrapper and this
 file.
+
+## Pre-run notes (2026-12-07, before the run; from the code build)
+
+1. Development reproduction (`holdout_intra1.py --dev-check`, development rows only): with the
+   hygiene off, round 6 is reproduced exactly at both horizons (all eight specs' pooled IC within
+   6e-7, M2 300 chosen, identical matrix hashes and grid counts; h = 15 IC 0.0200 t 3.29, h = 30 IC
+   0.0233 t 2.57). With the hygiene on (731 tuning sessions instead of 734): h = 15 IC 0.0220
+   t 3.56, h = 30 IC 0.0247 t 2.69. The model stays as frozen above.
+2. The half-day list drops 10 development sessions the engine's rule kept (five 3 July and five
+   31 December sessions, 2012-2018; three of them in 2016-2018). `days_to_me` from the roll table
+   equals the engine's value on every development session. One weekend row per root is removed.
+3. Holm as implemented (the INTRA-2 code): h = 30 is decided by its four gates at the unadjusted
+   thresholds; for h = 15, the horizon with the smaller gate-1 p is tested first at 2.24 / 1.96 and
+   the other at 2.0 / 1.65 only if the first passes (ties to h = 30). "Gate 1 fails on both" uses
+   the threshold Holm assigned h = 15. Amendment A1 uses the same order for gates 1 and 4 (h = 30:
+   its unadjusted gates 1 and 4).
+4. Reported-only items are each wrapped so that an error is recorded in the report rather than
+   stopping the one run. The Codex check may differ on 2020 Fed operation clocks (the Codex build
+   counts a subset of the operation types); development was identical (731 sessions, forecast
+   correlation 1.0). In the ZF and ZB replications `days_to_me` uses the ZN roll-table sessions.
+5. On development the decision function already returns Amendment A1's branch (IC passes, money
+   fails) at both horizons: that is the expected holdout outcome written in the README.
