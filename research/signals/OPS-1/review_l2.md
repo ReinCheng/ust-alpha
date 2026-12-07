@@ -343,3 +343,18 @@ with a clean hedge earns +0.472 desk, +0.239 tick in development (needs its own 
 
 Next: Codex round 2 on the same list (Amendment 3 names Claude and Codex), then a blind replication
 of R1 by an agent that wrote no round-2 code, then the buyback holdout (H1 and R1, one run).
+
+## Round 2 result (Codex, 2026-12-07; `codex_r2/REPORT.md`)
+
+Codex's own code chooses **R1** by the same rule with the same numbers: development +0.2543 bp a
+pair net (daily t 6.39, 278 pairs, 272 UB/ZB; `tick-v1` +0.0298, t 0.77), validation +0.2715
+(t 2.96); without the five best days t 5.86, leave-one-year-out 4.88-6.45, 68% of the gross
+overnight. Every rule's development table matches Claude's to the fourth decimal except R5's
+validation (+0.005, t 0.08, against Claude's -0.001), which is vetoed either way. Deflated Sharpe
+probability over 15 distinct rules: 0.9994. Caveat stated by Codex: its reads were broader than the
+brief and showed Claude's round-2 summary, so the agreement is an independent recomputation, not a
+blind choice.
+
+Next: a blind replication of R1 by an agent that wrote no round-2 code and has not read either
+round-2 report, then `HOLDOUT.md` (power table and outcome meanings, committed first), then one
+buyback holdout run with H1 and R1.

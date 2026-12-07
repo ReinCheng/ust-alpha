@@ -1,0 +1,2171 @@
+{
+  "study": "OPS-1",
+  "run_id": "codex-r2-20261207",
+  "samples": {
+    "development": [
+      "2010-08-01",
+      "2018-12-31"
+    ],
+    "validation": [
+      "2019-01-01",
+      "2022-12-31"
+    ]
+  },
+  "holdout": "unread",
+  "decision_cost_id": "desk-v1",
+  "stress_cost_id": "tick-v1",
+  "h1_round_one_reconciliation": "passed",
+  "selection": {
+    "development_order": [
+      "R1",
+      "R2"
+    ],
+    "basis": "tick-v1-pass",
+    "chosen_variant": "R1",
+    "validation_vetoes": [],
+    "r8_uses_deliverable_maturity_span_proxy": true
+  },
+  "deflated_sharpe": {
+    "distinct_trials": 15,
+    "trials_with_sharpe": 15,
+    "cross_trial_daily_sharpe_sd": 0.0683043289467568,
+    "development_probability": {
+      "H1": 0.5042069398939429,
+      "R1": 0.999394122594899,
+      "R2": 0.9977534670676416,
+      "R3": 0.9951343146565984,
+      "R4": 0.8972876608382029,
+      "R5": 0.8778532340334917,
+      "R6": 0.7264278135907196,
+      "R7": 0.3662035037785737,
+      "R8": 0.7909831588326319
+    }
+  },
+  "variants": {
+    "H1": {
+      "candidate_id": "OPS-1/H1/base",
+      "development": {
+        "pairs": 532,
+        "operation_days": 764,
+        "gross_bp_per_pair": 0.26821781090697966,
+        "gross_nw_t": 5.268372307854009,
+        "net_bp_per_pair": 0.1848150665460774,
+        "net_bp_per_day": 0.12869321387763505,
+        "nw_t": 3.647555847868879,
+        "tick_net_bp_per_pair": -0.10438262606501898,
+        "tick_nw_t": -2.087251319877221,
+        "daily_sharpe": 0.121345708484638
+      },
+      "validation": {
+        "pairs": 452,
+        "operation_days": 405,
+        "net_bp_per_pair": 0.11545322760956223,
+        "nw_t": 1.6688549995629836
+      },
+      "validation_seen": false,
+      "diagnostics": {
+        "without_best_five_days": {
+          "pairs": 525,
+          "operation_days": 759,
+          "gross_bp_per_pair": 0.21978996044007126,
+          "gross_nw_t": 4.367958579852688,
+          "net_bp_per_pair": 0.13638622710673795,
+          "net_bp_per_day": 0.094338299382131,
+          "nw_t": 2.7178347928927513,
+          "tick_net_bp_per_pair": -0.15136277462456135,
+          "tick_nw_t": -3.007130913329967,
+          "daily_sharpe": 0.09681346133490043
+        },
+        "leave_one_year_out": {
+          "2010": {
+            "pairs": 494,
+            "operation_days": 716,
+            "gross_bp_per_pair": 0.2237806108538327,
+            "gross_nw_t": 4.865057445735067,
+            "net_bp_per_pair": 0.14084757441658569,
+            "net_bp_per_day": 0.09717695776786778,
+            "nw_t": 3.0667363299513717,
+            "tick_net_bp_per_pair": -0.14271155667752577,
+            "tick_nw_t": -3.0855130739526593,
+            "daily_sharpe": 0.10819949927486314
+          },
+          "2011": {
+            "pairs": 427,
+            "operation_days": 605,
+            "gross_bp_per_pair": 0.2568239105593966,
+            "gross_nw_t": 4.624124855125815,
+            "net_bp_per_pair": 0.17422934381466593,
+            "net_bp_per_day": 0.12296847902291297,
+            "nw_t": 3.1512758242046157,
+            "tick_net_bp_per_pair": -0.10239314865936644,
+            "tick_nw_t": -1.871785451303803,
+            "daily_sharpe": 0.12118087253296003
+          },
+          "2012": {
+            "pairs": 391,
+            "operation_days": 553,
+            "gross_bp_per_pair": 0.2936031009403513,
+            "gross_nw_t": 4.908588538739053,
+            "net_bp_per_pair": 0.2096068861065917,
+            "net_bp_per_day": 0.14820306052021223,
+            "nw_t": 3.522046003233961,
+            "tick_net_bp_per_pair": -0.08572182354075558,
+            "tick_nw_t": -1.4662659126649298,
+            "daily_sharpe": 0.1318581382406194
+          },
+          "2013": {
+            "pairs": 388,
+            "operation_days": 564,
+            "gross_bp_per_pair": 0.28962755057084055,
+            "gross_nw_t": 4.540452366778205,
+            "net_bp_per_pair": 0.20561863304506736,
+            "net_bp_per_day": 0.14145395322958534,
+            "nw_t": 3.238139327109828,
+            "tick_net_bp_per_pair": -0.09377183197666801,
+            "tick_nw_t": -1.4905655856432798,
+            "daily_sharpe": 0.12408017388750603
+          },
+          "2014": {
+            "pairs": 434,
+            "operation_days": 626,
+            "gross_bp_per_pair": 0.28610983343800556,
+            "gross_nw_t": 4.799481664153287,
+            "net_bp_per_pair": 0.20243642329975664,
+            "net_bp_per_day": 0.1403472966646875,
+            "nw_t": 3.4147131793290244,
+            "tick_net_bp_per_pair": -0.09048100157750504,
+            "tick_nw_t": -1.5503120861254107,
+            "daily_sharpe": 0.12368751601592719
+          },
+          "2015": {
+            "pairs": 532,
+            "operation_days": 764,
+            "gross_bp_per_pair": 0.26821781090697966,
+            "gross_nw_t": 5.268372307854009,
+            "net_bp_per_pair": 0.1848150665460774,
+            "net_bp_per_day": 0.12869321387763505,
+            "nw_t": 3.647555847868879,
+            "tick_net_bp_per_pair": -0.10438262606501898,
+            "tick_nw_t": -2.087251319877221,
+            "daily_sharpe": 0.121345708484638
+          },
+          "2016": {
+            "pairs": 529,
+            "operation_days": 760,
+            "gross_bp_per_pair": 0.26962970144370707,
+            "gross_nw_t": 5.27129760224278,
+            "net_bp_per_pair": 0.18624365229436873,
+            "net_bp_per_day": 0.12963538429436983,
+            "nw_t": 3.6586696783094865,
+            "tick_net_bp_per_pair": -0.10296830142827629,
+            "tick_nw_t": -2.049571411863601,
+            "daily_sharpe": 0.12194416759786264
+          },
+          "2017": {
+            "pairs": 529,
+            "operation_days": 760,
+            "gross_bp_per_pair": 0.26835489410102925,
+            "gross_nw_t": 5.243224395316097,
+            "net_bp_per_pair": 0.18494979013127494,
+            "net_bp_per_day": 0.12873478813084796,
+            "nw_t": 3.6309642576610734,
+            "tick_net_bp_per_pair": -0.10459030051363967,
+            "tick_nw_t": -2.0802951029574044,
+            "daily_sharpe": 0.12108943781549789
+          },
+          "2018": {
+            "pairs": 532,
+            "operation_days": 764,
+            "gross_bp_per_pair": 0.26821781090697966,
+            "gross_nw_t": 5.268372307854009,
+            "net_bp_per_pair": 0.1848150665460774,
+            "net_bp_per_day": 0.12869321387763505,
+            "nw_t": 3.647555847868879,
+            "tick_net_bp_per_pair": -0.10438262606501898,
+            "tick_nw_t": -2.087251319877221,
+            "daily_sharpe": 0.121345708484638
+          }
+        },
+        "gross_time_slices": {
+          "pairs_with_split": 532,
+          "pairs_missing_split": 0,
+          "overnight_gross_bp_per_pair": 0.14055983864070112,
+          "intraday_gross_bp_per_pair": 0.1276579722662785,
+          "after_1500_gross_bp_per_pair": 0.0
+        },
+        "by_purchased_future": {
+          "ZT": {
+            "pairs": 27,
+            "operation_days": 764,
+            "gross_bp_per_pair": 0.019112897897632024,
+            "gross_nw_t": 0.03296483685333672,
+            "net_bp_per_pair": -0.05642710210236811,
+            "net_bp_per_day": -0.001994151514088925,
+            "nw_t": -0.09727615129444575,
+            "tick_net_bp_per_pair": -0.6219045561376502,
+            "tick_nw_t": -1.05156413085373,
+            "daily_sharpe": -0.003528577762865215
+          },
+          "ZF": {
+            "pairs": 55,
+            "operation_days": 764,
+            "gross_bp_per_pair": 0.3105309209015781,
+            "gross_nw_t": 1.438748987186066,
+            "net_bp_per_pair": 0.21653092090157805,
+            "net_bp_per_day": 0.01558795896542774,
+            "nw_t": 1.0137181578109409,
+            "tick_net_bp_per_pair": -0.1308756901955232,
+            "tick_nw_t": -0.6207356001261217,
+            "daily_sharpe": 0.030920530479089905
+          },
+          "ZN": {
+            "pairs": 118,
+            "operation_days": 764,
+            "gross_bp_per_pair": 0.21998873733158802,
+            "gross_nw_t": 2.2228945080443507,
+            "net_bp_per_pair": 0.125988737331588,
+            "net_bp_per_day": 0.019458993462208616,
+            "nw_t": 1.2813714492929182,
+            "tick_net_bp_per_pair": -0.21260802333263598,
+            "tick_nw_t": -2.169599851541293,
+            "daily_sharpe": 0.045448336546230116
+          },
+          "TN": {
+            "pairs": 2,
+            "operation_days": 764,
+            "gross_bp_per_pair": 0.4328199116322342,
+            "gross_nw_t": 1.1309458468104507,
+            "net_bp_per_pair": 0.3378599116322343,
+            "net_bp_per_day": 0.0008844500304508751,
+            "nw_t": 1.1299854184755038,
+            "tick_net_bp_per_pair": 0.0453213137238985,
+            "tick_nw_t": 1.0323862388485296,
+            "daily_sharpe": 0.05077615983788265
+          },
+          "ZB": {
+            "pairs": 52,
+            "operation_days": 764,
+            "gross_bp_per_pair": 0.11575376113308396,
+            "gross_nw_t": 0.513542637608871,
+            "net_bp_per_pair": 0.03260991497923777,
+            "net_bp_per_day": 0.002219523009058068,
+            "nw_t": 0.14509549653875986,
+            "tick_net_bp_per_pair": -0.2854086565020068,
+            "tick_nw_t": -1.2691590589382802,
+            "daily_sharpe": 0.005263815920446127
+          },
+          "UB": {
+            "pairs": 278,
+            "operation_days": 764,
+            "gross_bp_per_pair": 0.33184575576395,
+            "gross_nw_t": 8.162543638544426,
+            "net_bp_per_pair": 0.25430877734668383,
+            "net_bp_per_day": 0.09253643992457868,
+            "nw_t": 6.386762887295371,
+            "tick_net_bp_per_pair": 0.029843104941682897,
+            "tick_nw_t": 0.7675312017557419,
+            "daily_sharpe": 0.22245544163411596
+          }
+        },
+        "pairs_by_roots": {
+          "TN/ZN": 2,
+          "UB/ZB": 272,
+          "UB/ZN": 6,
+          "ZB/TN": 1,
+          "ZB/UB": 3,
+          "ZB/ZN": 48,
+          "ZF/ZN": 55,
+          "ZN/ZF": 118,
+          "ZT/ZF": 27
+        }
+      }
+    },
+    "R1": {
+      "candidate_id": "OPS-1/R1/r2",
+      "development": {
+        "pairs": 278,
+        "operation_days": 764,
+        "gross_bp_per_pair": 0.33184575576395,
+        "gross_nw_t": 8.162543638544426,
+        "net_bp_per_pair": 0.25430877734668383,
+        "net_bp_per_day": 0.09253643992457868,
+        "nw_t": 6.386762887295371,
+        "tick_net_bp_per_pair": 0.029843104941682897,
+        "tick_nw_t": 0.7675312017557419,
+        "daily_sharpe": 0.22245544163411596
+      },
+      "validation": {
+        "pairs": 129,
+        "operation_days": 405,
+        "net_bp_per_pair": 0.2714534398006882,
+        "nw_t": 2.9613288963699076
+      },
+      "validation_seen": true,
+      "diagnostics": {
+        "without_best_five_days": {
+          "pairs": 273,
+          "operation_days": 759,
+          "gross_bp_per_pair": 0.2936129931636931,
+          "gross_nw_t": 7.749865786785283,
+          "net_bp_per_pair": 0.216248451039151,
+          "net_bp_per_day": 0.07778106341724403,
+          "nw_t": 5.85770629210687,
+          "tick_net_bp_per_pair": -0.008010126730991347,
+          "tick_nw_t": -0.22369051411800644,
+          "daily_sharpe": 0.20738491128765263
+        },
+        "leave_one_year_out": {
+          "2010": {
+            "pairs": 272,
+            "operation_days": 716,
+            "gross_bp_per_pair": 0.3269690284634193,
+            "gross_nw_t": 8.27069824468748,
+            "net_bp_per_pair": 0.2496946166987134,
+            "net_bp_per_day": 0.09485605550565648,
+            "nw_t": 6.448496155602535,
+            "tick_net_bp_per_pair": 0.026075412587095125,
+            "tick_nw_t": 0.6915277251361024,
+            "daily_sharpe": 0.23235758827576922
+          },
+          "2011": {
+            "pairs": 248,
+            "operation_days": 605,
+            "gross_bp_per_pair": 0.3220200031316196,
+            "gross_nw_t": 8.227313869757747,
+            "net_bp_per_pair": 0.24471903538968412,
+            "net_bp_per_day": 0.10031457979610192,
+            "nw_t": 6.352194252535701,
+            "tick_net_bp_per_pair": 0.022405849798826052,
+            "tick_nw_t": 0.5943783189737154,
+            "daily_sharpe": 0.25073475542821455
+          },
+          "2012": {
+            "pairs": 196,
+            "operation_days": 553,
+            "gross_bp_per_pair": 0.3133479857383913,
+            "gross_nw_t": 6.348586474629225,
+            "net_bp_per_pair": 0.2355863530853301,
+            "net_bp_per_day": 0.08349896058720561,
+            "nw_t": 4.8829707404509834,
+            "tick_net_bp_per_pair": 0.003485974445932798,
+            "tick_nw_t": 0.07451632633370989,
+            "daily_sharpe": 0.19442085392708858
+          },
+          "2013": {
+            "pairs": 182,
+            "operation_days": 564,
+            "gross_bp_per_pair": 0.33710567152062854,
+            "gross_nw_t": 6.326109476214531,
+            "net_bp_per_pair": 0.25928545174040873,
+            "net_bp_per_day": 0.08367012804389076,
+            "nw_t": 4.960654251205031,
+            "tick_net_bp_per_pair": 0.036335516748595593,
+            "tick_nw_t": 0.7061072447518307,
+            "daily_sharpe": 0.2072088321531374
+          },
+          "2014": {
+            "pairs": 216,
+            "operation_days": 626,
+            "gross_bp_per_pair": 0.3601361462226715,
+            "gross_nw_t": 7.313394487190493,
+            "net_bp_per_pair": 0.2824450351115603,
+            "net_bp_per_day": 0.09745707281804637,
+            "nw_t": 5.855604569005777,
+            "tick_net_bp_per_pair": 0.06032705238791013,
+            "tick_nw_t": 1.2835815916607287,
+            "daily_sharpe": 0.22349168697615596
+          },
+          "2015": {
+            "pairs": 278,
+            "operation_days": 764,
+            "gross_bp_per_pair": 0.33184575576395,
+            "gross_nw_t": 8.162543638544426,
+            "net_bp_per_pair": 0.25430877734668383,
+            "net_bp_per_day": 0.09253643992457868,
+            "nw_t": 6.386762887295371,
+            "tick_net_bp_per_pair": 0.029843104941682897,
+            "tick_nw_t": 0.7675312017557419,
+            "daily_sharpe": 0.22245544163411596
+          },
+          "2016": {
+            "pairs": 278,
+            "operation_days": 760,
+            "gross_bp_per_pair": 0.33184575576395,
+            "gross_nw_t": 8.173658146220694,
+            "net_bp_per_pair": 0.25430877734668383,
+            "net_bp_per_day": 0.09302347381891857,
+            "nw_t": 6.392601324773405,
+            "tick_net_bp_per_pair": 0.029843104941682897,
+            "tick_nw_t": 0.7674384994476968,
+            "daily_sharpe": 0.2230684027666654
+          },
+          "2017": {
+            "pairs": 276,
+            "operation_days": 760,
+            "gross_bp_per_pair": 0.3330080398102271,
+            "gross_nw_t": 8.143518001983212,
+            "net_bp_per_pair": 0.2554671702450097,
+            "net_bp_per_day": 0.09277491972055614,
+            "nw_t": 6.378398916484173,
+            "tick_net_bp_per_pair": 0.03081809615835028,
+            "tick_nw_t": 0.7876902478358383,
+            "daily_sharpe": 0.22269533888204532
+          },
+          "2018": {
+            "pairs": 278,
+            "operation_days": 764,
+            "gross_bp_per_pair": 0.33184575576395,
+            "gross_nw_t": 8.162543638544426,
+            "net_bp_per_pair": 0.25430877734668383,
+            "net_bp_per_day": 0.09253643992457868,
+            "nw_t": 6.386762887295371,
+            "tick_net_bp_per_pair": 0.029843104941682897,
+            "tick_nw_t": 0.7675312017557419,
+            "daily_sharpe": 0.22245544163411596
+          }
+        },
+        "gross_time_slices": {
+          "pairs_with_split": 278,
+          "pairs_missing_split": 0,
+          "overnight_gross_bp_per_pair": 0.22565474836470784,
+          "intraday_gross_bp_per_pair": 0.10619100739924216,
+          "after_1500_gross_bp_per_pair": 0.0
+        },
+        "by_purchased_future": {
+          "ZT": {
+            "pairs": 0,
+            "operation_days": 764,
+            "gross_bp_per_pair": null,
+            "gross_nw_t": null,
+            "net_bp_per_pair": null,
+            "net_bp_per_day": 0.0,
+            "nw_t": null,
+            "tick_net_bp_per_pair": null,
+            "tick_nw_t": null,
+            "daily_sharpe": null
+          },
+          "ZF": {
+            "pairs": 0,
+            "operation_days": 764,
+            "gross_bp_per_pair": null,
+            "gross_nw_t": null,
+            "net_bp_per_pair": null,
+            "net_bp_per_day": 0.0,
+            "nw_t": null,
+            "tick_net_bp_per_pair": null,
+            "tick_nw_t": null,
+            "daily_sharpe": null
+          },
+          "ZN": {
+            "pairs": 0,
+            "operation_days": 764,
+            "gross_bp_per_pair": null,
+            "gross_nw_t": null,
+            "net_bp_per_pair": null,
+            "net_bp_per_day": 0.0,
+            "nw_t": null,
+            "tick_net_bp_per_pair": null,
+            "tick_nw_t": null,
+            "daily_sharpe": null
+          },
+          "TN": {
+            "pairs": 0,
+            "operation_days": 764,
+            "gross_bp_per_pair": null,
+            "gross_nw_t": null,
+            "net_bp_per_pair": null,
+            "net_bp_per_day": 0.0,
+            "nw_t": null,
+            "tick_net_bp_per_pair": null,
+            "tick_nw_t": null,
+            "daily_sharpe": null
+          },
+          "ZB": {
+            "pairs": 0,
+            "operation_days": 764,
+            "gross_bp_per_pair": null,
+            "gross_nw_t": null,
+            "net_bp_per_pair": null,
+            "net_bp_per_day": 0.0,
+            "nw_t": null,
+            "tick_net_bp_per_pair": null,
+            "tick_nw_t": null,
+            "daily_sharpe": null
+          },
+          "UB": {
+            "pairs": 278,
+            "operation_days": 764,
+            "gross_bp_per_pair": 0.33184575576395,
+            "gross_nw_t": 8.162543638544426,
+            "net_bp_per_pair": 0.25430877734668383,
+            "net_bp_per_day": 0.09253643992457868,
+            "nw_t": 6.386762887295371,
+            "tick_net_bp_per_pair": 0.029843104941682897,
+            "tick_nw_t": 0.7675312017557419,
+            "daily_sharpe": 0.22245544163411596
+          }
+        },
+        "pairs_by_roots": {
+          "UB/ZB": 272,
+          "UB/ZN": 6
+        }
+      }
+    },
+    "R2": {
+      "candidate_id": "OPS-1/R2/r2",
+      "development": {
+        "pairs": 278,
+        "operation_days": 764,
+        "gross_bp_per_pair": 0.33909072654533085,
+        "gross_nw_t": 7.635740209100745,
+        "net_bp_per_pair": 0.26155374812806464,
+        "net_bp_per_day": 0.09517269892618059,
+        "nw_t": 6.003368881621856,
+        "tick_net_bp_per_pair": 0.006987194711382662,
+        "tick_nw_t": 0.16496943957624552,
+        "daily_sharpe": 0.21323330373405597
+      },
+      "validation": {
+        "pairs": 129,
+        "operation_days": 405,
+        "net_bp_per_pair": 0.2142963179820436,
+        "nw_t": 3.006332335445673
+      },
+      "validation_seen": false,
+      "diagnostics": {
+        "without_best_five_days": {
+          "pairs": 273,
+          "operation_days": 759,
+          "gross_bp_per_pair": 0.30033288405255093,
+          "gross_nw_t": 7.208416106765404,
+          "net_bp_per_pair": 0.22287720639687328,
+          "net_bp_per_day": 0.08016531929689909,
+          "nw_t": 5.47566043981875,
+          "tick_net_bp_per_pair": -0.031274880013928696,
+          "tick_nw_t": -0.7928824369471056,
+          "daily_sharpe": 0.1968821923186669
+        },
+        "leave_one_year_out": {
+          "2010": {
+            "pairs": 272,
+            "operation_days": 716,
+            "gross_bp_per_pair": 0.3365394861684814,
+            "gross_nw_t": 7.722801401071205,
+            "net_bp_per_pair": 0.2592650744037755,
+            "net_bp_per_day": 0.09849176010869684,
+            "nw_t": 6.061240171041912,
+            "tick_net_bp_per_pair": 0.005810568430903407,
+            "tick_nw_t": 0.14000453375748942,
+            "daily_sharpe": 0.2231375271156921
+          },
+          "2011": {
+            "pairs": 248,
+            "operation_days": 605,
+            "gross_bp_per_pair": 0.3266817378844121,
+            "gross_nw_t": 7.556947861807516,
+            "net_bp_per_pair": 0.24938077014247667,
+            "net_bp_per_day": 0.10222550577741193,
+            "nw_t": 5.8581471334364625,
+            "tick_net_bp_per_pair": -0.0013277084238585638,
+            "tick_nw_t": -0.03209547899157566,
+            "daily_sharpe": 0.23577076122116605
+          },
+          "2012": {
+            "pairs": 196,
+            "operation_days": 553,
+            "gross_bp_per_pair": 0.3324746731701839,
+            "gross_nw_t": 6.120390341352275,
+            "net_bp_per_pair": 0.25471304051712274,
+            "net_bp_per_day": 0.0902780396769549,
+            "nw_t": 4.788838113580931,
+            "tick_net_bp_per_pair": -0.013041440364252328,
+            "tick_nw_t": -0.2546764920803892,
+            "daily_sharpe": 0.1932727016034362
+          },
+          "2013": {
+            "pairs": 182,
+            "operation_days": 564,
+            "gross_bp_per_pair": 0.3346928327190767,
+            "gross_nw_t": 5.927202515596829,
+            "net_bp_per_pair": 0.25687261293885694,
+            "net_bp_per_day": 0.08289151694126234,
+            "nw_t": 4.629544747733978,
+            "tick_net_bp_per_pair": 0.004842110136128779,
+            "tick_nw_t": 0.0884338229670037,
+            "daily_sharpe": 0.19637718506983612
+          },
+          "2014": {
+            "pairs": 216,
+            "operation_days": 626,
+            "gross_bp_per_pair": 0.36492908155253767,
+            "gross_nw_t": 6.82793816150213,
+            "net_bp_per_pair": 0.2872379704414265,
+            "net_bp_per_day": 0.09911086520023663,
+            "nw_t": 5.474900110358554,
+            "tick_net_bp_per_pair": 0.0370176194663065,
+            "tick_nw_t": 0.726462827182139,
+            "daily_sharpe": 0.21332520778758923
+          },
+          "2015": {
+            "pairs": 278,
+            "operation_days": 764,
+            "gross_bp_per_pair": 0.33909072654533085,
+            "gross_nw_t": 7.635740209100745,
+            "net_bp_per_pair": 0.26155374812806464,
+            "net_bp_per_day": 0.09517269892618059,
+            "nw_t": 6.003368881621856,
+            "tick_net_bp_per_pair": 0.006987194711382662,
+            "tick_nw_t": 0.16496943957624552,
+            "daily_sharpe": 0.21323330373405597
+          },
+          "2016": {
+            "pairs": 278,
+            "operation_days": 760,
+            "gross_bp_per_pair": 0.33909072654533085,
+            "gross_nw_t": 7.645525627747082,
+            "net_bp_per_pair": 0.26155374812806464,
+            "net_bp_per_day": 0.09567360786789733,
+            "nw_t": 6.008475113930044,
+            "tick_net_bp_per_pair": 0.006987194711382662,
+            "tick_nw_t": 0.16492766166982817,
+            "daily_sharpe": 0.213818589499111
+          },
+          "2017": {
+            "pairs": 276,
+            "operation_days": 760,
+            "gross_bp_per_pair": 0.34013219403359624,
+            "gross_nw_t": 7.6183758393596515,
+            "net_bp_per_pair": 0.26259132446837885,
+            "net_bp_per_day": 0.09536211257009547,
+            "nw_t": 5.9948614571847205,
+            "tick_net_bp_per_pair": 0.007753805024017784,
+            "tick_nw_t": 0.182005141896927,
+            "daily_sharpe": 0.21353442995823965
+          },
+          "2018": {
+            "pairs": 278,
+            "operation_days": 764,
+            "gross_bp_per_pair": 0.33909072654533085,
+            "gross_nw_t": 7.635740209100745,
+            "net_bp_per_pair": 0.26155374812806464,
+            "net_bp_per_day": 0.09517269892618059,
+            "nw_t": 6.003368881621856,
+            "tick_net_bp_per_pair": 0.006987194711382662,
+            "tick_nw_t": 0.16496943957624552,
+            "daily_sharpe": 0.21323330373405597
+          }
+        },
+        "gross_time_slices": {
+          "pairs_with_split": 278,
+          "pairs_missing_split": 0,
+          "overnight_gross_bp_per_pair": 0.23340470848716502,
+          "intraday_gross_bp_per_pair": 0.10568601805816567,
+          "after_1500_gross_bp_per_pair": 0.0
+        },
+        "by_purchased_future": {
+          "ZT": {
+            "pairs": 0,
+            "operation_days": 764,
+            "gross_bp_per_pair": null,
+            "gross_nw_t": null,
+            "net_bp_per_pair": null,
+            "net_bp_per_day": 0.0,
+            "nw_t": null,
+            "tick_net_bp_per_pair": null,
+            "tick_nw_t": null,
+            "daily_sharpe": null
+          },
+          "ZF": {
+            "pairs": 0,
+            "operation_days": 764,
+            "gross_bp_per_pair": null,
+            "gross_nw_t": null,
+            "net_bp_per_pair": null,
+            "net_bp_per_day": 0.0,
+            "nw_t": null,
+            "tick_net_bp_per_pair": null,
+            "tick_nw_t": null,
+            "daily_sharpe": null
+          },
+          "ZN": {
+            "pairs": 0,
+            "operation_days": 764,
+            "gross_bp_per_pair": null,
+            "gross_nw_t": null,
+            "net_bp_per_pair": null,
+            "net_bp_per_day": 0.0,
+            "nw_t": null,
+            "tick_net_bp_per_pair": null,
+            "tick_nw_t": null,
+            "daily_sharpe": null
+          },
+          "TN": {
+            "pairs": 0,
+            "operation_days": 764,
+            "gross_bp_per_pair": null,
+            "gross_nw_t": null,
+            "net_bp_per_pair": null,
+            "net_bp_per_day": 0.0,
+            "nw_t": null,
+            "tick_net_bp_per_pair": null,
+            "tick_nw_t": null,
+            "daily_sharpe": null
+          },
+          "ZB": {
+            "pairs": 0,
+            "operation_days": 764,
+            "gross_bp_per_pair": null,
+            "gross_nw_t": null,
+            "net_bp_per_pair": null,
+            "net_bp_per_day": 0.0,
+            "nw_t": null,
+            "tick_net_bp_per_pair": null,
+            "tick_nw_t": null,
+            "daily_sharpe": null
+          },
+          "UB": {
+            "pairs": 278,
+            "operation_days": 764,
+            "gross_bp_per_pair": 0.33909072654533085,
+            "gross_nw_t": 7.635740209100745,
+            "net_bp_per_pair": 0.26155374812806464,
+            "net_bp_per_day": 0.09517269892618059,
+            "nw_t": 6.003368881621856,
+            "tick_net_bp_per_pair": 0.006987194711382662,
+            "tick_nw_t": 0.16496943957624552,
+            "daily_sharpe": 0.21323330373405597
+          }
+        },
+        "pairs_by_roots": {
+          "UB/ZB": 272,
+          "UB/ZN": 6
+        }
+      }
+    },
+    "R3": {
+      "candidate_id": "OPS-1/R3/r2",
+      "development": {
+        "pairs": 277,
+        "operation_days": 764,
+        "gross_bp_per_pair": 0.4786047967439104,
+        "gross_nw_t": 7.949885504037367,
+        "net_bp_per_pair": 0.3235269628088923,
+        "net_bp_per_day": 0.11729969724877379,
+        "nw_t": 5.514759341175673,
+        "tick_net_bp_per_pair": -0.12525760727292035,
+        "tick_nw_t": -2.1402084050902728,
+        "daily_sharpe": 0.20232700157850997
+      },
+      "validation": {
+        "pairs": 129,
+        "operation_days": 405,
+        "net_bp_per_pair": 0.33833884650407786,
+        "nw_t": 2.469219602333898
+      },
+      "validation_seen": false,
+      "diagnostics": {
+        "without_best_five_days": {
+          "pairs": 272,
+          "operation_days": 759,
+          "gross_bp_per_pair": 0.41820091636604806,
+          "gross_nw_t": 7.50972765620735,
+          "net_bp_per_pair": 0.2636520928366363,
+          "net_bp_per_day": 0.09448401745924254,
+          "nw_t": 4.900920836141187,
+          "tick_net_bp_per_pair": -0.18473533181335447,
+          "tick_nw_t": -3.4781390364156795,
+          "daily_sharpe": 0.18654160269678222
+        },
+        "leave_one_year_out": {
+          "2010": {
+            "pairs": 271,
+            "operation_days": 716,
+            "gross_bp_per_pair": 0.47689675981042806,
+            "gross_nw_t": 8.137450750514134,
+            "net_bp_per_pair": 0.322345911101941,
+            "net_bp_per_day": 0.12200522612936594,
+            "nw_t": 5.636376596082922,
+            "tick_net_bp_per_pair": -0.12474848711017165,
+            "tick_nw_t": -2.1866336684396828,
+            "daily_sharpe": 0.21356149236841393
+          },
+          "2011": {
+            "pairs": 248,
+            "operation_days": 605,
+            "gross_bp_per_pair": 0.44554349937865334,
+            "gross_nw_t": 7.6310989430373874,
+            "net_bp_per_pair": 0.2909415638947824,
+            "net_bp_per_day": 0.1192619964395141,
+            "nw_t": 5.085825406125635,
+            "tick_net_bp_per_pair": -0.15335894677518824,
+            "tick_nw_t": -2.7031541011043196,
+            "daily_sharpe": 0.21023556839715576
+          },
+          "2012": {
+            "pairs": 195,
+            "operation_days": 553,
+            "gross_bp_per_pair": 0.42800853128371413,
+            "gross_nw_t": 6.209405875328451,
+            "net_bp_per_pair": 0.27247745436063725,
+            "net_bp_per_day": 0.09608156166423917,
+            "nw_t": 4.065659947621456,
+            "tick_net_bp_per_pair": -0.19179258736764848,
+            "tick_nw_t": -2.8676582014037506,
+            "daily_sharpe": 0.16764005858145775
+          },
+          "2013": {
+            "pairs": 181,
+            "operation_days": 564,
+            "gross_bp_per_pair": 0.509626463845901,
+            "gross_nw_t": 6.386594336710243,
+            "net_bp_per_pair": 0.35397696108347015,
+            "net_bp_per_day": 0.1135989892838796,
+            "nw_t": 4.5516162465731105,
+            "tick_net_bp_per_pair": -0.09182696376697605,
+            "tick_nw_t": -1.183089083531039,
+            "daily_sharpe": 0.19795107069010817
+          },
+          "2014": {
+            "pairs": 215,
+            "operation_days": 626,
+            "gross_bp_per_pair": 0.5367711923545561,
+            "gross_nw_t": 7.360778097207188,
+            "net_bp_per_pair": 0.38138254119176546,
+            "net_bp_per_day": 0.1309860165434977,
+            "nw_t": 5.38247250086859,
+            "tick_net_bp_per_pair": -0.06268542503208484,
+            "tick_nw_t": -0.8997913136031532,
+            "daily_sharpe": 0.21539091927561227
+          },
+          "2015": {
+            "pairs": 277,
+            "operation_days": 764,
+            "gross_bp_per_pair": 0.4786047967439104,
+            "gross_nw_t": 7.949885504037367,
+            "net_bp_per_pair": 0.3235269628088923,
+            "net_bp_per_day": 0.11729969724877379,
+            "nw_t": 5.514759341175673,
+            "tick_net_bp_per_pair": -0.12525760727292035,
+            "tick_nw_t": -2.1402084050902728,
+            "daily_sharpe": 0.20232700157850997
+          },
+          "2016": {
+            "pairs": 277,
+            "operation_days": 760,
+            "gross_bp_per_pair": 0.4786047967439104,
+            "gross_nw_t": 7.959462039504598,
+            "net_bp_per_pair": 0.3235269628088923,
+            "net_bp_per_day": 0.11791706407639892,
+            "nw_t": 5.518445302532787,
+            "tick_net_bp_per_pair": -0.12525760727292035,
+            "tick_nw_t": -2.1396500233781324,
+            "daily_sharpe": 0.20287992810385963
+          },
+          "2017": {
+            "pairs": 275,
+            "operation_days": 760,
+            "gross_bp_per_pair": 0.480087177538625,
+            "gross_nw_t": 7.9210036367504255,
+            "net_bp_per_pair": 0.3250015048113523,
+            "net_bp_per_day": 0.11759922871463406,
+            "nw_t": 5.502781051671287,
+            "tick_net_bp_per_pair": -0.12416118511083302,
+            "tick_nw_t": -2.1066370930147285,
+            "daily_sharpe": 0.2023602734701644
+          },
+          "2018": {
+            "pairs": 277,
+            "operation_days": 764,
+            "gross_bp_per_pair": 0.4786047967439104,
+            "gross_nw_t": 7.949885504037367,
+            "net_bp_per_pair": 0.3235269628088923,
+            "net_bp_per_day": 0.11729969724877379,
+            "nw_t": 5.514759341175673,
+            "tick_net_bp_per_pair": -0.12525760727292035,
+            "tick_nw_t": -2.1402084050902728,
+            "daily_sharpe": 0.20232700157850997
+          }
+        },
+        "gross_time_slices": {
+          "pairs_with_split": 277,
+          "pairs_missing_split": 0,
+          "overnight_gross_bp_per_pair": 0.2273138027378564,
+          "intraday_gross_bp_per_pair": 0.251290994006054,
+          "after_1500_gross_bp_per_pair": 0.0
+        },
+        "by_purchased_future": {
+          "ZT": {
+            "pairs": 0,
+            "operation_days": 764,
+            "gross_bp_per_pair": null,
+            "gross_nw_t": null,
+            "net_bp_per_pair": null,
+            "net_bp_per_day": 0.0,
+            "nw_t": null,
+            "tick_net_bp_per_pair": null,
+            "tick_nw_t": null,
+            "daily_sharpe": null
+          },
+          "ZF": {
+            "pairs": 0,
+            "operation_days": 764,
+            "gross_bp_per_pair": null,
+            "gross_nw_t": null,
+            "net_bp_per_pair": null,
+            "net_bp_per_day": 0.0,
+            "nw_t": null,
+            "tick_net_bp_per_pair": null,
+            "tick_nw_t": null,
+            "daily_sharpe": null
+          },
+          "ZN": {
+            "pairs": 0,
+            "operation_days": 764,
+            "gross_bp_per_pair": null,
+            "gross_nw_t": null,
+            "net_bp_per_pair": null,
+            "net_bp_per_day": 0.0,
+            "nw_t": null,
+            "tick_net_bp_per_pair": null,
+            "tick_nw_t": null,
+            "daily_sharpe": null
+          },
+          "TN": {
+            "pairs": 0,
+            "operation_days": 764,
+            "gross_bp_per_pair": null,
+            "gross_nw_t": null,
+            "net_bp_per_pair": null,
+            "net_bp_per_day": 0.0,
+            "nw_t": null,
+            "tick_net_bp_per_pair": null,
+            "tick_nw_t": null,
+            "daily_sharpe": null
+          },
+          "ZB": {
+            "pairs": 0,
+            "operation_days": 764,
+            "gross_bp_per_pair": null,
+            "gross_nw_t": null,
+            "net_bp_per_pair": null,
+            "net_bp_per_day": 0.0,
+            "nw_t": null,
+            "tick_net_bp_per_pair": null,
+            "tick_nw_t": null,
+            "daily_sharpe": null
+          },
+          "UB": {
+            "pairs": 277,
+            "operation_days": 764,
+            "gross_bp_per_pair": 0.4786047967439104,
+            "gross_nw_t": 7.949885504037367,
+            "net_bp_per_pair": 0.3235269628088923,
+            "net_bp_per_day": 0.11729969724877379,
+            "nw_t": 5.514759341175673,
+            "tick_net_bp_per_pair": -0.12525760727292035,
+            "tick_nw_t": -2.1402084050902728,
+            "daily_sharpe": 0.20232700157850997
+          }
+        },
+        "pairs_by_roots": {
+          "UB/ZB": 271,
+          "UB/ZN": 6
+        }
+      }
+    },
+    "R4": {
+      "candidate_id": "OPS-1/R4/r2",
+      "development": {
+        "pairs": 528,
+        "operation_days": 764,
+        "gross_bp_per_pair": 0.37201469861651654,
+        "gross_nw_t": 7.057131991508556,
+        "net_bp_per_pair": 0.2586124432759649,
+        "net_bp_per_day": 0.17872692414883437,
+        "nw_t": 4.9145399001646695,
+        "tick_net_bp_per_pair": -0.1106694290818567,
+        "tick_nw_t": -2.0785226679034126,
+        "daily_sharpe": 0.168062765098084
+      },
+      "validation": {
+        "pairs": 452,
+        "operation_days": 405,
+        "net_bp_per_pair": 0.08206611354286866,
+        "nw_t": 1.5328404821625174
+      },
+      "validation_seen": false,
+      "diagnostics": {
+        "without_best_five_days": {
+          "pairs": 523,
+          "operation_days": 759,
+          "gross_bp_per_pair": 0.32838709348652817,
+          "gross_nw_t": 6.388508372816485,
+          "net_bp_per_pair": 0.21495192365097063,
+          "net_bp_per_day": 0.1481157523971774,
+          "nw_t": 4.198667740376284,
+          "tick_net_bp_per_pair": -0.15388826231950398,
+          "tick_nw_t": -2.9797918287335747,
+          "daily_sharpe": 0.14878349255780748
+        },
+        "leave_one_year_out": {
+          "2010": {
+            "pairs": 494,
+            "operation_days": 716,
+            "gross_bp_per_pair": 0.34931191023873903,
+            "gross_nw_t": 6.802736075012749,
+            "net_bp_per_pair": 0.23368073564999,
+            "net_bp_per_day": 0.16122665280879198,
+            "nw_t": 4.568494260271586,
+            "tick_net_bp_per_pair": -0.13890993297007134,
+            "tick_nw_t": -2.681845665493382,
+            "daily_sharpe": 0.1719222278692958
+          },
+          "2011": {
+            "pairs": 423,
+            "operation_days": 605,
+            "gross_bp_per_pair": 0.3917397205746698,
+            "gross_nw_t": 6.7328054971857485,
+            "net_bp_per_pair": 0.27338751678938866,
+            "net_bp_per_day": 0.19114532165605191,
+            "nw_t": 4.708393928755693,
+            "tick_net_bp_per_pair": -0.09995274693931505,
+            "tick_nw_t": -1.7115610749792924,
+            "daily_sharpe": 0.17855649465506307
+          },
+          "2012": {
+            "pairs": 387,
+            "operation_days": 553,
+            "gross_bp_per_pair": 0.358925755297311,
+            "gross_nw_t": 6.090971487704436,
+            "net_bp_per_pair": 0.24966250707490345,
+            "net_bp_per_day": 0.1747186080252941,
+            "nw_t": 4.239226382744181,
+            "tick_net_bp_per_pair": -0.11541790948045502,
+            "tick_nw_t": -1.9383325543697671,
+            "daily_sharpe": 0.16077876624431275
+          },
+          "2013": {
+            "pairs": 384,
+            "operation_days": 564,
+            "gross_bp_per_pair": 0.37018071222319643,
+            "gross_nw_t": 5.7530437630841,
+            "net_bp_per_pair": 0.2597926435658237,
+            "net_bp_per_day": 0.1768800977469438,
+            "nw_t": 4.043303081528003,
+            "tick_net_bp_per_pair": -0.10656283206993807,
+            "tick_nw_t": -1.6348814813793482,
+            "daily_sharpe": 0.16064311929052266
+          },
+          "2014": {
+            "pairs": 430,
+            "operation_days": 626,
+            "gross_bp_per_pair": 0.39096476951208253,
+            "gross_nw_t": 6.383342170909143,
+            "net_bp_per_pair": 0.2783826409263811,
+            "net_bp_per_day": 0.1912213028727538,
+            "nw_t": 4.548629571600898,
+            "tick_net_bp_per_pair": -0.08961965033896171,
+            "tick_nw_t": -1.4426206838967843,
+            "daily_sharpe": 0.1692754794443832
+          },
+          "2015": {
+            "pairs": 528,
+            "operation_days": 764,
+            "gross_bp_per_pair": 0.37201469861651654,
+            "gross_nw_t": 7.057131991508556,
+            "net_bp_per_pair": 0.2586124432759649,
+            "net_bp_per_day": 0.17872692414883437,
+            "nw_t": 4.9145399001646695,
+            "tick_net_bp_per_pair": -0.1106694290818567,
+            "tick_nw_t": -2.0785226679034126,
+            "daily_sharpe": 0.168062765098084
+          },
+          "2016": {
+            "pairs": 525,
+            "operation_days": 760,
+            "gross_bp_per_pair": 0.3737039505907388,
+            "gross_nw_t": 7.058790434051222,
+            "net_bp_per_pair": 0.2602179347750331,
+            "net_bp_per_day": 0.1797558102064373,
+            "nw_t": 4.923276585474225,
+            "tick_net_bp_per_pair": -0.10931219224352771,
+            "tick_nw_t": -2.0434700015093874,
+            "daily_sharpe": 0.16864498395770489
+          },
+          "2017": {
+            "pairs": 525,
+            "operation_days": 760,
+            "gross_bp_per_pair": 0.3712637981180986,
+            "gross_nw_t": 7.009064184107649,
+            "net_bp_per_pair": 0.25810342964333344,
+            "net_bp_per_day": 0.17829513231940797,
+            "nw_t": 4.880869185993718,
+            "tick_net_bp_per_pair": -0.11083242558357839,
+            "tick_nw_t": -2.0710886755791327,
+            "daily_sharpe": 0.1673315341302933
+          },
+          "2018": {
+            "pairs": 528,
+            "operation_days": 764,
+            "gross_bp_per_pair": 0.37201469861651654,
+            "gross_nw_t": 7.057131991508556,
+            "net_bp_per_pair": 0.2586124432759649,
+            "net_bp_per_day": 0.17872692414883437,
+            "nw_t": 4.9145399001646695,
+            "tick_net_bp_per_pair": -0.1106694290818567,
+            "tick_nw_t": -2.0785226679034126,
+            "daily_sharpe": 0.168062765098084
+          }
+        },
+        "gross_time_slices": {
+          "pairs_with_split": 528,
+          "pairs_missing_split": 0,
+          "overnight_gross_bp_per_pair": 0.2289989077585194,
+          "intraday_gross_bp_per_pair": 0.14301579085799715,
+          "after_1500_gross_bp_per_pair": 0.0
+        },
+        "by_purchased_future": {
+          "ZT": {
+            "pairs": 27,
+            "operation_days": 764,
+            "gross_bp_per_pair": 0.17300797593750408,
+            "gross_nw_t": 0.43195998089219095,
+            "net_bp_per_pair": 0.12689035171457244,
+            "net_bp_per_day": 0.004484344890436461,
+            "nw_t": 0.31805815459454195,
+            "tick_net_bp_per_pair": -0.21826657273981295,
+            "tick_nw_t": -0.5562005642391841,
+            "daily_sharpe": 0.01164328822570511
+          },
+          "ZF": {
+            "pairs": 54,
+            "operation_days": 764,
+            "gross_bp_per_pair": 0.24870829174621387,
+            "gross_nw_t": 1.0857777503338812,
+            "net_bp_per_pair": 0.14450492377242796,
+            "net_bp_per_day": 0.010213698800668991,
+            "nw_t": 0.6336740491892598,
+            "tick_net_bp_per_pair": -0.24100736810279647,
+            "tick_nw_t": -1.041530043393272,
+            "daily_sharpe": 0.0202812413877523
+          },
+          "ZN": {
+            "pairs": 117,
+            "operation_days": 764,
+            "gross_bp_per_pair": 0.23242766059632775,
+            "gross_nw_t": 2.1243242412485985,
+            "net_bp_per_pair": 0.13302054005010272,
+            "net_bp_per_day": 0.02037094657835343,
+            "nw_t": 1.2242111865887593,
+            "tick_net_bp_per_pair": -0.22510436848265536,
+            "tick_nw_t": -2.0775250398901113,
+            "daily_sharpe": 0.04460853321776692
+          },
+          "TN": {
+            "pairs": 2,
+            "operation_days": 764,
+            "gross_bp_per_pair": 0.7038581069700645,
+            "gross_nw_t": 1.1313469978652388,
+            "net_bp_per_pair": 0.5466639153433372,
+            "net_bp_per_day": 0.0014310573700087362,
+            "nw_t": 1.1319370628201988,
+            "tick_net_bp_per_pair": 0.06367365905089657,
+            "tick_nw_t": 1.0427480314677835,
+            "daily_sharpe": 0.051141466109956034
+          },
+          "ZB": {
+            "pairs": 51,
+            "operation_days": 764,
+            "gross_bp_per_pair": -0.027034789070007656,
+            "gross_nw_t": -0.15477703534439333,
+            "net_bp_per_pair": -0.1031156156347145,
+            "net_bp_per_day": -0.006883372247867068,
+            "nw_t": -0.585315152388279,
+            "tick_net_bp_per_pair": -0.3878074723690144,
+            "tick_nw_t": -2.106205092016774,
+            "daily_sharpe": -0.021211601240558996
+          },
+          "UB": {
+            "pairs": 277,
+            "operation_days": 764,
+            "gross_bp_per_pair": 0.5454849079558575,
+            "gross_nw_t": 7.971239185325573,
+            "net_bp_per_pair": 0.41126436841345354,
+            "net_bp_per_day": 0.1491102487572338,
+            "nw_t": 6.194125289651591,
+            "tick_net_bp_per_pair": 0.023329175709365466,
+            "tick_nw_t": 0.3648952533870737,
+            "daily_sharpe": 0.22275303848225414
+          }
+        },
+        "pairs_by_roots": {
+          "TN/ZN": 2,
+          "UB/ZB": 272,
+          "UB/ZN": 5,
+          "ZB/TN": 1,
+          "ZB/UB": 3,
+          "ZB/ZN": 47,
+          "ZF/ZN": 54,
+          "ZN/ZF": 117,
+          "ZT/ZF": 27
+        }
+      }
+    },
+    "R5": {
+      "candidate_id": "OPS-1/R5/r2",
+      "development": {
+        "pairs": 527,
+        "operation_days": 764,
+        "gross_bp_per_pair": 0.5562003668107051,
+        "gross_nw_t": 7.7688364076585925,
+        "net_bp_per_pair": 0.3292837492624564,
+        "net_bp_per_day": 0.2271368270436054,
+        "nw_t": 4.593668947956508,
+        "tick_net_bp_per_pair": -0.40945335112215614,
+        "tick_nw_t": -5.461401968408932,
+        "daily_sharpe": 0.16349221261337404
+      },
+      "validation": {
+        "pairs": 452,
+        "operation_days": 405,
+        "net_bp_per_pair": 0.004704134183690873,
+        "nw_t": 0.07789890715184036
+      },
+      "validation_seen": false,
+      "diagnostics": {
+        "without_best_five_days": {
+          "pairs": 522,
+          "operation_days": 759,
+          "gross_bp_per_pair": 0.49581372667185974,
+          "gross_nw_t": 7.087556191774376,
+          "net_bp_per_pair": 0.26906155730656756,
+          "net_bp_per_day": 0.18504628842427967,
+          "nw_t": 3.8461762419172922,
+          "tick_net_bp_per_pair": -0.46856804004911823,
+          "tick_nw_t": -6.42023727392673,
+          "daily_sharpe": 0.14370925332635667
+        },
+        "leave_one_year_out": {
+          "2010": {
+            "pairs": 493,
+            "operation_days": 716,
+            "gross_bp_per_pair": 0.5456099908874145,
+            "gross_nw_t": 7.395384171795095,
+            "net_bp_per_pair": 0.3142187610659367,
+            "net_bp_per_day": 0.21635453799651785,
+            "nw_t": 4.2621012211567555,
+            "tick_net_bp_per_pair": -0.4311746908329494,
+            "tick_nw_t": -5.6025459519537915,
+            "daily_sharpe": 0.17013342171136792
+          },
+          "2011": {
+            "pairs": 423,
+            "operation_days": 605,
+            "gross_bp_per_pair": 0.5683418505991813,
+            "gross_nw_t": 7.311295726678999,
+            "net_bp_per_pair": 0.331637443028619,
+            "net_bp_per_day": 0.23187212958860468,
+            "nw_t": 4.269903444119388,
+            "tick_net_bp_per_pair": -0.41461812558910327,
+            "tick_nw_t": -5.1753347785395185,
+            "daily_sharpe": 0.16666204548085758
+          },
+          "2012": {
+            "pairs": 386,
+            "operation_days": 553,
+            "gross_bp_per_pair": 0.48189465700101586,
+            "gross_nw_t": 6.4334059441586815,
+            "net_bp_per_pair": 0.2632365483677309,
+            "net_bp_per_day": 0.18374196685342523,
+            "nw_t": 3.4919065075318776,
+            "tick_net_bp_per_pair": -0.4673950643363311,
+            "tick_nw_t": -5.891793879003963,
+            "daily_sharpe": 0.13336386371893633
+          },
+          "2013": {
+            "pairs": 383,
+            "operation_days": 564,
+            "gross_bp_per_pair": 0.5864260721198534,
+            "gross_nw_t": 6.837721762376355,
+            "net_bp_per_pair": 0.365511417975815,
+            "net_bp_per_day": 0.2482107678807396,
+            "nw_t": 4.266543643170323,
+            "tick_net_bp_per_pair": -0.3675490426967394,
+            "tick_nw_t": -4.099631060660006,
+            "daily_sharpe": 0.17315269670215658
+          },
+          "2014": {
+            "pairs": 429,
+            "operation_days": 626,
+            "gross_bp_per_pair": 0.5916021715353373,
+            "gross_nw_t": 7.120357643091105,
+            "net_bp_per_pair": 0.366304021437417,
+            "net_bp_per_day": 0.25102943322148863,
+            "nw_t": 4.394782533484394,
+            "tick_net_bp_per_pair": -0.36995567947813884,
+            "tick_nw_t": -4.217305672440601,
+            "daily_sharpe": 0.17011096553043187
+          },
+          "2015": {
+            "pairs": 527,
+            "operation_days": 764,
+            "gross_bp_per_pair": 0.5562003668107051,
+            "gross_nw_t": 7.7688364076585925,
+            "net_bp_per_pair": 0.3292837492624564,
+            "net_bp_per_day": 0.2271368270436054,
+            "nw_t": 4.593668947956508,
+            "tick_net_bp_per_pair": -0.40945335112215614,
+            "tick_nw_t": -5.461401968408932,
+            "daily_sharpe": 0.16349221261337404
+          },
+          "2016": {
+            "pairs": 524,
+            "operation_days": 760,
+            "gross_bp_per_pair": 0.5607164660716217,
+            "gross_nw_t": 7.810060298530345,
+            "net_bp_per_pair": 0.3336313660433859,
+            "net_bp_per_day": 0.23003004711412398,
+            "nw_t": 4.640508961111611,
+            "tick_net_bp_per_pair": -0.4056041556571784,
+            "tick_nw_t": -5.3908664133458775,
+            "daily_sharpe": 0.1652320677066291
+          },
+          "2017": {
+            "pairs": 524,
+            "operation_days": 760,
+            "gross_bp_per_pair": 0.5555075353244562,
+            "gross_nw_t": 7.717712122722365,
+            "net_bp_per_pair": 0.3290749729068838,
+            "net_bp_per_day": 0.2268885339515883,
+            "nw_t": 4.56635683884409,
+            "tick_net_bp_per_pair": -0.40898008453485696,
+            "tick_nw_t": -5.4267646457374745,
+            "daily_sharpe": 0.1629145631397582
+          },
+          "2018": {
+            "pairs": 527,
+            "operation_days": 764,
+            "gross_bp_per_pair": 0.5562003668107051,
+            "gross_nw_t": 7.7688364076585925,
+            "net_bp_per_pair": 0.3292837492624564,
+            "net_bp_per_day": 0.2271368270436054,
+            "nw_t": 4.593668947956508,
+            "tick_net_bp_per_pair": -0.40945335112215614,
+            "tick_nw_t": -5.461401968408932,
+            "daily_sharpe": 0.16349221261337404
+          }
+        },
+        "gross_time_slices": {
+          "pairs_with_split": 527,
+          "pairs_missing_split": 0,
+          "overnight_gross_bp_per_pair": 0.2299168342217418,
+          "intraday_gross_bp_per_pair": 0.32628353258896337,
+          "after_1500_gross_bp_per_pair": 0.0
+        },
+        "by_purchased_future": {
+          "ZT": {
+            "pairs": 27,
+            "operation_days": 764,
+            "gross_bp_per_pair": 0.5450076435802421,
+            "gross_nw_t": 1.1896227391745624,
+            "net_bp_per_pair": 0.452772395134379,
+            "net_bp_per_day": 0.016001118676214964,
+            "nw_t": 0.998084186712439,
+            "tick_net_bp_per_pair": -0.23758458747284714,
+            "tick_nw_t": -0.5422168883632231,
+            "daily_sharpe": 0.03633642773667578
+          },
+          "ZF": {
+            "pairs": 54,
+            "operation_days": 764,
+            "gross_bp_per_pair": 0.23174316833361328,
+            "gross_nw_t": 0.8684932366024115,
+            "net_bp_per_pair": 0.02333643238604135,
+            "net_bp_per_day": 0.0016494337026783151,
+            "nw_t": 0.08787754548128443,
+            "tick_net_bp_per_pair": -0.7471721726536174,
+            "tick_nw_t": -2.621235438770619,
+            "daily_sharpe": 0.0026783080827251756
+          },
+          "ZN": {
+            "pairs": 117,
+            "operation_days": 764,
+            "gross_bp_per_pair": 0.33770885076815893,
+            "gross_nw_t": 2.4465652713207944,
+            "net_bp_per_pair": 0.138894609675709,
+            "net_bp_per_day": 0.021270509596934495,
+            "nw_t": 1.0124062600063535,
+            "tick_net_bp_per_pair": -0.5772062988577605,
+            "tick_nw_t": -4.0670020756160765,
+            "daily_sharpe": 0.03773946847983933
+          },
+          "TN": {
+            "pairs": 2,
+            "operation_days": 764,
+            "gross_bp_per_pair": 0.5995569519049809,
+            "gross_nw_t": 1.081650938504103,
+            "net_bp_per_pair": 0.2851685686515264,
+            "net_bp_per_day": 0.0007465145776217968,
+            "nw_t": 0.9933705673041257,
+            "tick_net_bp_per_pair": -0.680871541029751,
+            "tick_nw_t": -1.1260521892862139,
+            "daily_sharpe": 0.035485536700484786
+          },
+          "ZB": {
+            "pairs": 51,
+            "operation_days": 764,
+            "gross_bp_per_pair": 0.15089612798088833,
+            "gross_nw_t": 0.7160730846670035,
+            "net_bp_per_pair": -0.0012655251485253994,
+            "net_bp_per_day": -8.447877300365886e-05,
+            "nw_t": -0.005972312743696237,
+            "tick_net_bp_per_pair": -0.5703277557601145,
+            "tick_nw_t": -2.51894793712916,
+            "daily_sharpe": -0.00021390732672534838
+          },
+          "UB": {
+            "pairs": 276,
+            "operation_days": 764,
+            "gross_bp_per_pair": 0.7879764633038046,
+            "gross_nw_t": 7.655367693505093,
+            "net_bp_per_pair": 0.51917046796034,
+            "net_bp_per_day": 0.1875537292631595,
+            "nw_t": 5.229407643091455,
+            "tick_net_bp_per_pair": -0.25738492487003906,
+            "tick_nw_t": -2.6133352058403374,
+            "daily_sharpe": 0.19618596122914625
+          }
+        },
+        "pairs_by_roots": {
+          "TN/ZN": 2,
+          "UB/ZB": 271,
+          "UB/ZN": 5,
+          "ZB/TN": 1,
+          "ZB/UB": 3,
+          "ZB/ZN": 47,
+          "ZF/ZN": 54,
+          "ZN/ZF": 117,
+          "ZT/ZF": 27
+        }
+      }
+    },
+    "R6": {
+      "candidate_id": "OPS-1/R6/r2",
+      "development": {
+        "pairs": 505,
+        "operation_days": 764,
+        "gross_bp_per_pair": 0.28153629140450914,
+        "gross_nw_t": 5.658595652225884,
+        "net_bp_per_pair": 0.19771316269163788,
+        "net_bp_per_day": 0.130687365391724,
+        "nw_t": 3.987787308524618,
+        "tick_net_bp_per_pair": -0.07671313673440304,
+        "tick_nw_t": -1.5579812008973484,
+        "daily_sharpe": 0.14462391335675026
+      },
+      "validation": {
+        "pairs": 379,
+        "operation_days": 405,
+        "net_bp_per_pair": 0.11254787164439663,
+        "nw_t": 1.473560116774228
+      },
+      "validation_seen": false,
+      "diagnostics": {
+        "without_best_five_days": {
+          "pairs": 498,
+          "operation_days": 759,
+          "gross_bp_per_pair": 0.2366697248219354,
+          "gross_nw_t": 5.310742944649165,
+          "net_bp_per_pair": 0.15298032723157395,
+          "net_bp_per_day": 0.10037444395431336,
+          "nw_t": 3.435314317378489,
+          "tick_net_bp_per_pair": -0.12101453503122023,
+          "tick_nw_t": -2.6974433064491485,
+          "daily_sharpe": 0.12177067358686068
+        },
+        "leave_one_year_out": {
+          "2010": {
+            "pairs": 472,
+            "operation_days": 716,
+            "gross_bp_per_pair": 0.2463574469741669,
+            "gross_nw_t": 5.461142515025711,
+            "net_bp_per_pair": 0.1630798198555228,
+            "net_bp_per_day": 0.10750513264218821,
+            "nw_t": 3.617392159400415,
+            "tick_net_bp_per_pair": -0.1073892651505341,
+            "tick_nw_t": -2.3588144477957287,
+            "daily_sharpe": 0.14303654467410795
+          },
+          "2011": {
+            "pairs": 411,
+            "operation_days": 605,
+            "gross_bp_per_pair": 0.2593724503434774,
+            "gross_nw_t": 5.039301176132386,
+            "net_bp_per_pair": 0.17650325326318544,
+            "net_bp_per_day": 0.11990551585317226,
+            "nw_t": 3.442374201751371,
+            "tick_net_bp_per_pair": -0.08895924472225063,
+            "tick_nw_t": -1.7484993341559796,
+            "daily_sharpe": 0.1332479118957688
+          },
+          "2012": {
+            "pairs": 375,
+            "operation_days": 553,
+            "gross_bp_per_pair": 0.2962542813036932,
+            "gross_nw_t": 4.903608861713073,
+            "net_bp_per_pair": 0.21189726797035985,
+            "net_bp_per_day": 0.1436916374120885,
+            "nw_t": 3.5186688735876817,
+            "tick_net_bp_per_pair": -0.07174876724627317,
+            "tick_nw_t": -1.1999843687978053,
+            "daily_sharpe": 0.14620821119015895
+          },
+          "2013": {
+            "pairs": 361,
+            "operation_days": 564,
+            "gross_bp_per_pair": 0.30985994841620523,
+            "gross_nw_t": 5.002523889759874,
+            "net_bp_per_pair": 0.22521762154639913,
+            "net_bp_per_day": 0.14415525067065618,
+            "nw_t": 3.649228153377944,
+            "tick_net_bp_per_pair": -0.05427160052972474,
+            "tick_nw_t": -0.8851165555075803,
+            "daily_sharpe": 0.15350620244382232
+          },
+          "2014": {
+            "pairs": 407,
+            "operation_days": 626,
+            "gross_bp_per_pair": 0.3038221608571458,
+            "gross_nw_t": 5.192610191292032,
+            "net_bp_per_pair": 0.21960918788417277,
+            "net_bp_per_day": 0.1427810534646299,
+            "nw_t": 3.770446863051529,
+            "tick_net_bp_per_pair": -0.05522685913739713,
+            "tick_nw_t": -0.959240191332886,
+            "daily_sharpe": 0.14957597686375007
+          },
+          "2015": {
+            "pairs": 505,
+            "operation_days": 764,
+            "gross_bp_per_pair": 0.28153629140450914,
+            "gross_nw_t": 5.658595652225884,
+            "net_bp_per_pair": 0.19771316269163788,
+            "net_bp_per_day": 0.130687365391724,
+            "nw_t": 3.987787308524618,
+            "tick_net_bp_per_pair": -0.07671313673440304,
+            "tick_nw_t": -1.5579812008973484,
+            "daily_sharpe": 0.14462391335675026
+          },
+          "2016": {
+            "pairs": 502,
+            "operation_days": 760,
+            "gross_bp_per_pair": 0.2831037127898107,
+            "gross_nw_t": 5.662602635510917,
+            "net_bp_per_pair": 0.19929566498104578,
+            "net_bp_per_day": 0.1316400313427434,
+            "nw_t": 4.000531725888453,
+            "tick_net_bp_per_pair": -0.07505738733036174,
+            "tick_nw_t": -1.517498369308108,
+            "daily_sharpe": 0.14534689320703625
+          },
+          "2017": {
+            "pairs": 502,
+            "operation_days": 760,
+            "gross_bp_per_pair": 0.28176034011196893,
+            "gross_nw_t": 5.631797569201348,
+            "net_bp_per_pair": 0.1979322126219291,
+            "net_bp_per_day": 0.1307394351792216,
+            "nw_t": 3.9702044879810776,
+            "tick_net_bp_per_pair": -0.07676662541035624,
+            "tick_nw_t": -1.550487177387149,
+            "daily_sharpe": 0.14433978091421804
+          },
+          "2018": {
+            "pairs": 505,
+            "operation_days": 764,
+            "gross_bp_per_pair": 0.28153629140450914,
+            "gross_nw_t": 5.658595652225884,
+            "net_bp_per_pair": 0.19771316269163788,
+            "net_bp_per_day": 0.130687365391724,
+            "nw_t": 3.987787308524618,
+            "tick_net_bp_per_pair": -0.07671313673440304,
+            "tick_nw_t": -1.5579812008973484,
+            "daily_sharpe": 0.14462391335675026
+          }
+        },
+        "gross_time_slices": {
+          "pairs_with_split": 505,
+          "pairs_missing_split": 0,
+          "overnight_gross_bp_per_pair": 0.15974800607939954,
+          "intraday_gross_bp_per_pair": 0.12178828532510957,
+          "after_1500_gross_bp_per_pair": 0.0
+        },
+        "by_purchased_future": {
+          "ZT": {
+            "pairs": 0,
+            "operation_days": 764,
+            "gross_bp_per_pair": null,
+            "gross_nw_t": null,
+            "net_bp_per_pair": null,
+            "net_bp_per_day": 0.0,
+            "nw_t": null,
+            "tick_net_bp_per_pair": null,
+            "tick_nw_t": null,
+            "daily_sharpe": null
+          },
+          "ZF": {
+            "pairs": 55,
+            "operation_days": 764,
+            "gross_bp_per_pair": 0.3105309209015781,
+            "gross_nw_t": 1.438748987186066,
+            "net_bp_per_pair": 0.21653092090157805,
+            "net_bp_per_day": 0.01558795896542774,
+            "nw_t": 1.0137181578109409,
+            "tick_net_bp_per_pair": -0.1308756901955232,
+            "tick_nw_t": -0.6207356001261217,
+            "daily_sharpe": 0.030920530479089905
+          },
+          "ZN": {
+            "pairs": 118,
+            "operation_days": 764,
+            "gross_bp_per_pair": 0.21998873733158802,
+            "gross_nw_t": 2.2228945080443507,
+            "net_bp_per_pair": 0.125988737331588,
+            "net_bp_per_day": 0.019458993462208616,
+            "nw_t": 1.2813714492929182,
+            "tick_net_bp_per_pair": -0.21260802333263598,
+            "tick_nw_t": -2.169599851541293,
+            "daily_sharpe": 0.045448336546230116
+          },
+          "TN": {
+            "pairs": 2,
+            "operation_days": 764,
+            "gross_bp_per_pair": 0.4328199116322342,
+            "gross_nw_t": 1.1309458468104507,
+            "net_bp_per_pair": 0.3378599116322343,
+            "net_bp_per_day": 0.0008844500304508751,
+            "nw_t": 1.1299854184755038,
+            "tick_net_bp_per_pair": 0.0453213137238985,
+            "tick_nw_t": 1.0323862388485296,
+            "daily_sharpe": 0.05077615983788265
+          },
+          "ZB": {
+            "pairs": 52,
+            "operation_days": 764,
+            "gross_bp_per_pair": 0.11575376113308396,
+            "gross_nw_t": 0.513542637608871,
+            "net_bp_per_pair": 0.03260991497923777,
+            "net_bp_per_day": 0.002219523009058068,
+            "nw_t": 0.14509549653875986,
+            "tick_net_bp_per_pair": -0.2854086565020068,
+            "tick_nw_t": -1.2691590589382802,
+            "daily_sharpe": 0.005263815920446127
+          },
+          "UB": {
+            "pairs": 278,
+            "operation_days": 764,
+            "gross_bp_per_pair": 0.33184575576395,
+            "gross_nw_t": 8.162543638544426,
+            "net_bp_per_pair": 0.25430877734668383,
+            "net_bp_per_day": 0.09253643992457868,
+            "nw_t": 6.386762887295371,
+            "tick_net_bp_per_pair": 0.029843104941682897,
+            "tick_nw_t": 0.7675312017557419,
+            "daily_sharpe": 0.22245544163411596
+          }
+        },
+        "pairs_by_roots": {
+          "TN/ZN": 2,
+          "UB/ZB": 272,
+          "UB/ZN": 6,
+          "ZB/TN": 1,
+          "ZB/UB": 3,
+          "ZB/ZN": 48,
+          "ZF/ZN": 55,
+          "ZN/ZF": 118
+        }
+      }
+    },
+    "R7": {
+      "candidate_id": "OPS-1/R7/r2",
+      "development": {
+        "pairs": 514,
+        "operation_days": 764,
+        "gross_bp_per_pair": 0.24673713134044792,
+        "gross_nw_t": 4.794665005288687,
+        "net_bp_per_pair": 0.16334261772177083,
+        "net_bp_per_day": 0.10989280825784059,
+        "nw_t": 3.1894313229765254,
+        "tick_net_bp_per_pair": -0.12468893942427603,
+        "tick_nw_t": -2.453763138721508,
+        "daily_sharpe": 0.10784464533004831
+      },
+      "validation": {
+        "pairs": 429,
+        "operation_days": 405,
+        "net_bp_per_pair": 0.13231225665301652,
+        "nw_t": 1.9797991732138762
+      },
+      "validation_seen": false,
+      "diagnostics": {
+        "without_best_five_days": {
+          "pairs": 507,
+          "operation_days": 759,
+          "gross_bp_per_pair": 0.19999971758218704,
+          "gross_nw_t": 3.905097075393665,
+          "net_bp_per_pair": 0.11664070377548094,
+          "net_bp_per_day": 0.07791414600022245,
+          "nw_t": 2.2872683429947203,
+          "tick_net_bp_per_pair": -0.17029196904119562,
+          "tick_nw_t": -3.337438824298003,
+          "daily_sharpe": 0.08269717820187586
+        },
+        "leave_one_year_out": {
+          "2010": {
+            "pairs": 480,
+            "operation_days": 716,
+            "gross_bp_per_pair": 0.21089867338991075,
+            "gross_nw_t": 4.542247178715707,
+            "net_bp_per_pair": 0.12795954838991072,
+            "net_bp_per_day": 0.08578293746809658,
+            "nw_t": 2.762095217233336,
+            "tick_net_bp_per_pair": -0.15513088314333906,
+            "tick_nw_t": -3.3194521173940217,
+            "daily_sharpe": 0.09682329694961644
+          },
+          "2011": {
+            "pairs": 414,
+            "operation_days": 605,
+            "gross_bp_per_pair": 0.23564543848656253,
+            "gross_nw_t": 4.202030131112492,
+            "net_bp_per_pair": 0.15308519694066883,
+            "net_bp_per_day": 0.10475582071642463,
+            "nw_t": 2.742972169252304,
+            "tick_net_bp_per_pair": -0.12258978694246896,
+            "tick_nw_t": -2.2129643683713933,
+            "daily_sharpe": 0.10894250472052988
+          },
+          "2012": {
+            "pairs": 377,
+            "operation_days": 553,
+            "gross_bp_per_pair": 0.2616567615772056,
+            "gross_nw_t": 4.3069050571225445,
+            "net_bp_per_pair": 0.1776725705957732,
+            "net_bp_per_day": 0.12112578501737162,
+            "nw_t": 2.938700317144391,
+            "tick_net_bp_per_pair": -0.1156863507590254,
+            "tick_nw_t": -1.9378111035670211,
+            "daily_sharpe": 0.11313915924729731
+          },
+          "2013": {
+            "pairs": 374,
+            "operation_days": 564,
+            "gross_bp_per_pair": 0.27048128495146173,
+            "gross_nw_t": 4.136631036771639,
+            "net_bp_per_pair": 0.18646583040600717,
+            "net_bp_per_day": 0.1236493272550473,
+            "nw_t": 2.8666314628794884,
+            "tick_net_bp_per_pair": -0.11161374419313985,
+            "tick_nw_t": -1.7273583775596641,
+            "daily_sharpe": 0.11278265724841639
+          },
+          "2014": {
+            "pairs": 417,
+            "operation_days": 626,
+            "gross_bp_per_pair": 0.26256179220809234,
+            "gross_nw_t": 4.343730106095989,
+            "net_bp_per_pair": 0.17888654040953117,
+            "net_bp_per_day": 0.11916243985746724,
+            "nw_t": 2.9758786072885983,
+            "tick_net_bp_per_pair": -0.11283640981977551,
+            "tick_nw_t": -1.8958260820343886,
+            "daily_sharpe": 0.1095130036743759
+          },
+          "2015": {
+            "pairs": 514,
+            "operation_days": 764,
+            "gross_bp_per_pair": 0.24673713134044792,
+            "gross_nw_t": 4.794665005288687,
+            "net_bp_per_pair": 0.16334261772177083,
+            "net_bp_per_day": 0.10989280825784059,
+            "nw_t": 3.1894313229765254,
+            "tick_net_bp_per_pair": -0.12468893942427603,
+            "tick_nw_t": -2.453763138721508,
+            "daily_sharpe": 0.10784464533004831
+          },
+          "2016": {
+            "pairs": 511,
+            "operation_days": 760,
+            "gross_bp_per_pair": 0.2480726461256323,
+            "gross_nw_t": 4.796644871822806,
+            "net_bp_per_pair": 0.16469546412954617,
+            "net_bp_per_day": 0.11073602917131327,
+            "nw_t": 3.200001289888055,
+            "tick_net_bp_per_pair": -0.12334401027993336,
+            "tick_nw_t": -2.415626182571659,
+            "daily_sharpe": 0.10841492962773694
+          },
+          "2017": {
+            "pairs": 511,
+            "operation_days": 760,
+            "gross_bp_per_pair": 0.2467529336319403,
+            "gross_nw_t": 4.768576008639146,
+            "net_bp_per_pair": 0.16335602560845694,
+            "net_bp_per_day": 0.10983543300779144,
+            "nw_t": 3.1721568239641758,
+            "tick_net_bp_per_pair": -0.1250231443624328,
+            "tick_nw_t": -2.4467623211504557,
+            "daily_sharpe": 0.10752768950388422
+          },
+          "2018": {
+            "pairs": 514,
+            "operation_days": 764,
+            "gross_bp_per_pair": 0.24673713134044792,
+            "gross_nw_t": 4.794665005288687,
+            "net_bp_per_pair": 0.16334261772177083,
+            "net_bp_per_day": 0.10989280825784059,
+            "nw_t": 3.1894313229765254,
+            "tick_net_bp_per_pair": -0.12468893942427603,
+            "tick_nw_t": -2.453763138721508,
+            "daily_sharpe": 0.10784464533004831
+          }
+        },
+        "gross_time_slices": {
+          "pairs_with_split": 514,
+          "pairs_missing_split": 0,
+          "overnight_gross_bp_per_pair": 0.1273725364871205,
+          "intraday_gross_bp_per_pair": 0.1193645948533274,
+          "after_1500_gross_bp_per_pair": 0.0
+        },
+        "by_purchased_future": {
+          "ZT": {
+            "pairs": 25,
+            "operation_days": 764,
+            "gross_bp_per_pair": -0.2732376684095422,
+            "gross_nw_t": -0.48246172441984286,
+            "net_bp_per_pair": -0.3487776684095424,
+            "net_bp_per_day": -0.011412881819683978,
+            "nw_t": -0.6143601893171775,
+            "tick_net_bp_per_pair": -0.9142656884123774,
+            "tick_nw_t": -1.5562487282608657,
+            "daily_sharpe": -0.022125039183238087
+          },
+          "ZF": {
+            "pairs": 53,
+            "operation_days": 764,
+            "gross_bp_per_pair": 0.30095011530462157,
+            "gross_nw_t": 1.3653935535202268,
+            "net_bp_per_pair": 0.2069501153046215,
+            "net_bp_per_day": 0.014356487056472435,
+            "nw_t": 0.9488559525016871,
+            "tick_net_bp_per_pair": -0.14043490883743473,
+            "tick_nw_t": -0.653182835430659,
+            "daily_sharpe": 0.029385426291955747
+          },
+          "ZN": {
+            "pairs": 114,
+            "operation_days": 764,
+            "gross_bp_per_pair": 0.22819579736154288,
+            "gross_nw_t": 2.2684067626068924,
+            "net_bp_per_pair": 0.13419579736154286,
+            "net_bp_per_day": 0.020023980234575765,
+            "nw_t": 1.3427807866186987,
+            "tick_net_bp_per_pair": -0.2041315317179943,
+            "tick_nw_t": -2.04647792382176,
+            "daily_sharpe": 0.04756295993267395
+          },
+          "TN": {
+            "pairs": 2,
+            "operation_days": 764,
+            "gross_bp_per_pair": 0.4328199116322342,
+            "gross_nw_t": 1.1309458468104507,
+            "net_bp_per_pair": 0.3378599116322343,
+            "net_bp_per_day": 0.0008844500304508751,
+            "nw_t": 1.1299854184755038,
+            "tick_net_bp_per_pair": 0.0453213137238985,
+            "tick_nw_t": 1.0323862388485296,
+            "daily_sharpe": 0.05077615983788265
+          },
+          "ZB": {
+            "pairs": 49,
+            "operation_days": 764,
+            "gross_bp_per_pair": 0.027570638236108915,
+            "gross_nw_t": 0.11962188203771484,
+            "net_bp_per_pair": -0.05553303523327889,
+            "net_bp_per_day": -0.003561673725694588,
+            "nw_t": -0.24131463047922064,
+            "tick_net_bp_per_pair": -0.3729934298557826,
+            "tick_nw_t": -1.6093832192056206,
+            "daily_sharpe": -0.008755322264097526
+          },
+          "UB": {
+            "pairs": 271,
+            "operation_days": 764,
+            "gross_bp_per_pair": 0.33015700779348395,
+            "gross_nw_t": 8.082047125627705,
+            "net_bp_per_pair": 0.25260615908499684,
+            "net_bp_per_day": 0.0896024464817201,
+            "nw_t": 6.323353588113522,
+            "tick_net_bp_per_pair": 0.02829006481901291,
+            "tick_nw_t": 0.7251594924901604,
+            "daily_sharpe": 0.21866688325320355
+          }
+        },
+        "pairs_by_roots": {
+          "TN/ZN": 2,
+          "UB/ZB": 265,
+          "UB/ZN": 6,
+          "ZB/TN": 1,
+          "ZB/UB": 3,
+          "ZB/ZN": 45,
+          "ZF/ZN": 53,
+          "ZN/ZF": 114,
+          "ZT/ZF": 25
+        }
+      }
+    },
+    "R8": {
+      "candidate_id": "OPS-1/R8/r2",
+      "development": {
+        "pairs": 532,
+        "operation_days": 764,
+        "gross_bp_per_pair": 0.3831102826803744,
+        "gross_nw_t": 6.100955042519113,
+        "net_bp_per_pair": 0.29358404207887057,
+        "net_bp_per_day": 0.2044328669973287,
+        "nw_t": 4.702057914223748,
+        "tick_net_bp_per_pair": -0.00020026488458708792,
+        "tick_nw_t": -0.0032525438674807067,
+        "daily_sharpe": 0.1502372508540063
+      },
+      "validation": {
+        "pairs": 452,
+        "operation_days": 405,
+        "net_bp_per_pair": 0.2518818509408121,
+        "nw_t": 3.3265580769176077
+      },
+      "validation_seen": true,
+      "diagnostics": {
+        "without_best_five_days": {
+          "pairs": 526,
+          "operation_days": 759,
+          "gross_bp_per_pair": 0.32211749892012936,
+          "gross_nw_t": 5.43621242094834,
+          "net_bp_per_pair": 0.23264772705701148,
+          "net_bp_per_day": 0.16122885959418715,
+          "nw_t": 3.949071823471333,
+          "tick_net_bp_per_pair": -0.060815982078850285,
+          "tick_nw_t": -1.0401544640743723,
+          "daily_sharpe": 0.1292052400804032
+        },
+        "leave_one_year_out": {
+          "2010": {
+            "pairs": 494,
+            "operation_days": 716,
+            "gross_bp_per_pair": 0.3502873909828144,
+            "gross_nw_t": 5.676485227668444,
+            "net_bp_per_pair": 0.2608735448289682,
+            "net_bp_per_day": 0.17998817199093617,
+            "nw_t": 4.249286989198334,
+            "tick_net_bp_per_pair": -0.027139772595559587,
+            "tick_nw_t": -0.4438937933654176,
+            "daily_sharpe": 0.14435263621763428
+          },
+          "2011": {
+            "pairs": 427,
+            "operation_days": 605,
+            "gross_bp_per_pair": 0.3611480248929213,
+            "gross_nw_t": 5.299690691045562,
+            "net_bp_per_pair": 0.2716233878905793,
+            "net_bp_per_day": 0.19170774649467334,
+            "nw_t": 4.012101716889661,
+            "tick_net_bp_per_pair": -0.010484565347085839,
+            "tick_nw_t": -0.15684434307350972,
+            "daily_sharpe": 0.14547004627233284
+          },
+          "2012": {
+            "pairs": 391,
+            "operation_days": 553,
+            "gross_bp_per_pair": 0.4499273847854817,
+            "gross_nw_t": 5.853803777401322,
+            "net_bp_per_pair": 0.3575994563967349,
+            "net_bp_per_day": 0.25284156862770946,
+            "nw_t": 4.672624281096873,
+            "tick_net_bp_per_pair": 0.056030135917018734,
+            "tick_nw_t": 0.7412157165811802,
+            "daily_sharpe": 0.16815722266943506
+          },
+          "2013": {
+            "pairs": 388,
+            "operation_days": 564,
+            "gross_bp_per_pair": 0.3791082703610949,
+            "gross_nw_t": 5.325478743541044,
+            "net_bp_per_pair": 0.2902184765466619,
+            "net_bp_per_day": 0.19965384556756172,
+            "nw_t": 4.0933239214757045,
+            "tick_net_bp_per_pair": -0.013256536509914764,
+            "tick_nw_t": -0.18877254699512236,
+            "daily_sharpe": 0.15089622039226186
+          },
+          "2014": {
+            "pairs": 434,
+            "operation_days": 626,
+            "gross_bp_per_pair": 0.38291299443458776,
+            "gross_nw_t": 5.31444011946873,
+            "net_bp_per_pair": 0.2952876488124678,
+            "net_bp_per_day": 0.20472019102973005,
+            "nw_t": 4.121767682006361,
+            "tick_net_bp_per_pair": -0.0003422900347513105,
+            "tick_nw_t": -0.004848243233330919,
+            "daily_sharpe": 0.14437525217803962
+          },
+          "2015": {
+            "pairs": 532,
+            "operation_days": 764,
+            "gross_bp_per_pair": 0.3831102826803744,
+            "gross_nw_t": 6.100955042519113,
+            "net_bp_per_pair": 0.29358404207887057,
+            "net_bp_per_day": 0.2044328669973287,
+            "nw_t": 4.702057914223748,
+            "tick_net_bp_per_pair": -0.00020026488458708792,
+            "tick_nw_t": -0.0032525438674807067,
+            "daily_sharpe": 0.1502372508540063
+          },
+          "2016": {
+            "pairs": 529,
+            "operation_days": 760,
+            "gross_bp_per_pair": 0.38517373732923826,
+            "gross_nw_t": 6.102563951862144,
+            "net_bp_per_pair": 0.29562946511751803,
+            "net_bp_per_day": 0.20577366716732504,
+            "nw_t": 4.710833013343341,
+            "tick_net_bp_per_pair": 0.0018048859970351777,
+            "tick_nw_t": 0.029164714843067097,
+            "daily_sharpe": 0.15085596924341746
+          },
+          "2017": {
+            "pairs": 529,
+            "operation_days": 760,
+            "gross_bp_per_pair": 0.38313626003395296,
+            "gross_nw_t": 6.0687622242489185,
+            "net_bp_per_pair": 0.2935662789375446,
+            "net_bp_per_day": 0.20433758099731725,
+            "nw_t": 4.676698984150239,
+            "tick_net_bp_per_pair": -0.0006158152008446596,
+            "tick_nw_t": -0.0099480255276541,
+            "daily_sharpe": 0.14982687245795284
+          },
+          "2018": {
+            "pairs": 532,
+            "operation_days": 764,
+            "gross_bp_per_pair": 0.3831102826803744,
+            "gross_nw_t": 6.100955042519113,
+            "net_bp_per_pair": 0.29358404207887057,
+            "net_bp_per_day": 0.2044328669973287,
+            "nw_t": 4.702057914223748,
+            "tick_net_bp_per_pair": -0.00020026488458708792,
+            "tick_nw_t": -0.0032525438674807067,
+            "daily_sharpe": 0.1502372508540063
+          }
+        },
+        "gross_time_slices": {
+          "pairs_with_split": 532,
+          "pairs_missing_split": 0,
+          "overnight_gross_bp_per_pair": 0.25416438336783204,
+          "intraday_gross_bp_per_pair": 0.12894589931254236,
+          "after_1500_gross_bp_per_pair": 0.0
+        },
+        "by_purchased_future": {
+          "ZT": {
+            "pairs": 27,
+            "operation_days": 764,
+            "gross_bp_per_pair": 0.019112897897632024,
+            "gross_nw_t": 0.03296483685333672,
+            "net_bp_per_pair": -0.05642710210236811,
+            "net_bp_per_day": -0.001994151514088925,
+            "nw_t": -0.09727615129444575,
+            "tick_net_bp_per_pair": -0.6219045561376502,
+            "tick_nw_t": -1.05156413085373,
+            "daily_sharpe": -0.003528577762865215
+          },
+          "ZF": {
+            "pairs": 55,
+            "operation_days": 764,
+            "gross_bp_per_pair": 0.30060452630522094,
+            "gross_nw_t": 1.407198972764177,
+            "net_bp_per_pair": 0.20694016266885723,
+            "net_bp_per_day": 0.014897524799459617,
+            "nw_t": 0.9783251335422115,
+            "tick_net_bp_per_pair": -0.14438495656516995,
+            "tick_nw_t": -0.6924341571349467,
+            "daily_sharpe": 0.029780604060539943
+          },
+          "ZN": {
+            "pairs": 118,
+            "operation_days": 764,
+            "gross_bp_per_pair": 0.21998873733158802,
+            "gross_nw_t": 2.2228945080443507,
+            "net_bp_per_pair": 0.125988737331588,
+            "net_bp_per_day": 0.019458993462208616,
+            "nw_t": 1.2813714492929182,
+            "tick_net_bp_per_pair": -0.21260802333263598,
+            "tick_nw_t": -2.169599851541293,
+            "daily_sharpe": 0.045448336546230116
+          },
+          "TN": {
+            "pairs": 2,
+            "operation_days": 764,
+            "gross_bp_per_pair": 0.7192721569319814,
+            "gross_nw_t": 1.114501580543466,
+            "net_bp_per_pair": 0.6316521569319814,
+            "net_bp_per_day": 0.001653539677832412,
+            "nw_t": 1.108103965846298,
+            "tick_net_bp_per_pair": 0.3388164205540931,
+            "tick_nw_t": 1.052756718113331,
+            "daily_sharpe": 0.04759117181102877
+          },
+          "ZB": {
+            "pairs": 52,
+            "operation_days": 764,
+            "gross_bp_per_pair": 0.11575376113308396,
+            "gross_nw_t": 0.513542637608871,
+            "net_bp_per_pair": 0.03260991497923777,
+            "net_bp_per_day": 0.002219523009058068,
+            "nw_t": 0.14509549653875986,
+            "tick_net_bp_per_pair": -0.2854086565020068,
+            "tick_nw_t": -1.2691590589382802,
+            "daily_sharpe": 0.005263815920446127
+          },
+          "UB": {
+            "pairs": 278,
+            "operation_days": 764,
+            "gross_bp_per_pair": 0.5516149722950513,
+            "gross_nw_t": 6.249079599408434,
+            "net_bp_per_pair": 0.4622404399209505,
+            "net_bp_per_day": 0.16819743756285893,
+            "nw_t": 5.29887090552369,
+            "tick_net_bp_per_pair": 0.22977488762031578,
+            "tick_nw_t": 2.6891022656746046,
+            "daily_sharpe": 0.17669091593028916
+          }
+        },
+        "pairs_by_roots": {
+          "TN/ZF": 1,
+          "TN/ZN": 1,
+          "UB/TN": 1,
+          "UB/ZB": 138,
+          "UB/ZF": 2,
+          "UB/ZN": 137,
+          "ZB/TN": 1,
+          "ZB/UB": 3,
+          "ZB/ZN": 48,
+          "ZF/ZN": 54,
+          "ZF/ZT": 1,
+          "ZN/ZF": 118,
+          "ZT/ZF": 27
+        }
+      }
+    }
+  },
+  "r8_development_entry_replacements": 136
+}
