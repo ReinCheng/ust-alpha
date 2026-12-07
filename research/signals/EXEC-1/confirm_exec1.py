@@ -90,9 +90,10 @@ def main() -> None:
         raise SystemExit("USTALPHA_DATA_DIR must point to data/studies/exec1_conf")
 
     mod = _load()
-    mod.START = CONFIRM_START
-    mod.END = CONFIRM_END
-    mod.CLOSED = frozenset()  # no full closure in the window: half days and rolls are data-driven
+    # Only the window changes; no full closure in it (half days and rolls are data-driven).
+    window: dict[str, object] = {"START": CONFIRM_START, "END": CONFIRM_END, "CLOSED": frozenset()}
+    for name, value in window.items():
+        setattr(mod, name, value)
     results: dict[str, Any] = mod.measure_estimate(Path(data))
     for trial in results["trials"]:
         trial["sample"] = "confirm"
