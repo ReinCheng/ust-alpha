@@ -100,3 +100,9 @@ dealer constraints (LIQ-1) and late-day hedging momentum (Baltussen et al. 2021,
 Summary in `fomc_surprise_ecb_2026-12-05.md` (read 2026-12-06). DR#23: FOMC-surprise predictability is not
 tradable in real time (MPS-1 dropped); ECB information-shock spillovers to US yields are real but
 fragile and faded after 2021 (ECB-1 low priority; EA-MPD is free).
+
+Summary in `liquidity_flows_2026-12-06.md` (read 2026-12-06). DR#25 on liquidity and funding flows:
+cash-plumbing effects (TGA, quarter-end, GSE float) show in repo rates, not in futures directions;
+what survives in futures after 2019 is month-end and threshold rebalancing (Harvey, Mazzoleni and
+Melone 2025: +4.1 bp next-day ZN per sd of portfolio drift), pre-refunding drift and refunding
+duration surprises. Lead: a continuous threshold-rebalancing card for L0 batch 3.
