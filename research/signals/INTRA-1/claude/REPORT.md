@@ -1,6 +1,6 @@
 # INTRA-1 round 1: Claude build (development only)
 
-Run `claude-intra1-r1-20261207` (2026-12-07T07:22:52+00:00). Pre-registration `../README.md`; brief `runs/briefs/intra1_r1.md`. Code `intra1.py`, tests `test_intra1.py`.
+Run `claude-intra1-r1-20261207` (2026-12-07T07:38:21+00:00). Pre-registration `../README.md`; brief `runs/briefs/intra1_r1.md`. Code `intra1.py`, tests `test_intra1.py`.
 
 **2016-2018 is the tuning window: it chose the model and is seen data, not evidence. Only holdout A (2019-2022) decides.**
 
@@ -143,8 +143,6 @@ Permutation importance (drop in pooled IC, top 15):
 | `since_bls` | 0.0007 |
 | `ret_ZT_5m` | 0.0007 |
 
-Block F (secondary): not run: the ZN option inputs (zn_option_iv) are not in the development extract and the brief allows reading only that extract.
-
 ### h = 30: M2_iter=300
 
 | rule | trades | trades/day | gross/trade (rt) | net/trade (rt) | hit (net) | daily net bp | USD/day at 3k | daily net NW t | worst day |
@@ -211,8 +209,6 @@ Permutation importance (drop in pooled IC, top 15):
 | `ret_ZT_s0820` | 0.0011 |
 | `to_fomc` | 0.0010 |
 
-Block F (secondary): not run: the ZN option inputs (zn_option_iv) are not in the development extract and the brief allows reading only that extract.
-
 ## Replication on ZF and ZB (same frozen pipeline; never decides)
 
 | root | h | model | IC 2016 | IC 2017 | IC 2018 | IC pooled (t) | net/trade (rt) | daily net NW t |
@@ -221,6 +217,33 @@ Block F (secondary): not run: the ZN option inputs (zn_option_iv) are not in the
 | ZF | 30 | M2_iter=300 | 0.0442 | 0.0107 | 0.0393 | 0.0334 (3.92) | 0.60 | 0.94 |
 | ZB | 15 | M2_iter=300 | 0.0071 | -0.0105 | 0.0207 | 0.0060 (0.95) | -0.72 | -1.78 |
 | ZB | 30 | M2_iter=300 | 0.0077 | -0.0200 | 0.0279 | 0.0043 (0.48) | -0.32 | -0.46 |
+
+## Block F (secondary; never decides)
+
+The chosen spec per horizon refitted with the two option inputs appended (blocks A-F, 72 inputs), same walk-forward, standardisation, seed and trade rules. 2016-2018 is the tuning window: it chose the model and is seen data, not evidence. Only holdout A (2019-2022) decides. Readings 18-21 define the inputs.
+
+Inputs: 2101 kept sessions; OI date = the previous session in 0.975 of them (at most 3 sessions skipped); IV date = the previous session in 0.188, two sessions back in 0.786 (the IV file is stamped about noon of the next day); next-contract options used on 121 sessions; missing (set to 0): `f_oi_cp_atm1` 0.0033, `f_gamma_oi` 0.0038.
+
+| h | model | IC 2016 | IC 2017 | IC 2018 | IC pooled (t) | IC pooled A-E (t) | IC with F less A-E (t) |
+|---|---|---|---|---|---|---|---|
+| 15 | M2_iter=300+F | 0.0218 | 0.0188 | 0.0228 | 0.0211 (3.40) | 0.0202 (3.28) | 0.0009 (0.38) |
+| 30 | M2_iter=300+F | 0.0318 | 0.0178 | 0.0202 | 0.0236 (2.62) | 0.0243 (2.72) | -0.0007 (-0.18) |
+
+| h | model | rule | trades/day | gross/trade (rt) | net/trade (rt) | hit (net) | daily net bp | daily net NW t | one bar later net/trade (rt) |
+|---|---|---|---|---|---|---|---|---|---|
+| 15 | M2_iter=300+F | primary | 2.96 | 1.16 | 0.16 | 0.455 | 0.0265 | 0.59 | -0.15 |
+| 15 | M2_iter=300+F | secondary k=3 | 0.36 | 2.79 | 1.79 | 0.532 | 0.0354 | 1.39 | 1.10 |
+| 15 | M2_iter=300 | primary | 2.94 | 1.20 | 0.20 | 0.463 | 0.0317 | 0.74 | -0.17 |
+| 15 | M2_iter=300 | secondary k=3 | 0.34 | 3.43 | 2.43 | 0.565 | 0.0442 | 1.63 | 1.50 |
+| 30 | M2_iter=300+F | primary | 1.86 | 1.66 | 0.66 | 0.475 | 0.0663 | 1.37 | 0.09 |
+| 30 | M2_iter=300+F | secondary k=3 | 1.44 | 2.10 | 1.10 | 0.474 | 0.0865 | 1.98 | 0.64 |
+| 30 | M2_iter=300 | primary | 1.84 | 0.66 | -0.34 | 0.462 | -0.0335 | -0.64 | -0.54 |
+| 30 | M2_iter=300 | secondary k=3 | 1.42 | 1.48 | 0.48 | 0.473 | 0.0366 | 0.82 | 0.04 |
+
+Permutation importance of the F inputs (drop in pooled IC; rank of 72):
+
+- h = 15: `f_gamma_oi` 0.0009 (rank 15); `f_oi_cp_atm1` -0.0004 (rank 62). Top 5 with F: `to_auction` 0.0027, `since_auction` 0.0021, `resid_zn_60m` 0.0021, `ret_6E_s0820` 0.0021, `ret_ZT_sprev15` 0.0019.
+- h = 30: `f_gamma_oi` 0.0019 (rank 7); `f_oi_cp_atm1` 0.0004 (rank 29). Top 5 with F: `to_auction` 0.0029, `vol30_rel` 0.0024, `ret_ZB_5m` 0.0023, `resid_zn_60m` 0.0022, `ret_ZT_sprev15` 0.0021.
 
 ## Matrix hashes (standardised, per predicted year)
 
@@ -288,6 +311,31 @@ Choices the README and brief leave open, fixed before the tuning result was read
     E, dropped sessions and the residual use the replicated root (residual on ZT and ZN for ZF, on
     ZF and ZN for ZB); blocks A, B and D unchanged; model and hyperparameter frozen from ZN.
 
+Block F (secondary; added 2026-12-07 when option data arrived in the extract, after the A-E
+result had been read; it changes no choice):
+
+18. **What is published when.** Session S may use only what was published by 08:20 New York on
+    S. Open interest: the latest trade date T before S whose ZN-family rows all carry
+    `available_at` <= that time (OI for T is stamped about 02:00 New York the next morning, so T
+    is the previous session on almost every day). Per-expiry IV: the latest trade date before S
+    whose `iv_expiries` rows with a finite `atm_iv_ann` all carry `available_at` <= that time
+    (stamped about noon of the next day, so usually two sessions back). Both values are constant
+    over the session's grid. `oi_expiries.parquet` and `iv_constant_maturity` are not read.
+19. **Which options.** ZN family (OZN quarterly and serial; the weekly roots ZN1, ZN2, ZN4 and,
+    from 2017, WY1-WY4), not expired at 08:20 on S, OI > 0, underlying = S's traded ZN front
+    (matched by instrument id). Between the front's last option expiry and the futures roll no
+    such option is live; then the underlying with the most live OI (the next contract) is used
+    (count in the Block F section). The futures price F_T is that underlying's settlement on T
+    (`future_settle_px` of the OI rows).
+20. **`f_oi_cp_atm1`** = call OI less put OI over strikes with |K - F_T| <= 1 point (contracts,
+    every expiry together, not scaled by total OI).
+21. **`f_gamma_oi`** = sum over the same options of (+1 call, -1 put) x OI x Black-76 gamma per
+    point of the futures, with F_T, the strike, that series' ATM IV (`atm_iv_ann`; the date's
+    median ATM IV when the series has none) and the time from 08:20 on S to `expiry_at` (zero
+    rate). It is the calls-less-puts ("dealers long calls, short puts") sign convention; an
+    unsigned total would be the other reading. The two inputs are both computed from the same
+    near-the-money OI, so they are close to collinear (Spearman about 0.95 over sessions).
+
 ## Doubts
 
 - **The choice is close to a coin flip.** At h = 15 the top pooled ICs (M2_iter=300 0.0202,
@@ -326,5 +374,16 @@ Choices the README and brief leave open, fixed before the tuning result was read
   sample filter that peeks at whether bars exist later that day, not at their values;
   `days_to_me` counts the month's remaining sessions from the extract's session list (a holiday
   calendar known in advance).
-- Block F was not run (no option data in the extract). Correlation with the live sleeves is not
-  computed: no sleeve P&L is in the extract.
+- Correlation with the live sleeves is not computed: no sleeve P&L is in the extract.
+- **Block F adds nothing to the IC.** With F the pooled IC moves by +0.0009 (t 0.38) at 15
+  minutes and -0.0007 (t -0.18) at 30; only `f_gamma_oi` at 30 minutes ranks high in importance
+  (7th of 72, 0.0019). The 30-minute primary rule does turn from -0.34 to +0.66 rt net per trade
+  (daily NW t 1.37), but with an unchanged IC that is a different draw of which trades cross the
+  threshold, not a better forecast: the same refit at 15 minutes loses money against A-E. Read
+  it as noise unless the holdout says otherwise (and F never decides).
+- **Block F** was added after the A-E result was read (the option data arrived later), so its
+  readings 18-21 were fixed with the A-E numbers known, though before any F number was seen.
+  The raw OI levels drift with the market's size over 2010-2018 (the training-window
+  standardisation does not remove that). The extract's `oi_expiries.parquet` holds contract rows
+  dated after 2018 (listings to 2026); it was not read beyond its first rows and nothing here
+  uses it.

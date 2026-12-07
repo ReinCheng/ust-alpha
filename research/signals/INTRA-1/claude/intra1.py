@@ -28,7 +28,7 @@ import math
 import warnings
 from collections.abc import Callable, Mapping, Sequence
 from concurrent.futures import ProcessPoolExecutor
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import UTC, date, datetime
 from pathlib import Path
 from typing import Any, Final, Literal, Self
@@ -453,6 +453,8 @@ class Base:
     prev_target: dict[int, FloatArray]
     evt_in_h: dict[int, FloatArray]
     daily_ret: FloatArray  # (K,) own 15:00-to-15:00 return, yield bp
+    contract: IntArray  # (K,) own front instrument_id of each kept session
+    all_sessions: tuple[date, ...]  # every own-root session (kept or not)
 
 
 def build_base(  # noqa: PLR0915
@@ -558,6 +560,8 @@ def build_base(  # noqa: PLR0915
         prev_target=prev,
         evt_in_h=flag,
         daily_ret=daily,
+        contract=p.contract[kidx],
+        all_sessions=p.sessions,
     )
 
 
@@ -605,6 +609,190 @@ def matrix_for(base: Base, h: int) -> Matrix:
         year=np.repeat(years, NGRID),
         offset=np.tile(GRID, k),
         daily_ret=base.daily_ret,
+    )
+
+
+# ---------------------------------------------------------------------------------------------
+# Block F (secondary): ZN option positioning from the previous session
+# ---------------------------------------------------------------------------------------------
+
+F_NAMES: Final = ("f_oi_cp_atm1", "f_gamma_oi")
+F_BAND_PTS: Final = 1.0
+OI_COLS: Final = ("trade_date", "family", "series", "expiry_at", "underlying_id", "strike_px",
+                  "side", "open_interest", "available_at", "future_settle_px")  # fmt: skip
+IV_COLS: Final = ("trade_date", "series", "atm_iv_ann", "available_at")
+
+
+def load_options(data_dir: Path = DATA_DIR) -> tuple[pd.DataFrame, pd.DataFrame]:
+    """ZN-family option open interest and per-expiry ATM IV from the extract (to 2018-12-31).
+
+    ``oi_expiries.parquet`` (the contract calendar) is not read: nothing here needs it.
+    """
+    base = data_dir / "options"
+
+    def read(sub: str, cols: Sequence[str]) -> pd.DataFrame:
+        parts = sorted((base / sub).glob("year=*/part.parquet"))
+        if not parts:
+            msg = f"no option files under {base / sub}"
+            raise FileNotFoundError(msg)
+        df = pd.concat([pd.read_parquet(p, columns=list(cols)) for p in parts], ignore_index=True)
+        td = pd.to_datetime(df["trade_date"].astype(str)).dt.date
+        if td.max() > DEV_END:
+            msg = f"{sub}: a trade date after {DEV_END} in the extract"
+            raise ValueError(msg)
+        return df.assign(trade_date=td)
+
+    oi = read("oi", OI_COLS)
+    oi = oi.loc[oi["family"] == "ZN"].drop(columns="family")
+    iv = read("iv_expiries", IV_COLS)
+    return pd.DataFrame(oi.reset_index(drop=True)), iv
+
+
+def decision_cutoff(d: date) -> pd.Timestamp:
+    """08:20 New York on the session date, in UTC: Block F uses only what is published by then."""
+    return (
+        (pd.Timestamp(d) + pd.Timedelta(hours=8, minutes=20))
+        .tz_localize(tabars.NY)
+        .tz_convert("UTC")
+    )
+
+
+@dataclass(frozen=True, slots=True, kw_only=True)
+class _Pub:
+    """Publication time of each trade date (the last row's ``available_at``)."""
+
+    dates: tuple[date, ...]
+    ordinal: IntArray
+    ns: IntArray
+
+    @classmethod
+    def of(cls, table: pd.DataFrame) -> Self:
+        pub = table.groupby("trade_date")["available_at"].max().sort_index()
+        ds = tuple(pub.index)
+        utc = pd.DatetimeIndex(pd.to_datetime(pub, utc=True)).tz_localize(None).as_unit("ns")
+        return cls(
+            dates=ds,
+            ordinal=np.array([d.toordinal() for d in ds], dtype=np.int64),
+            ns=np.asarray(utc.asi8, dtype=np.int64),
+        )
+
+    def latest(self, d: date, cut: pd.Timestamp) -> date | None:
+        """Latest trade date before ``d`` whose rows were all published by ``cut``."""
+        cut_ns = cut.tz_convert("UTC").tz_localize(None).as_unit("ns").value
+        ok = np.flatnonzero((self.ordinal < d.toordinal()) & (self.ns <= cut_ns))
+        return None if not len(ok) else self.dates[int(ok[-1])]
+
+
+def black76_gamma(f: FloatArray, k: FloatArray, sigma: FloatArray, tau: FloatArray) -> FloatArray:
+    """Black-76 gamma (per point of the futures price; zero rate)."""
+    with np.errstate(divide="ignore", invalid="ignore"):
+        sd = sigma * np.sqrt(tau)
+        d1 = (np.log(f / k) + 0.5 * sd * sd) / sd
+        g = np.exp(-0.5 * d1 * d1) / math.sqrt(2.0 * math.pi) / (f * sd)
+    return np.asarray(np.where(np.isfinite(g), g, 0.0), dtype=np.float64)
+
+
+def block_f_inputs(  # noqa: PLR0915
+    dates: Sequence[date],
+    front_ids: IntArray,
+    all_sessions: Sequence[date],
+    oi: pd.DataFrame,
+    iv: pd.DataFrame,
+) -> tuple[dict[str, FloatArray], dict[str, Any]]:
+    """Block F per kept session (constant over its grid), from previously published data only.
+
+    For session S with cutoff c = 08:20 New York on S:
+    - OI date T = the latest trade date before S whose open-interest rows were all published
+      (``available_at``) by c. Options: ZN family, underlying = S's ZN front contract, not expired
+      at c, open interest > 0; when no such option is live (between the front's last option
+      expiry and the futures roll) the underlying with the most live OI (the next contract) is
+      used. F_T = the underlying's settlement on T (``future_settle_px``).
+    - ``f_oi_cp_atm1`` = call OI less put OI over strikes with |K - F_T| <= 1 point (contracts).
+    - IV date = the latest trade date before S whose per-expiry IV rows were published by c (the IV
+      file is stamped about noon of the next day, so this is usually the session before T).
+      Each series takes its own ATM IV (``atm_iv_ann``); a series without one takes the median of
+      that date's ATM IVs.
+    - ``f_gamma_oi`` = sum over options of sign x OI x Black-76 gamma(F_T, K, IV, time from c to
+      expiry), sign +1 for calls and -1 for puts (contracts of futures delta per point).
+    Returns the two (K,) arrays and how stale the dates were.
+    """
+    sess_ord = np.array(sorted(d.toordinal() for d in all_sessions), dtype=np.int64)
+
+    def between(a: date, b: date) -> float:
+        """Sessions strictly between trade date a and session b (0 = a is the previous one)."""
+        return float(((sess_ord > a.toordinal()) & (sess_ord < b.toordinal())).sum())
+
+    iv = iv.loc[np.isfinite(iv["atm_iv_ann"].to_numpy(dtype=float))]
+    oi_pub, iv_pub = _Pub.of(oi), _Pub.of(iv)
+    fallback = 0
+    oi_by: dict[date, pd.DataFrame] = dict(tuple(oi.groupby("trade_date")))  # type: ignore[arg-type]
+    iv_by: dict[date, pd.DataFrame] = dict(tuple(iv.groupby("trade_date")))  # type: ignore[arg-type]
+    cp = np.full(len(dates), np.nan)
+    gx = np.full(len(dates), np.nan)
+    oi_lag: list[float] = []
+    iv_lag: list[float] = []
+    for i, d in enumerate(dates):
+        c = decision_cutoff(d)
+        t_oi = oi_pub.latest(d, c)
+        t_iv = iv_pub.latest(d, c)
+        if t_oi is None:
+            continue
+        oi_lag.append(between(t_oi, d))
+        if t_iv is not None:
+            iv_lag.append(between(t_iv, d))
+        live = oi_by[t_oi]
+        live = live.loc[
+            (live["expiry_at"] > c) & (live["open_interest"] > 0) & live["future_settle_px"].notna()
+        ]
+        if live.empty:
+            continue
+        und = live["underlying_id"].to_numpy(dtype=np.int64)
+        on_front = und == int(front_ids[i])
+        if on_front.any():
+            r = live.loc[on_front]
+        else:  # no live option on the front (between its last expiry and the roll)
+            biggest = live.groupby("underlying_id")["open_interest"].sum().idxmax()
+            r = live.loc[live["underlying_id"] == biggest]
+            fallback += 1
+        fut = float(r["future_settle_px"].median())
+        k = r["strike_px"].to_numpy(dtype=float)
+        q = r["open_interest"].to_numpy(dtype=float)
+        sign = np.where(r["side"].to_numpy() == "C", 1.0, -1.0)
+        near = np.abs(k - fut) <= F_BAND_PTS + 1e-9
+        cp[i] = float((sign * q)[near].sum())
+        if t_iv is None:
+            continue
+        ivd = iv_by[t_iv]
+        sig_map = dict(zip(ivd["series"], ivd["atm_iv_ann"].astype(float), strict=True))
+        sig = r["series"].map(sig_map).to_numpy(dtype=float)
+        sig = np.where(np.isfinite(sig), sig, float(ivd["atm_iv_ann"].median()))
+        tau = (r["expiry_at"] - c).dt.total_seconds().to_numpy(dtype=float) / (365.25 * 86400)
+        g = black76_gamma(np.full(len(k), fut), k, sig, tau)
+        gx[i] = float((sign * q * g).sum())
+    lag_oi = np.asarray(oi_lag)
+    lag_iv = np.asarray(iv_lag)
+    info: dict[str, Any] = {
+        "sessions": len(dates),
+        "sessions_using_next_contract_options": fallback,
+        "share_missing_oi_cp": float(np.isnan(cp).mean()),
+        "share_missing_gamma": float(np.isnan(gx).mean()),
+        "oi_date_is_previous_session_share": float((lag_oi == 0).mean()) if len(lag_oi) else None,
+        "oi_date_sessions_skipped_max": float(lag_oi.max()) if len(lag_oi) else None,
+        "iv_date_is_previous_session_share": float((lag_iv == 0).mean()) if len(lag_iv) else None,
+        "iv_date_two_sessions_back_share": float((lag_iv == 1).mean()) if len(lag_iv) else None,
+        "iv_date_sessions_skipped_max": float(lag_iv.max()) if len(lag_iv) else None,
+    }
+    return {F_NAMES[0]: cp, F_NAMES[1]: gx}, info
+
+
+def add_inputs(m: Matrix, extra: Mapping[str, FloatArray]) -> Matrix:
+    """The matrix with per-session inputs (K,) appended as columns (constant over the grid)."""
+    cols = [np.asarray(v, dtype=np.float64)[m.sess] for v in extra.values()]
+    return replace(
+        m,
+        names=(*m.names, *extra),
+        raw=np.column_stack([m.raw, *cols]),
+        x=np.column_stack([m.x, *cols]),
     )
 
 
@@ -811,6 +999,30 @@ def ic_bootstrap(
     }
 
 
+def ic_diff_bootstrap(
+    f1: FloatArray, f0: FloatArray, y: FloatArray, sess: IntArray, *, draws: int = DRAWS,
+    block: int = BLOCK, seed: int = SEED,
+) -> dict[str, float]:  # fmt: skip
+    """IC(f1) - IC(f0) on the same rows, with the same session-block draws as ``ic_bootstrap``."""
+    ok = np.isfinite(f1) & np.isfinite(f0) & np.isfinite(y)
+    f1, f0, y, sess = f1[ok], f0[ok], y[ok], sess[ok]
+    diff = spearman(f1, y) - spearman(f0, y)
+    uniq, start, count = np.unique(sess, return_index=True, return_counts=True)
+    n_s = len(uniq)
+    rng = np.random.default_rng(seed)
+    nb = math.ceil(n_s / block)
+    vals = np.empty(draws)
+    for b in range(draws):
+        st = rng.integers(0, n_s, nb)
+        pick = ((st[:, None] + np.arange(block)[None, :]) % n_s).reshape(-1)[:n_s]
+        cnt = count[pick]
+        shift = np.repeat(start[pick] - np.concatenate([[0], np.cumsum(cnt)[:-1]]), cnt)
+        rows = np.arange(int(cnt.sum())) + shift
+        vals[b] = spearman(f1[rows], y[rows]) - spearman(f0[rows], y[rows])
+    se = float(np.std(vals, ddof=1))
+    return {"diff": diff, "se": se, "t": diff / se if se > 0 else math.nan}
+
+
 def run_trades(
     f: FloatArray, y: FloatArray, sess: IntArray, offset: IntArray, thr: FloatArray, *, h: int
 ) -> pd.DataFrame:
@@ -994,6 +1206,86 @@ def _job_panel(root: str) -> Panel:
     return load_panel(root)
 
 
+def _job_boot_diff(
+    tag: str, f1: FloatArray, f0: FloatArray, y: FloatArray, sess: IntArray
+) -> tuple[str, dict[str, float]]:
+    with threadpool_limits(limits=1):
+        return tag, ic_diff_bootstrap(f1, f0, y, sess)
+
+
+def run_block_f(
+    mats_f: dict[str, Matrix],
+    *,
+    base_forecast: Mapping[int, FloatArray],
+    chosen: Mapping[int, Spec],
+    rt: float,
+    workers: int,
+    threads: int = 3,
+) -> tuple[dict[str, Any], list[dict[str, Any]]]:
+    """Block F secondary: the chosen spec refitted with F appended, beside the A-E result."""
+    fits: dict[str, list[Fit]] = {}
+    with ProcessPoolExecutor(
+        max_workers=max(1, workers // threads),
+        initializer=_init_worker,
+        initargs=(mats_f, threads),
+    ) as ex:
+        futs = [ex.submit(_job_fit, f"ZNF_{h}", chosen[h], y) for h in HORIZONS for y in TUNE_YEARS]
+        for fu in futs:
+            key, _, ft = fu.result()
+            fits.setdefault(key, []).append(ft)
+    jobs: list[tuple[str, FloatArray, FloatArray, IntArray]] = []
+    diffs: list[tuple[str, FloatArray, FloatArray, FloatArray, IntArray]] = []
+    fcs: dict[int, tuple[FloatArray, FloatArray]] = {}
+    for h in HORIZONS:
+        m = mats_f[f"ZNF_{h}"]
+        f, thr = assemble(m, sorted(fits[f"ZNF_{h}"], key=lambda ft: ft.year))
+        fcs[h] = (f, thr)
+        for y in (*TUNE_YEARS, 0):
+            sel = np.isin(m.year, TUNE_YEARS) if y == 0 else m.year == y
+            tag = f"{h}|{y or 'pooled'}"
+            jobs.append((tag, f[sel], m.y[sel], m.sess[sel]))
+            diffs.append((tag, f[sel], base_forecast[h][sel], m.y[sel], m.sess[sel]))
+    with ProcessPoolExecutor(max_workers=workers) as ex:
+        boots = dict(ex.map(_job_boot, *zip(*jobs, strict=True)))
+        dboots = dict(ex.map(_job_boot_diff, *zip(*diffs, strict=True)))
+    out: dict[str, Any] = {}
+    trials: list[dict[str, Any]] = []
+    for h in HORIZONS:
+        m = mats_f[f"ZNF_{h}"]
+        f, thr = fcs[h]
+        fl = sorted(fits[f"ZNF_{h}"], key=lambda ft: ft.year)
+        window = np.flatnonzero(np.isin(np.array([d.year for d in m.dates]), TUNE_YEARS))
+        sec_thr = np.where(np.isfinite(thr), SECONDARY_K * rt, np.nan)
+        prim = money(run_trades(f, m.y, m.sess, m.offset, thr, h=h), m, window, rt, m.y_late)
+        sec = money(run_trades(f, m.y, m.sess, m.offset, sec_thr, h=h), m, window, rt, m.y_late)
+        ic = {str(y): boots[f"{h}|{y}"] for y in (*TUNE_YEARS, "pooled")}
+        imp = permutation_importance(m, fl, f)
+        out[str(h)] = {
+            "label": chosen[h].label + "+F",
+            "ic": ic,
+            "ic_minus_a_to_e": {str(y): dboots[f"{h}|{y}"] for y in (*TUNE_YEARS, "pooled")},
+            "primary_rule": prim,
+            "secondary_rule_k3": sec,
+            "permutation_importance_f": [d for d in imp if d["input"] in F_NAMES],
+            "permutation_importance_top15": imp[:15],
+            "f_rank_in_importance": {
+                str(d["input"]): i + 1 for i, d in enumerate(imp) if d["input"] in F_NAMES
+            },
+            "inputs": len(m.names),
+        }
+        trials.append({
+            "study": "INTRA-1", "agent": "claude", "run_id": RUN_ID, "role": "block_f_secondary",
+            "root": "ZN", "horizon_min": h, "model": chosen[h].kind, "hyper": chosen[h].value,
+            "label": chosen[h].label + "+F", "window": "tuning 2016-2018 walk-forward OOS (seen)",
+            "metric": "oos_ic_spearman", "ic_pooled": ic["pooled"]["ic"],
+            "ic_t": ic["pooled"]["t"], "ic_by_year": {str(y): ic[str(y)]["ic"] for y in TUNE_YEARS},
+            "gross_per_trade_rt": prim["gross_per_trade_rt"],
+            "net_per_trade_rt": prim["net_per_trade_rt"], "trades_per_day": prim["trades_per_day"],
+            "daily_net_nw_t": prim["daily_net_nw_t"], "chosen": None,
+        })  # fmt: skip
+    return out, trials
+
+
 # ---------------------------------------------------------------------------------------------
 # Main
 # ---------------------------------------------------------------------------------------------
@@ -1089,9 +1381,16 @@ def main(workers: int) -> None:  # noqa: PLR0915
     del panels
     mats = {f"{r}_{h}": matrix_for(bases[r], h) for r in bases for h in HORIZONS}
     pd.concat([grid_counts(bases[r]) for r in bases]).to_csv(OUT / "grid_counts.csv", index=False)
-    pd.concat([summarise_matrix(mats[f"ZN_{h}"], h, "ZN") for h in HORIZONS]).to_csv(
-        OUT / "matrix_summary.csv", index=False, float_format="%.6g"
-    )
+    oi, iv = load_options()
+    zn = bases["ZN"]
+    f_inputs, f_info = block_f_inputs(zn.dates, zn.contract, zn.all_sessions, oi, iv)
+    del oi, iv
+    mats_f = {f"ZNF_{h}": add_inputs(mats[f"ZN_{h}"], f_inputs) for h in HORIZONS}
+    summary = [summarise_matrix(mats[f"ZN_{h}"], h, "ZN") for h in HORIZONS]
+    for h in HORIZONS:
+        fsum = summarise_matrix(mats_f[f"ZNF_{h}"], h, "ZN")
+        summary.append(fsum.loc[fsum["input"].isin(F_NAMES)])
+    pd.concat(summary).to_csv(OUT / "matrix_summary.csv", index=False, float_format="%.6g")
     print(f"matrices built ({(datetime.now(UTC) - t0).seconds}s)", flush=True)
 
     # Walk-forward fits for every spec and horizon (ZN).
@@ -1221,8 +1520,6 @@ def main(workers: int) -> None:  # noqa: PLR0915
             "permutation_importance_top15": permutation_importance(m, fits[key, best.label], f)[
                 :15
             ],
-            "block_f": "not run: the ZN option inputs (zn_option_iv) are not in the development "
-            "extract and the brief allows reading only that extract",
             "train_sizes": {str(ft.year): ft.n_train for ft in fits[key, best.label]},
             "train_last_session": {
                 str(ft.year): ft.train_last.isoformat() for ft in fits[key, best.label]
@@ -1302,6 +1599,16 @@ def main(workers: int) -> None:  # noqa: PLR0915
                 "chosen": None,
             }
         )
+    # Block F (secondary, never decides): the chosen spec per horizon refitted with F appended.
+    spec_of = {s.label: s for s in SPECS}
+    chosen = {h: spec_of[results["choice"][str(h)]["label"]] for h in HORIZONS}
+    base_f = {h: fc[f"ZN_{h}", chosen[h].label][0] for h in HORIZONS}
+    results["block_f"], f_trials = run_block_f(
+        mats_f, base_forecast=base_f, chosen=chosen, rt=rt["ZN"], workers=workers
+    )
+    results["block_f"]["inputs_info"] = f_info
+    trials += f_trials
+    print(f"block F done ({(datetime.now(UTC) - t0).seconds}s)", flush=True)
     results["elapsed_s"] = (datetime.now(UTC) - t0).seconds
     (OUT / "results.json").write_text(json.dumps(_clean(results), indent=1) + "\n")
     (OUT / "trials.jsonl").write_text("".join(json.dumps(_clean(t)) + "\n" for t in trials))
@@ -1368,6 +1675,31 @@ Choices the README and brief leave open, fixed before the tuning result was read
 17. **Replication (ZF, ZB):** the same code with the traded root replaced: target, block C, block
     E, dropped sessions and the residual use the replicated root (residual on ZT and ZN for ZF, on
     ZF and ZN for ZB); blocks A, B and D unchanged; model and hyperparameter frozen from ZN.
+
+Block F (secondary; added 2026-12-07 when option data arrived in the extract, after the A-E
+result had been read; it changes no choice):
+
+18. **What is published when.** Session S may use only what was published by 08:20 New York on
+    S. Open interest: the latest trade date T before S whose ZN-family rows all carry
+    `available_at` <= that time (OI for T is stamped about 02:00 New York the next morning, so T
+    is the previous session on almost every day). Per-expiry IV: the latest trade date before S
+    whose `iv_expiries` rows with a finite `atm_iv_ann` all carry `available_at` <= that time
+    (stamped about noon of the next day, so usually two sessions back). Both values are constant
+    over the session's grid. `oi_expiries.parquet` and `iv_constant_maturity` are not read.
+19. **Which options.** ZN family (OZN quarterly and serial; the weekly roots ZN1, ZN2, ZN4 and,
+    from 2017, WY1-WY4), not expired at 08:20 on S, OI > 0, underlying = S's traded ZN front
+    (matched by instrument id). Between the front's last option expiry and the futures roll no
+    such option is live; then the underlying with the most live OI (the next contract) is used
+    (count in the Block F section). The futures price F_T is that underlying's settlement on T
+    (`future_settle_px` of the OI rows).
+20. **`f_oi_cp_atm1`** = call OI less put OI over strikes with |K - F_T| <= 1 point (contracts,
+    every expiry together, not scaled by total OI).
+21. **`f_gamma_oi`** = sum over the same options of (+1 call, -1 put) x OI x Black-76 gamma per
+    point of the futures, with F_T, the strike, that series' ATM IV (`atm_iv_ann`; the date's
+    median ATM IV when the series has none) and the time from 08:20 on S to `expiry_at` (zero
+    rate). It is the calls-less-puts ("dealers long calls, short puts") sign convention; an
+    unsigned total would be the other reading. The two inputs are both computed from the same
+    near-the-money OI, so they are close to collinear (Spearman about 0.95 over sessions).
 """
 
 DOUBTS: Final = """\
@@ -1407,9 +1739,99 @@ DOUBTS: Final = """\
   sample filter that peeks at whether bars exist later that day, not at their values;
   `days_to_me` counts the month's remaining sessions from the extract's session list (a holiday
   calendar known in advance).
-- Block F was not run (no option data in the extract). Correlation with the live sleeves is not
-  computed: no sleeve P&L is in the extract.
+- Correlation with the live sleeves is not computed: no sleeve P&L is in the extract.
+- **Block F adds nothing to the IC.** With F the pooled IC moves by +0.0009 (t 0.38) at 15
+  minutes and -0.0007 (t -0.18) at 30; only `f_gamma_oi` at 30 minutes ranks high in importance
+  (7th of 72, 0.0019). The 30-minute primary rule does turn from -0.34 to +0.66 rt net per trade
+  (daily NW t 1.37), but with an unchanged IC that is a different draw of which trades cross the
+  threshold, not a better forecast: the same refit at 15 minutes loses money against A-E. Read
+  it as noise unless the holdout says otherwise (and F never decides).
+- **Block F** was added after the A-E result was read (the option data arrived later), so its
+  readings 18-21 were fixed with the A-E numbers known, though before any F number was seen.
+  The raw OI levels drift with the market's size over 2010-2018 (the training-window
+  standardisation does not remove that). The extract's `oi_expiries.parquet` holds contract rows
+  dated after 2018 (listings to 2026); it was not read beyond its first rows and nothing here
+  uses it.
 """
+
+
+def block_f_report(res: Mapping[str, Any]) -> list[str]:
+    """REPORT.md section for Block F (secondary), beside the A-E result."""
+    bf = res["block_f"]
+    info = bf["inputs_info"]
+    lines = [
+        "",
+        "## Block F (secondary; never decides)",
+        "",
+        "The chosen spec per horizon refitted with the two option inputs appended (blocks A-F, "
+        "72 inputs), same walk-forward, standardisation, seed and trade rules. "
+        f"{SEEN_NOTE} Readings 18-21 define the inputs.",
+        "",
+        f"Inputs: {info['sessions']} kept sessions; OI date = the previous session in "
+        f"{_fmt(info['oi_date_is_previous_session_share'], 3)} of them (at most "
+        f"{_fmt(info['oi_date_sessions_skipped_max'], 0)} sessions skipped); IV date = the "
+        f"previous session in {_fmt(info['iv_date_is_previous_session_share'], 3)}, two sessions "
+        f"back in {_fmt(info['iv_date_two_sessions_back_share'], 3)} (the IV file is stamped "
+        "about noon of the next day); next-contract options used on "
+        f"{info['sessions_using_next_contract_options']} sessions; missing (set to 0): "
+        f"`f_oi_cp_atm1` {_fmt(info['share_missing_oi_cp'], 4)}, `f_gamma_oi` "
+        f"{_fmt(info['share_missing_gamma'], 4)}.",
+        "",
+        "| h | model | IC 2016 | IC 2017 | IC 2018 | IC pooled (t) | IC pooled A-E (t) | "
+        "IC with F less A-E (t) |",
+        "|---|---|---|---|---|---|---|---|",
+    ]
+    for h, v in bf.items():
+        if h == "inputs_info":
+            continue
+        ic, d, ae = v["ic"], v["ic_minus_a_to_e"], res["chosen"][h]["ic"]["pooled"]
+        lines.append(
+            f"| {h} | {v['label']} | {_fmt(ic['2016']['ic'], 4)} | {_fmt(ic['2017']['ic'], 4)} | "
+            f"{_fmt(ic['2018']['ic'], 4)} | {_fmt(ic['pooled']['ic'], 4)} "
+            f"({_fmt(ic['pooled']['t'], 2)}) | {_fmt(ae['ic'], 4)} ({_fmt(ae['t'], 2)}) | "
+            f"{_fmt(d['pooled']['diff'], 4)} ({_fmt(d['pooled']['t'], 2)}) |"
+        )
+    lines += [
+        "",
+        "| h | model | rule | trades/day | gross/trade (rt) | net/trade (rt) | hit (net) | "
+        "daily net bp | daily net NW t | one bar later net/trade (rt) |",
+        "|---|---|---|---|---|---|---|---|---|---|",
+    ]
+    for h, v in bf.items():
+        if h == "inputs_info":
+            continue
+        for lab, rule, q in (
+            (v["label"], "primary", v["primary_rule"]),
+            (v["label"], "secondary k=3", v["secondary_rule_k3"]),
+            (res["chosen"][h]["label"], "primary", res["chosen"][h]["primary_rule"]),
+            (res["chosen"][h]["label"], "secondary k=3", res["chosen"][h]["secondary_rule_k3"]),
+        ):
+            lines.append(
+                f"| {h} | {lab} | {rule} | {_fmt(q['trades_per_day'], 2)} | "
+                f"{_fmt(q['gross_per_trade_rt'], 2)} | {_fmt(q['net_per_trade_rt'], 2)} | "
+                f"{_fmt(q['hit_rate_net'], 3)} | {_fmt(q['daily_net_mean_bp'], 4)} | "
+                f"{_fmt(q['daily_net_nw_t'], 2)} | "
+                f"{_fmt(q.get('one_bar_later', {}).get('net_per_trade_rt'), 2)} |"
+            )
+    lines += ["", "Permutation importance of the F inputs (drop in pooled IC; rank of 72):", ""]
+    for h, v in bf.items():
+        if h == "inputs_info":
+            continue
+        lines += [
+            f"- h = {h}: "
+            + "; ".join(
+                f"`{d['input']}` {_fmt(d['ic_drop'], 4)} "
+                f"(rank {v['f_rank_in_importance'][d['input']]})"
+                for d in v["permutation_importance_f"]
+            )
+            + ". Top 5 with F: "
+            + ", ".join(
+                f"`{d['input']}` {_fmt(d['ic_drop'], 4)}"
+                for d in v["permutation_importance_top15"][:5]
+            )
+            + "."
+        ]
+    return lines
 
 
 def _fmt(x: Any, nd: int = 3) -> str:
@@ -1576,7 +1998,7 @@ def write_report() -> None:
             f"| `{d['input']}` | {_fmt(d['ic_drop'], 4)} |"
             for d in c["permutation_importance_top15"]
         ]
-        lines += ["", f"Block F (secondary): {c['block_f']}.", ""]
+        lines += [""]
     lines += [
         "## Replication on ZF and ZB (same frozen pipeline; never decides)",
         "",
@@ -1594,6 +2016,8 @@ def write_report() -> None:
                 f"{_fmt(v['primary_rule']['net_per_trade_rt'], 2)} | "
                 f"{_fmt(v['primary_rule']['daily_net_nw_t'], 2)} |"
             )
+    if "block_f" in res:
+        lines += block_f_report(res)
     lines += ["", "## Matrix hashes (standardised, per predicted year)", ""]
     for h, d in res["matrix_hash"].items():
         lines += [

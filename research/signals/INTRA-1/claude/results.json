@@ -2,7 +2,7 @@
  "study": "INTRA-1",
  "agent": "claude",
  "run_id": "claude-intra1-r1-20261207",
- "run_utc": "2026-12-07T07:22:52+00:00",
+ "run_utc": "2026-12-07T07:38:21+00:00",
  "sample": "development extract data/studies/intra1, sessions 2010-06-07..2018-12-31",
  "seen_note": "2016-2018 is the tuning window: it chose the model and is seen data, not evidence. Only holdout A (2019-2022) decides.",
  "cost": "desk-v1 at USD 3k DV01 per order; shown only as multiples of the round trip (rt)",
@@ -985,7 +985,6 @@
      "ic_drop": 0.000662
     }
    ],
-   "block_f": "not run: the ZN option inputs (zn_option_iv) are not in the development extract and the brief allows reading only that extract",
    "train_sizes": {
     "2016": 98424,
     "2017": 116064,
@@ -1361,7 +1360,6 @@
      "ic_drop": 0.001046
     }
    ],
-   "block_f": "not run: the ZN option inputs (zn_option_iv) are not in the development extract and the brief allows reading only that extract",
    "train_sizes": {
     "2016": 98424,
     "2017": 116064,
@@ -1596,5 +1594,666 @@
    }
   }
  },
- "elapsed_s": 154
+ "block_f": {
+  "15": {
+   "label": "M2_iter=300+F",
+   "ic": {
+    "2016": {
+     "ic": 0.021788,
+     "se": 0.00996,
+     "t": 2.187481,
+     "n": 17640,
+     "sessions": 245
+    },
+    "2017": {
+     "ic": 0.018787,
+     "se": 0.010981,
+     "t": 1.710862,
+     "n": 17640,
+     "sessions": 245
+    },
+    "2018": {
+     "ic": 0.022783,
+     "se": 0.009783,
+     "t": 2.328715,
+     "n": 17568,
+     "sessions": 244
+    },
+    "pooled": {
+     "ic": 0.021089,
+     "se": 0.006207,
+     "t": 3.397608,
+     "n": 52848,
+     "sessions": 734
+    }
+   },
+   "ic_minus_a_to_e": {
+    "2016": {
+     "diff": -0.00134,
+     "se": 0.003384,
+     "t": -0.396057
+    },
+    "2017": {
+     "diff": 0.008007,
+     "se": 0.003364,
+     "t": 2.380369
+    },
+    "2018": {
+     "diff": -0.004096,
+     "se": 0.005095,
+     "t": -0.803759
+    },
+    "pooled": {
+     "diff": 0.000886,
+     "se": 0.002354,
+     "t": 0.376561
+    }
+   },
+   "primary_rule": {
+    "trades": 2172,
+    "days": 734,
+    "trades_per_day": 2.959128,
+    "gross_per_trade_rt": 1.164987,
+    "net_per_trade_rt": 0.164987,
+    "gross_trade_nw_t": 3.869718,
+    "hit_rate_net": 0.455341,
+    "hit_rate_gross": 0.455341,
+    "long_share": 0.651473,
+    "daily_net_mean_bp": 0.02653,
+    "daily_net_usd_at_3k": 79.589164,
+    "daily_net_nw_t": 0.590432,
+    "daily_net_sd_bp": 1.383141,
+    "turnover_dv01_usd_per_day": 17754.768392,
+    "worst_day": {
+     "date": "2016-02-05",
+     "net_bp": -8.461492
+    },
+    "corr_daily_pnl_own_daily_return": 0.185615,
+    "by_hour": [
+     {
+      "hour_ny": 8,
+      "trades": 178,
+      "gross_per_trade_rt": 1.334847,
+      "net_sum_bp": 3.238816
+     },
+     {
+      "hour_ny": 9,
+      "trades": 314,
+      "gross_per_trade_rt": 2.499903,
+      "net_sum_bp": 25.592479
+     },
+     {
+      "hour_ny": 10,
+      "trades": 402,
+      "gross_per_trade_rt": 0.308142,
+      "net_sum_bp": -15.113426
+     },
+     {
+      "hour_ny": 11,
+      "trades": 350,
+      "gross_per_trade_rt": 1.284225,
+      "net_sum_bp": 5.405679
+     },
+     {
+      "hour_ny": 12,
+      "trades": 277,
+      "gross_per_trade_rt": 0.932259,
+      "net_sum_bp": -1.019657
+     },
+     {
+      "hour_ny": 13,
+      "trades": 448,
+      "gross_per_trade_rt": 1.031656,
+      "net_sum_bp": 0.770654
+     },
+     {
+      "hour_ny": 14,
+      "trades": 203,
+      "gross_per_trade_rt": 1.054235,
+      "net_sum_bp": 0.59827
+     }
+    ],
+    "by_year": [
+     {
+      "year": 2016,
+      "trades": 875,
+      "net_per_trade_rt": 0.980605,
+      "daily_net_mean_bp": 0.190307,
+      "daily_net_nw_t": 2.006262
+     },
+     {
+      "year": 2017,
+      "trades": 563,
+      "net_per_trade_rt": -0.573914,
+      "daily_net_mean_bp": -0.071665,
+      "daily_net_nw_t": -1.143065
+     },
+     {
+      "year": 2018,
+      "trades": 734,
+      "net_per_trade_rt": -0.240551,
+      "daily_net_mean_bp": -0.039322,
+      "daily_net_nw_t": -0.60685
+     }
+    ],
+    "concentration": {
+     "best_day_share_of_total_net": 0.458767,
+     "net_per_trade_rt_without_best_1pct": -0.426057
+    },
+    "one_bar_later": {
+     "gross_per_trade_rt": 0.852295,
+     "net_per_trade_rt": -0.147705
+    }
+   },
+   "secondary_rule_k3": {
+    "trades": 267,
+    "days": 734,
+    "trades_per_day": 0.36376,
+    "gross_per_trade_rt": 2.792988,
+    "net_per_trade_rt": 1.792988,
+    "gross_trade_nw_t": 2.260538,
+    "hit_rate_net": 0.531835,
+    "hit_rate_gross": 0.531835,
+    "long_share": 0.580524,
+    "daily_net_mean_bp": 0.035442,
+    "daily_net_usd_at_3k": 106.324505,
+    "daily_net_nw_t": 1.389915,
+    "daily_net_sd_bp": 0.64218,
+    "turnover_dv01_usd_per_day": 2182.561308,
+    "worst_day": {
+     "date": "2016-05-06",
+     "net_bp": -4.303472
+    },
+    "corr_daily_pnl_own_daily_return": 0.16676,
+    "by_hour": [
+     {
+      "hour_ny": 8,
+      "trades": 31,
+      "gross_per_trade_rt": 10.184325,
+      "net_sum_bp": 15.471363
+     },
+     {
+      "hour_ny": 9,
+      "trades": 46,
+      "gross_per_trade_rt": 0.827919,
+      "net_sum_bp": -0.43014
+     },
+     {
+      "hour_ny": 10,
+      "trades": 41,
+      "gross_per_trade_rt": -0.54585,
+      "net_sum_bp": -3.444061
+     },
+     {
+      "hour_ny": 11,
+      "trades": 39,
+      "gross_per_trade_rt": 1.399226,
+      "net_sum_bp": 0.846063
+     },
+     {
+      "hour_ny": 12,
+      "trades": 39,
+      "gross_per_trade_rt": 0.198576,
+      "net_sum_bp": -1.698425
+     },
+     {
+      "hour_ny": 13,
+      "trades": 39,
+      "gross_per_trade_rt": 2.354774,
+      "net_sum_bp": 2.871118
+     },
+     {
+      "hour_ny": 14,
+      "trades": 32,
+      "gross_per_trade_rt": 8.12996,
+      "net_sum_bp": 12.398144
+     }
+    ],
+    "by_year": [
+     {
+      "year": 2016,
+      "trades": 163,
+      "net_per_trade_rt": 1.630093,
+      "daily_net_mean_bp": 0.058932,
+      "daily_net_nw_t": 0.980402
+     },
+     {
+      "year": 2017,
+      "trades": 48,
+      "net_per_trade_rt": 3.313849,
+      "daily_net_mean_bp": 0.03528,
+      "daily_net_nw_t": 1.155048
+     },
+     {
+      "year": 2018,
+      "trades": 56,
+      "net_per_trade_rt": 0.963533,
+      "daily_net_mean_bp": 0.012017,
+      "daily_net_nw_t": 0.338393
+     }
+    ],
+    "concentration": {
+     "best_day_share_of_total_net": 0.211839,
+     "net_per_trade_rt_without_best_1pct": 0.935353
+    },
+    "one_bar_later": {
+     "gross_per_trade_rt": 2.09744,
+     "net_per_trade_rt": 1.09744
+    }
+   },
+   "permutation_importance_f": [
+    {
+     "input": "f_gamma_oi",
+     "ic_drop": 0.000929
+    },
+    {
+     "input": "f_oi_cp_atm1",
+     "ic_drop": -0.000435
+    }
+   ],
+   "permutation_importance_top15": [
+    {
+     "input": "to_auction",
+     "ic_drop": 0.00267
+    },
+    {
+     "input": "since_auction",
+     "ic_drop": 0.002147
+    },
+    {
+     "input": "resid_zn_60m",
+     "ic_drop": 0.002099
+    },
+    {
+     "input": "ret_6E_s0820",
+     "ic_drop": 0.00206
+    },
+    {
+     "input": "ret_ZT_sprev15",
+     "ic_drop": 0.001938
+    },
+    {
+     "input": "ret_ES_60m",
+     "ic_drop": 0.001935
+    },
+    {
+     "input": "pos_day_range",
+     "ic_drop": 0.001463
+    },
+    {
+     "input": "ret_ZB_5m",
+     "ic_drop": 0.001397
+    },
+    {
+     "input": "ret_CL_15m",
+     "ic_drop": 0.00113
+    },
+    {
+     "input": "dow",
+     "ic_drop": 0.001125
+    },
+    {
+     "input": "ret_GC_s0820",
+     "ic_drop": 0.001088
+    },
+    {
+     "input": "vol30_rel",
+     "ic_drop": 0.001042
+    },
+    {
+     "input": "ret_ES_5m",
+     "ic_drop": 0.001017
+    },
+    {
+     "input": "ret_ZB_60m",
+     "ic_drop": 0.000946
+    },
+    {
+     "input": "f_gamma_oi",
+     "ic_drop": 0.000929
+    }
+   ],
+   "f_rank_in_importance": {
+    "f_gamma_oi": 15,
+    "f_oi_cp_atm1": 62
+   },
+   "inputs": 72
+  },
+  "30": {
+   "label": "M2_iter=300+F",
+   "ic": {
+    "2016": {
+     "ic": 0.031847,
+     "se": 0.014963,
+     "t": 2.128393,
+     "n": 17640,
+     "sessions": 245
+    },
+    "2017": {
+     "ic": 0.017821,
+     "se": 0.014116,
+     "t": 1.262502,
+     "n": 17640,
+     "sessions": 245
+    },
+    "2018": {
+     "ic": 0.020245,
+     "se": 0.015695,
+     "t": 1.289859,
+     "n": 17568,
+     "sessions": 244
+    },
+    "pooled": {
+     "ic": 0.02361,
+     "se": 0.009014,
+     "t": 2.619342,
+     "n": 52848,
+     "sessions": 734
+    }
+   },
+   "ic_minus_a_to_e": {
+    "2016": {
+     "diff": -0.005624,
+     "se": 0.004065,
+     "t": -1.383601
+    },
+    "2017": {
+     "diff": 0.009908,
+     "se": 0.005308,
+     "t": 1.866667
+    },
+    "2018": {
+     "diff": -0.004446,
+     "se": 0.008868,
+     "t": -0.501321
+    },
+    "pooled": {
+     "diff": -0.000709,
+     "se": 0.00393,
+     "t": -0.180354
+    }
+   },
+   "primary_rule": {
+    "trades": 1364,
+    "days": 734,
+    "trades_per_day": 1.858311,
+    "gross_per_trade_rt": 1.656495,
+    "net_per_trade_rt": 0.656495,
+    "gross_trade_nw_t": 3.330397,
+    "hit_rate_net": 0.475073,
+    "hit_rate_gross": 0.475073,
+    "long_share": 0.598974,
+    "daily_net_mean_bp": 0.066293,
+    "daily_net_usd_at_3k": 198.879895,
+    "daily_net_nw_t": 1.373301,
+    "daily_net_sd_bp": 1.362135,
+    "turnover_dv01_usd_per_day": 11149.86376,
+    "worst_day": {
+     "date": "2016-09-02",
+     "net_bp": -8.925037
+    },
+    "corr_daily_pnl_own_daily_return": 0.162262,
+    "by_hour": [
+     {
+      "hour_ny": 8,
+      "trades": 102,
+      "gross_per_trade_rt": 2.545114,
+      "net_sum_bp": 8.564075
+     },
+     {
+      "hour_ny": 9,
+      "trades": 180,
+      "gross_per_trade_rt": 1.841317,
+      "net_sum_bp": 8.229088
+     },
+     {
+      "hour_ny": 10,
+      "trades": 207,
+      "gross_per_trade_rt": 1.259698,
+      "net_sum_bp": 2.921176
+     },
+     {
+      "hour_ny": 11,
+      "trades": 228,
+      "gross_per_trade_rt": 0.723161,
+      "net_sum_bp": -3.429905
+     },
+     {
+      "hour_ny": 12,
+      "trades": 220,
+      "gross_per_trade_rt": 1.987442,
+      "net_sum_bp": 11.804674
+     },
+     {
+      "hour_ny": 13,
+      "trades": 290,
+      "gross_per_trade_rt": 1.558914,
+      "net_sum_bp": 8.807699
+     },
+     {
+      "hour_ny": 14,
+      "trades": 137,
+      "gross_per_trade_rt": 2.580005,
+      "net_sum_bp": 11.762473
+     }
+    ],
+    "by_year": [
+     {
+      "year": 2016,
+      "trades": 646,
+      "net_per_trade_rt": 1.051076,
+      "daily_net_mean_bp": 0.150598,
+      "daily_net_nw_t": 1.364014
+     },
+     {
+      "year": 2017,
+      "trades": 276,
+      "net_per_trade_rt": 1.34358,
+      "daily_net_mean_bp": 0.082248,
+      "daily_net_nw_t": 1.274263
+     },
+     {
+      "year": 2018,
+      "trades": 442,
+      "net_per_trade_rt": -0.349239,
+      "daily_net_mean_bp": -0.034378,
+      "daily_net_nw_t": -0.535016
+     }
+    ],
+    "concentration": {
+     "best_day_share_of_total_net": 0.186691,
+     "net_per_trade_rt_without_best_1pct": -0.079982
+    },
+    "one_bar_later": {
+     "gross_per_trade_rt": 1.086958,
+     "net_per_trade_rt": 0.086958
+    }
+   },
+   "secondary_rule_k3": {
+    "trades": 1057,
+    "days": 734,
+    "trades_per_day": 1.440054,
+    "gross_per_trade_rt": 2.104814,
+    "net_per_trade_rt": 1.104814,
+    "gross_trade_nw_t": 3.527762,
+    "hit_rate_net": 0.473983,
+    "hit_rate_gross": 0.473983,
+    "long_share": 0.602649,
+    "daily_net_mean_bp": 0.086455,
+    "daily_net_usd_at_3k": 259.363633,
+    "daily_net_nw_t": 1.978043,
+    "daily_net_sd_bp": 1.299341,
+    "turnover_dv01_usd_per_day": 8640.326975,
+    "worst_day": {
+     "date": "2016-09-02",
+     "net_bp": -8.925037
+    },
+    "corr_daily_pnl_own_daily_return": 0.143731,
+    "by_hour": [
+     {
+      "hour_ny": 8,
+      "trades": 85,
+      "gross_per_trade_rt": 4.057302,
+      "net_sum_bp": 14.121373
+     },
+     {
+      "hour_ny": 9,
+      "trades": 143,
+      "gross_per_trade_rt": 3.21075,
+      "net_sum_bp": 17.178898
+     },
+     {
+      "hour_ny": 10,
+      "trades": 152,
+      "gross_per_trade_rt": 1.70417,
+      "net_sum_bp": 5.816222
+     },
+     {
+      "hour_ny": 11,
+      "trades": 172,
+      "gross_per_trade_rt": 1.361483,
+      "net_sum_bp": 3.378592
+     },
+     {
+      "hour_ny": 12,
+      "trades": 164,
+      "gross_per_trade_rt": 0.952688,
+      "net_sum_bp": -0.42163
+     },
+     {
+      "hour_ny": 13,
+      "trades": 236,
+      "gross_per_trade_rt": 1.650665,
+      "net_sum_bp": 8.344281
+     },
+     {
+      "hour_ny": 14,
+      "trades": 105,
+      "gross_per_trade_rt": 3.635943,
+      "net_sum_bp": 15.039901
+     }
+    ],
+    "by_year": [
+     {
+      "year": 2016,
+      "trades": 623,
+      "net_per_trade_rt": 1.242582,
+      "daily_net_mean_bp": 0.171699,
+      "daily_net_nw_t": 1.628532
+     },
+     {
+      "year": 2017,
+      "trades": 195,
+      "net_per_trade_rt": 2.060338,
+      "daily_net_mean_bp": 0.08911,
+      "daily_net_nw_t": 1.555915
+     },
+     {
+      "year": 2018,
+      "trades": 239,
+      "net_per_trade_rt": -0.033916,
+      "daily_net_mean_bp": -0.001805,
+      "daily_net_nw_t": -0.036856
+     }
+    ],
+    "concentration": {
+     "best_day_share_of_total_net": 0.143155,
+     "net_per_trade_rt_without_best_1pct": 0.287878
+    },
+    "one_bar_later": {
+     "gross_per_trade_rt": 1.638491,
+     "net_per_trade_rt": 0.638491
+    }
+   },
+   "permutation_importance_f": [
+    {
+     "input": "f_gamma_oi",
+     "ic_drop": 0.001927
+    },
+    {
+     "input": "f_oi_cp_atm1",
+     "ic_drop": 0.000409
+    }
+   ],
+   "permutation_importance_top15": [
+    {
+     "input": "to_auction",
+     "ic_drop": 0.002937
+    },
+    {
+     "input": "vol30_rel",
+     "ic_drop": 0.00235
+    },
+    {
+     "input": "ret_ZB_5m",
+     "ic_drop": 0.002342
+    },
+    {
+     "input": "resid_zn_60m",
+     "ic_drop": 0.002159
+    },
+    {
+     "input": "ret_ZT_sprev15",
+     "ic_drop": 0.002082
+    },
+    {
+     "input": "ret_ES_s0820",
+     "ic_drop": 0.002027
+    },
+    {
+     "input": "f_gamma_oi",
+     "ic_drop": 0.001927
+    },
+    {
+     "input": "ret_6J_s0820",
+     "ic_drop": 0.001901
+    },
+    {
+     "input": "ret_ZF_sprev15",
+     "ic_drop": 0.001521
+    },
+    {
+     "input": "ret_ES_5m",
+     "ic_drop": 0.001482
+    },
+    {
+     "input": "since_auction",
+     "ic_drop": 0.001315
+    },
+    {
+     "input": "ret_ZT_s0820",
+     "ic_drop": 0.001286
+    },
+    {
+     "input": "since_bls",
+     "ic_drop": 0.001146
+    },
+    {
+     "input": "ret_ES_15m",
+     "ic_drop": 0.001049
+    },
+    {
+     "input": "ret_ZN_s0820",
+     "ic_drop": 0.000935
+    }
+   ],
+   "f_rank_in_importance": {
+    "f_gamma_oi": 7,
+    "f_oi_cp_atm1": 29
+   },
+   "inputs": 72
+  },
+  "inputs_info": {
+   "sessions": 2101,
+   "sessions_using_next_contract_options": 121,
+   "share_missing_oi_cp": 0.003332,
+   "share_missing_gamma": 0.003808,
+   "oi_date_is_previous_session_share": 0.97525,
+   "oi_date_sessions_skipped_max": 3.0,
+   "iv_date_is_previous_session_share": 0.187619,
+   "iv_date_two_sessions_back_share": 0.785714,
+   "iv_date_sessions_skipped_max": 3.0
+  }
+ },
+ "elapsed_s": 318
 }

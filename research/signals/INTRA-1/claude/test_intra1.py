@@ -311,3 +311,115 @@ def test_session_reasons() -> None:
         has_bar=has,
     )
     assert m1.session_reasons(q2).tolist()[2] == "coverage"
+
+
+# --- Block F (options) -------------------------------------------------------------------------
+
+
+def _utc(d: date, hh: int, mm: int = 0) -> pd.Timestamp:
+    local = pd.Timestamp(d) + pd.Timedelta(hours=hh, minutes=mm)
+    return local.tz_localize(tabars.NY).tz_convert("UTC")
+
+
+def synth_options(sessions: list[date], seed: int = 0) -> tuple[pd.DataFrame, pd.DataFrame]:
+    """OI on every session (published 02:00 next morning) and ATM IV (published next noon)."""
+    rng = np.random.default_rng(seed)
+    strikes = np.arange(122.0, 128.01, 0.5)
+    oi_rows, iv_rows = [], []
+    for t in sessions:
+        nxt = t + timedelta(days=1)
+        for und, exp_days, series in ((100, 40, "OZNA"), (200, 90, "OZNB")):
+            settle = 125.0 + rng.normal(0, 0.3)
+            oi_rows += [
+                {
+                    "trade_date": t,
+                    "series": series,
+                    "underlying_id": und,
+                    "expiry_at": _utc(t + timedelta(days=exp_days), 16),
+                    "strike_px": k,
+                    "side": side,
+                    "open_interest": int(rng.integers(1, 5000)),
+                    "available_at": _utc(nxt, 2),
+                    "future_settle_px": settle,
+                }
+                for k in strikes
+                for side in ("C", "P")
+            ]
+            iv_rows.append(
+                {
+                    "trade_date": t,
+                    "series": series,
+                    "atm_iv_ann": 0.05 + rng.normal(0, 0.005),
+                    "available_at": _utc(nxt, 12),
+                }
+            )
+    return pd.DataFrame(oi_rows), pd.DataFrame(iv_rows)
+
+
+def _f(
+    sessions: list[date], oi: pd.DataFrame, iv: pd.DataFrame, front: int = 100
+) -> dict[str, np.ndarray]:
+    ids = np.full(len(sessions), front, dtype=np.int64)
+    out, _ = m1.block_f_inputs(sessions, ids, sessions, oi, iv)
+    return out
+
+
+def test_block_f_known_answer() -> None:
+    sessions = _sessions(5)
+    oi, iv = synth_options(sessions)
+    f = _f(sessions, oi, iv)
+    assert np.isnan(f["f_oi_cp_atm1"][0])  # nothing published before the first session
+    prev = oi.loc[(oi["trade_date"] == sessions[1]) & (oi["underlying_id"] == 100)]
+    fut = float(prev["future_settle_px"].iloc[0])
+    near = prev.loc[(prev["strike_px"] - fut).abs() <= 1.0]
+    calls = near.loc[near["side"] == "C", "open_interest"].sum()
+    puts = near.loc[near["side"] == "P", "open_interest"].sum()
+    assert f["f_oi_cp_atm1"][2] == calls - puts
+    # Gamma uses the IV of two sessions back on a Friday (Thursday IV is published Friday noon).
+    ivs = iv.loc[(iv["trade_date"] == sessions[0]) & (iv["series"] == "OZNA"), "atm_iv_ann"]
+    sig = np.full(len(prev), float(ivs.iloc[0]))
+    cut = m1.decision_cutoff(sessions[2])
+    tau = (prev["expiry_at"] - cut).dt.total_seconds().to_numpy() / (365.25 * 86400)
+    g = m1.black76_gamma(np.full(len(prev), fut), prev["strike_px"].to_numpy(), sig, tau)
+    sign = np.where(prev["side"].to_numpy() == "C", 1.0, -1.0)
+    want = float((sign * prev["open_interest"].to_numpy() * g).sum())
+    assert f["f_gamma_oi"][2] == pytest.approx(want)
+
+
+def test_block_f_causality_corrupt_future_rows() -> None:
+    """Corrupt option rows dated on or after S or published after 08:20 on S: F to S unchanged."""
+    sessions = _sessions(7)
+    oi, iv = synth_options(sessions)
+    base = _f(sessions, oi, iv)
+    j = 4
+    cut = m1.decision_cutoff(sessions[j])
+    rng = np.random.default_rng(9)
+    fut_oi = ((oi["trade_date"] >= sessions[j]) | (oi["available_at"] > cut)).to_numpy()
+    fut_iv = ((iv["trade_date"] >= sessions[j]) | (iv["available_at"] > cut)).to_numpy()
+    bad_oi = oi.assign(
+        open_interest=np.where(fut_oi, rng.integers(1, 10**6, len(oi)), oi["open_interest"]),
+        future_settle_px=np.where(
+            fut_oi, 125.0 + rng.normal(0, 1, len(oi)), oi["future_settle_px"]
+        ),
+    )
+    bad_iv = iv.assign(
+        atm_iv_ann=np.where(fut_iv, rng.uniform(0.01, 0.5, len(iv)), iv["atm_iv_ann"])
+    )
+    after = _f(sessions, bad_oi, bad_iv)
+    for n in m1.F_NAMES:
+        np.testing.assert_array_equal(base[n][: j + 1], after[n][: j + 1])
+        assert not np.allclose(base[n][j + 1 :], after[n][j + 1 :])
+
+
+def test_block_f_late_publication_and_fallback() -> None:
+    sessions = _sessions(5)
+    oi, iv = synth_options(sessions)
+    ref = _f(sessions, oi, iv)
+    late_at = oi["available_at"].where(oi["trade_date"] != sessions[2], _utc(sessions[3], 9))
+    f = _f(sessions, oi.assign(available_at=late_at), iv)
+    assert f["f_oi_cp_atm1"][3] == ref["f_oi_cp_atm1"][2]  # falls back to the date before
+    # No live option on the front (id 999): the next contract's options are used.
+    nxt = oi.loc[oi["underlying_id"] == 200]
+    f2 = _f(sessions, nxt, iv, front=999)
+    f3 = _f(sessions, nxt.assign(underlying_id=999), iv, front=999)
+    np.testing.assert_array_equal(f2["f_oi_cp_atm1"], f3["f_oi_cp_atm1"])
