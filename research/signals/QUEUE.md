@@ -188,3 +188,11 @@ The order can change when a study teaches something new; every change is dated h
   CTA-1, CVX-1, RPV-1 (Codex), THR-1, WKD-1 (Claude) on a development-only extract; BLK-1, QEND-1 and
   QER-1 stopped at Day-0. Batch 2 is drawn from Gemini Deep Research #26 (forced flows on known
   clocks) and the 2026-12-05 idea screen.
+- 2026-12-07 (owner): **the desk cannot trade options on futures.** VRP-1 (one-month Treasury option
+  strangles) and EVP-1 (event-day weekly straddles) were closed before freezing (no holdout declared,
+  no option P&L computed); EVP-1's queue card is retired. Option data stay useful only as inputs to
+  futures signals (implied volatility, skew, event-implied moves, the FOMC uncertainty cycle). Kept
+  from the option work: the option spread measurement (`research/data_reports/option_spreads.md`),
+  the cost IDs `opt-v1`/`opt-v1.5`/`opt-m1`, and the literature notes (`research/lit/option_costs/`,
+  `event_variance/`, `stir_options/`, DR#35-#37). Whether SOFR options (listed as tradable in
+  `AGENTS.md`) fall under the same rule is asked of the owner; the STIR option chain build is on hold.
