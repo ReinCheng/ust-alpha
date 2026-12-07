@@ -1,0 +1,37 @@
+{
+ "id": "FPUT-1",
+ "metrics": [
+  {
+   "sample": "development",
+   "metric": "net_bp_per_trade",
+   "value": 4.74,
+   "unit": "bp",
+   "n_obs": 12,
+   "study": "claude+codex",
+   "nw_t": 0.85
+  },
+  {
+   "sample": "validation",
+   "metric": "net_bp_per_trade",
+   "value": 9.24,
+   "unit": "bp",
+   "n_obs": 5,
+   "study": "claude",
+   "nw_t": 0.66
+  }
+ ],
+ "evidence": [
+  "research/signals/FPUT-1/FINAL.md",
+  "research/signals/FPUT-1/claude/REPORT.md",
+  "research/signals/FPUT-1/codex/REPORT.md",
+  "research/signals/FPUT-1/README.md"
+ ],
+ "stage": "closed",
+ "verdict": "rejected",
+ "use": "none",
+ "candidate_id": "FPUT-1/H1/base",
+ "gate": "round 1 development gate (README section 5): mean net > 0 and NW t >= 1.0; NW t 0.85 fails (both builds); holdout 2022-01-01..2026-08-20 not run",
+ "cost_id": "desk-v1",
+ "decision_size_dv01_usd": 3000,
+ "date": "2026-12-07"
+}
