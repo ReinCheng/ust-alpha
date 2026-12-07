@@ -1,5 +1,14 @@
 # Treasury option settlement chain (ZN, ZF, ZB options), 2010-06 .. 2026-11
 
+> **Not fit for a P&L study as built (Antigravity review, 2026-12-07,
+> [review_agy/OPTION_CHAIN_REVIEW.md](review_agy/OPTION_CHAIN_REVIEW.md)).** Three blockers: overnight
+> theoretical marks can override the afternoon actual settlement (shared with the IV panel's
+> `MARKS_SQL`); a 2016 ZB symbol rename and 2017 Wednesday re-listings leave duplicate option-days;
+> expiry-day settlements of out-of-the-money options change convention (1/64 cabinet to 0) and must not
+> be used as an exit mark. Several statements below are wrong in detail (the four 2014 holidays have no
+> futures marks either; the "theoretical" flag in 2015-11..2017-05 is partly the rounded-preliminary
+> bit on Fridays). Fixes are in progress; this report will be regenerated.
+
 Built 2026-12-07 by `uv run --locked python scripts/build_option_chain.py --report <file>` into
 `features/v1/option_chain/root=<ZN|ZF|ZB>/year=*/part.parquet` (local, about 430 MB, not committed).
 One row per (trade date, option instrument): definition fields, settlement with provenance
