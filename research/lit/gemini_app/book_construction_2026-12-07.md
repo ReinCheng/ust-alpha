@@ -63,3 +63,16 @@ consequences for the plan (`research/BOOK_2026-12-07.md`):
    the main lever, which needs minute-level positions per sleeve.
 
 Nothing is pre-registered from this report.
+
+## Grok's check of the numbers (2026-12-07, `grok_dr33/check.md`)
+
+Survive: the correlation identity (1.57 cap, 76 sleeves), McLean-Pontiff 26%/58%, the QIS
+deterioration (Suhonen, Lennkh and Perez 2017: median 73%, 1.20 backtest to 0.31 live; fixed income
+at least half), the duty-cycle sizing trap, Harvey et al. 2018 on vol targeting in bonds, the
+execution ideas (netting, banding, partial adjustment; Kurth et al. 2026 on passive limits), the
+CFTC worked-order cost for ZN, Aurum's FIRV 1.95. Do not survive: "live 0.2-0.45" (the QIS median
+implies about 0.08-0.22; 0.2-0.45 is a milder judgment), a flat 50-60% Harvey-Liu haircut, the
+0.05 pairwise correlation as a description of US calendar sleeves (they share the level factor),
+SG CTA 0.56, MPI 0.39 and Mariner 3.21 (not found), the "halves vol-of-vol" factor. Working rule
+for the desk: budget to keep at most about half of a thin backtest Sharpe; breadth must be residual
+breadth, not more calendar bets on the level factor.
