@@ -34,6 +34,15 @@ Levels:
 
 - **L0 check.** Literature and data only: does the effect exist in the paper's data, is the data we
   hold enough? No backtest on our windows. Ends in a note in `research/lit/` or the queue.
+- **L0 batch screen (owner, 2026-12-06: speed).** Several Day-0 cards are written in one file
+  (`research/signals/L0/batch_<date>.md`) and pushed; one extract per batch holds **development
+  sessions only** (`scripts/l0_extract.py`, to 2018-12-31), so validation and holdout stay unread.
+  Claude and Codex split the cards (one screen per card, no identity copy) and report the impulse
+  path, H1 gross and net, t, sub-periods, concentration and the validation MDE. A card passes to L1
+  only if H1 net t >= 2.0, the sign holds in 2 of 3 sub-periods, gross >= 3x the desk round trip and
+  the validation MDE is at most the development mean; then a full pre-registration follows, in which
+  development is already seen, validation can only veto and the holdout decides (t >= 2.0). Every
+  screened number goes to `research/signals/L0/trials.jsonl`.
 - **L1 replication.** One or two studies (Claude, and Codex if needed) on development and
   validation only. The holdout is declared and removed from the extract but not run. Ends in a
   verdict line with the power stated. Used for under-powered questions (a pass would need an
