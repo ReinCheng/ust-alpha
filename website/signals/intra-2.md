@@ -299,7 +299,8 @@ the pre-registration promised to publish: Treasury futures absorb scheduled news
 two minutes, at least with the inputs a desk can read at that moment.
 
 For the book, the event-local half of the forecast bet is closed. INTRA-1, the all-day forecast with
-a smaller but broader coefficient, has its own holdout next. Holdout B (2023-2026) of INTRA-2 is
+a smaller but broader coefficient, was later rejected by its own second holdout
+([INTRA-1](intra-1.md)), so the whole forecast bet is closed. Holdout B (2023-2026) of INTRA-2 is
 unread and remains clean for a future registration with new information (true release surprises
 from a consensus history, for example), not for a refit of this model.
 

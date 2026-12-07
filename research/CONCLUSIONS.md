@@ -32,7 +32,15 @@ INTRA-2, one walk-forward ridge forecast of ZN's next 15 and 30 minutes from abo
 two minutes after 08:30 BLS releases, 13:00 coupon auctions and FOMC statements (holdout A, 536
 events 2019-2022, run once: IC 0.024, t 0.55 at 30 minutes; 0.018, t 0.36 at 15; gate 1 fails on
 both; holdout B unread; `research/signals/INTRA-2/FINAL.md`). This is the efficiency finding for
-event minutes the pre-registration promised to publish.
+event minutes the pre-registration promised to publish. Also
+INTRA-1, one walk-forward gradient-boosting forecast of ZN's next 15 and 30 minutes from 70 causal
+inputs, every five minutes from 08:30 to 14:25 (holdout A, 982 sessions 2019-2022, run once: IC
+0.0242, t 2.84 at 30 minutes and 0.0221, t 4.01 at 15, but −0.64 and −0.66 round trips a trade net,
+so Amendment A1 sent the IC alone to holdout B; holdout B, 951 sessions 2023-01..2026-11-20, run
+once: IC 0.0069, t 0.78 and 0.0074, t 1.27, not confirmed; `research/signals/INTRA-1/FINAL.md`).
+This is the efficiency finding for intraday ZN: a real IC of about 0.02 in 2016-2021 that never
+paid a round trip and decayed to about 0.007 in 2023-2026. With INTRA-2, the main bet of
+`research/STRATEGY_2026-12-07.md` is closed.
 
 **Rejected at the development gate (2026-12-07):** FPUT-1, long ZT for 60 sessions after an equity
 drawdown (the front-end "Fed put"): +4.74 bp a trade over 12 trades, NW t 0.85 against a gate of

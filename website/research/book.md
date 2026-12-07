@@ -73,6 +73,11 @@ Status, 7 December (later): the event-minute forecast INTRA-2 was rejected by it
 ([INTRA-2](../signals/intra-2.md)) and the slow "Fed put" sleeve FPUT-1 on development
 ([FPUT-1](../signals/fput-1.md)); neither passes the ledger.
 
+Status, 7 December (end of day): the all-day forecast INTRA-1 is closed as well. Its IC of about
+0.02 never paid a round trip, and on its second holdout it fell to 0.0069 (t 0.78)
+([INTRA-1](../signals/intra-1.md)). It is not a book input: neither a sleeve nor the per-contract
+forecast of step 1 above. The forecast row of the table above therefore adds no sleeve.
+
 ## Honest expectation
 
 If the re-read finds four to six admissible sleeves at Sharpe 0.4-0.8, the first book is near

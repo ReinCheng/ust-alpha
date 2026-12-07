@@ -1,0 +1,71 @@
+# One-figure explainer (drawn by scripts/build_causal_maps.py; schema in src/ustalpha/causal_map.py).
+# Closed 2026-12-07: holdout A passed the IC gates but not money (Amendment A1); holdout B did not
+# confirm the IC; rejected. Every number comes from the files in `sources`.
+id = "INTRA-1"
+verdict = "rejected"
+title = "One forecast for every five-minute bar"
+title_zh = "每五分钟一个预测"
+subtitle = "Do all the causal inputs a desk holds, in one walk-forward model, forecast ZN's next 30 minutes well enough to pay the cost?"
+subtitle_zh = "把交易台手头所有不看未来的输入放进一个前向滚动模型，能预测 ZN 接下来 30 分钟并覆盖成本吗？"
+sources = ["research/signals/INTRA-1/README.md", "research/signals/INTRA-1/FINAL.md", "research/signals/INTRA-1/HOLDOUT.md", "research/signals/INTRA-1/HOLDOUT_B.md", "research/signals/INTRA-1/review_r1.md", "research/signals/INTRA-1/claude/REPORT.md", "research/signals/INTRA-1/holdout_a/REPORT.md", "research/signals/INTRA-1/holdout_b/REPORT.md", "website/signals/intra-1.md"]
+
+[[stage]]
+title = "Many weak intraday effects"
+title_zh = "很多微弱的日内效应"
+evidence = "About 2,700 single-rule tests: each too small to pay the round trip"
+evidence_zh = "约 2,700 个单条规则检验：每个都太小，付不起往返成本"
+
+[[link]]
+verb = "combined in one model"
+verb_zh = "合进一个模型"
+basis = "assumption"
+
+[[stage]]
+title = "70 inputs, every five minutes"
+title_zh = "70 个输入，每五分钟一次"
+evidence = "Curve, equity, oil, gold, FX, volatility, volume, event clocks"
+evidence_zh = "曲线、股指、原油、黄金、外汇、波动率、成交量、事件时钟"
+
+[[link]]
+verb = "forecast the next 30 minutes"
+verb_zh = "预测之后 30 分钟"
+basis = "data"
+
+[[stage]]
+title = "A real but small forecast"
+title_zh = "真实但很小的预测力"
+evidence = "IC about 0.02 in 2016-2021; gross about a third of a round trip"
+evidence_zh = "2016-2021 年信息系数约 0.02；毛收益约三分之一个往返成本"
+
+[[link]]
+verb = "pays the round trip"
+verb_zh = "覆盖往返成本"
+basis = "data"
+broken = true
+
+[[stage]]
+title = "Rule: top tenth of forecasts"
+title_zh = "规则：只做最强的十分之一"
+evidence = "Holdout A 2019-2022: -0.64 round trips a trade"
+evidence_zh = "留出 A（2019-2022）：每笔 -0.64 个往返成本"
+
+[[link]]
+verb = "IC tested again on"
+verb_zh = "信息系数再检验"
+basis = "data"
+broken = true
+
+[[stage]]
+title = "Result: rejected by holdout B"
+title_zh = "结果：留出检验 B 否决"
+evidence = "2023-2026: IC 0.007 (t 0.78); the information decayed"
+evidence_zh = "2023-2026 年：信息系数 0.007（t 0.78）；信息衰减了"
+
+[stage.chart]
+labels = ["Tuning", "A", "B"]
+labels_zh = ["调参", "A", "B"]
+values = [0.023, 0.024, 0.007]
+emphasis = [2]
+decimals = 3
+unit = "IC at 30 minutes: tuning, holdout A, holdout B"
+unit_zh = "30 分钟信息系数：调参、留出 A、留出 B"

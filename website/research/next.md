@@ -37,6 +37,11 @@ book is on [The book](book.md).
 Status, 7 December (later): INTRA-2 was rejected by its holdout ([INTRA-2](../signals/intra-2.md)), and the
 front-end "Fed put", registered as FPUT-1, was rejected on development ([FPUT-1](../signals/fput-1.md)).
 
+Status, 7 December (end of day): the main bet is closed. INTRA-1, the all-day forecast, passed the
+IC gates on holdout A but lost money (−0.64 round trips a trade), and on holdout B its IC fell to
+0.0069 (t 0.78) and did not confirm ([INTRA-1](../signals/intra-1.md)); with INTRA-2, both halves of
+workstream 1 are rejected.
+
 ## How the process changes
 
 - **Power first.** No card whose minimum detectable effect exceeds a plausible effect.

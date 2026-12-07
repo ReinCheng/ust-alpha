@@ -1,5 +1,5 @@
 ---
-source_sha: e1e90ff436d381b3c6d853488cef5eb5c3bea7e1
+source_sha: 2d3c48ed3645a32d513c54324699b9277d90b527
 ---
 
 # 下一步
@@ -26,6 +26,8 @@ source_sha: e1e90ff436d381b3c6d853488cef5eb5c3bea7e1
 | 6 把活着的信号做大 | FOMC-1、EOM-1、OPS-1、EQS-1 按风险等权；加入 DR#29 的慢信号 | 前端“美联储看跌期权”、SOFR 季末、美国与外国利差、掉期利差回归 |
 
 12 月 7 日（稍后）更新：INTRA-2 被留出检验否决（[INTRA-2](../signals/intra-2.md)）；前端“美联储看跌期权”登记为 FPUT-1，在开发期被否决（[FPUT-1](../signals/fput-1.md)）。
+
+12 月 7 日（当天结束时）更新：主攻方向结案。全天预测 INTRA-1 在留出检验 A 上信息系数过关，但每笔亏 −0.64 个往返成本；在留出检验 B 上信息系数降到 0.0069（t 0.78），没有确认（[INTRA-1](../signals/intra-1.md)）。加上 INTRA-2，第一条工作线的两半都被否决。
 
 ## 流程上的改变
 
