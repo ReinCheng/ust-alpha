@@ -1,0 +1,23 @@
+{
+ "id": "EXEC-1",
+ "metrics": [
+  {"sample": "development", "metric": "saving_p2_vs_p0", "value": 0.0261, "unit": "bp_yield_per_order", "n_obs": 27064, "study": "codex", "t": 36.92},
+  {"sample": "holdout", "metric": "saving_p2_vs_p0", "value": 0.0300, "unit": "bp_yield_per_order", "n_obs": 13536, "study": "claude", "t": 31.37},
+  {"sample": "holdout", "metric": "saving_p2_vs_p0_intra1_clocks", "value": 0.0302, "unit": "bp_yield_per_order", "n_obs": 11568, "study": "claude", "t": 27.94}
+ ],
+ "evidence": [
+  "research/signals/EXEC-1/FINAL.md",
+  "research/signals/EXEC-1/confirm/REPORT.md",
+  "research/signals/EXEC-1/CONFIRM.md",
+  "research/signals/EXEC-1/codex/REPORT.md",
+  "research/signals/EXEC-1/README.md"
+ ],
+ "stage": "closed",
+ "verdict": "validated",
+ "use": "research benchmark",
+ "candidate_id": "EXEC-1/P2/base",
+ "gate": "P2 vs P0 saving, day-clustered t >= 2.0 in estimate and confirm windows (README Report): 36.92 and 31.37",
+ "cost_id": "tape-replay",
+ "decision_size_dv01_usd": 3000,
+ "date": "2026-12-07"
+}
