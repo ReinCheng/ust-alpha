@@ -360,4 +360,21 @@ giveback reverse. The trade bets on the giveback, so its entry is the mark itsel
 
 ## Amendments
 
-None.
+**Amendment 1 (2026-12-06, after round 1, before any holdout work; Claude).** Written after the
+two round-1 studies, which read development and validation only; no holdout bar has been read.
+
+1. **Sessions with a mark count.** A session whose vendor data are degraded or partial still counts
+   as E or E+1 when the required ZF (or ZN) and ES marks exist at the clock, as definition 4 reads
+   literally and as both round-1 studies did (2020-02-28 is such a day). The holdout script applies
+   the same rule; no session is dropped by hand.
+2. **Fable replica R0 failed its tolerance; this does not block the holdout.** Claude and Codex agree
+   on all 152 months (entry and exit sessions, contract, side; gross within 0.0001 bp). Both match
+   Fable on 2011-06..2018-12 (91 trades, +1.722, t 4.09) and on 2021-01..2023-02 (26 trades,
+   -0.08), and both differ from Fable's full-window aggregates (development +1.738 vs +1.683;
+   validation +0.764 vs +1.268). Fable computed them on a ratio-adjusted continuous index built for
+   XMOM-1, a different code path; its validation numbers are reproduced only if 2020-02-28 (a
+   degraded day with a 15:00 bar) is skipped. The registered numbers were a search result, never
+   evidence, so the two independent researchers' agreement is the identity check of record.
+3. **Roster under PROCESS.md as revised 2026-12-06.** The Grok and Antigravity identity copies of
+   section 8 are replaced by one red team (`redteam.md`, PROCESS.md section 3) and one blind
+   replication of the frozen rule (step 7) before the holdout. The holdout itself is unchanged.
