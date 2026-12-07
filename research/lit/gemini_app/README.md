@@ -122,3 +122,9 @@ Summary in `orderflow_2026-12-07.md` (read 2026-12-07). DR#28 on order-book and 
 at 1-30 minutes: price-only one-minute rules have no edge (impact is permanent), sub-second signals
 belong to HFT; candidates at 5-30 minutes need signed trades and depth (Databento `trades`/`mbp-10`,
 history to 2019+), which we do not hold. Gross sizes are the report's estimates.
+
+Summary in `daily_weekly_2026-12-07.md` (read 2026-12-07). DR#29 on daily-to-weekly predictors from
+free data: our rejections match the post-2015 literature; ten ranked rules (pre-refunding day drift,
+US-foreign 10-year spread reversion, front-end "Fed put", SOFR turn, conditional post-FOMC drift,
+20-year auction curve, economic trend, swap-spread reversion, fund-outflow reversal, TIPS auction),
+three upgrades of our survivors; the report's own Sharpe estimate for all of them is about 1.
