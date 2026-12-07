@@ -22,7 +22,7 @@ weekly option before each payroll Friday and FOMC Wednesday). Claude's reading f
    seller either way, so the doubt changes the prior, not the test.
 3. **Size against cost.** Table 2 says the 10-year employment night carries extra implied variance
    of 0.233 (price variance, percentage points), and Table 5 says about a third of it (0.077) is
-   premium. In standard deviation terms the event adds roughly 0.48 point of price move, of which the
+   premium. In standard deviation terms the event adds about 0.5% of the futures price (half a point), of which the
    seller keeps a share worth a few ticks of a straddle priced around 30-40 ticks (one 2016 quote:
    the week-1 ATM ZN straddle about 31-33 ticks, pre-payroll straddles averaging about 40). The
    decision cost (`opt-v1`, 2 ticks a leg, 4 on the straddle) is of the same order as the premium; the
