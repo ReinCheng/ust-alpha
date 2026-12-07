@@ -311,9 +311,11 @@ sector (operation rows only, no prices) and states the power for R1-R3 and H1.
 First red team under the revised PROCESS (section 3). It attacked the shared assumptions, not the
 estimate; all four studies share one sector map, one fixed duration table and one operation file.
 
-- **Concentration is the main risk.** Development daily t 3.65 falls to 1.08 without its best five
-  days (the mean stays positive); validation's +0.115 is +0.028 without 2021, which carries 86% of
-  validation net. Both written kills still pass.
+- **Concentration.** Validation's +0.115 is +0.028 without 2021, which carries 86% of validation
+  net. The red team's "without the five best days" t (1.08 development, 0.24 validation) was a
+  computation error: `checks.py` (`concentration`) removed the days from a series sorted by value,
+  so the Newey-West t ran on a sorted series. In time order it is **2.72** development and **0.58**
+  validation (round 2, Claude; the means agree). Both written kills still pass.
 - **The hedge sits inside the purchase.** In validation the median hedge future has 50% of its
   basket inside the day's purchase range (UB/ZB). Replacing such hedges with the nearest future
   under 10% overlap raises the mean: +0.295 development, +0.252 validation. The edge is not made by
@@ -326,3 +328,18 @@ estimate; all four studies share one sector map, one fixed duration table and on
 
 Round 2 (Amendment 3 candidates) must report the five-day and leave-one-year deletions next to the
 registered gates, and should test the clean-hedge rule above as one of its declared variants.
+
+## Round 2 result (Claude, 2026-12-06; `claude_r2/REPORT.md`)
+
+Under Amendment 4 the selection rule chooses **R1, the long end** (H1 on days UB is the purchased
+future; the hedge is ZB on 272 of 278 pairs): development +0.254 bp a pair net (daily t 6.39;
+`tick-v1` +0.030, t 0.77), validation +0.271 (t 2.96). Without the five best development days t
+5.86; leave-one-year-out 4.88-6.45; two thirds of the gross accrues overnight, before the operation
+opens. R2 and R8 also clear the tick stress but rank lower; R3, R4, R6, R7 fail it; R5 is vetoed by
+validation (-0.001). H1 reproduces round 1 exactly. Caveats written by the study: R1 is
+validation-seen (the UB split was reported on both windows before Amendment 3), it is narrow (about
+33 trades a year in purchase years) and clears the tick stress by little. Noted, not a variant: UB
+with a clean hedge earns +0.472 desk, +0.239 tick in development (needs its own registration).
+
+Next: Codex round 2 on the same list (Amendment 3 names Claude and Codex), then a blind replication
+of R1 by an agent that wrote no round-2 code, then the buyback holdout (H1 and R1, one run).

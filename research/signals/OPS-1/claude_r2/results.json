@@ -1,0 +1,1955 @@
+{
+ "study": "OPS-1",
+ "researcher": "claude",
+ "round": 2,
+ "run_id": "claude-r2-20261206",
+ "code_sha256": "8863fd7aae7b5200b9fd7cd5c4037b80e7d6459c4ddd9698a1a2a2d1a92a9f4d",
+ "cost_id": "desk-v1",
+ "stress_id": "tick-v1",
+ "decision_size": "USD 3k DV01 per order; one unit = USD 3k DV01 per leg",
+ "units": "yield bp per unit; per day = sum over the day's pairs on every eligible operation day (flat days zero); USD = bp x 3000",
+ "windows": {
+  "development": [
+   "2010-08-01",
+   "2018-12-31"
+  ],
+  "validation": [
+   "2019-01-01",
+   "2022-12-31"
+  ]
+ },
+ "selection_rule": "review_l2 selection rule: highest development daily NW t of desk net among variants with\ndevelopment tick-v1 net per pair > 0, after the validation veto (net per pair <= 0 -> out);\nif none clears the stress, the highest t, labelled desk-cost-only.\n",
+ "selection": {
+  "chosen": "R1",
+  "label": "clears tick-v1",
+  "ranking_by_dev_t": [
+   [
+    "R1",
+    6.3867628872953714
+   ],
+   [
+    "R2",
+    6.027592047814996
+   ],
+   [
+    "R8",
+    4.809147057564149
+   ]
+  ],
+  "vetoed": [
+   "R5"
+  ],
+  "failing_dev_tick": [
+   "R3",
+   "R4",
+   "R6",
+   "R7"
+  ],
+  "deflated_sharpe_development": {
+   "sr_per_day": 0.22245544163411596,
+   "sr0_per_day": 0.11413367162670733,
+   "trials": 15,
+   "dsr": 0.9997230645882719,
+   "note": "per-day Sharpe; R1-R8 and H1 on the 764 eligible days, round-1 secondaries on their own day series (approximate: mixed calendars)"
+  }
+ },
+ "variants": {
+  "H1": {
+   "description": "registered H1 (reconciliation)",
+   "development": {
+    "pairs": 532,
+    "operation_days_with_pair": 515,
+    "eligible_days": 764,
+    "mean_w": 1.0,
+    "gross_bp_per_pair": 0.26821781090697966,
+    "net_bp_per_pair_desk": 0.18481506654607743,
+    "net_bp_per_pair_tick": -0.10438262606501895,
+    "net_bp_per_day_desk": 0.12869321387763505,
+    "nw_t_daily_desk": 3.6475558478688783,
+    "nw_t_daily_tick": -2.0872513198772213,
+    "nw_lag": 6,
+    "sharpe_annual_desk": 1.155962254117007,
+    "usd_per_day_desk": 386.0796416329051,
+    "hit_rate_pair_desk": 0.5902255639097744,
+    "share_sales": 0.02819548872180451
+   },
+   "by_future_development": {
+    "TN": {
+     "pairs": 2,
+     "hedges": {
+      "ZN": 2
+     },
+     "gross_bp_per_pair": 0.4328199116322342,
+     "net_bp_per_pair_desk": 0.3378599116322342,
+     "nw_t_daily_desk": 1.1299854184755038
+    },
+    "UB": {
+     "pairs": 278,
+     "hedges": {
+      "ZN": 6,
+      "ZB": 272
+     },
+     "gross_bp_per_pair": 0.33184575576395003,
+     "net_bp_per_pair_desk": 0.25430877734668383,
+     "nw_t_daily_desk": 6.3867628872953714,
+     "net_bp_per_pair_tick": 0.029843104941682908
+    },
+    "ZB": {
+     "pairs": 52,
+     "hedges": {
+      "ZN": 48,
+      "UB": 3,
+      "TN": 1
+     },
+     "gross_bp_per_pair": 0.1157537611330841,
+     "net_bp_per_pair_desk": 0.03260991497923788,
+     "nw_t_daily_desk": 0.14509549653876036,
+     "net_bp_per_pair_tick": -0.28540865650200664
+    },
+    "ZF": {
+     "pairs": 55,
+     "hedges": {
+      "ZN": 55
+     },
+     "gross_bp_per_pair": 0.3105309209015781,
+     "net_bp_per_pair_desk": 0.21653092090157813,
+     "nw_t_daily_desk": 1.013718157810941,
+     "net_bp_per_pair_tick": -0.1308756901955231
+    },
+    "ZN": {
+     "pairs": 118,
+     "hedges": {
+      "ZF": 118
+     },
+     "gross_bp_per_pair": 0.21998873733158794,
+     "net_bp_per_pair_desk": 0.12598873733158794,
+     "nw_t_daily_desk": 1.2813714492929178,
+     "net_bp_per_pair_tick": -0.21260802333263606
+    },
+    "ZT": {
+     "pairs": 27,
+     "hedges": {
+      "ZF": 27
+     },
+     "gross_bp_per_pair": 0.01911289789763193,
+     "net_bp_per_pair_desk": -0.05642710210236803,
+     "nw_t_daily_desk": -0.09727615129444572,
+     "net_bp_per_pair_tick": -0.6219045561376502
+    }
+   },
+   "validation": {
+    "pairs": 452,
+    "operation_days_with_pair": 368,
+    "eligible_days": 405,
+    "mean_w": 1.0,
+    "gross_bp_per_pair": 0.19937380283080117,
+    "net_bp_per_pair_desk": 0.11545322760956225,
+    "net_bp_per_pair_tick": -0.1498527665482944,
+    "net_bp_per_day_desk": 0.1288515034062275,
+    "nw_t_daily_desk": 1.6688549995629838,
+    "nw_t_daily_tick": -2.327141169275737,
+    "nw_lag": 5,
+    "sharpe_annual_desk": 0.8198377927186921,
+    "usd_per_day_desk": 386.5545102186825,
+    "hit_rate_pair_desk": 0.5287610619469026,
+    "share_sales": 0.0
+   },
+   "by_future_validation": {
+    "TN": {
+     "pairs": 62,
+     "hedges": {
+      "ZN": 59,
+      "ZF": 1,
+      "ZT": 2
+     },
+     "gross_bp_per_pair": 0.23586971327053977,
+     "net_bp_per_pair_desk": 0.14174197133505595,
+     "nw_t_daily_desk": 1.0429351528633688,
+     "net_bp_per_pair_tick": -0.12154873979201197
+    },
+    "UB": {
+     "pairs": 129,
+     "hedges": {
+      "ZB": 121,
+      "ZF": 1,
+      "ZN": 5,
+      "ZT": 2
+     },
+     "gross_bp_per_pair": 0.34959638553712225,
+     "net_bp_per_pair_desk": 0.2714534398006882,
+     "nw_t_daily_desk": 2.961328896369908,
+     "net_bp_per_pair_tick": 0.10725028749379882
+    },
+    "ZB": {
+     "pairs": 78,
+     "hedges": {
+      "ZN": 41,
+      "ZF": 1,
+      "ZT": 2,
+      "TN": 34
+     },
+     "gross_bp_per_pair": -0.21294118786126626,
+     "net_bp_per_pair_desk": -0.29009913657921504,
+     "nw_t_daily_desk": -1.7457527528288417,
+     "net_bp_per_pair_tick": -0.5473339794282822
+    },
+    "ZF": {
+     "pairs": 60,
+     "hedges": {
+      "ZN": 57,
+      "TN": 1,
+      "ZT": 2
+     },
+     "gross_bp_per_pair": 0.48582044000367675,
+     "net_bp_per_pair_desk": 0.39266444000367673,
+     "nw_t_daily_desk": 2.516766433906809,
+     "net_bp_per_pair_tick": 0.0688910731189934
+    },
+    "ZN": {
+     "pairs": 60,
+     "hedges": {
+      "ZF": 57,
+      "TN": 1,
+      "ZT": 2
+     },
+     "gross_bp_per_pair": -0.0029223303530253523,
+     "net_bp_per_pair_desk": -0.09681233035302535,
+     "nw_t_daily_desk": -0.5165396293414509,
+     "net_bp_per_pair_tick": -0.4198917721404107
+    },
+    "ZT": {
+     "pairs": 63,
+     "hedges": {
+      "ZF": 61,
+      "ZN": 1,
+      "TN": 1
+     },
+     "gross_bp_per_pair": 0.2862004602634855,
+     "net_bp_per_pair_desk": 0.21041220629523144,
+     "nw_t_daily_desk": 0.7487267831660913,
+     "net_bp_per_pair_tick": -0.16318449782116415
+    }
+   },
+   "diagnostics_development": {
+    "without_best5_days": {
+     "nw_t_daily_desk": 2.7178347928927513,
+     "net_bp_per_day_desk": 0.094338299382131,
+     "net_bp_per_pair_desk": 0.13638622710673795,
+     "share_of_net_on_best5": 0.27174946284286544
+    },
+    "leave_one_year_out": {
+     "nw_t_min": 3.066736329951373,
+     "year_at_min": 2010,
+     "nw_t_max": 3.6586696783094856,
+     "year_at_max": 2016,
+     "nw_t_by_dropped_year": {
+      "2010": 3.066736329951373,
+      "2011": 3.151275824204616,
+      "2012": 3.5220460032339607,
+      "2013": 3.2381393271098284,
+      "2014": 3.4147131793290253,
+      "2016": 3.6586696783094856,
+      "2017": 3.6309642576610734
+     }
+    },
+    "slices": {
+     "pairs_with_0859_mark": 532,
+     "overnight_gross_bp_per_pair": 0.14055983864070112,
+     "intraday_gross_bp_per_pair": 0.1276579722662785,
+     "intraday_net_bp_per_pair_full_cost": 0.044255227905376275,
+     "nw_t_daily_overnight_gross": 3.6587557397875767,
+     "nw_t_daily_intraday_gross": 4.437736468597887,
+     "nw_t_daily_intraday_net_full_cost": 1.5457501553904682
+    }
+   },
+   "diagnostics_validation_report_only": {
+    "without_best5_days": {
+     "nw_t_daily_desk": 0.584112843005602,
+     "net_bp_per_day_desk": 0.03867781608310589,
+     "net_bp_per_pair_desk": 0.03548423493862923,
+     "share_of_net_on_best5": 0.7035322741993009
+    },
+    "leave_one_year_out": {
+     "nw_t_min": 0.300718074353086,
+     "year_at_min": 2021,
+     "nw_t_max": 1.997979501453739,
+     "year_at_max": 2019,
+     "nw_t_by_dropped_year": {
+      "2019": 1.997979501453739,
+      "2020": 1.7034158866607831,
+      "2021": 0.300718074353086,
+      "2022": 1.709272581963633
+     }
+    },
+    "slices": {
+     "pairs_with_0859_mark": 452,
+     "overnight_gross_bp_per_pair": 0.11834615965344683,
+     "intraday_gross_bp_per_pair": 0.08102764317735436,
+     "intraday_net_bp_per_pair_full_cost": -0.0028929320438845856,
+     "nw_t_daily_overnight_gross": 2.2213840578556163,
+     "nw_t_daily_intraday_gross": 1.9255009371206144,
+     "nw_t_daily_intraday_net_full_cost": -0.07332535297667098
+    }
+   },
+   "validation_veto": false
+  },
+  "R1": {
+   "description": "long end: H1 restricted to purchased F = UB",
+   "development": {
+    "pairs": 278,
+    "operation_days_with_pair": 278,
+    "eligible_days": 764,
+    "mean_w": 1.0,
+    "gross_bp_per_pair": 0.33184575576395003,
+    "net_bp_per_pair_desk": 0.25430877734668383,
+    "net_bp_per_pair_tick": 0.029843104941682908,
+    "net_bp_per_day_desk": 0.09253643992457868,
+    "nw_t_daily_desk": 6.3867628872953714,
+    "nw_t_daily_tick": 0.7675312017557421,
+    "nw_lag": 6,
+    "sharpe_annual_desk": 2.119152765789994,
+    "usd_per_day_desk": 277.60931977373605,
+    "hit_rate_pair_desk": 0.6510791366906474,
+    "share_sales": 0.0035971223021582736
+   },
+   "by_future_development": {
+    "UB": {
+     "pairs": 278,
+     "hedges": {
+      "ZN": 6,
+      "ZB": 272
+     },
+     "gross_bp_per_pair": 0.33184575576395003,
+     "net_bp_per_pair_desk": 0.25430877734668383,
+     "nw_t_daily_desk": 6.3867628872953714,
+     "net_bp_per_pair_tick": 0.029843104941682908
+    }
+   },
+   "validation": {
+    "pairs": 129,
+    "operation_days_with_pair": 129,
+    "eligible_days": 405,
+    "mean_w": 1.0,
+    "gross_bp_per_pair": 0.34959638553712225,
+    "net_bp_per_pair_desk": 0.2714534398006882,
+    "net_bp_per_pair_tick": 0.10725028749379882,
+    "net_bp_per_day_desk": 0.08646294749207105,
+    "nw_t_daily_desk": 2.961328896369908,
+    "nw_t_daily_tick": 1.1976889759027405,
+    "nw_lag": 5,
+    "sharpe_annual_desk": 1.435379613034019,
+    "usd_per_day_desk": 259.38884247621314,
+    "hit_rate_pair_desk": 0.627906976744186,
+    "share_sales": 0.0
+   },
+   "by_future_validation": {
+    "UB": {
+     "pairs": 129,
+     "hedges": {
+      "ZB": 121,
+      "ZF": 1,
+      "ZN": 5,
+      "ZT": 2
+     },
+     "gross_bp_per_pair": 0.34959638553712225,
+     "net_bp_per_pair_desk": 0.2714534398006882,
+     "nw_t_daily_desk": 2.961328896369908,
+     "net_bp_per_pair_tick": 0.10725028749379882
+    }
+   },
+   "diagnostics_development": {
+    "without_best5_days": {
+     "nw_t_daily_desk": 5.85770629210687,
+     "net_bp_per_day_desk": 0.07778106341724403,
+     "net_bp_per_pair_desk": 0.216248451039151,
+     "share_of_net_on_best5": 0.16495571790880778
+    },
+    "leave_one_year_out": {
+     "nw_t_min": 4.8829707404509834,
+     "year_at_min": 2012,
+     "nw_t_max": 6.4484961556025375,
+     "year_at_max": 2010,
+     "nw_t_by_dropped_year": {
+      "2010": 6.4484961556025375,
+      "2011": 6.352194252535702,
+      "2012": 4.8829707404509834,
+      "2013": 4.960654251205032,
+      "2014": 5.855604569005777,
+      "2016": 6.392601324773405,
+      "2017": 6.378398916484173
+     }
+    },
+    "slices": {
+     "pairs_with_0859_mark": 278,
+     "overnight_gross_bp_per_pair": 0.22565474836470784,
+     "intraday_gross_bp_per_pair": 0.10619100739924216,
+     "intraday_net_bp_per_pair_full_cost": 0.028654028981975967,
+     "nw_t_daily_overnight_gross": 7.217402545629469,
+     "nw_t_daily_intraday_gross": 4.116699565219296,
+     "nw_t_daily_intraday_net_full_cost": 1.1413144386524152
+    }
+   },
+   "diagnostics_validation_report_only": {
+    "without_best5_days": {
+     "nw_t_daily_desk": 2.039599793014094,
+     "net_bp_per_day_desk": 0.050208685878493746,
+     "net_bp_per_pair_desk": 0.16196350283385075,
+     "share_of_net_on_best5": 0.4264731078760224
+    },
+    "leave_one_year_out": {
+     "nw_t_min": 1.9123349908819385,
+     "year_at_min": 2021,
+     "nw_t_max": 2.931841663111511,
+     "year_at_max": 2020,
+     "nw_t_by_dropped_year": {
+      "2019": 2.78708441207027,
+      "2020": 2.931841663111511,
+      "2021": 1.9123349908819385,
+      "2022": 2.804232401049317
+     }
+    },
+    "slices": {
+     "pairs_with_0859_mark": 129,
+     "overnight_gross_bp_per_pair": 0.19449436469941675,
+     "intraday_gross_bp_per_pair": 0.1551020208377055,
+     "intraday_net_bp_per_pair_full_cost": 0.07695907510127142,
+     "nw_t_daily_overnight_gross": 2.505458379441846,
+     "nw_t_daily_intraday_gross": 2.6638683425470044,
+     "nw_t_daily_intraday_net_full_cost": 1.3755788865934473
+    }
+   },
+   "validation_veto": false
+  },
+  "R2": {
+   "description": "long end, duration hedge: R1 with par-bond durations at S_F(d) from GSW before entry",
+   "development": {
+    "pairs": 278,
+    "operation_days_with_pair": 278,
+    "eligible_days": 764,
+    "mean_w": 1.0,
+    "gross_bp_per_pair": 0.3411738921089224,
+    "net_bp_per_pair_desk": 0.2636369136916562,
+    "net_bp_per_pair_tick": 0.009111148751462437,
+    "net_bp_per_day_desk": 0.09593070943230421,
+    "nw_t_daily_desk": 6.027592047814996,
+    "nw_t_daily_tick": 0.21432882705580328,
+    "nw_lag": 6,
+    "sharpe_annual_desk": 2.0389856457387903,
+    "usd_per_day_desk": 287.7921282969126,
+    "hit_rate_pair_desk": 0.6438848920863309,
+    "share_sales": 0.0035971223021582736
+   },
+   "by_future_development": {
+    "UB": {
+     "pairs": 278,
+     "hedges": {
+      "ZN": 6,
+      "ZB": 272
+     },
+     "gross_bp_per_pair": 0.3411738921089224,
+     "net_bp_per_pair_desk": 0.2636369136916562,
+     "nw_t_daily_desk": 6.027592047814996,
+     "net_bp_per_pair_tick": 0.009111148751462437
+    }
+   },
+   "validation": {
+    "pairs": 129,
+    "operation_days_with_pair": 129,
+    "eligible_days": 405,
+    "mean_w": 1.0,
+    "gross_bp_per_pair": 0.2934464489980779,
+    "net_bp_per_pair_desk": 0.21530350326164385,
+    "net_bp_per_pair_tick": 0.05899948041315655,
+    "net_bp_per_day_desk": 0.06857815289074581,
+    "nw_t_daily_desk": 3.024109805679795,
+    "nw_t_daily_tick": 0.8469808298380408,
+    "nw_lag": 5,
+    "sharpe_annual_desk": 1.3446481891032718,
+    "usd_per_day_desk": 205.73445867223745,
+    "hit_rate_pair_desk": 0.5968992248062015,
+    "share_sales": 0.0
+   },
+   "by_future_validation": {
+    "UB": {
+     "pairs": 129,
+     "hedges": {
+      "ZB": 121,
+      "ZF": 1,
+      "ZN": 5,
+      "ZT": 2
+     },
+     "gross_bp_per_pair": 0.2934464489980779,
+     "net_bp_per_pair_desk": 0.21530350326164385,
+     "nw_t_daily_desk": 3.024109805679795,
+     "net_bp_per_pair_tick": 0.05899948041315655
+    }
+   },
+   "diagnostics_development": {
+    "without_best5_days": {
+     "nw_t_daily_desk": 5.476174707718976,
+     "net_bp_per_day_desk": 0.08080262869242633,
+     "net_bp_per_pair_desk": 0.22464906658443803,
+     "share_of_net_on_best5": 0.16321044478389204
+    },
+    "leave_one_year_out": {
+     "nw_t_min": 4.640255302895159,
+     "year_at_min": 2013,
+     "nw_t_max": 6.081919510762061,
+     "year_at_max": 2010,
+     "nw_t_by_dropped_year": {
+      "2010": 6.081919510762061,
+      "2011": 5.891735551259852,
+      "2012": 4.794073648977191,
+      "2013": 4.640255302895159,
+      "2014": 5.507805129008052,
+      "2016": 6.032748491162792,
+      "2017": 6.01919609612068
+     }
+    },
+    "slices": {
+     "pairs_with_0859_mark": 278,
+     "overnight_gross_bp_per_pair": 0.23443666223162904,
+     "intraday_gross_bp_per_pair": 0.10673722987729337,
+     "intraday_net_bp_per_pair_full_cost": 0.02920025146002718,
+     "nw_t_daily_overnight_gross": 6.969002044761725,
+     "nw_t_daily_intraday_gross": 3.732160092676176,
+     "nw_t_daily_intraday_net_full_cost": 1.0491180596920924
+    }
+   },
+   "diagnostics_validation_report_only": {
+    "without_best5_days": {
+     "nw_t_daily_desk": 1.8839203118813275,
+     "net_bp_per_day_desk": 0.0364904127022115,
+     "net_bp_per_pair_desk": 0.1177110087168113,
+     "share_of_net_on_best5": 0.4744694591384172
+    },
+    "leave_one_year_out": {
+     "nw_t_min": 1.6057205579514269,
+     "year_at_min": 2021,
+     "nw_t_max": 3.3018753244234547,
+     "year_at_max": 2020,
+     "nw_t_by_dropped_year": {
+      "2019": 2.8556145536125537,
+      "2020": 3.3018753244234547,
+      "2021": 1.6057205579514269,
+      "2022": 2.815833910889503
+     }
+    },
+    "slices": {
+     "pairs_with_0859_mark": 129,
+     "overnight_gross_bp_per_pair": 0.17650138706298413,
+     "intraday_gross_bp_per_pair": 0.11694506193509382,
+     "intraday_net_bp_per_pair_full_cost": 0.038802116198659725,
+     "nw_t_daily_overnight_gross": 2.9265517658096853,
+     "nw_t_daily_intraday_gross": 2.2908294745316233,
+     "nw_t_daily_intraday_net_full_cost": 0.7914958304748152
+    }
+   },
+   "validation_veto": false
+  },
+  "R3": {
+   "description": "long end with the give-back: R1, then short the pair from the close to day d's 15:00",
+   "development": {
+    "pairs": 278,
+    "operation_days_with_pair": 278,
+    "eligible_days": 764,
+    "mean_w": 1.0,
+    "gross_bp_per_pair": 0.47881842620932724,
+    "net_bp_per_pair_desk": 0.32402144779206105,
+    "net_bp_per_pair_tick": -0.12390822295622984,
+    "net_bp_per_day_desk": 0.1179030922594149,
+    "nw_t_daily_desk": 5.534090906124935,
+    "nw_t_daily_tick": -2.1229229973747947,
+    "nw_lag": 6,
+    "sharpe_annual_desk": 1.9369270524008988,
+    "usd_per_day_desk": 353.70927677824466,
+    "hit_rate_pair_desk": 0.6690647482014388,
+    "share_sales": 0.0035971223021582736
+   },
+   "by_future_development": {
+    "UB": {
+     "pairs": 278,
+     "hedges": {
+      "ZN": 6,
+      "ZB": 272
+     },
+     "gross_bp_per_pair": 0.47881842620932724,
+     "net_bp_per_pair_desk": 0.32402144779206105,
+     "nw_t_daily_desk": 5.534090906124935,
+     "net_bp_per_pair_tick": -0.12390822295622984
+    }
+   },
+   "validation": {
+    "pairs": 129,
+    "operation_days_with_pair": 129,
+    "eligible_days": 405,
+    "mean_w": 1.0,
+    "gross_bp_per_pair": 0.49462473797694606,
+    "net_bp_per_pair_desk": 0.3383388465040779,
+    "net_bp_per_pair_tick": 0.0100771503037388,
+    "net_bp_per_day_desk": 0.10776718814574333,
+    "nw_t_daily_desk": 2.4692196023338986,
+    "nw_t_daily_tick": 0.0764229111207747,
+    "nw_lag": 5,
+    "sharpe_annual_desk": 1.389377585764249,
+    "usd_per_day_desk": 323.30156443723,
+    "hit_rate_pair_desk": 0.6434108527131783,
+    "share_sales": 0.0
+   },
+   "by_future_validation": {
+    "UB": {
+     "pairs": 129,
+     "hedges": {
+      "ZB": 121,
+      "ZF": 1,
+      "ZN": 5,
+      "ZT": 2
+     },
+     "gross_bp_per_pair": 0.49462473797694606,
+     "net_bp_per_pair_desk": 0.3383388465040779,
+     "nw_t_daily_desk": 2.4692196023338986,
+     "net_bp_per_pair_tick": 0.0100771503037388
+    }
+   },
+   "diagnostics_development": {
+    "without_best5_days": {
+     "nw_t_daily_desk": 4.920823978662815,
+     "net_bp_per_day_desk": 0.09509138740407758,
+     "net_bp_per_pair_desk": 0.2643749561893585,
+     "share_of_net_on_best5": 0.1987567097695214
+    },
+    "leave_one_year_out": {
+     "nw_t_min": 4.088476892434921,
+     "year_at_min": 2012,
+     "nw_t_max": 5.656250903405248,
+     "year_at_max": 2010,
+     "nw_t_by_dropped_year": {
+      "2010": 5.656250903405248,
+      "2011": 5.085825406125636,
+      "2012": 4.088476892434921,
+      "2013": 4.573470052774611,
+      "2014": 5.403736408017553,
+      "2016": 5.537819081488501,
+      "2017": 5.522169182628981
+     }
+    },
+    "slices": {
+     "pairs_with_0859_mark": 278,
+     "overnight_gross_bp_per_pair": 0.22565474836470784,
+     "intraday_gross_bp_per_pair": 0.2531636778446194,
+     "intraday_net_bp_per_pair_full_cost": 0.0983666994273532,
+     "nw_t_daily_overnight_gross": 7.217402545629469,
+     "nw_t_daily_intraday_gross": 5.725334668200706,
+     "nw_t_daily_intraday_net_full_cost": 2.295281767684254
+    }
+   },
+   "diagnostics_validation_report_only": {
+    "without_best5_days": {
+     "nw_t_daily_desk": 1.960410592371013,
+     "net_bp_per_day_desk": 0.06543721091901906,
+     "net_bp_per_pair_desk": 0.21108777715812602,
+     "share_of_net_on_best5": 0.4002873673372124
+    },
+    "leave_one_year_out": {
+     "nw_t_min": 1.8041801126298467,
+     "year_at_min": 2020,
+     "nw_t_max": 2.5537973233077333,
+     "year_at_max": 2022,
+     "nw_t_by_dropped_year": {
+      "2019": 2.263623618670039,
+      "2020": 1.8041801126298467,
+      "2021": 1.9792925549783988,
+      "2022": 2.5537973233077333
+     }
+    },
+    "slices": {
+     "pairs_with_0859_mark": 129,
+     "overnight_gross_bp_per_pair": 0.19449436469941675,
+     "intraday_gross_bp_per_pair": 0.30013037327752934,
+     "intraday_net_bp_per_pair_full_cost": 0.14384448180466117,
+     "nw_t_daily_overnight_gross": 2.505458379441846,
+     "nw_t_daily_intraday_gross": 2.627934784879307,
+     "nw_t_daily_intraday_net_full_cost": 1.3136049671827437
+    }
+   },
+   "validation_veto": false
+  },
+  "R4": {
+   "description": "risk-weighted H1: inverse trailing 60-session pair volatility, median one, [0.25, 2]",
+   "development": {
+    "pairs": 532,
+    "operation_days_with_pair": 515,
+    "eligible_days": 764,
+    "mean_w": 1.3829666381557226,
+    "gross_bp_per_pair": 0.3665573424842266,
+    "net_bp_per_pair_desk": 0.25344813252432696,
+    "net_bp_per_pair_tick": -0.11448834581336502,
+    "net_bp_per_day_desk": 0.1764848252656308,
+    "nw_t_daily_desk": 4.862955640765945,
+    "nw_t_daily_tick": -2.166585164410385,
+    "nw_lag": 6,
+    "sharpe_annual_desk": 1.6081590073843361,
+    "usd_per_day_desk": 529.4544757968924,
+    "hit_rate_pair_desk": 0.5902255639097744,
+    "share_sales": 0.02819548872180451
+   },
+   "by_future_development": {
+    "TN": {
+     "pairs": 2,
+     "hedges": {
+      "ZN": 2
+     },
+     "gross_bp_per_pair": 0.7076962220077998,
+     "net_bp_per_pair_desk": 0.5492825119437308,
+     "nw_t_daily_desk": 1.131481085933354
+    },
+    "UB": {
+     "pairs": 278,
+     "hedges": {
+      "ZN": 6,
+      "ZB": 272
+     },
+     "gross_bp_per_pair": 0.5454148656537154,
+     "net_bp_per_pair_desk": 0.4110725653020581,
+     "nw_t_daily_desk": 6.204315656542992,
+     "net_bp_per_pair_tick": 0.023150949182179546
+    },
+    "ZB": {
+     "pairs": 52,
+     "hedges": {
+      "ZN": 48,
+      "UB": 3,
+      "TN": 1
+     },
+     "gross_bp_per_pair": -0.028961999350149512,
+     "net_bp_per_pair_desk": -0.10644429050723514,
+     "nw_t_daily_desk": -0.5978399702470902,
+     "net_bp_per_pair_tick": -0.39671386569124245
+    },
+    "ZF": {
+     "pairs": 55,
+     "hedges": {
+      "ZN": 55
+     },
+     "gross_bp_per_pair": 0.2675735562450474,
+     "net_bp_per_pair_desk": 0.1649964815897291,
+     "nw_t_daily_desk": 0.7447913986378867,
+     "net_bp_per_pair_tick": -0.2142239198576621
+    },
+    "ZN": {
+     "pairs": 118,
+     "hedges": {
+      "ZF": 118
+     },
+     "gross_bp_per_pair": 0.23075989950642026,
+     "net_bp_per_pair_desk": 0.1322563475514991,
+     "nw_t_daily_desk": 1.271196171509969,
+     "net_bp_per_pair_tick": -0.22266618826040283
+    },
+    "ZT": {
+     "pairs": 27,
+     "hedges": {
+      "ZF": 27
+     },
+     "gross_bp_per_pair": 0.05657745691972817,
+     "net_bp_per_pair_desk": 0.011545034553576574,
+     "nw_t_daily_desk": 0.03334303372078229,
+     "net_bp_per_pair_tick": -0.32530125930884785
+    }
+   },
+   "validation": {
+    "pairs": 452,
+    "operation_days_with_pair": 368,
+    "eligible_days": 405,
+    "mean_w": 0.87335298714603,
+    "gross_bp_per_pair": 0.15235704995162364,
+    "net_bp_per_pair_desk": 0.07893193709667233,
+    "net_bp_per_pair_tick": -0.14425878143730128,
+    "net_bp_per_day_desk": 0.08809193967332321,
+    "nw_t_daily_desk": 1.4664807270342537,
+    "nw_t_daily_tick": -2.6932791588605385,
+    "nw_lag": 5,
+    "sharpe_annual_desk": 0.7371355977759181,
+    "usd_per_day_desk": 264.2758190199696,
+    "hit_rate_pair_desk": 0.5287610619469026,
+    "share_sales": 0.0
+   },
+   "by_future_validation": {
+    "TN": {
+     "pairs": 62,
+     "hedges": {
+      "ZN": 59,
+      "ZF": 1,
+      "ZT": 2
+     },
+     "gross_bp_per_pair": 0.240966364717553,
+     "net_bp_per_pair_desk": 0.14866024148343132,
+     "nw_t_daily_desk": 1.09789593883544,
+     "net_bp_per_pair_tick": -0.10822297698304593
+    },
+    "UB": {
+     "pairs": 129,
+     "hedges": {
+      "ZB": 121,
+      "ZF": 1,
+      "ZN": 5,
+      "ZT": 2
+     },
+     "gross_bp_per_pair": 0.3114839788512424,
+     "net_bp_per_pair_desk": 0.23471160878024097,
+     "nw_t_daily_desk": 3.087285315077288,
+     "net_bp_per_pair_tick": 0.07171351604241392
+    },
+    "ZB": {
+     "pairs": 78,
+     "hedges": {
+      "ZN": 41,
+      "ZF": 1,
+      "ZT": 2,
+      "TN": 34
+     },
+     "gross_bp_per_pair": -0.12205604683832573,
+     "net_bp_per_pair_desk": -0.18573335109959674,
+     "nw_t_daily_desk": -1.3495540498320182,
+     "net_bp_per_pair_tick": -0.39678148521432416
+    },
+    "ZF": {
+     "pairs": 60,
+     "hedges": {
+      "ZN": 57,
+      "TN": 1,
+      "ZT": 2
+     },
+     "gross_bp_per_pair": 0.35037192727440897,
+     "net_bp_per_pair_desk": 0.2678049607423633,
+     "nw_t_daily_desk": 2.531788649917133,
+     "net_bp_per_pair_tick": -0.017620362069764865
+    },
+    "ZN": {
+     "pairs": 60,
+     "hedges": {
+      "ZF": 57,
+      "TN": 1,
+      "ZT": 2
+     },
+     "gross_bp_per_pair": -0.13597853893807446,
+     "net_bp_per_pair_desk": -0.21844880615839946,
+     "nw_t_daily_desk": -1.531400258746022,
+     "net_bp_per_pair_tick": -0.5019985435224015
+    },
+    "ZT": {
+     "pairs": 63,
+     "hedges": {
+      "ZF": 61,
+      "ZN": 1,
+      "TN": 1
+     },
+     "gross_bp_per_pair": 0.16509217534991527,
+     "net_bp_per_pair_desk": 0.12235452656829794,
+     "nw_t_daily_desk": 0.9935325888038024,
+     "net_bp_per_pair_tick": -0.08920790514183279
+    }
+   },
+   "diagnostics_development": {
+    "without_best5_days": {
+     "nw_t_daily_desk": 4.2544445264342805,
+     "net_bp_per_day_desk": 0.149172963495041,
+     "net_bp_per_pair_desk": 0.21484303471107422,
+     "share_of_net_on_best5": 0.160286441500629
+    },
+    "leave_one_year_out": {
+     "nw_t_min": 3.9997705048257135,
+     "year_at_min": 2013,
+     "nw_t_max": 4.8714413832088015,
+     "year_at_max": 2016,
+     "nw_t_by_dropped_year": {
+      "2010": 4.532411679289897,
+      "2011": 4.659961772424257,
+      "2012": 4.17487497139223,
+      "2013": 3.9997705048257135,
+      "2014": 4.499297718812289,
+      "2016": 4.8714413832088015,
+      "2017": 4.829081079356619
+     }
+    },
+    "slices": {
+     "pairs_with_0859_mark": 532,
+     "overnight_gross_bp_per_pair": 0.22167135637842972,
+     "intraday_gross_bp_per_pair": 0.14488598610579695,
+     "intraday_net_bp_per_pair_full_cost": 0.03177677614589728,
+     "nw_t_daily_overnight_gross": 5.628895640371664,
+     "nw_t_daily_intraday_gross": 4.763947884226368,
+     "nw_t_daily_intraday_net_full_cost": 1.0392610584538524
+    }
+   },
+   "diagnostics_validation_report_only": {
+    "without_best5_days": {
+     "nw_t_daily_desk": 0.7904713341812231,
+     "net_bp_per_day_desk": 0.044964208846721074,
+     "net_bp_per_pair_desk": 0.04069159171648967,
+     "share_of_net_on_best5": 0.49587788256291787
+    },
+    "leave_one_year_out": {
+     "nw_t_min": -0.1011349593174814,
+     "year_at_min": 2021,
+     "nw_t_max": 1.9020331073241135,
+     "year_at_max": 2019,
+     "nw_t_by_dropped_year": {
+      "2019": 1.9020331073241135,
+      "2020": 1.6452054520537953,
+      "2021": -0.1011349593174814,
+      "2022": 1.4486416399355893
+     }
+    },
+    "slices": {
+     "pairs_with_0859_mark": 452,
+     "overnight_gross_bp_per_pair": 0.08574705626225393,
+     "intraday_gross_bp_per_pair": 0.06660999368936968,
+     "intraday_net_bp_per_pair_full_cost": -0.006815119165581615,
+     "nw_t_daily_overnight_gross": 1.8762745823141191,
+     "nw_t_daily_intraday_gross": 2.7821493755031312,
+     "nw_t_daily_intraday_net_full_cost": -0.29027624097398075
+    }
+   },
+   "validation_veto": false
+  },
+  "R5": {
+   "description": "risk-weighted with the give-back: R4 plus R3's reversal on every pair",
+   "development": {
+    "pairs": 532,
+    "operation_days_with_pair": 515,
+    "eligible_days": 764,
+    "mean_w": 1.3829666381557226,
+    "gross_bp_per_pair": 0.5450594997283422,
+    "net_bp_per_pair_desk": 0.3190001876160304,
+    "net_bp_per_pair_tick": -0.41608563162348866,
+    "net_bp_per_day_desk": 0.2221310206959793,
+    "nw_t_daily_desk": 4.499244458504838,
+    "nw_t_daily_tick": -5.589666828325499,
+    "nw_lag": 6,
+    "sharpe_annual_desk": 1.5382267724608998,
+    "usd_per_day_desk": 666.3930620879379,
+    "hit_rate_pair_desk": 0.5939849624060151,
+    "share_sales": 0.02819548872180451
+   },
+   "by_future_development": {
+    "TN": {
+     "pairs": 2,
+     "hedges": {
+      "ZN": 2
+     },
+     "gross_bp_per_pair": 0.6099220350927935,
+     "net_bp_per_pair_desk": 0.2930946149646553,
+     "nw_t_daily_desk": 0.9937604299523288
+    },
+    "UB": {
+     "pairs": 278,
+     "hedges": {
+      "ZN": 6,
+      "ZB": 272
+     },
+     "gross_bp_per_pair": 0.7861983349974607,
+     "net_bp_per_pair_desk": 0.5178182139832949,
+     "nw_t_daily_desk": 5.230562915499716,
+     "net_bp_per_pair_tick": -0.2567334952264538
+    },
+    "ZB": {
+     "pairs": 52,
+     "hedges": {
+      "ZN": 48,
+      "UB": 3,
+      "TN": 1
+     },
+     "gross_bp_per_pair": 0.14193608005720013,
+     "net_bp_per_pair_desk": -0.013028502256971112,
+     "nw_t_daily_desk": -0.06069347554047896,
+     "net_bp_per_pair_tick": -0.593239925604701
+    },
+    "ZF": {
+     "pairs": 55,
+     "hedges": {
+      "ZN": 55
+     },
+     "gross_bp_per_pair": 0.22119665569653904,
+     "net_bp_per_pair_desk": 0.016042506385902607,
+     "nw_t_daily_desk": 0.061908711058948185,
+     "net_bp_per_pair_tick": -0.7419416083035274
+    },
+    "ZN": {
+     "pairs": 118,
+     "hedges": {
+      "ZF": 118
+     },
+     "gross_bp_per_pair": 0.3320306293059228,
+     "net_bp_per_pair_desk": 0.13502352539608053,
+     "nw_t_daily_desk": 1.0231667629857273,
+     "net_bp_per_pair_tick": -0.5746667527514095
+    },
+    "ZT": {
+     "pairs": 27,
+     "hedges": {
+      "ZF": 27
+     },
+     "gross_bp_per_pair": 0.4245394878376068,
+     "net_bp_per_pair_desk": 0.3344746431053036,
+     "nw_t_daily_desk": 0.8436559069655843,
+     "net_bp_per_pair_tick": -0.339239785589702
+    }
+   },
+   "validation": {
+    "pairs": 452,
+    "operation_days_with_pair": 368,
+    "eligible_days": 405,
+    "mean_w": 0.87335298714603,
+    "gross_bp_per_pair": 0.14547261872399211,
+    "net_bp_per_pair_desk": -0.0013776069859104886,
+    "net_bp_per_pair_tick": -0.44762623081336766,
+    "net_bp_per_day_desk": -0.0015374774262507116,
+    "nw_t_daily_desk": -0.0228270740287567,
+    "nw_t_daily_tick": -7.2028779054218806,
+    "nw_lag": 5,
+    "sharpe_annual_desk": -0.01045715037428086,
+    "usd_per_day_desk": -4.612432278752134,
+    "hit_rate_pair_desk": 0.5132743362831859,
+    "share_sales": 0.0
+   },
+   "by_future_validation": {
+    "TN": {
+     "pairs": 62,
+     "hedges": {
+      "ZN": 59,
+      "ZF": 1,
+      "ZT": 2
+     },
+     "gross_bp_per_pair": 0.17386100467916632,
+     "net_bp_per_pair_desk": -0.010751241789077062,
+     "nw_t_daily_desk": -0.06461772588172295,
+     "net_bp_per_pair_tick": -0.5241821866583166
+    },
+    "UB": {
+     "pairs": 129,
+     "hedges": {
+      "ZB": 121,
+      "ZF": 1,
+      "ZN": 5,
+      "ZT": 2
+     },
+     "gross_bp_per_pair": 0.3862144738849986,
+     "net_bp_per_pair_desk": 0.2326697337429957,
+     "nw_t_daily_desk": 2.4447625176508034,
+     "net_bp_per_pair_tick": -0.09324406271086101
+    },
+    "ZB": {
+     "pairs": 78,
+     "hedges": {
+      "ZN": 41,
+      "ZF": 1,
+      "ZT": 2,
+      "TN": 34
+     },
+     "gross_bp_per_pair": -0.16812766395942935,
+     "net_bp_per_pair_desk": -0.2954822724819714,
+     "nw_t_daily_desk": -1.7880056489593887,
+     "net_bp_per_pair_tick": -0.7172029791866118
+    },
+    "ZF": {
+     "pairs": 60,
+     "hedges": {
+      "ZN": 57,
+      "TN": 1,
+      "ZT": 2
+     },
+     "gross_bp_per_pair": 0.2883392544962328,
+     "net_bp_per_pair_desk": 0.12320532143214162,
+     "nw_t_daily_desk": 0.9794965289055446,
+     "net_bp_per_pair_tick": -0.4476611454090159
+    },
+    "ZN": {
+     "pairs": 60,
+     "hedges": {
+      "ZF": 57,
+      "TN": 1,
+      "ZT": 2
+     },
+     "gross_bp_per_pair": -0.15935623009981523,
+     "net_bp_per_pair_desk": -0.3242967645404652,
+     "nw_t_daily_desk": -1.9558690555187113,
+     "net_bp_per_pair_tick": -0.8913781431221933
+    },
+    "ZT": {
+     "pairs": 63,
+     "hedges": {
+      "ZF": 61,
+      "ZN": 1,
+      "TN": 1
+     },
+     "gross_bp_per_pair": 0.16710397725431353,
+     "net_bp_per_pair_desk": 0.08162867969107893,
+     "nw_t_daily_desk": 0.5592199331654377,
+     "net_bp_per_pair_tick": -0.34150931709043175
+    }
+   },
+   "diagnostics_development": {
+    "without_best5_days": {
+     "nw_t_daily_desk": 3.9610453048125556,
+     "net_bp_per_day_desk": 0.1834712584051489,
+     "net_bp_per_pair_desk": 0.2642403892400532,
+     "share_of_net_on_best5": 0.17944585270829572
+    },
+    "leave_one_year_out": {
+     "nw_t_min": 3.3898158140150105,
+     "year_at_min": 2012,
+     "nw_t_max": 4.54496895552308,
+     "year_at_max": 2016,
+     "nw_t_by_dropped_year": {
+      "2010": 4.234390175336654,
+      "2011": 4.146318291609862,
+      "2012": 3.3898158140150105,
+      "2013": 4.180722036724474,
+      "2014": 4.296584231004342,
+      "2016": 4.54496895552308,
+      "2017": 4.47148142751271
+     }
+    },
+    "slices": {
+     "pairs_with_0859_mark": 532,
+     "overnight_gross_bp_per_pair": 0.22167135637842972,
+     "intraday_gross_bp_per_pair": 0.32338814334991245,
+     "intraday_net_bp_per_pair_full_cost": 0.09732883123760071,
+     "nw_t_daily_overnight_gross": 5.628895640371664,
+     "nw_t_daily_intraday_gross": 6.145985110373844,
+     "nw_t_daily_intraday_net_full_cost": 1.8308578142680398
+    }
+   },
+   "diagnostics_validation_report_only": {
+    "without_best5_days": {
+     "nw_t_daily_desk": -0.8926810632857759,
+     "net_bp_per_day_desk": -0.05668887792276452,
+     "net_bp_per_pair_desk": -0.051418483376657144,
+     "share_of_net_on_best5": -35.416154329429524
+    },
+    "leave_one_year_out": {
+     "nw_t_min": -0.44356641130556707,
+     "year_at_min": 2021,
+     "nw_t_max": 0.3065855987140006,
+     "year_at_max": 2019,
+     "nw_t_by_dropped_year": {
+      "2019": 0.3065855987140006,
+      "2020": -0.3632979852580539,
+      "2021": -0.44356641130556707,
+      "2022": 0.24812795164725224
+     }
+    },
+    "slices": {
+     "pairs_with_0859_mark": 452,
+     "overnight_gross_bp_per_pair": 0.08574705626225393,
+     "intraday_gross_bp_per_pair": 0.0597255624617382,
+     "intraday_net_bp_per_pair_full_cost": -0.08712466324816442,
+     "nw_t_daily_overnight_gross": 1.8762745823141191,
+     "nw_t_daily_intraday_gross": 1.6767244944942454,
+     "nw_t_daily_intraday_net_full_cost": -2.459123713585622
+    }
+   },
+   "validation_veto": true
+  },
+  "R6": {
+   "description": "low tick cost: H1 without pairs that have a ZT leg",
+   "development": {
+    "pairs": 505,
+    "operation_days_with_pair": 489,
+    "eligible_days": 764,
+    "mean_w": 1.0,
+    "gross_bp_per_pair": 0.2815362914045092,
+    "net_bp_per_pair_desk": 0.19771316269163788,
+    "net_bp_per_pair_tick": -0.07671313673440303,
+    "net_bp_per_day_desk": 0.130687365391724,
+    "nw_t_daily_desk": 3.987787308524618,
+    "nw_t_daily_tick": -1.5579812008973484,
+    "nw_lag": 6,
+    "sharpe_annual_desk": 1.377714852637382,
+    "usd_per_day_desk": 392.062096175172,
+    "hit_rate_pair_desk": 0.598019801980198,
+    "share_sales": 0.0039603960396039604
+   },
+   "by_future_development": {
+    "TN": {
+     "pairs": 2,
+     "hedges": {
+      "ZN": 2
+     },
+     "gross_bp_per_pair": 0.4328199116322342,
+     "net_bp_per_pair_desk": 0.3378599116322342,
+     "nw_t_daily_desk": 1.1299854184755038
+    },
+    "UB": {
+     "pairs": 278,
+     "hedges": {
+      "ZN": 6,
+      "ZB": 272
+     },
+     "gross_bp_per_pair": 0.33184575576395003,
+     "net_bp_per_pair_desk": 0.25430877734668383,
+     "nw_t_daily_desk": 6.3867628872953714,
+     "net_bp_per_pair_tick": 0.029843104941682908
+    },
+    "ZB": {
+     "pairs": 52,
+     "hedges": {
+      "ZN": 48,
+      "UB": 3,
+      "TN": 1
+     },
+     "gross_bp_per_pair": 0.1157537611330841,
+     "net_bp_per_pair_desk": 0.03260991497923788,
+     "nw_t_daily_desk": 0.14509549653876036,
+     "net_bp_per_pair_tick": -0.28540865650200664
+    },
+    "ZF": {
+     "pairs": 55,
+     "hedges": {
+      "ZN": 55
+     },
+     "gross_bp_per_pair": 0.3105309209015781,
+     "net_bp_per_pair_desk": 0.21653092090157813,
+     "nw_t_daily_desk": 1.013718157810941,
+     "net_bp_per_pair_tick": -0.1308756901955231
+    },
+    "ZN": {
+     "pairs": 118,
+     "hedges": {
+      "ZF": 118
+     },
+     "gross_bp_per_pair": 0.21998873733158794,
+     "net_bp_per_pair_desk": 0.12598873733158794,
+     "nw_t_daily_desk": 1.2813714492929178,
+     "net_bp_per_pair_tick": -0.21260802333263606
+    }
+   },
+   "validation": {
+    "pairs": 379,
+    "operation_days_with_pair": 312,
+    "eligible_days": 405,
+    "mean_w": 1.0,
+    "gross_bp_per_pair": 0.1979710906417581,
+    "net_bp_per_pair_desk": 0.11254787164439663,
+    "net_bp_per_pair_tick": -0.13324764024938734,
+    "net_bp_per_day_desk": 0.10532257618080573,
+    "nw_t_daily_desk": 1.4735601167742276,
+    "nw_t_daily_tick": -1.8243070000219848,
+    "nw_lag": 5,
+    "sharpe_annual_desk": 0.7914962487610908,
+    "usd_per_day_desk": 315.9677285424172,
+    "hit_rate_pair_desk": 0.5277044854881267,
+    "share_sales": 0.0
+   },
+   "by_future_validation": {
+    "TN": {
+     "pairs": 60,
+     "hedges": {
+      "ZN": 59,
+      "ZF": 1
+     },
+     "gross_bp_per_pair": 0.2553587591139201,
+     "net_bp_per_pair_desk": 0.1606434257805867,
+     "nw_t_daily_desk": 1.1988844825116185,
+     "net_bp_per_pair_tick": -0.10112465578547479
+    },
+    "UB": {
+     "pairs": 127,
+     "hedges": {
+      "ZB": 121,
+      "ZF": 1,
+      "ZN": 5
+     },
+     "gross_bp_per_pair": 0.3823165404501419,
+     "net_bp_per_pair_desk": 0.30425669793045707,
+     "nw_t_daily_desk": 3.144910641795471,
+     "net_bp_per_pair_tick": 0.1413324970521821
+    },
+    "ZB": {
+     "pairs": 76,
+     "hedges": {
+      "ZN": 41,
+      "ZF": 1,
+      "TN": 34
+     },
+     "gross_bp_per_pair": -0.17732438979934698,
+     "net_bp_per_pair_desk": -0.254793337167768,
+     "nw_t_daily_desk": -1.5810754217339147,
+     "net_bp_per_pair_tick": -0.5103400595235895
+    },
+    "ZF": {
+     "pairs": 58,
+     "hedges": {
+      "ZN": 57,
+      "TN": 1
+     },
+     "gross_bp_per_pair": 0.47995984572918876,
+     "net_bp_per_pair_desk": 0.3861963974533266,
+     "nw_t_daily_desk": 2.4805912746613026,
+     "net_bp_per_pair_tick": 0.06408951319640471
+    },
+    "ZN": {
+     "pairs": 58,
+     "hedges": {
+      "ZF": 57,
+      "TN": 1
+     },
+     "gross_bp_per_pair": -0.055270694108956714,
+     "net_bp_per_pair_desk": -0.14928724583309466,
+     "nw_t_daily_desk": -0.8521018794163042,
+     "net_bp_per_pair_tick": -0.4709301840450881
+    }
+   },
+   "diagnostics_development": {
+    "without_best5_days": {
+     "nw_t_daily_desk": 3.4353143173784892,
+     "net_bp_per_day_desk": 0.10037444395431337,
+     "net_bp_per_pair_desk": 0.15298032723157395,
+     "share_of_net_on_best5": 0.23697640667711534
+    },
+    "leave_one_year_out": {
+     "nw_t_min": 3.4423742017513717,
+     "year_at_min": 2011,
+     "nw_t_max": 4.000531725888453,
+     "year_at_max": 2016,
+     "nw_t_by_dropped_year": {
+      "2010": 3.6173921594004157,
+      "2011": 3.4423742017513717,
+      "2012": 3.5186688735876808,
+      "2013": 3.649228153377945,
+      "2014": 3.770446863051529,
+      "2016": 4.000531725888453,
+      "2017": 3.9702044879810785
+     }
+    },
+    "slices": {
+     "pairs_with_0859_mark": 505,
+     "overnight_gross_bp_per_pair": 0.15974800607939957,
+     "intraday_gross_bp_per_pair": 0.12178828532510959,
+     "intraday_net_bp_per_pair_full_cost": 0.0379651566122383,
+     "nw_t_daily_overnight_gross": 4.0970983513815575,
+     "nw_t_daily_intraday_gross": 4.462344675586503,
+     "nw_t_daily_intraday_net_full_cost": 1.3993010174857965
+    }
+   },
+   "diagnostics_validation_report_only": {
+    "without_best5_days": {
+     "nw_t_daily_desk": 0.6340122462195218,
+     "net_bp_per_day_desk": 0.0369989314753286,
+     "net_bp_per_pair_desk": 0.04043599068341926,
+     "share_of_net_on_best5": 0.6530453786014212
+    },
+    "leave_one_year_out": {
+     "nw_t_min": 0.5353413979692215,
+     "year_at_min": 2021,
+     "nw_t_max": 1.9520099146747254,
+     "year_at_max": 2019,
+     "nw_t_by_dropped_year": {
+      "2019": 1.9520099146747254,
+      "2020": 1.202774526421135,
+      "2021": 0.5353413979692215,
+      "2022": 1.3968668041231898
+     }
+    },
+    "slices": {
+     "pairs_with_0859_mark": 379,
+     "overnight_gross_bp_per_pair": 0.11721688258629029,
+     "intraday_gross_bp_per_pair": 0.0807542080554678,
+     "intraday_net_bp_per_pair_full_cost": -0.004669010941893667,
+     "nw_t_daily_overnight_gross": 1.9932757511442512,
+     "nw_t_daily_intraday_gross": 2.201135591660354,
+     "nw_t_daily_intraday_net_full_cost": -0.1325037706372233
+    }
+   },
+   "validation_veto": false
+  },
+  "R7": {
+   "description": "H1, entry conventions repaired: fronts of the previous exchange session, no gap entry",
+   "development": {
+    "pairs": 521,
+    "operation_days_with_pair": 505,
+    "eligible_days": 764,
+    "mean_w": 1.0,
+    "gross_bp_per_pair": 0.2493404956767616,
+    "net_bp_per_pair_desk": 0.16595638819115693,
+    "net_bp_per_pair_tick": -0.12259841191003683,
+    "net_bp_per_day_desk": 0.11317183016700626,
+    "nw_t_daily_desk": 3.252177525707051,
+    "nw_t_daily_tick": -2.4180857302580456,
+    "nw_lag": 6,
+    "sharpe_annual_desk": 1.0497628460083195,
+    "usd_per_day_desk": 339.51549050101875,
+    "hit_rate_pair_desk": 0.5873320537428023,
+    "share_sales": 0.028790786948176585
+   },
+   "by_future_development": {
+    "TN": {
+     "pairs": 2,
+     "hedges": {
+      "ZN": 2
+     },
+     "gross_bp_per_pair": 0.4328199116322342,
+     "net_bp_per_pair_desk": 0.3378599116322342,
+     "nw_t_daily_desk": 1.1299854184755038
+    },
+    "UB": {
+     "pairs": 274,
+     "hedges": {
+      "ZN": 6,
+      "ZB": 268
+     },
+     "gross_bp_per_pair": 0.3272148764504766,
+     "net_bp_per_pair_desk": 0.24967005893222843,
+     "nw_t_daily_desk": 6.318381481963466,
+     "net_bp_per_pair_tick": 0.02536243742875308
+    },
+    "ZB": {
+     "pairs": 50,
+     "hedges": {
+      "ZN": 46,
+      "UB": 3,
+      "TN": 1
+     },
+     "gross_bp_per_pair": 0.08497934891553044,
+     "net_bp_per_pair_desk": 0.001861748915530359,
+     "nw_t_daily_desk": 0.008007434499622141,
+     "net_bp_per_pair_tick": -0.3161567795807161
+    },
+    "ZF": {
+     "pairs": 54,
+     "hedges": {
+      "ZN": 54
+     },
+     "gross_bp_per_pair": 0.26165589051811333,
+     "net_bp_per_pair_desk": 0.1676558905181133,
+     "nw_t_daily_desk": 0.7795104407664544,
+     "net_bp_per_pair_tick": -0.1797450839211019
+    },
+    "ZN": {
+     "pairs": 115,
+     "hedges": {
+      "ZF": 115
+     },
+     "gross_bp_per_pair": 0.23367215960438936,
+     "net_bp_per_pair_desk": 0.13967215960438933,
+     "nw_t_daily_desk": 1.405622912400987,
+     "net_bp_per_pair_tick": -0.19886726301873972
+    },
+    "ZT": {
+     "pairs": 26,
+     "hedges": {
+      "ZF": 26
+     },
+     "gross_bp_per_pair": -0.22564621582160344,
+     "net_bp_per_pair_desk": -0.30118621582160354,
+     "nw_t_daily_desk": -0.5603348605010349,
+     "net_bp_per_pair_tick": -0.8665351665432676
+    }
+   },
+   "validation": {
+    "pairs": 438,
+    "operation_days_with_pair": 357,
+    "eligible_days": 405,
+    "mean_w": 1.0,
+    "gross_bp_per_pair": 0.21707043275964974,
+    "net_bp_per_pair_desk": 0.13317335513407896,
+    "net_bp_per_pair_tick": -0.13150029319927026,
+    "net_bp_per_day_desk": 0.14402451740426314,
+    "nw_t_daily_desk": 2.0068836442816442,
+    "nw_t_daily_tick": -2.1460845518574057,
+    "nw_lag": 5,
+    "sharpe_annual_desk": 0.9530411864144586,
+    "usd_per_day_desk": 432.0735522127894,
+    "hit_rate_pair_desk": 0.5342465753424658,
+    "share_sales": 0.0
+   },
+   "by_future_validation": {
+    "TN": {
+     "pairs": 59,
+     "hedges": {
+      "ZN": 56,
+      "ZF": 1,
+      "ZT": 2
+     },
+     "gross_bp_per_pair": 0.25084835164014885,
+     "net_bp_per_pair_desk": 0.15676292791133534,
+     "nw_t_daily_desk": 1.1298450359380399,
+     "net_bp_per_pair_tick": -0.10654217119763348
+    },
+    "UB": {
+     "pairs": 127,
+     "hedges": {
+      "ZB": 119,
+      "ZF": 1,
+      "ZN": 5,
+      "ZT": 2
+     },
+     "gross_bp_per_pair": 0.3328911611484709,
+     "net_bp_per_pair_desk": 0.2547302162665811,
+     "nw_t_daily_desk": 2.7666846460937626,
+     "net_bp_per_pair_tick": 0.09048634776470497
+    },
+    "ZB": {
+     "pairs": 75,
+     "hedges": {
+      "ZN": 39,
+      "ZF": 1,
+      "ZT": 2,
+      "TN": 33
+     },
+     "gross_bp_per_pair": -0.1458069425992242,
+     "net_bp_per_pair_desk": -0.22288214259922423,
+     "nw_t_daily_desk": -1.4156657115559699,
+     "net_bp_per_pair_tick": -0.48010584766141295
+    },
+    "ZF": {
+     "pairs": 58,
+     "hedges": {
+      "ZN": 55,
+      "TN": 1,
+      "ZT": 2
+     },
+     "gross_bp_per_pair": 0.48595026772661853,
+     "net_bp_per_pair_desk": 0.3928233711748944,
+     "nw_t_daily_desk": 2.449021682379596,
+     "net_bp_per_pair_tick": 0.06907551338326533
+    },
+    "ZN": {
+     "pairs": 59,
+     "hedges": {
+      "ZF": 56,
+      "TN": 1,
+      "ZT": 2
+     },
+     "gross_bp_per_pair": 0.041187626588128266,
+     "net_bp_per_pair_desk": -0.05270050900509206,
+     "nw_t_daily_desk": -0.284396187378397,
+     "net_bp_per_pair_tick": -0.3754995653427897
+    },
+    "ZT": {
+     "pairs": 60,
+     "hedges": {
+      "ZF": 58,
+      "ZN": 1,
+      "TN": 1
+     },
+     "gross_bp_per_pair": 0.305332575570006,
+     "net_bp_per_pair_desk": 0.22953190890333927,
+     "nw_t_daily_desk": 0.7893400278420407,
+     "net_bp_per_pair_tick": -0.14411455555227265
+    }
+   },
+   "diagnostics_development": {
+    "without_best5_days": {
+     "nw_t_daily_desk": 2.3728826479298974,
+     "net_bp_per_day_desk": 0.0812147688442311,
+     "net_bp_per_pair_desk": 0.11992608862406887,
+     "share_of_net_on_best5": 0.2870729539509732
+    },
+    "leave_one_year_out": {
+     "nw_t_min": 2.7706843385717694,
+     "year_at_min": 2011,
+     "nw_t_max": 3.2627437246199613,
+     "year_at_max": 2016,
+     "nw_t_by_dropped_year": {
+      "2010": 2.8199691718001936,
+      "2011": 2.7706843385717694,
+      "2012": 3.0044523189732635,
+      "2013": 2.941608627936896,
+      "2014": 3.043200876431587,
+      "2016": 3.2627437246199613,
+      "2017": 3.2351052964828355
+     }
+    },
+    "slices": {
+     "pairs_with_0859_mark": 521,
+     "overnight_gross_bp_per_pair": 0.12863706669244757,
+     "intraday_gross_bp_per_pair": 0.12070342898431402,
+     "intraday_net_bp_per_pair_full_cost": 0.03731932149870941,
+     "nw_t_daily_overnight_gross": 3.3161708521029194,
+     "nw_t_daily_intraday_gross": 4.1532105361149005,
+     "nw_t_daily_intraday_net_full_cost": 1.2886692234898596
+    }
+   },
+   "diagnostics_validation_report_only": {
+    "without_best5_days": {
+     "nw_t_daily_desk": 0.9013189519755319,
+     "net_bp_per_day_desk": 0.05404049275611698,
+     "net_bp_per_pair_desk": 0.05122321588257531,
+     "share_of_net_on_best5": 0.6294149972461488
+    },
+    "leave_one_year_out": {
+     "nw_t_min": 0.8520646992598012,
+     "year_at_min": 2021,
+     "nw_t_max": 2.2571863989166734,
+     "year_at_max": 2019,
+     "nw_t_by_dropped_year": {
+      "2019": 2.2571863989166734,
+      "2020": 1.643638972566883,
+      "2021": 0.8520646992598012,
+      "2022": 2.0631215416319395
+     }
+    },
+    "slices": {
+     "pairs_with_0859_mark": 438,
+     "overnight_gross_bp_per_pair": 0.14225323260307876,
+     "intraday_gross_bp_per_pair": 0.07481720015657098,
+     "intraday_net_bp_per_pair_full_cost": -0.009079877468999796,
+     "nw_t_daily_overnight_gross": 2.90608618117278,
+     "nw_t_daily_intraday_gross": 1.7366413841479083,
+     "nw_t_daily_intraday_net_full_cost": -0.22517367054493012
+    }
+   },
+   "validation_veto": false
+  },
+  "R8": {
+   "description": "clean hedge: hedge basket >= 25% inside the ranges -> nearest future < 10% inside",
+   "development": {
+    "pairs": 532,
+    "operation_days_with_pair": 515,
+    "eligible_days": 764,
+    "mean_w": 1.0,
+    "gross_bp_per_pair": 0.3888451981414551,
+    "net_bp_per_pair_desk": 0.29937234099859794,
+    "net_bp_per_pair_tick": 0.005653597578649875,
+    "net_bp_per_day_desk": 0.2084634625801755,
+    "nw_t_daily_desk": 4.809147057564149,
+    "nw_t_daily_tick": 0.09210542130015112,
+    "nw_lag": 6,
+    "sharpe_annual_desk": 1.4630655895274212,
+    "usd_per_day_desk": 625.3903877405265,
+    "hit_rate_pair_desk": 0.5939849624060151,
+    "share_sales": 0.02819548872180451
+   },
+   "by_future_development": {
+    "TN": {
+     "pairs": 2,
+     "hedges": {
+      "ZF": 2
+     },
+     "gross_bp_per_pair": 0.9430775211128941,
+     "net_bp_per_pair_desk": 0.862797521112894,
+     "nw_t_daily_desk": 1.1322447457970903
+    },
+    "UB": {
+     "pairs": 278,
+     "hedges": {
+      "ZN": 136,
+      "ZB": 138,
+      "ZF": 2,
+      "TN": 2
+     },
+     "gross_bp_per_pair": 0.5609795920681919,
+     "net_bp_per_pair_desk": 0.47165441221207677,
+     "nw_t_daily_desk": 5.434580872900406,
+     "net_bp_per_pair_tick": 0.2393035574573272
+    },
+    "ZB": {
+     "pairs": 52,
+     "hedges": {
+      "ZN": 48,
+      "UB": 3,
+      "TN": 1
+     },
+     "gross_bp_per_pair": 0.1157537611330841,
+     "net_bp_per_pair_desk": 0.03260991497923788,
+     "nw_t_daily_desk": 0.14509549653876036,
+     "net_bp_per_pair_tick": -0.28540865650200664
+    },
+    "ZF": {
+     "pairs": 55,
+     "hedges": {
+      "ZN": 54,
+      "ZT": 1
+     },
+     "gross_bp_per_pair": 0.30060452630522105,
+     "net_bp_per_pair_desk": 0.20694016266885726,
+     "nw_t_daily_desk": 0.9783251335422118,
+     "net_bp_per_pair_tick": -0.14438495656516984
+    },
+    "ZN": {
+     "pairs": 118,
+     "hedges": {
+      "ZF": 118
+     },
+     "gross_bp_per_pair": 0.21998873733158794,
+     "net_bp_per_pair_desk": 0.12598873733158794,
+     "nw_t_daily_desk": 1.2813714492929178,
+     "net_bp_per_pair_tick": -0.21260802333263606
+    },
+    "ZT": {
+     "pairs": 27,
+     "hedges": {
+      "ZF": 27
+     },
+     "gross_bp_per_pair": 0.01911289789763193,
+     "net_bp_per_pair_desk": -0.05642710210236803,
+     "nw_t_daily_desk": -0.09727615129444572,
+     "net_bp_per_pair_tick": -0.6219045561376502
+    }
+   },
+   "validation": {
+    "pairs": 452,
+    "operation_days_with_pair": 368,
+    "eligible_days": 405,
+    "mean_w": 1.0,
+    "gross_bp_per_pair": 0.317083422009298,
+    "net_bp_per_pair_desk": 0.23293359900044847,
+    "net_bp_per_pair_tick": -0.012436347493369745,
+    "net_bp_per_day_desk": 0.2599653993782783,
+    "nw_t_daily_desk": 3.2554177743511854,
+    "nw_t_daily_tick": -0.18325524193238887,
+    "nw_lag": 5,
+    "sharpe_annual_desk": 1.5198026675089018,
+    "usd_per_day_desk": 779.8961981348349,
+    "hit_rate_pair_desk": 0.5663716814159292,
+    "share_sales": 0.0
+   },
+   "by_future_validation": {
+    "TN": {
+     "pairs": 62,
+     "hedges": {
+      "ZF": 58,
+      "ZN": 1,
+      "ZT": 3
+     },
+     "gross_bp_per_pair": 0.5247147682485371,
+     "net_bp_per_pair_desk": 0.4443808972807951,
+     "nw_t_daily_desk": 1.4947808506427738,
+     "net_bp_per_pair_tick": 0.17613329391821672
+    },
+    "UB": {
+     "pairs": 129,
+     "hedges": {
+      "TN": 114,
+      "ZF": 5,
+      "ZN": 1,
+      "ZT": 3,
+      "ZB": 6
+     },
+     "gross_bp_per_pair": 0.4397908457726272,
+     "net_bp_per_pair_desk": 0.3521910008113869,
+     "nw_t_daily_desk": 2.627084317648502,
+     "net_bp_per_pair_tick": 0.20267162835368263
+    },
+    "ZB": {
+     "pairs": 78,
+     "hedges": {
+      "UB": 36,
+      "ZF": 4,
+      "ZN": 1,
+      "ZT": 3,
+      "TN": 34
+     },
+     "gross_bp_per_pair": 0.02021810014484949,
+     "net_bp_per_pair_desk": -0.0530001049833556,
+     "nw_t_daily_desk": -0.37221974279476555,
+     "net_bp_per_pair_tick": -0.2576109224005537
+    },
+    "ZF": {
+     "pairs": 60,
+     "hedges": {
+      "ZN": 55,
+      "TN": 1,
+      "ZT": 4
+     },
+     "gross_bp_per_pair": 0.4850254131284243,
+     "net_bp_per_pair_desk": 0.3924847464617576,
+     "nw_t_daily_desk": 2.432289664626589,
+     "net_bp_per_pair_tick": 0.06681641362417577
+    },
+    "ZN": {
+     "pairs": 60,
+     "hedges": {
+      "TN": 57,
+      "ZF": 1,
+      "ZT": 2
+     },
+     "gross_bp_per_pair": 0.13866510727980488,
+     "net_bp_per_pair_desk": 0.04387910727980493,
+     "nw_t_daily_desk": 0.3698624369613806,
+     "net_bp_per_pair_tick": -0.22224406631713942
+    },
+    "ZT": {
+     "pairs": 63,
+     "hedges": {
+      "ZF": 59,
+      "ZN": 3,
+      "TN": 1
+     },
+     "gross_bp_per_pair": 0.23901474565607111,
+     "net_bp_per_pair_desk": 0.16276045994178537,
+     "nw_t_daily_desk": 0.558322312626977,
+     "net_bp_per_pair_tick": -0.2105844799799465
+    }
+   },
+   "diagnostics_development": {
+    "without_best5_days": {
+     "nw_t_daily_desk": 4.058835320726664,
+     "net_bp_per_day_desk": 0.16528600719009612,
+     "net_bp_per_pair_desk": 0.23850205220015772,
+     "share_of_net_on_best5": 0.21231140243484475
+    },
+    "leave_one_year_out": {
+     "nw_t_min": 4.1291338917626685,
+     "year_at_min": 2013,
+     "nw_t_max": 4.803013205218031,
+     "year_at_max": 2016,
+     "nw_t_by_dropped_year": {
+      "2010": 4.364010721421047,
+      "2011": 4.135981219498324,
+      "2012": 4.7999667964378325,
+      "2013": 4.1291338917626685,
+      "2014": 4.2317787508271625,
+      "2016": 4.803013205218031,
+      "2017": 4.768239386285516
+     }
+    },
+    "slices": {
+     "pairs_with_0859_mark": 532,
+     "overnight_gross_bp_per_pair": 0.25632248815005254,
+     "intraday_gross_bp_per_pair": 0.1325227099914025,
+     "intraday_net_bp_per_pair_full_cost": 0.04304985284854537,
+     "nw_t_daily_overnight_gross": 4.928326313072239,
+     "nw_t_daily_intraday_gross": 3.939229618245833,
+     "nw_t_daily_intraday_net_full_cost": 1.285630145788513
+    }
+   },
+   "diagnostics_validation_report_only": {
+    "without_best5_days": {
+     "nw_t_daily_desk": 2.0250616141762947,
+     "net_bp_per_day_desk": 0.1494508653199873,
+     "net_bp_per_pair_desk": 0.13679713072767716,
+     "share_of_net_on_best5": 0.4322098507661523
+    },
+    "leave_one_year_out": {
+     "nw_t_min": 1.807001051167167,
+     "year_at_min": 2021,
+     "nw_t_max": 3.3009080965995072,
+     "year_at_max": 2019,
+     "nw_t_by_dropped_year": {
+      "2019": 3.3009080965995072,
+      "2020": 2.8711421790604463,
+      "2021": 1.807001051167167,
+      "2022": 3.1078042033141604
+     }
+    },
+    "slices": {
+     "pairs_with_0859_mark": 452,
+     "overnight_gross_bp_per_pair": 0.20819599289344798,
+     "intraday_gross_bp_per_pair": 0.10888742911585005,
+     "intraday_net_bp_per_pair_full_cost": 0.024737606107000484,
+     "nw_t_daily_overnight_gross": 3.867125998644549,
+     "nw_t_daily_intraday_gross": 2.4706839890627057,
+     "nw_t_daily_intraday_net_full_cost": 0.5944070399754573
+    }
+   },
+   "validation_veto": false
+  }
+ },
+ "construction_notes": {
+  "H1_rebuild_max_abs_diff_bp": {
+   "gross": 0.0,
+   "net_desk": 0.0,
+   "net_tick": 8.881784197001252e-16
+  },
+  "R2": {
+   "mean_par_over_fixed_duration": {
+    "UB": 0.979301063872961,
+    "ZB": 0.9347091927918754,
+    "other": 1.0064964180467673
+   },
+   "curve_row": "last complete GSW observation strictly before the entry session"
+  },
+  "R3": {
+   "pairs_without_reversal": 1
+  },
+  "R4": {
+   "pairs_unit_size_short_history": 1,
+   "share_clipped_low": 0.019308943089430895,
+   "share_clipped_high": 0.12195121951219512,
+   "mean_w_by_future": {
+    "TN": 0.9959303688137905,
+    "UB": 1.5040581175009036,
+    "ZB": 0.8749002730121682,
+    "ZF": 0.9814757142545857,
+    "ZN": 0.9904991261777242,
+    "ZT": 0.5743001907933962
+   },
+   "normaliser": "median of finite inverse vols of all H1 pairs dated on or before the pair"
+  },
+  "R5": {
+   "pairs_without_reversal": 1
+  },
+  "R7": {
+   "specs": 985,
+   "specs_not_in_h1": 1,
+   "h1_specs_not_in_r7": 0,
+   "same_spec_other_contract": 21,
+   "untraded": {
+    "no exit bar": 21,
+    "no C1 mark on the previous exchange session (vendor gap or degraded)": 5
+   },
+   "skipped_futures": {
+    "no unpurchased hedge future": 96
+   },
+   "note": "no exit bar = the entry session's front has no bars on day d in the extract (front-switch days: the extract keeps only the session's front and second contract)"
+  },
+  "R8": {
+   "replaced": {
+    "development": 137,
+    "validation": 277
+   },
+   "dirty_hedge_kept_no_clean_future": {
+    "validation": 10
+   },
+   "replacement_untraded": {},
+   "replacement_hedge_itself_covered_by_definition_2": 3,
+   "red_team_convention_mean_net_bp_per_pair": {
+    "development": 0.2954965876197777,
+    "validation": 0.25188185094081217
+   },
+   "basket": "front contract on the H1 entry session; spans in months of remaining term {'ZT': 24, 'ZF': 63, 'ZN': 120, 'TN': 120, 'ZB': 300, 'UB': 360} from the minimum terms {'ZT': 21, 'ZF': 50, 'ZN': 78, 'TN': 113, 'ZB': 180, 'UB': 300}"
+  }
+ },
+ "h1_reconciliation_with_round1": {
+  "development": {
+   "round1_pairs": 532,
+   "round2_pairs": 532,
+   "round1_gross_bp_per_pair": 0.26821781090697966,
+   "round2_gross_bp_per_pair": 0.26821781090697966,
+   "round1_net_bp_per_pair": 0.18481506654607743,
+   "round2_net_bp_per_pair": 0.18481506654607743,
+   "round1_tick_net_bp_per_pair": -0.10438262606501895,
+   "round2_tick_net_bp_per_pair": -0.10438262606501895,
+   "round1_nw_t_days_with_pair": 3.6096318898144157,
+   "round1_days_with_pair": 515,
+   "round2_nw_t_all_eligible_days": 3.6475558478688783,
+   "round2_eligible_days": 764,
+   "note": "round 1 computed t on days with a pair; Amendment 2 counts every eligible operation day (flat days zero); pairs, gross, net and tick-v1 are identical"
+  },
+  "validation": {
+   "round1_pairs": 452,
+   "round2_pairs": 452,
+   "round1_gross_bp_per_pair": 0.19937380283080117,
+   "round2_gross_bp_per_pair": 0.19937380283080117,
+   "round1_net_bp_per_pair": 0.11545322760956225,
+   "round2_net_bp_per_pair": 0.11545322760956225,
+   "round1_tick_net_bp_per_pair": -0.14985276654829444,
+   "round2_tick_net_bp_per_pair": -0.1498527665482944,
+   "round1_nw_t_days_with_pair": 1.762898682329835,
+   "round1_days_with_pair": 368,
+   "round2_nw_t_all_eligible_days": 1.6688549995629838,
+   "round2_eligible_days": 405,
+   "note": "round 1 computed t on days with a pair; Amendment 2 counts every eligible operation day (flat days zero); pairs, gross, net and tick-v1 are identical"
+  }
+ },
+ "causality_check": {
+  "r7_days_checked": 1169,
+  "r8_r4_pairs_checked": 984,
+  "changed": 0,
+  "test": "roll rows on or after each operation day deleted (R7 contracts and pairs, R8 basket shares unchanged); daily returns after each entry session removed (R4 vol unchanged)"
+ },
+ "n_trials_for_deflation": 15
+}
