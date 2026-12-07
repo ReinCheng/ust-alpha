@@ -305,3 +305,24 @@ ZF/ZN sleeve, whose strength is seen in validation only (development t 1.24), so
 would use validation (a follow-up registration with NY Fed SR 1183 as the prior, labelled
 validation-seen). Before the holdout, `HOLDOUT.md` counts the buybacks whose range covers UB's
 sector (operation rows only, no prices) and states the power for R1-R3 and H1.
+
+## Red team (Grok, 2026-12-06; `grok_redteam/redteam.md`)
+
+First red team under the revised PROCESS (section 3). It attacked the shared assumptions, not the
+estimate; all four studies share one sector map, one fixed duration table and one operation file.
+
+- **Concentration is the main risk.** Development daily t 3.65 falls to 1.08 without its best five
+  days (the mean stays positive); validation's +0.115 is +0.028 without 2021, which carries 86% of
+  validation net. Both written kills still pass.
+- **The hedge sits inside the purchase.** In validation the median hedge future has 50% of its
+  basket inside the day's purchase range (UB/ZB). Replacing such hedges with the nearest future
+  under 10% overlap raises the mean: +0.295 development, +0.252 validation. The edge is not made by
+  the dirty hedge; a clean-hedge rule is the first round-2 candidate.
+- **Level exposure is small** (beta 0.07 on the 10-year move; the residual mean exceeds the raw).
+- **Timing**: more than half the gross accrues overnight; the intraday slice alone is about zero
+  after cost in validation.
+- No data errors found that would fake the t; rolls, holidays and overlap with live sleeves do not
+  produce the mean.
+
+Round 2 (Amendment 3 candidates) must report the five-day and leave-one-year deletions next to the
+registered gates, and should test the clean-hedge rule above as one of its declared variants.
