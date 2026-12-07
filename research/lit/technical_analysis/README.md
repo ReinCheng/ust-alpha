@@ -99,3 +99,12 @@ discovery rate), not the best single t; (d) charge the desk cost on every order.
 
 Left out on purpose, because they cannot be written as a rule without discretion: Elliott wave
 counts, Gann angles, hand-drawn trendlines. Fibonacci retracements are included once, mechanically.
+
+## Daily and weekly technicals for TY and UXY (Grok, 2026-12-07)
+
+`grok/daily/cards.md` and `grok/daily/sources.md`: outside evidence on bond trend following after
+2010, daily rules on Treasury futures, image-based chart reading, conditioning and dated failures
+(2010-2018, March 2023). Intake by Claude: the ranked list agrees with TREND-1 (closed, rejected):
+the only rule with repeated support is the slow 9-12 month sign, and it must beat always-long on
+TY's own price after desk cost; no published TY or UXY evidence supports pattern, oscillator,
+pivot or round-number rules. No new L0 card follows from it.
