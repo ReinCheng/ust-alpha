@@ -60,24 +60,28 @@ QUALIFY row_number() OVER (
 """
 
 SESSIONS_SQL = f"""
-WITH observed AS (
-    SELECT DISTINCT root, session_date AS trade_date
-    FROM norm_ohlcv_1m
-    WHERE root IN (SELECT unnest($roots)) AND regexp_full_match(symbol, root || $suffix)
-        AND volume > 0
-        AND ts_event + INTERVAL 1 MINUTE < session_date::TIMESTAMPTZ_NS
-            + INTERVAL {PUBLICATION_HOURS} HOUR
-    UNION
-    SELECT DISTINCT root, session_date AS trade_date
-    FROM norm_trades
-    WHERE root IN (SELECT unnest($recent_roots)) AND regexp_full_match(symbol, root || $suffix)
-        AND size > 0 AND ts_recv < session_date::TIMESTAMPTZ_NS + INTERVAL {PUBLICATION_HOURS} HOUR
+WITH marked AS (
+    SELECT DISTINCT root, ts_ref::DATE AS trade_date
+    FROM norm_statistics
+    WHERE root IN (SELECT unnest($roots))
+        AND regexp_full_match(symbol, root || $suffix)
+        AND stat_type = {SETTLE} AND update_action = 1
+        AND isfinite(price) AND price >= 0
+        AND ts_ref IS NOT NULL
+        AND ts_recv >= ts_ref::DATE::TIMESTAMPTZ_NS
+        AND ts_recv < ts_ref::DATE::TIMESTAMPTZ_NS + INTERVAL {PUBLICATION_HOURS} HOUR
+), bounds AS (
+    SELECT root, max(trade_date) AS last_stats_date
+    FROM marked
+    GROUP BY root
 )
-SELECT *, trade_date::TIMESTAMPTZ_NS + INTERVAL {PUBLICATION_HOURS} HOUR AS available_at,
-    timezone('{CME_TZ}', trade_date::TIMESTAMP + INTERVAL {SESSION_OPEN_CT} HOUR)
+SELECT m.root, m.trade_date,
+    m.trade_date::TIMESTAMPTZ_NS + INTERVAL {PUBLICATION_HOURS} HOUR AS available_at,
+    timezone('{CME_TZ}', m.trade_date::TIMESTAMP + INTERVAL {SESSION_OPEN_CT} HOUR)
         AS definition_cutoff
-FROM observed
-WHERE dayofweek(trade_date) BETWEEN 1 AND 5
+FROM marked m
+JOIN bounds b ON m.root = b.root AND m.trade_date <= b.last_stats_date
+WHERE dayofweek(m.trade_date) BETWEEN 1 AND 5
 """
 
 STRIP_SQL = f"""
@@ -111,12 +115,17 @@ WITH instruments AS (
         ORDER BY m.settle_px IS NOT NULL DESC, d.definition_at DESC, d.instrument_id DESC,
             d.symbol DESC
     ) = 1
-), numbered AS (
-    SELECT *, row_number() OVER live_order AS live_position,
-        CASE WHEN settle_px IS NOT NULL THEN count(settle_px) OVER live_order END AS position
+), live_ranked AS (
+    SELECT *, row_number() OVER (
+        PARTITION BY root, trade_date, family
+        ORDER BY contract_month, last_trade_date, contract_key
+    ) AS live_position
     FROM live WHERE trade_date <= last_trade_date
-    WINDOW live_order AS (PARTITION BY root, trade_date, family
-        ORDER BY last_trade_date, contract_month, contract_key ROWS UNBOUNDED PRECEDING)
+), numbered AS (
+    -- Keep position equal to live_position when marked (NULL when unmarked) so an unmarked
+    -- expiring front holds slot 1 through its last_trade_date and rolls uniformly the day after.
+    SELECT *, CASE WHEN settle_px IS NOT NULL THEN live_position END AS position
+    FROM live_ranked
 )
 SELECT root, trade_date, contract_key, instrument_id, symbol, family, family = 'serial' AS is_serial,
     contract_month, year(expiry_month)::INTEGER AS expiry_year, month(expiry_month)::INTEGER
@@ -134,15 +143,16 @@ FROM numbered
 """
 
 VOLUME_SQL = f"""
-SELECT d.root, d.trade_date, d.position, d.available_at,
-    arg_min(s.quantity, (s.ts_recv, s.sequence, s.quantity)) AS volume,
-    min(s.ts_recv) AS published_at
+SELECT d.root, d.trade_date, d.forward_position AS position, d.available_at,
+    arg_max(s.quantity, (s.ts_recv, s.sequence, s.quantity)) AS volume,
+    max(s.ts_recv) AS published_at
 FROM stir_strip_daily d JOIN norm_statistics s
     ON s.root = d.root AND s.instrument_id = d.instrument_id AND s.symbol = d.symbol
     AND s.ts_ref::DATE = d.trade_date AND s.ts_recv >= d.trade_date::TIMESTAMPTZ_NS
 WHERE d.root IN ('GE', 'SR3') AND s.root IN ('GE', 'SR3')
     AND s.year BETWEEN year($lo) AND year($hi + 1)
-    AND d.trade_date BETWEEN $lo AND $hi AND d.family = 'quarterly' AND d.position BETWEEN 1 AND 8
+    AND d.trade_date BETWEEN $lo AND $hi AND d.family = 'quarterly'
+    AND d.forward_position BETWEEN 1 AND 8
     AND s.stat_type = {CLEARED_VOLUME} AND s.update_action = 1 AND s.quantity >= 0
 GROUP BY ALL
 """
@@ -151,6 +161,13 @@ GROUP BY ALL
 def load_definitions(con: duckdb.DuckDBPyConnection, roots: tuple[str, ...] = ROOTS) -> None:
     con.execute(
         f"CREATE OR REPLACE TEMP TABLE stir_definitions AS {DEFINITIONS_SQL}",
+        {"roots": list(roots), "suffix": SYMBOL_SUFFIX},
+    )
+
+
+def load_sessions(con: duckdb.DuckDBPyConnection, roots: tuple[str, ...] = ROOTS) -> None:
+    con.execute(
+        f"CREATE OR REPLACE TEMP TABLE stir_sessions AS {SESSIONS_SQL}",
         {"roots": list(roots), "suffix": SYMBOL_SUFFIX},
     )
 
@@ -170,7 +187,22 @@ def build_daily(con: duckdb.DuckDBPyConnection, lo: date, hi: date) -> pd.DataFr
         last_trade_date=terms["last_trade_date"].dt.date,
     )
     periods = _reference_periods(terms[["root", "contract_month"]].drop_duplicates())
-    return terms.merge(periods, on=["root", "contract_month"], validate="m:1")
+    merged = terms.merge(periods, on=["root", "contract_month"], validate="m:1")
+    is_forward = merged["family"].eq("quarterly") & merged["reference_start"].gt(
+        merged["trade_date"]
+    )
+    forward_rank = (
+        merged.loc[is_forward]
+        .sort_values(["root", "trade_date", "live_position"])
+        .groupby(["root", "trade_date"], sort=False)
+        .cumcount()
+        .add(1)
+    )
+    return merged.assign(
+        forward_position=forward_rank.reindex(merged.index)
+        .where(merged["settle_px"].notna())
+        .astype("Int64")
+    )
 
 
 def _reference_periods(contracts: pd.DataFrame) -> pd.DataFrame:
@@ -243,15 +275,16 @@ def find_crossover(
 
 def _crossovers(con: duckdb.DuckDBPyConnection, strip: pd.DataFrame) -> dict[str, Crossover]:
     con.register("stir_strip_daily", strip)
-    dates = strip[["trade_date", "root"]].drop_duplicates()
+    marked = strip.loc[
+        strip["root"].isin(("GE", "SR3"))
+        & strip["family"].eq("quarterly")
+        & strip["settle_px"].notna()
+    ]
+    dates = marked[["trade_date", "root"]].drop_duplicates()
     coverage = dates.groupby("root")["trade_date"].agg(["min", "max"])
     lo, hi = coverage.loc[["GE", "SR3"], "min"].max(), coverage.loc[["GE", "SR3"], "max"].min()
     calendar = (
-        dates.loc[
-            dates["root"].isin(("GE", "SR3")) & dates["trade_date"].between(lo, hi), "trade_date"
-        ]
-        .drop_duplicates()
-        .sort_values()
+        dates.loc[dates["trade_date"].between(lo, hi), "trade_date"].drop_duplicates().sort_values()
     )
     volumes = utc_frame(con.execute(VOLUME_SQL, {"lo": lo, "hi": hi}).df())
     return {
@@ -470,6 +503,12 @@ def _report(
     """).df()
     dollar_facts = ", ".join(f"{root} USD {amount:.2f}" for root, amount in USD_PER_BP.items())
     eligible = crossovers["1-8 total"]
+    friday_marked = strip.loc[
+        strip["settle_px"].notna() & strip["trade_date"].map(lambda d: d.weekday() == 4)
+    ]
+    friday_total = len(friday_marked)
+    friday_final_missing = int((~friday_marked["settle_final"].fillna(False)).sum())
+    friday_qty_missing = int(friday_marked["cleared_volume"].isna().sum())
     return f"""# STIR futures strip coverage
 
 Generated by `uv run --locked python scripts/build_stir_strip.py` from the normalized local
@@ -491,8 +530,9 @@ missing symbol mappings. The swap curve inventory documents recovery by dated in
 Every root has settlement (type 3), cleared volume (type 6) and open interest (type 9) messages.
 Early GE and ZQ quantity messages can lack an explicit reference date. The option-chain join
 assigns those messages to the last settlement reference known for the same root, ID and symbol
-within the publication window. The 1-minute bars and recent trades establish observed weekday
-sessions. Zero trade coverage from both sources leaves the session outside the input calendar.
+within the publication window. Observed weekday sessions come from marked CME settlement dates
+in `norm_statistics` within the publication cutoff, which excludes unmarked US federal holidays
+and caps each root at its last normalized statistics date.
 
 ## Contract and publication conventions
 
@@ -503,16 +543,33 @@ sessions. Zero trade coverage from both sources leaves the session outside the i
   For GE that is the nominal tenor, with the LIBOR fixing on the definition's last trade date.
   SR1 and ZQ reference periods are first of the month to first of the next month, end exclusive.
 - Definitions must be received before 17:00 Chicago on the trade date and active in that session.
-  Each daily row freezes at 17:00 UTC on the following calendar day. The option-chain settlement
-  precedence is actual first once readable, then receipt at or after 15:00 UTC, final flag,
-  and latest receipt with deterministic ties. Raw flags are retained and rounded marks are
-  classified separately from theoretical marks. Friday quantities mostly arrive on Monday.
-- Positions re-rank marked contracts by last trade date within each family. Ties use the
-  original contract month. Quarterly and serial GE/SR3 contracts have separate positions.
-  SR1 and ZQ have monthly positions. The gap counts check the first 8 or 16 live consecutive
-  contract months for each primary family (quarterly or monthly) and require a mark for every
-  slot. Serials appear whenever listed. Front rolls count changes between observed fronts,
-  including at year boundaries. Sessions with no ranked front add no roll count on that day.
+  Each daily row freezes at 17:00 UTC on the following calendar day (`PUBLICATION_HOURS = {PUBLICATION_HOURS}`).
+  The option-chain settlement precedence is actual first once readable, then receipt at or after
+  15:00 UTC, final flag, and latest receipt with deterministic ties. Raw flags are retained and
+  rounded marks are classified separately from theoretical marks.
+- `friday_final_missing`: because the 41-hour cutoff falls at Saturday 17:00 UTC for Friday
+  sessions while CME publishes Friday final settlements and Friday cleared volume/open interest on
+  Sunday/Monday, Friday rows generally retain their timely Friday preliminary actual mark with
+  `settle_final = False` and null quantities ({friday_final_missing} of {friday_total} Friday marked rows
+  lack `settle_final`; {friday_qty_missing} lack `cleared_volume`). Do not filter the strip on
+  `settle_final`, `open_interest`, or `cleared_volume` without accounting for Friday coverage.
+- Live contracts within each `(root, trade_date, family)` are ordered by `contract_month`
+  (tie-breaking on `last_trade_date`, `contract_key`), keeping `GE|2023-06` ahead of the converted
+  September 2023+ contracts on `2023-04-14`. `position` equals `live_position` when marked and is
+  NULL when unmarked, so an unmarked expiring front holds slot 1 through its `last_trade_date` and
+  the front roll occurs uniformly on the day after `last_trade_date` for every quarter.
+- `forward_position` ranks only live quarterly contracts whose reference period has not started
+  (`reference_start > trade_date`), masked to NULL when unmarked. Backward-looking contracts in
+  accrual (`SR3` `position = 1` once `reference_start <= trade_date`, and front-month `SR1` / `ZQ`)
+  accrue realized fixings so their effective DV01 decays linearly from nominal `USD_PER_BP` toward
+  zero over the period; `position` keeps the accruing stub at 1 for backward compatibility while
+  quarterly packs, bundles, flies and stitched `GE -> SR3` series index by `forward_position`
+  (matching CME listed `SR3` packs at raw positions 2-5, 6-9, 10-13, 14-17).
+- Quarterly and serial GE/SR3 contracts have separate positions. SR1 and ZQ have monthly positions.
+  The gap counts check the first 8 or 16 live consecutive contract months for each primary family
+  (quarterly or monthly) and require a mark for every slot. Serials appear whenever listed. Front
+  rolls count changes between observed fronts, including at year boundaries. Sessions with no
+  ranked front add no roll count on that day.
 
 ## Contract-card reconciliation
 
@@ -560,11 +617,13 @@ first observation for each instrument ID, symbol and full key. Ticks are in inde
 
 ## GE to SR3 cleared-volume crossover
 
-The rule uses the **sum across positions 1-8** on each session. A session with any
-missing leg volume breaks the run. Each comparison uses the first dated cleared-volume
-publication for each leg and the strip's settlement-based ranks. These totals use later
-publications for the crossover calculation only. Inside the parquet snapshots cleared volume
-is still limited to the 41-hour cutoff. The switch is the first strip snapshot at which all
+The rule uses the **sum across forward positions 1-8** on each marked CME settlement session,
+comparing `GE` positions 1-8 against `SR3` forward positions 1-8 on matched reference quarters
+(excluding the accruing `SR3` stub). A marked session with any missing leg volume breaks the run.
+Each comparison uses the latest dated cleared-volume revision (`arg_max` by receipt time and
+sequence) for each leg and its latest receipt timestamp (`max(ts_recv)`). These totals use later
+publications for the crossover calculation only. Inside the parquet snapshots cleared volume is
+still limited to the 41-hour cutoff. The switch is the first marked strip snapshot at which all
 20 comparisons were known. The continuous change API takes GE through that session and assigns
 SR3 afterward, leaving the source boundary without a change.
 
@@ -626,14 +685,7 @@ def main() -> None:
     """Build from the configured data tree and write the STIR coverage report."""
     with store.connect(DATA_DIR) as con:
         load_definitions(con)
-        con.execute(
-            f"CREATE TEMP TABLE stir_sessions AS {SESSIONS_SQL}",
-            {
-                "roots": list(ROOTS),
-                "recent_roots": ["SR3", "SR1", "ZQ"],
-                "suffix": SYMBOL_SUFFIX,
-            },
-        )
+        load_sessions(con)
         lo, hi = con.execute(
             "SELECT min(trade_date), max(trade_date) FROM stir_sessions"
         ).fetchone()
