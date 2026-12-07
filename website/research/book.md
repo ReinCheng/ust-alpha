@@ -1,0 +1,72 @@
+# The book: many sleeves, one optimizer
+
+Written on 7 December 2026. The owner's goal is one trading strategy built from many: a book
+with an annual Sharpe of 2-3 that earns about USD 5k a day. The full design is in
+`research/BOOK_2026-12-07.md`; this page is its summary. Which sleeves we look for is on
+[Where we go next](next.md).
+
+## What the target asks for
+
+USD 5k a day is USD 1.26m a year. At a book Sharpe of 2.5 the daily P&L would swing by about USD
+32k (one standard deviation), with a worst day of about USD -84k roughly once a year if returns
+were normal (real tails are fatter). At Sharpe 2.0 the swing is about USD 40k; at 3.0 about USD
+26k. At USD 3k DV01 one yield bp is USD 3k, so USD 5k a day is 1.67 bp a day per 3k unit. The
+best sleeves we hold earn 0.05-0.12 bp a session per unit. So the book needs both many sleeves,
+for Sharpe, and size, for dollars. How much risk that means is a later step with the owner.
+
+## Breadth is where the Sharpe comes from
+
+For N sleeves of Sharpe s with average correlation r, the book's Sharpe is about
+s x sqrt(N / (1 + (N - 1) r)), and never above s / sqrt(r). Sleeves needed for a book Sharpe of 2.5:
+
+| Sleeve Sharpe | r = 0 | r = 0.05 | r = 0.10 |
+|---:|---:|---:|---:|
+| 0.5 | 25 | not reachable (cap 2.2) | not reachable (cap 1.6) |
+| 0.7 | 13 | 34 | not reachable (cap 2.2) |
+| 1.0 | 7 | 9 | 15 |
+
+Our studied sleeves trade different clocks and are almost uncorrelated (daily correlations
+between -0.05 and +0.04 in the COMBO-1 panel). That is our one structural advantage. The target
+therefore means about 10-25 independent sleeves of Sharpe 0.5-1.0 each, after their own costs.
+
+## Why we kept nothing, and what changes
+
+A sleeve with a true Sharpe of 0.5 shows a t of only about 1.4 over eight years. Our gate asked
+each sleeve alone for t of at least 2, so it rejected most of the sleeves a book needs. The
+opposite error is real too: two seasonal rules looked strong for years and then lost in their
+holdouts. So the hard test moves from the sleeve to the book:
+
+- **Sleeve admission** (development and validation): a written mechanism, a pre-registered rule,
+  net mean above zero in both windows after the desk cost, development t of at least 1.0, still
+  positive without the five best days, no more than 40% of the net from one year, and correlation
+  with the book below 0.3. A sleeve that passes is a book candidate, not validated.
+- **The book test** (the decision): the construction rule is fixed in advance, then the combined
+  book is run once on data no admitted sleeve used for selection, then in a forward paper ledger.
+  It passes at a net Sharpe of at least 1.0 with t of at least 2.0. A book of noise sleeves shows
+  a Sharpe near zero there, whatever each sleeve looked like before.
+
+## How the sleeves are combined
+
+1. **Per contract, intraday:** all intraday signals on a contract go into one forecast (INTRA-1),
+   so opposite trades net before they are sent and the cost is paid once.
+2. **Across sleeves:** equal risk per sleeve, a shrunk correlation matrix, no sleeve above 20% of
+   book risk, positions netted per contract before costs, each sleeve's own kill rule, and a book
+   drawdown rule that halves size after a loss of three daily standard deviations. Expected
+   returns are not used until 120 forward sessions exist: they are too noisy to estimate.
+
+## Where the sleeves come from
+
+| Source | Sleeves expected |
+|---|---:|
+| Studied signals re-read under the admission rule | 3-8 |
+| INTRA-1 and INTRA-2 forecasts (ZN, then ZF and ZB) | 1-4 |
+| Event sleeves (auctions, releases, FOMC press conference, settlement, Fed operations, quarter end, refunding) | 2-5 |
+| Option and flow data already held | 1-3 |
+| Slow sleeves, daily to weekly | 3-6 |
+| Listed spreads (one cost) | 1-3 |
+
+## Honest expectation
+
+If the re-read finds four to six admissible sleeves at Sharpe 0.4-0.8, the first book is near
+Sharpe 1.0-1.9 before the new work lands. Reaching 2-3 needs roughly ten more sleeves from the
+forecast and event work. That is months of work, and the book's holdout may still say no.

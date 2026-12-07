@@ -2,7 +2,8 @@
 
 Written by the project lead on 7 December 2026, after about 2,700 tests: 28 closed studies, 20 in
 progress, 14 fast-screen cards and two waves of technical rules. The full plan is in
-`research/STRATEGY_2026-12-07.md`; this page is its summary.
+`research/STRATEGY_2026-12-07.md`; this page is its summary. How the sleeves are combined into one
+book is on [The book](book.md).
 
 ## Why the intraday work has found nothing
 

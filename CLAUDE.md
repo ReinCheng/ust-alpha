@@ -74,6 +74,12 @@ starts). Model floors and flags: `.claude/skills/ai-fleet/SKILL.md`.
   asked for a lead's plan: `research/STRATEGY_2026-12-07.md` (website Research > Where we go next):
   INTRA-1/2 walk-forward forecast is the main bet, then event sleeves, GAMMA-1/flow, RV with one
   cost, EXEC-1, sizing of survivors. OPS-1 round 2 chose R1 (Claude = Codex); EMR-1 red team weakens it.
+- 2026-12-07 (owner): target is now a BOOK of many sleeves combined by an optimizer, Sharpe 2-3, about
+  USD 5k a day (risk level analysed later). Design `research/BOOK_2026-12-07.md` (website Research >
+  The book): sleeve admission on dev+val at a lower bar (t >= 1.0, mechanism, not concentrated,
+  r < 0.3), the hard test moves to the pre-registered book's holdout and forward ledger; v1 optimizer
+  equal risk + shrunk correlation + netting. Sleeve ledger being built (`src/ustalpha/book/`,
+  `research/book/ledger.md`). INTRA-1 pre-registered (`research/signals/INTRA-1/README.md`).
 - Studies between pre-registration and FINAL are listed in `research/signals/in_study.toml` (shown
   on Home and Papers as "Studies in progress", with Chinese fields); move a study to
   `registry.toml` when its FINAL and page are written. Home page is styled as a paper's first page
