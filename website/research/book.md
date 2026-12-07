@@ -70,3 +70,14 @@ holdouts. So the hard test moves from the sleeve to the book:
 If the re-read finds four to six admissible sleeves at Sharpe 0.4-0.8, the first book is near
 Sharpe 1.0-1.9 before the new work lands. Reaching 2-3 needs roughly ten more sleeves from the
 forecast and event work. That is months of work, and the book's holdout may still say no.
+
+## First count (7 December 2026)
+
+We rebuilt the daily P&L of 51 studied sleeves and applied the admission rule, adding one check:
+a sleeve whose own holdout was already run and failed is out. Two sleeves pass: the long end around
+Fed Treasury purchase operations (OPS-1 R1) and the five-year month-end extension (EOM-1 ZF). Their
+equal-risk book shows a Sharpe of 2.33 in development and 1.74 in validation, at about USD 140-150 a
+day per USD 3k DV01 unit. These are the windows used to choose the sleeves, so the numbers are
+optimistic, and one sleeve carries most of the weight before its own holdout. At that rate USD 5k
+a day would need about USD 100k DV01. Two sleeves is a start; the target needs ten or more. Details:
+`research/book/ledger.md`.

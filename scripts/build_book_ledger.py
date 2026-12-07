@@ -1,0 +1,1527 @@
+#!/usr/bin/env python3
+"""Build the BOOK sleeve ledger and the version-1 book (research/BOOK_2026-12-07.md, step 1).
+
+Run with USTALPHA_DATA_DIR set to the local data tree (study extracts, the COMBO-1 panel and the
+private desk table):
+    USTALPHA_DATA_DIR=~/Desktop/ust-alpha/data uv run --locked python scripts/build_book_ledger.py
+
+For every signal in research/signals/registry.toml and in_study.toml, and each frozen rule variant a
+FINAL or round-2 report names, this writes a daily net P&L stream (yield bp per USD 3k DV01 unit,
+decision cost at USD 3k DV01 per order, booked on the exit session) on the development and
+validation windows of configs/holdouts.toml, computes the BOOK section 2 statistics and admission,
+and builds the section 3 version-1 book on the admitted sleeves.
+
+Local outputs (never committed): $USTALPHA_DATA_DIR/book/v1/{daily_streams,correlation,book_daily}.
+Committed outputs (aggregates only): research/book/ledger.json and research/book/ledger.md.
+The desk cost per order is never printed or written.
+"""
+
+import json
+import logging
+import math
+import os
+import re
+import runpy
+import tomllib
+from collections.abc import Mapping
+from dataclasses import dataclass, field, replace
+from datetime import date
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from typing import Any, Final
+
+import numpy as np
+import pandas as pd
+
+from ustalpha.book.build import (
+    Book,
+    build_book,
+    calendar_windows,
+    leave_one_out,
+    shared_contract_sessions,
+)
+from ustalpha.book.ledger import (
+    ADMISSION_WINDOWS,
+    DEVELOPMENT,
+    HOLDOUT_CHECK,
+    HOLDOUT_SPENT,
+    RUN_HOLDOUTS,
+    VALIDATION,
+    Candidate,
+    HoldoutEvidence,
+    SleeveStats,
+    WindowSet,
+    admit,
+    correlations,
+    covered_sessions,
+    sleeve_daily,
+    sleeve_stats,
+    window_set,
+    year_share,
+)
+from ustalpha.combo.panel import cme_sessions
+from ustalpha.config import CONFIG_DIR, DATA_DIR, REPO_ROOT
+from ustalpha.eval import desk_cost
+
+LOG = logging.getLogger("book_ledger")
+SIGNALS = REPO_ROOT / "research" / "signals"
+OUT_PUBLIC = REPO_ROOT / "research" / "book"
+OUT_LOCAL = DATA_DIR / "book" / "v1"
+PANEL = DATA_DIR / "combo1" / "daily_pnl.parquet"
+K = desk_cost.DECISION_K
+DURATION = {"ZT": 1.9, "ZF": 4.1, "ZN": 6.3, "TN": 8.4, "ZB": 13.5, "UB": 18.5}
+SESSIONS = cme_sessions()
+BOOK_SPLIT = date(2019, 1, 1)
+BOOK_FIRST = date(2010, 6, 7)
+BOOK_LAST = date(2022, 12, 31)
+
+
+# ---------------------------------------------------------------- sleeve records
+
+
+@dataclass(slots=True, kw_only=True)
+class Sleeve:
+    """One sleeve: its rule identity, windows, decision cost and trades (or a daily frame)."""
+
+    name: str
+    signal: str
+    variant: str
+    window_key: str
+    roots: tuple[str, ...]
+    cost_id: str
+    preregistered: bool
+    selection: str
+    source: str
+    trades: pd.DataFrame | None = None
+    daily: pd.DataFrame | None = None
+    start: date | None = None
+    published: dict[str, tuple[float, int]] = field(default_factory=dict)
+    reconciled: dict[str, Any] = field(default_factory=dict)
+    notes: list[str] = field(default_factory=list)
+
+
+@dataclass(frozen=True, slots=True, kw_only=True)
+class Skip:
+    """A rule variant left out of the ledger, and why."""
+
+    name: str
+    signal: str
+    variant: str
+    reason: str
+    published: str
+
+
+def _d(values: Any) -> pd.Series:
+    return pd.to_datetime(pd.Series(values).astype(str), format="ISO8601").dt.date
+
+
+def _snap(days: pd.Series, *, forward: bool) -> pd.Series:
+    """Map dates onto the session calendar: next session (forward) or previous session."""
+    ordinals = np.array([d.toordinal() for d in SESSIONS])
+    x = np.array([d.toordinal() for d in days])
+    if forward:
+        ix = np.searchsorted(ordinals, x, side="left")
+    else:
+        ix = np.searchsorted(ordinals, x, side="right") - 1
+    if (ix < 0).any() or (ix >= len(SESSIONS)).any():
+        msg = "a date falls outside the session calendar"
+        raise ValueError(msg)
+    return pd.Series(SESSIONS.take(ix), index=days.index)
+
+
+def _next_session(days: pd.Series) -> pd.Series:
+    """The session after each date (overnight trades decided on ``day`` belong to the next one)."""
+    ordinals = np.array([d.toordinal() for d in SESSIONS])
+    ix = np.searchsorted(ordinals, [d.toordinal() for d in days], side="right")
+    return pd.Series(SESSIONS.take(ix), index=days.index)
+
+
+def _arr(values: Any, n: int) -> np.ndarray:
+    a = values.to_numpy() if isinstance(values, (pd.Series, pd.Index)) else np.asarray(values)
+    return np.full(n, a.item(), dtype=object) if a.ndim == 0 else a
+
+
+def trades_frame(
+    entry: Any, exit_day: Any, gross: Any, net: Any, window: Any, *, snap: bool = True
+) -> pd.DataFrame:
+    """Normalise a study's trades: session dates, yield bp per USD 3k DV01 unit, study window."""
+    n = len(_arr(entry, 0))
+    frame = pd.DataFrame(
+        {
+            "entry_day": _d(_arr(entry, n)).to_numpy(),
+            "exit_day": _d(_arr(exit_day, n)).to_numpy(),
+            "gross_bp": pd.to_numeric(pd.Series(_arr(gross, n)), errors="coerce").to_numpy(),
+            "net_bp": pd.to_numeric(pd.Series(_arr(net, n)), errors="coerce").to_numpy(),
+            "study_window": pd.Series(_arr(window, n)).astype(str).to_numpy(),
+        }
+    )
+    if snap:
+        moved = ~frame["entry_day"].isin(SESSIONS) | ~frame["exit_day"].isin(SESSIONS)
+        frame["entry_day"] = _snap(frame["entry_day"], forward=True)
+        frame["exit_day"] = _snap(frame["exit_day"], forward=False)
+        frame["exit_day"] = frame[["entry_day", "exit_day"]].max(axis=1)
+        frame.attrs["snapped"] = int(moved.sum())
+    return frame
+
+
+def keep_windows(trades: pd.DataFrame, *, holdout: bool = False) -> pd.DataFrame:
+    """Rows the study labels development or validation (and its spent holdout when asked)."""
+    keep = {DEVELOPMENT, VALIDATION} | ({"holdout"} if holdout else set())
+    out = trades.loc[trades["study_window"].isin(keep)].copy()
+    return out.assign(
+        study_window=out["study_window"].replace({"holdout": HOLDOUT_SPENT}),
+    )
+
+
+def order_bp(costs: Mapping[str, desk_cost.DeskCost], root: str) -> float:
+    """Desk cost of one order of USD 3k DV01 on ``root``, yield bp (never printed)."""
+    return costs[root].order_cost_bp(K)
+
+
+def published(
+    signal: str, metric_re: str, study: str | None = None
+) -> dict[str, tuple[float, int]]:
+    """Development and validation value of a decision.json metric matching ``metric_re``.
+
+    With ``study`` the row of that study wins; otherwise (or if it has none) the first row.
+    """
+    path = SIGNALS / signal / "decision.json"
+    if not path.exists():
+        return {}
+    out: dict[str, tuple[float, int]] = {}
+    own: dict[str, tuple[float, int]] = {}
+    for m in json.loads(path.read_text()).get("metrics", []):
+        if m.get("sample") in ADMISSION_WINDOWS and re.fullmatch(metric_re, m.get("metric", "")):
+            value = (float(m["value"]), int(m.get("n_obs") or 0))
+            out.setdefault(m["sample"], value)
+            if study is not None and m.get("study") == study:
+                own.setdefault(m["sample"], value)
+    return out | own
+
+
+def sig_json(path: str) -> Any:
+    """Read a committed JSON file under research/signals."""
+    return json.loads((SIGNALS / path).read_text())
+
+
+def sig_csv(path: str) -> pd.DataFrame:
+    """Read a committed CSV file under research/signals."""
+    return pd.read_csv(SIGNALS / path)
+
+
+# ---------------------------------------------------------------- sources: COMBO-1 panel
+
+
+PANEL_RULES = {
+    # panel rule: (signal, variant, window key, roots, preregistered, selection)
+    "FOMC-1 H1": ("FOMC-1", "FOMC-1/H1/base", "fomc1", ("ZN",), True, "registered H1"),
+    "EOM-1": ("EOM-1", "EOM-1/H1/base (ZN)", "eom1", ("ZN",), True, "registered H1"),
+    "OFI-1b": (
+        "OFI-1",
+        "OFI-1/OFI1b/v01",
+        "ofi1",
+        ("ZF",),
+        True,
+        "round-2 pick chosen on development (validation veto); holdout run 2026-12-02",
+    ),
+    "AUC-1": ("AUC-1", "AUC-1/H1/base", "auc1", ("ZF", "ZN", "ZB", "UB"), True, "registered H1"),
+    "GK-112C": (
+        "GK-112C",
+        "GK-112/C/gemini-basket",
+        "gk112",
+        ("ZF", "ZN", "ZB", "UB"),
+        False,
+        "exploratory follow-up chosen with validation results available (COMBO-1 panel report)",
+    ),
+    "SEAS-1b": (
+        "SEAS-1",
+        "SEAS-1/b/UB-zsize",
+        "seas1",
+        ("UB",),
+        True,
+        "round-2 pick chosen on development (validation veto); holdout run 2026-12-01",
+    ),
+    "SEAS-2c": (
+        "SEAS-2",
+        "SEAS-2/c/UB-1800-0000",
+        "seas2",
+        ("UB",),
+        False,
+        "exploratory, mined from the trial ledger after validation was seen",
+    ),
+}
+
+
+def panel_sleeves(windows: Mapping[str, WindowSet]) -> list[Sleeve]:
+    """The seven COMBO-1 rules, read from the reconciled panel (desk-v1, USD 3k DV01 per order)."""
+    panel = pd.read_parquet(PANEL)
+    out = []
+    for rule, (signal, variant, key, roots, prereg, selection) in PANEL_RULES.items():
+        ws = windows[key]
+        rows = panel.loc[panel["rule"].eq(rule) & panel["desk_net_bp"].notna()].copy()
+        rows["session_date"] = _d(rows["session_date"]).to_numpy()
+        rows = rows.set_index("session_date").sort_index()
+        include_spent = ws.spent_holdout is not None and rows["window"].eq("holdout").any()
+        labels = covered_sessions(SESSIONS, ws, include_spent=include_spent)
+        rows = rows.loc[rows.index.isin(labels.index)]
+        expected = labels.loc[rows.index].replace({HOLDOUT_SPENT: "holdout"})
+        if not rows["window"].eq(expected).all():
+            msg = f"{rule}: panel window labels differ from configs/holdouts.toml"
+            raise ValueError(msg)
+        daily = pd.DataFrame(
+            {
+                "window": labels.loc[rows.index],
+                "gross_bp": rows["gross_bp"].astype(float),
+                "net_bp": rows["desk_net_bp"].astype(float),
+                "n_trades": rows["n_trades"].astype("Int64").fillna(0).astype(np.int64),
+                "active": rows["active"].astype("boolean").fillna(False).astype(bool),
+            }
+        )
+        daily.index.name = "session_date"
+        out.append(
+            Sleeve(
+                name=rule,
+                signal=signal,
+                variant=variant,
+                window_key=key,
+                roots=roots,
+                cost_id="desk-v1",
+                preregistered=prereg,
+                selection=selection,
+                source="data/combo1/daily_pnl.parquet (scripts/build_combo1_panel.py)",
+                daily=daily,
+            )
+        )
+    return out
+
+
+# ---------------------------------------------------------------- sources: committed outputs
+
+
+def _events(
+    rows: pd.DataFrame,
+    entry: str,
+    exit_col: str,
+    net: str,
+    gross: str | None,
+    *,
+    window: str = "window",
+) -> pd.DataFrame:
+    return trades_frame(
+        rows[entry], rows[exit_col], rows[gross] if gross else np.nan, rows[net], rows[window]
+    )
+
+
+def _next_decision(rows: pd.DataFrame, col: str, cap: date) -> pd.Series:
+    """Exit = the next row's decision date.
+
+    The last row has no successor: it exits one median gap later, capped at ``cap`` (the end of
+    the study extract, which holds no later price, so the study's P&L for that hold cannot use
+    one either).
+    """
+    d = _d(rows[col].to_numpy())
+    gap = pd.Series(pd.to_datetime(d)).diff().median()
+    nxt = d.shift(-1)
+    nxt.iloc[-1] = min((pd.Timestamp(d.iloc[-1]) + gap).date(), cap)
+    return nxt.set_axis(rows.index)
+
+
+def committed_sleeves(  # noqa: PLR0915
+    costs: Mapping[str, desk_cost.DeskCost], windows: Mapping[str, WindowSet]
+) -> list[Sleeve]:
+    """Sleeves rebuilt from committed per-trade outputs of each study."""
+    zn = order_bp(costs, "ZN")
+    out: list[Sleeve] = []
+
+    def add(**kw: Any) -> None:
+        out.append(Sleeve(**kw))
+
+    # ANN-1 H1 (desk-v1): long ZN 15:00 before a release to 15:00 on the release day.
+    x = sig_csv("ANN-1/claude/events.csv")
+    x = x.loc[x["h1_status"].eq("traded")]
+    add(name="ANN-1 H1", signal="ANN-1", variant="ANN-1/H1/base", window_key="ann1",
+        roots=("ZN",), cost_id="desk-v1", preregistered=True, selection="registered H1",
+        source="ANN-1/claude/events.csv",
+        trades=_events(x, "entry_session", "release_date", "h1_net_bp", "h1_gross_bp"),
+        published=published("ANN-1", "net_bp_per_event", "claude"),
+        notes=["decision.json gives validation only for Grok's study (162 events); this replay is "
+               "Claude's (163 events), so the validation comparison is across studies"])  # fmt: skip
+
+    # ATT-1 H1 and H2 (desk-v1, both registered).
+    x = sig_csv("ATT-1/claude/trades.csv")
+    for hyp in ("H1", "H2"):
+        y = x.loc[x["hyp"].eq(hyp)]
+        add(name=f"ATT-1 {hyp}", signal="ATT-1", variant=f"ATT-1/{hyp}/base", window_key="att1",
+            roots=("ZN",), cost_id="desk-v1", preregistered=True, selection=f"registered {hyp}",
+            source="ATT-1/claude/trades.csv", trades=_events(y, "entry", "exit", "net_bp", "gross_bp"),
+            published=published("ATT-1", "net_bp_per_trade", "claude") if hyp == "H1" else {})  # fmt: skip
+
+    # AUC-2 H1 (desk-v1): short UB/ZB against ZN from T-5 to the auction.
+    x = sig_csv("AUC-2/claude/events.csv")
+    x = x.loc[x["reason"].eq("kept")]
+    add(name="AUC-2 H1", signal="AUC-2", variant="AUC-2/H1/base", window_key="auc2",
+        roots=("UB", "ZB", "ZN"), cost_id="desk-v1", preregistered=True, selection="registered H1",
+        source="AUC-2/claude/events.csv",
+        trades=_events(x, "entry_session", "exit_session", "net_bp", "gross_bp"),
+        published=published("AUC-2", "net_bp_per_event"))  # fmt: skip
+
+    # Weekly and monthly curve and duration sleeves with a decision-date grid.
+    weekly = {
+        "CARRY-1": ("CARRY-1/claude/weeks.csv", "carry1", ("ZT", "ZN"), "net_bp_per_week"),
+        "TSM-1": ("TSM-1/claude/weeks.csv", "tsm1", ("ZT",), "net_bp_per_week"),
+        "FLY-1": ("FLY-1/claude/weeks.csv", "fly1", ("ZT", "ZF", "ZN"), "net_bp_per_week"),
+        "INTL-1": ("INTL-1/claude/weeks.csv", "intl1", ("ZN",), "net_bp_per_week"),
+        "HLW-1": ("HLW-1/claude/months.csv", "hlw1", ("ZT", "ZN"), "net_bp_per_month"),
+    }
+    for sig, (path, key, roots, metric) in weekly.items():
+        x = sig_csv(path)
+        exit_col = (
+            x["next_decision_date"]
+            if "next_decision_date" in x
+            else _next_decision(x, "decision_date", windows[key].validation[1])
+        )
+        tr = trades_frame(
+            x["decision_date"], exit_col, x["h1_gross_bp"], x["h1_net_bp"], x["window"]
+        )
+        add(name=f"{sig} H1", signal=sig, variant=f"{sig}/H1/base", window_key=key, roots=roots,
+            cost_id="desk-v1", preregistered=True, selection="registered H1", source=path,
+            trades=tr, published=published(sig, metric))  # fmt: skip
+
+    # EMR-1 H1 (desk-v1): ZF from the month's last session E to E+1, against the ES month.
+    x = sig_csv("EMR-1/claude/trades.csv")
+    x = x.loc[x["net_bp"].notna()]
+    add(name="EMR-1 H1", signal="EMR-1", variant="EMR-1/H1/base", window_key="emr1",
+        roots=("ZF",), cost_id="desk-v1", preregistered=False,
+        selection="found after the fact: development and validation were seen (README section 2)",
+        source="EMR-1/claude/trades.csv", trades=_events(x, "e", "e1", "net_bp", "gross_bp"))  # fmt: skip
+
+    # EQS-1 H1 (tick-v1, STIR GE/SR3): monthly book of three-month tranches, booked at month end.
+    x = sig_csv("EQS-1/claude/book.csv")
+    month_end = pd.PeriodIndex(x["month"], freq="M").to_timestamp(how="end").date
+    prev_end = (pd.PeriodIndex(x["month"], freq="M") - 1).to_timestamp(how="end").date
+    tr = trades_frame(prev_end, month_end, x["gross"], x["net"], x["window"])
+    add(name="EQS-1 H1", signal="EQS-1", variant="EQS-1/H1/base", window_key="eqs1",
+        roots=("GE", "SR3"), cost_id="tick-v1 (STIR; desk-v1 does not cover GE/SR3)",
+        preregistered=True, selection="registered H1", source="EQS-1/claude/book.csv",
+        trades=tr, published=published("EQS-1", "net_bp_per_book_month"),
+        notes=["a book-month's P&L is booked at month end; months without exposure are flat"])  # fmt: skip
+
+    # INV-1 H1 (desk-v1): long ZN for five sessions after coupon settlement.
+    x = sig_csv("INV-1/claude/holds.csv")
+    x = x.loc[x["net_bp"].notna()]
+    add(name="INV-1 H1", signal="INV-1", variant="INV-1/H1/base", window_key="inv1",
+        roots=("ZN",), cost_id="desk-v1", preregistered=True, selection="registered H1",
+        source="INV-1/claude/holds.csv", trades=_events(x, "entry", "exit", "net_bp", "gross_bp"),
+        published=published("INV-1", "net_bp_per_hold"))  # fmt: skip
+
+    # MMOM-1 H1 (desk-v1): cross-sectional maturity momentum basket, monthly.
+    x = sig_csv("MMOM-1/claude/months.csv")
+    x = x.loc[x["net_bp"].notna()]
+    add(name="MMOM-1 H1", signal="MMOM-1", variant="MMOM-1/H1/base", window_key="mmom1",
+        roots=("ZT", "ZF", "ZN", "ZB", "UB"), cost_id="desk-v1", preregistered=True,
+        selection="registered H1", source="MMOM-1/claude/months.csv",
+        trades=_events(x, "decision", "exit", "net_bp", "gross_bp"),
+        published=published("MMOM-1", "net_bp_per_month"))  # fmt: skip
+
+    # OPX-1 H1 (desk-v1): ZN on option expiry afternoons.
+    x = sig_csv("OPX-1/claude/days.csv")
+    x = x.loc[x["h1_status"].eq("traded")]
+    add(name="OPX-1 H1", signal="OPX-1", variant="OPX-1/H1/base", window_key="opx1",
+        roots=("ZN",), cost_id="desk-v1", preregistered=True, selection="registered H1",
+        source="OPX-1/claude/days.csv", trades=_events(x, "date", "date", "h1_net_bp", "h1_gross_bp"),
+        published=published("OPX-1", "net_bp_per_trade"))  # fmt: skip
+
+    # PFD-1 H1 (desk-v1): ZN from T+1 for 20 sessions after FOMC.
+    x = sig_csv("PFD-1/claude/events.csv")
+    x = x.loc[x["net_bp"].notna()]
+    add(name="PFD-1 H1", signal="PFD-1", variant="PFD-1/H1/base", window_key="pfd1",
+        roots=("ZN",), cost_id="desk-v1", preregistered=True, selection="registered H1",
+        source="PFD-1/claude/events.csv",
+        trades=_events(x, "session_e", "session_x", "net_bp", "gross_bp"),
+        published=published("PFD-1", "net_bp_per_meeting"))  # fmt: skip
+
+    # ROLL-2 H1 and RREV-1 H2 (spread-v1): listed calendar spreads FND-10..FND-2.
+    x = sig_csv("ROLL-2/claude/rolls.csv")
+    x = x.loc[x["role"].eq("primary")]
+    add(name="ROLL-2 H1", signal="ROLL-2", variant="ROLL-2/H1/base", window_key="roll2",
+        roots=("ZN-spread", "ZB-spread", "UB-spread"), cost_id="spread-v1 (listed calendar spread)",
+        preregistered=True, selection="registered H1", source="ROLL-2/claude/rolls.csv",
+        trades=_events(x, "entry_session", "exit_session", "h1_net_bp", "h1_gross_bp"),
+        published=published("ROLL-2", "h1_net_bp_per_contract_roll"))  # fmt: skip
+    y = x.loc[x["h2_status"].eq("traded")]
+    add(name="RREV-1 H2", signal="RREV-1", variant="RREV-1/H2/base", window_key="roll2",
+        roots=("ZN-spread", "ZB-spread", "UB-spread"), cost_id="spread-v1 (listed calendar spread)",
+        preregistered=True, selection="registered H2 of the ROLL-2 registration",
+        source="ROLL-2/claude/rolls.csv",
+        trades=_events(y, "entry_session", "exit_session", "h2_net_bp", "h2_gross_bp"),
+        published=published("RREV-1", "h2_net_bp_per_traded_roll"))  # fmt: skip
+
+    # SEAS-3 H1 (desk-v1): ZN long Sep-Nov, short Mar-May.
+    x = sig_csv("SEAS-3/claude/holds.csv")
+    add(name="SEAS-3 H1", signal="SEAS-3", variant="SEAS-3/H1/base", window_key="seas3",
+        roots=("ZN",), cost_id="desk-v1", preregistered=True, selection="registered H1",
+        source="SEAS-3/claude/holds.csv",
+        trades=_events(x, "entry_session", "exit_session", "net_bp", "gross_bp"),
+        published=published("SEAS-3", "net_bp_per_active_month"))  # fmt: skip
+
+    # SEP-1 H1 (tick-v1, STIR GE/SR3).
+    x = sig_csv("SEP-1/claude/events.csv")
+    x = x.loc[x["h1_outcome"].eq("traded") & x["exit_used"].notna()]
+    add(name="SEP-1 H1", signal="SEP-1", variant="SEP-1/H1/base", window_key="sep1",
+        roots=("GE", "SR3"), cost_id="tick-v1 (STIR; desk-v1 does not cover GE/SR3)",
+        preregistered=True, selection="registered H1", source="SEP-1/claude/events.csv",
+        trades=_events(x, "entry", "exit_used", "h1_net_bp", "h1_gross_bp"),
+        published=published("SEP-1", "h1_net_bp_per_event"))  # fmt: skip
+
+    # SPK-1 H1 and H2 (desk-v1): ZF from the previous 15:00 mark to 210 minutes after the speech.
+    x = sig_csv("SPK-1/claude/events.csv")
+    x = x.loc[x["status"].eq("trade")]
+    for hyp in ("H1", "H2"):
+        y = x.loc[x["rule"].eq(f"SPK-1/{hyp}/base")]
+        entry = _snap(_d(y["day"].to_numpy()), forward=True)
+        prev = SESSIONS.take(SESSIONS.get_indexer(pd.Index(entry)) - 1)
+        add(name=f"SPK-1 {hyp}", signal="SPK-1", variant=f"SPK-1/{hyp}/base", window_key="spk1",
+            roots=("ZF",), cost_id="desk-v1", preregistered=True, selection=f"registered {hyp}",
+            source="SPK-1/claude/events.csv",
+            trades=trades_frame(prev, y["day"], y["gross_bp"], y["net_bp"], y["window"]),
+            published=published("SPK-1", f"{hyp.lower()}_net_bp_per_event", "claude"))  # fmt: skip
+
+    # STIR-1 H1, H2, H3 (tick-v1, SR1-ZQ spread).
+    x = sig_csv("STIR-1/claude/trades.csv")
+    for hyp, tag in (("H1", "H1_n1"), ("H2", "H2_k1"), ("H3", "H3_x1")):
+        y = x.loc[x["hyp"].eq(tag)]
+        add(name=f"STIR-1 {hyp}", signal="STIR-1", variant=f"STIR-1/{hyp}/base",
+            window_key="stir1", roots=("SR1", "ZQ"),
+            cost_id="tick-v1 (STIR; desk-v1 does not cover SR1/ZQ)", preregistered=True,
+            selection=f"registered {hyp}", source="STIR-1/claude/trades.csv",
+            trades=_events(y, "entry_date", "exit_date", "net_bp", "gross_bp"),
+            published=published("STIR-1", "net_bp_per_trade") if hyp == "H1" else {})  # fmt: skip
+
+    # VOL-1 H1 (desk-v1): ZN for a month after option-implied yield skew extremes.
+    x = sig_csv("VOL-1/claude/trades.csv")
+    x = x.loc[x["pos"].ne(0)]
+    add(name="VOL-1 H1", signal="VOL-1", variant="VOL-1/H1/base", window_key="vol1",
+        roots=("ZN",), cost_id="desk-v1", preregistered=True, selection="registered H1",
+        source="VOL-1/claude/trades.csv", trades=_events(x, "month_end", "exit", "net", "gross"),
+        published=published("VOL-1", "net_bp_per_trade"))  # fmt: skip
+
+    # ZQ-1 H1 (tick-v1 at the corrected half tick, 0.56 bp of rate; ZQ is outside desk-v1).
+    x = sig_csv("ZQ-1/claude/trades_h1.csv")
+    entry = pd.PeriodIndex(x["entry_month"], freq="M").to_timestamp(how="end").date
+    exit_ = pd.PeriodIndex(x["contract_month"], freq="M").to_timestamp(how="end").date
+    tr = trades_frame(entry, exit_, x["gross_bp"], x["gross_bp"] - 0.56, x["window"])
+    add(name="ZQ-1 H1", signal="ZQ-1", variant="ZQ-1/H1/base", window_key="zq1", roots=("ZQ",),
+        cost_id="tick-v1 at half tick (0.56 bp of rate; STIR, outside desk-v1)",
+        preregistered=True, selection="registered H1", source="ZQ-1/claude/trades_h1.csv",
+        trades=tr, published={"development": (-0.75, 97), "validation": (1.29, 48)},
+        notes=["entry at the entry month's last session, exit at the contract month's last session"])  # fmt: skip
+
+    # ONI-1 H1 (desk-v1): ZN 18:30-03:00 after the signal date: booked on the next session.
+    x = sig_csv("ONI-1/grok/daily.csv")
+    x = x.loc[x["rule"].eq("ONI-1/H1/base") & x["status"].eq("trade")]
+    day = _next_session(_d(x["signal_date"]))
+    add(name="ONI-1 H1", signal="ONI-1", variant="ONI-1/H1/base", window_key="oni1",
+        roots=("ZN",), cost_id="desk-v1", preregistered=True, selection="registered H1",
+        source="ONI-1/grok/daily.csv",
+        trades=trades_frame(day, day, x["gross_bp"], x["net_bp"], x["window"]),
+        published=published("ONI-1", "net_bp_per_trade"),
+        notes=["holdout run 2026-12-06 (rejected); its trades are not committed per day, so no holdout_spent column"])  # fmt: skip
+
+    # LIQ-1 H1 (desk-v1): ONI-1's trades sized by the VIX state; booked like ONI-1.
+    x = pd.DataFrame(sig_json("LIQ-1/claude/results.json")["trade_table_H1"])
+    day = _next_session(_d(x["session"]))
+    add(name="LIQ-1 H1", signal="LIQ-1", variant="LIQ-1/H1/vix-ratio", window_key="liq1",
+        roots=("ZN",), cost_id="desk-v1", preregistered=True,
+        selection="registered H1 (a sizing conditioner on ONI-1)",
+        source="LIQ-1/claude/results.json (trade_table_H1)",
+        trades=trades_frame(day, day, np.nan, x["w"] * x["unit_net_bp"], x["window"]),
+        notes=["net = VIX-state weight x ONI-1 unit net; its decision metric is the change against ONI-1"])  # fmt: skip
+
+    # Monthly duration sleeves stored in results.json.
+    monthly = {
+        "COI-1": ("COI-1/claude/results.json", "months", "coi1", ("ZN",), "decision", "h1_gross_bp", "h1_net_bp"),
+        "CYCLE-1": ("CYCLE-1/claude/results.json", "months", "cycle1", ("ZF", "ZN"), "decision", "h1_gross_bp", "h1_net_bp"),
+        "POL-1": ("POL-1/claude/results.json", "h1_months", "pol1", ("ZT", "ZN"), "decision", "gross_bp", "net_bp"),
+        "SUP-1": ("SUP-1/claude/results.json", "h1_months", "sup1", ("ZT", "ZN"), "decision", "gross_bp", "net_bp"),
+        "XMOM-1": ("XMOM-1/claude/results.json", "monthly", "xmom1", ("ZF",), "session_date", None, "H1_net_bp"),
+    }  # fmt: skip
+    for sig, (path, field_, key, roots, dcol, gcol, ncol) in monthly.items():
+        x = pd.DataFrame(sig_json(path)[field_])
+        x = x.loc[x[ncol].notna()]
+        exit_col = (
+            x["next_decision"]
+            if "next_decision" in x
+            else _next_decision(x, dcol, windows[key].validation[1])
+        )
+        tr = trades_frame(x[dcol], exit_col, x[gcol] if gcol else np.nan, x[ncol], x["window"])
+        add(name=f"{sig} H1", signal=sig, variant=f"{sig}/H1/base", window_key=key, roots=roots,
+            cost_id="desk-v1", preregistered=True, selection="registered H1",
+            source=f"{path} ({field_})", trades=tr,
+            published=published(sig, "net_bp_per_month"))  # fmt: skip
+
+    # VVR-1 H1 (desk-v1): monthly book of tranches; month m booked from E(m-1) to E(m).
+    x = pd.DataFrame(sig_json("VVR-1/claude/results.json")["h1_monthly"])
+    month_end = pd.PeriodIndex(x["month"], freq="M").to_timestamp(how="end").date
+    tr = trades_frame(x["opened_at"], month_end, x["gross_bp"], x["net_bp"], x["window"])
+    add(name="VVR-1 H1", signal="VVR-1", variant="VVR-1/H1/base", window_key="vvr1",
+        roots=("ZF",), cost_id="desk-v1", preregistered=True, selection="registered H1",
+        source="VVR-1/claude/results.json (h1_monthly)", trades=tr,
+        published=published("VVR-1", "net_bp_per_month"))  # fmt: skip
+
+    # TAIL-1 H1 (desk-v1): ZN a month, sized by the ES left tail; net = gross - two orders x |w|.
+    x = pd.DataFrame(sig_json("TAIL-1/claude/results.json")["months"])
+    x = x.loc[x["h1_gross_bp"].notna() & x["window"].isin(ADMISSION_WINDOWS)]
+    net = x["h1_gross_bp"] - 2 * zn * x["w"].abs()
+    add(name="TAIL-1 H1", signal="TAIL-1", variant="TAIL-1/H1/base", window_key="tail1",
+        roots=("ZN",), cost_id="desk-v1", preregistered=True, selection="registered H1",
+        source="TAIL-1/claude/results.json (months)",
+        trades=trades_frame(x["decision"], x["next_decision"], x["h1_gross_bp"], net, x["window"]),
+        published=published("TAIL-1", "net_bp_per_month"),
+        notes=["committed months carry gross only; net charges a full round trip each month (upper bound on cost)"])  # fmt: skip
+
+    # REF-1 H1 (desk view of a tick-v1 study): long ZB 15:00 the session before to the pre-TRA 15:00.
+    ref = sig_json("REF-1/codex/results.json")["H1"]
+    rows = [
+        {**e, "window": w}
+        for w in ADMISSION_WINDOWS
+        for e in ref[w]["events"]
+        if e.get("status") == "traded"
+    ]
+    x = pd.DataFrame(rows)
+    add(name="REF-1 H1", signal="REF-1", variant="REF-1/H1/base", window_key="ref1",
+        roots=("ZB",), cost_id="desk-v1 (desk view of a tick-v1 study)", preregistered=True,
+        selection="registered H1", source="REF-1/codex/results.json (H1 events, net_desk_bp)",
+        trades=_events(x, "entry_session", "exit_session", "net_desk_bp", "gross_bp"))  # fmt: skip
+
+    # OPS-1 H1 and R1 (desk-v1): sector future against a hedge future around Fed operations.
+    x = pd.DataFrame(sig_json("OPS-1/claude/results.json")["pairs_table"])
+    x = x.loc[x["gross_bp"].notna()]
+    # Unit size: ``size_w`` belongs to the round-1 vol-sizing secondary, not to H1 or R1 (round 2
+    # reports mean_w = 1.0 for both). Four orders per pair at USD 3k DV01 (two per leg).
+    cost = 2 * (x["f"].map(lambda r: order_bp(costs, r)) + x["g"].map(lambda r: order_bp(costs, r)))
+    x = x.assign(net_bp=x["gross_bp"] - cost, gross_w=x["gross_bp"])
+    r2 = sig_json("OPS-1/claude_r2/results.json")["variants"]
+    for name, sub, sel in (
+        ("OPS-1 H1", x, "registered H1"),
+        (
+            "OPS-1 R1",
+            x.loc[x["f"].eq("UB")],
+            "round-2 pick (Claude = Codex) chosen on development; validation veto",
+        ),
+    ):
+        tag = name.split()[1]
+        pub = {
+            wn: (float(r2[tag][wn]["net_bp_per_pair_desk"]), int(r2[tag][wn]["pairs"]))
+            for wn in ADMISSION_WINDOWS
+        }
+        add(name=name, signal="OPS-1", variant=f"OPS-1/{tag}/base", window_key="ops1",
+            roots=tuple(sorted(set(sub["f"]) | set(sub["g"]))), cost_id="desk-v1",
+            preregistered=True, selection=sel, source="OPS-1/claude/results.json (pairs_table)",
+            trades=_events(sub, "entry_session", "date", "net_bp", "gross_w"), published=pub)  # fmt: skip
+
+    # FOMC-1 H2 (desk view of a tick-v1 study): follow or fade the statement move at the press
+    # conference, same session.
+    x = sig_csv("FOMC-1/claude/events_h2.csv")
+    x = x.loc[x["position"].ne(0)]
+    gross = x["gross_pbps"] / DURATION["ZN"]
+    net = gross - 2 * zn * x["position"].abs()
+    add(name="FOMC-1 H2", signal="FOMC-1 H2", variant="FOMC-1/H2/base", window_key="fomc1",
+        roots=("ZN",), cost_id="desk-v1 (desk view of a tick-v1 study)", preregistered=True,
+        selection="registered H2", source="FOMC-1/claude/events_h2.csv",
+        trades=trades_frame(x["date"], x["date"], gross, net, x["window"]))  # fmt: skip
+
+    # FOMC-1 merged ZT-trend refinement (desk view): H1 only when the 20-day ZT sum is positive.
+    rows = []
+    for w in ADMISSION_WINDOWS:
+        for e in sig_json("FOMC-1/codex/results.json")["round2_refinement"]["events"][w]:
+            if e["side"]:
+                rows.append({**e, "window": w})
+    x = pd.DataFrame(rows)
+    gross = (x["net_pbps"] + x["cost_pbps"]) / DURATION["ZN"]
+    h = sig_csv("FOMC-1/holdout_fomc1_events.csv")
+    h = h.loc[h["zt_trend_up"].astype(bool)]
+    hgross = h["gross_pbps"] / DURATION["ZN"]
+    tr = pd.concat(
+        [
+            trades_frame(x["entry_date"], x["exit_date"], gross, gross - 2 * zn, x["window"]),
+            trades_frame(h["entry_day"], h["exit_day"], hgross, hgross - 2 * zn, "holdout"),
+        ],
+        ignore_index=True,
+    )
+    add(name="FOMC-1 H1-ZT", signal="FOMC-1", variant="FOMC-1/H1/zt-trend-merged",
+        window_key="fomc1", roots=("ZN",), cost_id="desk-v1 (desk view of a tick-v1 study)",
+        preregistered=True,
+        selection="merged round-2 refinement fixed in HOLDOUT.md before the holdout (reported, never deciding)",
+        source="FOMC-1/codex/results.json (round2_refinement); FOMC-1/holdout_fomc1_events.csv",
+        trades=tr)  # fmt: skip
+
+    # SEAS-1 H1 (ZN) and SEAS-1c (TN): daily desk net written by SEAS-1/figures_seas1.py.
+    x = sig_csv("SEAS-1/seas1_days.csv")
+    for col, name, roots, prereg, sel in (
+        ("H1_ZN_sign", "SEAS-1 H1", ("ZN",), True, "registered H1"),
+        ("SEAS-1c_TN_1455", "SEAS-1c", ("TN",), False,
+         "exploratory, chosen from 8,598 rules after the SEAS-1 holdout run (HOLDOUTS.md 4a)"),
+    ):  # fmt: skip
+        y = x.loc[x[col].notna() & x[col].ne(0)]
+        add(name=name, signal="SEAS-1", variant=f"SEAS-1/{col}", window_key="seas1", roots=roots,
+            cost_id="desk-v1", preregistered=prereg, selection=sel,
+            source="SEAS-1/seas1_days.csv (daily desk net per rule)",
+            trades=trades_frame(y["date"], y["date"], np.nan, y[col], y["window"]),
+            start=date(2010, 6, 9))  # fmt: skip
+    return out
+
+
+# ---------------------------------------------------------------- sources: re-run study code
+
+
+def eom1_zf_sleeve(costs: Mapping[str, desk_cost.DeskCost]) -> Sleeve:
+    """EOM-1 merged refinement (ZF, last three sessions), re-run on the EOM-1 extract."""
+    study = runpy.run_path(str(SIGNALS / "EOM-1/claude/study.py"))
+    days = study["trading_days"]()
+    months = study["month_table"](days)
+    px = study["Prices"]("ZF")
+    rows = study["month_rows"](days, months, px, study["tick_table"](), 3, "15:00")
+    rows = rows.loc[rows["gross_pbps"].notna()]
+    entry = [days[days.index(e) - 3] for e in rows["month_end"]]
+    gross = rows["gross_pbps"] / DURATION["ZF"]
+    zf = order_bp(costs, "ZF")
+    h = sig_csv("EOM-1/holdout_eom1_months_ZF.csv")
+    h = h.loc[h["gross_pbps"].notna()]
+    hgross = h["gross_pbps"] / DURATION["ZF"]
+    tr = pd.concat(
+        [
+            trades_frame(entry, rows["month_end"], gross, gross - 2 * zf, rows["window"]),
+            trades_frame(h["entry_day"], h["month_end"], hgross, hgross - 2 * zf, "holdout"),
+        ],
+        ignore_index=True,
+    )
+    ref = sig_json("EOM-1/codex/results.json")["round2_refinement"]
+    tick_pub = {
+        w: (float(ref[w]["mean_net_bp"]), int(ref[w]["n_months"])) for w in ADMISSION_WINDOWS
+    }
+    tick_net = rows["net_pbps"] / DURATION["ZF"]
+    seen = {
+        w: (float(tick_net[rows["window"].eq(w)].mean()), int(rows["window"].eq(w).sum()))
+        for w in ADMISSION_WINDOWS
+    }
+    return Sleeve(
+        name="EOM-1 ZF", signal="EOM-1", variant="EOM-1/merged/ZF-3d", window_key="eom1",
+        roots=("ZF",), cost_id="desk-v1 (desk view of a tick-v1 study)", preregistered=True,
+        selection="merged round-2 refinement (reported, never deciding)",
+        source="re-run EOM-1/claude/study.py month_rows on the eom1 extract; EOM-1/holdout_eom1_months_ZF.csv",
+        trades=tr, reconciled={"tick-v1 replay vs codex round2_refinement": {"replay": seen, "published": tick_pub}},
+    )  # fmt: skip
+
+
+def auc1b_sleeve(costs: Mapping[str, desk_cost.DeskCost]) -> Sleeve:
+    """AUC-1b (UB, 5/10/20/30-year auctions) re-run on the AUC-1 extract (to 2024-07-31)."""
+    from ustalpha.studies import auc1  # noqa: PLC0415  (needs USTALPHA_DATA_DIR)
+
+    spec = runpy.run_path(str(SIGNALS / "AUC-1/holdout_auc1b.py"))
+    a = auc1.auctions()
+    a["auction_date"] = _d(a["auction_date"]).to_numpy()
+    fomc = auc1.fomc()
+    stmt = set(_d(fomc.loc[fomc["kind"].isin(["statement", "unscheduled_statement"]), "date"]))
+    mins = set(_d(fomc.loc[fomc["kind"].eq("minutes"), "date"]))
+    cond = pd.read_parquet(auc1.study_dir() / "dataset_condition.parquet")
+    degraded = set(_d(cond.loc[cond["condition"].ne("available"), "date"]))
+    q = pd.read_csv(auc1.study_dir() / "quality.csv")
+    qual: set[date] = set()
+    for r in q.itertuples(index=False):
+        if r.action == "exclude" and r.root in ("*", "UB"):
+            qual |= set(pd.date_range(r.date_from, r.date_to).date)
+    ev = a.loc[
+        a["kind"].eq("nominal")
+        & a["tenor_years"].isin([5, 10, 20, 30])
+        & a["close_et"].eq("13:00")
+        & a["auction_date"].between(date(2010, 6, 7), date(2024, 7, 31))
+        & (pd.to_numeric(a["offering_amt"], errors="coerce") >= 1e9)
+        & ~a["auction_date"].isin(stmt | degraded | qual)
+    ].drop_duplicates("auction_date")
+    ticks = pd.read_parquet(auc1.study_dir() / "instruments.parquet")
+    ticks = ticks.loc[
+        ticks["root"].eq("UB"),
+        ["instrument_id", "raw_symbol", "min_price_increment", "first_seen", "last_seen"],
+    ]
+    ticks = ticks.assign(
+        first_seen=_d(ticks["first_seen"]).to_numpy(), last_seen=_d(ticks["last_seen"]).to_numpy()
+    )
+    win = pd.DataFrame({"key": range(len(ev))})
+    close = pd.to_datetime(ev["close_utc"].to_numpy(), utc=True)
+    win["start"] = close - pd.Timedelta(minutes=185)
+    win["end"] = close + pd.Timedelta(minutes=61)
+    bars = auc1.bars_1s_windows("UB", win)
+    bars["ts"] = pd.to_datetime(bars["ts"], utc=True)
+    bars["session_date"] = _d(bars["session_date"]).to_numpy()
+    bars_1m = auc1.bars_1m("ZN")
+    last_hm = (
+        pd.to_datetime(bars_1m["ts"], utc=True).dt.tz_convert("America/New_York").dt.strftime("%H:%M")
+        .groupby(_d(bars_1m["session_date"]).to_numpy()).max()
+    )  # fmt: skip
+    rows = []
+    for d in ev["auction_date"]:
+        if d not in last_hm.index or last_hm.loc[d] < "14:00":
+            continue
+        b = bars.loc[bars["session_date"].eq(d)].sort_values("ts")
+        p = spec["day_pnl"](b, d, ticks)
+        if p is not None:
+            rows.append({"auction_date": d, "minutes_day": d in mins, **p})
+    x = pd.DataFrame(rows)
+    x["window"] = np.where(x["auction_date"] <= date(2018, 12, 31), DEVELOPMENT, VALIDATION)
+    ub = order_bp(costs, "UB")
+    net = x["gross_bp"] - 4 * ub
+    tick_net = x["gross_bp"] - x["cost_bp"]
+    seen = {
+        w: (float(tick_net[x["window"].eq(w)].mean()), int(x["window"].eq(w).sum()))
+        for w in ADMISSION_WINDOWS
+    }
+    h = sig_csv("AUC-1/holdout_auc1b_events.csv")
+    tr = pd.concat(
+        [
+            trades_frame(x["auction_date"], x["auction_date"], x["gross_bp"], net, x["window"]),
+            trades_frame(
+                h["auction_date"],
+                h["auction_date"],
+                h["gross_bp"],
+                h["gross_bp"] - 4 * ub,
+                "holdout",
+            ),
+        ],
+        ignore_index=True,
+    )
+    return Sleeve(
+        name="AUC-1b", signal="AUC-1b", variant="AUC-1/b/gemini-UB", window_key="auc1",
+        roots=("UB",), cost_id="desk-v1 (desk view of a tick-v1 study)", preregistered=True,
+        selection="round-2 pick chosen on development (validation veto); holdout run 2026-11-30, rejected",
+        source="re-run of AUC-1/holdout_auc1b.py day_pnl on the auc1 extract (dev/val); AUC-1/holdout_auc1b_events.csv",
+        trades=tr,
+        reconciled={"tick-v1 replay vs Gemini round 2 (AUC-1b.md)": {"replay": seen, "published": {"development": (0.382, 290), "validation": (0.347, None)}}},
+        notes=["AUC-1b.md: Claude's independent replay gave dev +0.346 / val +0.369 (5-year term convention differs)"],
+    )  # fmt: skip
+
+
+# ---------------------------------------------------------------- skipped variants
+
+
+# Decision holdouts already run (research/signals/HOLDOUTS.md, each FINAL.md and decision.json,
+# read 2026-12-07). ``failed``: the rule's holdout, or the holdout of a rule on the same trades or
+# events, was run and its gate failed (net <= 0, verdict rejected): the sleeve is excluded.
+# ``passed``/``watch``/``read`` are reported only and never used in admission. ``watch`` (net > 0,
+# t below the validation gate) is not a failure of the reject gate.
+HOLDOUT_EVIDENCE: Final[Mapping[str, HoldoutEvidence]] = {
+    "AUC-1b": HoldoutEvidence(
+        status="failed", nw_t=-1.25, verdict="rejected", source="HOLDOUTS.md #1; AUC-1/FINAL.md",
+        note="net -0.281 bp per auction, 109 auctions, 2024-08..2026-11"),
+    "AUC-1": HoldoutEvidence(
+        status="failed", nw_t=-1.25, verdict="rejected (family holdout)",
+        source="HOLDOUTS.md #1; AUC-1/decision.json; COMBO-1/panel_report.md ('AUC-1b owns the released holdout')",
+        note="the [auc1] holdout was released to AUC-1b, AUC-1's round-2 design on the same auctions "
+             "(daily correlation 0.65 here), and failed; AUC-1's own H1 was never run on it. Judgement: "
+             "treated as spent and failed (sensitivity reported)"),
+    "SEAS-1b": HoldoutEvidence(
+        status="failed", nw_t=-1.76, verdict="rejected", source="HOLDOUTS.md #4; SEAS-1/FINAL.md"),
+    "SEAS-1 H1": HoldoutEvidence(
+        status="failed", nw_t=-1.76, verdict="rejected (family holdout)", source="HOLDOUTS.md #4; SEAS-1/FINAL.md",
+        note="the [seas1] holdout was used by SEAS-1b, SEAS-1's follow-up design, and failed; H1 was "
+             "rejected before the holdout and never run on it"),
+    "SEAS-1c": HoldoutEvidence(
+        status="read", nw_t=1.38, verdict="not a candidate", source="HOLDOUTS.md #4a",
+        note="exploratory re-read of the SEAS-1 holdout window, not an independent holdout"),
+    "SEAS-2c": HoldoutEvidence(
+        status="failed", nw_t=-1.08, verdict="rejected", source="HOLDOUTS.md #6; SEAS-2/FINAL.md"),
+    "ONI-1 H1": HoldoutEvidence(
+        status="failed", nw_t=-0.22, verdict="rejected", source="HOLDOUTS.md #7; ONI-1/HOLDOUT.md",
+        note="net -0.033 bp per trade, 172 trades, 2023-01..2026-11"),
+    "LIQ-1 H1": HoldoutEvidence(
+        status="failed", nw_t=-0.22, verdict="rejected (same trades as ONI-1)",
+        source="HOLDOUTS.md #7; LIQ-1/decision.json",
+        note="LIQ-1 H1 trades ONI-1's overnight trades filtered by the VIX ratio (daily correlation "
+             "0.95 here); ONI-1's holdout run, which contains them, failed"),
+    "OFI-1b": HoldoutEvidence(
+        status="watch", nw_t=0.84, verdict="watch", source="HOLDOUTS.md #5; OFI-1/FINAL.md",
+        note="net +0.031 bp a day; gate: net > 0 with t < 1.5 gives watch"),
+    "EOM-1": HoldoutEvidence(
+        status="watch", nw_t=0.88, verdict="watch", source="HOLDOUTS.md #2; EOM-1/FINAL.md",
+        note="net +0.94 bp of yield per month; gate: validated at t >= 1.0"),
+    "EOM-1 ZF": HoldoutEvidence(
+        status="read", nw_t=1.22, verdict="refinement, reported never deciding", source="EOM-1/FINAL.md",
+        note="+1.41 bp of yield per month on the EOM-1 holdout; would pass EOM-1's gate t >= 1.0"),
+    "FOMC-1 H1": HoldoutEvidence(
+        status="passed", nw_t=1.22, verdict="validated (thin; gate t >= 1.0)",
+        source="HOLDOUTS.md #3; FOMC-1/FINAL.md", note="31 meetings 2023-01..2026-10"),
+    "FOMC-1 H1-ZT": HoldoutEvidence(
+        status="read", nw_t=1.13, verdict="refinement, reported never deciding", source="FOMC-1/FINAL.md",
+        note="13 of 31 meetings traded; per scheduled meeting t 1.29"),
+}  # fmt: skip
+
+# Cost IDs that are the desk's own cost (the desk-only book keeps these).
+DESK_COST_PREFIX: Final = "desk-v1"
+
+SKIPPED = (
+    Skip(name="GK-112 H1", signal="GK-112", variant="GK-112/H1/base",
+         reason="no committed per-trade H1 net at the desk cost; re-run not done",
+         published="development -5.43 net per trade (t -3.86): cannot pass 'dev mean > 0'"),
+    Skip(name="OFI-1 H1", signal="OFI-1", variant="OFI-1/H1/base",
+         reason="no committed per-day H1 output; re-run not done",
+         published="H1 continuation rejected by all four studies (FINAL): development net < 0"),
+    Skip(name="CRV-1 H1", signal="CRV-1", variant="CRV-1/H1/base",
+         reason="only aggregate family cells committed; re-run of the intraday family not done",
+         published="daily net -0.071 dev (t -2.58) / -0.054 val: fails 'dev mean > 0'"),
+    Skip(name="XA-1 H1", signal="XA-1", variant="XA-1/H1/base",
+         reason="only aggregate family cells committed; re-run not done",
+         published="daily net -0.218 dev (t -5.87): fails 'dev mean > 0'"),
+    Skip(name="SEAS-2 H1", signal="SEAS-2", variant="SEAS-2/H1/hour-book",
+         reason="only hour-bucket aggregates committed; re-run not done",
+         published="daily net -0.012 dev (t -0.23): fails 'dev mean > 0'"),
+    Skip(name="REB-1 H1", signal="REB-1", variant="REB-1/H1/base",
+         reason="positions committed without the ZN 15:00 returns; re-run not done",
+         published="+0.067 dev (t 0.63) / -0.055 val per day: fails 'dev NW t >= 1' and 'val mean > 0'"),
+    Skip(name="PRE-1 H1", signal="PRE-1", variant="PRE-1/H1/base",
+         reason="no committed per-event output; re-run not done",
+         published="+0.0237 dev / -0.0175 val per event: fails 'val mean > 0'"),
+    Skip(name="AUC-1 round-2 picks (Codex, Claude, Grok)", signal="AUC-1", variant="AUC-1/R2/*",
+         reason="not chosen: AUC-1b (Gemini's design) was the one frozen pick (AUC-1b.md)",
+         published="see AUC-1b.md table"),
+    Skip(name="ATT-1 round-2 picks", signal="ATT-1", variant="ATT-1/R2/*",
+         reason="both picks fail validation (registry); round2.json holds aggregates only",
+         published="registry: both round-2 picks fail validation"),
+    Skip(name="REB-1 round-2 picks", signal="REB-1", variant="REB-1/R2/*",
+         reason="both picks fail (registry); aggregates only",
+         published="registry: both round-2 picks fail"),
+    Skip(name="XA-1 round-2 picks", signal="XA-1", variant="XA-1/R2/*",
+         reason="all four lose in validation (registry); aggregates only",
+         published="registry: all four round-2 picks lose in validation"),
+    Skip(name="SEAS-2 ZN 18:00-19:00 lead", signal="SEAS-2", variant="SEAS-2/R2/zn-1800",
+         reason="a lead for a forward test only; chosen after validation t 3.8 was seen (registry)",
+         published="development t 1.4-1.5"),
+    Skip(name="EOM-1 single-proposal refinements (ZF 5d, ZB 3d)", signal="EOM-1", variant="EOM-1/R2/*",
+         reason="superseded by the merged ZF 3-day refinement (FINAL), which is in the ledger",
+         published="FINAL: ZF 5d +3.77 t 5.0; ZB 3d +2.24 t 4.0 (price bps, development)"),
+    Skip(name="INTRA-1", signal="INTRA-1", variant="INTRA-1/forecast",
+         reason="round 1 running; no frozen rule or results yet", published="none"),
+    Skip(name="COMBO-1", signal="COMBO-1", variant="COMBO-1/*",
+         reason="a combination of other sleeves, not a sleeve", published="panel_report.md"),
+)  # fmt: skip
+
+
+# ---------------------------------------------------------------- mechanisms
+
+
+MECHANISM_OVERRIDES = {
+    "ONI-1": "Dealers absorb end-of-day imbalance and unload it when liquidity returns at the reopen.",
+    "EMR-1": (
+        "Balanced funds rebalance against the month's equity move at month end and the bond leg "
+        "reverts the next session (Harvey, Mazzoleni and Melone)."
+    ),
+    "GK-112C": "At 08:30 releases the first-minute move is information that the market keeps and extends.",
+}
+
+
+def mechanism_line(signal: str) -> str | None:
+    """First sentence of the README's ``mechanism:`` field, or an override; None when absent."""
+    base = signal.split(maxsplit=1)[0]
+    if signal in MECHANISM_OVERRIDES or base in MECHANISM_OVERRIDES:
+        return MECHANISM_OVERRIDES.get(signal, MECHANISM_OVERRIDES.get(base))
+    folder = {"GK-112C": "GK-112", "AUC-1b": "AUC-1", "RREV-1": "ROLL-2", "FOMC-1 H2": "FOMC-1"}
+    path = SIGNALS / folder.get(signal, base) / "README.md"
+    if not path.exists():
+        return None
+    lines = path.read_text().splitlines()
+    for i, line in enumerate(lines):
+        if line.startswith("mechanism:"):
+            text = [line.removeprefix("mechanism:").strip()]
+            for nxt in lines[i + 1 :]:
+                if not nxt.startswith(" " * 6) or not nxt.strip():
+                    break
+                text.append(nxt.strip())
+            joined = " ".join(text)
+            joined = re.sub(r"^H1:\s*", "", joined)
+            first = re.split(r"(?<=[.;])\s", joined, maxsplit=1)[0]
+            return first.rstrip(";") + ("" if first.endswith(".") else ".")
+    return None
+
+
+# ---------------------------------------------------------------- assembly
+
+
+def build_daily(sleeve: Sleeve, ws: WindowSet) -> pd.DataFrame:
+    """Daily frame of a sleeve: from its panel rows or from its trades (guarded)."""
+    if sleeve.daily is not None:
+        return sleeve.daily
+    if sleeve.trades is None:
+        msg = f"{sleeve.name} has neither trades nor a daily frame"
+        raise ValueError(msg)
+    spent = sleeve.trades["study_window"].eq("holdout").any()
+    if spent and ws.spent_holdout is None:
+        msg = f"{sleeve.name}: holdout trades given but [{ws.key}] holdout has not been run"
+        raise ValueError(msg)
+    trades = keep_windows(sleeve.trades, holdout=bool(spent))
+    # Flat rows (no position) carry no trade: keep them out of activity.
+    trades = trades.loc[~(trades["net_bp"].eq(0) & trades["gross_bp"].fillna(0).eq(0))]
+    sleeve.notes.extend(
+        [f"{sleeve.trades.attrs.get('snapped', 0)} trade dates moved onto the CME session calendar"]
+        if sleeve.trades.attrs.get("snapped")
+        else []
+    )
+    # Studies window by decision or event date; a validation hold may exit after the window's
+    # last day (inside the study extract, before any holdout). Extend validation to that exit;
+    # the forbidden-window guard in sleeve_daily still applies to every session.
+    val_exit = trades.loc[trades["study_window"].eq(VALIDATION), "exit_day"].max()
+    if isinstance(val_exit, date) and val_exit > ws.validation[1]:
+        ws = replace(ws, validation=(ws.validation[0], val_exit))
+        sleeve.notes.append(f"validation coverage extended to the last validation exit {val_exit}")
+    start = sleeve.start or min(trades["entry_day"].min(), ws.development[1])
+    start = max(start, ws.development[0])
+    # A study window label must agree with the ledger's calendar window of the booking session,
+    # except for holds that straddle the development/validation boundary.
+    return sleeve_daily(trades, SESSIONS, ws, start=start, include_spent=bool(spent))
+
+
+def reconcile(sleeve: Sleeve) -> None:
+    """Per-trade mean net by study window against the published decision metric."""
+    if sleeve.trades is None:
+        return
+    t = sleeve.trades
+    seen = {}
+    for w in ADMISSION_WINDOWS:
+        v = t.loc[t["study_window"].eq(w), "net_bp"]
+        seen[w] = (float(v.mean()) if len(v) else math.nan, len(v))
+    entry: dict[str, Any] = {"replay_per_trade": seen}
+    if sleeve.published:
+        entry["published"] = sleeve.published
+        entry["max_abs_diff"] = max(
+            abs(seen[w][0] - sleeve.published[w][0]) for w in sleeve.published if w in seen
+        )
+    sleeve.reconciled["per-trade net vs decision.json"] = entry
+
+
+def stats_dict(s: SleeveStats) -> dict[str, Any]:
+    """JSON-safe statistics, rounded."""
+    out: dict[str, Any] = {}
+    for key in SleeveStats.__slots__:
+        value = getattr(s, key)
+        out[key] = (
+            round(value, 6)
+            if isinstance(value, float) and math.isfinite(value)
+            else (None if isinstance(value, float) else value)
+        )
+    return out
+
+
+def _round(x: Any, nd: int = 4) -> Any:
+    if isinstance(x, float):
+        return round(x, nd) if math.isfinite(x) else None
+    if isinstance(x, dict):
+        return {str(k): _round(v, nd) for k, v in x.items()}
+    if isinstance(x, (list, tuple)):
+        return [_round(v, nd) for v in x]
+    return x
+
+
+def book_dict(book: Book) -> dict[str, Any]:
+    """Aggregates of a book (no daily series)."""
+    return {
+        "sleeves": list(book.sleeves),
+        "weights": _round(book.weights.weights.to_dict(), 4),
+        "risk_share": _round(book.weights.risk_share.to_dict(), 4),
+        "cap_feasible": book.weights.cap_feasible,
+        "cap_binding": book.weights.cap_binding,
+        "ledoit_wolf_shrinkage": _round(book.shrinkage, 4),
+        "sessions_shared_by_all_sleeves": book.shared_sessions,
+        "stats": {w: _round(stats_dict_book(s), 4) for w, s in book.stats.items()},
+    }
+
+
+USD_PER_BP_PER_UNIT: Final = 3000.0  # USD 3k DV01: one yield bp on one unit is USD 3,000
+
+
+def usd_target(book: Book, usd_per_day: float) -> dict[str, Any]:
+    """Arithmetic only: units of USD 3k DV01 whose mean daily P&L equals ``usd_per_day``."""
+    out: dict[str, Any] = {}
+    for window, st in book.stats.items():
+        per_unit = st.mean_bp * USD_PER_BP_PER_UNIT
+        units = usd_per_day / per_unit if per_unit > 0 else math.nan
+        out[window] = _round(
+            {
+                "mean_bp_per_session_per_unit": st.mean_bp,
+                "usd_per_session_per_unit": per_unit,
+                "units": units,
+                "dv01_usd": units * USD_PER_BP_PER_UNIT,
+                "daily_sd_usd_at_that_size": st.sd_bp * USD_PER_BP_PER_UNIT * units,
+            },
+            4,
+        )
+    return out
+
+
+def _holdout_dict(h: HoldoutEvidence | None) -> dict[str, Any] | None:
+    if h is None:
+        return None
+    return {
+        "status": h.status,
+        "nw_t": h.nw_t,
+        "verdict": h.verdict,
+        "source": h.source,
+        "note": h.note,
+    }
+
+
+def stats_dict_book(s: Any) -> dict[str, Any]:
+    """Fields of a BookStats."""
+    return {k: getattr(s, k) for k in s.__slots__}
+
+
+def main() -> None:  # noqa: PLR0912, PLR0915  (one build script; steps follow the docstring)
+    """Build sleeves, statistics, admission and the version-1 book; write outputs."""
+    logging.basicConfig(level=logging.INFO, format="%(message)s")
+    if not os.environ.get("USTALPHA_DATA_DIR"):
+        msg = "set USTALPHA_DATA_DIR to the local data tree"
+        raise SystemExit(msg)
+    costs = desk_cost.load()
+    config = tomllib.loads((CONFIG_DIR / "holdouts.toml").read_text())
+    keys = {
+        "fomc1", "eom1", "ofi1", "auc1", "gk112", "seas1", "seas2", "ann1", "att1", "auc2",
+        "carry1", "tsm1", "fly1", "intl1", "hlw1", "emr1", "eqs1", "inv1", "mmom1", "opx1", "pfd1",
+        "roll2", "seas3", "sep1", "spk1", "stir1", "vol1", "zq1", "oni1", "liq1", "coi1", "cycle1",
+        "pol1", "sup1", "xmom1", "vvr1", "tail1", "ref1", "ops1",
+    }  # fmt: skip
+    windows = {k: window_set(k, config[k], holdout_run=k in RUN_HOLDOUTS) for k in keys}
+
+    sleeves = panel_sleeves(windows) + committed_sleeves(costs, windows)
+    for builder in (eom1_zf_sleeve, auc1b_sleeve):
+        sleeves.append(builder(costs))
+
+    daily: dict[str, pd.DataFrame] = {}
+    for s in sleeves:
+        reconcile(s)
+        daily[s.name] = build_daily(s, windows[s.window_key])
+        LOG.info("%-14s %5d sessions", s.name, len(daily[s.name]))
+
+    long = pd.concat(
+        [d.reset_index().assign(sleeve=name) for name, d in daily.items()], ignore_index=True
+    )
+    net = long.loc[long["window"].isin(ADMISSION_WINDOWS)].pivot_table(
+        index="session_date", columns="sleeve", values="net_bp", aggfunc="first", dropna=False
+    )
+    active = long.loc[long["window"].isin(ADMISSION_WINDOWS)].pivot_table(
+        index="session_date", columns="sleeve", values="active", aggfunc="first", dropna=False
+    )
+    corr = correlations(net, min_obs=250)
+    both_active = {}
+    for a in net.columns:
+        for b in net.columns:
+            if a < b:
+                m = active[a].fillna(False).astype(bool) & active[b].fillna(False).astype(bool)
+                if m.sum() >= 30:
+                    both_active[a, b] = float(net.loc[m, [a, b]].corr().iloc[0, 1])
+
+    stats: dict[str, dict[str, SleeveStats]] = {}
+    candidates = []
+    for s in sleeves:
+        d = daily[s.name]
+        stats[s.name] = {
+            w: sleeve_stats(d.loc[d["window"].eq(w)])
+            for w in (DEVELOPMENT, VALIDATION, HOLDOUT_SPENT)
+            if d["window"].eq(w).any()
+        }
+        pooled = d.loc[d["window"].isin(ADMISSION_WINDOWS), "net_bp"]
+        mech = mechanism_line(s.signal if s.name != "GK-112C" else "GK-112C")
+        candidates.append(
+            Candidate(
+                name=s.name,
+                development=stats[s.name][DEVELOPMENT],
+                validation=stats[s.name][VALIDATION],
+                pooled_year_share=year_share(pooled)[0],
+                mechanism=mech is not None,
+                preregistered=s.preregistered,
+                holdout=HOLDOUT_EVIDENCE.get(s.name),
+            )
+        )
+        s.reconciled["mechanism"] = mech
+    unknown = set(HOLDOUT_EVIDENCE) - {s.name for s in sleeves}
+    if unknown:
+        msg = f"holdout evidence for sleeves not built: {sorted(unknown)}"
+        raise ValueError(msg)
+    admissions = admit(candidates, corr)
+    admitted = [a.name for a in admissions if a.admitted]
+    LOG.info("admitted: %s", admitted)
+    # Sensitivity: the first ledger (no holdout check) and AUC-1 treated as unspent.
+    no_holdout = [
+        a.name for a in admit([replace(c, holdout=None) for c in candidates], corr) if a.admitted
+    ]
+    auc1_open = [
+        a.name
+        for a in admit(
+            [replace(c, holdout=None) if c.name == "AUC-1" else c for c in candidates], corr
+        )
+        if a.admitted
+    ]
+    cost_of = {s.name: s.cost_id for s in sleeves}
+    desk_only = [n for n in admitted if cost_of[n].startswith(DESK_COST_PREFIX)]
+
+    # Version-1 book on the admitted sleeves.
+    book_windows = calendar_windows(BOOK_FIRST, BOOK_SPLIT, BOOK_LAST)
+    sd = pd.Series({n: float(net[n].dropna().std(ddof=1)) for n in admitted})
+    book_out: dict[str, Any] = {"admitted": admitted}
+    if admitted:
+        wide = net.loc[:, admitted]
+        book = build_book(wide, sd, book_windows)
+        loo = leave_one_out(wide, sd, book_windows) if len(admitted) > 1 else {}
+        roots = {s.name: s.roots for s in sleeves}
+        overlap = shared_contract_sessions(active.loc[:, admitted], roots)
+        book_out |= {
+            "windows": {k: [str(a), str(b)] for k, (a, b) in book_windows.items()},
+            "book": book_dict(book),
+            "leave_one_out": {k: book_dict(v) for k, v in loo.items()},
+            "netting": {
+                "method": "daily level only: minute positions are not in the committed outputs, so no netting is applied and each sleeve pays its own cost (conservative where sleeves overlap)",
+                "same_root_jointly_active_sessions": {f"{a} | {b}": n for (a, b), n in overlap.items()},
+            },
+            "admitted_correlation": _round(corr.loc[admitted, admitted].to_dict(), 4),
+            "admitted_correlation_both_active": {
+                f"{a} | {b}": _round(v, 4) for (a, b), v in both_active.items() if a in admitted and b in admitted
+            },
+        }  # fmt: skip
+        book_out["cost_id_per_sleeve"] = {n: cost_of[n] for n in admitted}
+        book_out["usd_5k_per_day"] = usd_target(book, 5000.0)
+        if desk_only and desk_only != admitted:
+            desk_book = build_book(net.loc[:, desk_only], sd.loc[desk_only], book_windows)
+            book_out["desk_v1_only"] = book_dict(desk_book) | {
+                "excluded": [n for n in admitted if n not in desk_only],
+                "usd_5k_per_day": usd_target(desk_book, 5000.0),
+            }
+        elif desk_only:
+            book_out["desk_v1_only"] = {"same_as_book": True}
+        pd.DataFrame({"book_net_bp": book.pnl}).to_parquet(
+            _staged(OUT_LOCAL / "book_daily.parquet")
+        )
+    book_out["admission_sensitivity"] = {
+        "without_holdout_check": no_holdout,
+        "auc1_treated_as_unspent": auc1_open,
+    }
+    if auc1_open != admitted and len(auc1_open) > 1:
+        sd_open = pd.Series({n: float(net[n].dropna().std(ddof=1)) for n in auc1_open})
+        open_book = build_book(net.loc[:, auc1_open], sd_open, book_windows)
+        book_out["admission_sensitivity"]["auc1_treated_as_unspent_book"] = {
+            w: _round(stats_dict_book(st), 4) for w, st in open_book.stats.items()
+        }
+
+    # Local outputs.
+    OUT_LOCAL.mkdir(parents=True, exist_ok=True)
+    _write_parquet(long, OUT_LOCAL / "daily_streams.parquet")
+    _write_parquet(corr.reset_index(), OUT_LOCAL / "correlation.parquet")
+
+    # Public aggregates.
+    rows = []
+    by_name = {a.name: a for a in admissions}
+    for s in sleeves:
+        a = by_name[s.name]
+        rows.append(
+            {
+                "sleeve": s.name,
+                "signal": s.signal,
+                "variant": s.variant,
+                "window_key": s.window_key,
+                "roots": list(s.roots),
+                "cost_id": s.cost_id,
+                "preregistered": s.preregistered,
+                "selection": s.selection,
+                "source": s.source,
+                "mechanism": s.reconciled.get("mechanism"),
+                "stats": {w: stats_dict(v) for w, v in stats[s.name].items()},
+                "pooled_year_share": _round(year_share(daily[s.name].loc[daily[s.name]["window"].isin(ADMISSION_WINDOWS), "net_bp"])[0], 4),
+                "admission": {
+                    "order": a.order,
+                    "admitted": a.admitted,
+                    "failed": list(a.failed),
+                    "max_corr_with_admitted": _round(a.max_corr_with_admitted, 4),
+                    "corr_partner": a.corr_partner,
+                    "notes": list(a.notes),
+                },
+                "holdout_run": _holdout_dict(HOLDOUT_EVIDENCE.get(s.name)),
+                "max_abs_corr_any_sleeve": _round(float(corr.loc[s.name].drop(s.name).abs().max()), 4),
+                "reconciliation": _round({k: v for k, v in s.reconciled.items() if k != "mechanism"}, 4),
+                "notes": s.notes,
+            }
+        )  # fmt: skip
+    result = {
+        "built": str(date.today()),
+        "design": "research/BOOK_2026-12-07.md sections 2-3",
+        "units": "yield bp per session per USD 3k DV01 unit (baskets: USD 3k DV01 per leg), net of the decision cost at USD 3k DV01 per order; booked on the exit session; flat sessions count",
+        "windows_used": "development and validation of configs/holdouts.toml; holdout_spent only for holdouts already run, never in admission",
+        "admission_rule": "not excluded by a decision holdout already run and failed (its own, or one on the same trades or events; HOLDOUTS.md); mechanism; pre-registered rule; net mean > 0 in development AND validation; development NW t >= 1.0; mean without the 5 best days > 0 in both; no calendar year > 40% of the pooled development+validation net; correlation (all shared sessions, >= 250) with every admitted sleeve < 0.3; evaluated in order of development NW t",
+        "counts": {"built": len(sleeves), "skipped": len(SKIPPED), "admitted": len(admitted)},
+        "sleeves": rows,
+        "skipped": [{"name": k.name, "signal": k.signal, "variant": k.variant, "reason": k.reason, "published": k.published} for k in SKIPPED],
+        "correlation_all_shared": _round(corr.to_dict(), 3),
+        "book_v1": book_out,
+    }  # fmt: skip
+    OUT_PUBLIC.mkdir(parents=True, exist_ok=True)
+    (OUT_PUBLIC / "ledger.json").write_text(json.dumps(result, indent=1, allow_nan=False) + "\n")
+    (OUT_PUBLIC / "ledger.md").write_text(render_markdown(result))
+    LOG.info("wrote %s and %s", OUT_PUBLIC / "ledger.json", OUT_LOCAL)
+
+
+def _staged(path: Path) -> Path:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    return path
+
+
+def _write_parquet(frame: pd.DataFrame, path: Path) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with TemporaryDirectory(dir=path.parent) as directory:
+        staged = Path(directory) / path.name
+        frame.to_parquet(staged, index=False)
+        staged.replace(path)
+
+
+# ---------------------------------------------------------------- markdown
+
+
+def _f(x: Any, nd: int = 3, sign: bool = True) -> str:
+    if x is None or (isinstance(x, float) and not math.isfinite(x)):
+        return "—"
+    if isinstance(x, float):
+        return f"{x:+.{nd}f}" if sign else f"{x:.{nd}f}"
+    return str(x)
+
+
+def _hold_cell(h: Mapping[str, Any] | None) -> str:
+    return f"{h['status']} {_f(h['nw_t'], 2)}" if h else "—"
+
+
+def _render_desk_only(w: Any, book: Mapping[str, Any]) -> None:
+    """The book of admitted desk-v1 sleeves only (information)."""
+    d = book.get("desk_v1_only")
+    if not d:
+        return
+    w("### Desk-v1 sleeves only (information)")
+    w("")
+    if d.get("same_as_book"):
+        w("Every admitted sleeve is costed at desk-v1; the desk-only book is the book above.")
+        w("")
+        return
+    w(f"Leaves out {', '.join(d['excluded'])} (cost not desk-v1). Same construction.")
+    w("")
+    w("| | sessions | mean bp/session/unit | sd | Sharpe | NW t | worst day bp |")
+    w("|---|---:|---:|---:|---:|---:|---:|")
+    for name, s in d["stats"].items():
+        w(f"| {name} | {s['sessions']} | {_f(s['mean_bp'], 4)} | {_f(s['sd_bp'], 3, False)} | "
+          f"{_f(s['sharpe'], 2)} | {_f(s['nw_t'], 2)} | {_f(s['worst_day_bp'], 2)} |")  # fmt: skip
+    w("")
+    w("Weights: " + ", ".join(f"{n} {_f(v, 3, False)}" for n, v in d["weights"].items()) + ".")
+    w("")
+
+
+def _render_usd_target(w: Any, book: Mapping[str, Any]) -> None:
+    """Arithmetic: units of USD 3k DV01 for a mean of USD 5k a day."""
+    w("## What it takes to reach USD 5k a day")
+    w("")
+    w("Arithmetic only, from the book's mean net bp per session per unit: one unit is USD 3k DV01 "
+      "of total allocation (weights sum to one; a basket sleeve's share carries USD 3k DV01 on each "
+      "of its legs), so one bp on one unit is USD 3,000. Units = 5,000 / (mean bp x 3,000); DV01 = "
+      "units x USD 3,000. No claim is made about capacity, market impact or cost at that size: every "
+      "cost here is the decision cost at USD 3k DV01 per order, and these are the windows the "
+      "sleeves were chosen on.")  # fmt: skip
+    w("")
+    w(
+        "| book | window | mean bp/session/unit | USD/session/unit | units for USD 5k | DV01 (USD) | daily sd at that size (USD) |"
+    )
+    w("|---|---|---:|---:|---:|---:|---:|")
+    rows = [("book v1", book.get("usd_5k_per_day", {}))]
+    desk = book.get("desk_v1_only") or {}
+    if desk.get("usd_5k_per_day"):
+        rows.append(("desk-v1 only", desk["usd_5k_per_day"]))
+    for label, target in rows:
+        for window, t in target.items():
+            w(f"| {label} | {window} | {_f(t['mean_bp_per_session_per_unit'], 4)} | "
+              f"{t['usd_per_session_per_unit']:,.0f} | {t['units']:,.1f} | {t['dv01_usd']:,.0f} | "
+              f"{t['daily_sd_usd_at_that_size']:,.0f} |")  # fmt: skip
+    w("")
+
+
+def render_markdown(r: Mapping[str, Any]) -> str:  # noqa: PLR0912, PLR0915
+    """The committed ledger table and the book summary (aggregates only)."""
+    out: list[str] = []
+    w = out.append
+    book = r["book_v1"]
+    w("# BOOK sleeve ledger, version 1")
+    w("")
+    w(f"Built {r['built']} by `scripts/build_book_ledger.py` from the design in `{r['design']}`. "
+      "Every number is an aggregate of daily net P&L in yield bp per session per USD 3k DV01 unit "
+      "(baskets: USD 3k DV01 on every leg), net of the sleeve's decision cost at USD 3k DV01 per "
+      "order, booked on the exit session; flat sessions count. Only the development and validation "
+      "windows of `configs/holdouts.toml` are used; a holdout already run appears as "
+      "`holdout_spent` and its stream never enters admission; only the published verdict of a "
+      "decision holdout already run counts, and only to exclude (a failed holdout, its own or one "
+      "on the same trades). No daily series is committed.")  # fmt: skip
+    w("")
+    w("**These windows were used to choose and judge every sleeve, so the book's Sharpe on them is "
+      "optimistic.** The book's evidence is its own pre-registered holdout and forward ledger "
+      "(BOOK section 2), not this table.")  # fmt: skip
+    w("")
+    c = r["counts"]
+    w(f"Sleeves built: {c['built']}. Variants skipped: {c['skipped']} (listed at the end). "
+      f"Admitted: {c['admitted']}.")  # fmt: skip
+    w("")
+    w("## Admission rule")
+    w("")
+    w(r["admission_rule"] + ".")
+    w("")
+    w("## Version-1 book")
+    w("")
+    if book.get("book"):
+        b = book["book"]
+        win = book["windows"]
+        w(f"Sleeves: {', '.join(b['sleeves'])}. Book windows by calendar: development "
+          f"{win['development'][0]}..{win['development'][1]}, validation {win['validation'][0]}.."
+          f"{win['validation'][1]}; a sleeve outside its own development/validation coverage is "
+          "flat in the book.")  # fmt: skip
+        w("")
+        w("| | sessions | mean bp/session/unit | sd | Sharpe | NW t | worst day bp |")
+        w("|---|---:|---:|---:|---:|---:|---:|")
+        for name, s in b["stats"].items():
+            w(f"| {name} | {s['sessions']} | {_f(s['mean_bp'], 4)} | {_f(s['sd_bp'], 3, False)} | "
+              f"{_f(s['sharpe'], 2)} | {_f(s['nw_t'], 2)} | {_f(s['worst_day_bp'], 2)} |")  # fmt: skip
+        w("")
+        w("| sleeve | weight | risk share | cost ID | holdout already run (reported only) |")
+        w("|---|---:|---:|---|---|")
+        for n in b["sleeves"]:
+            h = next(x["holdout_run"] for x in r["sleeves"] if x["sleeve"] == n)
+            hold = f"{h['status']}, t {_f(h['nw_t'], 2)} ({h['verdict']})" if h else "not run"
+            w(f"| {n} | {_f(b['weights'][n], 3, False)} | {_f(b['risk_share'][n], 3, False)} | "
+              f"{book['cost_id_per_sleeve'][n]} | {hold} |")  # fmt: skip
+        w("")
+        cap = "binding" if b["cap_binding"] else ("not binding" if b["cap_feasible"] else
+              f"infeasible with {len(b['sleeves'])} sleeves (needs at least 5); equal risk kept")  # fmt: skip
+        w(f"Ledoit-Wolf shrinkage {_f(b['ledoit_wolf_shrinkage'], 3, False)} on "
+          f"{b['sessions_shared_by_all_sleeves']} sessions covered by every sleeve; 20% risk cap "
+          f"{cap}. Weights sum to one (P&L per USD 3k DV01 unit of total allocation); scaling to a "
+          "target daily sd leaves Sharpe unchanged.")  # fmt: skip
+        w("")
+        w("Netting: " + book["netting"]["method"] + ". Sessions on which two admitted sleeves "
+          "trading a common root are both active: "
+          + (", ".join(f"{k} {v}" for k, v in book["netting"]["same_root_jointly_active_sessions"].items()) or "none")
+          + ".")  # fmt: skip
+        w("")
+        if book["leave_one_out"]:
+            w("Leave one out:")
+            w("")
+            w("| left out | dev Sharpe | dev mean | val Sharpe | val mean | val worst day |")
+            w("|---|---:|---:|---:|---:|---:|")
+            for n, lb in book["leave_one_out"].items():
+                d, v = lb["stats"]["development"], lb["stats"]["validation"]
+                w(f"| {n} | {_f(d['sharpe'], 2)} | {_f(d['mean_bp'], 4)} | {_f(v['sharpe'], 2)} | "
+                  f"{_f(v['mean_bp'], 4)} | {_f(v['worst_day_bp'], 2)} |")  # fmt: skip
+            w("")
+        pairs = book["admitted_correlation"]
+        names = b["sleeves"]
+        if len(names) > 1:
+            w("Correlation of admitted sleeves (all shared sessions):")
+            w("")
+            w("| | " + " | ".join(names) + " |")
+            w("|---|" + "---:|" * len(names))
+            for a in names:
+                w(f"| {a} | " + " | ".join(_f(pairs[b2][a], 3) for b2 in names) + " |")
+            w("")
+        _render_desk_only(w, book)
+        _render_usd_target(w, book)
+    else:
+        w("No sleeve passed admission; no book was built.")
+        w("")
+    sens = book.get("admission_sensitivity", {})
+    if sens:
+        w("## Admission sensitivity (information only)")
+        w("")
+        w(
+            f"- Without the holdout check (the first ledger): {', '.join(sens['without_holdout_check']) or 'none'}."
+        )
+        w(f"- With AUC-1 treated as unspent (its own H1 was never run on its holdout; AUC-1b, its "
+          f"round-2 design on the same auctions, was, and failed): "
+          f"{', '.join(sens['auc1_treated_as_unspent']) or 'none'}.")  # fmt: skip
+        ob = sens.get("auc1_treated_as_unspent_book")
+        if ob:
+            w("  That book: " + "; ".join(
+                f"{k} Sharpe {_f(v['sharpe'], 2)}, mean {_f(v['mean_bp'], 4)} bp, worst day {_f(v['worst_day_bp'], 2)}"
+                for k, v in ob.items()) + ".")  # fmt: skip
+        w("")
+    w("## Every sleeve")
+    w("")
+    w("Dev and val: sessions / active sessions, mean net bp per session, sqrt(252) Sharpe, NW t, "
+      "mean without the 5 best days. `year` is the largest share of pooled dev+val net from one "
+      "calendar year. `corr` is the largest correlation with a sleeve admitted before it. `holdout` "
+      "is a decision holdout already run: `failed` excludes the sleeve (check "
+      f"'{HOLDOUT_CHECK}'); `passed`, `watch` and `read` are reported only. Rows are in admission "
+      "order (development NW t, highest first).")  # fmt: skip
+    w("")
+    w(
+        "| # | sleeve | variant | cost | dev sess/act | dev mean | dev SR | dev t | dev ex5 | val sess/act | val mean | val SR | val t | val ex5 | year | corr | holdout | result | failing checks |"
+    )
+    w("|---:|---|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|---|---|")
+    for s in sorted(r["sleeves"], key=lambda x: x["admission"]["order"]):
+        d, v, a = s["stats"]["development"], s["stats"]["validation"], s["admission"]
+        cost = s["cost_id"].split(" ")[0]
+        w(f"| {a['order']} | {s['sleeve']} | `{s['variant']}` | {cost} | {d['sessions']}/{d['active']} | "
+          f"{_f(d['mean_bp'], 4)} | {_f(d['sharpe'], 2)} | {_f(d['nw_t'], 2)} | {_f(d['mean_ex_best5_bp'], 4)} | "
+          f"{v['sessions']}/{v['active']} | {_f(v['mean_bp'], 4)} | {_f(v['sharpe'], 2)} | {_f(v['nw_t'], 2)} | "
+          f"{_f(v['mean_ex_best5_bp'], 4)} | {_f(s['pooled_year_share'], 2, False)} | "
+          f"{_f(a['max_corr_with_admitted'], 2)} | {_hold_cell(s['holdout_run'])} | "
+          f"{'**admitted**' if a['admitted'] else 'not admitted'} | "
+          f"{'; '.join(a['failed']) or '—'} |")  # fmt: skip
+    w("")
+    w("## Mechanism, selection and source of each sleeve")
+    w("")
+    w("| sleeve | mechanism (first sentence of the README or FINAL) | selection | source |")
+    w("|---|---|---|---|")
+    for s in sorted(r["sleeves"], key=lambda x: x["admission"]["order"]):
+        mech = s["mechanism"] or "**no written mechanism**"
+        w(f"| {s['sleeve']} | {mech} | {s['selection']} | `{s['source']}` |")
+    w("")
+    spent = [s for s in r["sleeves"] if "holdout_spent" in s["stats"]]
+    if spent:
+        w("## Spent holdouts (reported, never used in admission)")
+        w("")
+        w("| sleeve | sessions/active | mean | Sharpe | NW t |")
+        w("|---|---:|---:|---:|---:|")
+        for s in spent:
+            h = s["stats"]["holdout_spent"]
+            w(f"| {s['sleeve']} | {h['sessions']}/{h['active']} | {_f(h['mean_bp'], 4)} | "
+              f"{_f(h['sharpe'], 2)} | {_f(h['nw_t'], 2)} |")  # fmt: skip
+        w("")
+    held = [s for s in r["sleeves"] if s["holdout_run"]]
+    if held:
+        w(
+            "## Decision holdouts already run (published results; `failed` excludes, the rest reported only)"
+        )
+        w("")
+        w("| sleeve | status | NW t (net) | verdict | source | note |")
+        w("|---|---|---:|---|---|---|")
+        for s in held:
+            h = s["holdout_run"]
+            w(
+                f"| {s['sleeve']} | {h['status']} | {_f(h['nw_t'], 2)} | {h['verdict']} | {h['source']} | {h['note']} |"
+            )
+        w("")
+    w("## Reconciliation and notes")
+    w("")
+    for s in r["sleeves"]:
+        rec = s["reconciliation"]
+        bits = []
+        for label, val in rec.items():
+            bits.append(f"{label}: {json.dumps(val)}")
+        bits += s["notes"]
+        if bits:
+            w(f"- **{s['sleeve']}**: " + "; ".join(bits))
+    w("")
+    w("## Skipped variants")
+    w("")
+    w("| variant | signal | reason | published result |")
+    w("|---|---|---|---|")
+    for k in r["skipped"]:
+        w(f"| {k['name']} (`{k['variant']}`) | {k['signal']} | {k['reason']} | {k['published']} |")
+    w("")
+    return "\n".join(out)
+
+
+if __name__ == "__main__":
+    main()

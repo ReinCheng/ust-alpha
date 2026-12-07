@@ -1,0 +1,7184 @@
+{
+ "built": "2026-12-07",
+ "design": "research/BOOK_2026-12-07.md sections 2-3",
+ "units": "yield bp per session per USD 3k DV01 unit (baskets: USD 3k DV01 per leg), net of the decision cost at USD 3k DV01 per order; booked on the exit session; flat sessions count",
+ "windows_used": "development and validation of configs/holdouts.toml; holdout_spent only for holdouts already run, never in admission",
+ "admission_rule": "not excluded by a decision holdout already run and failed (its own, or one on the same trades or events; HOLDOUTS.md); mechanism; pre-registered rule; net mean > 0 in development AND validation; development NW t >= 1.0; mean without the 5 best days > 0 in both; no calendar year > 40% of the pooled development+validation net; correlation (all shared sessions, >= 250) with every admitted sleeve < 0.3; evaluated in order of development NW t",
+ "counts": {
+  "built": 51,
+  "skipped": 15,
+  "admitted": 2
+ },
+ "sleeves": [
+  {
+   "sleeve": "FOMC-1 H1",
+   "signal": "FOMC-1",
+   "variant": "FOMC-1/H1/base",
+   "window_key": "fomc1",
+   "roots": [
+    "ZN"
+   ],
+   "cost_id": "desk-v1",
+   "preregistered": true,
+   "selection": "registered H1",
+   "source": "data/combo1/daily_pnl.parquet (scripts/build_combo1_panel.py)",
+   "mechanism": "almost all of the decline in long Treasury yields since 1989 happened in the three trading days around FOMC announcements {T-1, T, T+1}.",
+   "stats": {
+    "development": {
+     "sessions": 2212,
+     "active": 276,
+     "trades": 69,
+     "mean_bp": 0.054394,
+     "sd_bp": 1.928034,
+     "sharpe": 0.447851,
+     "nw_t": 1.330877,
+     "mean_ex_best5_bp": 0.003709,
+     "year_share": 0.975345,
+     "top_year": 2011
+    },
+    "validation": {
+     "sessions": 1034,
+     "active": 124,
+     "trades": 31,
+     "mean_bp": 0.058047,
+     "sd_bp": 1.721955,
+     "sharpe": 0.535125,
+     "nw_t": 1.088219,
+     "mean_ex_best5_bp": -0.022176,
+     "year_share": 0.913048,
+     "top_year": 2019
+    },
+    "holdout_spent": {
+     "sessions": 991,
+     "active": 125,
+     "trades": 31,
+     "mean_bp": 0.111663,
+     "sd_bp": 2.343655,
+     "sharpe": 0.756337,
+     "nw_t": 1.51091,
+     "mean_ex_best5_bp": -0.012575,
+     "year_share": 0.712386,
+     "top_year": 2023
+    }
+   },
+   "pooled_year_share": 0.6507,
+   "admission": {
+    "order": 21,
+    "admitted": false,
+    "failed": [
+     "val mean ex best 5 > 0",
+     "no year > 40% of net"
+    ],
+    "max_corr_with_admitted": 0.0509,
+    "corr_partner": "EOM-1 ZF",
+    "notes": []
+   },
+   "holdout_run": {
+    "status": "passed",
+    "nw_t": 1.22,
+    "verdict": "validated (thin; gate t >= 1.0)",
+    "source": "HOLDOUTS.md #3; FOMC-1/FINAL.md",
+    "note": "31 meetings 2023-01..2026-10"
+   },
+   "max_abs_corr_any_sleeve": 0.7378,
+   "reconciliation": {},
+   "notes": []
+  },
+  {
+   "sleeve": "EOM-1",
+   "signal": "EOM-1",
+   "variant": "EOM-1/H1/base (ZN)",
+   "window_key": "eom1",
+   "roots": [
+    "ZN"
+   ],
+   "cost_id": "desk-v1",
+   "preregistered": true,
+   "selection": "registered H1",
+   "source": "data/combo1/daily_pnl.parquet (scripts/build_combo1_panel.py)",
+   "mechanism": "Bond index providers extend index duration at each month end (new issues enter, aged bonds roll out).",
+   "stats": {
+    "development": {
+     "sessions": 2212,
+     "active": 421,
+     "trades": 103,
+     "mean_bp": 0.13634,
+     "sd_bp": 1.727101,
+     "sharpe": 1.253161,
+     "nw_t": 3.793603,
+     "mean_ex_best5_bp": 0.100197,
+     "year_share": 0.234606,
+     "top_year": 2010
+    },
+    "validation": {
+     "sessions": 900,
+     "active": 168,
+     "trades": 41,
+     "mean_bp": 0.122208,
+     "sd_bp": 1.949861,
+     "sharpe": 0.994938,
+     "nw_t": 1.899109,
+     "mean_ex_best5_bp": 0.020782,
+     "year_share": 0.363104,
+     "top_year": 2020
+    },
+    "holdout_spent": {
+     "sessions": 1121,
+     "active": 210,
+     "trades": 52,
+     "mean_bp": 0.053224,
+     "sd_bp": 1.732709,
+     "sharpe": 0.487624,
+     "nw_t": 1.03143,
+     "mean_ex_best5_bp": -0.018748,
+     "year_share": 0.533742,
+     "top_year": 2025
+    }
+   },
+   "pooled_year_share": 0.1719,
+   "admission": {
+    "order": 4,
+    "admitted": false,
+    "failed": [
+     "corr with admitted < 0.3"
+    ],
+    "max_corr_with_admitted": 0.9712,
+    "corr_partner": "EOM-1 ZF",
+    "notes": []
+   },
+   "holdout_run": {
+    "status": "watch",
+    "nw_t": 0.88,
+    "verdict": "watch",
+    "source": "HOLDOUTS.md #2; EOM-1/FINAL.md",
+    "note": "net +0.94 bp of yield per month; gate: validated at t >= 1.0"
+   },
+   "max_abs_corr_any_sleeve": 0.9712,
+   "reconciliation": {},
+   "notes": []
+  },
+  {
+   "sleeve": "OFI-1b",
+   "signal": "OFI-1",
+   "variant": "OFI-1/OFI1b/v01",
+   "window_key": "ofi1",
+   "roots": [
+    "ZF"
+   ],
+   "cost_id": "desk-v1",
+   "preregistered": true,
+   "selection": "round-2 pick chosen on development (validation veto); holdout run 2026-12-02",
+   "source": "data/combo1/daily_pnl.parquet (scripts/build_combo1_panel.py)",
+   "mechanism": "Institutions split large orders over minutes, so signed flow is persistent and its price pressure continues (continuation).",
+   "stats": {
+    "development": {
+     "sessions": 2142,
+     "active": 841,
+     "trades": 1438,
+     "mean_bp": 0.055552,
+     "sd_bp": 0.628117,
+     "sharpe": 1.403964,
+     "nw_t": 4.014127,
+     "mean_ex_best5_bp": 0.043633,
+     "year_share": 0.343342,
+     "top_year": 2011
+    },
+    "validation": {
+     "sessions": 1001,
+     "active": 353,
+     "trades": 588,
+     "mean_bp": 0.012774,
+     "sd_bp": 0.723209,
+     "sharpe": 0.280383,
+     "nw_t": 0.543768,
+     "mean_ex_best5_bp": -0.011944,
+     "year_share": 1.067862,
+     "top_year": 2019
+    },
+    "holdout_spent": {
+     "sessions": 643,
+     "active": 224,
+     "trades": 349,
+     "mean_bp": 0.030912,
+     "sd_bp": 0.88114,
+     "sharpe": 0.556913,
+     "nw_t": 0.842554,
+     "mean_ex_best5_bp": -0.008527,
+     "year_share": 0.950957,
+     "top_year": 2024
+    }
+   },
+   "pooled_year_share": 0.31,
+   "admission": {
+    "order": 3,
+    "admitted": false,
+    "failed": [
+     "val mean ex best 5 > 0"
+    ],
+    "max_corr_with_admitted": -0.0054,
+    "corr_partner": "OPS-1 R1",
+    "notes": []
+   },
+   "holdout_run": {
+    "status": "watch",
+    "nw_t": 0.84,
+    "verdict": "watch",
+    "source": "HOLDOUTS.md #5; OFI-1/FINAL.md",
+    "note": "net +0.031 bp a day; gate: net > 0 with t < 1.5 gives watch"
+   },
+   "max_abs_corr_any_sleeve": 0.0699,
+   "reconciliation": {},
+   "notes": []
+  },
+  {
+   "sleeve": "AUC-1",
+   "signal": "AUC-1",
+   "variant": "AUC-1/H1/base",
+   "window_key": "auc1",
+   "roots": [
+    "ZF",
+    "ZN",
+    "ZB",
+    "UB"
+   ],
+   "cost_id": "desk-v1",
+   "preregistered": true,
+   "selection": "registered H1",
+   "source": "data/combo1/daily_pnl.parquet (scripts/build_combo1_panel.py)",
+   "mechanism": "Auctions add a large, fully anticipated supply of duration.",
+   "stats": {
+    "development": {
+     "sessions": 2208,
+     "active": 386,
+     "trades": 386,
+     "mean_bp": 0.05993,
+     "sd_bp": 1.213128,
+     "sharpe": 0.784223,
+     "nw_t": 2.400893,
+     "mean_ex_best5_bp": 0.036087,
+     "year_share": 0.286945,
+     "top_year": 2010
+    },
+    "validation": {
+     "sessions": 1440,
+     "active": 317,
+     "trades": 317,
+     "mean_bp": 0.045576,
+     "sd_bp": 1.428876,
+     "sharpe": 0.506342,
+     "nw_t": 1.287819,
+     "mean_ex_best5_bp": 0.012817,
+     "year_share": 0.594701,
+     "top_year": 2019
+    }
+   },
+   "pooled_year_share": 0.1972,
+   "admission": {
+    "order": 12,
+    "admitted": false,
+    "failed": [
+     "holdout spent and failed"
+    ],
+    "max_corr_with_admitted": 0.004,
+    "corr_partner": "OPS-1 R1",
+    "notes": []
+   },
+   "holdout_run": {
+    "status": "failed",
+    "nw_t": -1.25,
+    "verdict": "rejected (family holdout)",
+    "source": "HOLDOUTS.md #1; AUC-1/decision.json; COMBO-1/panel_report.md ('AUC-1b owns the released holdout')",
+    "note": "the [auc1] holdout was released to AUC-1b, AUC-1's round-2 design on the same auctions (daily correlation 0.65 here), and failed; AUC-1's own H1 was never run on it. Judgement: treated as spent and failed (sensitivity reported)"
+   },
+   "max_abs_corr_any_sleeve": 0.6505,
+   "reconciliation": {},
+   "notes": []
+  },
+  {
+   "sleeve": "GK-112C",
+   "signal": "GK-112C",
+   "variant": "GK-112/C/gemini-basket",
+   "window_key": "gk112",
+   "roots": [
+    "ZF",
+    "ZN",
+    "ZB",
+    "UB"
+   ],
+   "cost_id": "desk-v1",
+   "preregistered": false,
+   "selection": "exploratory follow-up chosen with validation results available (COMBO-1 panel report)",
+   "source": "data/combo1/daily_pnl.parquet (scripts/build_combo1_panel.py)",
+   "mechanism": "At 08:30 releases the first-minute move is information that the market keeps and extends.",
+   "stats": {
+    "development": {
+     "sessions": 2435,
+     "active": 128,
+     "trades": 128,
+     "mean_bp": 0.076595,
+     "sd_bp": 1.688827,
+     "sharpe": 0.719976,
+     "nw_t": 2.233284,
+     "mean_ex_best5_bp": 0.037456,
+     "year_share": 0.224105,
+     "top_year": 2011
+    },
+    "validation": {
+     "sessions": 1034,
+     "active": 63,
+     "trades": 63,
+     "mean_bp": 0.046112,
+     "sd_bp": 3.082988,
+     "sharpe": 0.237433,
+     "nw_t": 0.483789,
+     "mean_ex_best5_bp": -0.072701,
+     "year_share": 2.493509,
+     "top_year": 2022
+    }
+   },
+   "pooled_year_share": 0.5077,
+   "admission": {
+    "order": 14,
+    "admitted": false,
+    "failed": [
+     "pre-registered rule",
+     "val mean ex best 5 > 0",
+     "no year > 40% of net"
+    ],
+    "max_corr_with_admitted": 0.0039,
+    "corr_partner": "OPS-1 R1",
+    "notes": []
+   },
+   "holdout_run": null,
+   "max_abs_corr_any_sleeve": 0.0739,
+   "reconciliation": {},
+   "notes": []
+  },
+  {
+   "sleeve": "SEAS-1b",
+   "signal": "SEAS-1",
+   "variant": "SEAS-1/b/UB-zsize",
+   "window_key": "seas1",
+   "roots": [
+    "UB"
+   ],
+   "cost_id": "desk-v1",
+   "preregistered": true,
+   "selection": "round-2 pick chosen on development (validation veto); holdout run 2026-12-01",
+   "source": "data/combo1/daily_pnl.parquet (scripts/build_combo1_panel.py)",
+   "mechanism": "Hedgers who are short gamma (option market makers, leveraged-ETF rebalancers, portfolio insurers) must trade with the day's move, much of it into the close.",
+   "stats": {
+    "development": {
+     "sessions": 2101,
+     "active": 2082,
+     "trades": 2082,
+     "mean_bp": 0.068746,
+     "sd_bp": 0.90289,
+     "sharpe": 1.208692,
+     "nw_t": 3.37454,
+     "mean_ex_best5_bp": 0.053331,
+     "year_share": 0.517905,
+     "top_year": 2011
+    },
+    "validation": {
+     "sessions": 1001,
+     "active": 994,
+     "trades": 994,
+     "mean_bp": 0.048437,
+     "sd_bp": 1.357983,
+     "sharpe": 0.566221,
+     "nw_t": 1.150371,
+     "mean_ex_best5_bp": -0.011933,
+     "year_share": 0.634763,
+     "top_year": 2022
+    },
+    "holdout_spent": {
+     "sessions": 971,
+     "active": 958,
+     "trades": 958,
+     "mean_bp": -0.033906,
+     "sd_bp": 0.593513,
+     "sharpe": -0.906875,
+     "nw_t": -1.622922,
+     "mean_ex_best5_bp": -0.05072,
+     "year_share": null,
+     "top_year": null
+    }
+   },
+   "pooled_year_share": 0.3877,
+   "admission": {
+    "order": 9,
+    "admitted": false,
+    "failed": [
+     "holdout spent and failed",
+     "val mean ex best 5 > 0"
+    ],
+    "max_corr_with_admitted": 0.0252,
+    "corr_partner": "EOM-1 ZF",
+    "notes": []
+   },
+   "holdout_run": {
+    "status": "failed",
+    "nw_t": -1.76,
+    "verdict": "rejected",
+    "source": "HOLDOUTS.md #4; SEAS-1/FINAL.md",
+    "note": ""
+   },
+   "max_abs_corr_any_sleeve": 0.4868,
+   "reconciliation": {},
+   "notes": []
+  },
+  {
+   "sleeve": "SEAS-2c",
+   "signal": "SEAS-2",
+   "variant": "SEAS-2/c/UB-1800-0000",
+   "window_key": "seas2",
+   "roots": [
+    "UB"
+   ],
+   "cost_id": "desk-v1",
+   "preregistered": false,
+   "selection": "exploratory, mined from the trial ledger after validation was seen",
+   "source": "data/combo1/daily_pnl.parquet (scripts/build_combo1_panel.py)",
+   "mechanism": "Predictable flows at fixed clocks (Asian and European real-money hedging, the US open, fixings, the 15:00 settlement and the 16:00 cash close) and dealers who lay off inventory at the next liquid hour can leave a small, repeatable drift in some hours.",
+   "stats": {
+    "development": {
+     "sessions": 1926,
+     "active": 1237,
+     "trades": 1237,
+     "mean_bp": 0.087765,
+     "sd_bp": 1.047995,
+     "sharpe": 1.329425,
+     "nw_t": 3.504049,
+     "mean_ex_best5_bp": 0.064751,
+     "year_share": 0.495542,
+     "top_year": 2016
+    },
+    "validation": {
+     "sessions": 991,
+     "active": 981,
+     "trades": 981,
+     "mean_bp": 0.118501,
+     "sd_bp": 2.098637,
+     "sharpe": 0.896364,
+     "nw_t": 1.700966,
+     "mean_ex_best5_bp": 0.050302,
+     "year_share": 1.167652,
+     "top_year": 2020
+    },
+    "holdout_spent": {
+     "sessions": 964,
+     "active": 957,
+     "trades": 957,
+     "mean_bp": -0.050274,
+     "sd_bp": 1.557072,
+     "sharpe": -0.512548,
+     "nw_t": -1.075966,
+     "mean_ex_best5_bp": -0.07952,
+     "year_share": null,
+     "top_year": null
+    }
+   },
+   "pooled_year_share": 0.4787,
+   "admission": {
+    "order": 7,
+    "admitted": false,
+    "failed": [
+     "holdout spent and failed",
+     "pre-registered rule",
+     "no year > 40% of net"
+    ],
+    "max_corr_with_admitted": 0.0214,
+    "corr_partner": "EOM-1 ZF",
+    "notes": []
+   },
+   "holdout_run": {
+    "status": "failed",
+    "nw_t": -1.08,
+    "verdict": "rejected",
+    "source": "HOLDOUTS.md #6; SEAS-2/FINAL.md",
+    "note": ""
+   },
+   "max_abs_corr_any_sleeve": 0.0829,
+   "reconciliation": {},
+   "notes": []
+  },
+  {
+   "sleeve": "ANN-1 H1",
+   "signal": "ANN-1",
+   "variant": "ANN-1/H1/base",
+   "window_key": "ann1",
+   "roots": [
+    "ZN"
+   ],
+   "cost_id": "desk-v1",
+   "preregistered": true,
+   "selection": "registered H1",
+   "source": "ANN-1/claude/events.csv",
+   "mechanism": "Investors demand a premium for bearing the risk of scheduled macro news.",
+   "stats": {
+    "development": {
+     "sessions": 2207,
+     "active": 477,
+     "trades": 265,
+     "mean_bp": 0.053039,
+     "sd_bp": 1.899171,
+     "sharpe": 0.443338,
+     "nw_t": 1.339885,
+     "mean_ex_best5_bp": 0.020044,
+     "year_share": 0.566164,
+     "top_year": 2011
+    },
+    "validation": {
+     "sessions": 1292,
+     "active": 291,
+     "trades": 163,
+     "mean_bp": 0.020216,
+     "sd_bp": 2.682408,
+     "sharpe": 0.119638,
+     "nw_t": 0.271009,
+     "mean_ex_best5_bp": -0.065974,
+     "year_share": 1.94816,
+     "top_year": 2023
+    }
+   },
+   "pooled_year_share": 0.4629,
+   "admission": {
+    "order": 20,
+    "admitted": false,
+    "failed": [
+     "val mean ex best 5 > 0",
+     "no year > 40% of net"
+    ],
+    "max_corr_with_admitted": -0.0013,
+    "corr_partner": "EOM-1 ZF",
+    "notes": []
+   },
+   "holdout_run": null,
+   "max_abs_corr_any_sleeve": 0.1617,
+   "reconciliation": {
+    "per-trade net vs decision.json": {
+     "replay_per_trade": {
+      "development": [
+       0.4417,
+       265
+      ],
+      "validation": [
+       0.1602,
+       163
+      ]
+     },
+     "published": {
+      "development": [
+       0.442,
+       265
+      ],
+      "validation": [
+       0.22,
+       162
+      ]
+     },
+     "max_abs_diff": 0.0598
+    }
+   },
+   "notes": [
+    "decision.json gives validation only for Grok's study (162 events); this replay is Claude's (163 events), so the validation comparison is across studies"
+   ]
+  },
+  {
+   "sleeve": "ATT-1 H1",
+   "signal": "ATT-1",
+   "variant": "ATT-1/H1/base",
+   "window_key": "att1",
+   "roots": [
+    "ZN"
+   ],
+   "cost_id": "desk-v1",
+   "preregistered": true,
+   "selection": "registered H1",
+   "source": "ATT-1/claude/trades.csv",
+   "mechanism": "When many traders watch a release, the first reaction overshoots (crowded positioning, dealer hedging) and part of it comes back over the next days.",
+   "stats": {
+    "development": {
+     "sessions": 1975,
+     "active": 210,
+     "trades": 42,
+     "mean_bp": 0.014082,
+     "sd_bp": 1.14649,
+     "sharpe": 0.194979,
+     "nw_t": 0.553629,
+     "mean_ex_best5_bp": -0.021684,
+     "year_share": 0.871021,
+     "top_year": 2016
+    },
+    "validation": {
+     "sessions": 1292,
+     "active": 128,
+     "trades": 29,
+     "mean_bp": -0.061001,
+     "sd_bp": 1.94006,
+     "sharpe": -0.499136,
+     "nw_t": -1.031292,
+     "mean_ex_best5_bp": -0.121108,
+     "year_share": null,
+     "top_year": null
+    }
+   },
+   "pooled_year_share": null,
+   "admission": {
+    "order": 29,
+    "admitted": false,
+    "failed": [
+     "val mean > 0",
+     "dev NW t >= 1",
+     "dev mean ex best 5 > 0",
+     "val mean ex best 5 > 0",
+     "no year > 40% of net"
+    ],
+    "max_corr_with_admitted": 0.0017,
+    "corr_partner": "OPS-1 R1",
+    "notes": []
+   },
+   "holdout_run": null,
+   "max_abs_corr_any_sleeve": 0.1223,
+   "reconciliation": {
+    "per-trade net vs decision.json": {
+     "replay_per_trade": {
+      "development": [
+       0.6622,
+       42
+      ],
+      "validation": [
+       -2.7177,
+       29
+      ]
+     },
+     "published": {
+      "development": [
+       0.66,
+       42
+      ],
+      "validation": [
+       -2.72,
+       29
+      ]
+     },
+     "max_abs_diff": 0.0023
+    }
+   },
+   "notes": []
+  },
+  {
+   "sleeve": "ATT-1 H2",
+   "signal": "ATT-1",
+   "variant": "ATT-1/H2/base",
+   "window_key": "att1",
+   "roots": [
+    "ZN"
+   ],
+   "cost_id": "desk-v1",
+   "preregistered": true,
+   "selection": "registered H2",
+   "source": "ATT-1/claude/trades.csv",
+   "mechanism": "When many traders watch a release, the first reaction overshoots (crowded positioning, dealer hedging) and part of it comes back over the next days.",
+   "stats": {
+    "development": {
+     "sessions": 1990,
+     "active": 195,
+     "trades": 35,
+     "mean_bp": -0.04912,
+     "sd_bp": 1.160663,
+     "sharpe": -0.671823,
+     "nw_t": -1.90016,
+     "mean_ex_best5_bp": -0.077704,
+     "year_share": null,
+     "top_year": null
+    },
+    "validation": {
+     "sessions": 1292,
+     "active": 142,
+     "trades": 26,
+     "mean_bp": -0.019419,
+     "sd_bp": 1.884124,
+     "sharpe": -0.163615,
+     "nw_t": -0.363665,
+     "mean_ex_best5_bp": -0.07922,
+     "year_share": null,
+     "top_year": null
+    }
+   },
+   "pooled_year_share": null,
+   "admission": {
+    "order": 51,
+    "admitted": false,
+    "failed": [
+     "dev mean > 0",
+     "val mean > 0",
+     "dev NW t >= 1",
+     "dev mean ex best 5 > 0",
+     "val mean ex best 5 > 0",
+     "no year > 40% of net"
+    ],
+    "max_corr_with_admitted": 0.0136,
+    "corr_partner": "OPS-1 R1",
+    "notes": []
+   },
+   "holdout_run": null,
+   "max_abs_corr_any_sleeve": 0.0968,
+   "reconciliation": {
+    "per-trade net vs decision.json": {
+     "replay_per_trade": {
+      "development": [
+       -2.7928,
+       35
+      ],
+      "validation": [
+       -0.965,
+       26
+      ]
+     }
+    }
+   },
+   "notes": []
+  },
+  {
+   "sleeve": "AUC-2 H1",
+   "signal": "AUC-2",
+   "variant": "AUC-2/H1/base",
+   "window_key": "auc2",
+   "roots": [
+    "UB",
+    "ZB",
+    "ZN"
+   ],
+   "cost_id": "desk-v1",
+   "preregistered": true,
+   "selection": "registered H1",
+   "source": "AUC-2/claude/events.csv",
+   "mechanism": "A large, fully anticipated supply of long duration.",
+   "stats": {
+    "development": {
+     "sessions": 2191,
+     "active": 584,
+     "trades": 96,
+     "mean_bp": 0.045599,
+     "sd_bp": 1.130311,
+     "sharpe": 0.640411,
+     "nw_t": 1.899599,
+     "mean_ex_best5_bp": 0.01357,
+     "year_share": 0.412309,
+     "top_year": 2011
+    },
+    "validation": {
+     "sessions": 1034,
+     "active": 415,
+     "trades": 75,
+     "mean_bp": 0.00043,
+     "sd_bp": 1.497911,
+     "sharpe": 0.004559,
+     "nw_t": 0.009406,
+     "mean_ex_best5_bp": -0.069822,
+     "year_share": 26.347347,
+     "top_year": 2021
+    }
+   },
+   "pooled_year_share": 0.4105,
+   "admission": {
+    "order": 19,
+    "admitted": false,
+    "failed": [
+     "val mean ex best 5 > 0",
+     "no year > 40% of net"
+    ],
+    "max_corr_with_admitted": -0.0023,
+    "corr_partner": "EOM-1 ZF",
+    "notes": []
+   },
+   "holdout_run": null,
+   "max_abs_corr_any_sleeve": 0.1617,
+   "reconciliation": {
+    "per-trade net vs decision.json": {
+     "replay_per_trade": {
+      "development": [
+       1.0407,
+       96
+      ],
+      "validation": [
+       0.0059,
+       75
+      ]
+     },
+     "published": {
+      "development": [
+       1.0407,
+       96
+      ],
+      "validation": [
+       0.0059,
+       75
+      ]
+     },
+     "max_abs_diff": 0.0
+    }
+   },
+   "notes": []
+  },
+  {
+   "sleeve": "CARRY-1 H1",
+   "signal": "CARRY-1",
+   "variant": "CARRY-1/H1/base",
+   "window_key": "carry1",
+   "roots": [
+    "ZT",
+    "ZN"
+   ],
+   "cost_id": "desk-v1",
+   "preregistered": true,
+   "selection": "registered H1",
+   "source": "CARRY-1/claude/weeks.csv",
+   "mechanism": "Carry is the return if the curve does not move: yield over funding plus roll-down.",
+   "stats": {
+    "development": {
+     "sessions": 2209,
+     "active": 2209,
+     "trades": 446,
+     "mean_bp": -0.00408,
+     "sd_bp": 3.135747,
+     "sharpe": -0.020655,
+     "nw_t": -0.064089,
+     "mean_ex_best5_bp": -0.054749,
+     "year_share": null,
+     "top_year": null
+    },
+    "validation": {
+     "sessions": 1034,
+     "active": 1034,
+     "trades": 209,
+     "mean_bp": -0.14637,
+     "sd_bp": 3.128431,
+     "sharpe": -0.742723,
+     "nw_t": -1.579027,
+     "mean_ex_best5_bp": -0.228589,
+     "year_share": null,
+     "top_year": null
+    }
+   },
+   "pooled_year_share": null,
+   "admission": {
+    "order": 36,
+    "admitted": false,
+    "failed": [
+     "dev mean > 0",
+     "val mean > 0",
+     "dev NW t >= 1",
+     "dev mean ex best 5 > 0",
+     "val mean ex best 5 > 0",
+     "no year > 40% of net"
+    ],
+    "max_corr_with_admitted": 0.0231,
+    "corr_partner": "EOM-1 ZF",
+    "notes": []
+   },
+   "holdout_run": null,
+   "max_abs_corr_any_sleeve": 0.4143,
+   "reconciliation": {
+    "per-trade net vs decision.json": {
+     "replay_per_trade": {
+      "development": [
+       -0.0325,
+       447
+      ],
+      "validation": [
+       -0.701,
+       208
+      ]
+     },
+     "published": {
+      "development": [
+       -0.033,
+       447
+      ],
+      "validation": [
+       -0.701,
+       208
+      ]
+     },
+     "max_abs_diff": 0.0005
+    }
+   },
+   "notes": []
+  },
+  {
+   "sleeve": "TSM-1 H1",
+   "signal": "TSM-1",
+   "variant": "TSM-1/H1/base",
+   "window_key": "tsm1",
+   "roots": [
+    "ZT"
+   ],
+   "cost_id": "desk-v1",
+   "preregistered": true,
+   "selection": "registered H1",
+   "source": "TSM-1/claude/weeks.csv",
+   "mechanism": "The Fed moves gradually and investors under-forecast how far a cycle will go, so changes in the expected policy path are autocorrelated.",
+   "stats": {
+    "development": {
+     "sessions": 2189,
+     "active": 2181,
+     "trades": 440,
+     "mean_bp": -0.08505,
+     "sd_bp": 2.534204,
+     "sharpe": -0.532763,
+     "nw_t": -1.649187,
+     "mean_ex_best5_bp": -0.116076,
+     "year_share": null,
+     "top_year": null
+    },
+    "validation": {
+     "sessions": 1034,
+     "active": 1018,
+     "trades": 205,
+     "mean_bp": 0.134105,
+     "sd_bp": 4.956687,
+     "sharpe": 0.429492,
+     "nw_t": 0.843775,
+     "mean_ex_best5_bp": -0.045795,
+     "year_share": 0.976404,
+     "top_year": 2022
+    }
+   },
+   "pooled_year_share": null,
+   "admission": {
+    "order": 50,
+    "admitted": false,
+    "failed": [
+     "dev mean > 0",
+     "dev NW t >= 1",
+     "dev mean ex best 5 > 0",
+     "val mean ex best 5 > 0",
+     "no year > 40% of net"
+    ],
+    "max_corr_with_admitted": 0.0737,
+    "corr_partner": "EOM-1 ZF",
+    "notes": []
+   },
+   "holdout_run": null,
+   "max_abs_corr_any_sleeve": 0.1515,
+   "reconciliation": {
+    "per-trade net vs decision.json": {
+     "replay_per_trade": {
+      "development": [
+       -0.4123,
+       443
+      ],
+      "validation": [
+       0.6498,
+       208
+      ]
+     },
+     "published": {
+      "development": [
+       -0.412,
+       443
+      ],
+      "validation": [
+       0.65,
+       208
+      ]
+     },
+     "max_abs_diff": 0.0003
+    }
+   },
+   "notes": []
+  },
+  {
+   "sleeve": "FLY-1 H1",
+   "signal": "FLY-1",
+   "variant": "FLY-1/H1/base",
+   "window_key": "fly1",
+   "roots": [
+    "ZT",
+    "ZF",
+    "ZN"
+   ],
+   "cost_id": "desk-v1",
+   "preregistered": true,
+   "selection": "registered H1",
+   "source": "FLY-1/claude/weeks.csv",
+   "mechanism": "Curvature mispricing is corrected by slow arbitrage capital over weeks to months.",
+   "stats": {
+    "development": {
+     "sessions": 1184,
+     "active": 1184,
+     "trades": 239,
+     "mean_bp": 0.018236,
+     "sd_bp": 1.352376,
+     "sharpe": 0.214064,
+     "nw_t": 0.49292,
+     "mean_ex_best5_bp": -0.018744,
+     "year_share": 1.37588,
+     "top_year": 2015
+    },
+    "validation": {
+     "sessions": 1034,
+     "active": 1034,
+     "trades": 209,
+     "mean_bp": -0.029159,
+     "sd_bp": 1.425209,
+     "sharpe": -0.324779,
+     "nw_t": -0.668129,
+     "mean_ex_best5_bp": -0.079303,
+     "year_share": null,
+     "top_year": null
+    }
+   },
+   "pooled_year_share": null,
+   "admission": {
+    "order": 30,
+    "admitted": false,
+    "failed": [
+     "val mean > 0",
+     "dev NW t >= 1",
+     "dev mean ex best 5 > 0",
+     "val mean ex best 5 > 0",
+     "no year > 40% of net"
+    ],
+    "max_corr_with_admitted": 0.0614,
+    "corr_partner": "EOM-1 ZF",
+    "notes": []
+   },
+   "holdout_run": null,
+   "max_abs_corr_any_sleeve": 0.1954,
+   "reconciliation": {
+    "per-trade net vs decision.json": {
+     "replay_per_trade": {
+      "development": [
+       0.0859,
+       240
+      ],
+      "validation": [
+       -0.1402,
+       208
+      ]
+     },
+     "published": {
+      "development": [
+       0.086,
+       240
+      ],
+      "validation": [
+       -0.14,
+       208
+      ]
+     },
+     "max_abs_diff": 0.0002
+    }
+   },
+   "notes": []
+  },
+  {
+   "sleeve": "INTL-1 H1",
+   "signal": "INTL-1",
+   "variant": "INTL-1/H1/base",
+   "window_key": "intl1",
+   "roots": [
+    "ZN"
+   ],
+   "cost_id": "desk-v1",
+   "preregistered": true,
+   "selection": "registered H1",
+   "source": "INTL-1/claude/weeks.csv",
+   "mechanism": "Global investors arbitrage slowly between sovereign markets.",
+   "stats": {
+    "development": {
+     "sessions": 2204,
+     "active": 2204,
+     "trades": 445,
+     "mean_bp": -0.021264,
+     "sd_bp": 2.971076,
+     "sharpe": -0.113612,
+     "nw_t": -0.347282,
+     "mean_ex_best5_bp": -0.075837,
+     "year_share": null,
+     "top_year": null
+    },
+    "validation": {
+     "sessions": 1034,
+     "active": 1034,
+     "trades": 209,
+     "mean_bp": 0.148016,
+     "sd_bp": 3.697636,
+     "sharpe": 0.635457,
+     "nw_t": 1.351875,
+     "mean_ex_best5_bp": 0.027938,
+     "year_share": 0.634542,
+     "top_year": 2019
+    }
+   },
+   "pooled_year_share": 0.9146,
+   "admission": {
+    "order": 39,
+    "admitted": false,
+    "failed": [
+     "dev mean > 0",
+     "dev NW t >= 1",
+     "dev mean ex best 5 > 0",
+     "no year > 40% of net"
+    ],
+    "max_corr_with_admitted": -0.008,
+    "corr_partner": "OPS-1 R1",
+    "notes": []
+   },
+   "holdout_run": null,
+   "max_abs_corr_any_sleeve": 0.4143,
+   "reconciliation": {
+    "per-trade net vs decision.json": {
+     "replay_per_trade": {
+      "development": [
+       -0.0849,
+       447
+      ],
+      "validation": [
+       0.693,
+       208
+      ]
+     },
+     "published": {
+      "development": [
+       -0.085,
+       447
+      ],
+      "validation": [
+       0.693,
+       208
+      ]
+     },
+     "max_abs_diff": 0.0001
+    }
+   },
+   "notes": []
+  },
+  {
+   "sleeve": "HLW-1 H1",
+   "signal": "HLW-1",
+   "variant": "HLW-1/H1/base",
+   "window_key": "hlw1",
+   "roots": [
+    "ZT",
+    "ZN"
+   ],
+   "cost_id": "desk-v1",
+   "preregistered": true,
+   "selection": "registered H1",
+   "source": "HLW-1/claude/months.csv",
+   "mechanism": "Mortgage refinancing and extrapolating investors amplify the long end's response to short-rate news.",
+   "stats": {
+    "development": {
+     "sessions": 2077,
+     "active": 2077,
+     "trades": 96,
+     "mean_bp": -0.027256,
+     "sd_bp": 2.749134,
+     "sharpe": -0.157387,
+     "nw_t": -0.452107,
+     "mean_ex_best5_bp": -0.090278,
+     "year_share": null,
+     "top_year": null
+    },
+    "validation": {
+     "sessions": 1034,
+     "active": 1034,
+     "trades": 49,
+     "mean_bp": 0.009251,
+     "sd_bp": 2.683339,
+     "sharpe": 0.054731,
+     "nw_t": 0.110928,
+     "mean_ex_best5_bp": -0.097845,
+     "year_share": 6.038156,
+     "top_year": 2022
+    }
+   },
+   "pooled_year_share": null,
+   "admission": {
+    "order": 40,
+    "admitted": false,
+    "failed": [
+     "dev mean > 0",
+     "dev NW t >= 1",
+     "dev mean ex best 5 > 0",
+     "val mean ex best 5 > 0",
+     "no year > 40% of net"
+    ],
+    "max_corr_with_admitted": 0.0008,
+    "corr_partner": "EOM-1 ZF",
+    "notes": []
+   },
+   "holdout_run": null,
+   "max_abs_corr_any_sleeve": 0.2522,
+   "reconciliation": {
+    "per-trade net vs decision.json": {
+     "replay_per_trade": {
+      "development": [
+       -0.5981,
+       97
+      ],
+      "validation": [
+       0.2286,
+       48
+      ]
+     },
+     "published": {
+      "development": [
+       -0.6,
+       97
+      ],
+      "validation": [
+       0.23,
+       48
+      ]
+     },
+     "max_abs_diff": 0.0019
+    }
+   },
+   "notes": [
+    "1 trade dates moved onto the CME session calendar"
+   ]
+  },
+  {
+   "sleeve": "EMR-1 H1",
+   "signal": "EMR-1",
+   "variant": "EMR-1/H1/base",
+   "window_key": "emr1",
+   "roots": [
+    "ZF"
+   ],
+   "cost_id": "desk-v1",
+   "preregistered": false,
+   "selection": "found after the fact: development and validation were seen (README section 2)",
+   "source": "EMR-1/claude/trades.csv",
+   "mechanism": "Balanced funds rebalance against the month's equity move at month end and the bond leg reverts the next session (Harvey, Mazzoleni and Melone).",
+   "stats": {
+    "development": {
+     "sessions": 2174,
+     "active": 212,
+     "trades": 101,
+     "mean_bp": 0.079866,
+     "sd_bp": 1.072942,
+     "sharpe": 1.181639,
+     "nw_t": 3.539541,
+     "mean_ex_best5_bp": 0.053191,
+     "year_share": 0.239913,
+     "top_year": 2018
+    },
+    "validation": {
+     "sessions": 1088,
+     "active": 106,
+     "trades": 51,
+     "mean_bp": 0.074341,
+     "sd_bp": 1.540222,
+     "sharpe": 0.766202,
+     "nw_t": 1.604125,
+     "mean_ex_best5_bp": 0.003938,
+     "year_share": 0.707554,
+     "top_year": 2022
+    }
+   },
+   "pooled_year_share": 0.2249,
+   "admission": {
+    "order": 5,
+    "admitted": false,
+    "failed": [
+     "pre-registered rule"
+    ],
+    "max_corr_with_admitted": 0.0118,
+    "corr_partner": "OPS-1 R1",
+    "notes": []
+   },
+   "holdout_run": null,
+   "max_abs_corr_any_sleeve": 0.0657,
+   "reconciliation": {
+    "per-trade net vs decision.json": {
+     "replay_per_trade": {
+      "development": [
+       1.6986,
+       102
+      ],
+      "validation": [
+       1.6251,
+       50
+      ]
+     }
+    }
+   },
+   "notes": []
+  },
+  {
+   "sleeve": "EQS-1 H1",
+   "signal": "EQS-1",
+   "variant": "EQS-1/H1/base",
+   "window_key": "eqs1",
+   "roots": [
+    "GE",
+    "SR3"
+   ],
+   "cost_id": "tick-v1 (STIR; desk-v1 does not cover GE/SR3)",
+   "preregistered": true,
+   "selection": "registered H1",
+   "source": "EQS-1/claude/book.csv",
+   "mechanism": "After a large equity fall the Fed eases (or delays tightening) by more than the futures price, because investors under-learn its reaction to rare negative shocks.",
+   "stats": {
+    "development": {
+     "sessions": 2152,
+     "active": 1513,
+     "trades": 70,
+     "mean_bp": 0.02243,
+     "sd_bp": 0.50584,
+     "sharpe": 0.703896,
+     "nw_t": 2.069314,
+     "mean_ex_best5_bp": 0.004355,
+     "year_share": 0.214232,
+     "top_year": 2011
+    },
+    "validation": {
+     "sessions": 970,
+     "active": 410,
+     "trades": 19,
+     "mean_bp": 0.037346,
+     "sd_bp": 0.727473,
+     "sharpe": 0.814949,
+     "nw_t": 1.612554,
+     "mean_ex_best5_bp": -0.000836,
+     "year_share": 0.695576,
+     "top_year": 2020
+    }
+   },
+   "pooled_year_share": 0.2982,
+   "admission": {
+    "order": 16,
+    "admitted": false,
+    "failed": [
+     "val mean ex best 5 > 0"
+    ],
+    "max_corr_with_admitted": 0.1776,
+    "corr_partner": "EOM-1 ZF",
+    "notes": []
+   },
+   "holdout_run": null,
+   "max_abs_corr_any_sleeve": 0.507,
+   "reconciliation": {
+    "per-trade net vs decision.json": {
+     "replay_per_trade": {
+      "development": [
+       0.5208,
+       104
+      ],
+      "validation": [
+       0.6453,
+       47
+      ]
+     },
+     "published": {
+      "development": [
+       0.521,
+       104
+      ],
+      "validation": [
+       0.645,
+       47
+      ]
+     },
+     "max_abs_diff": 0.0003
+    }
+   },
+   "notes": [
+    "a book-month's P&L is booked at month end; months without exposure are flat",
+    "83 trade dates moved onto the CME session calendar"
+   ]
+  },
+  {
+   "sleeve": "INV-1 H1",
+   "signal": "INV-1",
+   "variant": "INV-1/H1/base",
+   "window_key": "inv1",
+   "roots": [
+    "ZN"
+   ],
+   "cost_id": "desk-v1",
+   "preregistered": true,
+   "selection": "registered H1",
+   "source": "INV-1/claude/holds.csv",
+   "mechanism": "Primary dealers absorb the part of new coupon supply end investors do not take at auction.",
+   "stats": {
+    "development": {
+     "sessions": 1948,
+     "active": 1118,
+     "trades": 181,
+     "mean_bp": 0.001977,
+     "sd_bp": 1.894879,
+     "sharpe": 0.016562,
+     "nw_t": 0.046059,
+     "mean_ex_best5_bp": -0.036831,
+     "year_share": 18.807063,
+     "top_year": 2011
+    },
+    "validation": {
+     "sessions": 1034,
+     "active": 590,
+     "trades": 96,
+     "mean_bp": -0.076012,
+     "sd_bp": 2.349233,
+     "sharpe": -0.513634,
+     "nw_t": -1.044199,
+     "mean_ex_best5_bp": -0.165564,
+     "year_share": null,
+     "top_year": null
+    }
+   },
+   "pooled_year_share": null,
+   "admission": {
+    "order": 34,
+    "admitted": false,
+    "failed": [
+     "val mean > 0",
+     "dev NW t >= 1",
+     "dev mean ex best 5 > 0",
+     "val mean ex best 5 > 0",
+     "no year > 40% of net"
+    ],
+    "max_corr_with_admitted": 0.0234,
+    "corr_partner": "OPS-1 R1",
+    "notes": []
+   },
+   "holdout_run": null,
+   "max_abs_corr_any_sleeve": 0.0603,
+   "reconciliation": {
+    "per-trade net vs decision.json": {
+     "replay_per_trade": {
+      "development": [
+       0.0085,
+       182
+      ],
+      "validation": [
+       -0.8031,
+       95
+      ]
+     },
+     "published": {
+      "development": [
+       0.009,
+       182
+      ],
+      "validation": [
+       -0.803,
+       95
+      ]
+     },
+     "max_abs_diff": 0.0005
+    }
+   },
+   "notes": []
+  },
+  {
+   "sleeve": "MMOM-1 H1",
+   "signal": "MMOM-1",
+   "variant": "MMOM-1/H1/base",
+   "window_key": "mmom1",
+   "roots": [
+    "ZT",
+    "ZF",
+    "ZN",
+    "ZB",
+    "UB"
+   ],
+   "cost_id": "desk-v1",
+   "preregistered": true,
+   "selection": "registered H1",
+   "source": "MMOM-1/claude/months.csv",
+   "mechanism": "Durham's reading: slow-moving investors and term-premium dynamics make relative performance along the curve persist for months.",
+   "stats": {
+    "development": {
+     "sessions": 1949,
+     "active": 1949,
+     "trades": 90,
+     "mean_bp": 0.002557,
+     "sd_bp": 2.422039,
+     "sharpe": 0.016757,
+     "nw_t": 0.046613,
+     "mean_ex_best5_bp": -0.060675,
+     "year_share": 9.870275,
+     "top_year": 2011
+    },
+    "validation": {
+     "sessions": 1034,
+     "active": 1023,
+     "trades": 48,
+     "mean_bp": -0.158678,
+     "sd_bp": 2.999033,
+     "sharpe": -0.839914,
+     "nw_t": -1.716708,
+     "mean_ex_best5_bp": -0.255392,
+     "year_share": null,
+     "top_year": null
+    }
+   },
+   "pooled_year_share": null,
+   "admission": {
+    "order": 33,
+    "admitted": false,
+    "failed": [
+     "val mean > 0",
+     "dev NW t >= 1",
+     "dev mean ex best 5 > 0",
+     "val mean ex best 5 > 0",
+     "no year > 40% of net"
+    ],
+    "max_corr_with_admitted": 0.0179,
+    "corr_partner": "OPS-1 R1",
+    "notes": []
+   },
+   "holdout_run": null,
+   "max_abs_corr_any_sleeve": 0.2522,
+   "reconciliation": {
+    "per-trade net vs decision.json": {
+     "replay_per_trade": {
+      "development": [
+       0.0554,
+       90
+      ],
+      "validation": [
+       -3.4182,
+       48
+      ]
+     },
+     "published": {
+      "development": [
+       0.0554,
+       90
+      ],
+      "validation": [
+       -3.4182,
+       48
+      ]
+     },
+     "max_abs_diff": 0.0
+    }
+   },
+   "notes": []
+  },
+  {
+   "sleeve": "OPX-1 H1",
+   "signal": "OPX-1",
+   "variant": "OPX-1/H1/base",
+   "window_key": "opx1",
+   "roots": [
+    "ZN"
+   ],
+   "cost_id": "desk-v1",
+   "preregistered": true,
+   "selection": "registered H1",
+   "source": "OPX-1/claude/days.csv",
+   "mechanism": "If dealers are long gamma at a strike with large open interest, delta hedging sells rallies and buys dips around it, pulling the futures toward the strike into the 15:00 ET (14:00 CT) settlement that sets the expiring options' moneyness.",
+   "stats": {
+    "development": {
+     "sessions": 2050,
+     "active": 77,
+     "trades": 77,
+     "mean_bp": -0.001585,
+     "sd_bp": 0.514861,
+     "sharpe": -0.048875,
+     "nw_t": -0.143611,
+     "mean_ex_best5_bp": -0.016502,
+     "year_share": null,
+     "top_year": null
+    },
+    "validation": {
+     "sessions": 1034,
+     "active": 80,
+     "trades": 80,
+     "mean_bp": -0.002858,
+     "sd_bp": 0.932055,
+     "sharpe": -0.048682,
+     "nw_t": -0.098324,
+     "mean_ex_best5_bp": -0.04301,
+     "year_share": null,
+     "top_year": null
+    }
+   },
+   "pooled_year_share": null,
+   "admission": {
+    "order": 37,
+    "admitted": false,
+    "failed": [
+     "dev mean > 0",
+     "val mean > 0",
+     "dev NW t >= 1",
+     "dev mean ex best 5 > 0",
+     "val mean ex best 5 > 0",
+     "no year > 40% of net"
+    ],
+    "max_corr_with_admitted": 0.0101,
+    "corr_partner": "OPS-1 R1",
+    "notes": []
+   },
+   "holdout_run": null,
+   "max_abs_corr_any_sleeve": 0.0652,
+   "reconciliation": {
+    "per-trade net vs decision.json": {
+     "replay_per_trade": {
+      "development": [
+       -0.0422,
+       77
+      ],
+      "validation": [
+       -0.0369,
+       80
+      ]
+     },
+     "published": {
+      "development": [
+       -0.0422,
+       77
+      ],
+      "validation": [
+       -0.0369,
+       80
+      ]
+     },
+     "max_abs_diff": 0.0
+    }
+   },
+   "notes": []
+  },
+  {
+   "sleeve": "PFD-1 H1",
+   "signal": "PFD-1",
+   "variant": "PFD-1/H1/base",
+   "window_key": "pfd1",
+   "roots": [
+    "ZN"
+   ],
+   "cost_id": "desk-v1",
+   "preregistered": true,
+   "selection": "registered H1",
+   "source": "PFD-1/claude/events.csv",
+   "mechanism": "A salient policy-rate surprise moves bond-fund investors with a lag.",
+   "stats": {
+    "development": {
+     "sessions": 1942,
+     "active": 1317,
+     "trades": 60,
+     "mean_bp": -0.056537,
+     "sd_bp": 2.77465,
+     "sharpe": -0.323466,
+     "nw_t": -0.899493,
+     "mean_ex_best5_bp": -0.124252,
+     "year_share": null,
+     "top_year": null
+    },
+    "validation": {
+     "sessions": 1034,
+     "active": 673,
+     "trades": 31,
+     "mean_bp": 0.03263,
+     "sd_bp": 4.414845,
+     "sharpe": 0.117329,
+     "nw_t": 0.237819,
+     "mean_ex_best5_bp": -0.182906,
+     "year_share": 1.352168,
+     "top_year": 2020
+    }
+   },
+   "pooled_year_share": null,
+   "admission": {
+    "order": 47,
+    "admitted": false,
+    "failed": [
+     "dev mean > 0",
+     "dev NW t >= 1",
+     "dev mean ex best 5 > 0",
+     "val mean ex best 5 > 0",
+     "no year > 40% of net"
+    ],
+    "max_corr_with_admitted": -0.015,
+    "corr_partner": "EOM-1 ZF",
+    "notes": []
+   },
+   "holdout_run": null,
+   "max_abs_corr_any_sleeve": 0.1142,
+   "reconciliation": {
+    "per-trade net vs decision.json": {
+     "replay_per_trade": {
+      "development": [
+       -1.844,
+       61
+      ],
+      "validation": [
+       1.2142,
+       30
+      ]
+     },
+     "published": {
+      "development": [
+       -1.844,
+       61
+      ],
+      "validation": [
+       1.214,
+       30
+      ]
+     },
+     "max_abs_diff": 0.0002
+    }
+   },
+   "notes": []
+  },
+  {
+   "sleeve": "ROLL-2 H1",
+   "signal": "ROLL-2",
+   "variant": "ROLL-2/H1/base",
+   "window_key": "roll2",
+   "roots": [
+    "ZN-spread",
+    "ZB-spread",
+    "UB-spread"
+   ],
+   "cost_id": "spread-v1 (listed calendar spread)",
+   "preregistered": true,
+   "selection": "registered H1",
+   "source": "ROLL-2/claude/rolls.csv",
+   "mechanism": "Long holders (asset managers) must sell the expiring contract and buy the next one in a known ten-session window.",
+   "stats": {
+    "development": {
+     "sessions": 2162,
+     "active": 325,
+     "trades": 102,
+     "mean_bp": 0.00466,
+     "sd_bp": 0.169758,
+     "sharpe": 0.435804,
+     "nw_t": 1.280176,
+     "mean_ex_best5_bp": -0.000222,
+     "year_share": 0.657403,
+     "top_year": 2011
+    },
+    "validation": {
+     "sessions": 1034,
+     "active": 152,
+     "trades": 48,
+     "mean_bp": 0.003419,
+     "sd_bp": 0.108449,
+     "sharpe": 0.500432,
+     "nw_t": 1.017229,
+     "mean_ex_best5_bp": -0.002235,
+     "year_share": 0.896634,
+     "top_year": 2022
+    }
+   },
+   "pooled_year_share": 0.4867,
+   "admission": {
+    "order": 22,
+    "admitted": false,
+    "failed": [
+     "dev mean ex best 5 > 0",
+     "val mean ex best 5 > 0",
+     "no year > 40% of net"
+    ],
+    "max_corr_with_admitted": 0.026,
+    "corr_partner": "OPS-1 R1",
+    "notes": []
+   },
+   "holdout_run": null,
+   "max_abs_corr_any_sleeve": 0.6155,
+   "reconciliation": {
+    "per-trade net vs decision.json": {
+     "replay_per_trade": {
+      "development": [
+       0.0988,
+       102
+      ],
+      "validation": [
+       0.0736,
+       48
+      ]
+     },
+     "published": {
+      "development": [
+       0.0988,
+       34
+      ],
+      "validation": [
+       0.0737,
+       16
+      ]
+     },
+     "max_abs_diff": 0.0001
+    }
+   },
+   "notes": []
+  },
+  {
+   "sleeve": "RREV-1 H2",
+   "signal": "RREV-1",
+   "variant": "RREV-1/H2/base",
+   "window_key": "roll2",
+   "roots": [
+    "ZN-spread",
+    "ZB-spread",
+    "UB-spread"
+   ],
+   "cost_id": "spread-v1 (listed calendar spread)",
+   "preregistered": true,
+   "selection": "registered H2 of the ROLL-2 registration",
+   "source": "ROLL-2/claude/rolls.csv",
+   "mechanism": "Long holders (asset managers) must sell the expiring contract and buy the next one in a known ten-session window.",
+   "stats": {
+    "development": {
+     "sessions": 2162,
+     "active": 325,
+     "trades": 69,
+     "mean_bp": -0.00308,
+     "sd_bp": 0.170289,
+     "sharpe": -0.287127,
+     "nw_t": -0.842173,
+     "mean_ex_best5_bp": -0.007728,
+     "year_share": null,
+     "top_year": null
+    },
+    "validation": {
+     "sessions": 1034,
+     "active": 152,
+     "trades": 35,
+     "mean_bp": -0.008687,
+     "sd_bp": 0.108074,
+     "sharpe": -1.276062,
+     "nw_t": -2.637906,
+     "mean_ex_best5_bp": -0.010212,
+     "year_share": null,
+     "top_year": null
+    }
+   },
+   "pooled_year_share": null,
+   "admission": {
+    "order": 45,
+    "admitted": false,
+    "failed": [
+     "dev mean > 0",
+     "val mean > 0",
+     "dev NW t >= 1",
+     "dev mean ex best 5 > 0",
+     "val mean ex best 5 > 0",
+     "no year > 40% of net"
+    ],
+    "max_corr_with_admitted": 0.0194,
+    "corr_partner": "OPS-1 R1",
+    "notes": []
+   },
+   "holdout_run": null,
+   "max_abs_corr_any_sleeve": 0.6155,
+   "reconciliation": {
+    "per-trade net vs decision.json": {
+     "replay_per_trade": {
+      "development": [
+       -0.0965,
+       69
+      ],
+      "validation": [
+       -0.2567,
+       35
+      ]
+     },
+     "published": {
+      "development": [
+       -0.0965,
+       69
+      ],
+      "validation": [
+       -0.2566,
+       35
+      ]
+     },
+     "max_abs_diff": 0.0001
+    }
+   },
+   "notes": []
+  },
+  {
+   "sleeve": "SEAS-3 H1",
+   "signal": "SEAS-3",
+   "variant": "SEAS-3/H1/base",
+   "window_key": "seas3",
+   "roots": [
+    "ZN"
+   ],
+   "cost_id": "desk-v1",
+   "preregistered": true,
+   "selection": "registered H1",
+   "source": "SEAS-3/claude/holds.csv",
+   "mechanism": "Investors' risk aversion rises in autumn and falls in spring.",
+   "stats": {
+    "development": {
+     "sessions": 2152,
+     "active": 985,
+     "trades": 51,
+     "mean_bp": -0.043315,
+     "sd_bp": 2.53439,
+     "sharpe": -0.27131,
+     "nw_t": -0.793841,
+     "mean_ex_best5_bp": -0.109839,
+     "year_share": null,
+     "top_year": null
+    },
+    "validation": {
+     "sessions": 1034,
+     "active": 464,
+     "trades": 24,
+     "mean_bp": -0.168066,
+     "sd_bp": 4.543985,
+     "sharpe": -0.587142,
+     "nw_t": -1.194839,
+     "mean_ex_best5_bp": -0.328353,
+     "year_share": null,
+     "top_year": null
+    }
+   },
+   "pooled_year_share": null,
+   "admission": {
+    "order": 44,
+    "admitted": false,
+    "failed": [
+     "dev mean > 0",
+     "val mean > 0",
+     "dev NW t >= 1",
+     "dev mean ex best 5 > 0",
+     "val mean ex best 5 > 0",
+     "no year > 40% of net"
+    ],
+    "max_corr_with_admitted": 0.0075,
+    "corr_partner": "OPS-1 R1",
+    "notes": []
+   },
+   "holdout_run": null,
+   "max_abs_corr_any_sleeve": 0.059,
+   "reconciliation": {
+    "per-trade net vs decision.json": {
+     "replay_per_trade": {
+      "development": [
+       -1.8277,
+       51
+      ],
+      "validation": [
+       -7.2408,
+       24
+      ]
+     },
+     "published": {
+      "development": [
+       -1.8277,
+       51
+      ],
+      "validation": [
+       -7.2408,
+       24
+      ]
+     },
+     "max_abs_diff": 0.0
+    }
+   },
+   "notes": []
+  },
+  {
+   "sleeve": "SEP-1 H1",
+   "signal": "SEP-1",
+   "variant": "SEP-1/H1/base",
+   "window_key": "sep1",
+   "roots": [
+    "GE",
+    "SR3"
+   ],
+   "cost_id": "tick-v1 (STIR; desk-v1 does not cover GE/SR3)",
+   "preregistered": true,
+   "selection": "registered H1",
+   "source": "SEP-1/claude/events.csv",
+   "mechanism": "markets discount the dots as conditional forecasts, so a fresh dot that sits away from the market is absorbed only partly on the day and the market keeps closing the gap over the next quarter.",
+   "stats": {
+    "development": {
+     "sessions": 1789,
+     "active": 1761,
+     "trades": 28,
+     "mean_bp": 0.018278,
+     "sd_bp": 2.367454,
+     "sharpe": 0.122558,
+     "nw_t": 0.326708,
+     "mean_ex_best5_bp": -0.061057,
+     "year_share": 1.023729,
+     "top_year": 2018
+    },
+    "validation": {
+     "sessions": 1022,
+     "active": 1008,
+     "trades": 15,
+     "mean_bp": -0.147875,
+     "sd_bp": 5.50571,
+     "sharpe": -0.426366,
+     "nw_t": -0.860947,
+     "mean_ex_best5_bp": -0.279017,
+     "year_share": null,
+     "top_year": null
+    }
+   },
+   "pooled_year_share": null,
+   "admission": {
+    "order": 32,
+    "admitted": false,
+    "failed": [
+     "val mean > 0",
+     "dev NW t >= 1",
+     "dev mean ex best 5 > 0",
+     "val mean ex best 5 > 0",
+     "no year > 40% of net"
+    ],
+    "max_corr_with_admitted": 0.0014,
+    "corr_partner": "EOM-1 ZF",
+    "notes": []
+   },
+   "holdout_run": null,
+   "max_abs_corr_any_sleeve": 0.0834,
+   "reconciliation": {
+    "per-trade net vs decision.json": {
+     "replay_per_trade": {
+      "development": [
+       0.3051,
+       29
+      ],
+      "validation": [
+       -9.0913,
+       14
+      ]
+     },
+     "published": {
+      "development": [
+       0.3048,
+       29
+      ],
+      "validation": [
+       -9.09,
+       14
+      ]
+     },
+     "max_abs_diff": 0.0013
+    }
+   },
+   "notes": [
+    "validation coverage extended to the last validation exit 2022-12-13"
+   ]
+  },
+  {
+   "sleeve": "SPK-1 H1",
+   "signal": "SPK-1",
+   "variant": "SPK-1/H1/base",
+   "window_key": "spk1",
+   "roots": [
+    "ZF"
+   ],
+   "cost_id": "desk-v1",
+   "preregistered": true,
+   "selection": "registered H1",
+   "source": "SPK-1/claude/events.csv",
+   "mechanism": "The Chair's speeches and testimony carry policy-path news as large as FOMC statements for 2-10 year yields.",
+   "stats": {
+    "development": {
+     "sessions": 2212,
+     "active": 153,
+     "trades": 78,
+     "mean_bp": 0.005299,
+     "sd_bp": 0.37497,
+     "sharpe": 0.224343,
+     "nw_t": 0.681152,
+     "mean_ex_best5_bp": -0.004452,
+     "year_share": 0.805909,
+     "top_year": 2010
+    },
+    "validation": {
+     "sessions": 1034,
+     "active": 51,
+     "trades": 28,
+     "mean_bp": 0.005685,
+     "sd_bp": 0.387115,
+     "sharpe": 0.233115,
+     "nw_t": 0.471907,
+     "mean_ex_best5_bp": -0.0127,
+     "year_share": 1.617387,
+     "top_year": 2022
+    }
+   },
+   "pooled_year_share": 0.5402,
+   "admission": {
+    "order": 27,
+    "admitted": false,
+    "failed": [
+     "dev NW t >= 1",
+     "dev mean ex best 5 > 0",
+     "val mean ex best 5 > 0",
+     "no year > 40% of net"
+    ],
+    "max_corr_with_admitted": 0.0063,
+    "corr_partner": "EOM-1 ZF",
+    "notes": []
+   },
+   "holdout_run": null,
+   "max_abs_corr_any_sleeve": 0.1016,
+   "reconciliation": {
+    "per-trade net vs decision.json": {
+     "replay_per_trade": {
+      "development": [
+       0.1503,
+       78
+      ],
+      "validation": [
+       0.2099,
+       28
+      ]
+     },
+     "published": {
+      "development": [
+       0.1503,
+       78
+      ],
+      "validation": [
+       0.21,
+       28
+      ]
+     },
+     "max_abs_diff": 0.0001
+    }
+   },
+   "notes": []
+  },
+  {
+   "sleeve": "SPK-1 H2",
+   "signal": "SPK-1",
+   "variant": "SPK-1/H2/base",
+   "window_key": "spk1",
+   "roots": [
+    "ZF"
+   ],
+   "cost_id": "desk-v1",
+   "preregistered": true,
+   "selection": "registered H2",
+   "source": "SPK-1/claude/events.csv",
+   "mechanism": "The Chair's speeches and testimony carry policy-path news as large as FOMC statements for 2-10 year yields.",
+   "stats": {
+    "development": {
+     "sessions": 2212,
+     "active": 161,
+     "trades": 82,
+     "mean_bp": -0.008127,
+     "sd_bp": 0.743647,
+     "sharpe": -0.173478,
+     "nw_t": -0.547445,
+     "mean_ex_best5_bp": -0.024895,
+     "year_share": null,
+     "top_year": null
+    },
+    "validation": {
+     "sessions": 1034,
+     "active": 55,
+     "trades": 30,
+     "mean_bp": -0.001024,
+     "sd_bp": 0.79593,
+     "sharpe": -0.020429,
+     "nw_t": -0.038707,
+     "mean_ex_best5_bp": -0.0365,
+     "year_share": null,
+     "top_year": null
+    }
+   },
+   "pooled_year_share": null,
+   "admission": {
+    "order": 41,
+    "admitted": false,
+    "failed": [
+     "dev mean > 0",
+     "val mean > 0",
+     "dev NW t >= 1",
+     "dev mean ex best 5 > 0",
+     "val mean ex best 5 > 0",
+     "no year > 40% of net"
+    ],
+    "max_corr_with_admitted": 0.0047,
+    "corr_partner": "EOM-1 ZF",
+    "notes": []
+   },
+   "holdout_run": null,
+   "max_abs_corr_any_sleeve": 0.1016,
+   "reconciliation": {
+    "per-trade net vs decision.json": {
+     "replay_per_trade": {
+      "development": [
+       -0.2192,
+       82
+      ],
+      "validation": [
+       -0.0353,
+       30
+      ]
+     },
+     "published": {
+      "development": [
+       -0.2192,
+       82
+      ],
+      "validation": [
+       -0.0353,
+       30
+      ]
+     },
+     "max_abs_diff": 0.0
+    }
+   },
+   "notes": []
+  },
+  {
+   "sleeve": "STIR-1 H1",
+   "signal": "STIR-1",
+   "variant": "STIR-1/H1/base",
+   "window_key": "stir1",
+   "roots": [
+    "SR1",
+    "ZQ"
+   ],
+   "cost_id": "tick-v1 (STIR; desk-v1 does not cover SR1/ZQ)",
+   "preregistered": true,
+   "selection": "registered H1",
+   "source": "STIR-1/claude/trades.csv",
+   "mechanism": "SR1 settles on the month's average SOFR, ZQ on the month's average EFFR, both with non-business days taking the last business day's rate.",
+   "stats": {
+    "development": {
+     "sessions": 1164,
+     "active": 1164,
+     "trades": 54,
+     "mean_bp": -0.01691,
+     "sd_bp": 0.57659,
+     "sharpe": -0.465565,
+     "nw_t": -1.003465,
+     "mean_ex_best5_bp": -0.0371,
+     "year_share": null,
+     "top_year": null
+    },
+    "validation": {
+     "sessions": 517,
+     "active": 517,
+     "trades": 24,
+     "mean_bp": -0.018683,
+     "sd_bp": 0.21393,
+     "sharpe": -1.386342,
+     "nw_t": -2.030028,
+     "mean_ex_best5_bp": -0.027027,
+     "year_share": null,
+     "top_year": null
+    }
+   },
+   "pooled_year_share": null,
+   "admission": {
+    "order": 48,
+    "admitted": false,
+    "failed": [
+     "dev mean > 0",
+     "val mean > 0",
+     "dev NW t >= 1",
+     "dev mean ex best 5 > 0",
+     "val mean ex best 5 > 0",
+     "no year > 40% of net"
+    ],
+    "max_corr_with_admitted": -0.0051,
+    "corr_partner": "OPS-1 R1",
+    "notes": []
+   },
+   "holdout_run": null,
+   "max_abs_corr_any_sleeve": 0.176,
+   "reconciliation": {
+    "per-trade net vs decision.json": {
+     "replay_per_trade": {
+      "development": [
+       -0.3645,
+       54
+      ],
+      "validation": [
+       -0.4025,
+       24
+      ]
+     },
+     "published": {
+      "development": [
+       -0.366,
+       54
+      ],
+      "validation": [
+       -0.402,
+       24
+      ]
+     },
+     "max_abs_diff": 0.0015
+    }
+   },
+   "notes": [
+    "23 trade dates moved onto the CME session calendar"
+   ]
+  },
+  {
+   "sleeve": "STIR-1 H2",
+   "signal": "STIR-1",
+   "variant": "STIR-1/H2/base",
+   "window_key": "stir1",
+   "roots": [
+    "SR1",
+    "ZQ"
+   ],
+   "cost_id": "tick-v1 (STIR; desk-v1 does not cover SR1/ZQ)",
+   "preregistered": true,
+   "selection": "registered H2",
+   "source": "STIR-1/claude/trades.csv",
+   "mechanism": "SR1 settles on the month's average SOFR, ZQ on the month's average EFFR, both with non-business days taking the last business day's rate.",
+   "stats": {
+    "development": {
+     "sessions": 1148,
+     "active": 148,
+     "trades": 18,
+     "mean_bp": -0.004713,
+     "sd_bp": 0.178574,
+     "sharpe": -0.418927,
+     "nw_t": -0.896417,
+     "mean_ex_best5_bp": -0.010332,
+     "year_share": null,
+     "top_year": null
+    },
+    "validation": {
+     "sessions": 517,
+     "active": 59,
+     "trades": 7,
+     "mean_bp": -0.012747,
+     "sd_bp": 0.122231,
+     "sharpe": -1.655436,
+     "nw_t": -2.441176,
+     "mean_ex_best5_bp": -0.012871,
+     "year_share": null,
+     "top_year": null
+    }
+   },
+   "pooled_year_share": null,
+   "admission": {
+    "order": 46,
+    "admitted": false,
+    "failed": [
+     "dev mean > 0",
+     "val mean > 0",
+     "dev NW t >= 1",
+     "dev mean ex best 5 > 0",
+     "val mean ex best 5 > 0",
+     "no year > 40% of net"
+    ],
+    "max_corr_with_admitted": 0.0021,
+    "corr_partner": "EOM-1 ZF",
+    "notes": []
+   },
+   "holdout_run": null,
+   "max_abs_corr_any_sleeve": 0.1142,
+   "reconciliation": {
+    "per-trade net vs decision.json": {
+     "replay_per_trade": {
+      "development": [
+       -0.3006,
+       18
+      ],
+      "validation": [
+       -0.9414,
+       7
+      ]
+     }
+    }
+   },
+   "notes": []
+  },
+  {
+   "sleeve": "STIR-1 H3",
+   "signal": "STIR-1",
+   "variant": "STIR-1/H3/base",
+   "window_key": "stir1",
+   "roots": [
+    "SR1",
+    "ZQ"
+   ],
+   "cost_id": "tick-v1 (STIR; desk-v1 does not cover SR1/ZQ)",
+   "preregistered": true,
+   "selection": "registered H3",
+   "source": "STIR-1/claude/trades.csv",
+   "mechanism": "SR1 settles on the month's average SOFR, ZQ on the month's average EFFR, both with non-business days taking the last business day's rate.",
+   "stats": {
+    "development": {
+     "sessions": 1158,
+     "active": 154,
+     "trades": 22,
+     "mean_bp": -0.003791,
+     "sd_bp": 0.485002,
+     "sharpe": -0.124083,
+     "nw_t": -0.266155,
+     "mean_ex_best5_bp": -0.021067,
+     "year_share": null,
+     "top_year": null
+    },
+    "validation": {
+     "sessions": 517,
+     "active": 70,
+     "trades": 10,
+     "mean_bp": -0.010542,
+     "sd_bp": 0.108228,
+     "sharpe": -1.546205,
+     "nw_t": -2.271722,
+     "mean_ex_best5_bp": -0.011895,
+     "year_share": null,
+     "top_year": null
+    }
+   },
+   "pooled_year_share": null,
+   "admission": {
+    "order": 38,
+    "admitted": false,
+    "failed": [
+     "dev mean > 0",
+     "val mean > 0",
+     "dev NW t >= 1",
+     "dev mean ex best 5 > 0",
+     "val mean ex best 5 > 0",
+     "no year > 40% of net"
+    ],
+    "max_corr_with_admitted": 0.0005,
+    "corr_partner": "EOM-1 ZF",
+    "notes": []
+   },
+   "holdout_run": null,
+   "max_abs_corr_any_sleeve": 0.0508,
+   "reconciliation": {
+    "per-trade net vs decision.json": {
+     "replay_per_trade": {
+      "development": [
+       -0.1995,
+       22
+      ],
+      "validation": [
+       -0.545,
+       10
+      ]
+     }
+    }
+   },
+   "notes": []
+  },
+  {
+   "sleeve": "VOL-1 H1",
+   "signal": "VOL-1",
+   "variant": "VOL-1/H1/base",
+   "window_key": "vol1",
+   "roots": [
+    "ZN"
+   ],
+   "cost_id": "desk-v1",
+   "preregistered": true,
+   "selection": "registered H1",
+   "source": "VOL-1/claude/trades.csv",
+   "mechanism": "When option buyers pay up for protection against a jump in yields (puts on note futures rich against calls), investors' beliefs about higher rates are skewed.",
+   "stats": {
+    "development": {
+     "sessions": 1590,
+     "active": 828,
+     "trades": 38,
+     "mean_bp": 0.075375,
+     "sd_bp": 3.059931,
+     "sharpe": 0.391033,
+     "nw_t": 0.984024,
+     "mean_ex_best5_bp": -0.049734,
+     "year_share": 0.537382,
+     "top_year": 2016
+    },
+    "validation": {
+     "sessions": 1034,
+     "active": 397,
+     "trades": 18,
+     "mean_bp": 0.041688,
+     "sd_bp": 3.198613,
+     "sharpe": 0.206896,
+     "nw_t": 0.419513,
+     "mean_ex_best5_bp": -0.127417,
+     "year_share": 1.802441,
+     "top_year": 2020
+    }
+   },
+   "pooled_year_share": 0.4768,
+   "admission": {
+    "order": 26,
+    "admitted": false,
+    "failed": [
+     "dev NW t >= 1",
+     "dev mean ex best 5 > 0",
+     "val mean ex best 5 > 0",
+     "no year > 40% of net"
+    ],
+    "max_corr_with_admitted": 0.1546,
+    "corr_partner": "EOM-1 ZF",
+    "notes": []
+   },
+   "holdout_run": null,
+   "max_abs_corr_any_sleeve": 0.4895,
+   "reconciliation": {
+    "per-trade net vs decision.json": {
+     "replay_per_trade": {
+      "development": [
+       3.2018,
+       39
+      ],
+      "validation": [
+       2.2401,
+       17
+      ]
+     },
+     "published": {
+      "development": [
+       3.2,
+       39
+      ],
+      "validation": [
+       2.24,
+       17
+      ]
+     },
+     "max_abs_diff": 0.0018
+    }
+   },
+   "notes": []
+  },
+  {
+   "sleeve": "ZQ-1 H1",
+   "signal": "ZQ-1",
+   "variant": "ZQ-1/H1/base",
+   "window_key": "zq1",
+   "roots": [
+    "ZQ"
+   ],
+   "cost_id": "tick-v1 at half tick (0.56 bp of rate; STIR, outside desk-v1)",
+   "preregistered": true,
+   "selection": "registered H1",
+   "source": "ZQ-1/claude/trades_h1.csv",
+   "mechanism": "Fed funds futures are not pure forecasts: buyers (who receive the fixed rate) have earned a premium because the futures rate sat above the rate later realized.",
+   "stats": {
+    "development": {
+     "sessions": 2196,
+     "active": 2196,
+     "trades": 97,
+     "mean_bp": -0.033104,
+     "sd_bp": 2.064194,
+     "sharpe": -0.254587,
+     "nw_t": -0.752282,
+     "mean_ex_best5_bp": -0.068154,
+     "year_share": null,
+     "top_year": null
+    },
+    "validation": {
+     "sessions": 1034,
+     "active": 1034,
+     "trades": 48,
+     "mean_bp": 0.059656,
+     "sd_bp": 12.750872,
+     "sharpe": 0.074271,
+     "nw_t": 0.150541,
+     "mean_ex_best5_bp": -0.548945,
+     "year_share": 11.05795,
+     "top_year": 2020
+    }
+   },
+   "pooled_year_share": null,
+   "admission": {
+    "order": 43,
+    "admitted": false,
+    "failed": [
+     "dev mean > 0",
+     "dev NW t >= 1",
+     "dev mean ex best 5 > 0",
+     "val mean ex best 5 > 0",
+     "no year > 40% of net"
+    ],
+    "max_corr_with_admitted": 0.058,
+    "corr_partner": "EOM-1 ZF",
+    "notes": []
+   },
+   "holdout_run": null,
+   "max_abs_corr_any_sleeve": 0.2101,
+   "reconciliation": {
+    "per-trade net vs decision.json": {
+     "replay_per_trade": {
+      "development": [
+       -0.7495,
+       97
+      ],
+      "validation": [
+       1.2851,
+       48
+      ]
+     },
+     "published": {
+      "development": [
+       -0.75,
+       97
+      ],
+      "validation": [
+       1.29,
+       48
+      ]
+     },
+     "max_abs_diff": 0.0049
+    }
+   },
+   "notes": [
+    "entry at the entry month's last session, exit at the contract month's last session",
+    "64 trade dates moved onto the CME session calendar"
+   ]
+  },
+  {
+   "sleeve": "ONI-1 H1",
+   "signal": "ONI-1",
+   "variant": "ONI-1/H1/base",
+   "window_key": "oni1",
+   "roots": [
+    "ZN"
+   ],
+   "cost_id": "desk-v1",
+   "preregistered": true,
+   "selection": "registered H1",
+   "source": "ONI-1/grok/daily.csv",
+   "mechanism": "Dealers absorb end-of-day imbalance and unload it when liquidity returns at the reopen.",
+   "stats": {
+    "development": {
+     "sessions": 1953,
+     "active": 387,
+     "trades": 387,
+     "mean_bp": 0.032539,
+     "sd_bp": 0.661077,
+     "sharpe": 0.781374,
+     "nw_t": 2.181871,
+     "mean_ex_best5_bp": 0.023031,
+     "year_share": 0.431957,
+     "top_year": 2018
+    },
+    "validation": {
+     "sessions": 1034,
+     "active": 173,
+     "trades": 173,
+     "mean_bp": 0.035011,
+     "sd_bp": 0.662451,
+     "sharpe": 0.838981,
+     "nw_t": 1.776251,
+     "mean_ex_best5_bp": 0.012688,
+     "year_share": 0.540364,
+     "top_year": 2022
+    }
+   },
+   "pooled_year_share": 0.2752,
+   "admission": {
+    "order": 15,
+    "admitted": false,
+    "failed": [
+     "holdout spent and failed"
+    ],
+    "max_corr_with_admitted": -0.0009,
+    "corr_partner": "OPS-1 R1",
+    "notes": []
+   },
+   "holdout_run": {
+    "status": "failed",
+    "nw_t": -0.22,
+    "verdict": "rejected",
+    "source": "HOLDOUTS.md #7; ONI-1/HOLDOUT.md",
+    "note": "net -0.033 bp per trade, 172 trades, 2023-01..2026-11"
+   },
+   "max_abs_corr_any_sleeve": 0.9492,
+   "reconciliation": {
+    "per-trade net vs decision.json": {
+     "replay_per_trade": {
+      "development": [
+       0.1642,
+       387
+      ],
+      "validation": [
+       0.2093,
+       173
+      ]
+     },
+     "published": {
+      "development": [
+       0.164,
+       387
+      ],
+      "validation": [
+       0.209,
+       173
+      ]
+     },
+     "max_abs_diff": 0.0003
+    }
+   },
+   "notes": [
+    "holdout run 2026-12-06 (rejected); its trades are not committed per day, so no holdout_spent column"
+   ]
+  },
+  {
+   "sleeve": "LIQ-1 H1",
+   "signal": "LIQ-1",
+   "variant": "LIQ-1/H1/vix-ratio",
+   "window_key": "liq1",
+   "roots": [
+    "ZN"
+   ],
+   "cost_id": "desk-v1",
+   "preregistered": true,
+   "selection": "registered H1 (a sizing conditioner on ONI-1)",
+   "source": "LIQ-1/claude/results.json (trade_table_H1)",
+   "mechanism": "ONI-1 and OFI-1b fade one-sided flow: they are paid for supplying immediacy.",
+   "stats": {
+    "development": {
+     "sessions": 1953,
+     "active": 387,
+     "trades": 387,
+     "mean_bp": 0.042635,
+     "sd_bp": 0.793323,
+     "sharpe": 0.853133,
+     "nw_t": 2.326007,
+     "mean_ex_best5_bp": 0.02622,
+     "year_share": 0.513626,
+     "top_year": 2018
+    },
+    "validation": {
+     "sessions": 1034,
+     "active": 173,
+     "trades": 173,
+     "mean_bp": 0.031906,
+     "sd_bp": 0.783985,
+     "sharpe": 0.646044,
+     "nw_t": 1.427245,
+     "mean_ex_best5_bp": 0.004461,
+     "year_share": 0.668919,
+     "top_year": 2022
+    }
+   },
+   "pooled_year_share": 0.3679,
+   "admission": {
+    "order": 13,
+    "admitted": false,
+    "failed": [
+     "holdout spent and failed"
+    ],
+    "max_corr_with_admitted": 0.0006,
+    "corr_partner": "OPS-1 R1",
+    "notes": []
+   },
+   "holdout_run": {
+    "status": "failed",
+    "nw_t": -0.22,
+    "verdict": "rejected (same trades as ONI-1)",
+    "source": "HOLDOUTS.md #7; LIQ-1/decision.json",
+    "note": "LIQ-1 H1 trades ONI-1's overnight trades filtered by the VIX ratio (daily correlation 0.95 here); ONI-1's holdout run, which contains them, failed"
+   },
+   "max_abs_corr_any_sleeve": 0.9492,
+   "reconciliation": {
+    "per-trade net vs decision.json": {
+     "replay_per_trade": {
+      "development": [
+       0.2152,
+       387
+      ],
+      "validation": [
+       0.1907,
+       173
+      ]
+     }
+    }
+   },
+   "notes": [
+    "net = VIX-state weight x ONI-1 unit net; its decision metric is the change against ONI-1"
+   ]
+  },
+  {
+   "sleeve": "COI-1 H1",
+   "signal": "COI-1",
+   "variant": "COI-1/H1/base",
+   "window_key": "coi1",
+   "roots": [
+    "ZN"
+   ],
+   "cost_id": "desk-v1",
+   "preregistered": true,
+   "selection": "registered H1",
+   "source": "COI-1/claude/results.json (months)",
+   "mechanism": "Producers and users hedge more ahead of stronger activity and inflation.",
+   "stats": {
+    "development": {
+     "sessions": 2196,
+     "active": 2196,
+     "trades": 102,
+     "mean_bp": 0.12312,
+     "sd_bp": 2.865113,
+     "sharpe": 0.68216,
+     "nw_t": 2.026026,
+     "mean_ex_best5_bp": 0.033752,
+     "year_share": 0.336186,
+     "top_year": 2011
+    },
+    "validation": {
+     "sessions": 1034,
+     "active": 1034,
+     "trades": 48,
+     "mean_bp": -0.283291,
+     "sd_bp": 4.643526,
+     "sharpe": -0.968468,
+     "nw_t": -1.983524,
+     "mean_ex_best5_bp": -0.437086,
+     "year_share": null,
+     "top_year": null
+    }
+   },
+   "pooled_year_share": null,
+   "admission": {
+    "order": 17,
+    "admitted": false,
+    "failed": [
+     "val mean > 0",
+     "val mean ex best 5 > 0",
+     "no year > 40% of net"
+    ],
+    "max_corr_with_admitted": 0.2405,
+    "corr_partner": "EOM-1 ZF",
+    "notes": []
+   },
+   "holdout_run": null,
+   "max_abs_corr_any_sleeve": 0.3885,
+   "reconciliation": {
+    "per-trade net vs decision.json": {
+     "replay_per_trade": {
+      "development": [
+       2.6666,
+       103
+      ],
+      "validation": [
+       -6.3236,
+       47
+      ]
+     },
+     "published": {
+      "development": [
+       2.667,
+       103
+      ],
+      "validation": [
+       -6.324,
+       47
+      ]
+     },
+     "max_abs_diff": 0.0004
+    }
+   },
+   "notes": [
+    "1 trade dates moved onto the CME session calendar"
+   ]
+  },
+  {
+   "sleeve": "CYCLE-1 H1",
+   "signal": "CYCLE-1",
+   "variant": "CYCLE-1/H1/base",
+   "window_key": "cycle1",
+   "roots": [
+    "ZF",
+    "ZN"
+   ],
+   "cost_id": "desk-v1",
+   "preregistered": true,
+   "selection": "registered H1",
+   "source": "CYCLE-1/claude/results.json (months)",
+   "mechanism": "Yields contain a persistent component tied to long-run inflation expectations and a transitory cycle that carries the risk premium.",
+   "stats": {
+    "development": {
+     "sessions": 2196,
+     "active": 2196,
+     "trades": 102,
+     "mean_bp": -0.116683,
+     "sd_bp": 3.900129,
+     "sharpe": -0.474928,
+     "nw_t": -1.406854,
+     "mean_ex_best5_bp": -0.205717,
+     "year_share": null,
+     "top_year": null
+    },
+    "validation": {
+     "sessions": 1034,
+     "active": 1034,
+     "trades": 48,
+     "mean_bp": 0.154628,
+     "sd_bp": 4.649446,
+     "sharpe": 0.527942,
+     "nw_t": 1.07347,
+     "mean_ex_best5_bp": -0.054912,
+     "year_share": 1.480727,
+     "top_year": 2022
+    }
+   },
+   "pooled_year_share": null,
+   "admission": {
+    "order": 49,
+    "admitted": false,
+    "failed": [
+     "dev mean > 0",
+     "dev NW t >= 1",
+     "dev mean ex best 5 > 0",
+     "val mean ex best 5 > 0",
+     "no year > 40% of net"
+    ],
+    "max_corr_with_admitted": 0.0022,
+    "corr_partner": "OPS-1 R1",
+    "notes": []
+   },
+   "holdout_run": null,
+   "max_abs_corr_any_sleeve": 0.507,
+   "reconciliation": {
+    "per-trade net vs decision.json": {
+     "replay_per_trade": {
+      "development": [
+       -2.4869,
+       103
+      ],
+      "validation": [
+       3.3999,
+       47
+      ]
+     },
+     "published": {
+      "development": [
+       -2.49,
+       103
+      ],
+      "validation": [
+       3.4,
+       47
+      ]
+     },
+     "max_abs_diff": 0.0031
+    }
+   },
+   "notes": []
+  },
+  {
+   "sleeve": "POL-1 H1",
+   "signal": "POL-1",
+   "variant": "POL-1/H1/base",
+   "window_key": "pol1",
+   "roots": [
+    "ZT",
+    "ZN"
+   ],
+   "cost_id": "desk-v1",
+   "preregistered": true,
+   "selection": "registered H1",
+   "source": "POL-1/claude/results.json (h1_months)",
+   "mechanism": "Uncertainty about fiscal policy raises the premium investors demand for holding duration and lowers expected short rates.",
+   "stats": {
+    "development": {
+     "sessions": 2196,
+     "active": 2196,
+     "trades": 102,
+     "mean_bp": -0.000318,
+     "sd_bp": 2.170416,
+     "sharpe": -0.002325,
+     "nw_t": -0.006864,
+     "mean_ex_best5_bp": -0.062036,
+     "year_share": null,
+     "top_year": null
+    },
+    "validation": {
+     "sessions": 1034,
+     "active": 1034,
+     "trades": 48,
+     "mean_bp": -0.053743,
+     "sd_bp": 1.773865,
+     "sharpe": -0.48095,
+     "nw_t": -0.977295,
+     "mean_ex_best5_bp": -0.092501,
+     "year_share": null,
+     "top_year": null
+    }
+   },
+   "pooled_year_share": null,
+   "admission": {
+    "order": 35,
+    "admitted": false,
+    "failed": [
+     "dev mean > 0",
+     "val mean > 0",
+     "dev NW t >= 1",
+     "dev mean ex best 5 > 0",
+     "val mean ex best 5 > 0",
+     "no year > 40% of net"
+    ],
+    "max_corr_with_admitted": 0.1514,
+    "corr_partner": "EOM-1 ZF",
+    "notes": []
+   },
+   "holdout_run": null,
+   "max_abs_corr_any_sleeve": 0.2408,
+   "reconciliation": {
+    "per-trade net vs decision.json": {
+     "replay_per_trade": {
+      "development": [
+       -0.0107,
+       103
+      ],
+      "validation": [
+       -1.1737,
+       47
+      ]
+     },
+     "published": {
+      "development": [
+       -0.011,
+       103
+      ],
+      "validation": [
+       -1.174,
+       47
+      ]
+     },
+     "max_abs_diff": 0.0003
+    }
+   },
+   "notes": [
+    "1 trade dates moved onto the CME session calendar"
+   ]
+  },
+  {
+   "sleeve": "SUP-1 H1",
+   "signal": "SUP-1",
+   "variant": "SUP-1/H1/base",
+   "window_key": "sup1",
+   "roots": [
+    "ZT",
+    "ZN"
+   ],
+   "cost_id": "desk-v1",
+   "preregistered": true,
+   "selection": "registered H1",
+   "source": "SUP-1/claude/results.json (h1_months)",
+   "mechanism": "Arbitrageurs with limited risk capacity must absorb the duration that private investors hold.",
+   "stats": {
+    "development": {
+     "sessions": 2196,
+     "active": 2196,
+     "trades": 102,
+     "mean_bp": 0.045393,
+     "sd_bp": 1.709264,
+     "sharpe": 0.421576,
+     "nw_t": 1.247818,
+     "mean_ex_best5_bp": 0.001382,
+     "year_share": 0.699213,
+     "top_year": 2011
+    },
+    "validation": {
+     "sessions": 1034,
+     "active": 1034,
+     "trades": 48,
+     "mean_bp": 0.11714,
+     "sd_bp": 2.234733,
+     "sharpe": 0.83211,
+     "nw_t": 1.701709,
+     "mean_ex_best5_bp": 0.013486,
+     "year_share": 0.486563,
+     "top_year": 2022
+    }
+   },
+   "pooled_year_share": 0.3157,
+   "admission": {
+    "order": 23,
+    "admitted": false,
+    "failed": [
+     "corr with admitted < 0.3"
+    ],
+    "max_corr_with_admitted": 0.317,
+    "corr_partner": "EOM-1 ZF",
+    "notes": []
+   },
+   "holdout_run": null,
+   "max_abs_corr_any_sleeve": 0.3487,
+   "reconciliation": {
+    "per-trade net vs decision.json": {
+     "replay_per_trade": {
+      "development": [
+       1.0126,
+       103
+      ],
+      "validation": [
+       2.479,
+       47
+      ]
+     },
+     "published": {
+      "development": [
+       1.013,
+       103
+      ],
+      "validation": [
+       2.479,
+       47
+      ]
+     },
+     "max_abs_diff": 0.0004
+    }
+   },
+   "notes": [
+    "1 trade dates moved onto the CME session calendar"
+   ]
+  },
+  {
+   "sleeve": "XMOM-1 H1",
+   "signal": "XMOM-1",
+   "variant": "XMOM-1/H1/base",
+   "window_key": "xmom1",
+   "roots": [
+    "ZF"
+   ],
+   "cost_id": "desk-v1",
+   "preregistered": true,
+   "selection": "registered H1",
+   "source": "XMOM-1/claude/results.json (monthly)",
+   "mechanism": "Slow-moving capital across asset classes: after strong equity years money leaves bonds and rate expectations rise slowly, so past equity returns predict bond returns with a negative sign.",
+   "stats": {
+    "development": {
+     "sessions": 1441,
+     "active": 924,
+     "trades": 43,
+     "mean_bp": 0.048606,
+     "sd_bp": 3.066136,
+     "sharpe": 0.251653,
+     "nw_t": 0.602803,
+     "mean_ex_best5_bp": -0.066126,
+     "year_share": 0.871237,
+     "top_year": 2016
+    },
+    "validation": {
+     "sessions": 1088,
+     "active": 409,
+     "trades": 19,
+     "mean_bp": 0.159469,
+     "sd_bp": 3.096113,
+     "sharpe": 0.817634,
+     "nw_t": 1.71344,
+     "mean_ex_best5_bp": -0.016245,
+     "year_share": 0.934187,
+     "top_year": 2022
+    }
+   },
+   "pooled_year_share": 0.6655,
+   "admission": {
+    "order": 28,
+    "admitted": false,
+    "failed": [
+     "dev NW t >= 1",
+     "dev mean ex best 5 > 0",
+     "val mean ex best 5 > 0",
+     "no year > 40% of net"
+    ],
+    "max_corr_with_admitted": 0.0282,
+    "corr_partner": "EOM-1 ZF",
+    "notes": []
+   },
+   "holdout_run": null,
+   "max_abs_corr_any_sleeve": 0.6478,
+   "reconciliation": {
+    "per-trade net vs decision.json": {
+     "replay_per_trade": {
+      "development": [
+       0.7695,
+       91
+      ],
+      "validation": [
+       3.4704,
+       50
+      ]
+     },
+     "published": {
+      "development": [
+       0.769,
+       91
+      ],
+      "validation": [
+       3.47,
+       50
+      ]
+     },
+     "max_abs_diff": 0.0005
+    }
+   },
+   "notes": []
+  },
+  {
+   "sleeve": "VVR-1 H1",
+   "signal": "VVR-1",
+   "variant": "VVR-1/H1/base",
+   "window_key": "vvr1",
+   "roots": [
+    "ZF"
+   ],
+   "cost_id": "desk-v1",
+   "preregistered": true,
+   "selection": "registered H1",
+   "source": "VVR-1/claude/results.json (h1_monthly)",
+   "mechanism": "When volatility rises relative to volume, uninformed traders have withdrawn ahead of a macro regime shift.",
+   "stats": {
+    "development": {
+     "sessions": 1916,
+     "active": 1895,
+     "trades": 88,
+     "mean_bp": 0.046228,
+     "sd_bp": 2.034392,
+     "sharpe": 0.360722,
+     "nw_t": 0.996208,
+     "mean_ex_best5_bp": -0.0211,
+     "year_share": 0.758252,
+     "top_year": 2016
+    },
+    "validation": {
+     "sessions": 1034,
+     "active": 1014,
+     "trades": 47,
+     "mean_bp": 0.057932,
+     "sd_bp": 2.536686,
+     "sharpe": 0.362539,
+     "nw_t": 0.736164,
+     "mean_ex_best5_bp": -0.074234,
+     "year_share": 1.07971,
+     "top_year": 2022
+    }
+   },
+   "pooled_year_share": 0.4523,
+   "admission": {
+    "order": 25,
+    "admitted": false,
+    "failed": [
+     "dev NW t >= 1",
+     "dev mean ex best 5 > 0",
+     "val mean ex best 5 > 0",
+     "no year > 40% of net"
+    ],
+    "max_corr_with_admitted": 0.0895,
+    "corr_partner": "EOM-1 ZF",
+    "notes": []
+   },
+   "holdout_run": null,
+   "max_abs_corr_any_sleeve": 0.6478,
+   "reconciliation": {
+    "per-trade net vs decision.json": {
+     "replay_per_trade": {
+      "development": [
+       0.9952,
+       89
+      ],
+      "validation": [
+       1.248,
+       48
+      ]
+     },
+     "published": {
+      "development": [
+       0.995,
+       89
+      ],
+      "validation": [
+       1.248,
+       48
+      ]
+     },
+     "max_abs_diff": 0.0002
+    }
+   },
+   "notes": [
+    "39 trade dates moved onto the CME session calendar"
+   ]
+  },
+  {
+   "sleeve": "TAIL-1 H1",
+   "signal": "TAIL-1",
+   "variant": "TAIL-1/H1/base",
+   "window_key": "tail1",
+   "roots": [
+    "ZN"
+   ],
+   "cost_id": "desk-v1",
+   "preregistered": true,
+   "selection": "registered H1",
+   "source": "TAIL-1/claude/results.json (months)",
+   "mechanism": "When investors price equity crash risk, they also demand safe assets and accept that bonds earn more later.",
+   "stats": {
+    "development": {
+     "sessions": 1936,
+     "active": 1915,
+     "trades": 88,
+     "mean_bp": -0.047048,
+     "sd_bp": 3.106791,
+     "sharpe": -0.240397,
+     "nw_t": -0.667026,
+     "mean_ex_best5_bp": -0.125193,
+     "year_share": null,
+     "top_year": null
+    },
+    "validation": {
+     "sessions": 1034,
+     "active": 948,
+     "trades": 45,
+     "mean_bp": -0.230441,
+     "sd_bp": 3.648728,
+     "sharpe": -1.002578,
+     "nw_t": -2.055118,
+     "mean_ex_best5_bp": -0.284719,
+     "year_share": null,
+     "top_year": null
+    }
+   },
+   "pooled_year_share": null,
+   "admission": {
+    "order": 42,
+    "admitted": false,
+    "failed": [
+     "dev mean > 0",
+     "val mean > 0",
+     "dev NW t >= 1",
+     "dev mean ex best 5 > 0",
+     "val mean ex best 5 > 0",
+     "no year > 40% of net"
+    ],
+    "max_corr_with_admitted": 0.0175,
+    "corr_partner": "OPS-1 R1",
+    "notes": []
+   },
+   "holdout_run": null,
+   "max_abs_corr_any_sleeve": 0.0558,
+   "reconciliation": {
+    "per-trade net vs decision.json": {
+     "replay_per_trade": {
+      "development": [
+       -1.1763,
+       90
+      ],
+      "validation": [
+       -4.7552,
+       47
+      ]
+     },
+     "published": {
+      "development": [
+       -1.165,
+       90
+      ],
+      "validation": [
+       -4.74,
+       47
+      ]
+     },
+     "max_abs_diff": 0.0152
+    }
+   },
+   "notes": [
+    "committed months carry gross only; net charges a full round trip each month (upper bound on cost)"
+   ]
+  },
+  {
+   "sleeve": "REF-1 H1",
+   "signal": "REF-1",
+   "variant": "REF-1/H1/base",
+   "window_key": "ref1",
+   "roots": [
+    "ZB"
+   ],
+   "cost_id": "desk-v1 (desk view of a tick-v1 study)",
+   "preregistered": true,
+   "selection": "registered H1",
+   "source": "REF-1/codex/results.json (H1 events, net_desk_bp)",
+   "mechanism": "Investors demand compensation for issuance (supply) uncertainty that the TRA resolves.",
+   "stats": {
+    "development": {
+     "sessions": 2175,
+     "active": 68,
+     "trades": 34,
+     "mean_bp": 0.034087,
+     "sd_bp": 0.650057,
+     "sharpe": 0.832402,
+     "nw_t": 2.467378,
+     "mean_ex_best5_bp": 0.014738,
+     "year_share": 0.357806,
+     "top_year": 2011
+    },
+    "validation": {
+     "sessions": 1034,
+     "active": 32,
+     "trades": 16,
+     "mean_bp": -0.006465,
+     "sd_bp": 0.352584,
+     "sharpe": -0.291057,
+     "nw_t": -0.590458,
+     "mean_ex_best5_bp": -0.01921,
+     "year_share": null,
+     "top_year": null
+    }
+   },
+   "pooled_year_share": 0.3933,
+   "admission": {
+    "order": 11,
+    "admitted": false,
+    "failed": [
+     "val mean > 0",
+     "val mean ex best 5 > 0"
+    ],
+    "max_corr_with_admitted": 0.2511,
+    "corr_partner": "EOM-1 ZF",
+    "notes": []
+   },
+   "holdout_run": null,
+   "max_abs_corr_any_sleeve": 0.2511,
+   "reconciliation": {
+    "per-trade net vs decision.json": {
+     "replay_per_trade": {
+      "development": [
+       2.1805,
+       34
+      ],
+      "validation": [
+       -0.4178,
+       16
+      ]
+     }
+    }
+   },
+   "notes": []
+  },
+  {
+   "sleeve": "OPS-1 H1",
+   "signal": "OPS-1",
+   "variant": "OPS-1/H1/base",
+   "window_key": "ops1",
+   "roots": [
+    "TN",
+    "UB",
+    "ZB",
+    "ZF",
+    "ZN",
+    "ZT"
+   ],
+   "cost_id": "desk-v1",
+   "preregistered": true,
+   "selection": "registered H1",
+   "source": "OPS-1/claude/results.json (pairs_table)",
+   "mechanism": "A large price-insensitive buyer in one maturity sector on a pre-announced day.",
+   "stats": {
+    "development": {
+     "sessions": 2163,
+     "active": 846,
+     "trades": 532,
+     "mean_bp": 0.045456,
+     "sd_bp": 0.633033,
+     "sharpe": 1.139891,
+     "nw_t": 3.523294,
+     "mean_ex_best5_bp": 0.03318,
+     "year_share": 0.292336,
+     "top_year": 2010
+    },
+    "validation": {
+     "sessions": 1034,
+     "active": 525,
+     "trades": 452,
+     "mean_bp": 0.050469,
+     "sd_bp": 0.991007,
+     "sharpe": 0.808439,
+     "nw_t": 1.601001,
+     "mean_ex_best5_bp": 0.015035,
+     "year_share": 0.857586,
+     "top_year": 2021
+    }
+   },
+   "pooled_year_share": 0.2974,
+   "admission": {
+    "order": 6,
+    "admitted": false,
+    "failed": [
+     "corr with admitted < 0.3"
+    ],
+    "max_corr_with_admitted": 0.4516,
+    "corr_partner": "OPS-1 R1",
+    "notes": []
+   },
+   "holdout_run": null,
+   "max_abs_corr_any_sleeve": 0.4516,
+   "reconciliation": {
+    "per-trade net vs decision.json": {
+     "replay_per_trade": {
+      "development": [
+       0.1848,
+       532
+      ],
+      "validation": [
+       0.1155,
+       452
+      ]
+     },
+     "published": {
+      "development": [
+       0.1848,
+       532
+      ],
+      "validation": [
+       0.1155,
+       452
+      ]
+     },
+     "max_abs_diff": 0.0
+    }
+   },
+   "notes": []
+  },
+  {
+   "sleeve": "OPS-1 R1",
+   "signal": "OPS-1",
+   "variant": "OPS-1/R1/base",
+   "window_key": "ops1",
+   "roots": [
+    "UB",
+    "ZB",
+    "ZF",
+    "ZN",
+    "ZT"
+   ],
+   "cost_id": "desk-v1",
+   "preregistered": true,
+   "selection": "round-2 pick (Claude = Codex) chosen on development; validation veto",
+   "source": "OPS-1/claude/results.json (pairs_table)",
+   "mechanism": "A large price-insensitive buyer in one maturity sector on a pre-announced day.",
+   "stats": {
+    "development": {
+     "sessions": 2156,
+     "active": 565,
+     "trades": 278,
+     "mean_bp": 0.032791,
+     "sd_bp": 0.251447,
+     "sharpe": 2.070178,
+     "nw_t": 5.880768,
+     "mean_ex_best5_bp": 0.027445,
+     "year_share": 0.346866,
+     "top_year": 2012
+    },
+    "validation": {
+     "sessions": 1034,
+     "active": 255,
+     "trades": 129,
+     "mean_bp": 0.033866,
+     "sd_bp": 0.381398,
+     "sharpe": 1.409571,
+     "nw_t": 2.821875,
+     "mean_ex_best5_bp": 0.019518,
+     "year_share": 0.434042,
+     "top_year": 2021
+    }
+   },
+   "pooled_year_share": 0.232,
+   "admission": {
+    "order": 1,
+    "admitted": true,
+    "failed": [],
+    "max_corr_with_admitted": null,
+    "corr_partner": null,
+    "notes": []
+   },
+   "holdout_run": null,
+   "max_abs_corr_any_sleeve": 0.4516,
+   "reconciliation": {
+    "per-trade net vs decision.json": {
+     "replay_per_trade": {
+      "development": [
+       0.2543,
+       278
+      ],
+      "validation": [
+       0.2715,
+       129
+      ]
+     },
+     "published": {
+      "development": [
+       0.2543,
+       278
+      ],
+      "validation": [
+       0.2715,
+       129
+      ]
+     },
+     "max_abs_diff": 0.0
+    }
+   },
+   "notes": []
+  },
+  {
+   "sleeve": "FOMC-1 H2",
+   "signal": "FOMC-1 H2",
+   "variant": "FOMC-1/H2/base",
+   "window_key": "fomc1",
+   "roots": [
+    "ZN"
+   ],
+   "cost_id": "desk-v1 (desk view of a tick-v1 study)",
+   "preregistered": true,
+   "selection": "registered H2",
+   "source": "FOMC-1/claude/events_h2.csv",
+   "mechanism": "almost all of the decline in long Treasury yields since 1989 happened in the three trading days around FOMC announcements {T-1, T, T+1}.",
+   "stats": {
+    "development": {
+     "sessions": 1624,
+     "active": 26,
+     "trades": 26,
+     "mean_bp": 0.014046,
+     "sd_bp": 0.503186,
+     "sharpe": 0.443126,
+     "nw_t": 1.127801,
+     "mean_ex_best5_bp": -0.003261,
+     "year_share": 0.424508,
+     "top_year": 2015
+    },
+    "validation": {
+     "sessions": 1034,
+     "active": 31,
+     "trades": 31,
+     "mean_bp": -0.006408,
+     "sd_bp": 0.747337,
+     "sharpe": -0.136118,
+     "nw_t": -0.275919,
+     "mean_ex_best5_bp": -0.03349,
+     "year_share": null,
+     "top_year": null
+    }
+   },
+   "pooled_year_share": 0.5983,
+   "admission": {
+    "order": 24,
+    "admitted": false,
+    "failed": [
+     "val mean > 0",
+     "dev mean ex best 5 > 0",
+     "val mean ex best 5 > 0",
+     "no year > 40% of net"
+    ],
+    "max_corr_with_admitted": -0.0001,
+    "corr_partner": "EOM-1 ZF",
+    "notes": []
+   },
+   "holdout_run": null,
+   "max_abs_corr_any_sleeve": 0.0517,
+   "reconciliation": {
+    "per-trade net vs decision.json": {
+     "replay_per_trade": {
+      "development": [
+       0.8773,
+       26
+      ],
+      "validation": [
+       -0.2137,
+       31
+      ]
+     }
+    }
+   },
+   "notes": []
+  },
+  {
+   "sleeve": "FOMC-1 H1-ZT",
+   "signal": "FOMC-1",
+   "variant": "FOMC-1/H1/zt-trend-merged",
+   "window_key": "fomc1",
+   "roots": [
+    "ZN"
+   ],
+   "cost_id": "desk-v1 (desk view of a tick-v1 study)",
+   "preregistered": true,
+   "selection": "merged round-2 refinement fixed in HOLDOUT.md before the holdout (reported, never deciding)",
+   "source": "FOMC-1/codex/results.json (round2_refinement); FOMC-1/holdout_fomc1_events.csv",
+   "mechanism": "almost all of the decline in long Treasury yields since 1989 happened in the three trading days around FOMC announcements {T-1, T, T+1}.",
+   "stats": {
+    "development": {
+     "sessions": 2169,
+     "active": 140,
+     "trades": 35,
+     "mean_bp": 0.065372,
+     "sd_bp": 1.580394,
+     "sharpe": 0.656636,
+     "nw_t": 1.938147,
+     "mean_ex_best5_bp": 0.013705,
+     "year_share": 0.745363,
+     "top_year": 2011
+    },
+    "validation": {
+     "sessions": 1034,
+     "active": 40,
+     "trades": 10,
+     "mean_bp": 0.027529,
+     "sd_bp": 0.780656,
+     "sharpe": 0.559801,
+     "nw_t": 1.138771,
+     "mean_ex_best5_bp": -0.015971,
+     "year_share": 0.617032,
+     "top_year": 2022
+    },
+    "holdout_spent": {
+     "sessions": 991,
+     "active": 52,
+     "trades": 13,
+     "mean_bp": 0.074405,
+     "sd_bp": 1.6149,
+     "sharpe": 0.731407,
+     "nw_t": 1.460423,
+     "mean_ex_best5_bp": -0.026453,
+     "year_share": 1.085574,
+     "top_year": 2023
+    }
+   },
+   "pooled_year_share": 0.6207,
+   "admission": {
+    "order": 18,
+    "admitted": false,
+    "failed": [
+     "val mean ex best 5 > 0",
+     "no year > 40% of net"
+    ],
+    "max_corr_with_admitted": 0.0097,
+    "corr_partner": "EOM-1 ZF",
+    "notes": []
+   },
+   "holdout_run": {
+    "status": "read",
+    "nw_t": 1.13,
+    "verdict": "refinement, reported never deciding",
+    "source": "FOMC-1/FINAL.md",
+    "note": "13 of 31 meetings traded; per scheduled meeting t 1.29"
+   },
+   "max_abs_corr_any_sleeve": 0.7378,
+   "reconciliation": {
+    "per-trade net vs decision.json": {
+     "replay_per_trade": {
+      "development": [
+       4.0512,
+       35
+      ],
+      "validation": [
+       2.8465,
+       10
+      ]
+     }
+    }
+   },
+   "notes": []
+  },
+  {
+   "sleeve": "SEAS-1 H1",
+   "signal": "SEAS-1",
+   "variant": "SEAS-1/H1_ZN_sign",
+   "window_key": "seas1",
+   "roots": [
+    "ZN"
+   ],
+   "cost_id": "desk-v1",
+   "preregistered": true,
+   "selection": "registered H1",
+   "source": "SEAS-1/seas1_days.csv (daily desk net per rule)",
+   "mechanism": "Hedgers who are short gamma (option market makers, leveraged-ETF rebalancers, portfolio insurers) must trade with the day's move, much of it into the close.",
+   "stats": {
+    "development": {
+     "sessions": 2211,
+     "active": 2102,
+     "trades": 2102,
+     "mean_bp": 0.008809,
+     "sd_bp": 0.903972,
+     "sharpe": 0.154685,
+     "nw_t": 0.425712,
+     "mean_ex_best5_bp": -0.0101,
+     "year_share": 2.535993,
+     "top_year": 2011
+    },
+    "validation": {
+     "sessions": 1034,
+     "active": 980,
+     "trades": 980,
+     "mean_bp": 0.014132,
+     "sd_bp": 1.066276,
+     "sharpe": 0.210394,
+     "nw_t": 0.427024,
+     "mean_ex_best5_bp": -0.016156,
+     "year_share": 2.230172,
+     "top_year": 2022
+    },
+    "holdout_spent": {
+     "sessions": 1006,
+     "active": 960,
+     "trades": 960,
+     "mean_bp": 0.055172,
+     "sd_bp": 0.933218,
+     "sharpe": 0.938498,
+     "nw_t": 1.812741,
+     "mean_ex_best5_bp": 0.023636,
+     "year_share": 1.024898,
+     "top_year": 2023
+    }
+   },
+   "pooled_year_share": 1.4489,
+   "admission": {
+    "order": 31,
+    "admitted": false,
+    "failed": [
+     "holdout spent and failed",
+     "dev NW t >= 1",
+     "dev mean ex best 5 > 0",
+     "val mean ex best 5 > 0",
+     "no year > 40% of net"
+    ],
+    "max_corr_with_admitted": 0.0255,
+    "corr_partner": "EOM-1 ZF",
+    "notes": []
+   },
+   "holdout_run": {
+    "status": "failed",
+    "nw_t": -1.76,
+    "verdict": "rejected (family holdout)",
+    "source": "HOLDOUTS.md #4; SEAS-1/FINAL.md",
+    "note": "the [seas1] holdout was used by SEAS-1b, SEAS-1's follow-up design, and failed; H1 was rejected before the holdout and never run on it"
+   },
+   "max_abs_corr_any_sleeve": 0.4868,
+   "reconciliation": {
+    "per-trade net vs decision.json": {
+     "replay_per_trade": {
+      "development": [
+       0.0093,
+       2102
+      ],
+      "validation": [
+       0.0149,
+       980
+      ]
+     }
+    }
+   },
+   "notes": []
+  },
+  {
+   "sleeve": "SEAS-1c",
+   "signal": "SEAS-1",
+   "variant": "SEAS-1/SEAS-1c_TN_1455",
+   "window_key": "seas1",
+   "roots": [
+    "TN"
+   ],
+   "cost_id": "desk-v1",
+   "preregistered": false,
+   "selection": "exploratory, chosen from 8,598 rules after the SEAS-1 holdout run (HOLDOUTS.md 4a)",
+   "source": "SEAS-1/seas1_days.csv (daily desk net per rule)",
+   "mechanism": "Hedgers who are short gamma (option market makers, leveraged-ETF rebalancers, portfolio insurers) must trade with the day's move, much of it into the close.",
+   "stats": {
+    "development": {
+     "sessions": 2211,
+     "active": 185,
+     "trades": 185,
+     "mean_bp": 0.007719,
+     "sd_bp": 0.112709,
+     "sharpe": 1.08716,
+     "nw_t": 3.287068,
+     "mean_ex_best5_bp": 0.005438,
+     "year_share": 0.462969,
+     "top_year": 2018
+    },
+    "validation": {
+     "sessions": 1034,
+     "active": 271,
+     "trades": 271,
+     "mean_bp": 0.043043,
+     "sd_bp": 0.27688,
+     "sharpe": 2.467787,
+     "nw_t": 3.627928,
+     "mean_ex_best5_bp": 0.031744,
+     "year_share": 0.395098,
+     "top_year": 2022
+    },
+    "holdout_spent": {
+     "sessions": 1006,
+     "active": 260,
+     "trades": 260,
+     "mean_bp": 0.011032,
+     "sd_bp": 0.224858,
+     "sharpe": 0.778802,
+     "nw_t": 1.378053,
+     "mean_ex_best5_bp": 0.002709,
+     "year_share": 0.699103,
+     "top_year": 2023
+    }
+   },
+   "pooled_year_share": 0.2856,
+   "admission": {
+    "order": 10,
+    "admitted": false,
+    "failed": [
+     "pre-registered rule"
+    ],
+    "max_corr_with_admitted": 0.0859,
+    "corr_partner": "EOM-1 ZF",
+    "notes": []
+   },
+   "holdout_run": {
+    "status": "read",
+    "nw_t": 1.38,
+    "verdict": "not a candidate",
+    "source": "HOLDOUTS.md #4a",
+    "note": "exploratory re-read of the SEAS-1 holdout window, not an independent holdout"
+   },
+   "max_abs_corr_any_sleeve": 0.2096,
+   "reconciliation": {
+    "per-trade net vs decision.json": {
+     "replay_per_trade": {
+      "development": [
+       0.0923,
+       185
+      ],
+      "validation": [
+       0.1642,
+       271
+      ]
+     }
+    }
+   },
+   "notes": []
+  },
+  {
+   "sleeve": "EOM-1 ZF",
+   "signal": "EOM-1",
+   "variant": "EOM-1/merged/ZF-3d",
+   "window_key": "eom1",
+   "roots": [
+    "ZF"
+   ],
+   "cost_id": "desk-v1 (desk view of a tick-v1 study)",
+   "preregistered": true,
+   "selection": "merged round-2 refinement (reported, never deciding)",
+   "source": "re-run EOM-1/claude/study.py month_rows on the eom1 extract; EOM-1/holdout_eom1_months_ZF.csv",
+   "mechanism": "Bond index providers extend index duration at each month end (new issues enter, aged bonds roll out).",
+   "stats": {
+    "development": {
+     "sessions": 2199,
+     "active": 421,
+     "trades": 103,
+     "mean_bp": 0.149852,
+     "sd_bp": 1.71691,
+     "sharpe": 1.38553,
+     "nw_t": 4.201415,
+     "mean_ex_best5_bp": 0.110404,
+     "year_share": 0.239177,
+     "top_year": 2010
+    },
+    "validation": {
+     "sessions": 904,
+     "active": 168,
+     "trades": 41,
+     "mean_bp": 0.141689,
+     "sd_bp": 1.959331,
+     "sharpe": 1.147965,
+     "nw_t": 2.203318,
+     "mean_ex_best5_bp": 0.037253,
+     "year_share": 0.345526,
+     "top_year": 2020
+    },
+    "holdout_spent": {
+     "sessions": 1121,
+     "active": 210,
+     "trades": 52,
+     "mean_bp": 0.074504,
+     "sd_bp": 1.860872,
+     "sharpe": 0.635567,
+     "nw_t": 1.346636,
+     "mean_ex_best5_bp": -0.000683,
+     "year_share": 0.437948,
+     "top_year": 2025
+    }
+   },
+   "pooled_year_share": 0.1722,
+   "admission": {
+    "order": 2,
+    "admitted": true,
+    "failed": [],
+    "max_corr_with_admitted": 0.0472,
+    "corr_partner": "OPS-1 R1",
+    "notes": []
+   },
+   "holdout_run": {
+    "status": "read",
+    "nw_t": 1.22,
+    "verdict": "refinement, reported never deciding",
+    "source": "EOM-1/FINAL.md",
+    "note": "+1.41 bp of yield per month on the EOM-1 holdout; would pass EOM-1's gate t >= 1.0"
+   },
+   "max_abs_corr_any_sleeve": 0.9712,
+   "reconciliation": {
+    "tick-v1 replay vs codex round2_refinement": {
+     "replay": {
+      "development": [
+       3.0283,
+       103
+      ],
+      "validation": [
+       2.9552,
+       41
+      ]
+     },
+     "published": {
+      "development": [
+       2.2395,
+       103
+      ],
+      "validation": [
+       2.1482,
+       41
+      ]
+     }
+    },
+    "per-trade net vs decision.json": {
+     "replay_per_trade": {
+      "development": [
+       3.1993,
+       103
+      ],
+      "validation": [
+       3.1241,
+       41
+      ]
+     }
+    }
+   },
+   "notes": []
+  },
+  {
+   "sleeve": "AUC-1b",
+   "signal": "AUC-1b",
+   "variant": "AUC-1/b/gemini-UB",
+   "window_key": "auc1",
+   "roots": [
+    "UB"
+   ],
+   "cost_id": "desk-v1 (desk view of a tick-v1 study)",
+   "preregistered": true,
+   "selection": "round-2 pick chosen on development (validation veto); holdout run 2026-11-30, rejected",
+   "source": "re-run of AUC-1/holdout_auc1b.py day_pnl on the auc1 extract (dev/val); AUC-1/holdout_auc1b_events.csv",
+   "mechanism": "Auctions add a large, fully anticipated supply of duration.",
+   "stats": {
+    "development": {
+     "sessions": 2211,
+     "active": 290,
+     "trades": 290,
+     "mean_bp": 0.063935,
+     "sd_bp": 0.867762,
+     "sharpe": 1.169603,
+     "nw_t": 3.410625,
+     "mean_ex_best5_bp": 0.044923,
+     "year_share": 0.271644,
+     "top_year": 2011
+    },
+    "validation": {
+     "sessions": 1443,
+     "active": 248,
+     "trades": 248,
+     "mean_bp": 0.085974,
+     "sd_bp": 1.11016,
+     "sharpe": 1.22937,
+     "nw_t": 3.101596,
+     "mean_ex_best5_bp": 0.055569,
+     "year_share": 0.359773,
+     "top_year": 2019
+    },
+    "holdout_spent": {
+     "sessions": 597,
+     "active": 109,
+     "trades": 109,
+     "mean_bp": -0.0123,
+     "sd_bp": 0.987811,
+     "sharpe": -0.197666,
+     "nw_t": -0.305826,
+     "mean_ex_best5_bp": -0.063656,
+     "year_share": null,
+     "top_year": null
+    }
+   },
+   "pooled_year_share": 0.1682,
+   "admission": {
+    "order": 8,
+    "admitted": false,
+    "failed": [
+     "holdout spent and failed"
+    ],
+    "max_corr_with_admitted": 0.0105,
+    "corr_partner": "OPS-1 R1",
+    "notes": []
+   },
+   "holdout_run": {
+    "status": "failed",
+    "nw_t": -1.25,
+    "verdict": "rejected",
+    "source": "HOLDOUTS.md #1; AUC-1/FINAL.md",
+    "note": "net -0.281 bp per auction, 109 auctions, 2024-08..2026-11"
+   },
+   "max_abs_corr_any_sleeve": 0.6505,
+   "reconciliation": {
+    "tick-v1 replay vs Gemini round 2 (AUC-1b.md)": {
+     "replay": {
+      "development": [
+       0.346,
+       290
+      ],
+      "validation": [
+       0.3694,
+       248
+      ]
+     },
+     "published": {
+      "development": [
+       0.382,
+       290
+      ],
+      "validation": [
+       0.347,
+       null
+      ]
+     }
+    },
+    "per-trade net vs decision.json": {
+     "replay_per_trade": {
+      "development": [
+       0.4874,
+       290
+      ],
+      "validation": [
+       0.5002,
+       248
+      ]
+     }
+    }
+   },
+   "notes": [
+    "AUC-1b.md: Claude's independent replay gave dev +0.346 / val +0.369 (5-year term convention differs)"
+   ]
+  }
+ ],
+ "skipped": [
+  {
+   "name": "GK-112 H1",
+   "signal": "GK-112",
+   "variant": "GK-112/H1/base",
+   "reason": "no committed per-trade H1 net at the desk cost; re-run not done",
+   "published": "development -5.43 net per trade (t -3.86): cannot pass 'dev mean > 0'"
+  },
+  {
+   "name": "OFI-1 H1",
+   "signal": "OFI-1",
+   "variant": "OFI-1/H1/base",
+   "reason": "no committed per-day H1 output; re-run not done",
+   "published": "H1 continuation rejected by all four studies (FINAL): development net < 0"
+  },
+  {
+   "name": "CRV-1 H1",
+   "signal": "CRV-1",
+   "variant": "CRV-1/H1/base",
+   "reason": "only aggregate family cells committed; re-run of the intraday family not done",
+   "published": "daily net -0.071 dev (t -2.58) / -0.054 val: fails 'dev mean > 0'"
+  },
+  {
+   "name": "XA-1 H1",
+   "signal": "XA-1",
+   "variant": "XA-1/H1/base",
+   "reason": "only aggregate family cells committed; re-run not done",
+   "published": "daily net -0.218 dev (t -5.87): fails 'dev mean > 0'"
+  },
+  {
+   "name": "SEAS-2 H1",
+   "signal": "SEAS-2",
+   "variant": "SEAS-2/H1/hour-book",
+   "reason": "only hour-bucket aggregates committed; re-run not done",
+   "published": "daily net -0.012 dev (t -0.23): fails 'dev mean > 0'"
+  },
+  {
+   "name": "REB-1 H1",
+   "signal": "REB-1",
+   "variant": "REB-1/H1/base",
+   "reason": "positions committed without the ZN 15:00 returns; re-run not done",
+   "published": "+0.067 dev (t 0.63) / -0.055 val per day: fails 'dev NW t >= 1' and 'val mean > 0'"
+  },
+  {
+   "name": "PRE-1 H1",
+   "signal": "PRE-1",
+   "variant": "PRE-1/H1/base",
+   "reason": "no committed per-event output; re-run not done",
+   "published": "+0.0237 dev / -0.0175 val per event: fails 'val mean > 0'"
+  },
+  {
+   "name": "AUC-1 round-2 picks (Codex, Claude, Grok)",
+   "signal": "AUC-1",
+   "variant": "AUC-1/R2/*",
+   "reason": "not chosen: AUC-1b (Gemini's design) was the one frozen pick (AUC-1b.md)",
+   "published": "see AUC-1b.md table"
+  },
+  {
+   "name": "ATT-1 round-2 picks",
+   "signal": "ATT-1",
+   "variant": "ATT-1/R2/*",
+   "reason": "both picks fail validation (registry); round2.json holds aggregates only",
+   "published": "registry: both round-2 picks fail validation"
+  },
+  {
+   "name": "REB-1 round-2 picks",
+   "signal": "REB-1",
+   "variant": "REB-1/R2/*",
+   "reason": "both picks fail (registry); aggregates only",
+   "published": "registry: both round-2 picks fail"
+  },
+  {
+   "name": "XA-1 round-2 picks",
+   "signal": "XA-1",
+   "variant": "XA-1/R2/*",
+   "reason": "all four lose in validation (registry); aggregates only",
+   "published": "registry: all four round-2 picks lose in validation"
+  },
+  {
+   "name": "SEAS-2 ZN 18:00-19:00 lead",
+   "signal": "SEAS-2",
+   "variant": "SEAS-2/R2/zn-1800",
+   "reason": "a lead for a forward test only; chosen after validation t 3.8 was seen (registry)",
+   "published": "development t 1.4-1.5"
+  },
+  {
+   "name": "EOM-1 single-proposal refinements (ZF 5d, ZB 3d)",
+   "signal": "EOM-1",
+   "variant": "EOM-1/R2/*",
+   "reason": "superseded by the merged ZF 3-day refinement (FINAL), which is in the ledger",
+   "published": "FINAL: ZF 5d +3.77 t 5.0; ZB 3d +2.24 t 4.0 (price bps, development)"
+  },
+  {
+   "name": "INTRA-1",
+   "signal": "INTRA-1",
+   "variant": "INTRA-1/forecast",
+   "reason": "round 1 running; no frozen rule or results yet",
+   "published": "none"
+  },
+  {
+   "name": "COMBO-1",
+   "signal": "COMBO-1",
+   "variant": "COMBO-1/*",
+   "reason": "a combination of other sleeves, not a sleeve",
+   "published": "panel_report.md"
+  }
+ ],
+ "correlation_all_shared": {
+  "ANN-1 H1": {
+   "ANN-1 H1": 1.0,
+   "ATT-1 H1": 0.016,
+   "ATT-1 H2": -0.028,
+   "AUC-1": -0.006,
+   "AUC-1b": -0.053,
+   "AUC-2 H1": 0.162,
+   "CARRY-1 H1": 0.075,
+   "COI-1 H1": 0.0,
+   "CYCLE-1 H1": 0.0,
+   "EMR-1 H1": -0.018,
+   "EOM-1": -0.001,
+   "EOM-1 ZF": -0.001,
+   "EQS-1 H1": -0.0,
+   "FLY-1 H1": 0.11,
+   "FOMC-1 H1": -0.0,
+   "FOMC-1 H1-ZT": -0.0,
+   "FOMC-1 H2": -0.0,
+   "GK-112C": 0.008,
+   "HLW-1 H1": -0.025,
+   "INTL-1 H1": -0.003,
+   "INV-1 H1": 0.058,
+   "LIQ-1 H1": -0.034,
+   "MMOM-1 H1": 0.017,
+   "OFI-1b": 0.004,
+   "ONI-1 H1": -0.041,
+   "OPS-1 H1": -0.068,
+   "OPS-1 R1": -0.014,
+   "OPX-1 H1": 0.0,
+   "PFD-1 H1": -0.006,
+   "POL-1 H1": 0.0,
+   "REF-1 H1": 0.009,
+   "ROLL-2 H1": -0.0,
+   "RREV-1 H2": 0.0,
+   "SEAS-1 H1": 0.008,
+   "SEAS-1b": 0.026,
+   "SEAS-1c": 0.038,
+   "SEAS-2c": 0.053,
+   "SEAS-3 H1": 0.0,
+   "SEP-1 H1": 0.0,
+   "SPK-1 H1": 0.027,
+   "SPK-1 H2": 0.078,
+   "STIR-1 H1": 0.0,
+   "STIR-1 H2": 0.0,
+   "STIR-1 H3": 0.0,
+   "SUP-1 H1": -0.0,
+   "TAIL-1 H1": 0.016,
+   "TSM-1 H1": 0.053,
+   "VOL-1 H1": -0.0,
+   "VVR-1 H1": -0.0,
+   "XMOM-1 H1": -0.001,
+   "ZQ-1 H1": 0.0
+  },
+  "ATT-1 H1": {
+   "ANN-1 H1": 0.016,
+   "ATT-1 H1": 1.0,
+   "ATT-1 H2": -0.0,
+   "AUC-1": 0.005,
+   "AUC-1b": 0.008,
+   "AUC-2 H1": -0.0,
+   "CARRY-1 H1": 0.031,
+   "COI-1 H1": 0.0,
+   "CYCLE-1 H1": 0.0,
+   "EMR-1 H1": -0.001,
+   "EOM-1": -0.001,
+   "EOM-1 ZF": -0.001,
+   "EQS-1 H1": -0.001,
+   "FLY-1 H1": 0.015,
+   "FOMC-1 H1": -0.034,
+   "FOMC-1 H1-ZT": -0.0,
+   "FOMC-1 H2": -0.0,
+   "GK-112C": -0.003,
+   "HLW-1 H1": -0.122,
+   "INTL-1 H1": 0.011,
+   "INV-1 H1": 0.004,
+   "LIQ-1 H1": 0.039,
+   "MMOM-1 H1": 0.067,
+   "OFI-1b": 0.007,
+   "ONI-1 H1": 0.039,
+   "OPS-1 H1": 0.005,
+   "OPS-1 R1": 0.002,
+   "OPX-1 H1": -0.012,
+   "PFD-1 H1": -0.069,
+   "POL-1 H1": 0.0,
+   "REF-1 H1": -0.0,
+   "ROLL-2 H1": -0.0,
+   "RREV-1 H2": 0.0,
+   "SEAS-1 H1": -0.001,
+   "SEAS-1b": 0.019,
+   "SEAS-1c": -0.018,
+   "SEAS-2c": 0.01,
+   "SEAS-3 H1": 0.0,
+   "SEP-1 H1": 0.0,
+   "SPK-1 H1": -0.002,
+   "SPK-1 H2": -0.003,
+   "STIR-1 H1": -0.001,
+   "STIR-1 H2": -0.001,
+   "STIR-1 H3": -0.0,
+   "SUP-1 H1": -0.0,
+   "TAIL-1 H1": 0.0,
+   "TSM-1 H1": -0.02,
+   "VOL-1 H1": -0.0,
+   "VVR-1 H1": -0.0,
+   "XMOM-1 H1": -0.0,
+   "ZQ-1 H1": 0.0
+  },
+  "ATT-1 H2": {
+   "ANN-1 H1": -0.028,
+   "ATT-1 H1": -0.0,
+   "ATT-1 H2": 1.0,
+   "AUC-1": -0.003,
+   "AUC-1b": 0.014,
+   "AUC-2 H1": 0.001,
+   "CARRY-1 H1": -0.073,
+   "COI-1 H1": -0.007,
+   "CYCLE-1 H1": 0.008,
+   "EMR-1 H1": 0.001,
+   "EOM-1": -0.009,
+   "EOM-1 ZF": -0.013,
+   "EQS-1 H1": -0.003,
+   "FLY-1 H1": -0.042,
+   "FOMC-1 H1": 0.003,
+   "FOMC-1 H1-ZT": 0.004,
+   "FOMC-1 H2": 0.0,
+   "GK-112C": -0.018,
+   "HLW-1 H1": 0.016,
+   "INTL-1 H1": -0.028,
+   "INV-1 H1": -0.0,
+   "LIQ-1 H1": 0.004,
+   "MMOM-1 H1": -0.034,
+   "OFI-1b": -0.008,
+   "ONI-1 H1": 0.002,
+   "OPS-1 H1": 0.002,
+   "OPS-1 R1": 0.014,
+   "OPX-1 H1": -0.014,
+   "PFD-1 H1": -0.006,
+   "POL-1 H1": 0.003,
+   "REF-1 H1": 0.001,
+   "ROLL-2 H1": 0.0,
+   "RREV-1 H2": -0.001,
+   "SEAS-1 H1": 0.015,
+   "SEAS-1b": 0.004,
+   "SEAS-1c": 0.003,
+   "SEAS-2c": 0.019,
+   "SEAS-3 H1": -0.001,
+   "SEP-1 H1": -0.001,
+   "SPK-1 H1": 0.002,
+   "SPK-1 H2": 0.011,
+   "STIR-1 H1": -0.0,
+   "STIR-1 H2": -0.0,
+   "STIR-1 H3": -0.001,
+   "SUP-1 H1": 0.004,
+   "TAIL-1 H1": -0.001,
+   "TSM-1 H1": -0.097,
+   "VOL-1 H1": -0.009,
+   "VVR-1 H1": 0.005,
+   "XMOM-1 H1": 0.001,
+   "ZQ-1 H1": -0.001
+  },
+  "AUC-1": {
+   "ANN-1 H1": -0.006,
+   "ATT-1 H1": 0.005,
+   "ATT-1 H2": -0.003,
+   "AUC-1": 1.0,
+   "AUC-1b": 0.651,
+   "AUC-2 H1": 0.071,
+   "CARRY-1 H1": 0.001,
+   "COI-1 H1": 0.0,
+   "CYCLE-1 H1": 0.004,
+   "EMR-1 H1": -0.003,
+   "EOM-1": -0.003,
+   "EOM-1 ZF": -0.004,
+   "EQS-1 H1": -0.002,
+   "FLY-1 H1": 0.0,
+   "FOMC-1 H1": 0.039,
+   "FOMC-1 H1-ZT": 0.031,
+   "FOMC-1 H2": -0.0,
+   "GK-112C": -0.001,
+   "HLW-1 H1": -0.005,
+   "INTL-1 H1": -0.0,
+   "INV-1 H1": 0.003,
+   "LIQ-1 H1": -0.04,
+   "MMOM-1 H1": 0.012,
+   "OFI-1b": -0.009,
+   "ONI-1 H1": -0.022,
+   "OPS-1 H1": 0.018,
+   "OPS-1 R1": 0.004,
+   "OPX-1 H1": -0.018,
+   "PFD-1 H1": 0.007,
+   "POL-1 H1": -0.0,
+   "REF-1 H1": -0.002,
+   "ROLL-2 H1": -0.034,
+   "RREV-1 H2": -0.031,
+   "SEAS-1 H1": 0.007,
+   "SEAS-1b": -0.034,
+   "SEAS-1c": 0.024,
+   "SEAS-2c": -0.02,
+   "SEAS-3 H1": -0.003,
+   "SEP-1 H1": -0.008,
+   "SPK-1 H1": -0.018,
+   "SPK-1 H2": -0.031,
+   "STIR-1 H1": 0.001,
+   "STIR-1 H2": 0.001,
+   "STIR-1 H3": -0.002,
+   "SUP-1 H1": -0.003,
+   "TAIL-1 H1": 0.001,
+   "TSM-1 H1": -0.003,
+   "VOL-1 H1": -0.001,
+   "VVR-1 H1": -0.001,
+   "XMOM-1 H1": -0.001,
+   "ZQ-1 H1": 0.0
+  },
+  "AUC-1b": {
+   "ANN-1 H1": -0.053,
+   "ATT-1 H1": 0.008,
+   "ATT-1 H2": 0.014,
+   "AUC-1": 0.651,
+   "AUC-1b": 1.0,
+   "AUC-2 H1": 0.02,
+   "CARRY-1 H1": 0.001,
+   "COI-1 H1": 0.0,
+   "CYCLE-1 H1": 0.003,
+   "EMR-1 H1": -0.005,
+   "EOM-1": -0.006,
+   "EOM-1 ZF": -0.007,
+   "EQS-1 H1": -0.003,
+   "FLY-1 H1": 0.0,
+   "FOMC-1 H1": -0.006,
+   "FOMC-1 H1-ZT": -0.026,
+   "FOMC-1 H2": -0.001,
+   "GK-112C": 0.011,
+   "HLW-1 H1": 0.0,
+   "INTL-1 H1": -0.001,
+   "INV-1 H1": -0.002,
+   "LIQ-1 H1": -0.039,
+   "MMOM-1 H1": 0.003,
+   "OFI-1b": -0.022,
+   "ONI-1 H1": -0.027,
+   "OPS-1 H1": 0.033,
+   "OPS-1 R1": 0.01,
+   "OPX-1 H1": 0.002,
+   "PFD-1 H1": -0.009,
+   "POL-1 H1": 0.0,
+   "REF-1 H1": -0.003,
+   "ROLL-2 H1": -0.003,
+   "RREV-1 H2": 0.02,
+   "SEAS-1 H1": 0.0,
+   "SEAS-1b": -0.012,
+   "SEAS-1c": 0.011,
+   "SEAS-2c": 0.031,
+   "SEAS-3 H1": -0.031,
+   "SEP-1 H1": -0.023,
+   "SPK-1 H1": -0.007,
+   "SPK-1 H2": -0.032,
+   "STIR-1 H1": 0.003,
+   "STIR-1 H2": 0.003,
+   "STIR-1 H3": -0.004,
+   "SUP-1 H1": -0.004,
+   "TAIL-1 H1": 0.002,
+   "TSM-1 H1": -0.003,
+   "VOL-1 H1": -0.001,
+   "VVR-1 H1": -0.002,
+   "XMOM-1 H1": -0.002,
+   "ZQ-1 H1": 0.0
+  },
+  "AUC-2 H1": {
+   "ANN-1 H1": 0.162,
+   "ATT-1 H1": -0.0,
+   "ATT-1 H2": 0.001,
+   "AUC-1": 0.071,
+   "AUC-1b": 0.02,
+   "AUC-2 H1": 1.0,
+   "CARRY-1 H1": 0.0,
+   "COI-1 H1": 0.0,
+   "CYCLE-1 H1": 0.0,
+   "EMR-1 H1": -0.002,
+   "EOM-1": -0.002,
+   "EOM-1 ZF": -0.002,
+   "EQS-1 H1": -0.001,
+   "FLY-1 H1": 0.0,
+   "FOMC-1 H1": -0.001,
+   "FOMC-1 H1-ZT": -0.001,
+   "FOMC-1 H2": -0.0,
+   "GK-112C": 0.066,
+   "HLW-1 H1": 0.038,
+   "INTL-1 H1": -0.0,
+   "INV-1 H1": 0.004,
+   "LIQ-1 H1": 0.009,
+   "MMOM-1 H1": -0.057,
+   "OFI-1b": -0.03,
+   "ONI-1 H1": 0.005,
+   "OPS-1 H1": -0.057,
+   "OPS-1 R1": -0.007,
+   "OPX-1 H1": -0.002,
+   "PFD-1 H1": -0.012,
+   "POL-1 H1": 0.0,
+   "REF-1 H1": -0.001,
+   "ROLL-2 H1": -0.001,
+   "RREV-1 H2": 0.001,
+   "SEAS-1 H1": 0.024,
+   "SEAS-1b": -0.005,
+   "SEAS-1c": 0.007,
+   "SEAS-2c": 0.013,
+   "SEAS-3 H1": 0.001,
+   "SEP-1 H1": -0.017,
+   "SPK-1 H1": -0.01,
+   "SPK-1 H2": -0.005,
+   "STIR-1 H1": -0.0,
+   "STIR-1 H2": -0.0,
+   "STIR-1 H3": -0.008,
+   "SUP-1 H1": -0.001,
+   "TAIL-1 H1": 0.001,
+   "TSM-1 H1": 0.0,
+   "VOL-1 H1": -0.0,
+   "VVR-1 H1": -0.0,
+   "XMOM-1 H1": -0.0,
+   "ZQ-1 H1": 0.0
+  },
+  "CARRY-1 H1": {
+   "ANN-1 H1": 0.075,
+   "ATT-1 H1": 0.031,
+   "ATT-1 H2": -0.073,
+   "AUC-1": 0.001,
+   "AUC-1b": 0.001,
+   "AUC-2 H1": 0.0,
+   "CARRY-1 H1": 1.0,
+   "COI-1 H1": -0.016,
+   "CYCLE-1 H1": -0.018,
+   "EMR-1 H1": -0.008,
+   "EOM-1": 0.018,
+   "EOM-1 ZF": 0.023,
+   "EQS-1 H1": 0.012,
+   "FLY-1 H1": -0.195,
+   "FOMC-1 H1": 0.007,
+   "FOMC-1 H1-ZT": 0.001,
+   "FOMC-1 H2": 0.0,
+   "GK-112C": 0.003,
+   "HLW-1 H1": -0.036,
+   "INTL-1 H1": -0.414,
+   "INV-1 H1": 0.009,
+   "LIQ-1 H1": 0.023,
+   "MMOM-1 H1": 0.07,
+   "OFI-1b": -0.013,
+   "ONI-1 H1": 0.026,
+   "OPS-1 H1": 0.004,
+   "OPS-1 R1": -0.01,
+   "OPX-1 H1": -0.007,
+   "PFD-1 H1": 0.037,
+   "POL-1 H1": 0.063,
+   "REF-1 H1": 0.037,
+   "ROLL-2 H1": 0.003,
+   "RREV-1 H2": 0.002,
+   "SEAS-1 H1": -0.006,
+   "SEAS-1b": 0.001,
+   "SEAS-1c": -0.031,
+   "SEAS-2c": 0.001,
+   "SEAS-3 H1": 0.003,
+   "SEP-1 H1": -0.0,
+   "SPK-1 H1": 0.028,
+   "SPK-1 H2": 0.006,
+   "STIR-1 H1": 0.02,
+   "STIR-1 H2": -0.017,
+   "STIR-1 H3": -0.002,
+   "SUP-1 H1": 0.009,
+   "TAIL-1 H1": 0.029,
+   "TSM-1 H1": -0.019,
+   "VOL-1 H1": -0.015,
+   "VVR-1 H1": 0.009,
+   "XMOM-1 H1": 0.002,
+   "ZQ-1 H1": 0.006
+  },
+  "COI-1 H1": {
+   "ANN-1 H1": 0.0,
+   "ATT-1 H1": 0.0,
+   "ATT-1 H2": -0.007,
+   "AUC-1": 0.0,
+   "AUC-1b": 0.0,
+   "AUC-2 H1": 0.0,
+   "CARRY-1 H1": -0.016,
+   "COI-1 H1": 1.0,
+   "CYCLE-1 H1": -0.389,
+   "EMR-1 H1": 0.0,
+   "EOM-1": 0.256,
+   "EOM-1 ZF": 0.241,
+   "EQS-1 H1": 0.197,
+   "FLY-1 H1": 0.013,
+   "FOMC-1 H1": 0.006,
+   "FOMC-1 H1-ZT": 0.003,
+   "FOMC-1 H2": -0.002,
+   "GK-112C": -0.008,
+   "HLW-1 H1": 0.008,
+   "INTL-1 H1": 0.017,
+   "INV-1 H1": -0.0,
+   "LIQ-1 H1": -0.014,
+   "MMOM-1 H1": -0.0,
+   "OFI-1b": -0.016,
+   "ONI-1 H1": -0.014,
+   "OPS-1 H1": -0.011,
+   "OPS-1 R1": 0.001,
+   "OPX-1 H1": -0.002,
+   "PFD-1 H1": -0.004,
+   "POL-1 H1": 0.058,
+   "REF-1 H1": 0.108,
+   "ROLL-2 H1": 0.0,
+   "RREV-1 H2": -0.0,
+   "SEAS-1 H1": 0.06,
+   "SEAS-1b": 0.001,
+   "SEAS-1c": 0.017,
+   "SEAS-2c": 0.017,
+   "SEAS-3 H1": -0.0,
+   "SEP-1 H1": -0.0,
+   "SPK-1 H1": -0.008,
+   "SPK-1 H2": 0.013,
+   "STIR-1 H1": 0.034,
+   "STIR-1 H2": -0.001,
+   "STIR-1 H3": -0.0,
+   "SUP-1 H1": 0.08,
+   "TAIL-1 H1": -0.0,
+   "TSM-1 H1": 0.079,
+   "VOL-1 H1": 0.003,
+   "VVR-1 H1": 0.191,
+   "XMOM-1 H1": -0.123,
+   "ZQ-1 H1": 0.176
+  },
+  "CYCLE-1 H1": {
+   "ANN-1 H1": 0.0,
+   "ATT-1 H1": 0.0,
+   "ATT-1 H2": 0.008,
+   "AUC-1": 0.004,
+   "AUC-1b": 0.003,
+   "AUC-2 H1": 0.0,
+   "CARRY-1 H1": -0.018,
+   "COI-1 H1": -0.389,
+   "CYCLE-1 H1": 1.0,
+   "EMR-1 H1": -0.001,
+   "EOM-1": -0.239,
+   "EOM-1 ZF": -0.244,
+   "EQS-1 H1": -0.507,
+   "FLY-1 H1": -0.025,
+   "FOMC-1 H1": -0.003,
+   "FOMC-1 H1-ZT": 0.001,
+   "FOMC-1 H2": 0.003,
+   "GK-112C": 0.0,
+   "HLW-1 H1": -0.001,
+   "INTL-1 H1": 0.012,
+   "INV-1 H1": -0.0,
+   "LIQ-1 H1": -0.022,
+   "MMOM-1 H1": -0.0,
+   "OFI-1b": 0.001,
+   "ONI-1 H1": -0.012,
+   "OPS-1 H1": 0.012,
+   "OPS-1 R1": 0.002,
+   "OPX-1 H1": 0.005,
+   "PFD-1 H1": -0.031,
+   "POL-1 H1": -0.18,
+   "REF-1 H1": -0.216,
+   "ROLL-2 H1": -0.003,
+   "RREV-1 H2": 0.012,
+   "SEAS-1 H1": -0.057,
+   "SEAS-1b": -0.054,
+   "SEAS-1c": 0.015,
+   "SEAS-2c": -0.008,
+   "SEAS-3 H1": -0.0,
+   "SEP-1 H1": 0.0,
+   "SPK-1 H1": 0.005,
+   "SPK-1 H2": -0.011,
+   "STIR-1 H1": -0.145,
+   "STIR-1 H2": 0.001,
+   "STIR-1 H3": 0.0,
+   "SUP-1 H1": -0.333,
+   "TAIL-1 H1": -0.0,
+   "TSM-1 H1": -0.078,
+   "VOL-1 H1": -0.18,
+   "VVR-1 H1": 0.32,
+   "XMOM-1 H1": 0.424,
+   "ZQ-1 H1": -0.21
+  },
+  "EMR-1 H1": {
+   "ANN-1 H1": -0.018,
+   "ATT-1 H1": -0.001,
+   "ATT-1 H2": 0.001,
+   "AUC-1": -0.003,
+   "AUC-1b": -0.005,
+   "AUC-2 H1": -0.002,
+   "CARRY-1 H1": -0.008,
+   "COI-1 H1": 0.0,
+   "CYCLE-1 H1": -0.001,
+   "EMR-1 H1": 1.0,
+   "EOM-1": -0.008,
+   "EOM-1 ZF": -0.009,
+   "EQS-1 H1": -0.002,
+   "FLY-1 H1": -0.065,
+   "FOMC-1 H1": -0.066,
+   "FOMC-1 H1-ZT": -0.035,
+   "FOMC-1 H2": 0.007,
+   "GK-112C": 0.005,
+   "HLW-1 H1": 0.0,
+   "INTL-1 H1": 0.032,
+   "INV-1 H1": 0.001,
+   "LIQ-1 H1": 0.017,
+   "MMOM-1 H1": 0.001,
+   "OFI-1b": 0.065,
+   "ONI-1 H1": 0.014,
+   "OPS-1 H1": -0.032,
+   "OPS-1 R1": 0.012,
+   "OPX-1 H1": -0.051,
+   "PFD-1 H1": -0.015,
+   "POL-1 H1": 0.002,
+   "REF-1 H1": -0.029,
+   "ROLL-2 H1": -0.002,
+   "RREV-1 H2": 0.002,
+   "SEAS-1 H1": 0.029,
+   "SEAS-1b": 0.017,
+   "SEAS-1c": -0.036,
+   "SEAS-2c": -0.033,
+   "SEAS-3 H1": 0.002,
+   "SEP-1 H1": 0.001,
+   "SPK-1 H1": -0.0,
+   "SPK-1 H2": -0.002,
+   "STIR-1 H1": 0.002,
+   "STIR-1 H2": 0.001,
+   "STIR-1 H3": 0.0,
+   "SUP-1 H1": -0.002,
+   "TAIL-1 H1": -0.056,
+   "TSM-1 H1": -0.037,
+   "VOL-1 H1": -0.0,
+   "VVR-1 H1": -0.003,
+   "XMOM-1 H1": -0.002,
+   "ZQ-1 H1": -0.0
+  },
+  "EOM-1": {
+   "ANN-1 H1": -0.001,
+   "ATT-1 H1": -0.001,
+   "ATT-1 H2": -0.009,
+   "AUC-1": -0.003,
+   "AUC-1b": -0.006,
+   "AUC-2 H1": -0.002,
+   "CARRY-1 H1": 0.018,
+   "COI-1 H1": 0.256,
+   "CYCLE-1 H1": -0.239,
+   "EMR-1 H1": -0.008,
+   "EOM-1": 1.0,
+   "EOM-1 ZF": 0.971,
+   "EQS-1 H1": 0.189,
+   "FLY-1 H1": 0.057,
+   "FOMC-1 H1": 0.054,
+   "FOMC-1 H1-ZT": 0.016,
+   "FOMC-1 H2": 0.002,
+   "GK-112C": 0.003,
+   "HLW-1 H1": 0.001,
+   "INTL-1 H1": -0.008,
+   "INV-1 H1": 0.0,
+   "LIQ-1 H1": -0.03,
+   "MMOM-1 H1": 0.001,
+   "OFI-1b": -0.018,
+   "ONI-1 H1": -0.035,
+   "OPS-1 H1": 0.008,
+   "OPS-1 R1": 0.047,
+   "OPX-1 H1": -0.001,
+   "PFD-1 H1": -0.013,
+   "POL-1 H1": 0.156,
+   "REF-1 H1": 0.232,
+   "ROLL-2 H1": -0.002,
+   "RREV-1 H2": 0.002,
+   "SEAS-1 H1": 0.016,
+   "SEAS-1b": 0.021,
+   "SEAS-1c": 0.082,
+   "SEAS-2c": 0.025,
+   "SEAS-3 H1": 0.002,
+   "SEP-1 H1": 0.001,
+   "SPK-1 H1": 0.012,
+   "SPK-1 H2": 0.01,
+   "STIR-1 H1": -0.124,
+   "STIR-1 H2": 0.002,
+   "STIR-1 H3": 0.0,
+   "SUP-1 H1": 0.349,
+   "TAIL-1 H1": 0.002,
+   "TSM-1 H1": 0.065,
+   "VOL-1 H1": 0.177,
+   "VVR-1 H1": 0.076,
+   "XMOM-1 H1": 0.026,
+   "ZQ-1 H1": 0.057
+  },
+  "EOM-1 ZF": {
+   "ANN-1 H1": -0.001,
+   "ATT-1 H1": -0.001,
+   "ATT-1 H2": -0.013,
+   "AUC-1": -0.004,
+   "AUC-1b": -0.007,
+   "AUC-2 H1": -0.002,
+   "CARRY-1 H1": 0.023,
+   "COI-1 H1": 0.241,
+   "CYCLE-1 H1": -0.244,
+   "EMR-1 H1": -0.009,
+   "EOM-1": 0.971,
+   "EOM-1 ZF": 1.0,
+   "EQS-1 H1": 0.178,
+   "FLY-1 H1": 0.061,
+   "FOMC-1 H1": 0.051,
+   "FOMC-1 H1-ZT": 0.01,
+   "FOMC-1 H2": -0.0,
+   "GK-112C": 0.001,
+   "HLW-1 H1": 0.001,
+   "INTL-1 H1": -0.017,
+   "INV-1 H1": 0.0,
+   "LIQ-1 H1": -0.037,
+   "MMOM-1 H1": 0.001,
+   "OFI-1b": -0.016,
+   "ONI-1 H1": -0.041,
+   "OPS-1 H1": 0.006,
+   "OPS-1 R1": 0.047,
+   "OPX-1 H1": -0.0,
+   "PFD-1 H1": -0.015,
+   "POL-1 H1": 0.151,
+   "REF-1 H1": 0.251,
+   "ROLL-2 H1": -0.002,
+   "RREV-1 H2": 0.003,
+   "SEAS-1 H1": 0.026,
+   "SEAS-1b": 0.025,
+   "SEAS-1c": 0.086,
+   "SEAS-2c": 0.021,
+   "SEAS-3 H1": 0.002,
+   "SEP-1 H1": 0.001,
+   "SPK-1 H1": 0.006,
+   "SPK-1 H2": 0.005,
+   "STIR-1 H1": -0.129,
+   "STIR-1 H2": 0.002,
+   "STIR-1 H3": 0.001,
+   "SUP-1 H1": 0.317,
+   "TAIL-1 H1": 0.003,
+   "TSM-1 H1": 0.074,
+   "VOL-1 H1": 0.155,
+   "VVR-1 H1": 0.089,
+   "XMOM-1 H1": 0.028,
+   "ZQ-1 H1": 0.058
+  },
+  "EQS-1 H1": {
+   "ANN-1 H1": -0.0,
+   "ATT-1 H1": -0.001,
+   "ATT-1 H2": -0.003,
+   "AUC-1": -0.002,
+   "AUC-1b": -0.003,
+   "AUC-2 H1": -0.001,
+   "CARRY-1 H1": 0.012,
+   "COI-1 H1": 0.197,
+   "CYCLE-1 H1": -0.507,
+   "EMR-1 H1": -0.002,
+   "EOM-1": 0.189,
+   "EOM-1 ZF": 0.178,
+   "EQS-1 H1": 1.0,
+   "FLY-1 H1": -0.008,
+   "FOMC-1 H1": 0.008,
+   "FOMC-1 H1-ZT": -0.005,
+   "FOMC-1 H2": -0.011,
+   "GK-112C": 0.008,
+   "HLW-1 H1": 0.0,
+   "INTL-1 H1": 0.001,
+   "INV-1 H1": 0.0,
+   "LIQ-1 H1": 0.045,
+   "MMOM-1 H1": 0.001,
+   "OFI-1b": 0.011,
+   "ONI-1 H1": 0.025,
+   "OPS-1 H1": 0.003,
+   "OPS-1 R1": 0.012,
+   "OPX-1 H1": -0.006,
+   "PFD-1 H1": 0.005,
+   "POL-1 H1": -0.022,
+   "REF-1 H1": 0.129,
+   "ROLL-2 H1": -0.001,
+   "RREV-1 H2": 0.001,
+   "SEAS-1 H1": 0.005,
+   "SEAS-1b": 0.031,
+   "SEAS-1c": -0.008,
+   "SEAS-2c": 0.008,
+   "SEAS-3 H1": 0.001,
+   "SEP-1 H1": 0.001,
+   "SPK-1 H1": 0.011,
+   "SPK-1 H2": -0.007,
+   "STIR-1 H1": 0.176,
+   "STIR-1 H2": 0.002,
+   "STIR-1 H3": 0.0,
+   "SUP-1 H1": 0.191,
+   "TAIL-1 H1": 0.002,
+   "TSM-1 H1": 0.032,
+   "VOL-1 H1": 0.489,
+   "VVR-1 H1": 0.082,
+   "XMOM-1 H1": -0.001,
+   "ZQ-1 H1": 0.164
+  },
+  "FLY-1 H1": {
+   "ANN-1 H1": 0.11,
+   "ATT-1 H1": 0.015,
+   "ATT-1 H2": -0.042,
+   "AUC-1": 0.0,
+   "AUC-1b": 0.0,
+   "AUC-2 H1": 0.0,
+   "CARRY-1 H1": -0.195,
+   "COI-1 H1": 0.013,
+   "CYCLE-1 H1": -0.025,
+   "EMR-1 H1": -0.065,
+   "EOM-1": 0.057,
+   "EOM-1 ZF": 0.061,
+   "EQS-1 H1": -0.008,
+   "FLY-1 H1": 1.0,
+   "FOMC-1 H1": 0.028,
+   "FOMC-1 H1-ZT": 0.0,
+   "FOMC-1 H2": 0.0,
+   "GK-112C": 0.029,
+   "HLW-1 H1": -0.021,
+   "INTL-1 H1": -0.096,
+   "INV-1 H1": 0.03,
+   "LIQ-1 H1": -0.04,
+   "MMOM-1 H1": 0.028,
+   "OFI-1b": -0.062,
+   "ONI-1 H1": -0.044,
+   "OPS-1 H1": -0.032,
+   "OPS-1 R1": 0.0,
+   "OPX-1 H1": -0.039,
+   "PFD-1 H1": 0.002,
+   "POL-1 H1": -0.034,
+   "REF-1 H1": 0.116,
+   "ROLL-2 H1": 0.0,
+   "RREV-1 H2": -0.004,
+   "SEAS-1 H1": 0.052,
+   "SEAS-1b": 0.023,
+   "SEAS-1c": 0.034,
+   "SEAS-2c": 0.015,
+   "SEAS-3 H1": -0.001,
+   "SEP-1 H1": -0.0,
+   "SPK-1 H1": -0.062,
+   "SPK-1 H2": -0.002,
+   "STIR-1 H1": 0.05,
+   "STIR-1 H2": 0.01,
+   "STIR-1 H3": 0.0,
+   "SUP-1 H1": -0.021,
+   "TAIL-1 H1": 0.009,
+   "TSM-1 H1": 0.151,
+   "VOL-1 H1": 0.055,
+   "VVR-1 H1": -0.008,
+   "XMOM-1 H1": -0.001,
+   "ZQ-1 H1": 0.021
+  },
+  "FOMC-1 H1": {
+   "ANN-1 H1": -0.0,
+   "ATT-1 H1": -0.034,
+   "ATT-1 H2": 0.003,
+   "AUC-1": 0.039,
+   "AUC-1b": -0.006,
+   "AUC-2 H1": -0.001,
+   "CARRY-1 H1": 0.007,
+   "COI-1 H1": 0.006,
+   "CYCLE-1 H1": -0.003,
+   "EMR-1 H1": -0.066,
+   "EOM-1": 0.054,
+   "EOM-1 ZF": 0.051,
+   "EQS-1 H1": 0.008,
+   "FLY-1 H1": 0.028,
+   "FOMC-1 H1": 1.0,
+   "FOMC-1 H1-ZT": 0.738,
+   "FOMC-1 H2": -0.0,
+   "GK-112C": -0.001,
+   "HLW-1 H1": 0.022,
+   "INTL-1 H1": -0.006,
+   "INV-1 H1": 0.05,
+   "LIQ-1 H1": -0.016,
+   "MMOM-1 H1": 0.033,
+   "OFI-1b": -0.003,
+   "ONI-1 H1": -0.017,
+   "OPS-1 H1": -0.043,
+   "OPS-1 R1": -0.043,
+   "OPX-1 H1": 0.0,
+   "PFD-1 H1": 0.0,
+   "POL-1 H1": -0.012,
+   "REF-1 H1": -0.001,
+   "ROLL-2 H1": -0.001,
+   "RREV-1 H2": 0.001,
+   "SEAS-1 H1": -0.033,
+   "SEAS-1b": -0.001,
+   "SEAS-1c": 0.025,
+   "SEAS-2c": 0.014,
+   "SEAS-3 H1": 0.003,
+   "SEP-1 H1": 0.0,
+   "SPK-1 H1": -0.0,
+   "SPK-1 H2": 0.0,
+   "STIR-1 H1": -0.026,
+   "STIR-1 H2": 0.001,
+   "STIR-1 H3": -0.044,
+   "SUP-1 H1": 0.004,
+   "TAIL-1 H1": -0.025,
+   "TSM-1 H1": 0.002,
+   "VOL-1 H1": 0.011,
+   "VVR-1 H1": 0.001,
+   "XMOM-1 H1": 0.003,
+   "ZQ-1 H1": 0.024
+  },
+  "FOMC-1 H1-ZT": {
+   "ANN-1 H1": -0.0,
+   "ATT-1 H1": -0.0,
+   "ATT-1 H2": 0.004,
+   "AUC-1": 0.031,
+   "AUC-1b": -0.026,
+   "AUC-2 H1": -0.001,
+   "CARRY-1 H1": 0.001,
+   "COI-1 H1": 0.003,
+   "CYCLE-1 H1": 0.001,
+   "EMR-1 H1": -0.035,
+   "EOM-1": 0.016,
+   "EOM-1 ZF": 0.01,
+   "EQS-1 H1": -0.005,
+   "FLY-1 H1": 0.0,
+   "FOMC-1 H1": 0.738,
+   "FOMC-1 H1-ZT": 1.0,
+   "FOMC-1 H2": -0.0,
+   "GK-112C": -0.002,
+   "HLW-1 H1": -0.014,
+   "INTL-1 H1": -0.0,
+   "INV-1 H1": 0.037,
+   "LIQ-1 H1": -0.008,
+   "MMOM-1 H1": 0.013,
+   "OFI-1b": 0.043,
+   "ONI-1 H1": -0.009,
+   "OPS-1 H1": -0.051,
+   "OPS-1 R1": -0.013,
+   "OPX-1 H1": 0.0,
+   "PFD-1 H1": 0.0,
+   "POL-1 H1": -0.01,
+   "REF-1 H1": -0.001,
+   "ROLL-2 H1": -0.001,
+   "RREV-1 H2": 0.001,
+   "SEAS-1 H1": -0.051,
+   "SEAS-1b": -0.013,
+   "SEAS-1c": -0.006,
+   "SEAS-2c": 0.02,
+   "SEAS-3 H1": 0.001,
+   "SEP-1 H1": 0.0,
+   "SPK-1 H1": -0.0,
+   "SPK-1 H2": 0.0,
+   "STIR-1 H1": 0.001,
+   "STIR-1 H2": 0.001,
+   "STIR-1 H3": 0.0,
+   "SUP-1 H1": 0.001,
+   "TAIL-1 H1": -0.02,
+   "TSM-1 H1": 0.0,
+   "VOL-1 H1": 0.01,
+   "VVR-1 H1": 0.001,
+   "XMOM-1 H1": 0.004,
+   "ZQ-1 H1": 0.0
+  },
+  "FOMC-1 H2": {
+   "ANN-1 H1": -0.0,
+   "ATT-1 H1": -0.0,
+   "ATT-1 H2": 0.0,
+   "AUC-1": -0.0,
+   "AUC-1b": -0.001,
+   "AUC-2 H1": -0.0,
+   "CARRY-1 H1": 0.0,
+   "COI-1 H1": -0.002,
+   "CYCLE-1 H1": 0.003,
+   "EMR-1 H1": 0.007,
+   "EOM-1": 0.002,
+   "EOM-1 ZF": -0.0,
+   "EQS-1 H1": -0.011,
+   "FLY-1 H1": 0.0,
+   "FOMC-1 H1": -0.0,
+   "FOMC-1 H1-ZT": -0.0,
+   "FOMC-1 H2": 1.0,
+   "GK-112C": 0.025,
+   "HLW-1 H1": 0.02,
+   "INTL-1 H1": -0.0,
+   "INV-1 H1": 0.002,
+   "LIQ-1 H1": -0.005,
+   "MMOM-1 H1": -0.04,
+   "OFI-1b": -0.019,
+   "ONI-1 H1": -0.006,
+   "OPS-1 H1": -0.003,
+   "OPS-1 R1": -0.001,
+   "OPX-1 H1": -0.0,
+   "PFD-1 H1": 0.0,
+   "POL-1 H1": -0.0,
+   "REF-1 H1": -0.0,
+   "ROLL-2 H1": -0.0,
+   "RREV-1 H2": 0.001,
+   "SEAS-1 H1": 0.052,
+   "SEAS-1b": 0.031,
+   "SEAS-1c": 0.01,
+   "SEAS-2c": -0.011,
+   "SEAS-3 H1": 0.0,
+   "SEP-1 H1": 0.0,
+   "SPK-1 H1": -0.0,
+   "SPK-1 H2": 0.0,
+   "STIR-1 H1": -0.014,
+   "STIR-1 H2": -0.0,
+   "STIR-1 H3": 0.003,
+   "SUP-1 H1": 0.009,
+   "TAIL-1 H1": 0.001,
+   "TSM-1 H1": -0.0,
+   "VOL-1 H1": -0.003,
+   "VVR-1 H1": -0.001,
+   "XMOM-1 H1": -0.0,
+   "ZQ-1 H1": -0.0
+  },
+  "GK-112C": {
+   "ANN-1 H1": 0.008,
+   "ATT-1 H1": -0.003,
+   "ATT-1 H2": -0.018,
+   "AUC-1": -0.001,
+   "AUC-1b": 0.011,
+   "AUC-2 H1": 0.066,
+   "CARRY-1 H1": 0.003,
+   "COI-1 H1": -0.008,
+   "CYCLE-1 H1": 0.0,
+   "EMR-1 H1": 0.005,
+   "EOM-1": 0.003,
+   "EOM-1 ZF": 0.001,
+   "EQS-1 H1": 0.008,
+   "FLY-1 H1": 0.029,
+   "FOMC-1 H1": -0.001,
+   "FOMC-1 H1-ZT": -0.002,
+   "FOMC-1 H2": 0.025,
+   "GK-112C": 1.0,
+   "HLW-1 H1": -0.04,
+   "INTL-1 H1": -0.074,
+   "INV-1 H1": 0.022,
+   "LIQ-1 H1": 0.019,
+   "MMOM-1 H1": -0.023,
+   "OFI-1b": -0.025,
+   "ONI-1 H1": 0.009,
+   "OPS-1 H1": 0.02,
+   "OPS-1 R1": 0.004,
+   "OPX-1 H1": 0.0,
+   "PFD-1 H1": 0.005,
+   "POL-1 H1": -0.006,
+   "REF-1 H1": 0.007,
+   "ROLL-2 H1": -0.001,
+   "RREV-1 H2": 0.001,
+   "SEAS-1 H1": 0.007,
+   "SEAS-1b": 0.004,
+   "SEAS-1c": 0.027,
+   "SEAS-2c": -0.013,
+   "SEAS-3 H1": 0.001,
+   "SEP-1 H1": 0.0,
+   "SPK-1 H1": 0.016,
+   "SPK-1 H2": 0.001,
+   "STIR-1 H1": -0.005,
+   "STIR-1 H2": 0.001,
+   "STIR-1 H3": 0.0,
+   "SUP-1 H1": 0.0,
+   "TAIL-1 H1": -0.023,
+   "TSM-1 H1": 0.042,
+   "VOL-1 H1": 0.03,
+   "VVR-1 H1": 0.011,
+   "XMOM-1 H1": 0.018,
+   "ZQ-1 H1": -0.001
+  },
+  "HLW-1 H1": {
+   "ANN-1 H1": -0.025,
+   "ATT-1 H1": -0.122,
+   "ATT-1 H2": 0.016,
+   "AUC-1": -0.005,
+   "AUC-1b": 0.0,
+   "AUC-2 H1": 0.038,
+   "CARRY-1 H1": -0.036,
+   "COI-1 H1": 0.008,
+   "CYCLE-1 H1": -0.001,
+   "EMR-1 H1": 0.0,
+   "EOM-1": 0.001,
+   "EOM-1 ZF": 0.001,
+   "EQS-1 H1": 0.0,
+   "FLY-1 H1": -0.021,
+   "FOMC-1 H1": 0.022,
+   "FOMC-1 H1-ZT": -0.014,
+   "FOMC-1 H2": 0.02,
+   "GK-112C": -0.04,
+   "HLW-1 H1": 1.0,
+   "INTL-1 H1": 0.032,
+   "INV-1 H1": -0.0,
+   "LIQ-1 H1": 0.034,
+   "MMOM-1 H1": -0.252,
+   "OFI-1b": -0.007,
+   "ONI-1 H1": 0.024,
+   "OPS-1 H1": -0.005,
+   "OPS-1 R1": -0.018,
+   "OPX-1 H1": 0.0,
+   "PFD-1 H1": -0.026,
+   "POL-1 H1": 0.001,
+   "REF-1 H1": 0.0,
+   "ROLL-2 H1": 0.0,
+   "RREV-1 H2": -0.0,
+   "SEAS-1 H1": -0.02,
+   "SEAS-1b": 0.005,
+   "SEAS-1c": -0.031,
+   "SEAS-2c": 0.017,
+   "SEAS-3 H1": -0.0,
+   "SEP-1 H1": -0.004,
+   "SPK-1 H1": 0.01,
+   "SPK-1 H2": 0.03,
+   "STIR-1 H1": 0.006,
+   "STIR-1 H2": 0.0,
+   "STIR-1 H3": 0.0,
+   "SUP-1 H1": 0.008,
+   "TAIL-1 H1": -0.0,
+   "TSM-1 H1": -0.015,
+   "VOL-1 H1": -0.0,
+   "VVR-1 H1": 0.01,
+   "XMOM-1 H1": -0.0,
+   "ZQ-1 H1": 0.016
+  },
+  "INTL-1 H1": {
+   "ANN-1 H1": -0.003,
+   "ATT-1 H1": 0.011,
+   "ATT-1 H2": -0.028,
+   "AUC-1": -0.0,
+   "AUC-1b": -0.001,
+   "AUC-2 H1": -0.0,
+   "CARRY-1 H1": -0.414,
+   "COI-1 H1": 0.017,
+   "CYCLE-1 H1": 0.012,
+   "EMR-1 H1": 0.032,
+   "EOM-1": -0.008,
+   "EOM-1 ZF": -0.017,
+   "EQS-1 H1": 0.001,
+   "FLY-1 H1": -0.096,
+   "FOMC-1 H1": -0.006,
+   "FOMC-1 H1-ZT": -0.0,
+   "FOMC-1 H2": -0.0,
+   "GK-112C": -0.074,
+   "HLW-1 H1": 0.032,
+   "INTL-1 H1": 1.0,
+   "INV-1 H1": 0.002,
+   "LIQ-1 H1": 0.01,
+   "MMOM-1 H1": 0.008,
+   "OFI-1b": 0.045,
+   "ONI-1 H1": 0.009,
+   "OPS-1 H1": 0.006,
+   "OPS-1 R1": -0.008,
+   "OPX-1 H1": -0.055,
+   "PFD-1 H1": -0.03,
+   "POL-1 H1": -0.051,
+   "REF-1 H1": -0.047,
+   "ROLL-2 H1": -0.001,
+   "RREV-1 H2": -0.006,
+   "SEAS-1 H1": -0.006,
+   "SEAS-1b": 0.011,
+   "SEAS-1c": -0.008,
+   "SEAS-2c": 0.025,
+   "SEAS-3 H1": -0.0,
+   "SEP-1 H1": 0.0,
+   "SPK-1 H1": -0.015,
+   "SPK-1 H2": -0.007,
+   "STIR-1 H1": -0.006,
+   "STIR-1 H2": -0.011,
+   "STIR-1 H3": 0.0,
+   "SUP-1 H1": 0.027,
+   "TAIL-1 H1": 0.029,
+   "TSM-1 H1": -0.001,
+   "VOL-1 H1": 0.008,
+   "VVR-1 H1": 0.002,
+   "XMOM-1 H1": -0.006,
+   "ZQ-1 H1": -0.023
+  },
+  "INV-1 H1": {
+   "ANN-1 H1": 0.058,
+   "ATT-1 H1": 0.004,
+   "ATT-1 H2": -0.0,
+   "AUC-1": 0.003,
+   "AUC-1b": -0.002,
+   "AUC-2 H1": 0.004,
+   "CARRY-1 H1": 0.009,
+   "COI-1 H1": -0.0,
+   "CYCLE-1 H1": -0.0,
+   "EMR-1 H1": 0.001,
+   "EOM-1": 0.0,
+   "EOM-1 ZF": 0.0,
+   "EQS-1 H1": 0.0,
+   "FLY-1 H1": 0.03,
+   "FOMC-1 H1": 0.05,
+   "FOMC-1 H1-ZT": 0.037,
+   "FOMC-1 H2": 0.002,
+   "GK-112C": 0.022,
+   "HLW-1 H1": -0.0,
+   "INTL-1 H1": 0.002,
+   "INV-1 H1": 1.0,
+   "LIQ-1 H1": 0.006,
+   "MMOM-1 H1": -0.0,
+   "OFI-1b": 0.041,
+   "ONI-1 H1": -0.007,
+   "OPS-1 H1": 0.009,
+   "OPS-1 R1": 0.023,
+   "OPX-1 H1": 0.032,
+   "PFD-1 H1": 0.007,
+   "POL-1 H1": -0.0,
+   "REF-1 H1": 0.0,
+   "ROLL-2 H1": 0.0,
+   "RREV-1 H2": -0.001,
+   "SEAS-1 H1": 0.018,
+   "SEAS-1b": -0.032,
+   "SEAS-1c": 0.009,
+   "SEAS-2c": 0.06,
+   "SEAS-3 H1": -0.001,
+   "SEP-1 H1": -0.0,
+   "SPK-1 H1": 0.027,
+   "SPK-1 H2": 0.011,
+   "STIR-1 H1": -0.001,
+   "STIR-1 H2": -0.001,
+   "STIR-1 H3": -0.0,
+   "SUP-1 H1": 0.0,
+   "TAIL-1 H1": -0.0,
+   "TSM-1 H1": 0.003,
+   "VOL-1 H1": 0.0,
+   "VVR-1 H1": 0.0,
+   "XMOM-1 H1": 0.001,
+   "ZQ-1 H1": -0.0
+  },
+  "LIQ-1 H1": {
+   "ANN-1 H1": -0.034,
+   "ATT-1 H1": 0.039,
+   "ATT-1 H2": 0.004,
+   "AUC-1": -0.04,
+   "AUC-1b": -0.039,
+   "AUC-2 H1": 0.009,
+   "CARRY-1 H1": 0.023,
+   "COI-1 H1": -0.014,
+   "CYCLE-1 H1": -0.022,
+   "EMR-1 H1": 0.017,
+   "EOM-1": -0.03,
+   "EOM-1 ZF": -0.037,
+   "EQS-1 H1": 0.045,
+   "FLY-1 H1": -0.04,
+   "FOMC-1 H1": -0.016,
+   "FOMC-1 H1-ZT": -0.008,
+   "FOMC-1 H2": -0.005,
+   "GK-112C": 0.019,
+   "HLW-1 H1": 0.034,
+   "INTL-1 H1": 0.01,
+   "INV-1 H1": 0.006,
+   "LIQ-1 H1": 1.0,
+   "MMOM-1 H1": -0.012,
+   "OFI-1b": -0.001,
+   "ONI-1 H1": 0.949,
+   "OPS-1 H1": -0.062,
+   "OPS-1 R1": 0.001,
+   "OPX-1 H1": 0.007,
+   "PFD-1 H1": 0.022,
+   "POL-1 H1": -0.004,
+   "REF-1 H1": -0.015,
+   "ROLL-2 H1": 0.003,
+   "RREV-1 H2": -0.0,
+   "SEAS-1 H1": 0.016,
+   "SEAS-1b": 0.014,
+   "SEAS-1c": -0.014,
+   "SEAS-2c": -0.029,
+   "SEAS-3 H1": -0.038,
+   "SEP-1 H1": 0.003,
+   "SPK-1 H1": 0.06,
+   "SPK-1 H2": 0.058,
+   "STIR-1 H1": 0.041,
+   "STIR-1 H2": 0.003,
+   "STIR-1 H3": 0.002,
+   "SUP-1 H1": -0.011,
+   "TAIL-1 H1": 0.006,
+   "TSM-1 H1": -0.043,
+   "VOL-1 H1": 0.007,
+   "VVR-1 H1": -0.024,
+   "XMOM-1 H1": -0.012,
+   "ZQ-1 H1": -0.026
+  },
+  "MMOM-1 H1": {
+   "ANN-1 H1": 0.017,
+   "ATT-1 H1": 0.067,
+   "ATT-1 H2": -0.034,
+   "AUC-1": 0.012,
+   "AUC-1b": 0.003,
+   "AUC-2 H1": -0.057,
+   "CARRY-1 H1": 0.07,
+   "COI-1 H1": -0.0,
+   "CYCLE-1 H1": -0.0,
+   "EMR-1 H1": 0.001,
+   "EOM-1": 0.001,
+   "EOM-1 ZF": 0.001,
+   "EQS-1 H1": 0.001,
+   "FLY-1 H1": 0.028,
+   "FOMC-1 H1": 0.033,
+   "FOMC-1 H1-ZT": 0.013,
+   "FOMC-1 H2": -0.04,
+   "GK-112C": -0.023,
+   "HLW-1 H1": -0.252,
+   "INTL-1 H1": 0.008,
+   "INV-1 H1": -0.0,
+   "LIQ-1 H1": -0.012,
+   "MMOM-1 H1": 1.0,
+   "OFI-1b": 0.008,
+   "ONI-1 H1": -0.012,
+   "OPS-1 H1": -0.04,
+   "OPS-1 R1": 0.018,
+   "OPX-1 H1": 0.001,
+   "PFD-1 H1": 0.01,
+   "POL-1 H1": -0.0,
+   "REF-1 H1": 0.001,
+   "ROLL-2 H1": 0.0,
+   "RREV-1 H2": -0.001,
+   "SEAS-1 H1": -0.017,
+   "SEAS-1b": -0.033,
+   "SEAS-1c": -0.078,
+   "SEAS-2c": 0.008,
+   "SEAS-3 H1": -0.0,
+   "SEP-1 H1": -0.027,
+   "SPK-1 H1": 0.001,
+   "SPK-1 H2": 0.011,
+   "STIR-1 H1": -0.002,
+   "STIR-1 H2": -0.001,
+   "STIR-1 H3": -0.0,
+   "SUP-1 H1": 0.001,
+   "TAIL-1 H1": -0.001,
+   "TSM-1 H1": -0.034,
+   "VOL-1 H1": 0.001,
+   "VVR-1 H1": 0.001,
+   "XMOM-1 H1": 0.001,
+   "ZQ-1 H1": -0.0
+  },
+  "OFI-1b": {
+   "ANN-1 H1": 0.004,
+   "ATT-1 H1": 0.007,
+   "ATT-1 H2": -0.008,
+   "AUC-1": -0.009,
+   "AUC-1b": -0.022,
+   "AUC-2 H1": -0.03,
+   "CARRY-1 H1": -0.013,
+   "COI-1 H1": -0.016,
+   "CYCLE-1 H1": 0.001,
+   "EMR-1 H1": 0.065,
+   "EOM-1": -0.018,
+   "EOM-1 ZF": -0.016,
+   "EQS-1 H1": 0.011,
+   "FLY-1 H1": -0.062,
+   "FOMC-1 H1": -0.003,
+   "FOMC-1 H1-ZT": 0.043,
+   "FOMC-1 H2": -0.019,
+   "GK-112C": -0.025,
+   "HLW-1 H1": -0.007,
+   "INTL-1 H1": 0.045,
+   "INV-1 H1": 0.041,
+   "LIQ-1 H1": -0.001,
+   "MMOM-1 H1": 0.008,
+   "OFI-1b": 1.0,
+   "ONI-1 H1": -0.006,
+   "OPS-1 H1": 0.019,
+   "OPS-1 R1": -0.005,
+   "OPX-1 H1": 0.023,
+   "PFD-1 H1": 0.027,
+   "POL-1 H1": 0.025,
+   "REF-1 H1": -0.018,
+   "ROLL-2 H1": 0.005,
+   "RREV-1 H2": -0.003,
+   "SEAS-1 H1": 0.022,
+   "SEAS-1b": 0.008,
+   "SEAS-1c": -0.04,
+   "SEAS-2c": -0.022,
+   "SEAS-3 H1": -0.001,
+   "SEP-1 H1": 0.005,
+   "SPK-1 H1": 0.018,
+   "SPK-1 H2": 0.007,
+   "STIR-1 H1": 0.036,
+   "STIR-1 H2": 0.031,
+   "STIR-1 H3": 0.01,
+   "SUP-1 H1": -0.024,
+   "TAIL-1 H1": 0.017,
+   "TSM-1 H1": -0.07,
+   "VOL-1 H1": 0.015,
+   "VVR-1 H1": 0.006,
+   "XMOM-1 H1": 0.0,
+   "ZQ-1 H1": 0.015
+  },
+  "ONI-1 H1": {
+   "ANN-1 H1": -0.041,
+   "ATT-1 H1": 0.039,
+   "ATT-1 H2": 0.002,
+   "AUC-1": -0.022,
+   "AUC-1b": -0.027,
+   "AUC-2 H1": 0.005,
+   "CARRY-1 H1": 0.026,
+   "COI-1 H1": -0.014,
+   "CYCLE-1 H1": -0.012,
+   "EMR-1 H1": 0.014,
+   "EOM-1": -0.035,
+   "EOM-1 ZF": -0.041,
+   "EQS-1 H1": 0.025,
+   "FLY-1 H1": -0.044,
+   "FOMC-1 H1": -0.017,
+   "FOMC-1 H1-ZT": -0.009,
+   "FOMC-1 H2": -0.006,
+   "GK-112C": 0.009,
+   "HLW-1 H1": 0.024,
+   "INTL-1 H1": 0.009,
+   "INV-1 H1": -0.007,
+   "LIQ-1 H1": 0.949,
+   "MMOM-1 H1": -0.012,
+   "OFI-1b": -0.006,
+   "ONI-1 H1": 1.0,
+   "OPS-1 H1": -0.036,
+   "OPS-1 R1": -0.001,
+   "OPX-1 H1": 0.015,
+   "PFD-1 H1": 0.019,
+   "POL-1 H1": -0.004,
+   "REF-1 H1": -0.013,
+   "ROLL-2 H1": 0.005,
+   "RREV-1 H2": -0.0,
+   "SEAS-1 H1": 0.018,
+   "SEAS-1b": 0.011,
+   "SEAS-1c": -0.011,
+   "SEAS-2c": -0.042,
+   "SEAS-3 H1": -0.028,
+   "SEP-1 H1": 0.004,
+   "SPK-1 H1": 0.041,
+   "SPK-1 H2": 0.051,
+   "STIR-1 H1": 0.033,
+   "STIR-1 H2": 0.0,
+   "STIR-1 H3": 0.004,
+   "SUP-1 H1": -0.009,
+   "TAIL-1 H1": 0.005,
+   "TSM-1 H1": -0.044,
+   "VOL-1 H1": -0.005,
+   "VVR-1 H1": -0.021,
+   "XMOM-1 H1": -0.014,
+   "ZQ-1 H1": -0.026
+  },
+  "OPS-1 H1": {
+   "ANN-1 H1": -0.068,
+   "ATT-1 H1": 0.005,
+   "ATT-1 H2": 0.002,
+   "AUC-1": 0.018,
+   "AUC-1b": 0.033,
+   "AUC-2 H1": -0.057,
+   "CARRY-1 H1": 0.004,
+   "COI-1 H1": -0.011,
+   "CYCLE-1 H1": 0.012,
+   "EMR-1 H1": -0.032,
+   "EOM-1": 0.008,
+   "EOM-1 ZF": 0.006,
+   "EQS-1 H1": 0.003,
+   "FLY-1 H1": -0.032,
+   "FOMC-1 H1": -0.043,
+   "FOMC-1 H1-ZT": -0.051,
+   "FOMC-1 H2": -0.003,
+   "GK-112C": 0.02,
+   "HLW-1 H1": -0.005,
+   "INTL-1 H1": 0.006,
+   "INV-1 H1": 0.009,
+   "LIQ-1 H1": -0.062,
+   "MMOM-1 H1": -0.04,
+   "OFI-1b": 0.019,
+   "ONI-1 H1": -0.036,
+   "OPS-1 H1": 1.0,
+   "OPS-1 R1": 0.452,
+   "OPX-1 H1": 0.023,
+   "PFD-1 H1": -0.005,
+   "POL-1 H1": -0.016,
+   "REF-1 H1": -0.007,
+   "ROLL-2 H1": -0.014,
+   "RREV-1 H2": -0.01,
+   "SEAS-1 H1": -0.016,
+   "SEAS-1b": 0.008,
+   "SEAS-1c": 0.028,
+   "SEAS-2c": -0.001,
+   "SEAS-3 H1": 0.004,
+   "SEP-1 H1": -0.046,
+   "SPK-1 H1": -0.011,
+   "SPK-1 H2": -0.002,
+   "STIR-1 H1": 0.016,
+   "STIR-1 H2": 0.009,
+   "STIR-1 H3": -0.013,
+   "SUP-1 H1": 0.004,
+   "TAIL-1 H1": -0.018,
+   "TSM-1 H1": -0.013,
+   "VOL-1 H1": 0.002,
+   "VVR-1 H1": -0.007,
+   "XMOM-1 H1": 0.017,
+   "ZQ-1 H1": -0.026
+  },
+  "OPS-1 R1": {
+   "ANN-1 H1": -0.014,
+   "ATT-1 H1": 0.002,
+   "ATT-1 H2": 0.014,
+   "AUC-1": 0.004,
+   "AUC-1b": 0.01,
+   "AUC-2 H1": -0.007,
+   "CARRY-1 H1": -0.01,
+   "COI-1 H1": 0.001,
+   "CYCLE-1 H1": 0.002,
+   "EMR-1 H1": 0.012,
+   "EOM-1": 0.047,
+   "EOM-1 ZF": 0.047,
+   "EQS-1 H1": 0.012,
+   "FLY-1 H1": 0.0,
+   "FOMC-1 H1": -0.043,
+   "FOMC-1 H1-ZT": -0.013,
+   "FOMC-1 H2": -0.001,
+   "GK-112C": 0.004,
+   "HLW-1 H1": -0.018,
+   "INTL-1 H1": -0.008,
+   "INV-1 H1": 0.023,
+   "LIQ-1 H1": 0.001,
+   "MMOM-1 H1": 0.018,
+   "OFI-1b": -0.005,
+   "ONI-1 H1": -0.001,
+   "OPS-1 H1": 0.452,
+   "OPS-1 R1": 1.0,
+   "OPX-1 H1": 0.01,
+   "PFD-1 H1": -0.027,
+   "POL-1 H1": -0.005,
+   "REF-1 H1": -0.012,
+   "ROLL-2 H1": 0.026,
+   "RREV-1 H2": 0.019,
+   "SEAS-1 H1": -0.013,
+   "SEAS-1b": -0.003,
+   "SEAS-1c": -0.003,
+   "SEAS-2c": 0.014,
+   "SEAS-3 H1": 0.008,
+   "SEP-1 H1": -0.083,
+   "SPK-1 H1": -0.009,
+   "SPK-1 H2": -0.022,
+   "STIR-1 H1": -0.005,
+   "STIR-1 H2": -0.045,
+   "STIR-1 H3": -0.025,
+   "SUP-1 H1": 0.001,
+   "TAIL-1 H1": 0.017,
+   "TSM-1 H1": -0.008,
+   "VOL-1 H1": 0.013,
+   "VVR-1 H1": -0.005,
+   "XMOM-1 H1": 0.006,
+   "ZQ-1 H1": -0.0
+  },
+  "OPX-1 H1": {
+   "ANN-1 H1": 0.0,
+   "ATT-1 H1": -0.012,
+   "ATT-1 H2": -0.014,
+   "AUC-1": -0.018,
+   "AUC-1b": 0.002,
+   "AUC-2 H1": -0.002,
+   "CARRY-1 H1": -0.007,
+   "COI-1 H1": -0.002,
+   "CYCLE-1 H1": 0.005,
+   "EMR-1 H1": -0.051,
+   "EOM-1": -0.001,
+   "EOM-1 ZF": -0.0,
+   "EQS-1 H1": -0.006,
+   "FLY-1 H1": -0.039,
+   "FOMC-1 H1": 0.0,
+   "FOMC-1 H1-ZT": 0.0,
+   "FOMC-1 H2": -0.0,
+   "GK-112C": 0.0,
+   "HLW-1 H1": 0.0,
+   "INTL-1 H1": -0.055,
+   "INV-1 H1": 0.032,
+   "LIQ-1 H1": 0.007,
+   "MMOM-1 H1": 0.001,
+   "OFI-1b": 0.023,
+   "ONI-1 H1": 0.015,
+   "OPS-1 H1": 0.023,
+   "OPS-1 R1": 0.01,
+   "OPX-1 H1": 1.0,
+   "PFD-1 H1": -0.005,
+   "POL-1 H1": 0.0,
+   "REF-1 H1": 0.048,
+   "ROLL-2 H1": -0.002,
+   "RREV-1 H2": 0.006,
+   "SEAS-1 H1": 0.022,
+   "SEAS-1b": -0.028,
+   "SEAS-1c": -0.024,
+   "SEAS-2c": 0.005,
+   "SEAS-3 H1": -0.002,
+   "SEP-1 H1": -0.0,
+   "SPK-1 H1": -0.031,
+   "SPK-1 H2": 0.065,
+   "STIR-1 H1": -0.01,
+   "STIR-1 H2": -0.01,
+   "STIR-1 H3": 0.0,
+   "SUP-1 H1": -0.001,
+   "TAIL-1 H1": -0.012,
+   "TSM-1 H1": -0.005,
+   "VOL-1 H1": 0.001,
+   "VVR-1 H1": 0.005,
+   "XMOM-1 H1": -0.001,
+   "ZQ-1 H1": -0.001
+  },
+  "PFD-1 H1": {
+   "ANN-1 H1": -0.006,
+   "ATT-1 H1": -0.069,
+   "ATT-1 H2": -0.006,
+   "AUC-1": 0.007,
+   "AUC-1b": -0.009,
+   "AUC-2 H1": -0.012,
+   "CARRY-1 H1": 0.037,
+   "COI-1 H1": -0.004,
+   "CYCLE-1 H1": -0.031,
+   "EMR-1 H1": -0.015,
+   "EOM-1": -0.013,
+   "EOM-1 ZF": -0.015,
+   "EQS-1 H1": 0.005,
+   "FLY-1 H1": 0.002,
+   "FOMC-1 H1": 0.0,
+   "FOMC-1 H1-ZT": 0.0,
+   "FOMC-1 H2": 0.0,
+   "GK-112C": 0.005,
+   "HLW-1 H1": -0.026,
+   "INTL-1 H1": -0.03,
+   "INV-1 H1": 0.007,
+   "LIQ-1 H1": 0.022,
+   "MMOM-1 H1": 0.01,
+   "OFI-1b": 0.027,
+   "ONI-1 H1": 0.019,
+   "OPS-1 H1": -0.005,
+   "OPS-1 R1": -0.027,
+   "OPX-1 H1": -0.005,
+   "PFD-1 H1": 1.0,
+   "POL-1 H1": -0.004,
+   "REF-1 H1": 0.0,
+   "ROLL-2 H1": 0.003,
+   "RREV-1 H2": 0.014,
+   "SEAS-1 H1": -0.015,
+   "SEAS-1b": -0.031,
+   "SEAS-1c": 0.017,
+   "SEAS-2c": 0.001,
+   "SEAS-3 H1": -0.003,
+   "SEP-1 H1": -0.0,
+   "SPK-1 H1": 0.059,
+   "SPK-1 H2": 0.027,
+   "STIR-1 H1": 0.009,
+   "STIR-1 H2": 0.114,
+   "STIR-1 H3": 0.004,
+   "SUP-1 H1": -0.004,
+   "TAIL-1 H1": -0.01,
+   "TSM-1 H1": -0.046,
+   "VOL-1 H1": 0.021,
+   "VVR-1 H1": -0.046,
+   "XMOM-1 H1": -0.018,
+   "ZQ-1 H1": -0.003
+  },
+  "POL-1 H1": {
+   "ANN-1 H1": 0.0,
+   "ATT-1 H1": 0.0,
+   "ATT-1 H2": 0.003,
+   "AUC-1": -0.0,
+   "AUC-1b": 0.0,
+   "AUC-2 H1": 0.0,
+   "CARRY-1 H1": 0.063,
+   "COI-1 H1": 0.058,
+   "CYCLE-1 H1": -0.18,
+   "EMR-1 H1": 0.002,
+   "EOM-1": 0.156,
+   "EOM-1 ZF": 0.151,
+   "EQS-1 H1": -0.022,
+   "FLY-1 H1": -0.034,
+   "FOMC-1 H1": -0.012,
+   "FOMC-1 H1-ZT": -0.01,
+   "FOMC-1 H2": -0.0,
+   "GK-112C": -0.006,
+   "HLW-1 H1": 0.001,
+   "INTL-1 H1": -0.051,
+   "INV-1 H1": -0.0,
+   "LIQ-1 H1": -0.004,
+   "MMOM-1 H1": -0.0,
+   "OFI-1b": 0.025,
+   "ONI-1 H1": -0.004,
+   "OPS-1 H1": -0.016,
+   "OPS-1 R1": -0.005,
+   "OPX-1 H1": 0.0,
+   "PFD-1 H1": -0.004,
+   "POL-1 H1": 1.0,
+   "REF-1 H1": 0.025,
+   "ROLL-2 H1": 0.001,
+   "RREV-1 H2": -0.002,
+   "SEAS-1 H1": 0.001,
+   "SEAS-1b": 0.017,
+   "SEAS-1c": 0.051,
+   "SEAS-2c": 0.016,
+   "SEAS-3 H1": -0.0,
+   "SEP-1 H1": -0.0,
+   "SPK-1 H1": -0.0,
+   "SPK-1 H2": 0.008,
+   "STIR-1 H1": 0.022,
+   "STIR-1 H2": -0.001,
+   "STIR-1 H3": -0.0,
+   "SUP-1 H1": 0.241,
+   "TAIL-1 H1": -0.0,
+   "TSM-1 H1": -0.009,
+   "VOL-1 H1": -0.237,
+   "VVR-1 H1": 0.041,
+   "XMOM-1 H1": -0.13,
+   "ZQ-1 H1": 0.104
+  },
+  "REF-1 H1": {
+   "ANN-1 H1": 0.009,
+   "ATT-1 H1": -0.0,
+   "ATT-1 H2": 0.001,
+   "AUC-1": -0.002,
+   "AUC-1b": -0.003,
+   "AUC-2 H1": -0.001,
+   "CARRY-1 H1": 0.037,
+   "COI-1 H1": 0.108,
+   "CYCLE-1 H1": -0.216,
+   "EMR-1 H1": -0.029,
+   "EOM-1": 0.232,
+   "EOM-1 ZF": 0.251,
+   "EQS-1 H1": 0.129,
+   "FLY-1 H1": 0.116,
+   "FOMC-1 H1": -0.001,
+   "FOMC-1 H1-ZT": -0.001,
+   "FOMC-1 H2": -0.0,
+   "GK-112C": 0.007,
+   "HLW-1 H1": 0.0,
+   "INTL-1 H1": -0.047,
+   "INV-1 H1": 0.0,
+   "LIQ-1 H1": -0.015,
+   "MMOM-1 H1": 0.001,
+   "OFI-1b": -0.018,
+   "ONI-1 H1": -0.013,
+   "OPS-1 H1": -0.007,
+   "OPS-1 R1": -0.012,
+   "OPX-1 H1": 0.048,
+   "PFD-1 H1": 0.0,
+   "POL-1 H1": 0.025,
+   "REF-1 H1": 1.0,
+   "ROLL-2 H1": -0.001,
+   "RREV-1 H2": 0.001,
+   "SEAS-1 H1": 0.04,
+   "SEAS-1b": 0.035,
+   "SEAS-1c": 0.01,
+   "SEAS-2c": 0.021,
+   "SEAS-3 H1": 0.0,
+   "SEP-1 H1": 0.0,
+   "SPK-1 H1": -0.006,
+   "SPK-1 H2": 0.002,
+   "STIR-1 H1": -0.055,
+   "STIR-1 H2": -0.0,
+   "STIR-1 H3": -0.0,
+   "SUP-1 H1": 0.198,
+   "TAIL-1 H1": -0.024,
+   "TSM-1 H1": 0.082,
+   "VOL-1 H1": 0.032,
+   "VVR-1 H1": 0.003,
+   "XMOM-1 H1": -0.006,
+   "ZQ-1 H1": -0.004
+  },
+  "ROLL-2 H1": {
+   "ANN-1 H1": -0.0,
+   "ATT-1 H1": -0.0,
+   "ATT-1 H2": 0.0,
+   "AUC-1": -0.034,
+   "AUC-1b": -0.003,
+   "AUC-2 H1": -0.001,
+   "CARRY-1 H1": 0.003,
+   "COI-1 H1": 0.0,
+   "CYCLE-1 H1": -0.003,
+   "EMR-1 H1": -0.002,
+   "EOM-1": -0.002,
+   "EOM-1 ZF": -0.002,
+   "EQS-1 H1": -0.001,
+   "FLY-1 H1": 0.0,
+   "FOMC-1 H1": -0.001,
+   "FOMC-1 H1-ZT": -0.001,
+   "FOMC-1 H2": -0.0,
+   "GK-112C": -0.001,
+   "HLW-1 H1": 0.0,
+   "INTL-1 H1": -0.001,
+   "INV-1 H1": 0.0,
+   "LIQ-1 H1": 0.003,
+   "MMOM-1 H1": 0.0,
+   "OFI-1b": 0.005,
+   "ONI-1 H1": 0.005,
+   "OPS-1 H1": -0.014,
+   "OPS-1 R1": 0.026,
+   "OPX-1 H1": -0.002,
+   "PFD-1 H1": 0.003,
+   "POL-1 H1": 0.001,
+   "REF-1 H1": -0.001,
+   "ROLL-2 H1": 1.0,
+   "RREV-1 H2": 0.616,
+   "SEAS-1 H1": 0.016,
+   "SEAS-1b": 0.007,
+   "SEAS-1c": 0.001,
+   "SEAS-2c": 0.027,
+   "SEAS-3 H1": 0.001,
+   "SEP-1 H1": 0.0,
+   "SPK-1 H1": 0.029,
+   "SPK-1 H2": -0.004,
+   "STIR-1 H1": 0.001,
+   "STIR-1 H2": 0.001,
+   "STIR-1 H3": 0.0,
+   "SUP-1 H1": 0.0,
+   "TAIL-1 H1": 0.001,
+   "TSM-1 H1": 0.005,
+   "VOL-1 H1": -0.0,
+   "VVR-1 H1": -0.0,
+   "XMOM-1 H1": -0.001,
+   "ZQ-1 H1": 0.0
+  },
+  "RREV-1 H2": {
+   "ANN-1 H1": 0.0,
+   "ATT-1 H1": 0.0,
+   "ATT-1 H2": -0.001,
+   "AUC-1": -0.031,
+   "AUC-1b": 0.02,
+   "AUC-2 H1": 0.001,
+   "CARRY-1 H1": 0.002,
+   "COI-1 H1": -0.0,
+   "CYCLE-1 H1": 0.012,
+   "EMR-1 H1": 0.002,
+   "EOM-1": 0.002,
+   "EOM-1 ZF": 0.003,
+   "EQS-1 H1": 0.001,
+   "FLY-1 H1": -0.004,
+   "FOMC-1 H1": 0.001,
+   "FOMC-1 H1-ZT": 0.001,
+   "FOMC-1 H2": 0.001,
+   "GK-112C": 0.001,
+   "HLW-1 H1": -0.0,
+   "INTL-1 H1": -0.006,
+   "INV-1 H1": -0.001,
+   "LIQ-1 H1": -0.0,
+   "MMOM-1 H1": -0.001,
+   "OFI-1b": -0.003,
+   "ONI-1 H1": -0.0,
+   "OPS-1 H1": -0.01,
+   "OPS-1 R1": 0.019,
+   "OPX-1 H1": 0.006,
+   "PFD-1 H1": 0.014,
+   "POL-1 H1": -0.002,
+   "REF-1 H1": 0.001,
+   "ROLL-2 H1": 0.616,
+   "RREV-1 H2": 1.0,
+   "SEAS-1 H1": 0.022,
+   "SEAS-1b": -0.006,
+   "SEAS-1c": 0.003,
+   "SEAS-2c": -0.021,
+   "SEAS-3 H1": -0.001,
+   "SEP-1 H1": -0.001,
+   "SPK-1 H1": -0.005,
+   "SPK-1 H2": 0.008,
+   "STIR-1 H1": -0.003,
+   "STIR-1 H2": -0.002,
+   "STIR-1 H3": -0.001,
+   "SUP-1 H1": -0.003,
+   "TAIL-1 H1": -0.002,
+   "TSM-1 H1": -0.016,
+   "VOL-1 H1": 0.001,
+   "VVR-1 H1": 0.001,
+   "XMOM-1 H1": 0.002,
+   "ZQ-1 H1": -0.0
+  },
+  "SEAS-1 H1": {
+   "ANN-1 H1": 0.008,
+   "ATT-1 H1": -0.001,
+   "ATT-1 H2": 0.015,
+   "AUC-1": 0.007,
+   "AUC-1b": 0.0,
+   "AUC-2 H1": 0.024,
+   "CARRY-1 H1": -0.006,
+   "COI-1 H1": 0.06,
+   "CYCLE-1 H1": -0.057,
+   "EMR-1 H1": 0.029,
+   "EOM-1": 0.016,
+   "EOM-1 ZF": 0.026,
+   "EQS-1 H1": 0.005,
+   "FLY-1 H1": 0.052,
+   "FOMC-1 H1": -0.033,
+   "FOMC-1 H1-ZT": -0.051,
+   "FOMC-1 H2": 0.052,
+   "GK-112C": 0.007,
+   "HLW-1 H1": -0.02,
+   "INTL-1 H1": -0.006,
+   "INV-1 H1": 0.018,
+   "LIQ-1 H1": 0.016,
+   "MMOM-1 H1": -0.017,
+   "OFI-1b": 0.022,
+   "ONI-1 H1": 0.018,
+   "OPS-1 H1": -0.016,
+   "OPS-1 R1": -0.013,
+   "OPX-1 H1": 0.022,
+   "PFD-1 H1": -0.015,
+   "POL-1 H1": 0.001,
+   "REF-1 H1": 0.04,
+   "ROLL-2 H1": 0.016,
+   "RREV-1 H2": 0.022,
+   "SEAS-1 H1": 1.0,
+   "SEAS-1b": 0.487,
+   "SEAS-1c": 0.21,
+   "SEAS-2c": -0.007,
+   "SEAS-3 H1": 0.001,
+   "SEP-1 H1": 0.024,
+   "SPK-1 H1": 0.004,
+   "SPK-1 H2": 0.023,
+   "STIR-1 H1": -0.001,
+   "STIR-1 H2": -0.012,
+   "STIR-1 H3": -0.024,
+   "SUP-1 H1": 0.004,
+   "TAIL-1 H1": -0.014,
+   "TSM-1 H1": 0.036,
+   "VOL-1 H1": 0.017,
+   "VVR-1 H1": 0.029,
+   "XMOM-1 H1": 0.002,
+   "ZQ-1 H1": -0.0
+  },
+  "SEAS-1b": {
+   "ANN-1 H1": 0.026,
+   "ATT-1 H1": 0.019,
+   "ATT-1 H2": 0.004,
+   "AUC-1": -0.034,
+   "AUC-1b": -0.012,
+   "AUC-2 H1": -0.005,
+   "CARRY-1 H1": 0.001,
+   "COI-1 H1": 0.001,
+   "CYCLE-1 H1": -0.054,
+   "EMR-1 H1": 0.017,
+   "EOM-1": 0.021,
+   "EOM-1 ZF": 0.025,
+   "EQS-1 H1": 0.031,
+   "FLY-1 H1": 0.023,
+   "FOMC-1 H1": -0.001,
+   "FOMC-1 H1-ZT": -0.013,
+   "FOMC-1 H2": 0.031,
+   "GK-112C": 0.004,
+   "HLW-1 H1": 0.005,
+   "INTL-1 H1": 0.011,
+   "INV-1 H1": -0.032,
+   "LIQ-1 H1": 0.014,
+   "MMOM-1 H1": -0.033,
+   "OFI-1b": 0.008,
+   "ONI-1 H1": 0.011,
+   "OPS-1 H1": 0.008,
+   "OPS-1 R1": -0.003,
+   "OPX-1 H1": -0.028,
+   "PFD-1 H1": -0.031,
+   "POL-1 H1": 0.017,
+   "REF-1 H1": 0.035,
+   "ROLL-2 H1": 0.007,
+   "RREV-1 H2": -0.006,
+   "SEAS-1 H1": 0.487,
+   "SEAS-1b": 1.0,
+   "SEAS-1c": 0.187,
+   "SEAS-2c": -0.083,
+   "SEAS-3 H1": -0.0,
+   "SEP-1 H1": 0.019,
+   "SPK-1 H1": 0.013,
+   "SPK-1 H2": -0.005,
+   "STIR-1 H1": 0.009,
+   "STIR-1 H2": -0.039,
+   "STIR-1 H3": -0.028,
+   "SUP-1 H1": 0.021,
+   "TAIL-1 H1": -0.013,
+   "TSM-1 H1": 0.054,
+   "VOL-1 H1": 0.012,
+   "VVR-1 H1": -0.034,
+   "XMOM-1 H1": -0.011,
+   "ZQ-1 H1": -0.006
+  },
+  "SEAS-1c": {
+   "ANN-1 H1": 0.038,
+   "ATT-1 H1": -0.018,
+   "ATT-1 H2": 0.003,
+   "AUC-1": 0.024,
+   "AUC-1b": 0.011,
+   "AUC-2 H1": 0.007,
+   "CARRY-1 H1": -0.031,
+   "COI-1 H1": 0.017,
+   "CYCLE-1 H1": 0.015,
+   "EMR-1 H1": -0.036,
+   "EOM-1": 0.082,
+   "EOM-1 ZF": 0.086,
+   "EQS-1 H1": -0.008,
+   "FLY-1 H1": 0.034,
+   "FOMC-1 H1": 0.025,
+   "FOMC-1 H1-ZT": -0.006,
+   "FOMC-1 H2": 0.01,
+   "GK-112C": 0.027,
+   "HLW-1 H1": -0.031,
+   "INTL-1 H1": -0.008,
+   "INV-1 H1": 0.009,
+   "LIQ-1 H1": -0.014,
+   "MMOM-1 H1": -0.078,
+   "OFI-1b": -0.04,
+   "ONI-1 H1": -0.011,
+   "OPS-1 H1": 0.028,
+   "OPS-1 R1": -0.003,
+   "OPX-1 H1": -0.024,
+   "PFD-1 H1": 0.017,
+   "POL-1 H1": 0.051,
+   "REF-1 H1": 0.01,
+   "ROLL-2 H1": 0.001,
+   "RREV-1 H2": 0.003,
+   "SEAS-1 H1": 0.21,
+   "SEAS-1b": 0.187,
+   "SEAS-1c": 1.0,
+   "SEAS-2c": 0.027,
+   "SEAS-3 H1": 0.004,
+   "SEP-1 H1": 0.008,
+   "SPK-1 H1": -0.005,
+   "SPK-1 H2": 0.039,
+   "STIR-1 H1": 0.002,
+   "STIR-1 H2": 0.047,
+   "STIR-1 H3": -0.002,
+   "SUP-1 H1": -0.007,
+   "TAIL-1 H1": -0.029,
+   "TSM-1 H1": 0.048,
+   "VOL-1 H1": -0.003,
+   "VVR-1 H1": 0.01,
+   "XMOM-1 H1": -0.006,
+   "ZQ-1 H1": -0.014
+  },
+  "SEAS-2c": {
+   "ANN-1 H1": 0.053,
+   "ATT-1 H1": 0.01,
+   "ATT-1 H2": 0.019,
+   "AUC-1": -0.02,
+   "AUC-1b": 0.031,
+   "AUC-2 H1": 0.013,
+   "CARRY-1 H1": 0.001,
+   "COI-1 H1": 0.017,
+   "CYCLE-1 H1": -0.008,
+   "EMR-1 H1": -0.033,
+   "EOM-1": 0.025,
+   "EOM-1 ZF": 0.021,
+   "EQS-1 H1": 0.008,
+   "FLY-1 H1": 0.015,
+   "FOMC-1 H1": 0.014,
+   "FOMC-1 H1-ZT": 0.02,
+   "FOMC-1 H2": -0.011,
+   "GK-112C": -0.013,
+   "HLW-1 H1": 0.017,
+   "INTL-1 H1": 0.025,
+   "INV-1 H1": 0.06,
+   "LIQ-1 H1": -0.029,
+   "MMOM-1 H1": 0.008,
+   "OFI-1b": -0.022,
+   "ONI-1 H1": -0.042,
+   "OPS-1 H1": -0.001,
+   "OPS-1 R1": 0.014,
+   "OPX-1 H1": 0.005,
+   "PFD-1 H1": 0.001,
+   "POL-1 H1": 0.016,
+   "REF-1 H1": 0.021,
+   "ROLL-2 H1": 0.027,
+   "RREV-1 H2": -0.021,
+   "SEAS-1 H1": -0.007,
+   "SEAS-1b": -0.083,
+   "SEAS-1c": 0.027,
+   "SEAS-2c": 1.0,
+   "SEAS-3 H1": -0.059,
+   "SEP-1 H1": -0.023,
+   "SPK-1 H1": -0.009,
+   "SPK-1 H2": 0.037,
+   "STIR-1 H1": -0.032,
+   "STIR-1 H2": -0.028,
+   "STIR-1 H3": 0.023,
+   "SUP-1 H1": 0.025,
+   "TAIL-1 H1": 0.017,
+   "TSM-1 H1": 0.043,
+   "VOL-1 H1": -0.014,
+   "VVR-1 H1": 0.016,
+   "XMOM-1 H1": -0.005,
+   "ZQ-1 H1": 0.036
+  },
+  "SEAS-3 H1": {
+   "ANN-1 H1": 0.0,
+   "ATT-1 H1": 0.0,
+   "ATT-1 H2": -0.001,
+   "AUC-1": -0.003,
+   "AUC-1b": -0.031,
+   "AUC-2 H1": 0.001,
+   "CARRY-1 H1": 0.003,
+   "COI-1 H1": -0.0,
+   "CYCLE-1 H1": -0.0,
+   "EMR-1 H1": 0.002,
+   "EOM-1": 0.002,
+   "EOM-1 ZF": 0.002,
+   "EQS-1 H1": 0.001,
+   "FLY-1 H1": -0.001,
+   "FOMC-1 H1": 0.003,
+   "FOMC-1 H1-ZT": 0.001,
+   "FOMC-1 H2": 0.0,
+   "GK-112C": 0.001,
+   "HLW-1 H1": -0.0,
+   "INTL-1 H1": -0.0,
+   "INV-1 H1": -0.001,
+   "LIQ-1 H1": -0.038,
+   "MMOM-1 H1": -0.0,
+   "OFI-1b": -0.001,
+   "ONI-1 H1": -0.028,
+   "OPS-1 H1": 0.004,
+   "OPS-1 R1": 0.008,
+   "OPX-1 H1": -0.002,
+   "PFD-1 H1": -0.003,
+   "POL-1 H1": -0.0,
+   "REF-1 H1": 0.0,
+   "ROLL-2 H1": 0.001,
+   "RREV-1 H2": -0.001,
+   "SEAS-1 H1": 0.001,
+   "SEAS-1b": -0.0,
+   "SEAS-1c": 0.004,
+   "SEAS-2c": -0.059,
+   "SEAS-3 H1": 1.0,
+   "SEP-1 H1": -0.008,
+   "SPK-1 H1": 0.0,
+   "SPK-1 H2": -0.003,
+   "STIR-1 H1": -0.001,
+   "STIR-1 H2": -0.001,
+   "STIR-1 H3": -0.0,
+   "SUP-1 H1": 0.001,
+   "TAIL-1 H1": -0.001,
+   "TSM-1 H1": -0.005,
+   "VOL-1 H1": 0.0,
+   "VVR-1 H1": 0.0,
+   "XMOM-1 H1": 0.001,
+   "ZQ-1 H1": -0.0
+  },
+  "SEP-1 H1": {
+   "ANN-1 H1": 0.0,
+   "ATT-1 H1": 0.0,
+   "ATT-1 H2": -0.001,
+   "AUC-1": -0.008,
+   "AUC-1b": -0.023,
+   "AUC-2 H1": -0.017,
+   "CARRY-1 H1": -0.0,
+   "COI-1 H1": -0.0,
+   "CYCLE-1 H1": 0.0,
+   "EMR-1 H1": 0.001,
+   "EOM-1": 0.001,
+   "EOM-1 ZF": 0.001,
+   "EQS-1 H1": 0.001,
+   "FLY-1 H1": -0.0,
+   "FOMC-1 H1": 0.0,
+   "FOMC-1 H1-ZT": 0.0,
+   "FOMC-1 H2": 0.0,
+   "GK-112C": 0.0,
+   "HLW-1 H1": -0.004,
+   "INTL-1 H1": 0.0,
+   "INV-1 H1": -0.0,
+   "LIQ-1 H1": 0.003,
+   "MMOM-1 H1": -0.027,
+   "OFI-1b": 0.005,
+   "ONI-1 H1": 0.004,
+   "OPS-1 H1": -0.046,
+   "OPS-1 R1": -0.083,
+   "OPX-1 H1": -0.0,
+   "PFD-1 H1": -0.0,
+   "POL-1 H1": -0.0,
+   "REF-1 H1": 0.0,
+   "ROLL-2 H1": 0.0,
+   "RREV-1 H2": -0.001,
+   "SEAS-1 H1": 0.024,
+   "SEAS-1b": 0.019,
+   "SEAS-1c": 0.008,
+   "SEAS-2c": -0.023,
+   "SEAS-3 H1": -0.008,
+   "SEP-1 H1": 1.0,
+   "SPK-1 H1": 0.0,
+   "SPK-1 H2": -0.0,
+   "STIR-1 H1": -0.001,
+   "STIR-1 H2": -0.001,
+   "STIR-1 H3": 0.051,
+   "SUP-1 H1": 0.0,
+   "TAIL-1 H1": -0.0,
+   "TSM-1 H1": -0.0,
+   "VOL-1 H1": 0.0,
+   "VVR-1 H1": 0.0,
+   "XMOM-1 H1": 0.0,
+   "ZQ-1 H1": -0.0
+  },
+  "SPK-1 H1": {
+   "ANN-1 H1": 0.027,
+   "ATT-1 H1": -0.002,
+   "ATT-1 H2": 0.002,
+   "AUC-1": -0.018,
+   "AUC-1b": -0.007,
+   "AUC-2 H1": -0.01,
+   "CARRY-1 H1": 0.028,
+   "COI-1 H1": -0.008,
+   "CYCLE-1 H1": 0.005,
+   "EMR-1 H1": -0.0,
+   "EOM-1": 0.012,
+   "EOM-1 ZF": 0.006,
+   "EQS-1 H1": 0.011,
+   "FLY-1 H1": -0.062,
+   "FOMC-1 H1": -0.0,
+   "FOMC-1 H1-ZT": -0.0,
+   "FOMC-1 H2": -0.0,
+   "GK-112C": 0.016,
+   "HLW-1 H1": 0.01,
+   "INTL-1 H1": -0.015,
+   "INV-1 H1": 0.027,
+   "LIQ-1 H1": 0.06,
+   "MMOM-1 H1": 0.001,
+   "OFI-1b": 0.018,
+   "ONI-1 H1": 0.041,
+   "OPS-1 H1": -0.011,
+   "OPS-1 R1": -0.009,
+   "OPX-1 H1": -0.031,
+   "PFD-1 H1": 0.059,
+   "POL-1 H1": -0.0,
+   "REF-1 H1": -0.006,
+   "ROLL-2 H1": 0.029,
+   "RREV-1 H2": -0.005,
+   "SEAS-1 H1": 0.004,
+   "SEAS-1b": 0.013,
+   "SEAS-1c": -0.005,
+   "SEAS-2c": -0.009,
+   "SEAS-3 H1": 0.0,
+   "SEP-1 H1": 0.0,
+   "SPK-1 H1": 1.0,
+   "SPK-1 H2": 0.102,
+   "STIR-1 H1": 0.0,
+   "STIR-1 H2": 0.02,
+   "STIR-1 H3": 0.01,
+   "SUP-1 H1": -0.003,
+   "TAIL-1 H1": -0.001,
+   "TSM-1 H1": -0.023,
+   "VOL-1 H1": -0.0,
+   "VVR-1 H1": -0.016,
+   "XMOM-1 H1": -0.019,
+   "ZQ-1 H1": -0.003
+  },
+  "SPK-1 H2": {
+   "ANN-1 H1": 0.078,
+   "ATT-1 H1": -0.003,
+   "ATT-1 H2": 0.011,
+   "AUC-1": -0.031,
+   "AUC-1b": -0.032,
+   "AUC-2 H1": -0.005,
+   "CARRY-1 H1": 0.006,
+   "COI-1 H1": 0.013,
+   "CYCLE-1 H1": -0.011,
+   "EMR-1 H1": -0.002,
+   "EOM-1": 0.01,
+   "EOM-1 ZF": 0.005,
+   "EQS-1 H1": -0.007,
+   "FLY-1 H1": -0.002,
+   "FOMC-1 H1": 0.0,
+   "FOMC-1 H1-ZT": 0.0,
+   "FOMC-1 H2": 0.0,
+   "GK-112C": 0.001,
+   "HLW-1 H1": 0.03,
+   "INTL-1 H1": -0.007,
+   "INV-1 H1": 0.011,
+   "LIQ-1 H1": 0.058,
+   "MMOM-1 H1": 0.011,
+   "OFI-1b": 0.007,
+   "ONI-1 H1": 0.051,
+   "OPS-1 H1": -0.002,
+   "OPS-1 R1": -0.022,
+   "OPX-1 H1": 0.065,
+   "PFD-1 H1": 0.027,
+   "POL-1 H1": 0.008,
+   "REF-1 H1": 0.002,
+   "ROLL-2 H1": -0.004,
+   "RREV-1 H2": 0.008,
+   "SEAS-1 H1": 0.023,
+   "SEAS-1b": -0.005,
+   "SEAS-1c": 0.039,
+   "SEAS-2c": 0.037,
+   "SEAS-3 H1": -0.003,
+   "SEP-1 H1": -0.0,
+   "SPK-1 H1": 0.102,
+   "SPK-1 H2": 1.0,
+   "STIR-1 H1": -0.0,
+   "STIR-1 H2": 0.019,
+   "STIR-1 H3": 0.014,
+   "SUP-1 H1": 0.006,
+   "TAIL-1 H1": 0.002,
+   "TSM-1 H1": 0.002,
+   "VOL-1 H1": 0.0,
+   "VVR-1 H1": -0.001,
+   "XMOM-1 H1": -0.009,
+   "ZQ-1 H1": 0.0
+  },
+  "STIR-1 H1": {
+   "ANN-1 H1": 0.0,
+   "ATT-1 H1": -0.001,
+   "ATT-1 H2": -0.0,
+   "AUC-1": 0.001,
+   "AUC-1b": 0.003,
+   "AUC-2 H1": -0.0,
+   "CARRY-1 H1": 0.02,
+   "COI-1 H1": 0.034,
+   "CYCLE-1 H1": -0.145,
+   "EMR-1 H1": 0.002,
+   "EOM-1": -0.124,
+   "EOM-1 ZF": -0.129,
+   "EQS-1 H1": 0.176,
+   "FLY-1 H1": 0.05,
+   "FOMC-1 H1": -0.026,
+   "FOMC-1 H1-ZT": 0.001,
+   "FOMC-1 H2": -0.014,
+   "GK-112C": -0.005,
+   "HLW-1 H1": 0.006,
+   "INTL-1 H1": -0.006,
+   "INV-1 H1": -0.001,
+   "LIQ-1 H1": 0.041,
+   "MMOM-1 H1": -0.002,
+   "OFI-1b": 0.036,
+   "ONI-1 H1": 0.033,
+   "OPS-1 H1": 0.016,
+   "OPS-1 R1": -0.005,
+   "OPX-1 H1": -0.01,
+   "PFD-1 H1": 0.009,
+   "POL-1 H1": 0.022,
+   "REF-1 H1": -0.055,
+   "ROLL-2 H1": 0.001,
+   "RREV-1 H2": -0.003,
+   "SEAS-1 H1": -0.001,
+   "SEAS-1b": 0.009,
+   "SEAS-1c": 0.002,
+   "SEAS-2c": -0.032,
+   "SEAS-3 H1": -0.001,
+   "SEP-1 H1": -0.001,
+   "SPK-1 H1": 0.0,
+   "SPK-1 H2": -0.0,
+   "STIR-1 H1": 1.0,
+   "STIR-1 H2": -0.002,
+   "STIR-1 H3": -0.001,
+   "SUP-1 H1": 0.012,
+   "TAIL-1 H1": -0.002,
+   "TSM-1 H1": -0.013,
+   "VOL-1 H1": 0.162,
+   "VVR-1 H1": -0.029,
+   "XMOM-1 H1": 0.041,
+   "ZQ-1 H1": 0.028
+  },
+  "STIR-1 H2": {
+   "ANN-1 H1": 0.0,
+   "ATT-1 H1": -0.001,
+   "ATT-1 H2": -0.0,
+   "AUC-1": 0.001,
+   "AUC-1b": 0.003,
+   "AUC-2 H1": -0.0,
+   "CARRY-1 H1": -0.017,
+   "COI-1 H1": -0.001,
+   "CYCLE-1 H1": 0.001,
+   "EMR-1 H1": 0.001,
+   "EOM-1": 0.002,
+   "EOM-1 ZF": 0.002,
+   "EQS-1 H1": 0.002,
+   "FLY-1 H1": 0.01,
+   "FOMC-1 H1": 0.001,
+   "FOMC-1 H1-ZT": 0.001,
+   "FOMC-1 H2": -0.0,
+   "GK-112C": 0.001,
+   "HLW-1 H1": 0.0,
+   "INTL-1 H1": -0.011,
+   "INV-1 H1": -0.001,
+   "LIQ-1 H1": 0.003,
+   "MMOM-1 H1": -0.001,
+   "OFI-1b": 0.031,
+   "ONI-1 H1": 0.0,
+   "OPS-1 H1": 0.009,
+   "OPS-1 R1": -0.045,
+   "OPX-1 H1": -0.01,
+   "PFD-1 H1": 0.114,
+   "POL-1 H1": -0.001,
+   "REF-1 H1": -0.0,
+   "ROLL-2 H1": 0.001,
+   "RREV-1 H2": -0.002,
+   "SEAS-1 H1": -0.012,
+   "SEAS-1b": -0.039,
+   "SEAS-1c": 0.047,
+   "SEAS-2c": -0.028,
+   "SEAS-3 H1": -0.001,
+   "SEP-1 H1": -0.001,
+   "SPK-1 H1": 0.02,
+   "SPK-1 H2": 0.019,
+   "STIR-1 H1": -0.002,
+   "STIR-1 H2": 1.0,
+   "STIR-1 H3": -0.0,
+   "SUP-1 H1": 0.001,
+   "TAIL-1 H1": -0.001,
+   "TSM-1 H1": 0.02,
+   "VOL-1 H1": 0.0,
+   "VVR-1 H1": 0.001,
+   "XMOM-1 H1": 0.001,
+   "ZQ-1 H1": -0.0
+  },
+  "STIR-1 H3": {
+   "ANN-1 H1": 0.0,
+   "ATT-1 H1": -0.0,
+   "ATT-1 H2": -0.001,
+   "AUC-1": -0.002,
+   "AUC-1b": -0.004,
+   "AUC-2 H1": -0.008,
+   "CARRY-1 H1": -0.002,
+   "COI-1 H1": -0.0,
+   "CYCLE-1 H1": 0.0,
+   "EMR-1 H1": 0.0,
+   "EOM-1": 0.0,
+   "EOM-1 ZF": 0.001,
+   "EQS-1 H1": 0.0,
+   "FLY-1 H1": 0.0,
+   "FOMC-1 H1": -0.044,
+   "FOMC-1 H1-ZT": 0.0,
+   "FOMC-1 H2": 0.003,
+   "GK-112C": 0.0,
+   "HLW-1 H1": 0.0,
+   "INTL-1 H1": 0.0,
+   "INV-1 H1": -0.0,
+   "LIQ-1 H1": 0.002,
+   "MMOM-1 H1": -0.0,
+   "OFI-1b": 0.01,
+   "ONI-1 H1": 0.004,
+   "OPS-1 H1": -0.013,
+   "OPS-1 R1": -0.025,
+   "OPX-1 H1": 0.0,
+   "PFD-1 H1": 0.004,
+   "POL-1 H1": -0.0,
+   "REF-1 H1": -0.0,
+   "ROLL-2 H1": 0.0,
+   "RREV-1 H2": -0.001,
+   "SEAS-1 H1": -0.024,
+   "SEAS-1b": -0.028,
+   "SEAS-1c": -0.002,
+   "SEAS-2c": 0.023,
+   "SEAS-3 H1": -0.0,
+   "SEP-1 H1": 0.051,
+   "SPK-1 H1": 0.01,
+   "SPK-1 H2": 0.014,
+   "STIR-1 H1": -0.001,
+   "STIR-1 H2": -0.0,
+   "STIR-1 H3": 1.0,
+   "SUP-1 H1": 0.0,
+   "TAIL-1 H1": -0.0,
+   "TSM-1 H1": -0.005,
+   "VOL-1 H1": 0.0,
+   "VVR-1 H1": 0.0,
+   "XMOM-1 H1": 0.0,
+   "ZQ-1 H1": -0.0
+  },
+  "SUP-1 H1": {
+   "ANN-1 H1": -0.0,
+   "ATT-1 H1": -0.0,
+   "ATT-1 H2": 0.004,
+   "AUC-1": -0.003,
+   "AUC-1b": -0.004,
+   "AUC-2 H1": -0.001,
+   "CARRY-1 H1": 0.009,
+   "COI-1 H1": 0.08,
+   "CYCLE-1 H1": -0.333,
+   "EMR-1 H1": -0.002,
+   "EOM-1": 0.349,
+   "EOM-1 ZF": 0.317,
+   "EQS-1 H1": 0.191,
+   "FLY-1 H1": -0.021,
+   "FOMC-1 H1": 0.004,
+   "FOMC-1 H1-ZT": 0.001,
+   "FOMC-1 H2": 0.009,
+   "GK-112C": 0.0,
+   "HLW-1 H1": 0.008,
+   "INTL-1 H1": 0.027,
+   "INV-1 H1": 0.0,
+   "LIQ-1 H1": -0.011,
+   "MMOM-1 H1": 0.001,
+   "OFI-1b": -0.024,
+   "ONI-1 H1": -0.009,
+   "OPS-1 H1": 0.004,
+   "OPS-1 R1": 0.001,
+   "OPX-1 H1": -0.001,
+   "PFD-1 H1": -0.004,
+   "POL-1 H1": 0.241,
+   "REF-1 H1": 0.198,
+   "ROLL-2 H1": 0.0,
+   "RREV-1 H2": -0.003,
+   "SEAS-1 H1": 0.004,
+   "SEAS-1b": 0.021,
+   "SEAS-1c": -0.007,
+   "SEAS-2c": 0.025,
+   "SEAS-3 H1": 0.001,
+   "SEP-1 H1": 0.0,
+   "SPK-1 H1": -0.003,
+   "SPK-1 H2": 0.006,
+   "STIR-1 H1": 0.012,
+   "STIR-1 H2": 0.001,
+   "STIR-1 H3": 0.0,
+   "SUP-1 H1": 1.0,
+   "TAIL-1 H1": 0.001,
+   "TSM-1 H1": 0.063,
+   "VOL-1 H1": -0.139,
+   "VVR-1 H1": 0.143,
+   "XMOM-1 H1": -0.006,
+   "ZQ-1 H1": -0.124
+  },
+  "TAIL-1 H1": {
+   "ANN-1 H1": 0.016,
+   "ATT-1 H1": 0.0,
+   "ATT-1 H2": -0.001,
+   "AUC-1": 0.001,
+   "AUC-1b": 0.002,
+   "AUC-2 H1": 0.001,
+   "CARRY-1 H1": 0.029,
+   "COI-1 H1": -0.0,
+   "CYCLE-1 H1": -0.0,
+   "EMR-1 H1": -0.056,
+   "EOM-1": 0.002,
+   "EOM-1 ZF": 0.003,
+   "EQS-1 H1": 0.002,
+   "FLY-1 H1": 0.009,
+   "FOMC-1 H1": -0.025,
+   "FOMC-1 H1-ZT": -0.02,
+   "FOMC-1 H2": 0.001,
+   "GK-112C": -0.023,
+   "HLW-1 H1": -0.0,
+   "INTL-1 H1": 0.029,
+   "INV-1 H1": -0.0,
+   "LIQ-1 H1": 0.006,
+   "MMOM-1 H1": -0.001,
+   "OFI-1b": 0.017,
+   "ONI-1 H1": 0.005,
+   "OPS-1 H1": -0.018,
+   "OPS-1 R1": 0.017,
+   "OPX-1 H1": -0.012,
+   "PFD-1 H1": -0.01,
+   "POL-1 H1": -0.0,
+   "REF-1 H1": -0.024,
+   "ROLL-2 H1": 0.001,
+   "RREV-1 H2": -0.002,
+   "SEAS-1 H1": -0.014,
+   "SEAS-1b": -0.013,
+   "SEAS-1c": -0.029,
+   "SEAS-2c": 0.017,
+   "SEAS-3 H1": -0.001,
+   "SEP-1 H1": -0.0,
+   "SPK-1 H1": -0.001,
+   "SPK-1 H2": 0.002,
+   "STIR-1 H1": -0.002,
+   "STIR-1 H2": -0.001,
+   "STIR-1 H3": -0.0,
+   "SUP-1 H1": 0.001,
+   "TAIL-1 H1": 1.0,
+   "TSM-1 H1": -0.021,
+   "VOL-1 H1": 0.001,
+   "VVR-1 H1": 0.001,
+   "XMOM-1 H1": 0.001,
+   "ZQ-1 H1": -0.0
+  },
+  "TSM-1 H1": {
+   "ANN-1 H1": 0.053,
+   "ATT-1 H1": -0.02,
+   "ATT-1 H2": -0.097,
+   "AUC-1": -0.003,
+   "AUC-1b": -0.003,
+   "AUC-2 H1": 0.0,
+   "CARRY-1 H1": -0.019,
+   "COI-1 H1": 0.079,
+   "CYCLE-1 H1": -0.078,
+   "EMR-1 H1": -0.037,
+   "EOM-1": 0.065,
+   "EOM-1 ZF": 0.074,
+   "EQS-1 H1": 0.032,
+   "FLY-1 H1": 0.151,
+   "FOMC-1 H1": 0.002,
+   "FOMC-1 H1-ZT": 0.0,
+   "FOMC-1 H2": -0.0,
+   "GK-112C": 0.042,
+   "HLW-1 H1": -0.015,
+   "INTL-1 H1": -0.001,
+   "INV-1 H1": 0.003,
+   "LIQ-1 H1": -0.043,
+   "MMOM-1 H1": -0.034,
+   "OFI-1b": -0.07,
+   "ONI-1 H1": -0.044,
+   "OPS-1 H1": -0.013,
+   "OPS-1 R1": -0.008,
+   "OPX-1 H1": -0.005,
+   "PFD-1 H1": -0.046,
+   "POL-1 H1": -0.009,
+   "REF-1 H1": 0.082,
+   "ROLL-2 H1": 0.005,
+   "RREV-1 H2": -0.016,
+   "SEAS-1 H1": 0.036,
+   "SEAS-1b": 0.054,
+   "SEAS-1c": 0.048,
+   "SEAS-2c": 0.043,
+   "SEAS-3 H1": -0.005,
+   "SEP-1 H1": -0.0,
+   "SPK-1 H1": -0.023,
+   "SPK-1 H2": 0.002,
+   "STIR-1 H1": -0.013,
+   "STIR-1 H2": 0.02,
+   "STIR-1 H3": -0.005,
+   "SUP-1 H1": 0.063,
+   "TAIL-1 H1": -0.021,
+   "TSM-1 H1": 1.0,
+   "VOL-1 H1": 0.008,
+   "VVR-1 H1": 0.033,
+   "XMOM-1 H1": 0.007,
+   "ZQ-1 H1": 0.03
+  },
+  "VOL-1 H1": {
+   "ANN-1 H1": -0.0,
+   "ATT-1 H1": -0.0,
+   "ATT-1 H2": -0.009,
+   "AUC-1": -0.001,
+   "AUC-1b": -0.001,
+   "AUC-2 H1": -0.0,
+   "CARRY-1 H1": -0.015,
+   "COI-1 H1": 0.003,
+   "CYCLE-1 H1": -0.18,
+   "EMR-1 H1": -0.0,
+   "EOM-1": 0.177,
+   "EOM-1 ZF": 0.155,
+   "EQS-1 H1": 0.489,
+   "FLY-1 H1": 0.055,
+   "FOMC-1 H1": 0.011,
+   "FOMC-1 H1-ZT": 0.01,
+   "FOMC-1 H2": -0.003,
+   "GK-112C": 0.03,
+   "HLW-1 H1": -0.0,
+   "INTL-1 H1": 0.008,
+   "INV-1 H1": 0.0,
+   "LIQ-1 H1": 0.007,
+   "MMOM-1 H1": 0.001,
+   "OFI-1b": 0.015,
+   "ONI-1 H1": -0.005,
+   "OPS-1 H1": 0.002,
+   "OPS-1 R1": 0.013,
+   "OPX-1 H1": 0.001,
+   "PFD-1 H1": 0.021,
+   "POL-1 H1": -0.237,
+   "REF-1 H1": 0.032,
+   "ROLL-2 H1": -0.0,
+   "RREV-1 H2": 0.001,
+   "SEAS-1 H1": 0.017,
+   "SEAS-1b": 0.012,
+   "SEAS-1c": -0.003,
+   "SEAS-2c": -0.014,
+   "SEAS-3 H1": 0.0,
+   "SEP-1 H1": 0.0,
+   "SPK-1 H1": -0.0,
+   "SPK-1 H2": 0.0,
+   "STIR-1 H1": 0.162,
+   "STIR-1 H2": 0.0,
+   "STIR-1 H3": 0.0,
+   "SUP-1 H1": -0.139,
+   "TAIL-1 H1": 0.001,
+   "TSM-1 H1": 0.008,
+   "VOL-1 H1": 1.0,
+   "VVR-1 H1": 0.056,
+   "XMOM-1 H1": 0.219,
+   "ZQ-1 H1": 0.134
+  },
+  "VVR-1 H1": {
+   "ANN-1 H1": -0.0,
+   "ATT-1 H1": -0.0,
+   "ATT-1 H2": 0.005,
+   "AUC-1": -0.001,
+   "AUC-1b": -0.002,
+   "AUC-2 H1": -0.0,
+   "CARRY-1 H1": 0.009,
+   "COI-1 H1": 0.191,
+   "CYCLE-1 H1": 0.32,
+   "EMR-1 H1": -0.003,
+   "EOM-1": 0.076,
+   "EOM-1 ZF": 0.089,
+   "EQS-1 H1": 0.082,
+   "FLY-1 H1": -0.008,
+   "FOMC-1 H1": 0.001,
+   "FOMC-1 H1-ZT": 0.001,
+   "FOMC-1 H2": -0.001,
+   "GK-112C": 0.011,
+   "HLW-1 H1": 0.01,
+   "INTL-1 H1": 0.002,
+   "INV-1 H1": 0.0,
+   "LIQ-1 H1": -0.024,
+   "MMOM-1 H1": 0.001,
+   "OFI-1b": 0.006,
+   "ONI-1 H1": -0.021,
+   "OPS-1 H1": -0.007,
+   "OPS-1 R1": -0.005,
+   "OPX-1 H1": 0.005,
+   "PFD-1 H1": -0.046,
+   "POL-1 H1": 0.041,
+   "REF-1 H1": 0.003,
+   "ROLL-2 H1": -0.0,
+   "RREV-1 H2": 0.001,
+   "SEAS-1 H1": 0.029,
+   "SEAS-1b": -0.034,
+   "SEAS-1c": 0.01,
+   "SEAS-2c": 0.016,
+   "SEAS-3 H1": 0.0,
+   "SEP-1 H1": 0.0,
+   "SPK-1 H1": -0.016,
+   "SPK-1 H2": -0.001,
+   "STIR-1 H1": -0.029,
+   "STIR-1 H2": 0.001,
+   "STIR-1 H3": 0.0,
+   "SUP-1 H1": 0.143,
+   "TAIL-1 H1": 0.001,
+   "TSM-1 H1": 0.033,
+   "VOL-1 H1": 0.056,
+   "VVR-1 H1": 1.0,
+   "XMOM-1 H1": 0.648,
+   "ZQ-1 H1": 0.024
+  },
+  "XMOM-1 H1": {
+   "ANN-1 H1": -0.001,
+   "ATT-1 H1": -0.0,
+   "ATT-1 H2": 0.001,
+   "AUC-1": -0.001,
+   "AUC-1b": -0.002,
+   "AUC-2 H1": -0.0,
+   "CARRY-1 H1": 0.002,
+   "COI-1 H1": -0.123,
+   "CYCLE-1 H1": 0.424,
+   "EMR-1 H1": -0.002,
+   "EOM-1": 0.026,
+   "EOM-1 ZF": 0.028,
+   "EQS-1 H1": -0.001,
+   "FLY-1 H1": -0.001,
+   "FOMC-1 H1": 0.003,
+   "FOMC-1 H1-ZT": 0.004,
+   "FOMC-1 H2": -0.0,
+   "GK-112C": 0.018,
+   "HLW-1 H1": -0.0,
+   "INTL-1 H1": -0.006,
+   "INV-1 H1": 0.001,
+   "LIQ-1 H1": -0.012,
+   "MMOM-1 H1": 0.001,
+   "OFI-1b": 0.0,
+   "ONI-1 H1": -0.014,
+   "OPS-1 H1": 0.017,
+   "OPS-1 R1": 0.006,
+   "OPX-1 H1": -0.001,
+   "PFD-1 H1": -0.018,
+   "POL-1 H1": -0.13,
+   "REF-1 H1": -0.006,
+   "ROLL-2 H1": -0.001,
+   "RREV-1 H2": 0.002,
+   "SEAS-1 H1": 0.002,
+   "SEAS-1b": -0.011,
+   "SEAS-1c": -0.006,
+   "SEAS-2c": -0.005,
+   "SEAS-3 H1": 0.001,
+   "SEP-1 H1": 0.0,
+   "SPK-1 H1": -0.019,
+   "SPK-1 H2": -0.009,
+   "STIR-1 H1": 0.041,
+   "STIR-1 H2": 0.001,
+   "STIR-1 H3": 0.0,
+   "SUP-1 H1": -0.006,
+   "TAIL-1 H1": 0.001,
+   "TSM-1 H1": 0.007,
+   "VOL-1 H1": 0.219,
+   "VVR-1 H1": 0.648,
+   "XMOM-1 H1": 1.0,
+   "ZQ-1 H1": -0.015
+  },
+  "ZQ-1 H1": {
+   "ANN-1 H1": 0.0,
+   "ATT-1 H1": 0.0,
+   "ATT-1 H2": -0.001,
+   "AUC-1": 0.0,
+   "AUC-1b": 0.0,
+   "AUC-2 H1": 0.0,
+   "CARRY-1 H1": 0.006,
+   "COI-1 H1": 0.176,
+   "CYCLE-1 H1": -0.21,
+   "EMR-1 H1": -0.0,
+   "EOM-1": 0.057,
+   "EOM-1 ZF": 0.058,
+   "EQS-1 H1": 0.164,
+   "FLY-1 H1": 0.021,
+   "FOMC-1 H1": 0.024,
+   "FOMC-1 H1-ZT": 0.0,
+   "FOMC-1 H2": -0.0,
+   "GK-112C": -0.001,
+   "HLW-1 H1": 0.016,
+   "INTL-1 H1": -0.023,
+   "INV-1 H1": -0.0,
+   "LIQ-1 H1": -0.026,
+   "MMOM-1 H1": -0.0,
+   "OFI-1b": 0.015,
+   "ONI-1 H1": -0.026,
+   "OPS-1 H1": -0.026,
+   "OPS-1 R1": -0.0,
+   "OPX-1 H1": -0.001,
+   "PFD-1 H1": -0.003,
+   "POL-1 H1": 0.104,
+   "REF-1 H1": -0.004,
+   "ROLL-2 H1": 0.0,
+   "RREV-1 H2": -0.0,
+   "SEAS-1 H1": -0.0,
+   "SEAS-1b": -0.006,
+   "SEAS-1c": -0.014,
+   "SEAS-2c": 0.036,
+   "SEAS-3 H1": -0.0,
+   "SEP-1 H1": -0.0,
+   "SPK-1 H1": -0.003,
+   "SPK-1 H2": 0.0,
+   "STIR-1 H1": 0.028,
+   "STIR-1 H2": -0.0,
+   "STIR-1 H3": -0.0,
+   "SUP-1 H1": -0.124,
+   "TAIL-1 H1": -0.0,
+   "TSM-1 H1": 0.03,
+   "VOL-1 H1": 0.134,
+   "VVR-1 H1": 0.024,
+   "XMOM-1 H1": -0.015,
+   "ZQ-1 H1": 1.0
+  }
+ },
+ "book_v1": {
+  "admitted": [
+   "OPS-1 R1",
+   "EOM-1 ZF"
+  ],
+  "windows": {
+   "development": [
+    "2010-06-07",
+    "2018-12-31"
+   ],
+   "validation": [
+    "2019-01-01",
+    "2022-12-31"
+   ]
+  },
+  "book": {
+   "sleeves": [
+    "OPS-1 R1",
+    "EOM-1 ZF"
+   ],
+   "weights": {
+    "OPS-1 R1": 0.8566,
+    "EOM-1 ZF": 0.1434
+   },
+   "risk_share": {
+    "OPS-1 R1": 0.5,
+    "EOM-1 ZF": 0.5
+   },
+   "cap_feasible": false,
+   "cap_binding": false,
+   "ledoit_wolf_shrinkage": 1.0,
+   "sessions_shared_by_all_sleeves": 3060,
+   "stats": {
+    "development": {
+     "sessions": 2199,
+     "mean_bp": 0.049,
+     "sd_bp": 0.3341,
+     "sharpe": 2.3293,
+     "nw_t": 7.1067,
+     "worst_day_bp": -3.7929
+    },
+    "validation": {
+     "sessions": 1034,
+     "mean_bp": 0.0468,
+     "sd_bp": 0.4269,
+     "sharpe": 1.7391,
+     "nw_t": 3.5299,
+     "worst_day_bp": -2.8258
+    }
+   }
+  },
+  "leave_one_out": {
+   "OPS-1 R1": {
+    "sleeves": [
+     "EOM-1 ZF"
+    ],
+    "weights": {
+     "EOM-1 ZF": 1.0
+    },
+    "risk_share": {
+     "EOM-1 ZF": 1.0
+    },
+    "cap_feasible": false,
+    "cap_binding": false,
+    "ledoit_wolf_shrinkage": 0.0,
+    "sessions_shared_by_all_sleeves": 0,
+    "stats": {
+     "development": {
+      "sessions": 2199,
+      "mean_bp": 0.1499,
+      "sd_bp": 1.7169,
+      "sharpe": 1.3855,
+      "nw_t": 4.2014,
+      "worst_day_bp": -26.4511
+     },
+     "validation": {
+      "sessions": 904,
+      "mean_bp": 0.1417,
+      "sd_bp": 1.9593,
+      "sharpe": 1.148,
+      "nw_t": 2.2033,
+      "worst_day_bp": -19.7068
+     }
+    }
+   },
+   "EOM-1 ZF": {
+    "sleeves": [
+     "OPS-1 R1"
+    ],
+    "weights": {
+     "OPS-1 R1": 1.0
+    },
+    "risk_share": {
+     "OPS-1 R1": 1.0
+    },
+    "cap_feasible": false,
+    "cap_binding": false,
+    "ledoit_wolf_shrinkage": 0.0,
+    "sessions_shared_by_all_sleeves": 0,
+    "stats": {
+     "development": {
+      "sessions": 2156,
+      "mean_bp": 0.0328,
+      "sd_bp": 0.2514,
+      "sharpe": 2.0702,
+      "nw_t": 5.8808,
+      "worst_day_bp": -1.9547
+     },
+     "validation": {
+      "sessions": 1034,
+      "mean_bp": 0.0339,
+      "sd_bp": 0.3814,
+      "sharpe": 1.4096,
+      "nw_t": 2.8219,
+      "worst_day_bp": -2.633
+     }
+    }
+   }
+  },
+  "netting": {
+   "method": "daily level only: minute positions are not in the committed outputs, so no netting is applied and each sleeve pays its own cost (conservative where sleeves overlap)",
+   "same_root_jointly_active_sessions": {
+    "OPS-1 R1 | EOM-1 ZF": 158
+   }
+  },
+  "admitted_correlation": {
+   "OPS-1 R1": {
+    "OPS-1 R1": 1.0,
+    "EOM-1 ZF": 0.0472
+   },
+   "EOM-1 ZF": {
+    "OPS-1 R1": 0.0472,
+    "EOM-1 ZF": 1.0
+   }
+  },
+  "admitted_correlation_both_active": {
+   "EOM-1 ZF | OPS-1 R1": 0.2669
+  },
+  "cost_id_per_sleeve": {
+   "OPS-1 R1": "desk-v1",
+   "EOM-1 ZF": "desk-v1 (desk view of a tick-v1 study)"
+  },
+  "usd_5k_per_day": {
+   "development": {
+    "mean_bp_per_session_per_unit": 0.049,
+    "usd_per_session_per_unit": 147.0823,
+    "units": 33.9946,
+    "dv01_usd": 101983.727,
+    "daily_sd_usd_at_that_size": 34075.6896
+   },
+   "validation": {
+    "mean_bp_per_session_per_unit": 0.0468,
+    "usd_per_session_per_unit": 140.3184,
+    "units": 35.6333,
+    "dv01_usd": 106899.7548,
+    "daily_sd_usd_at_that_size": 45640.5524
+   }
+  },
+  "desk_v1_only": {
+   "same_as_book": true
+  },
+  "admission_sensitivity": {
+   "without_holdout_check": [
+    "OPS-1 R1",
+    "EOM-1 ZF",
+    "AUC-1b",
+    "LIQ-1 H1"
+   ],
+   "auc1_treated_as_unspent": [
+    "OPS-1 R1",
+    "EOM-1 ZF",
+    "AUC-1"
+   ],
+   "auc1_treated_as_unspent_book": {
+    "development": {
+     "sessions": 2212,
+     "mean_bp": 0.0506,
+     "sd_bp": 0.3426,
+     "sharpe": 2.343,
+     "nw_t": 7.3065,
+     "worst_day_bp": -3.1683
+    },
+    "validation": {
+     "sessions": 1034,
+     "mean_bp": 0.0483,
+     "sd_bp": 0.4206,
+     "sharpe": 1.8223,
+     "nw_t": 3.735,
+     "worst_day_bp": -3.4762
+    }
+   }
+  }
+ }
+}
