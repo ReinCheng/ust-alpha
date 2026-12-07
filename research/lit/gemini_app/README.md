@@ -128,3 +128,4 @@ free data: our rejections match the post-2015 literature; ten ranked rules (pre-
 US-foreign 10-year spread reversion, front-end "Fed put", SOFR turn, conditional post-FOMC drift,
 20-year auction curve, economic trend, swap-spread reversion, fund-outflow reversal, TIPS auction),
 three upgrades of our survivors; the report's own Sharpe estimate for all of them is about 1.
+- [ta_rates_2026-12-07.md](ta_rates_2026-12-07.md) — DR#30: technical analysis in Treasury futures (null confirmed; tick wall; mechanism-driven intraday rules ranked; desks use TA for risk, not signals)
