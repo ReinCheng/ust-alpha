@@ -42,3 +42,36 @@ any holdout work and records the two researchers' agreement as the identity chec
 1. Red team (Grok or Antigravity, whichever frees first) and a blind replication from README plus
    Amendment 1 (PROCESS.md steps 3 and 7).
 2. Holdout plan and script (reusing `codex/study.py:emr1_trades`) committed before the one run.
+
+## Red team (Grok, 2026-12-07; `grok_redteam/redteam.md`)
+
+Grok rebuilt the shared ledger (development +1.699 net, t 4.31; validation +1.625, t 1.64) and
+checked ten points. What it changes:
+
+1. **The development t is mostly the short book.** A constant short ZF on the same sessions earns
+   +0.858 (t 1.73); H1 minus that short, the part the equity sign adds, is +0.840 (t 1.46). In
+   validation the constant short loses (-0.500) and the sign does the work (+2.125, t 2.35). Gate 3
+   (long trades must earn) already guards this in the holdout; the holdout report will also print
+   H1 minus the constant short, as benchmark (b) does.
+2. **Validation is five days.** Its five best days are 94% of the validation net (without them
+   +0.10, t 0.12); without 2022, t 0.91. Development survives any day, five days or year. The
+   holdout report adds the leave-best-five and leave-one-year results beside the verdict.
+3. **The post-2021 gain is the 16:00 clock** that the registration added (15:00 on the same months:
+   -0.12). It is one shared specification, not two confirmations.
+4. **It is a duration bet.** Removing the 10-year move costs little (development net at a flat
+   10-year +1.48, t 3.74), but ZF after the same-sign ZN trade has almost nothing left (t 1.26).
+   That is expected (the rule is an outright in a 5-year future) and is not a kill.
+5. **The cited source has the bond sign the other way** on the days into the rebalance (Harvey,
+   Mazzoleni and Melone, NBER w33554: long 10-year futures when equities are overweight). Our
+   mechanism paragraph needs a correction note; the registered sign stays, because changing it now
+   would be a new registration after seeing two windows.
+6. Entry-minute range (upper bound cuts development t to 3.39), degraded sessions (-0.11 bp on
+   validation), ES gap handling (+0.13 on development) and live-sleeve overlap (correlation about
+   zero) move little. 10. The two studies agree on every month to six decimals: one implementation of
+   one registration, so a blind replication is still owed.
+
+Decision: the holdout runs as registered (no gate changes). Before it, a blind replication from
+README plus Amendment 1 by an agent that has read neither study nor this red team, and `HOLDOUT.md`
+listing the extra report lines above (benchmark b, leave-best-five, leave-one-year, 15:00 clock),
+which never change the verdict. Prior that the holdout passes the watch gate: below the one in
+three of section 6.
