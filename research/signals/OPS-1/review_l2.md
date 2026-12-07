@@ -358,3 +358,15 @@ blind choice.
 Next: a blind replication of R1 by an agent that wrote no round-2 code and has not read either
 round-2 report, then `HOLDOUT.md` (power table and outcome meanings, committed first), then one
 buyback holdout run with H1 and R1.
+
+## Blind replication of R1 (Antigravity, 2026-12-07; `agy_rep/REPORT.md`)
+
+Antigravity rebuilt H1 and R1 from the README and amendments alone, in a worktree without the other
+studies, reviews or `in_study.toml` (the gate's only failure, `test_causal_map`, is that missing
+file; its own 7 tests pass in the main repository). Every number matches round 2: R1 development
++0.2543 bp net per pair (daily NW t 6.39; tick-v1 +0.030), validation +0.2715 (t 2.96), 278 and 129
+pairs; H1 development +0.185 (t 3.65), validation +0.116 (t 1.67). It accounts for all 1,592 rows
+of the operations file, and corrupting every post-exit bar changes no result (984 pairs). Its own
+notes: with the 08:59 cut (Amendment 2) 68% of R1 development gross is overnight, against 57% at
+08:20; validation without its five best days keeps +0.050 per day. R1 is replicated: the next step
+is `HOLDOUT.md` for the buyback holdout (H1 and R1 as registered), committed before the one run.
