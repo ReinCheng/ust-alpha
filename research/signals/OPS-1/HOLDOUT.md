@@ -65,3 +65,21 @@ the desk cost at USD 3k DV01). Script: `research/signals/OPS-1/holdout_ops1.py`,
 round-1 and round-2 pair code (`claude/study.py`, `claude_r2/round2.py`) and adds only the buyback
 adapter; its tests run the adapter on synthetic rows and check that the shared pair code reproduces
 the round-2 validation numbers. The commit hash of the script is recorded in the result file.
+
+## Pre-run note (2026-12-07, written after the code was built and before it runs)
+
+Facts from the extract (counts and dates only; no price or return of the window has been read):
+- **137 eligible days, not 139.** Two rows fail the pre-registered "par accepted > 0" filter
+  (2024-07-17 par null, 2024-07-24 par 0). Every eligible day has exactly one buyback.
+- **R1 has at most 30 days, not about 40.** Inside the window the only bucket reaching UB is "20Y to
+  30Y" (30 rows); "10Y to 30Y" and "7.5Y to 30Y" occur only before it. Expected t with the
+  development effect falls to about 0.7. The decision rule is unchanged.
+- Both rules' NW t uses all 137 buyback days with pair-less days at zero (Amendment 2, as round 2
+  did for R1); the t on days with a pair is reported beside it.
+- Benchmark (b) excludes every buyback day of any type in the span; events in the last two weeks
+  find few matched days because the extract ends 2026-11-20.
+- Month arithmetic clamps to the month's last day; a coupon auction day is a nominal note or bond
+  auction. Groups with fewer than 5 pairs omit tick-v1 figures (privacy, as round 2).
+- The script refuses to run unless its code and this file equal HEAD, checks that its H1 rebuild
+  reproduces the round-2 validation numbers to 1e-9 (test), and writes `holdout/results.json` in
+  exclusive-create mode with the commit hash and the SHA-256 of the three scripts.
