@@ -65,6 +65,9 @@ Apply the study's pre-registered exclusions when reading the data. [Quality excl
 | `ustalpha.data.features`, `ustalpha.data.panels` | TBBO flow and the versioned 1-minute panel |
 | `ustalpha.data.store` | in-memory DuckDB views over Parquet, with `bars()` and `stats_asof()` |
 | `ustalpha.studies` | readers for per-study extracts with the declared holdout removed from worker inputs |
+| `ustalpha.data.cash` | FedInvest cash prices per CUSIP (`data/cash/fedinvest/`, partial history: fetch paused, see `research/data_reports/fedinvest.md`) and the Treasury security master (`data/cash/securities/`) |
+| `ustalpha.data.funding` | NY Fed securities lending, reference rates and primary dealer statistics; OFR repo rates (`data/funding/`) |
+| `ustalpha.data.positioning` | CFTC Traders in Financial Futures (`data/positioning/cftc_tff/`); FRED TIPS yields and breakevens are in `data/macro/tips_fred/` |
 
 Use `scripts/data_build.py` for normalization, reference tables, TBBO flow and panels.
 `store.connect()` selects the latest `rates_1m` version by default. Use `panel_version=` to pin it
