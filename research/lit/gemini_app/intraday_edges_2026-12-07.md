@@ -68,3 +68,20 @@ until a Grok or Claude source check.
   rule 3 needs post-2025 option data (we hold one year of option trades) and options are inputs only.
 - **Verification owed:** several 2026 working papers and a blank "practitioner backtest" citation;
   give a Grok source check before any of rules 3, 4 or 7 becomes a card.
+
+## Source check (Grok, 2026-12-07; `grok_check/dr39_check.md`)
+
+All six items PARTLY verified: the sources exist, but none measures what DR#39 used them for.
+- Liberty Street "Treasury Trading at the Close" (Dyer, Fleming, Shachar, 2026-09-22) exists and the
+  volume-share facts match; no source prints a month-end 15:15-16:00 rise or a post-16:00 fade in
+  futures. The "0.6-1.4 bp" of rule 1 is Gemini's own estimate.
+- Weekly Treasury options: listing date and 15:00 ET stop match CME (SER-9566); no measured gamma
+  effect on ZN 13:30-15:00 was found (rule 3 unsupported).
+- Drift bursts: Christensen, Oomen and Renò (J. Econometrics 2022) document drift bursts and later
+  reversion in 10-year note futures, not split by news (rule 4 has a real source; our VOLREV-1
+  exploratory reading was about one round trip).
+- SR1-ZQ: quarter-end spikes are documented for cash SOFR only, not for futures or the 08:00 print
+  (rule 7 unsupported as stated).
+- NY Fed staff report 1188 (Fleming, Liu, Nguyen): cash on-the-run intraday auction pressure
+  0.34-0.92 bp in 2015-2024, not a futures concession.
+- Dobrev and Schaumburg measure cash against futures at milliseconds, not STIR against ZT/ZF.
