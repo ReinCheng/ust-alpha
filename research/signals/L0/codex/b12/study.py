@@ -32,6 +32,10 @@ DEV_START: Final = date(2010, 6, 7)
 DEV_STOP: Final = date(2019, 1, 1)
 TN_START: Final = date(2016, 1, 11)
 RUN_ID: Final = "codex-r0-20261207"
+# Amendment 1 (batch file): the amended J4 rows are a separate run with the edited script's hash.
+# The strict-reading rows keep the sha256 of study.py as Codex ran it; their numbers are unchanged.
+AMENDED_RUN_ID: Final = "claude-r0-20261207"
+STRICT_CODE: Final = "18dc3d8cc892622a691060db2ebdb57f7722662df62eba9f78c72e0633e13151"
 DURATION: Final = {"ZT": 1.9, **TA_DURATION}
 ROOTS: Final = ("ZT", "ZF", "ZN", "TN", "ZB")
 PCA_ROOTS: Final = ("ZT", "ZF", "ZN", "ZB")
@@ -46,7 +50,9 @@ AUCTION_PAIRS: Final = {"2-Year": ("ZT", "ZF"), "5-Year": ("ZF", "ZN"),
                         "10-Year": ("ZN", "ZF"), "30-Year": ("ZB", "ZN")}  # fmt: skip
 AUCTION_ID: Final = "AUCRV-1/H1/pooled"
 RELEASE_ID: Final = "EVCRV-1/H1/2s10s"
-H1_IDS: Final = (AUCTION_ID, RELEASE_ID)
+AMENDED_ID: Final = "EVCRV-1/H1a/2s10s"
+RELEASE_H1_IDS: Final = (RELEASE_ID, AMENDED_ID)
+H1_IDS: Final = (AUCTION_ID, *RELEASE_H1_IDS)
 COST_ID: Final = "desk-v1"
 UNIT: Final = "yield bp/trade per USD 3k DV01 per leg"
 CPINF: Final = frozenset({"cpi", "empsit"})
@@ -134,6 +140,7 @@ class ReleaseRule:
     exit_minute: int = 10 * 60
     size_filter: bool = True
     tags: frozenset[str] = frozenset()
+    amended: bool = False  # Amendment 1: median over the 40 previous defined, non-zero moves
 
 
 AUCTION_RULES: Final = (
@@ -160,6 +167,13 @@ RELEASE_RULES: Final = (
     ReleaseRule(id="EVCRV-1/Sd/nfpcpi", tags=CPINF),
 )
 RELEASE_PAIRS: Final = tuple(dict.fromkeys(rule.pair for rule in RELEASE_RULES))
+AMENDED_RULES: Final = (
+    ReleaseRule(id=AMENDED_ID, amended=True),
+    ReleaseRule(id="EVCRV-1/Saa/exit1130", exit_minute=11 * 60 + 30, amended=True),
+    ReleaseRule(id="EVCRV-1/Sba/5s30s", pair=("ZB", "ZF"), amended=True),
+    ReleaseRule(id="EVCRV-1/Sca/nofilter", size_filter=False, amended=True),
+    ReleaseRule(id="EVCRV-1/Sda/nfpcpi", tags=CPINF, amended=True),
+)
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)
@@ -367,7 +381,25 @@ def _market_bp(tape: Tape, root: str, days: Ints, a: Ints, b: Ints) -> Floats:
     return np.where(first_id == last_id, _long_bp(first, last, root), np.nan)
 
 
-def release_signals(tape: Tape, events: Sequence[Event], pair: Pair) -> pd.DataFrame:
+def prior_nonzero_median(curve_bp: Floats, window: int = SIGNAL_WINDOW) -> Floats:
+    """Amendment 1 threshold: median |c5| of the previous `window` defined, non-zero moves.
+
+    Strictly before each event; NaN until `window` such moves exist. Absent or zero moves are
+    skipped rather than voiding the window.
+    """
+    absolute = np.abs(curve_bp)
+    usable = np.isfinite(absolute) & (absolute > 0)
+    medians = pd.Series(absolute[usable]).rolling(window, min_periods=window).median().to_numpy()
+    before = np.cumsum(usable) - usable  # usable moves strictly before each event
+    ready = before >= window
+    out = np.full(len(curve_bp), np.nan)
+    out[ready] = medians[before[ready] - 1]
+    return out
+
+
+def release_signals(
+    tape: Tape, events: Sequence[Event], pair: Pair, *, amended: bool = False
+) -> pd.DataFrame:
     """Compute c5 (long-tenor less short-tenor yield bp) and causal 40-event fade orders."""
     days = [event.day for event in events]
     ords = _ordinals(days)
@@ -375,7 +407,10 @@ def release_signals(tape: Tape, events: Sequence[Event], pair: Pair) -> pd.DataF
     long, short = pair
     curve = _market_bp(tape, short, ords, a, b) - _market_bp(tape, long, ords, a, b)
     absolute = pd.Series(np.abs(curve))
-    threshold = absolute.shift(1).rolling(SIGNAL_WINDOW, min_periods=SIGNAL_WINDOW).median()
+    if amended:
+        threshold = pd.Series(prior_nonzero_median(curve))
+    else:
+        threshold = absolute.shift(1).rolling(SIGNAL_WINDOW, min_periods=SIGNAL_WINDOW).median()
     side = np.sign(np.nan_to_num(curve, nan=0.0)).astype(np.int64)
     return pd.DataFrame(
         {
@@ -444,13 +479,15 @@ def release_orders(
         if direction
     ]
     indices = np.asarray(include, dtype=np.int64)
+    # Under Amendment 1 a missing threshold can only mean fewer than 40 usable prior moves.
+    early = indices >= 0 if rule.amended else indices < SIGNAL_WINDOW
     return positions, Counter(
         {
             "events": len(selected),
             "missing_signal": int((~valid).sum()),
             "zero_signal": int((valid & ~nonzero).sum()),
-            "warmup": int((nonzero & ~has_history & (indices < SIGNAL_WINDOW)).sum()),
-            "incomplete_history": int((nonzero & ~has_history & (indices >= SIGNAL_WINDOW)).sum()),
+            "warmup": int((nonzero & ~has_history & early).sum()),
+            "incomplete_history": int((nonzero & ~has_history & ~early).sum()),
             "below_threshold": int((nonzero & has_history & side.eq(0)).sum()),
         }
     )
@@ -742,11 +779,16 @@ def exposure(tape: Tape, trades: Sequence[Trade], pca: Mapping[date, Floats]) ->
 
 
 def _selection_same(
-    tape: Tape, events: Sequence[Event], baseline: Mapping[Pair, pd.DataFrame], cut: int
+    tape: Tape,
+    events: Sequence[Event],
+    baseline: Mapping[Pair, pd.DataFrame],
+    cut: int,
+    *,
+    amended: bool,
 ) -> None:
     cutoff = pd.Timestamp(cut, unit="ns", tz="UTC")
     for pair, expected in baseline.items():
-        replay = release_signals(tape, events, pair)
+        replay = release_signals(tape, events, pair, amended=amended)
         pd.testing.assert_frame_equal(replay.loc[:cutoff], expected.loc[:cutoff], check_exact=True)
 
 
@@ -755,6 +797,8 @@ def audit_causality(
     releases: Sequence[Event],
     baseline: Mapping[Pair, pd.DataFrame],
     auction_decisions: Sequence[int],
+    *,
+    amended: bool = False,
 ) -> dict[str, int]:
     """Physically corrupt each later loaded close and identity at every decision cutoff."""
     release_cuts = set(map(int, _closes([event.day for event in releases], 8 * 60 + 35)))
@@ -777,7 +821,7 @@ def audit_causality(
             bars.identity[block] = -bars.identity[block] - 2
             cursor[root] = first
         checks += sum(len(bars.close_ns) - cursor[root] for root, bars in copy.items())
-        _selection_same(copy, releases, baseline, cut)
+        _selection_same(copy, releases, baseline, cut, amended=amended)
     return {
         "all_cutoffs": len(cuts),
         "release_cutoffs": len(release_cuts),
@@ -919,10 +963,10 @@ class Trial(TypedDict):
     metrics: dict[str, float | None]
 
 
-def _trial(cid: str, summary: Summary, code: str, note: str) -> Trial:
+def _trial(cid: str, summary: Summary, code: str, note: str, run_id: str = RUN_ID) -> Trial:
     trial = Trial(
         candidate_id=cid,
-        run_id=RUN_ID,
+        run_id=run_id,
         sample="development",
         metric="gross_bp_per_trade",
         value=summary.gross_bp_per_trade,
@@ -951,9 +995,11 @@ def _card(
     costs: Mapping[str, float],
     pca: Mapping[date, Floats],
     code: str,
+    *,
+    run_id: str = RUN_ID,
 ) -> tuple[dict[str, object], list[Trial], dict[str, list[ImpulsePoint]]]:
     primary, *secondary = variants
-    release = primary.id == RELEASE_ID
+    release = primary.id in RELEASE_H1_IDS
     rules = gate(primary.summary, _periods(primary.trades, SUBPERIODS))
     holm = _holm(secondary)
     verdict = "pass" if all(rules.values()) else "fail"
@@ -977,13 +1023,15 @@ def _card(
     later = [replace(order, entry_minute=order.entry_minute + 1) for order in primary.orders]
     delayed, counts = book(later, tape, costs, Counter(events=primary.counts["events"]))
     common = {t.order.event for t in delayed} & {t.order.event for t in primary.trades}
-    records = [_trial(primary.id, primary.summary, code, f"H1 L0 {verdict}")]
+    label = primary.id.split("/")[1]
+    records = [_trial(primary.id, primary.summary, code, f"{label} L0 {verdict}", run_id)]
     records += [
         _trial(
             e.id,
             e.summary,
             code,
             f"Registered secondary, net one-sided Holm p={holm[e.id]['p_holm']}",
+            run_id,
         )
         for e in secondary
     ]
@@ -1045,6 +1093,69 @@ def _plot_path(
     plt.close(fig)
 
 
+def _release_variants(
+    releases: Sequence[Event],
+    signals: Mapping[Pair, pd.DataFrame],
+    rules: Sequence[ReleaseRule],
+    tape: Tape,
+    costs: Mapping[str, float],
+) -> list[Evaluation]:
+    variants = []
+    for rule in rules:
+        orders, selected = release_orders(releases, signals[rule.pair], rule)
+        groups = sorted({e.group for e in releases if not rule.tags or e.tags & rule.tags})
+        variants.append(_evaluate(rule.id, orders, tape, costs, selected, groups=groups))
+    return variants
+
+
+def admitted_by_year(releases: Sequence[Event], signals: pd.DataFrame) -> dict[str, dict[str, int]]:
+    """Count release dates, usable moves, defined thresholds and admitted fades per year."""
+    frame = pd.DataFrame(
+        {
+            "year": [event.day.year for event in releases],
+            "release_dates": 1,
+            "nonzero_signal": (
+                signals["curve_bp"].notna() & signals["unfiltered"].ne(0)
+            ).to_numpy(),
+            "threshold_defined": signals["threshold_bp"].notna().to_numpy(),
+            "admitted": signals["filtered"].ne(0).to_numpy(),
+        }
+    )
+    table = frame.groupby("year").sum().astype(int)
+    return {str(year): {str(k): int(v) for k, v in row.items()} for year, row in table.iterrows()}
+
+
+def amendment_1(
+    releases: Sequence[Event],
+    strict: Mapping[Pair, pd.DataFrame],
+    *,
+    tape: Tape,
+    costs: Mapping[str, float],
+    pca: Mapping[date, Floats],
+    code: str,
+    out: Path,
+) -> tuple[dict[str, object], list[Trial]]:
+    """Run J4's H1 and secondaries under the amended threshold (batch file, Amendment 1)."""
+    signals = {pair: release_signals(tape, releases, pair, amended=True) for pair in RELEASE_PAIRS}
+    variants = _release_variants(releases, signals, AMENDED_RULES, tape, costs)
+    causality = audit_causality(tape, releases, signals, [], amended=True)
+    analysis, rows, paths = _card(variants, tape, costs, pca, code, run_id=AMENDED_RUN_ID)
+    _plot_path(paths, "EVCRV-1 H1a (Amendment 1) · P&L around entry and exit", 84,
+               out / "evcrv-1_h1a_impulse.png")  # fmt: skip
+    pair = AMENDED_RULES[0].pair
+    return {
+        "run_id": AMENDED_RUN_ID,
+        "code": code,
+        "rule": "threshold = median |c5| of the 40 previous release dates with a defined, "
+        "non-zero c5 on the same pair (strictly before the event)",
+        "strict_rows_code": STRICT_CODE,
+        "causality": causality,
+        "h1_admitted_by_year": admitted_by_year(releases, signals[pair]),
+        "strict_h1_admitted_by_year": admitted_by_year(releases, strict[pair]),
+        "cards": {"EVCRV-1": analysis},
+    }, rows
+
+
 def main() -> None:
     """Run both development screens and write only aggregate artifacts beside this script."""
     matplotlib.use("Agg")
@@ -1065,15 +1176,7 @@ def main() -> None:
                 rule.id, orders, tape, costs, Counter(events=len(orders)), groups=tuple(rule.pairs)
             )
         )
-    release_variants = []
-    for release_rule in RELEASE_RULES:
-        orders, selected = release_orders(releases, signals[release_rule.pair], release_rule)
-        groups = sorted(
-            {e.group for e in releases if not release_rule.tags or e.tags & release_rule.tags}
-        )
-        release_variants.append(
-            _evaluate(release_rule.id, orders, tape, costs, selected, groups=groups)
-        )
+    release_variants = _release_variants(releases, signals, RELEASE_RULES, tape, costs)
     causality = audit_causality(
         tape, releases, signals, [o.decision_ns for e in auction_variants for o in e.orders]
     )
@@ -1084,7 +1187,7 @@ def main() -> None:
         ("AUCRV-1", auction_variants, 119),
         ("EVCRV-1", release_variants, 84),
     ):
-        analysis, rows, paths = _card(variants, tape, costs, pca, code)
+        analysis, rows, paths = _card(variants, tape, costs, pca, STRICT_CODE)
         results[cid] = analysis
         trials.extend(rows)
         _plot_path(
@@ -1093,9 +1196,13 @@ def main() -> None:
             exit_offset,
             out / f"{cid.lower()}_impulse.png",
         )
+    amended, amended_rows = amendment_1(
+        releases, signals, tape=tape, costs=costs, pca=pca, code=code, out=out
+    )
+    trials.extend(amended_rows)
     report = {
         "run_id": RUN_ID,
-        "code": code,
+        "code": STRICT_CODE,
         "sample": "development",
         "unit": UNIT,
         "cost_id": COST_ID,
@@ -1106,6 +1213,7 @@ def main() -> None:
         "missing_release_signal_bars": _signal_bar_missing(tape, releases),
         "causality": causality,
         "cards": results,
+        "amendment_1": amended,
     }
     (out / "results.json").write_text(
         json.dumps(report, indent=2, allow_nan=False) + "\n", encoding="utf-8"

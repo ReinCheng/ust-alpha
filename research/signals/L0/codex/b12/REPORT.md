@@ -230,3 +230,158 @@ accepted all 14 records appended to a scratch copy of the L0 ledger. Offline
 `make format && make check` passed with 1,690 tests passed, one local-data test skipped and one
 network test deselected. Pytest included the eight study tests. Ruff excluded the other screener's
 directory to honor the brief's isolation rule.
+
+## Amendment 1 run (Claude agent, Codex out of quota)
+
+Amendment 1 in the [batch file](../../batch_2026-12-07_b12_clocks.md) reads J4's threshold as the
+median |c5| of the 40 previous release dates with a defined, non-zero c5 on the same pair, strictly
+before the event. Nothing else changes. `study.py` now also runs `EVCRV-1/H1a/2s10s` and the four
+secondaries `Saa` (exit 11:30), `Sba` (5s30s, ZB against ZF, its own amended threshold), `Sca` (no
+size filter) and `Sda` (NFP and CPI, H1a threshold built from all BLS dates). Run id
+`claude-r0-20261207`. Every strict-reading number above is unchanged and stays on record: the
+re-run reproduced `results.json` (apart from the new `amendment_1` key), both original PNGs and the
+14 original `trials.jsonl` rows byte for byte. Those 14 rows keep the hash of the script as Codex
+ran it (`18dc3d8c…`, also the top-level `code` in `results.json`); the five new rows carry the hash
+of the edited script (`fc7e972a…`, also `amendment_1.code`).
+
+**H1a fails all four gates.** Admitting the 281 events the strict reading lost roughly quadruples
+the trade count and halves the gross: the strict sample's 4.3x came from the years in which ZT's
+08:35 bar happened to be complete (2011-12, 2015), not from the rule.
+
+| H1 | Trades | Gross | Gross NW t | Desk net | Net NW t | Stress net | Gross / desk round trip | Validation MDE | L0 |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---|
+| EVCRV-1 2s10s, strict (Codex) | 45 | +0.392 | +2.09 | +0.302 | +1.61 | −0.269 | 4.34× | 0.802 | Fail |
+| EVCRV-1 2s10s, H1a amended | 172 | +0.209 | +2.28 | +0.119 | +1.30 | −0.454 | 2.32× | 0.364 | Fail |
+
+| H1a gate | Result |
+|---|---|
+| Desk-net NW t ≥ 2.0 | Fail, +1.30 |
+| Positive in at least two sub-periods, including 2016–18 | Fail, 2 of 3 but 2016–18 negative (−0.083) |
+| Gross ≥ 3× the desk round trip | Fail, 2.32× |
+| Projected validation MDE ≤ development desk net | Fail, 0.364 > 0.119 (80.3 projected trades) |
+
+The MDE uses Codex's method unchanged: four validation years at the development trade rate (172
+trades over 2010-06-07..2018-12-31, so 80.3 projected trades) and 2 × net sd / √N with the
+development net sd (1.63 bp). The normal-approximation MDE for 80% power, two-sided 5%, is 0.510.
+
+### Events admitted per year
+
+Release dates, dates with a non-zero paired c5, dates with a defined threshold, and dates admitted
+(|c5| at or above the threshold), with the strict reading's admissions beside them.
+
+| Year | Release dates | Non-zero c5 | Threshold defined | Admitted, amended | Filled trades | Admitted, strict |
+|---|---:|---:|---:|---:|---:|---:|
+| 2010, partial | 29 | 28 | 0 | 0 | 0 | 0 |
+| 2011 | 52 | 51 | 40 | 21 | 21 | 16 |
+| 2012 | 52 | 47 | 52 | 23 | 23 | 8 |
+| 2013 | 52 | 44 | 52 | 24 | 23 | 0 |
+| 2014 | 52 | 46 | 52 | 20 | 18 | 0 |
+| 2015 | 52 | 50 | 52 | 24 | 23 | 12 |
+| 2016 | 52 | 49 | 52 | 22 | 22 | 7 |
+| 2017 | 52 | 47 | 52 | 23 | 22 | 0 |
+| 2018 | 52 | 48 | 52 | 21 | 20 | 3 |
+| Total | 445 | 410 | 404 | 178 | 172 | 46 |
+
+Of 410 non-zero signals, 40 are the warm-up, 192 fall below the threshold and 178 are admitted;
+six orders miss an entry (2) or exit (4) bar. The amended reading leaves no incomplete-history
+losses, as intended.
+
+### H1a by period and release type
+
+| Period | n | Gross | Desk net | Net t |
+|---|---:|---:|---:|---:|
+| 2010–12 | 44 | +0.389 | +0.299 | +1.51 |
+| 2013–15 | 64 | +0.288 | +0.198 | +1.25 |
+| 2016–18 | 64 | +0.007 | −0.083 | −0.79 |
+| 2010–15 | 108 | +0.329 | +0.239 | +1.94 |
+
+| Year | n | Gross | Desk net | Net t |
+|---|---:|---:|---:|---:|
+| 2011 | 21 | +0.390 | +0.300 | +0.90 |
+| 2012 | 23 | +0.389 | +0.299 | +1.31 |
+| 2013 | 23 | +0.433 | +0.343 | +1.12 |
+| 2014 | 18 | −0.036 | −0.126 | −0.52 |
+| 2015 | 23 | +0.397 | +0.307 | +1.34 |
+| 2016 | 22 | +0.089 | −0.001 | −0.01 |
+| 2017 | 22 | +0.009 | −0.082 | −0.35 |
+| 2018 | 20 | −0.085 | −0.175 | −1.81 |
+
+| Release type | n | Gross | Desk net | Net t |
+|---|---:|---:|---:|---:|
+| CPI | 37 | +0.368 | +0.278 | +1.17 |
+| Employment Cost Index | 10 | −0.024 | −0.114 | −0.39 |
+| Employment Situation (NFP) | 69 | +0.380 | +0.290 | +1.33 |
+| PPI | 27 | −0.463 | −0.553 | −3.22 |
+| Import and Export Price Indexes | 29 | +0.307 | +0.216 | +1.06 |
+
+Release-type rows are concentration diagnostics; every H1a date carried a single release type.
+The edge is a 2010–15 effect: by 2016–18 the fade earns nothing at 10:00.
+
+### Amended secondaries (Holm across the four amended secondaries)
+
+| Secondary | Trades | Gross | Gross t | Desk net | Net t | Stress net | Gross / RT | p one-sided | Holm p |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| Saa, exit 11:30 | 163 | +0.229 | +1.84 | +0.139 | +1.11 | −0.435 | 2.54× | 0.133 | 0.266 |
+| Sba, 5s30s | 192 | −0.028 | −0.31 | −0.097 | −1.07 | −0.379 | −0.40× | 0.859 | 0.859 |
+| Sca, no size filter | 382 | +0.183 | +2.74 | +0.092 | +1.39 | −0.482 | 2.02× | 0.083 | 0.249 |
+| Sda, NFP and CPI | 106 | +0.376 | +2.30 | +0.286 | +1.75 | −0.288 | 4.17× | 0.040 | 0.161 |
+
+No amended secondary survives Holm. Sca has no threshold, so its trades and statistics are the
+strict Sc's exactly; only its Holm family changes. Sda is the strongest slice (gross 4.2x the round
+trip, net t 1.75) but loses under stress and is a registered secondary, not the H1.
+
+### Impulse, concentration, exposure and execution (H1a)
+
+![EVCRV-1 H1a mean gross yield bp around entry and exit](evcrv-1_h1a_impulse.png)
+
+The pooled path is +0.10 bp at 15 minutes, +0.26 at 30 (n 160), +0.16 at 60 and +0.21 at the
+10:00 exit (n 172), then +0.18 an hour after the exit. In 2010–15 it ends at +0.33; in 2016–18 it
+reaches +0.24 at 30 minutes and is back to +0.01 at the exit. Pre-entry marks (+1.6 to +1.8 bp) are
+the triggering curve move itself, conditional on the trade. Bands are pointwise 95% NW.
+
+| H1a concentration | Value |
+|---|---:|
+| Top five as share of signed total net | 118% |
+| Top five as share of winning-trade net | 21% |
+| Best day / event share of signed total net | 26% / 26% |
+| Without highest-net year | 2013 removed, +0.085 bp, t +0.89 |
+| Without best 1% of trades, rounded up | 2 removed, +0.059 bp, t +0.76 |
+
+Leave-one-year-out net t ranges from +0.89 (without 2013) to +1.57 (without 2018).
+
+| H1a exposure or execution check | Value |
+|---|---:|
+| Joint regression n | 172 |
+| Level beta, per bp of ZN yield change | +0.045 |
+| Slope beta, per bp of rolling PCA2 | +0.098 |
+| Level-residual desk net | +0.122 bp, t +1.33 |
+| Entry one bar later, all fills | 170 trades, desk net +0.054 bp, t +0.62 |
+| Entry one bar later, matched n | 169 |
+| Matched desk net at registered entry / delayed entry | +0.123 / +0.063 bp |
+
+Level exposure is small; the result is not a disguised duration bet. A one-minute delay removes
+about half the net, so much of what edge there is sits in the first minutes after entry.
+
+### Verification
+
+- The amended threshold is computed by `prior_nonzero_median`. A pure-Python loop over the real
+  c5 series (keep a list of prior defined, non-zero |c5|; median of its last 40) reproduced it
+  exactly on both pairs (178 2s10s and 192 5s30s admissions; maximum difference 0).
+- Causality replay for the amended decisions: at each of the 445 release cutoffs (08:35 bar close)
+  every strictly later loaded close and contract key on all five roots was corrupted (9,833,824
+  distinct bars in total) and both amended signal frames (curve, threshold, both direction columns)
+  were recomputed and compared exactly up to the cutoff: identical at every cutoff.
+- New unit tests: `test_amended_threshold_skips_missing_and_zero_moves` (known-answer medians
+  across a missing and a zero move), `test_release_amended_reading_keeps_trades_after_a_gap` (the
+  fixture's gap voids the strict threshold but not the amended one; counts and the replay), and the
+  repository `assert_causal` audit now runs on both readings.
+- Two runs (one with a different `PYTHONHASHSEED`) gave a byte-identical `results.json`. All 19
+  rows pass `decisions.validate_trial` and `decisions.check_all()` returns no problems.
+
+**Conclusion.** Under the reading Amendment 1 fixes, EVCRV-1 H1a fails every L0 gate: net t 1.30,
+negative in 2016–18, gross 2.3x the two-leg round trip, and an MDE three times the development
+mean. EVCRV-1 is closed at L0; no second screen is needed. The reversal is real before costs on
+2010–15 releases (gross t 2.3 pooled, 2.7 in 2010–15) but is smaller than a two-leg trade's cost
+in the recent sub-period.
+
+Reproduce as above; the amended run is part of the same `study.py` invocation.

@@ -149,3 +149,14 @@ Because this reading is fixed after seeing the strict-reading result, the strict
 record, and the amended H1 counts toward L1 only if (1) it passes the batch rule on development and
 (2) an independent second screen from this text (Antigravity) reproduces it within rounding. The
 amended run is logged as `EVCRV-1/H1a/2s10s` and its secondaries as `EVCRV-1/Sxa/...`.
+
+### J4 EVCRV-1 under Amendment 1 (Claude agent in Codex's code; Codex out of quota): stops at L0
+
+`codex/b12/REPORT.md`, section "Amendment 1 run". Admitting the events the strict reading lost (45 to
+172 trades) halves the gross: +0.209 bp (2.3x the two-leg round trip, gross t 2.28), net +0.119
+(t 1.30); 2016-18 net -0.083. Every gate fails (t, 2016-18 sign, 3x gross, MDE 0.36). The strict
+4.3x came from the years in which ZT's 08:35 bar happened to be complete. NFP and CPI only: gross
++0.376 (4.2x), net t 1.75, Holm p 0.16, stress net -0.29. The first-five-minute curve move after a
+release does partly reverse before costs, but on our development data it does not pay two legs at desk
+cost, and it faded by 2016-18. Batch 12 ends with no card passing; the Antigravity second screen of
+J4 is reported when it finishes, as a reproduction check.

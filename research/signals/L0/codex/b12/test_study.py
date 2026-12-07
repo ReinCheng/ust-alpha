@@ -8,6 +8,7 @@ import numpy as np
 import pandas as pd
 import pytest
 from study import (
+    AMENDED_RULES,
     AUCTION_PAIRS,
     AUCTION_RULES,
     RELEASE_RULES,
@@ -23,6 +24,7 @@ from study import (
     execute,
     gate,
     impulse,
+    prior_nonzero_median,
     project_power,
     release_orders,
     release_signals,
@@ -162,6 +164,41 @@ def test_release_uses_strict_40_event_history_fades_both_signs_and_skips_gaps() 
     assert audit_causality(tape, events, {pair: decisions}, [])["release_cutoffs"] == 45
 
 
+def test_amended_threshold_skips_missing_and_zero_moves() -> None:
+    """Amendment 1: median |c5| of the 40 previous defined, non-zero moves, strictly before."""
+    moves = np.r_[np.arange(1.0, 41.0) * np.tile([1.0, -1.0], 20), np.nan, 0.0, 100.0, 7.0]
+    threshold = prior_nonzero_median(moves)
+    assert np.isnan(threshold[:40]).all()
+    # The missing and the zero move neither void the window nor enter it.
+    assert threshold[40:43].tolist() == [20.5, 20.5, 20.5]
+    # Next window drops |1| and adds |100|: 2..40 and 100, median of 21 and 22.
+    assert threshold[43] == 21.5
+
+
+def test_release_amended_reading_keeps_trades_after_a_gap() -> None:
+    """A missing bar voids 40 strict thresholds but no amended one, and the replay is causal."""
+    events, tape = _release_fixture()
+    pair = ("ZN", "ZT")
+    strict = release_signals(tape, events, pair)
+    amended = release_signals(tape, events, pair, amended=True)
+    pd.testing.assert_series_equal(amended["curve_bp"], strict["curve_bp"])
+    assert pd.isna(amended["threshold_bp"].iloc[39])
+    assert amended["threshold_bp"].iloc[44] == pytest.approx(1.0)
+    assert amended["filtered"].iloc[40:].tolist() == [1, -1, 0, 0, 1]
+    orders, counts = release_orders(events, amended, AMENDED_RULES[0])
+    assert [o.side for o in orders] == [1, -1, 1]
+    assert counts == {
+        "events": 45,
+        "missing_signal": 1,
+        "zero_signal": 1,
+        "warmup": 40,
+        "incomplete_history": 0,
+        "below_threshold": 0,
+    }
+    audit = audit_causality(tape, events, {pair: amended}, [], amended=True)
+    assert audit["release_cutoffs"] == 45
+
+
 def test_release_positive_c5_flattener_profits_if_zn_yield_falls() -> None:
     """Fade a steepening with long duration at the longer tenor."""
     events, tape = _release_fixture()
@@ -177,7 +214,10 @@ def test_release_positive_c5_flattener_profits_if_zn_yield_falls() -> None:
     assert fill.trade.gross_bp == pytest.approx(1.0)
 
 
-def test_release_factor_passes_repository_corruption_truncation_and_purity_checks() -> None:
+@pytest.mark.parametrize("amended", [False, True])
+def test_release_factor_passes_repository_corruption_truncation_and_purity_checks(
+    amended: bool,
+) -> None:
     """Apply the repository factor audit to actual release signal construction."""
     events, _ = _release_fixture()
     days = [event.day for event in events]
@@ -199,7 +239,7 @@ def test_release_factor_passes_repository_corruption_truncation_and_purity_check
             )
             for root in ("ZN", "ZT")
         }
-        return release_signals(tape, events, ("ZN", "ZT"))
+        return release_signals(tape, events, ("ZN", "ZT"), amended=amended)
 
     assert_causal(factor, frame, cut_points=12, seed=20261207)
 
