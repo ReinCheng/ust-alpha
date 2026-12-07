@@ -19,11 +19,12 @@ holdout NW t >= 2.0.
 | 8 | 2026-12-07 | OPS-1 H1 | Treasury buybacks: purchased future vs nearest unpurchased neighbour | 2024-05-01..2026-11-20 | 1.23 | validated (thin; gate t >= 1.0) | `research/signals/OPS-1/FINAL.md` |
 | 8a | 2026-12-07 | OPS-1 R1 | same, UB purchased only (round-2 pick), run with H1 | same window as 8 | -0.48 | rejected | `research/signals/OPS-1/FINAL.md` |
 | 9 | 2026-12-07 | EMR-1 | ZF the session after month end against the S&P month sign, 16:00 | 2023-03..2026-10 | -0.69 | rejected | `research/signals/EMR-1/FINAL.md` |
+| 10 | 2026-12-07 | INTRA-2 | event-local ridge forecast of ZN 30 (15) minutes after 08:30 BLS, 13:00 auctions, FOMC (IC gate) | 2019-01..2022-12 (holdout A, 536 events) | 0.55 (IC t; 15m 0.36) | rejected | `research/signals/INTRA-2/FINAL.md` |
 
 Reading: seven decision holdouts (eight reads of a window counting SEAS-1c). The best t, FOMC-1's
 1.22, is below the 1.35 expected from seven pure-noise draws, so no holdout so far is evidence on its
 own after this count; FOMC-1 and EOM-1 rest on their mechanisms, development and validation, and a
 forward record. COMBO-1 holdout numbers are *reused holdouts* and are not listed.
 
-Next scheduled: EMR-1 (registered 2026-12-06, gate: watch at best), OPS-1 (buyback holdout after
-round 2).
+Next scheduled: INTRA-1 (holdout A 2019-2022; plan to be written). Holdout B of INTRA-2
+(2023-01..2026-11) stays unread.
