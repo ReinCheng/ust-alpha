@@ -33,7 +33,8 @@ Attack at least these (PROCESS.md section 3 and 2c):
    list, sample split) and whether the source paper supports them.
 
 No web access in this run (a fetch ends the run): cite only sources already in the repo
-(`research/lit/`, the README's references). Tools: read files directly and run checks with `.venv/bin/python`; do not run `git` (headless runs refuse it; the
+(`research/lit/`, the README's references). Do not create scratch or probe files (you cannot delete them in a headless run); put every check in
+`checks.py`. Tools: read files directly and run checks with `.venv/bin/python`; do not run `git` (headless runs refuse it; the
 history you need is in the study folders and `research/trials.csv`).
 
 Never: run or read any holdout window (the extract does not contain it; do not look for it
