@@ -80,6 +80,10 @@ starts). Model floors and flags: `.claude/skills/ai-fleet/SKILL.md`.
   r < 0.3), the hard test moves to the pre-registered book's holdout and forward ledger; v1 optimizer
   equal risk + shrunk correlation + netting. Sleeve ledger being built (`src/ustalpha/book/`,
   `research/book/ledger.md`). INTRA-1 pre-registered (`research/signals/INTRA-1/README.md`).
+- 2026-12-07 later: INTRA-2 (event-minute forecast) rejected by holdout A (IC 0.024, t 0.55 at 30m);
+  FPUT-1 rejected at the development gate; GAM-1 dead at L0; EMR-1 rejected by holdout; OPS-1 H1
+  validated thin (book: EOM-1 ZF + OPS-1 H1). INTRA-1 money about 0 (IC ~0.02): holdout A next,
+  plus EXEC-1 execution measurement (`research/signals/EXEC-1/README.md`). RV parked (spread data).
 - Studies between pre-registration and FINAL are listed in `research/signals/in_study.toml` (shown
   on Home and Papers as "Studies in progress", with Chinese fields); move a study to
   `registry.toml` when its FINAL and page are written. Home page is styled as a paper's first page

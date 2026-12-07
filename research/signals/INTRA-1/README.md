@@ -155,4 +155,9 @@ before any use.
 
 ## Amendments
 
-(none)
+- **A1 (2026-12-07, before any holdout row was read; `HOLDOUT.md`).** If gates 1 and 4 pass on a
+  horizon while gate 2 or 3 fails, INTRA-1 is rejected as a stand-alone sleeve and recorded as a
+  forecast-layer candidate; holdout B is then run once to test gates 1 and 4 only. If B confirms,
+  the frozen forecast may feed the book's netting and execution timing (never a sleeve with its own
+  risk); otherwise it is closed. Data hygiene (weekend filter, fixed half-day list, `days_to_me`
+  from the reference roll table) is listed in `HOLDOUT.md`; it changes no input, model or rule.
