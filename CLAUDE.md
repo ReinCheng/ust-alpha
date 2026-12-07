@@ -89,8 +89,10 @@ starts). Model floors and flags: `.claude/skills/ai-fleet/SKILL.md`.
   `research/book/review_agy/`) admits EOM-1 only (dev Sharpe 1.25, val 0.99). BOOK-1 forward protocol
   (`research/book/FORWARD_BOOK-1.md`, revised after agy review): one sleeve = monitoring via COMBO-1;
   ledger starts when two sleeves meet the frozen joining rule. Outside evidence (DR#33 + Grok check) says Sharpe 2-3 needs breadth
-  beyond US calendar events: G10 bond futures scope and data are the owner's decision (DR#34,
-  Grok data cards in `research/lit/g10_data/`).
+  beyond US calendar events. Owner, 2026-12-07 evening: no G10 (US Treasuries, SOFR and ZQ only); desk
+  client flow data is not available; the desk cost table is the only execution-cost data; yes to a
+  passive-execution retest of the TA near misses (batch 14, `research/signals/L0/batch_2026-12-07_b14_passive.md`).
+  Batch 13 (STIR trend and momentum on Eurodollar packs) rejected; STIR strip rebuilt (842b1bd).
 - Studies between pre-registration and FINAL are listed in `research/signals/in_study.toml` (shown
   on Home and Papers as "Studies in progress", with Chinese fields); move a study to
   `registry.toml` when its FINAL and page are written. Home page is styled as a paper's first page
