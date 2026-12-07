@@ -4,7 +4,7 @@
  "verdict": "rejected",
  "use": "none",
  "candidate_id": "STIR-1/H1/base",
- "gate": "for each of H1-H3: development mean net <= 0 or NW t < 1.0, validation mean net <= 0, development net at 1.5 ticks <= 0 -> reject; all three hypotheses fail all three in Claude, Codex and Grok (trade by trade) and in the Fable recomputation; both round-2 sets produce no rule that passes. Gross +0.25 to +0.42 bp a trade in development below the 0.62 bp two-leg cost as charged (0.83-1.12 bp with the half-bp tick of the entry date for H1 and H2, Fable finding 1). Fable review 2026-12-05: PASS, close; Antigravity cancelled; holdout unread.",
+ "gate": "for each of H1-H3: development mean net <= 0 or NW t < 1.0, validation mean net <= 0, development net at 1.5 ticks <= 0 -> reject; all three hypotheses fail all three in Claude, Codex and Grok (trade by trade) and in the Fable recomputation; both round-2 sets produce no rule that passes. Gross +0.25 to +0.42 bp a trade in development below the 0.62 bp two-leg cost as charged (0.83-1.12 bp with the half-bp tick of the entry date for H1 and H2, Fable finding 1). Fable review 2026-12-05: PASS, close; Antigravity cancelled; holdout never used to score a rule (Claude's round 2 read the price-grid position of 2025-2026 SR1-ZQ spread settlements to support its unverified 0.37 bp spread-order cost; no return).",
  "cost_id": "tick-v1",
  "decision_size_dv01_usd": 3000,
  "metrics": [
@@ -76,6 +76,7 @@
   }
  ],
  "evidence": [
+  "research/signals/STIR-1/FINAL.md",
   "research/signals/STIR-1/review_l2.md",
   "research/signals/STIR-1/review_r1.md",
   "research/signals/STIR-1/README.md",

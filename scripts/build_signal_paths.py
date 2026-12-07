@@ -16,6 +16,10 @@ these aggregates are written; no price, contract or date of any single event lea
 Each path follows ONE contract from start to end (the contract the rule trades), so no path crosses
 a roll. Event lists come from the studies' own committed event files where they exist (EOM-1,
 FOMC-1, AUC-1), so the paths average exactly the events the published results average.
+
+Bucket panels for ANN-1, STIR-1, AUC-2 and ROLL-2 read only the per-event result files their
+studies committed (``research/signals/<ID>/claude/*.csv``: returns in bp, no price), not the data
+tree.
 """
 
 import argparse
@@ -555,6 +559,97 @@ def zq1() -> tuple[pd.DataFrame, None]:
     return aggregate(frame), None
 
 
+# ----------------------------------------------------- bucket panels from committed study files
+# These read only the per-event result files the studies committed (bp returns, no price), so they
+# need no data tree.
+
+
+def _study_csv(sid: str, name: str) -> pd.DataFrame:
+    """A committed per-event result file of Claude's study of ``sid``."""
+    return pd.read_csv(SIG / sid / "claude" / name)
+
+
+def _buckets(cols: dict[int, pd.Series]) -> pd.DataFrame:
+    """An (event x bucket) frame: each bucket's events in its own column, NaN elsewhere."""
+    return pd.DataFrame(cols)
+
+
+def ann1() -> tuple[pd.DataFrame, None]:
+    """ANN-1 H1: desk net per development event, all releases and by series.
+
+    From ``claude/events.csv`` (265 traded development events, the record reading: 2013-07-05
+    traded). Buckets: 0 all; 1 Employment Situation; 2 CPI; 3 PPI.
+    """
+    e = _study_csv("ANN-1", "events.csv")
+    d = e[(e["window"] == "development") & (e["h1_status"] == "traded")]
+    net = d["h1_net_bp"]
+    frame = _buckets(
+        {
+            0: net,
+            1: net[d["series"] == "empsit"],
+            2: net[d["series"] == "cpi"],
+            3: net[d["series"] == "ppi"],
+        }
+    )
+    return aggregate(frame), None
+
+
+def stir1() -> tuple[pd.DataFrame, None]:
+    """STIR-1: gross bp of rate per development trade of H1, H2 and H3, before costs.
+
+    From ``claude/trades.csv`` (54, 18 and 22 development trades). Buckets: 0 H1; 1 H2; 2 H3.
+    """
+    t = _study_csv("STIR-1", "trades.csv")
+    d = t[t["window"] == "development"]
+    hyp = {0: "H1_n1", 1: "H2_k1", 2: "H3_x1"}
+    frame = _buckets({k: d.loc[d["hyp"] == h, "gross_bp"] for k, h in hyp.items()})
+    return aggregate(frame), None
+
+
+def auc2() -> tuple[pd.DataFrame, None]:
+    """AUC-2 H1: desk net per development auction, all and by period of the auction date.
+
+    From ``claude/events.csv`` (96 kept development events). Buckets: 0 all; 1 2010-2011;
+    2 2012-2014; 3 2015-2018.
+    """
+    e = _study_csv("AUC-2", "events.csv")
+    d = e[(e["window"] == "development") & (e["reason"] == "kept")]
+    year = pd.to_datetime(d["auction_date"]).dt.year
+    net = d["net_bp"]
+    frame = _buckets(
+        {
+            0: net,
+            1: net[year <= 2011],
+            2: net[(year >= 2012) & (year <= 2014)],
+            3: net[year >= 2015],
+        }
+    )
+    return aggregate(frame), None
+
+
+def roll2() -> tuple[pd.DataFrame, None]:
+    """ROLL-2 H1 and RREV-1 H2: net per development contract-roll, averaged by roll date.
+
+    From ``claude/rolls.csv`` (ZN, ZB, UB; 102 contract-rolls on 34 roll dates). Each bucket is
+    first averaged over the roots on each FND (the registered inference series), so the band and
+    count are across roll dates. Buckets: 0 H1 all; 1 H1 2010-2014; 2 H1 2015-2018; 3 H2, traded
+    rolls only.
+    """
+    r = _study_csv("ROLL-2", "rolls.csv")
+    d = r[(r["role"] == "primary") & (r["window"] == "development")].reset_index(drop=True)
+    year = pd.to_datetime(d["fnd"]).dt.year
+    h1 = d["h1_net_bp"]
+    frame = _buckets(
+        {
+            0: h1,
+            1: h1[year <= 2014],
+            2: h1[year >= 2015],
+            3: d.loc[d["h2_status"] == "traded", "h2_net_bp"],
+        }
+    )
+    return aggregate(frame, cluster=d["fnd"].to_numpy()), None
+
+
 BUILDERS: dict[str, Callable[[], tuple[pd.DataFrame, float | None]]] = {
     "EOM-1": eom1,
     "FOMC-1": fomc1,
@@ -568,6 +663,10 @@ BUILDERS: dict[str, Callable[[], tuple[pd.DataFrame, float | None]]] = {
     "REF-1": ref1,
     "SEAS-2": seas2,
     "ZQ-1": zq1,
+    "ANN-1": ann1,
+    "STIR-1": stir1,
+    "AUC-2": auc2,
+    "ROLL-2": roll2,
 }
 
 

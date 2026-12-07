@@ -1,10 +1,10 @@
 {
  "id": "ROLL-2",
- "stage": "in review",
+ "stage": "closed",
  "verdict": "rejected",
  "use": "none",
  "candidate_id": "ROLL-2/H1/base",
- "gate": "development: mean net per contract-roll <= 0 or NW t of the roll-date series < 1.5; 2015-2018 net <= 0; benchmark (b) for H1, drift-neutral (e) and benchmark (d) for H2; validation: mean net <= 0 (H1 ROLL-2 and H2 RREV-1 judged separately). H1 fails kill 1: dev +0.099 t 1.39 (2015-2018 +0.012, rests on 2011-02; legged stress -0.157 would cap at watch), val +0.074 t 0.84. H2 RREV-1 fails kills 1, 2, 3 and 5: the pre-roll move continues (val -0.257 per trade, roll-date t -3.15 / -4.13). Claude and Codex identical roll by roll; realised dev MDE 0.115 bp vs 0.075 registered (roll-date sd 0.447 vs prior 0.29). Grok and Antigravity not dispatched (pending emptied, Fable-PASS-style closure); holdout 2023-2026 unspent",
+ "gate": "development: mean net per contract-roll <= 0 or NW t of the roll-date series < 1.5; 2015-2018 net <= 0; benchmark (b) for H1, drift-neutral (e) and benchmark (d) for H2; validation: mean net <= 0 (H1 ROLL-2 and H2 RREV-1 judged separately). H1 fails kill 1: dev +0.099 t 1.39 (2015-2018 +0.012, rests on 2011-02; legged stress -0.157 would cap at watch), val +0.074 t 0.84. H2 RREV-1 fails kills 1, 2, 3 and 5: the pre-roll move continues (val -0.257 per trade, roll-date t -3.15 / -4.13). Claude and Codex identical roll by roll; realised dev MDE 0.115 bp vs 0.075 registered (roll-date sd 0.447 vs prior 0.29). Grok and Antigravity not dispatched (pending emptied); no Fable review; closed 2026-12-06 with FINAL; holdout 2023-2026 and the forward window unspent. RREV-1 has its own record (research/signals/RREV-1/decision.json)",
  "cost_id": "spread-v1",
  "decision_size_dv01_usd": 3000,
  "metrics": [
@@ -140,6 +140,8 @@
   }
  ],
  "evidence": [
+  "research/signals/ROLL-2/FINAL.md",
+  "research/signals/ROLL-2/README.md",
   "research/signals/ROLL-2/review_r1.md",
   "research/signals/ROLL-2/claude/REPORT.md",
   "research/signals/ROLL-2/codex/REPORT.md"

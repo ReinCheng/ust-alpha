@@ -1,15 +1,14 @@
 # One-figure explainer of ONI-1 (drawn by scripts/build_causal_maps.py and, version 2, by
-# scripts/build_signal_figures.py; schema in src/ustalpha/causal_map.py). ONI-1 is still in study
-# (round 1 by Claude and Codex; Grok, Antigravity and the holdout pending): the verdict is the one
-# so far, from decision.json. Every number comes from the files in `sources`.
+# scripts/build_signal_figures.py; schema in src/ustalpha/causal_map.py). Closed 2026-12-06: four
+# studies passed development and validation, the one holdout run rejected it. Every number comes
+# from the files in `sources`.
 id = "ONI-1"
 verdict = "rejected"
-in_study = true
 title = "Overnight reversal of afternoon flow"
 title_zh = "下午买卖失衡的夜盘反转"
 subtitle = "After one-sided afternoon flow in Treasury futures, does ZN give some of it back overnight?"
 subtitle_zh = "国债期货下午买卖一边倒之后，ZN 会在夜盘回吐一部分吗？"
-sources = ["research/signals/ONI-1/README.md", "research/signals/ONI-1/review_r1.md", "research/signals/ONI-1/decision.json"]
+sources = ["research/signals/ONI-1/README.md", "research/signals/ONI-1/FINAL.md", "research/signals/ONI-1/review_r1.md", "research/signals/ONI-1/decision.json"]
 
 [[stage]]
 title = "Afternoon flow turns one-sided"
@@ -32,6 +31,7 @@ evidence_zh = "流动性恢复时再卖出，要求价格让步（Grossman 和 M
 verb = "partly reverses"
 verb_zh = "部分反转"
 basis = "data"
+broken = true
 
 [[stage]]
 title = "ZN gives a little back overnight"
@@ -86,6 +86,7 @@ text_zh = "交易商承接，但要价格让步"
 
 [[edge]]
 basis = "data"
+broken = true
 
 [[node]]
 text = "ZN gives a little back overnight"

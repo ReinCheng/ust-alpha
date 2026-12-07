@@ -1,0 +1,103 @@
+# One-figure explainer of STIR-1 (drawn by scripts/build_causal_maps.py and, version 2, by
+# scripts/build_signal_figures.py; schema in src/ustalpha/causal_map.py). Every number comes from
+# the files in `sources`.
+id = "STIR-1"
+verdict = "rejected"
+title = "The SOFR-EFFR funding basis in SR1-ZQ futures"
+title_zh = "SR1 与 ZQ 期货之间的 SOFR-EFFR 资金基差"
+subtitle = "Do fixed trades on the SR1 minus ZQ spread earn money after the cost of two legs?"
+subtitle_zh = "围绕 SR1 减 ZQ 价差的固定交易，扣掉两条腿的成本后能赚钱吗？"
+sources = ["research/signals/STIR-1/README.md", "research/signals/STIR-1/FINAL.md", "research/signals/STIR-1/review_r1.md", "research/signals/STIR-1/review_l2.md"]
+
+[[stage]]
+title = "SOFR jumps on funding dates"
+title_zh = "资金紧张的日子 SOFR 跳升"
+evidence = "Month ends, quarter ends and tax dates; EFFR barely moves"
+evidence_zh = "月末、季末和缴税日；EFFR 几乎不动"
+
+[[link]]
+verb = "is priced by"
+verb_zh = "被定价于"
+basis = "literature"
+
+[[stage]]
+title = "SR1 minus ZQ prices the gap"
+title_zh = "SR1 减 ZQ 为这个差额定价"
+evidence = "Average EFFR minus average SOFR of one contract month"
+evidence_zh = "同一合约月份的平均 EFFR 减平均 SOFR"
+
+[[link]]
+verb = "may pay"
+verb_zh = "也许有回报"
+basis = "assumption"
+
+[[stage]]
+title = "Rules: three fixed trades on the spread"
+title_zh = "规则：三条固定的价差交易"
+evidence = "Sell insurance to settlement; short into month ends and tax dates"
+evidence_zh = "卖出“保险”持有到结算；在月末和缴税日前做空"
+
+[[link]]
+verb = "earns less than its cost"
+verb_zh = "赚不回成本"
+basis = "data"
+broken = true
+
+[[stage]]
+title = "Result: rejected"
+title_zh = "结果：否决"
+evidence = "Gross +0.26 to +0.42 bp a trade against 0.62 bp charged (0.83–1.12 at the true tick)"
+evidence_zh = "每笔毛收益 +0.26 到 +0.42 基点，成本 0.62 基点（按实际 tick 为 0.83–1.12）"
+
+[stage.chart]
+labels = ["H1 dev", "H2 dev", "H3 dev"]
+labels_zh = ["H1 开发", "H2 开发", "H3 开发"]
+values = [-0.365, -0.301, -0.200]
+decimals = 3
+unit = "net bp of rate a trade, two-leg cost as charged"
+unit_zh = "按所收两条腿成本扣除后，每笔利率基点"
+
+# ---- Version 2 (scripts/build_signal_figures.py): the chain in short nodes, and the gross edge of
+# each rule, drawn from signal_path.csv (scripts/build_signal_paths.py, from the committed
+# claude/trades.csv, development window only).
+
+[[node]]
+text = "Funding squeezes lift SOFR over EFFR"
+text_zh = "资金紧张时 SOFR 高于 EFFR"
+
+[[edge]]
+basis = "literature"
+
+[[node]]
+text = "The SR1 minus ZQ spread prices it"
+text_zh = "SR1 减 ZQ 的价差为此定价"
+
+[[edge]]
+basis = "data"
+broken = true
+
+[[node]]
+text = "Rules: three calendar trades on the spread"
+text_zh = "规则：三条日历价差交易"
+
+[path]
+kind = "bucket"
+y_label = "Gross return per trade before costs, bp of rate"
+y_label_zh = "每笔扣成本前的收益，利率基点"
+x_label = "Development trades (contract months 2018–2022), by rule"
+x_label_zh = "开发期交易（合约月份 2018–2022），按规则"
+x_ticks = [0, 1, 2]
+x_tick_labels = ["H1: long to\nsettlement", "H2: month-end\ncarry-over", "H3: tax\ndates"]
+x_tick_labels_zh = ["H1：做多到\n结算", "H2：月末\n结转", "H3：缴税日"]
+sample = "Up to {n} trades a rule; 95% intervals"
+sample_zh = "每条规则最多 {n} 笔交易；95% 区间"
+driver = "each edge is below the 0.62 bp cost"
+driver_zh = "每条规则的收益都低于 0.62 基点的成本"
+driver_at = [-0.5, 2.5]
+
+[[path.window]]
+from = -0.5
+to = 2.5
+role = "trade"
+label = "Gross edge"
+label_zh = "毛收益"

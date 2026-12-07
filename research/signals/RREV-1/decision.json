@@ -1,0 +1,68 @@
+{
+ "id": "RREV-1",
+ "stage": "closed",
+ "verdict": "rejected",
+ "use": "none",
+ "candidate_id": "RREV-1/H2/base",
+ "gate": "H2 of the ROLL-2 pre-registration (research/signals/ROLL-2/README.md section 7, judged separately from H1): development mean net <= 0 or NW t < 1.5; 2015-2018 net <= 0; drift-neutral (e) <= 0; benchmark (d) <= 0; validation net <= 0. Fails kills 1, 2, 3 and 5 in Claude and Codex (identical roll by roll): the pre-roll move of the calendar spread continues rather than reverses (development -0.097 bp per traded roll, roll-date t -0.48 / -0.75; validation -0.257 per traded roll, roll-date t -3.15 / -4.13, negative in every year). Kill 4 (benchmark d) passes only because the reversal rule loses more in non-roll months. spread-v1 at USD 3k DV01 of the front leg; Grok and Antigravity not dispatched; holdout 2023-2026 unspent. Study files live in research/signals/ROLL-2/",
+ "cost_id": "spread-v1",
+ "decision_size_dv01_usd": 3000,
+ "metrics": [
+  {
+   "sample": "development",
+   "metric": "h2_net_bp_per_traded_roll",
+   "value": -0.0965,
+   "unit": "bp",
+   "n_obs": 69,
+   "study": "claude",
+   "nw_t": -0.48,
+   "note": "NW t on the roll-date mean of traded roots (-0.068)"
+  },
+  {
+   "sample": "development",
+   "metric": "h2_net_bp_per_eligible_roll",
+   "value": -0.0653,
+   "unit": "bp",
+   "n_obs": 34,
+   "study": "codex",
+   "nw_t": -0.75,
+   "note": "s = 0 rolls scored as zero"
+  },
+  {
+   "sample": "validation",
+   "metric": "h2_net_bp_per_traded_roll",
+   "value": -0.2566,
+   "unit": "bp",
+   "n_obs": 35,
+   "study": "claude",
+   "nw_t": -3.15
+  },
+  {
+   "sample": "validation",
+   "metric": "h2_net_bp_per_eligible_roll",
+   "value": -0.1871,
+   "unit": "bp",
+   "n_obs": 16,
+   "study": "codex",
+   "nw_t": -4.13
+  },
+  {
+   "sample": "development",
+   "metric": "h2_drift_neutral_bp",
+   "value": -0.189,
+   "unit": "bp",
+   "n_obs": 26,
+   "study": "claude",
+   "nw_t": -1.71,
+   "note": "kill 3 (benchmark (e)), net of spread-v1; gross -0.098"
+  }
+ ],
+ "evidence": [
+  "research/signals/ROLL-2/FINAL.md",
+  "research/signals/ROLL-2/review_r1.md",
+  "research/signals/ROLL-2/README.md",
+  "research/signals/ROLL-2/claude/REPORT.md",
+  "research/signals/ROLL-2/codex/REPORT.md"
+ ],
+ "date": "2026-12-06"
+}

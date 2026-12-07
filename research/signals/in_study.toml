@@ -14,16 +14,6 @@ note = "Pre-registered 2026-12-06 from a by-product of the Fable review of XMOM-
 note_zh = "2026-12-06 预注册，来自 Fable 审查 XMOM-1 时的副产品：在月末按固定比例再平衡的平衡型基金，股票涨了的月份要卖股票买国债，跌了的月份反过来，而且在指数定价时点成交（2020 年前是美东 15:00，2021 年起 16:00）；如果交易商吸收这笔资金流时要让价，国债下一个交易日应该回吐一部分。H1：每月最后一个国债交易日，从指数定价时点起，按标普 500 期货当月涨跌的反方向持有 ZF（涨了的月份做空），3k DV01，下一个交易日同一时点平仓；成本按 desk-v1。这个规律是搜索出来的（约 30 次查看，都记入试验日志），所以开发期和验证期不算证据：Claude 和 Codex 第一轮只核对代码能否复现已发现的数字（开发期每笔毛收益 +1.68 bp，t 4.26）。结论只看一次留出检验：2023-03 到 2026-10 的 44 个月末，这条规则从没在这段数据上算过；净收益 <= 0、t < 1.0 或做多的交易亏钱就否决，否则列为观察，并从 2026 年 12 月起记前向账本（前向交易加入后 t >= 2.0 才算验证）。第一轮之后 Grok 和 Antigravity 再做。"
 
 [[study]]
-id = "ROLL-2"
-title = "Calendar-spread pressure during the quarterly Treasury futures roll (with RREV-1)"
-title_zh = "国债期货季度换月期间的日历价差压力（含 RREV-1）"
-area = "Flows, futures roll"
-area_zh = "资金流，期货换月"
-folder = "research/signals/ROLL-2/review_r1.md"
-note = "Pre-registered 2026-12-06 from the OFR work on asset managers' long Treasury futures (Barth and Kahn 2021; Barth et al. 2024): long holders must roll before delivery, so the listed front-minus-next calendar spread should cheapen in the roll window. H1 shorts the spread in ZN, ZB and UB from 15:00 ten business days before first notice to 15:00 two days before; RREV-1, judged separately, fades the spread's prior five-day move over the same window. Cost spread-v1 (one spread tick plus fees). Development 2010-2018, validation 2019-2022. Round 1 by Claude and Codex (identical, roll by roll): both rejected. H1 earns +0.099 bp a contract-roll per USD 3k DV01 in development (about USD 300; t 1.39, below the 1.5 bar) and +0.074 in validation (t 0.84); the development gain rests on 2010-2014 and one roll (February 2011) and is +0.012 in 2015-2018, and it turns negative if the two legs are traded separately (-0.157). The spread does fall, by two to three of its smallest price steps, between six and three days before first notice, when open interest leaves the expiring contract, but quarter-to-quarter swings are 1.5 times larger than assumed (roll-date sd 0.447 bp against 0.29), so an effect this small cannot be detected in 34 rolls. RREV-1 is wrong in sign: the move before the roll continues rather than reverses (validation -0.257 bp a trade, t -3.15). Grok and Antigravity will not be run (as for studies closed after a Fable review); the 2023-2026 holdout stays unspent."
-note_zh = "2026-12-06 按 OFR 关于资产管理人持有国债期货多头的研究（Barth 和 Kahn 2021；Barth 等 2024）预注册：多头不能交割，必须在交割前换月，所以挂牌的“近月减次月”日历价差在换月期间应变便宜。H1 在 ZN、ZB、UB 上，从首次通知日前 10 个交易日的 15:00 做空价差，到前 2 个交易日的 15:00 平仓；RREV-1 单独判定，在同一窗口反向押注此前 5 天的价差变动。成本按 spread-v1（价差的一个最小价位加手续费）。开发期 2010-2018，验证期 2019-2022。Claude 和 Codex 第一轮（逐次换月完全一致）：两个都否决。H1 每 3k DV01 每次换月开发期 +0.099 bp（约 300 美元；t 1.39，没到 1.5 的门槛），验证期 +0.074 bp（t 0.84）；开发期的收益主要来自 2010-2014 年和一次换月（2011 年 2 月），2015-2018 年只有 +0.012 bp；两条腿分开交易就变成亏钱（-0.157 bp）。价差确实会跌：在首次通知日前 6 到 3 天、持仓从到期合约移走时，跌了两三个最小价位；但每个季度之间的波动是假设的 1.5 倍（按换月日的标准差 0.447 bp，假设是 0.29），34 次换月测不出这么小的效应。RREV-1 方向错了：换月前的价差变动不会反转，而是继续（验证期每笔 -0.257 bp，t -3.15）。Grok 和 Antigravity 不再做（和经 Fable 审查后关闭的研究一样）；2023-2026 留出样本没有动用。"
-
-[[study]]
 id = "SEP-1"
 title = "Slow convergence of STIR futures toward fresh SEP dot-plot medians (with DOT-1)"
 title_zh = "STIR 期货向新点阵图中位数的缓慢收敛（含 DOT-1）"
@@ -104,16 +94,6 @@ note = "Pre-registered 2026-12-05 as a transfer of equity-option pinning (Ni, Pe
 note_zh = "2026-12-05 预注册，把股票期权的“钉住”效应（Ni、Pearson 和 Poteshman，JFE 2005；Golez 和 Jackwerth，JFE 2012）搬到国债：在没有 8:30 BLS 数据和 FOMC 声明的 ZN 期权到期日，10:00 起朝到期系列持仓量最大的行权价方向持有期货，到 15:00 结算平仓。先验较弱（国债上没有证据）。开发期 2011-2018，验证期 2019-2022。Claude 和 Codex 第一轮（交易只差一笔）：否决；按交易台成本，开发期每笔 -0.042 bp（t -0.14，77 笔），验证期约 -0.04 bp，也不比瞄准持仓量小的行权价好（每天 -0.049 bp）。扣成本前只有约 +0.04 bp，也看不出价格被推离行权价。Grok 和 Antigravity 随后做。"
 
 [[study]]
-id = "AUC-2"
-title = "Multi-day long-end auction concession (UB or ZB against ZN)"
-title_zh = "长端国债拍卖前几天的让价（UB 或 ZB 对 ZN）"
-area = "Supply, Treasury auction cycle"
-area_zh = "供给，国债拍卖周期"
-folder = "research/signals/AUC-2/review_r1.md"
-note = "Pre-registered 2026-12-05 from Lou, Yan and Zhang (RFS 2013) and NY Fed Staff Report 1188 (2026): from the 15:00 mark five sessions before each 30-year auction (and 20-year auction from 2020-05), short the long-end future against ZN at equal DV01 and close at 15:00 on auction day; FOMC and month-end windows excluded. Development 2010-2018, validation 2019-2022, holdout 2023-2026. Round 1 by Claude and Codex (the same 171 events, identical results): passes every round-1 gate, barely; +1.04 bp an event in development at the desk cost (t 2.04), but +0.22 in 2015-2018 (t 0.40) and +0.006 in validation, which turns to -0.36 without one CPI day (2022-11-10). The gain is mostly 2010-2014, the decay the literature reports, so a watch for now. Grok and Antigravity study it next; the holdout runs once after all four studies."
-note_zh = "2026-12-05 按 Lou、Yan 和 Zhang（RFS 2013）及纽约联储工作论文 1188（2026）预注册：每次 30 年期拍卖（2020-05 起也含 20 年期）前第五个交易日 15:00 起，做空长端期货、做多 ZN（DV01 相等），拍卖日 15:00 平仓；避开 FOMC 和月末。开发期 2010-2018，验证期 2019-2022，留出 2023-2026。Claude 和 Codex 第一轮（171 次事件相同，结果完全一致）：勉强通过第一轮所有标准；按交易台成本，开发期每次 +1.04 bp（t 2.04），但 2015-2018 年只有 +0.22 bp（t 0.40），验证期 +0.006 bp，去掉一个 CPI 日（2022-11-10）就变成 -0.36 bp。收益主要来自 2010-2014 年，和文献说的衰减一致，所以暂定为观察。接下来 Grok 和 Antigravity 做，四份研究都完成后再跑一次留出检验。"
-
-[[study]]
 id = "OPS-1"
 title = "Fed purchase operations and the purchased sector of the curve"
 title_zh = "美联储买债操作和被买入的期限段"
@@ -132,16 +112,6 @@ area_zh = "宏观事件，公布前漂移"
 folder = "research/signals/PRE-1/review_r1.md"
 note = "Pre-registered 2026-12-04 from Kurov, Sancetta, Strasser and Wolfe (JFQA 2019): on days with a 10:00 ISM or Conference Board release, follow ZN's move from 09:30 to 09:58 and hold it through the release until 10:05. Round 1 by Claude and Codex (identical results): rejected; +0.024 bp an event in development at the desk cost (t 0.47), nothing after 2014 and -0.018 in validation. Before costs the early move does continue a little (+0.09 bp), but the thin book at the release eats most of it. Grok and Antigravity follow."
 note_zh = "2026-12-04 按 Kurov、Sancetta、Strasser 和 Wolfe（JFQA 2019）预注册：在 10 点公布 ISM 或谘商会数据的日子，顺着 ZN 09:30 到 09:58 的走向下单，持有过公布时点到 10:05。Claude 和 Codex 第一轮（结果完全一致）：否决；按交易台成本，开发期每次 +0.024 bp（t 0.47），2014 年以后没有收益，验证期 -0.018 bp。扣成本前早段走势确实会延续一点（+0.09 bp），但公布时盘口很薄，成本吃掉了大部分。Grok 和 Antigravity 随后做。"
-
-[[study]]
-id = "ONI-1"
-title = "End-of-day order imbalance and the overnight reversal in ZN"
-title_zh = "收盘前的买卖失衡和 ZN 夜盘的反转"
-area = "Order flow, overnight inventory"
-area_zh = "订单流，隔夜库存"
-folder = "research/signals/ONI-1/review_l2.md"
-note = "Holdout run once on 2026-12-06: 172 trades in 2023-2026, mean net -0.033 bp per trade at the desk cost (t -0.22); gross +0.021 bp and no slope on the imbalance: the development effect is absent. Rejected and closed; the overnight-reversal family is spent for 2023-2026."
-note_zh = "2026-12-06 只跑一次留出检验：2023-2026 年 172 笔，按交易台成本每笔平均 -0.033 bp（t -0.22）；扣成本前只有 +0.021 bp，和买卖失衡大小也没有关系：开发期的效应不见了。否决并关闭；隔夜反转这一族 2023-2026 的数据已用掉。"
 
 [[study]]
 id = "SUP-1"
@@ -254,16 +224,6 @@ note = "Pre-registered 2026-12-04 from Hanson, Lucca and Wright (QJE 2021): a DV
 note_zh = "2026-12-04 按 Hanson、Lucca 和 Wright（QJE 2021）预注册：2 年期利率过去半年上升就做 2 年对 10 年的收平（DV01 中性），下降就做走陡，每月调整。Claude 和 Codex 第一轮：否决；开发期亏钱（t 为 -0.43 和 -0.22），还不如一直做收平。Grok 和 Antigravity 随后做。"
 
 [[study]]
-id = "ANN-1"
-title = "The announcement-day premium in ZN"
-title_zh = "数据发布日的持仓溢价（ZN）"
-area = "Macro events, announcement premium"
-area_zh = "宏观事件，发布日溢价"
-folder = "research/signals/ANN-1/review_l2.md"
-note = "Pre-registered 2026-12-04 from Savor and Wilson (JFQA 2013): long ZN from the 15:00 mark before an NFP, CPI or PPI release to the 15:00 mark on release day, away from FOMC-1 and EOM-1 days. Closed 2026-12-06, rejected. With the 2013-07-05 payroll held from the last 15:00 before it, as a desk would have, development earns +0.44 bp an event at t 1.30, below the 1.5 gate (Claude, Grok); only by dropping that event, on a session the data do not contain, does it reach +0.52 at t 1.54 (Codex; Amendment 1, now withdrawn). Validation +0.22. Release days beat other days by about 0.6 bp, the published size, but not significantly. The 08:30 holdout stays unspent; Antigravity is not needed."
-note_zh = "2026-12-04 按 Savor 和 Wilson（JFQA 2013）预注册：非农、CPI、PPI 发布前一天 15:00 做多 ZN，发布当天 15:00 平仓，避开 FOMC-1 和 EOM-1 的日子。2026-12-06 结束，否决。2013-07-05 那次非农如果像交易台实际会做的那样，从它之前最后一个 15:00 持有，开发期每次 +0.44 bp，t 1.30，低于 1.5 的门槛（Claude、Grok）；只有把这一次剔除（理由是数据里根本没有的一个交易时段）才到 +0.52，t 1.54（Codex；修订 1，现已撤回）。验证期 +0.22。发布日比普通日子多约 0.6 bp，和文献大小一样，但不显著。08:30 留出样本不动；不再需要 Antigravity。"
-
-[[study]]
 id = "XMOM-1"
 title = "Equity-to-bond cross-asset momentum in Treasury futures"
 title_zh = "股票趋势预测国债：跨资产动量"
@@ -322,13 +282,3 @@ area_zh = "宏观事件，数据发布"
 folder = "research/signals/ATT-1"
 note = "Rounds 1 and 2 by Claude and Codex: rejected. High-attention moves kept going in 2022-2024; both round-2 picks lose in validation (-0.16 and -0.28 bp a trade). Grok and Antigravity follow."
 note_zh = "Claude 和 Codex 两轮：否决。2022-2024 年高关注度的行情继续走而不是回吐；第二轮两个改进在验证期都亏（每笔 -0.16 和 -0.28 bp）。Grok 和 Antigravity 随后做。"
-
-[[study]]
-id = "STIR-1"
-title = "The SOFR-EFFR funding basis in SR1-ZQ futures"
-title_zh = "SR1 与 ZQ 期货之间的 SOFR-EFFR 资金基差"
-area = "Rates and funding, STIR basis"
-area_zh = "利率与资金，短端利率基差"
-folder = "research/signals/STIR-1/review_l2.md"
-note = "Closed 2026-12-06, rejected. Rounds 1 and 2 by Claude and Codex and round 1 by Grok agree trade by trade: gross edges of +0.26 to +0.42 bp a trade sit below the 0.62 bp cost of the two legs, and the true tick makes the cost higher still. The holdout stays unread; Antigravity is not needed."
-note_zh = "2026-12-06 结束，否决。Claude 和 Codex 两轮、Grok 第一轮逐笔一致：每笔毛收益 +0.26 到 +0.42 bp，低于两条腿 0.62 bp 的成本，按实际 tick 算成本还更高。留出样本不看；不再需要 Antigravity。"

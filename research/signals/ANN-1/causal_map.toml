@@ -1,0 +1,110 @@
+# One-figure explainer of ANN-1 (drawn by scripts/build_causal_maps.py and, version 2, by
+# scripts/build_signal_figures.py; schema in src/ustalpha/causal_map.py). Every number comes from
+# the files in `sources`.
+id = "ANN-1"
+verdict = "rejected"
+title = "The announcement-day premium in ZN"
+title_zh = "数据发布日的持仓溢价（ZN）"
+subtitle = "Does holding ZN through a jobs, CPI or PPI release earn the premium for macro risk?"
+subtitle_zh = "在非农、CPI、PPI 发布日持有 ZN，能赚到承担宏观风险的溢价吗？"
+sources = ["research/signals/ANN-1/README.md", "research/signals/ANN-1/FINAL.md", "research/signals/ANN-1/review_l2.md"]
+
+[[stage]]
+title = "Scheduled macro news is a risk"
+title_zh = "定期公布的宏观数据是一种风险"
+evidence = "Investors are paid for holding bonds through it (Savor and Wilson 2013)"
+evidence_zh = "持有债券度过发布日的投资者获得补偿（Savor 和 Wilson 2013）"
+
+[[link]]
+verb = "pays a premium"
+verb_zh = "带来溢价"
+basis = "literature"
+
+[[stage]]
+title = "Release days beat other days"
+title_zh = "发布日比普通日子赚得多"
+evidence = "+0.691 bp in development (Welch t 1.92): the published size, not significant"
+evidence_zh = "开发期多 +0.691 基点（Welch t 1.92）：和文献大小相当，但不显著"
+
+[[link]]
+verb = "tested by"
+verb_zh = "用规则检验"
+basis = "data"
+
+[[stage]]
+title = "Rule: long ZN, 15:00 to 15:00"
+title_zh = "规则：15:00 到 15:00 做多 ZN"
+evidence = "From the day before each NFP, CPI or PPI release; FOMC and month-end days left out"
+evidence_zh = "每次非农、CPI、PPI 发布前一天起持有；避开 FOMC 和月末"
+
+[[link]]
+verb = "too weak to pass"
+verb_zh = "太弱，未过门槛"
+basis = "data"
+broken = true
+
+[[stage]]
+title = "Result: rejected"
+title_zh = "结果：否决"
+evidence = "Development t 1.30 against the 1.5 gate, 265 events"
+evidence_zh = "开发期 t 1.30，门槛 1.5，265 次事件"
+
+[stage.chart]
+labels = ["Dev", "Val"]
+labels_zh = ["开发", "验证"]
+values = [0.442, 0.220]
+decimals = 3
+unit = "net bp of yield an event, desk cost"
+unit_zh = "按交易台成本扣除后，每次收益率基点"
+
+# ---- Version 2 (scripts/build_signal_figures.py): the chain in short nodes, and the result by
+# release type, drawn from signal_path.csv (scripts/build_signal_paths.py, from the committed
+# claude/events.csv, development window only).
+
+[[node]]
+text = "Macro news is a risk investors price"
+text_zh = "宏观数据是需要补偿的风险"
+
+[[edge]]
+basis = "literature"
+
+[[node]]
+text = "Release days pay a small premium"
+text_zh = "发布日有一小笔溢价"
+
+[[edge]]
+basis = "data"
+broken = true
+
+[[node]]
+text = "Rule: long ZN into each release"
+text_zh = "规则：每次发布前做多 ZN"
+
+[path]
+kind = "bucket"
+y_label = "Net return per event at the desk cost, bp of yield"
+y_label_zh = "每次事件按交易台成本扣除后的收益，收益率基点"
+x_label = "Development release days (2010–2018), all and by release"
+x_label_zh = "开发期发布日（2010–2018），全部及按数据类型"
+x_ticks = [0, 1, 2, 3]
+x_tick_labels = ["All releases", "Payrolls", "CPI", "PPI"]
+x_tick_labels_zh = ["全部发布日", "非农", "CPI", "PPI"]
+sample = "{n} events; 95% intervals; the split by release was not a test"
+sample_zh = "{n} 次事件；95% 区间；按数据类型拆分不是检验"
+driver = "positive, but not significant"
+driver_zh = "为正，但不显著"
+driver_at = [-0.5, 0.5]
+
+[[path.window]]
+from = -0.5
+to = 0.5
+role = "trade"
+label = "The rule"
+label_zh = "规则"
+
+[[path.window]]
+from = 0.5
+to = 3.5
+role = "signal"
+label = "By release"
+label_zh = "按数据类型"

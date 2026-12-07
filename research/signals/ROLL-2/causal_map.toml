@@ -1,0 +1,110 @@
+# One-figure explainer of ROLL-2, with RREV-1 (its H2) in panel B (drawn by
+# scripts/build_causal_maps.py and, version 2, by scripts/build_signal_figures.py; schema in
+# src/ustalpha/causal_map.py). Every number comes from the files in `sources`.
+id = "ROLL-2"
+verdict = "rejected"
+title = "Calendar-spread pressure in the roll"
+title_zh = "国债期货换月期间的日历价差压力"
+subtitle = "Does the front-minus-next spread cheapen while asset managers roll their longs?"
+subtitle_zh = "资产管理人换月时，近月减次月的价差会变便宜吗？"
+sources = ["research/signals/ROLL-2/README.md", "research/signals/ROLL-2/FINAL.md", "research/signals/ROLL-2/review_r1.md"]
+
+[[stage]]
+title = "Asset managers hold long futures"
+title_zh = "资产管理人持有期货多头"
+evidence = "They avoid delivery and roll in the ten days before first notice (OFR)"
+evidence_zh = "他们不交割，在首次通知日前十个交易日内换月（OFR）"
+
+[[link]]
+verb = "must roll"
+verb_zh = "必须换月"
+basis = "literature"
+
+[[stage]]
+title = "The front-minus-next spread falls"
+title_zh = "近月减次月价差下跌"
+evidence = "Two to three spread ticks, FND−6 to FND−3, as open interest moves"
+evidence_zh = "持仓转移的 FND−6 到 FND−3 期间，平均下跌两三个最小价位"
+
+[[link]]
+verb = "tested by"
+verb_zh = "用规则检验"
+basis = "data"
+
+[[stage]]
+title = "Rule: short the spread, FND−10 to FND−2"
+title_zh = "规则：FND−10 到 FND−2 做空价差"
+evidence = "ZN, ZB and UB; one spread tick plus fees"
+evidence_zh = "ZN、ZB、UB；成本为一个价差最小价位加手续费"
+
+[[link]]
+verb = "too small to detect"
+verb_zh = "太小，测不出来"
+basis = "data"
+broken = true
+
+[[stage]]
+title = "Result: rejected, RREV-1 too"
+title_zh = "结果：否决，RREV-1 也否决"
+evidence = "Development t 1.39 against 1.5; before the roll the move continues, not reverses"
+evidence_zh = "开发期 t 1.39，门槛 1.5；换月前的价差变动是延续而不是反转"
+
+[stage.chart]
+labels = ["Dev", "Val"]
+labels_zh = ["开发", "验证"]
+values = [0.099, 0.074]
+decimals = 3
+unit = "net bp of front-leg yield a contract-roll"
+unit_zh = "扣成本后，每次换月近月腿收益率基点"
+
+# ---- Version 2 (scripts/build_signal_figures.py): the chain in short nodes, and the result per
+# roll date, drawn from signal_path.csv (scripts/build_signal_paths.py, from the committed
+# claude/rolls.csv, development window only).
+
+[[node]]
+text = "Asset managers roll their longs before delivery"
+text_zh = "资产管理人在交割前换月"
+
+[[edge]]
+basis = "literature"
+
+[[node]]
+text = "Roll selling cheapens the expiring contract"
+text_zh = "换月卖盘压低到期合约"
+
+[[edge]]
+basis = "data"
+broken = true
+
+[[node]]
+text = "Rule: short the front-minus-next spread"
+text_zh = "规则：做空近月减次月价差"
+
+[path]
+kind = "bucket"
+y_label = "Net return per roll after one spread tick plus fees, bp of front-leg yield"
+y_label_zh = "每次换月扣除一个价差最小价位加手续费后的收益，近月腿收益率基点"
+x_label = "Development rolls (2010–2018), averaged over ZN, ZB and UB on each roll date"
+x_label_zh = "开发期换月（2010–2018），每个换月日对 ZN、ZB、UB 取平均"
+x_ticks = [0, 1, 2, 3]
+x_tick_labels = ["ROLL-2, all", "ROLL-2,\n2010–2014", "ROLL-2,\n2015–2018", "RREV-1,\ntraded rolls"]
+x_tick_labels_zh = ["ROLL-2，全部", "ROLL-2，\n2010–2014", "ROLL-2，\n2015–2018", "RREV-1，\n有交易的换月"]
+sample = "{n} roll dates; 95% intervals across roll dates"
+sample_zh = "{n} 个换月日；95% 区间按换月日计算"
+driver = "within noise; the reversal loses"
+driver_zh = "在噪声之内；反转规则亏损"
+driver_at = [-0.5, 3.5]
+
+[[path.window]]
+from = -0.5
+to = 2.5
+role = "trade"
+label = "ROLL-2 (H1)"
+label_zh = "ROLL-2（H1）"
+
+[[path.window]]
+from = 2.5
+to = 3.5
+role = "trade"
+label = "RREV-1 (H2)"
+label_zh = "RREV-1（H2）"

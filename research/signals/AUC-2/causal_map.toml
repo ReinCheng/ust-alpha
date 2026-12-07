@@ -1,0 +1,111 @@
+# One-figure explainer of AUC-2 (drawn by scripts/build_causal_maps.py and, version 2, by
+# scripts/build_signal_figures.py; schema in src/ustalpha/causal_map.py). Every number comes from
+# the files in `sources`. The verdict is `watch` by the letter of the registration; the study was
+# stopped for futility (README Amendment 2) and is not pursued.
+id = "AUC-2"
+verdict = "watch"
+title = "Multi-day long-end auction concession"
+title_zh = "长端国债拍卖前几天的让价"
+subtitle = "Does the long end cheapen against ZN in the five days before a 30-year auction?"
+subtitle_zh = "30 年期国债拍卖前五天，长端会相对 ZN 变便宜吗？"
+sources = ["research/signals/AUC-2/README.md", "research/signals/AUC-2/FINAL.md", "research/signals/AUC-2/review_r1.md"]
+
+[[stage]]
+title = "Large long-bond supply is coming"
+title_zh = "大量长期国债即将发行"
+evidence = "30-year (and 20-year) auctions, dated weeks ahead"
+evidence_zh = "30 年期（及 20 年期）拍卖，几周前就已排定"
+
+[[link]]
+verb = "needs room from"
+verb_zh = "需要承接空间"
+basis = "literature"
+
+[[stage]]
+title = "The long end cheapens into the auction"
+title_zh = "长端在拍卖前变便宜"
+evidence = "Dealers make room for the new bonds (Lou, Yan and Zhang 2013)"
+evidence_zh = "交易商为新债腾出空间（Lou、Yan 和 Zhang 2013）"
+
+[[link]]
+verb = "tested by"
+verb_zh = "用规则检验"
+basis = "data"
+
+[[stage]]
+title = "Rule: short UB against ZN, T−5 to T"
+title_zh = "规则：做空 UB、做多 ZN，T−5 到 T"
+evidence = "Equal DV01 per leg at 15:00 marks; FOMC and month-end windows left out"
+evidence_zh = "两条腿 DV01 相等，按 15:00 价格；避开 FOMC 和月末"
+
+[[link]]
+verb = "faded after 2011"
+verb_zh = "2011 年后消失"
+basis = "data"
+broken = true
+
+[[stage]]
+title = "Result: watch by the letter, not pursued"
+title_zh = "结果：按规则为观察，不再推进"
+evidence = "+4.11 bp an auction in 2010-2011, +0.25 (t 0.59) in 2012-2022; holdout left unspent"
+evidence_zh = "2010-2011 年每次 +4.11 基点，2012-2022 年 +0.25（t 0.59）；留出样本不动"
+
+[stage.chart]
+labels = ["Dev", "Val"]
+labels_zh = ["开发", "验证"]
+values = [1.041, 0.006]
+decimals = 3
+unit = "net bp of yield an auction, desk cost"
+unit_zh = "按交易台成本扣除后，每次收益率基点"
+
+# ---- Version 2 (scripts/build_signal_figures.py): the chain in short nodes, and the result by
+# period, drawn from signal_path.csv (scripts/build_signal_paths.py, from the committed
+# claude/events.csv, development window only).
+
+[[node]]
+text = "Big long-bond auctions need dealer room"
+text_zh = "长期国债大额拍卖需要交易商承接"
+
+[[edge]]
+basis = "literature"
+
+[[node]]
+text = "The long end cheapens beforehand"
+text_zh = "长端在拍卖前变便宜"
+
+[[edge]]
+basis = "data"
+broken = true
+
+[[node]]
+text = "Rule: short UB against ZN, five days"
+text_zh = "规则：做空 UB、做多 ZN，五天"
+
+[path]
+kind = "bucket"
+y_label = "Net return per auction at the desk cost, bp of yield"
+y_label_zh = "每次拍卖按交易台成本扣除后的收益，收益率基点"
+x_label = "Development 30-year auctions (2010–2018), all and by period"
+x_label_zh = "开发期 30 年期拍卖（2010–2018），全部及按时期"
+x_ticks = [0, 1, 2, 3]
+x_tick_labels = ["All", "2010–2011", "2012–2014", "2015–2018"]
+x_tick_labels_zh = ["全部", "2010–2011", "2012–2014", "2015–2018"]
+sample = "{n} auctions; 95% intervals; the split by period was read after the results"
+sample_zh = "{n} 次拍卖；95% 区间；按时期拆分是看过结果后做的"
+driver = "crisis-era auctions carry it"
+driver_zh = "主要来自危机时期的拍卖"
+driver_at = [0.5, 1.5]
+
+[[path.window]]
+from = -0.5
+to = 0.5
+role = "trade"
+label = "The rule"
+label_zh = "规则"
+
+[[path.window]]
+from = 0.5
+to = 3.5
+role = "signal"
+label = "By period"
+label_zh = "按时期"
