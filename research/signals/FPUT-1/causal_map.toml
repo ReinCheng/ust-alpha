@@ -1,0 +1,70 @@
+# One-figure explainer (drawn by scripts/build_causal_maps.py; schema in src/ustalpha/causal_map.py).
+# Closed 2026-12-07: rejected at the development gate; the holdout was never run. Every number comes
+# from the files in `sources`.
+id = "FPUT-1"
+verdict = "rejected"
+title = "The front end after an equity drawdown"
+title_zh = "股市大跌后的短端国债"
+subtitle = "After a sharp equity fall, does the two-year future keep rallying as the Fed eases more than priced?"
+subtitle_zh = "股市大跌后，美联储降息比市场预期的多，两年期国债期货会继续上涨吗？"
+sources = ["research/signals/FPUT-1/README.md", "research/signals/FPUT-1/FINAL.md", "research/signals/FPUT-1/claude/REPORT.md", "research/signals/FPUT-1/codex/REPORT.md", "website/signals/fput-1.md"]
+
+[[stage]]
+title = "Equities fall sharply"
+title_zh = "股市大跌"
+evidence = "S&P 500 future's 20-session return, z below −1.5"
+evidence_zh = "标普 500 期货 20 个交易日收益的 z 值低于 −1.5"
+
+[[link]]
+verb = "the Fed reacts"
+verb_zh = "美联储反应"
+basis = "literature"
+
+[[stage]]
+title = "The Fed eases more than priced"
+title_zh = "降息比市场定价的多"
+evidence = "Money markets learn the reaction slowly (Cieslak 2018)"
+evidence_zh = "货币市场学得慢（Cieslak 2018）"
+
+[[link]]
+verb = "front end keeps rallying"
+verb_zh = "短端继续上涨"
+basis = "assumption"
+broken = true
+
+[[stage]]
+title = "Rule: long ZT for 60 sessions"
+title_zh = "规则：做多 ZT 60 个交易日"
+evidence = "From the 15:00 mark, one position at a time, USD 3k DV01"
+evidence_zh = "从 15:00 定价时点起，同一时间只持一笔，3k DV01"
+
+[[link]]
+verb = "tested on"
+verb_zh = "检验于"
+basis = "data"
+
+[[stage]]
+title = "Development: only ZT's drift"
+title_zh = "开发期：只是 ZT 本身的漂移"
+evidence = "12 trades, +4.74 bp, t 0.85; any 60-session hold +4.43"
+evidence_zh = "12 笔，每笔 +4.74 bp，t 0.85；任意持有 60 天 +4.43"
+
+[[link]]
+verb = "gate t ≥ 1.0"
+verb_zh = "门槛 t ≥ 1.0"
+basis = "data"
+
+[[stage]]
+title = "Result: rejected on development"
+title_zh = "结果：开发期否决"
+evidence = "Validation rests on one trade; holdout 2022-2026 never run"
+evidence_zh = "验证期只靠一笔交易；2022-2026 留出期没有运行"
+
+[stage.chart]
+labels = ["Dev", "Hold ZT", "Val"]
+labels_zh = ["开发", "持有", "验证"]
+values = [4.74, 4.43, 9.24]
+emphasis = [0]
+decimals = 2
+unit = "net bp of yield a trade, desk cost"
+unit_zh = "按交易台成本扣除后，每笔收益率基点"

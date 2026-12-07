@@ -275,6 +275,7 @@ CATEGORIES: dict[str, list[str]] = {
         "Central bank (FOMC)",
         "Treasury supply (auctions)",
         "Official purchase operations",
+        "Forecast across event types",
     ],
     "Calendar and flows": ["Month end", "Intraday seasonality", "Futures roll"],
     "Order flow and microstructure": ["Order-book imbalance", "Trade flow"],

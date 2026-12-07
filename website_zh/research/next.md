@@ -1,5 +1,5 @@
 ---
-source_sha: e478cd6b3bfb8cadd8365df9840a1bcaba4bd288
+source_sha: e1e90ff436d381b3c6d853488cef5eb5c3bea7e1
 ---
 
 # 下一步
@@ -24,6 +24,8 @@ source_sha: e478cd6b3bfb8cadd8365df9840a1bcaba4bd288
 | 4 只付一次成本的相对价值 | 保留曲线回归的毛收益，只付一次成本 | 交易所挂牌价差（TUT、FYT、NOB、BOB）；只做偏贵或偏便宜的那一条腿 |
 | 5 执行价值 | 订单簿能预测下一个价位，正好用来决定交易台自己什么时候下单 | EXEC-1：按失衡择时每笔能省多少基点 |
 | 6 把活着的信号做大 | FOMC-1、EOM-1、OPS-1、EQS-1 按风险等权；加入 DR#29 的慢信号 | 前端“美联储看跌期权”、SOFR 季末、美国与外国利差、掉期利差回归 |
+
+12 月 7 日（稍后）更新：INTRA-2 被留出检验否决（[INTRA-2](../signals/intra-2.md)）；前端“美联储看跌期权”登记为 FPUT-1，在开发期被否决（[FPUT-1](../signals/fput-1.md)）。
 
 ## 流程上的改变
 

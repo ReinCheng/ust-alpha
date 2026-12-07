@@ -32,7 +32,7 @@ penalty c was chosen per horizon on 2016-2018 (README, `HOLDOUT.md`).
 | 30 min (primary) | 0.024 (0.55) | -0.042 | +0.42 | 0.26 | 2 of 4 |
 | 15 min (Holm) | 0.018 (0.36) | -0.032 | +0.96 | 0.77 | 3 of 4 |
 
-- The tuning IC of 0.07-0.12 did not carry over: 2019-2022 ICs are a quarter of it or less, with
+- The tuning IC of 0.07-0.12 did not carry over: 2019-2022 ICs are a third of it or less, with
   t under 1. By type, BLS and auction ICs are about zero or negative; FOMC is positive on 31
   events only.
 - The model beats M0 (the first-minute ride, which loses), so the full model is not the GK-112C

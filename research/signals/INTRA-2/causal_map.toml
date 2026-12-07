@@ -1,0 +1,70 @@
+# One-figure explainer (drawn by scripts/build_causal_maps.py; schema in src/ustalpha/causal_map.py).
+# Closed 2026-12-07: rejected by holdout A (run once); holdout B unread. Every number comes from the
+# files in `sources`.
+id = "INTRA-2"
+verdict = "rejected"
+title = "One forecast after scheduled news"
+title_zh = "预定消息之后的一个预测"
+subtitle = "Two minutes after a release, auction or FOMC statement, does everything a desk sees predict ZN's next 30 minutes?"
+subtitle_zh = "数据发布、拍卖或 FOMC 声明两分钟后，交易台看到的所有信息能预测 ZN 接下来 30 分钟吗？"
+sources = ["research/signals/INTRA-2/README.md", "research/signals/INTRA-2/FINAL.md", "research/signals/INTRA-2/HOLDOUT.md", "research/signals/INTRA-2/review_r1.md", "research/signals/INTRA-2/claude/REPORT.md", "research/signals/INTRA-2/holdout_a/REPORT.md", "website/signals/intra-2.md"]
+
+[[stage]]
+title = "Scheduled news hits"
+title_zh = "预定消息公布"
+evidence = "08:30 BLS releases, 13:00 coupon auctions, FOMC statements"
+evidence_zh = "08:30 劳工统计局数据、13:00 附息国债拍卖、FOMC 声明"
+
+[[link]]
+verb = "jump done in a minute"
+verb_zh = "跳动一分钟内完成"
+basis = "literature"
+
+[[stage]]
+title = "Two minutes later, about 30 inputs"
+title_zh = "两分钟后，约 30 个输入"
+evidence = "Curve and cross-asset reaction, pre-event drift, volatility, event type"
+evidence_zh = "曲线和跨资产反应、事件前漂移、波动率、事件类型"
+
+[[link]]
+verb = "predict the next minutes"
+verb_zh = "预测之后几分钟"
+basis = "assumption"
+broken = true
+
+[[stage]]
+title = "Rule: one walk-forward ridge"
+title_zh = "规则：一个前向滚动的岭回归"
+evidence = "Trade ZN on the stronger half of forecasts, USD 3k DV01"
+evidence_zh = "预测较强的一半交易 ZN，3k DV01"
+
+[[link]]
+verb = "tuned on 2016-2018"
+verb_zh = "在 2016-2018 调参"
+basis = "data"
+
+[[stage]]
+title = "Tuning: promising, concentrated"
+title_zh = "调参期：有希望，但很集中"
+evidence = "IC 0.072 at 30 minutes, carried by 2016 and FOMC days"
+evidence_zh = "30 分钟信息系数 0.072，靠 2016 年和 FOMC 日"
+
+[[link]]
+verb = "tested once on"
+verb_zh = "只检验一次"
+basis = "data"
+
+[[stage]]
+title = "Result: rejected by holdout A"
+title_zh = "结果：留出检验 A 否决"
+evidence = "536 events 2019-2022: IC 0.024 (t 0.55); holdout B unread"
+evidence_zh = "2019-2022 年 536 个事件：信息系数 0.024（t 0.55）；留出 B 未读"
+
+[stage.chart]
+labels = ["Tuning", "Holdout A"]
+labels_zh = ["调参", "留出 A"]
+values = [0.072, 0.024]
+emphasis = [1]
+decimals = 3
+unit = "out-of-sample IC, 30 minutes"
+unit_zh = "30 分钟样本外信息系数"

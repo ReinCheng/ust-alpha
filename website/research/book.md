@@ -65,6 +65,10 @@ holdouts. So the hard test moves from the sleeve to the book:
 | Slow sleeves, daily to weekly | 3-6 |
 | Listed spreads (one cost) | 1-3 |
 
+Status, 7 December (later): the event-minute forecast INTRA-2 was rejected by its holdout
+([INTRA-2](../signals/intra-2.md)) and the slow "Fed put" sleeve FPUT-1 on development
+([FPUT-1](../signals/fput-1.md)); neither enters the ledger.
+
 ## Honest expectation
 
 If the re-read finds four to six admissible sleeves at Sharpe 0.4-0.8, the first book is near

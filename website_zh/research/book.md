@@ -1,5 +1,5 @@
 ---
-source_sha: 338934475cab54342f403179f177c43ea48bb0d9
+source_sha: 3bf46fed607ab3e79c94ffe6a499d09fdf1e8af5
 ---
 
 # 组合：多个策略，一个优化器
@@ -44,6 +44,8 @@ N 个 Sharpe 为 s、平均相关为 r 的策略，组合 Sharpe 约为 s x sqrt
 | 已有的期权和成交流数据 | 1-3 |
 | 慢速策略，日到周 | 3-6 |
 | 挂牌价差合约（只付一次成本） | 1-3 |
+
+12 月 7 日（稍后）更新：事件时段预测 INTRA-2 被留出检验否决（[INTRA-2](../signals/intra-2.md)），慢节奏的“美联储托底”策略 FPUT-1 在开发期被否决（[FPUT-1](../signals/fput-1.md)），都不进入账本。
 
 ## 实话
 

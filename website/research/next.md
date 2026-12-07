@@ -34,6 +34,9 @@ book is on [The book](book.md).
 | 5 Execution value | The order book predicts the next tick: use it to time the desk's own orders | EXEC-1: basis points saved per order by imbalance timing |
 | 6 Make the survivors bigger | Risk-equal sizing of FOMC-1, EOM-1, OPS-1 and EQS-1; add slow candidates from Deep Research #29 | front-end "Fed put", SOFR quarter-end turn, US-foreign spread, swap-spread reversion |
 
+Status, 7 December (later): INTRA-2 was rejected by its holdout ([INTRA-2](../signals/intra-2.md)), and the
+front-end "Fed put", registered as FPUT-1, was rejected on development ([FPUT-1](../signals/fput-1.md)).
+
 ## How the process changes
 
 - **Power first.** No card whose minimum detectable effect exceeds a plausible effect.

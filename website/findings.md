@@ -26,7 +26,9 @@ desk's realised cost after). Four signals are alive: the FOMC drift (validated, 
 month-end bid (watch), a STIR rule after equity falls (EQS-1, watch) and Fed purchase-day pressure
 (OPS-1, validated thinly on its Treasury buyback holdout). Everything else studied is rejected or closed,
 including the strip-wide order-flow fade (OFI-1b, closed with no use), the post-release ride
-(GK-112C, rejected) and the month-end rebalancing giveback (EMR-1, rejected by its holdout). Since 6 December new ideas first pass a fast screen: fourteen cards and a scan of every textbook
+(GK-112C, rejected), the month-end rebalancing giveback (EMR-1, rejected by its holdout), the
+one-model forecast after scheduled news (INTRA-2, rejected by its holdout) and the front-end "Fed put"
+(FPUT-1, rejected on development). Since 6 December new ideas first pass a fast screen: fourteen cards and a scan of every textbook
 technical rule (2,560 settings on five contracts, two independent implementations) found nothing
 that survives. Many effects are real before costs and gone after them; what survives is slow
 and calendar-driven, and on pooled evidence each live calendar sleeve is a Sharpe of about 0.4-1.0.
@@ -47,6 +49,8 @@ decision cost at USD 3k DV01 per order (`tick-v1`, one tick plus USD 2.50, for F
 | — | EQS-1 | after an equity fall, long the STIR contract a year or two out | **watch** (round 1) | +0.52 bp a book month in development (t 2.4), +0.65 in validation (t 1.4, one tranche); forward ledger from December 2026 |
 | [OPS-1](signals/ops-1.md) | OPS-1 H1 | on Fed purchase days, the bought sector against its neighbour | **validated** (thin), use forward watch | holdout on 137 Treasury buybacks +0.139 bp a pair, t 1.23 (`desk-v1`), zero without its five best days; development +0.185 (t 3.6), validation +0.115 (t 1.7); the round-2 long-end rule R1 lost on the buybacks (−0.058, t −0.48) and is rejected |
 | [EMR-1](signals/emr-1.md) | EMR-1 H1 | ZF after month-end rebalancing, signed by the month's equity return | **rejected** by its holdout (7 December) | found by search, so development (+1.70 bp a trade, t 4.3) was not evidence; holdout on 44 month ends 2023-2026 −0.597 bp a trade, t −0.69 (`desk-v1`), and the long trades after an equity fall lost −1.35 |
+| [INTRA-2](signals/intra-2.md) | INTRA-2 | one walk-forward forecast of ZN's next 15-30 minutes, two minutes after 08:30 releases, 13:00 auctions and FOMC statements | **rejected** by holdout A (7 December) | tuning IC 0.072 at 30 minutes (seen); holdout A, 536 events 2019-2022: IC 0.024 (t 0.55) at 30 minutes and 0.018 (t 0.36) at 15; the event minutes are efficient with respect to the inputs held; holdout B unread |
+| [FPUT-1](signals/fput-1.md) | FPUT-1 H1 | after an equity drawdown, long ZT for 60 sessions (the Fed put) | **rejected** on development (7 December) | +4.74 bp a trade over 12 trades, t 0.85 (gate 1.0), about what holding ZT 60 sessions from any day earns (+4.43); validation rests on one trade; holdout not run |
 | [WP8](signals/ofi-1.md) | OFI-1b | fade strip-wide order-flow extremes in ZF, ten minutes | **watch** recorded, use none (closed) | holdout +0.031 bp a day, t 0.84; gone with a one-minute delay; lost in the latest year; +0.006 bp a day (t 0.31) over everything after development |
 | [WP1](signals/gk-112.md) | GK-112, GK-112C | fade, or ride, the first minute after 08:30 releases | rejected (GK-112C corrected from watch on 6 December) | the fade loses before costs; the ride never passed its gate and its gross edge is gone since 2020 outside 2022 |
 | [WP2](signals/auc-1.md), [5](signals/zq-1.md), [6](signals/seas-1.md), [7](signals/crv-1.md), [9](signals/ref-1.md) | AUC-1, ZQ-1, SEAS-1, CRV-1, REF-1, FOMC-1 H2 | auction pressure, fed funds premium, close momentum, curve reversion, pre-refunding gain, press-conference regime | rejected | each fails development, validation or holdout |
@@ -162,7 +166,7 @@ The full plan is on [where we go next](research/next.md). In short:
 4. Forward test: OFI-1F on true aggressor flow (December 2026 to February 2027), scored once as
    promised; it cannot change OFI-1b's status.
 5. The intraday search changes method (7 December): a walk-forward forecast that combines weak
-   predictors (INTRA-1, INTRA-2), event sleeves with large edges per trade (post-auction,
+   predictors (INTRA-1; its event-minute half, INTRA-2, was rejected by its holdout on 7 December), event sleeves with large edges per trade (post-auction,
    post-release, Fed purchases, settlement, quarter end), option dealer gamma and trade-flow
    signals from the data we hold, relative value with one cost, and execution timing.
 
