@@ -114,4 +114,16 @@ pre-registration. A card that fails is closed at L0 and reported with its gross,
 
 ## Results
 
-(Filled after the screens.)
+### J1 GAP-1 and J2 HOL-1 (Claude agent, 2026-12-07): both stop at L0
+
+`claude/b12/REPORT.md`. GAP-1 H1 (ZN, 204 trades): gross +0.065 bp (1.2x the round trip), net +0.010,
+net t 0.07; the gap's size and sign predict nothing (slope t -0.16) and ordinary sessions do no worse
+(control net t -0.80). HOL-1 H1 (86 trades): gross +0.101 (1.9x), net t 0.13; the early-close subset's
++0.62 bp comes from four sessions (two Good Friday payroll mornings, the Sandy close, Memorial Day
+2018), and full-closure eves lose (-0.73). No secondary survives Holm. Exploratory only, found by
+looking: ZN rallies on closure-session mornings whatever the gap (-0.44 bp in yield, t -3.65), decaying
+to -0.13 (t -0.8) in 2016-18; not a card.
+
+### J3 AUCRV-1 and J4 EVCRV-1 (Codex)
+
+(Pending.)
