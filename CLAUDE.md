@@ -84,6 +84,13 @@ starts). Model floors and flags: `.claude/skills/ai-fleet/SKILL.md`.
   FPUT-1 rejected at the development gate; GAM-1 dead at L0; EMR-1 rejected by holdout; OPS-1 H1
   validated thin (book: EOM-1 ZF + OPS-1 H1). INTRA-1 money about 0 (IC ~0.02): holdout A next,
   plus EXEC-1 execution measurement (`research/signals/EXEC-1/README.md`). RV parked (spread data).
+- 2026-12-07 end of day: INTRA-1 closed (holdout A IC pass without money, holdout B not confirmed)
+  and INTRA-2 rejected: no forecast layer. Ledger v1.1 (two Antigravity reviews,
+  `research/book/review_agy/`) admits EOM-1 only (dev Sharpe 1.25, val 0.99). BOOK-1 forward paper
+  ledger pre-registered (`research/book/FORWARD_BOOK-1.md`, first entry 2026-12-28; code and a ZN
+  data update needed first). Outside evidence (DR#33 + Grok check) says Sharpe 2-3 needs breadth
+  beyond US calendar events: G10 bond futures scope and data are the owner's decision (DR#34,
+  Grok data cards in `research/lit/g10_data/`).
 - Studies between pre-registration and FINAL are listed in `research/signals/in_study.toml` (shown
   on Home and Papers as "Studies in progress", with Chinese fields); move a study to
   `registry.toml` when its FINAL and page are written. Home page is styled as a paper's first page
