@@ -27,6 +27,7 @@ defines the Databento waves.
 | [fetch_gsw_curve.py](../scripts/fetch_gsw_curve.py) | Refresh the Fed nominal Treasury curve CSV and download metadata in `data/curves/`. |
 | [build_combo1_panel.py](../scripts/build_combo1_panel.py) | Build the COMBO-1 daily P&L panel of surviving rules (gross and desk net at USD 3k DV01) into `$USTALPHA_DATA_DIR/combo1/`. |
 | [intake_worker.py](../scripts/intake_worker.py) | Copy a worker's `research/signals/<ID>/<agent>/` folder from its worktree: lists out-of-scope edits, refuses data files, strips option values (`*iv_ann`, `*variance_ann`, plus `--strip-key`), runs the secret scan. `--dry-run` first. |
+| [RISK-1 rescore.py](../research/risk/RISK-1/rescore.py) | Reproduce the Treasury futures DV01 comparison and causal curve exposure diagnostics for the four saved H1 ledgers. |
 
 ## Study extracts
 
