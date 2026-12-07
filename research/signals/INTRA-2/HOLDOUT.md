@@ -76,3 +76,20 @@ uv run --locked python research/signals/INTRA-2/holdout_intra2.py --run-holdout-
 The script refuses without the flag, refuses if `holdout_a/results.json` exists, refuses unless
 this file and the engine equal HEAD, writes `holdout_a/REPORT.md` and `holdout_a/results.json` with
 the commit hash and the SHA-256 of the engine, the wrapper and this file.
+
+## Pre-run notes (2026-12-07, before the run; from the code build)
+
+1. The half-day list drops one development event the observed-bar rule kept: the 2014-07-03 NFP
+   release (a SIFMA early-close day). It is in the training data of every holdout fit. With the
+   list and the weekend filter on, the tuning IC is 0.0718 at 30 minutes (round 1: 0.0717) and
+   0.1208 at 15 minutes (round 1: 0.1184). With both switched off, the wrapper reproduces round 1
+   exactly (IC, t, M0, money and matrix hashes). c stays as frozen above.
+2. Holm as implemented: h = 30 is decided by its five gates at the unadjusted thresholds; h = 15 by
+   Holm (the horizon with the smaller gate-1 p goes first at 2.24 and 1.96; ties to h = 30). If
+   neither horizon passes, the verdict is rejected with the failing gates named; "gate 1 fails on
+   both" uses the threshold Holm assigned h = 15.
+3. The engine's loaders stop at 2018-12-31, so the wrapper carries thin copies over the longer
+   window (same logic); everything else is imported from the unchanged engine. The Codex check reads
+   the same extract with its end date set to 2022-12-31 for the run only.
+4. Sleeve correlation uses the local book streams (`data/book/v1/daily_streams.parquet`, FOMC-1 H1
+   and AUC-1, 2019-2022); its SHA-256 is recorded.
