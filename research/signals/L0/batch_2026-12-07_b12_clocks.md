@@ -160,3 +160,9 @@ amended run is logged as `EVCRV-1/H1a/2s10s` and its secondaries as `EVCRV-1/Sxa
 release does partly reverse before costs, but on our development data it does not pay two legs at desk
 cost, and it faded by 2016-18. Batch 12 ends with no card passing; the Antigravity second screen of
 J4 is reported when it finishes, as a reproduction check.
+
+### J4 EVCRV-1 second screen (Antigravity, independent code from this text): reproduces
+
+`agy/evcrv1/REPORT.md`. Amended H1: 172 trades, gross +0.2095 bp (2.32x), net +0.1193, net t 1.30,
+2016-18 net -0.083: identical to the Claude-agent run on Codex's code to four decimals. The fail is
+confirmed by two implementations. Rows recorded with run_id `gemini-r0-20261207`.

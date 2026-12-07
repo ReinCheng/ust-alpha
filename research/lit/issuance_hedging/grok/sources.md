@@ -1,0 +1,83 @@
+# Sources for the ISSUE-1 issuance-hedging cards
+
+Read on 2026-12-07. "Opened" means a fetch returned the page. "Search extract" means the search tool returned lines from that URL and a direct fetch was not a full page. "PDF lines" means a text search inside the PDF returned the lines used. Effect sizes are the ones already stated in `cards.md`. A paper named only inside another paper, and not opened, is not given a separate row.
+
+## Corporate mechanism and issuer hedges
+
+- Adams, *Journal of Applied Corporate Finance* 23(4), 2011. https://doi.org/10.1111/j.1745-6622.2011.00356.x — Abstract opened via the DOI page and a ResearchGate extract. Treasury locks for a short time to issuance, forward-starting swaps for a longer time. No Treasury-return regression. Journal PDF not opened.
+- ResearchGate extract of the same article. https://www.researchgate.net/publication/264358894_Pre-Issuance_Hedging_of_Fixed-Rate_Debt — Search extract. Unwind often coordinated with new-issue pricing. A worked example of 6.5 bp on a lock, which is settlement arithmetic, not a market move.
+- Pucci, SSRN 3386521, 19 August 2019. https://papers.ssrn.com/sol3/papers.cfm?abstract_id=3386521 — Abstract opened via search. Booking a short Treasury lock as a forward. No price impact.
+- NeuGroup, 31 March 2020. https://www.neugroup.com/lock-it-up-what-you-need-to-know-about-pre-issuance-hedging/ — Search extract. Treasury locks as a short-term hedge, including intra-day. No sample.
+- NeuGroup, 21 May 2025. https://www.neugroup.com/talking-shop-using-treasury-locks-for-pre-issuance-hedging/ — Search extract. About 10 bp between best and worst bank quotes on a 10-year Treasury lock. Swap locks versus Treasury locks.
+- Chatham Financial, updated 10 March 2025. https://cf.com/insights/hedging-future-fixed-rate-debt — Search extract. 57 percent of rolling 30-day windows moved at least 20 bp; average absolute move 26.1 bp. Volatility, not an issuance-day effect.
+- Chatham, forward-hedging FAQ. https://cf.com/insights/forward-hedging-faq — Search extract. Lock versus option products. Not used for a bp estimate. No issuance-day Treasury path.
+- Barnes, Actrix, 3 February 2026. https://actrixft.com/new-issuance-swaps-and-pre-hedging/ — Opened. Dealer hedges outright with TY or cash and unwinds as a swap spread in the pricing window. Dollar schedules on the page are model output the author criticizes.
+- FMSB Spotlight Review on Pre-Hedging, linked from Barnes, July 2024. https://fmsb.com/wp-content/uploads/2024/07/Pre-hedging-Case-Studies-FINAL_26.07.24-003.pdf — Not opened. Named only because Barnes cites Case Study 4. No number taken from it.
+- Kroger Form 10-Q, quarter ended 9 November 2024. https://www.sec.gov/Archives/edgar/data/56873/000155837024016233/kr-20241109x10q.htm — Search extract of the filing. Two 10-year locks, notional $2,100 million, rate 3.91 percent. Two 30-year locks, notional $3,250 million, rate 4.11 percent. Unamortized loss $56 million. Figures are in millions as printed.
+- Kroger Form 10-Q, quarter ended 17 August 2024. https://www.sec.gov/Archives/edgar/data/56873/000155837024012921/kr-20240817x10q.htm — Search extract. Notes issued 20 August 2024. Locks with notional $5,350 million terminated with that issue. No pricing minute.
+- Reuters, 27 June 2023. https://www.reuters.com/article/business/companies-derivative-bets-to-save-on-us-debt-costs-turn-riskier-idUSKBN2YD08M/ — Search extract. Direct fetch was not a full page. Lowe's $247 million and $143 million hedge profits, Merck $700 million hedges, Dhargalkar's $2.5 million example on a 50 bp move. Issuer P&L, not a market move.
+- Reuters, 17 January 2025. https://www.reuters.com/markets/rates-bonds/corporate-hedging-save-debt-costs-may-have-worsened-10yr-sell-off-2025-01-17/ — Search extract. Direct fetch blocked. $127 billion in 16 days, $79 billion of IG beside more than $100 billion of Treasury auctions, 10-year from 4.38 percent on 17 December 2024 to 4.80 percent on 13 January 2025, CFTC dealer net short record in the week ending 7 January, Dhingra and BMO quotes. No t-statistic.
+- Ryan O'Connell, "Treasury Locks Before Debt Issuance," 16 November 2026. https://ryanoconnellfinance.com/treasury-locks/ — Search extract. Pointed at the Kroger locks and a Duke Energy Florida confirmation. The Kroger figures were checked on EDGAR. The Duke Energy filing was not opened, so it is not used for a number.
+- GTreasury, undated in the extract. http://gtreasury.com/posts/interest-rate-risk-hedging-future-issuance-of-fixed-rate-debt — Search extract. Description of T-locks. No bp estimate. Not used as evidence of a market move.
+- Investopedia, "Treasury Lock." https://www.investopedia.com/terms/t/treasurylock.asp — Search extract. Definition. No sample. Not used for a number.
+
+## Corporate evidence that is not the intraday hedge
+
+- Frank and Nezafat, *Journal of Corporate Finance* 58, 2019, 187–207. https://doi.org/10.1016/j.jcorpfin.2019.05.005 and https://papers.ssrn.com/sol3/papers.cfm?abstract_id=2316301 — Abstracts via search. 8 bp on the risk-free rate and 12 bp on the CDS spread versus a 21-day window. Journal PDF not opened.
+- CFA Institute digest of that paper, 5 March 2020. https://rpc.cfainstitute.org/research/cfa-digest/2020/03/dig-v50-n3-1 — Search extract. Mergent 1985–2017, 10-year Treasury from FRED, permutation test, average deal $408 million. No post-2015 split on the pages returned.
+- Auh, Kim and Landoni, SSRN 3132177, revised 11 July 2019. https://papers.ssrn.com/sol3/papers.cfm?abstract_id=3132177 — Abstract via search. Affiliated dealers pay 30–60 bp more for the issuer's existing bonds, 2005–2015. Hedging explanation rejected. Not Treasuries. PDF not opened.
+- Lin, Duke student paper, October 2016. https://sites.duke.edu/djepapers/files/2016/10/Lin.pdf — Search extract, not paged. About 1 bp of swap-spread tightening per $9.7 billion of duration-weighted financial issuance. Wide confidence interval. Not used as a gate.
+- Fleming, Liu and Nguyen, New York Fed Staff Report 1188, March 2026, revised October 2026. https://doi.org/10.59576/sr.1188 and the PDF extract at https://www.newyorkfed.org/medialibrary/media/research/staff_reports/sr1188.pdf — Search extract. Treasury auctions, not corporate deals: 0.5 to 1.3 yield bp across the intraday auction window. Scale comparison only.
+- Rapp, Shin, Zhou and Zhu, SSRN 5986474, posted 30 December 2025. https://papers.ssrn.com/sol3/papers.cfm?abstract_id=5986474 — Search extract. Delayed Treasury spotting and a 19 bp gap in corporate closes. About corporate index prices, not a futures path around IG pricing. Not used as ISSUE-1 evidence.
+- Zhai, "When Treasuries Crowd the Debt Market," NBER conference PDF and SSRN 6226558. https://users.nber.org/~confer/conf_papers/2363/f236310/f236310.pdf and https://papers.ssrn.com/sol3/papers.cfm?abstract_id=6226558 — Search extract. Treasury-supply shocks, not corporate rate-locks. Not used for a corporate bp.
+
+## Calendars and terms
+
+- FRED `NCBCBLQ027S`, opened. https://fred.stlouisfed.org/series/NCBCBLQ027S — Quarterly SAAR, millions of dollars. Q2 2026 print 333,208, updated 11 September 2026. Public-domain tag, citation requested. Not IG, not daily, not a clock.
+- FRED tag listing that prints the 1946 start. https://fred.stlouisfed.org/tags/series?et=interest+rate&t=bonds%3Bcorporate — Search extract. Range Q4 1946 to Q2 2026 for this transactions series. The series page itself did not print the start date.
+- SIFMA US Corporate Bonds Statistics. https://www.sifma.org/research/statistics/us-corporate-bonds-statistics — Search extract, page dated 2 November 2026. Monthly, quarterly, annual. IG/HY and other breaks. YTD through October 2026 issuance $2,342.6 billion. Xls not downloaded, so the first month is unknown.
+- SIFMA Terms of Use, opened, updated May 2023. https://www.sifma.org/terms-of-use — Personal noncommercial license. No right to copy, store, or make derivative works. Using the site is agreement.
+- SIFMA Research Quarterly PDF. https://www.sifma.org/wp-content/uploads/2025/10/SIFMA-Research-Quarterly-Fixed-Income-IT-4Q25.pdf — Search extract, not paged. 2025 corporate issuance $2.2 trillion. Source line: Refinitiv, SIFMA estimates. Long-term means 13 months or more.
+- FINRA corporate and agency trade activity. https://www.finra.org/finra-data/fixed-income/corp-and-agency/trade — Search extract. Up to 10 years end-of-day, up to 3 years intraday per bond. Noncommercial use and a user agreement. Agreement not opened.
+- FINRA, about trade activity. https://www.finra.org/finra-data/fixed-income/about-trade-activity — Search extract. Execution date and time are disseminated. Not quotes.
+- FINRA, instructions for TRACE data. https://www.finra.org/filing-reporting/trace/data/instructions-for-trace-data — Search extract. End-of-day and enhanced historical products require a signed agreement. Academic corporate TRACE requires an academic agreement.
+- FINRA, historic data. https://www.finra.org/filing-reporting/trace/historic-academic-data — Search extract. Enhanced history is lagged and paid.
+- FINRA product sheet. https://www.finra.org/sites/default/files/TRACE_Enhanced_Historical_Data.pdf — Search extract. Corporate enhanced history from 1 July 2002. Fee and a Historical Data Agreement.
+- FINRA TRACE Fact Book 2025. https://www.finra.org/sites/default/files/2026-02/TRACE_FactBook_2025.pdf — Search extract of the introduction. Annual aggregates, not a daily calendar. TRACE launched 1 July 2002.
+- FINRA Regulatory Notice 24-06. https://www.finra.org/rules-guidance/notices/24-06 — Search extract. Treasury historic TRACE is a separate, mostly paid, product from 2019. Not a corporate issuance calendar.
+- Ginnie Mae monthly issuance index. https://www.ginniemae.gov/data_and_reports/reporting/Pages/monthly_issuance_reports.aspx — Direct fetch returned only the site title. Search extract listed 212 monthly files and a December 2025 summary posted 14 January 2026.
+- Ginnie Mae December 2024 issuance PDF. https://www.ginniemae.gov/data_and_reports/reporting/MonthlyIssuanceReports/Dec24_ISS.pdf — Search extract. Calendar-year issuance 1980–2024, $399.75 billion in 2010.
+- Ginnie Mae March 2026 issuance PDF. https://www.ginniemae.gov/data_and_reports/reporting/MonthlyIssuanceReports/Mar26_ISS.pdf — Search extract. Confirms the same annual-table layout, including 2010–2026. Used only as a check that the table exists. The 2010 figure is taken from the December 2024 file.
+- Ginnie Mae bulk disclosure. https://bulk.ginniemae.gov/ — Search extract. Daily and monthly new-issue files are listed. License page not opened, so not treated as cleared to store.
+- SIFMA MBS notification and settlement dates, page dated 29 January 2026. https://www.sifma.org/resources/guides-playbooks/mbs-notification-and-settlement-dates — Search extract. 2026 Class A–D notification and settlement dates. Historical file linked and not downloaded.
+- Inside Mortgage Finance, Ginnie monthly spreadsheet. https://www.insidemortgagefinance.com/products/323971-ginnie-mae-mbs-issuance-by-month-2015-august-2026-pdf — Search extract. Listed at $185. Not used.
+- `docs/DATA_PLAN_STANDARD.md` in this repo — Treasury futures one-minute history from 7 June 2010. The price leg. No issuance calendar in that table.
+
+## Mortgage convexity
+
+- Perli and Sack, FEDS 2003-49, August 2003. https://www.federalreserve.gov/pubs/feds/2003/200349/200349pap.pdf — PDF lines opened. First five months of 2003: about 16 percent amplification on convexity (50 bp becomes 58 bp), 22 percent on duration, 28 percent on refinancing. Effects called statistically significant. Full tables not copied. Also the abstract page https://www.federalreserve.gov/econres/feds/does-mortgage-hedging-amplify-movements-in-long-term-interest-rates.htm via search.
+- Malkhozov, Mueller, Vedolin and Venter, BIS Working Paper 532, 14 December 2015. https://www.bis.org/publ/work532.htm (landing page, opened) and https://www.bis.org/publications/working-paper-532-mortgage-risk-and-yield-curve.pdf (PDF lines). Monthly, December 1989–December 2012. 381 bp and 199 bp expected excess returns. 37 bp on 2-year yield volatility. About 38 bp of 10-year yield if the return effect is inside a year. Not same-day. Not post-2015.
+- Hanson, *Journal of Financial Economics* 113(2), 2014. https://doi.org/10.1016/j.jfineco.2014.05.002 — Abstract pages opened: https://www.hbs.edu/faculty/Pages/item.aspx?num=46046 and https://www.sciencedirect.com/science/article/abs/pii/S0304405X14000956. Draft start: https://core.ac.uk/download/pdf/28945730.pdf (search extract of the first pages). Predictability result only. The bp coefficient was not on the pages opened.
+- Malz, Schaumburg, Shimonov and Strzodka, Liberty Street Economics, 24 March 2014. https://libertystreeteconomics.newyorkfed.org/2014/03/convexity-event-risks-in-a-rising-interest-rate-environment/ — Opened. 10-year from 1.70 percent in early May 2013 to 2.90 percent in August. Hedging "muted" and "only modestly" part of the rise. No t-statistic.
+- Abrahams and Landy, Santander US Capital Markets, 18 October 2024. https://portfolio-strategy.apsec.com/2024/10/18/then-and-now-in-mortgage-hedging-and-rate-volatility/ — Opened. Marketing note. Footer forbids redistribution. 2024 multipliers 1.00, 1.01, and 1.04. Under 5 percent amplification. Less than half of 2021–22. A 2.8 to 3.5 percentage point rate drop to revisit the 2020–21 peak. Not reproduced beyond those figures.
+- Reuters, 25 March 2025. https://www.reuters.com/markets/wealth/us-bond-investors-weigh-convexity-risk-recent-treasury-yield-decline-2025-03-25/ — Search extract. Direct fetch not a full page. 56 bp decline, then 18 bp, swap spreads from −38.30 bp to −44 bp. No t-statistic.
+- Reuters, 21 May 2026, as reprinted by Kitco. https://www.kitco.com/news/off-the-wire/2026-05-21/us-treasuries-selloff-exacerbated-mortgage-investors-hedge-against — Search extract. 10-year +23 bp in a week and more than 60 bp since the war named in the piece. Khanduja quote on forced convexity selling. The Reuters original URL was not fetched separately.
+- Reuters, 12 October 2026. https://www.reuters.com/business/us-yield-surge-triggers-mortgage-hedging-adds-bond-market-pressure-2026-10-12/ — Search extract. Direct fetch not a full page. About +130 bp on the 10-year and +100 bp on the 30-year since late February. Annaly 96 bp underperformance in September. AGNC spreads +13 bp to 125 bp.
+
+## X and other posts
+
+Status URLs are the identifiers. None reports a P&L for an issuance-day futures trade.
+
+- CME Group, 27 January 2026. https://x.com/CMEGroup/status/2016164527729955216 — Ultra 10-year futures as a hedge for mortgages and corporate bonds. No P&L.
+- zerohedge, 30 September 2026. https://x.com/zerohedge/status/2105363476440830115 — Relay of a UBS note on paying tied to convexity hedging. Unverified relay.
+- Global Markets Investor, 7 October 2026. https://x.com/GlobalMktObserv/status/2107782032197550438 — 10-year +6 bp to 5.32 percent. Convexity hedging and corporate issuance named as amplifiers. One day.
+- zeibars, 9 October 2026. https://x.com/zeibars/status/2108485158655377887 — "convexity hedging is fading." No size.
+- Sushant Kumar, 12 October 2026. https://x.com/SushantKumarTed/status/2109774045172666467 — Restates the 12 October Reuters figures and adds an Eris open-interest number that was not in the Reuters extract.
+
+Keyword searches that did not produce an issuance-day futures P&L, and are not used for a number: posts by @Reliance_Fin, @JohnBThomasJr, @StuBowler, @ITCMarkets, @puckrin, @business, @WSJmarkets, @beth_stanton, @GardinerIsland, @JungleRockRes, and Grok replies on Treasury buybacks. Those searches were for "corporate issuance," "rate lock," "heavy issuance," and "convexity hedging" against Treasury futures or the 10-year.
+
+## Not used
+
+- DTCC press release on corporate reference data, 16 October 2024. https://www.dtcc.com/press-releases/2024/dtcc-data-services-now-offers-corporate-fixed-income-premium-intraday-reference-data — Security master, not an issuance calendar. Search extract only.
+- CreditFlow high-yield close, 30 November 2026. https://creditflowresearch.com/post-137383 — One HY deal with "books closed at 2pm." Not an IG history and not opened in full. Shows that some public posts print a clock. Not a 2010 panel.
+- NBER conference PDF on delayed Treasury spotting. https://users.nber.org/~confer/conf_papers/2414/f241429/f241429.pdf — Search extract. Spotting windows at 11:00 and 15:00 for secondary corporate trades. Not new-issue hedging of futures. Not used for a bp.
