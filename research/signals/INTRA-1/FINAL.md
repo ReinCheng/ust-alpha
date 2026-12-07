@@ -1,11 +1,11 @@
-# INTRA-1 · Aggregation after holdout A (Claude, 2026-12-07)
+# INTRA-1 · Final aggregation (Claude, 2026-12-07)
 
-**Decision on holdout A (2019-2022, run once at commit 7fbee0e): rejected as a stand-alone sleeve;
-the forecast is a forecast-layer candidate (Amendment A1).** The out-of-sample information
-coefficient passes (gates 1 and 4 on both horizons); the money gates fail (2 and 3). Stage holdout
-(holdout B pending, gates 1 and 4 only), verdict rejected, use combination candidate (as an input to
-the book's netting and execution timing, never a sleeve with its own risk). Written before holdout
-B is run; this file is updated after it.
+**Decision: closed, rejected (holdout B, run once at commit 0ac3329).** Holdout A (2019-2022)
+passed the information-coefficient gates and failed the money gates, so Amendment A1 sent the
+forecast to holdout B (2023-01..2026-11-20) on gates 1 and 4 only. Holdout B does not confirm on
+either horizon: the IC falls to 0.007 (t 0.78) at 30 minutes and 0.007 (t 1.27, needs 2.24 under
+Holm) at 15 minutes. Stage closed, verdict rejected, use none. This is the efficiency finding for
+intraday ZN with everything the desk holds.
 
 ## The test
 
@@ -49,7 +49,26 @@ the decision; refitted each January on all sessions since 2010-06-07 (`README.md
 This is the outcome the README wrote down in advance: about 0.02 of information, below the IC of
 about 0.035-0.05 needed to pay a round trip at USD 3k DV01.
 
+## Holdout B result (951 sessions, 2023-01..2026-11-20; gates 1 and 4 only)
+
+| Horizon | IC (t) | IC by year 2023 / 2024 / 2025 / 2026 | Gate 1 | Gate 4 |
+|---|---|---|---|---|
+| 30 min (primary) | 0.0069 (0.78) | 0.031 / −0.004 / 0.028 / −0.042 | fail | 2 of 4, fail |
+| 15 min (Holm, first) | 0.0074 (1.27; needs 2.24) | 0.017 / 0.004 / 0.023 / −0.020 | fail | 3 of 4 |
+
+- The IC that held from 2016 to 2021 (about 0.02-0.05 a year) is about a third of that in
+  2023-2026, and negative in 2026 at both horizons. ZF and ZB replications weaken the same way
+  (IC 0.002-0.011, t under 2). The Codex build agrees (0.010 and 0.008, forecast correlation 0.98).
+- Money, reported only, stays negative (−0.52 and −0.55 round trips a trade).
+- 2022 (holdout A) and 2026 are the two years with a negative IC; both are years of large rate
+  moves, when a model fitted on calmer years forecasts the wrong way.
+
 ## What this means for the book
+
+**Superseded by holdout B (see above): the forecast is closed and is not a book input.** The text
+below is kept as written after holdout A.
+
+
 
 INTRA-1 is the first forecast in this project with a clean, replicated out-of-sample IC. It cannot
 be traded alone. Its possible use is where it acts on trades the book makes anyway: netting and
@@ -61,4 +80,4 @@ admitted as a book input; if not, it is closed.
 
 `README.md` (Amendment A1) · `claude/` and `codex/` (round 1) · `review_r1.md` · `review_agy/` ·
 `HOLDOUT.md` (plan and pre-run notes) · `holdout_intra1.py`, `test_holdout_intra1.py` ·
-`holdout_a/` (REPORT.md, results.json)
+`holdout_a/` (REPORT.md, results.json) · `HOLDOUT_B.md` · `holdout_b/` (REPORT.md, results.json)
