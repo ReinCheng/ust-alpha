@@ -493,3 +493,16 @@ forward = ["2026-12-01", "2029-11-30"]       # month ends E from 2026-12 (first 
 # This run reads ZF and ZN at E and E+1 (16:00 and 15:00 marks and the E+1 10:00 mark) and ES month-end marks; afterwards an
 # XMOM-1 or REB-1 holdout on these dates is neighbour-exposed and needs a forward window ([xmom1] already says so for REB-1),
 # and the others list this run as prior exposure. Gates: research/signals/EMR-1/README.md section 7.
+
+[intra1]
+declared = "2026-12-07"
+development = ["2010-06-07", "2018-12-31"]   # train 2010-06-07..2015-12-31; tuning 2016-2018 (walk-forward, chooses model and one hyperparameter); no gate
+holdout = ["2019-01-01", "2022-12-31"]       # holdout A: one run by Claude, decides (README section 5)
+holdout_b = ["2023-01-01", "2026-11-20"]     # holdout B: one run by Claude after A, same code; confirms or not
+forward = ["2026-12-08", "2027-06-30"]       # read once after 120 sessions
+# Family forecast.intraday_walk_forward (new). Footprint: ZN front 15- and 30-minute returns from a
+# 5-minute grid 08:30-14:25 New York; inputs from ZT, ZF, ZN, ZB, ES, NQ, CL, GC, 6E, 6J bars and the
+# event calendars. No combined forecast was ever computed. 2019-2026 intraday ZN and neighbours were
+# read by validations (TSM-1, XMOM-1, MMOM-1, SPK-1, SEAS-2, OFI-1) and holdouts (OFI-1 ZF 10-minute
+# returns to 2025-07; SEAS-1 ZN 14:30-15:00 and prior-15:00-to-14:30 marks to 2026-11-20; ONI-1 ZN
+# 18:30-03:00). None chose an input or model here. README section 2a.
