@@ -1121,7 +1121,7 @@ def build_daily(sleeve: Sleeve, ws: WindowSet) -> Streams:
         book=sleeve_daily(trades, SESSIONS, ws, **kw),
         admission=study_window_daily(trades, SESSIONS, ws, **kw),
         # Sizing counts open trades of the admission windows only (v1.1 re-review N1).
-        open=open_trades(trades.loc[trades["study_window"].ne("holdout")], SESSIONS),
+        open=open_trades(trades.loc[trades["study_window"].isin(ADMISSION_WINDOWS)], SESSIONS),
     )
 
 
