@@ -201,5 +201,17 @@ cost; turnover comes from components switching on and off.
   but 0.4 of the round trip; gross fades by 2016-18. The reds do lead, but the catch-up is inside the
   first minute (fill-minute move +0.014 to +0.046), before a delayed order fills.
 
+### I2 ICS-1 (Codex, 2026-12-07): stops at L0
+
+`L0/codex/ics1/REPORT.md`. Pooled FYT/NOB/BOB H1: 1,891 fills, gross +0.0096 bp a trade (t 0.65),
+net -0.201 (daily NW t -11.4); every sub-period and year negative net. **The premise failed twice:**
+the gross reversion seen in CRV-1 is near zero once the listed spread itself is traded (only 37% of
+submitted orders find a print of two packs), and the listed round trip (`ics-v1`, mean 0.211 bp) is
+*more* expensive than the two outright legs at desk cost (0.089 bp), because the listed spread tick is
+coarse against the curve's DV01. Per spread: BOB has the largest gross (+0.085, t 2.5, 128 trades) but
+0.6x its round trip. The legged version at desk cost (S4): gross +0.032 (t 2.7), net -0.056 (t -4.9).
+2016-18 gross +0.044 (t 2.4), net -0.179. Passive entry proxy loses (adverse selection: gross -0.11).
+Listed spread tape is thin: 77-99% of minutes have no trade in the selected front.
+
 Lesson for the intraday line: every gross edge found at minute scale is used up within about a minute.
 It is an execution input (timing orders we already want), not a stand-alone sleeve.
