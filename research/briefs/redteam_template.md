@@ -32,6 +32,9 @@ Attack at least these (PROCESS.md section 3 and 2c):
 7. **Shared assumptions in the pre-registration** that every study copied (sign, timing, event
    list, sample split) and whether the source paper supports them.
 
+Tools: read files directly and run checks with `.venv/bin/python`; do not run `git` (headless runs refuse it; the
+history you need is in the study folders and `research/trials.csv`).
+
 Never: run or read any holdout window (the extract does not contain it; do not look for it
 elsewhere), write outside your folder, touch `data/private`, `.env` or credentials, publish per-row
 price levels (returns in bp are fine), or invent citations. Cite sources with URLs.
