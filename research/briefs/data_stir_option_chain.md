@@ -3,7 +3,9 @@
 Role: data engineering. **No option P&L, no strategy, no backtest.** Output is a point-in-time
 settlement chain for Eurodollar and SOFR futures options, a coverage report, and a spread report,
 so that a later pre-registration (VRP-2, a delta-hedged short-volatility rule on SOFR options) can be
-written on known data. Read `AGENTS.md`, `CONTRIBUTING.md` (2a), `research/signals/PROCESS.md`
+written on known data.
+
+> **On hold (2026-12-07).** The desk cannot trade options on futures, SOFR options included, so VRP-2 is dropped. This brief is kept for a later build only if a futures signal needs option-implied inputs (implied volatility, skew, event-implied moves). Read `AGENTS.md`, `CONTRIBUTING.md` (2a), `research/signals/PROCESS.md`
 before writing code.
 
 ## Inputs (local, read-only)

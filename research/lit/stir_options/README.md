@@ -3,7 +3,7 @@
 Grok 4.7 read CME rule chapters, special executive reports, the fee workbook, the NFA FAQ and two
 CME 10-K filings on 2026-12-07 (`grok/cards.md`, every URL in `grok/sources.md`). Purpose: the facts
 a Eurodollar and SOFR option settlement chain needs before any STIR variance-risk-premium study
-(working name VRP-2). Claude's reading follows; where the cards and this note differ, the cards and
+(working name VRP-2; dropped 2026-12-07 because the desk cannot trade options on futures, SOFR options included; the facts stay useful for option-implied inputs to futures signals). Claude's reading follows; where the cards and this note differ, the cards and
 their sources win.
 
 ## What a chain build must get right

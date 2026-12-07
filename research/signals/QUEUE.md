@@ -194,5 +194,7 @@ The order can change when a study teaches something new; every change is dated h
   futures signals (implied volatility, skew, event-implied moves, the FOMC uncertainty cycle). Kept
   from the option work: the option spread measurement (`research/data_reports/option_spreads.md`),
   the cost IDs `opt-v1`/`opt-v1.5`/`opt-m1`, and the literature notes (`research/lit/option_costs/`,
-  `event_variance/`, `stir_options/`, DR#35-#37). Whether SOFR options (listed as tradable in
-  `AGENTS.md`) fall under the same rule is asked of the owner; the STIR option chain build is on hold.
+  `event_variance/`, `stir_options/`, DR#35-#37). The owner then confirmed (2026-12-07) that SOFR
+  futures (SR3, SR1, e.g. SFRZ6) are tradable and SOFR options are not: VRP-2 (SOFR option short
+  volatility) is dropped, `AGENTS.md` no longer lists SOFR options as tradable, and the STIR option
+  chain build stays on hold unless a futures signal needs option-implied inputs.

@@ -45,5 +45,5 @@ weekly option before each payroll Friday and FOMC Wednesday). Claude's reading f
   the hypothesis, `opt-v1` deciding and `opt-m1` reported; about 186 payroll and 59 FOMC events
   2011-2026 with a same-day expiry in the chain. Use still waits on the owner's answer about Treasury
   options.
-- VRP-2 (SOFR options): add an FOMC-day short straddle family next to the monthly rule, after the
+- VRP-2 (SOFR options; dropped 2026-12-07, options on futures are not tradable): add an FOMC-day short straddle family next to the monthly rule, after the
   STIR chain and the SOFR spread measurement exist. SOFR options are on the desk's tradable list.
