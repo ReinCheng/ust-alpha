@@ -174,3 +174,8 @@ The order can change when a study teaches something new; every change is dated h
   reversal of afternoon flow imbalance), GAM-1 (option gamma). ONI-1 pre-registered and started (held
   data); PRE-1 next (needs a 10:00 release calendar), then OPX-1 with GAM-1 (one option open-interest
   panel), then OPS-1.
+- 2026-12-06 (owner: speed up new signals): the L0 batch screen (`PROCESS.md` section 1) replaces
+  one-at-a-time pre-registration for new ideas. Batch 1 (`research/signals/L0/batch_2026-12-06.md`):
+  CTA-1, CVX-1, RPV-1 (Codex), THR-1, WKD-1 (Claude) on a development-only extract; BLK-1, QEND-1 and
+  QER-1 stopped at Day-0. Batch 2 is drawn from Gemini Deep Research #26 (forced flows on known
+  clocks) and the 2026-12-05 idea screen.
