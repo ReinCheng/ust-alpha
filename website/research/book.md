@@ -81,3 +81,11 @@ day per USD 3k DV01 unit. These are the windows used to choose the sleeves, so t
 optimistic, and one sleeve carries most of the weight before its own holdout. At that rate USD 5k
 a day would need about USD 100k DV01. Two sleeves is a start; the target needs ten or more. Details:
 `research/book/ledger.md`.
+
+**Update the same day: the buyback holdout.** The heavy sleeve's one-time test on the Treasury's
+buybacks (2024-2026) failed: the long-end pairs lost money (−0.058 bp a pair, t −0.48), so OPS-1 R1
+is out. The registered broad rule, OPS-1 H1, passed its bar (+0.139 bp a pair, t 1.23), but only
+just: without its five best days it earns nothing, and 2025 lost. With R1 out, H1 takes its place.
+The book is now EOM-1 ZF and OPS-1 H1: Sharpe 1.77 in development and 1.30 in validation, about
+USD 220 a day per unit, so USD 5k a day would need about USD 66-69k DV01. Still two sleeves, both
+thin.

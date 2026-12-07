@@ -12,35 +12,35 @@ not excluded by a decision holdout already run and failed (its own, or one on th
 
 ## Version-1 book
 
-Sleeves: OPS-1 R1, EOM-1 ZF. Book windows by calendar: development 2010-06-07..2018-12-31, validation 2019-01-01..2022-12-31; a sleeve outside its own development/validation coverage is flat in the book.
+Sleeves: EOM-1 ZF, OPS-1 H1. Book windows by calendar: development 2010-06-07..2018-12-31, validation 2019-01-01..2022-12-31; a sleeve outside its own development/validation coverage is flat in the book.
 
 | | sessions | mean bp/session/unit | sd | Sharpe | NW t | worst day bp |
 |---|---:|---:|---:|---:|---:|---:|
-| development | 2199 | +0.0490 | 0.334 | +2.33 | +7.11 | -3.79 |
-| validation | 1034 | +0.0468 | 0.427 | +1.74 | +3.53 | -2.83 |
+| development | 2199 | +0.0762 | 0.682 | +1.77 | +5.40 | -7.90 |
+| validation | 1034 | +0.0725 | 0.882 | +1.30 | +2.61 | -4.63 |
 
 | sleeve | weight | risk share | cost ID | holdout already run (reported only) |
 |---|---:|---:|---|---|
-| OPS-1 R1 | 0.857 | 0.500 | desk-v1 | not run |
-| EOM-1 ZF | 0.143 | 0.500 | desk-v1 (desk view of a tick-v1 study) | read, t +1.22 (refinement, reported never deciding) |
+| EOM-1 ZF | 0.300 | 0.500 | desk-v1 (desk view of a tick-v1 study) | read, t +1.22 (refinement, reported never deciding) |
+| OPS-1 H1 | 0.700 | 0.500 | desk-v1 | passed, t +1.23 (validated (thin; gate t >= 1.0; ex-best-5 about 0)) |
 
-Ledoit-Wolf shrinkage 1.000 on 3060 sessions covered by every sleeve; 20% risk cap infeasible with 2 sleeves (needs at least 5); equal risk kept. Weights sum to one (P&L per USD 3k DV01 unit of total allocation); scaling to a target daily sd leaves Sharpe unchanged.
+Ledoit-Wolf shrinkage 1.000 on 3067 sessions covered by every sleeve; 20% risk cap infeasible with 2 sleeves (needs at least 5); equal risk kept. Weights sum to one (P&L per USD 3k DV01 unit of total allocation); scaling to a target daily sd leaves Sharpe unchanged.
 
-Netting: daily level only: minute positions are not in the committed outputs, so no netting is applied and each sleeve pays its own cost (conservative where sleeves overlap). Sessions on which two admitted sleeves trading a common root are both active: OPS-1 R1 | EOM-1 ZF 158.
+Netting: daily level only: minute positions are not in the committed outputs, so no netting is applied and each sleeve pays its own cost (conservative where sleeves overlap). Sessions on which two admitted sleeves trading a common root are both active: EOM-1 ZF | OPS-1 H1 253.
 
 Leave one out:
 
 | left out | dev Sharpe | dev mean | val Sharpe | val mean | val worst day |
 |---|---:|---:|---:|---:|---:|
-| OPS-1 R1 | +1.39 | +0.1499 | +1.15 | +0.1417 | -19.71 |
-| EOM-1 ZF | +2.07 | +0.0328 | +1.41 | +0.0339 | -2.63 |
+| EOM-1 ZF | +1.14 | +0.0455 | +0.81 | +0.0505 | -6.61 |
+| OPS-1 H1 | +1.39 | +0.1499 | +1.15 | +0.1417 | -19.71 |
 
 Correlation of admitted sleeves (all shared sessions):
 
-| | OPS-1 R1 | EOM-1 ZF |
+| | EOM-1 ZF | OPS-1 H1 |
 |---|---:|---:|
-| OPS-1 R1 | +1.000 | +0.047 |
-| EOM-1 ZF | +0.047 | +1.000 |
+| EOM-1 ZF | +1.000 | +0.006 |
+| OPS-1 H1 | +0.006 | +1.000 |
 
 ### Desk-v1 sleeves only (information)
 
@@ -52,14 +52,14 @@ Arithmetic only, from the book's mean net bp per session per unit: one unit is U
 
 | book | window | mean bp/session/unit | USD/session/unit | units for USD 5k | DV01 (USD) | daily sd at that size (USD) |
 |---|---|---:|---:|---:|---:|---:|
-| book v1 | development | +0.0490 | 147 | 34.0 | 101,984 | 34,076 |
-| book v1 | validation | +0.0468 | 140 | 35.6 | 106,900 | 45,641 |
+| book v1 | development | +0.0762 | 229 | 21.9 | 65,577 | 44,751 |
+| book v1 | validation | +0.0725 | 217 | 23.0 | 68,979 | 60,856 |
 
 ## Admission sensitivity (information only)
 
 - Without the holdout check (the first ledger): OPS-1 R1, EOM-1 ZF, AUC-1b, LIQ-1 H1.
-- With AUC-1 treated as unspent (its own H1 was never run on its holdout; AUC-1b, its round-2 design on the same auctions, was, and failed): OPS-1 R1, EOM-1 ZF, AUC-1.
-  That book: development Sharpe +2.34, mean +0.0506 bp, worst day -3.17; validation Sharpe +1.82, mean +0.0483 bp, worst day -3.48.
+- With AUC-1 treated as unspent (its own H1 was never run on its holdout; AUC-1b, its round-2 design on the same auctions, was, and failed): EOM-1 ZF, OPS-1 H1, AUC-1.
+  That book: development Sharpe +1.90, mean +0.0711 bp, worst day -5.59; validation Sharpe +1.43, mean +0.0677 bp, worst day -6.16.
 
 ## Every sleeve
 
@@ -67,28 +67,28 @@ Dev and val: sessions / active sessions, mean net bp per session, sqrt(252) Shar
 
 | # | sleeve | variant | cost | dev sess/act | dev mean | dev SR | dev t | dev ex5 | val sess/act | val mean | val SR | val t | val ex5 | year | corr | holdout | result | failing checks |
 |---:|---|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|---|---|
-| 1 | OPS-1 R1 | `OPS-1/R1/base` | desk-v1 | 2156/565 | +0.0328 | +2.07 | +5.88 | +0.0274 | 1034/255 | +0.0339 | +1.41 | +2.82 | +0.0195 | 0.23 | — | — | **admitted** | — |
-| 2 | EOM-1 ZF | `EOM-1/merged/ZF-3d` | desk-v1 | 2199/421 | +0.1499 | +1.39 | +4.20 | +0.1104 | 904/168 | +0.1417 | +1.15 | +2.20 | +0.0373 | 0.17 | +0.05 | read +1.22 | **admitted** | — |
-| 3 | OFI-1b | `OFI-1/OFI1b/v01` | desk-v1 | 2142/841 | +0.0556 | +1.40 | +4.01 | +0.0436 | 1001/353 | +0.0128 | +0.28 | +0.54 | -0.0119 | 0.31 | -0.01 | watch +0.84 | not admitted | val mean ex best 5 > 0 |
+| 1 | OPS-1 R1 | `OPS-1/R1/base` | desk-v1 | 2156/565 | +0.0328 | +2.07 | +5.88 | +0.0274 | 1034/255 | +0.0339 | +1.41 | +2.82 | +0.0195 | 0.23 | — | failed -0.48 | not admitted | holdout spent and failed |
+| 2 | EOM-1 ZF | `EOM-1/merged/ZF-3d` | desk-v1 | 2199/421 | +0.1499 | +1.39 | +4.20 | +0.1104 | 904/168 | +0.1417 | +1.15 | +2.20 | +0.0373 | 0.17 | — | read +1.22 | **admitted** | — |
+| 3 | OFI-1b | `OFI-1/OFI1b/v01` | desk-v1 | 2142/841 | +0.0556 | +1.40 | +4.01 | +0.0436 | 1001/353 | +0.0128 | +0.28 | +0.54 | -0.0119 | 0.31 | -0.02 | watch +0.84 | not admitted | val mean ex best 5 > 0 |
 | 4 | EOM-1 | `EOM-1/H1/base (ZN)` | desk-v1 | 2212/421 | +0.1363 | +1.25 | +3.79 | +0.1002 | 900/168 | +0.1222 | +0.99 | +1.90 | +0.0208 | 0.17 | +0.97 | watch +0.88 | not admitted | corr with admitted < 0.3 |
-| 5 | EMR-1 H1 | `EMR-1/H1/base` | desk-v1 | 2174/212 | +0.0799 | +1.18 | +3.54 | +0.0532 | 1088/106 | +0.0743 | +0.77 | +1.60 | +0.0039 | 0.22 | +0.01 | — | not admitted | pre-registered rule |
-| 6 | OPS-1 H1 | `OPS-1/H1/base` | desk-v1 | 2163/846 | +0.0455 | +1.14 | +3.52 | +0.0332 | 1034/525 | +0.0505 | +0.81 | +1.60 | +0.0150 | 0.30 | +0.45 | — | not admitted | corr with admitted < 0.3 |
+| 5 | EMR-1 H1 | `EMR-1/H1/base` | desk-v1 | 2174/212 | +0.0799 | +1.18 | +3.54 | +0.0532 | 1088/106 | +0.0743 | +0.77 | +1.60 | +0.0039 | 0.22 | -0.01 | — | not admitted | pre-registered rule |
+| 6 | OPS-1 H1 | `OPS-1/H1/base` | desk-v1 | 2163/846 | +0.0455 | +1.14 | +3.52 | +0.0332 | 1034/525 | +0.0505 | +0.81 | +1.60 | +0.0150 | 0.30 | +0.01 | passed +1.23 | **admitted** | — |
 | 7 | SEAS-2c | `SEAS-2/c/UB-1800-0000` | desk-v1 | 1926/1237 | +0.0878 | +1.33 | +3.50 | +0.0648 | 991/981 | +0.1185 | +0.90 | +1.70 | +0.0503 | 0.48 | +0.02 | failed -1.08 | not admitted | holdout spent and failed; pre-registered rule; no year > 40% of net |
-| 8 | AUC-1b | `AUC-1/b/gemini-UB` | desk-v1 | 2211/290 | +0.0639 | +1.17 | +3.41 | +0.0449 | 1443/248 | +0.0860 | +1.23 | +3.10 | +0.0556 | 0.17 | +0.01 | failed -1.25 | not admitted | holdout spent and failed |
+| 8 | AUC-1b | `AUC-1/b/gemini-UB` | desk-v1 | 2211/290 | +0.0639 | +1.17 | +3.41 | +0.0449 | 1443/248 | +0.0860 | +1.23 | +3.10 | +0.0556 | 0.17 | +0.03 | failed -1.25 | not admitted | holdout spent and failed |
 | 9 | SEAS-1b | `SEAS-1/b/UB-zsize` | desk-v1 | 2101/2082 | +0.0687 | +1.21 | +3.37 | +0.0533 | 1001/994 | +0.0484 | +0.57 | +1.15 | -0.0119 | 0.39 | +0.03 | failed -1.76 | not admitted | holdout spent and failed; val mean ex best 5 > 0 |
 | 10 | SEAS-1c | `SEAS-1/SEAS-1c_TN_1455` | desk-v1 | 2211/185 | +0.0077 | +1.09 | +3.29 | +0.0054 | 1034/271 | +0.0430 | +2.47 | +3.63 | +0.0317 | 0.29 | +0.09 | read +1.38 | not admitted | pre-registered rule |
 | 11 | REF-1 H1 | `REF-1/H1/base` | desk-v1 | 2175/68 | +0.0341 | +0.83 | +2.47 | +0.0147 | 1034/32 | -0.0065 | -0.29 | -0.59 | -0.0192 | 0.39 | +0.25 | — | not admitted | val mean > 0; val mean ex best 5 > 0 |
-| 12 | AUC-1 | `AUC-1/H1/base` | desk-v1 | 2208/386 | +0.0599 | +0.78 | +2.40 | +0.0361 | 1440/317 | +0.0456 | +0.51 | +1.29 | +0.0128 | 0.20 | +0.00 | failed -1.25 | not admitted | holdout spent and failed |
-| 13 | LIQ-1 H1 | `LIQ-1/H1/vix-ratio` | desk-v1 | 1953/387 | +0.0426 | +0.85 | +2.33 | +0.0262 | 1034/173 | +0.0319 | +0.65 | +1.43 | +0.0045 | 0.37 | +0.00 | failed -0.22 | not admitted | holdout spent and failed |
-| 14 | GK-112C | `GK-112/C/gemini-basket` | desk-v1 | 2435/128 | +0.0766 | +0.72 | +2.23 | +0.0375 | 1034/63 | +0.0461 | +0.24 | +0.48 | -0.0727 | 0.51 | +0.00 | — | not admitted | pre-registered rule; val mean ex best 5 > 0; no year > 40% of net |
-| 15 | ONI-1 H1 | `ONI-1/H1/base` | desk-v1 | 1953/387 | +0.0325 | +0.78 | +2.18 | +0.0230 | 1034/173 | +0.0350 | +0.84 | +1.78 | +0.0127 | 0.28 | -0.00 | failed -0.22 | not admitted | holdout spent and failed |
+| 12 | AUC-1 | `AUC-1/H1/base` | desk-v1 | 2208/386 | +0.0599 | +0.78 | +2.40 | +0.0361 | 1440/317 | +0.0456 | +0.51 | +1.29 | +0.0128 | 0.20 | +0.02 | failed -1.25 | not admitted | holdout spent and failed |
+| 13 | LIQ-1 H1 | `LIQ-1/H1/vix-ratio` | desk-v1 | 1953/387 | +0.0426 | +0.85 | +2.33 | +0.0262 | 1034/173 | +0.0319 | +0.65 | +1.43 | +0.0045 | 0.37 | -0.04 | failed -0.22 | not admitted | holdout spent and failed |
+| 14 | GK-112C | `GK-112/C/gemini-basket` | desk-v1 | 2435/128 | +0.0766 | +0.72 | +2.23 | +0.0375 | 1034/63 | +0.0461 | +0.24 | +0.48 | -0.0727 | 0.51 | +0.02 | — | not admitted | pre-registered rule; val mean ex best 5 > 0; no year > 40% of net |
+| 15 | ONI-1 H1 | `ONI-1/H1/base` | desk-v1 | 1953/387 | +0.0325 | +0.78 | +2.18 | +0.0230 | 1034/173 | +0.0350 | +0.84 | +1.78 | +0.0127 | 0.28 | -0.04 | failed -0.22 | not admitted | holdout spent and failed |
 | 16 | EQS-1 H1 | `EQS-1/H1/base` | tick-v1 | 2152/1513 | +0.0224 | +0.70 | +2.07 | +0.0044 | 970/410 | +0.0373 | +0.81 | +1.61 | -0.0008 | 0.30 | +0.18 | — | not admitted | val mean ex best 5 > 0 |
 | 17 | COI-1 H1 | `COI-1/H1/base` | desk-v1 | 2196/2196 | +0.1231 | +0.68 | +2.03 | +0.0338 | 1034/1034 | -0.2833 | -0.97 | -1.98 | -0.4371 | — | +0.24 | — | not admitted | val mean > 0; val mean ex best 5 > 0; no year > 40% of net |
 | 18 | FOMC-1 H1-ZT | `FOMC-1/H1/zt-trend-merged` | desk-v1 | 2169/140 | +0.0654 | +0.66 | +1.94 | +0.0137 | 1034/40 | +0.0275 | +0.56 | +1.14 | -0.0160 | 0.62 | +0.01 | read +1.13 | not admitted | val mean ex best 5 > 0; no year > 40% of net |
 | 19 | AUC-2 H1 | `AUC-2/H1/base` | desk-v1 | 2191/584 | +0.0456 | +0.64 | +1.90 | +0.0136 | 1034/415 | +0.0004 | +0.00 | +0.01 | -0.0698 | 0.41 | -0.00 | — | not admitted | val mean ex best 5 > 0; no year > 40% of net |
 | 20 | ANN-1 H1 | `ANN-1/H1/base` | desk-v1 | 2207/477 | +0.0530 | +0.44 | +1.34 | +0.0200 | 1292/291 | +0.0202 | +0.12 | +0.27 | -0.0660 | 0.46 | -0.00 | — | not admitted | val mean ex best 5 > 0; no year > 40% of net |
 | 21 | FOMC-1 H1 | `FOMC-1/H1/base` | desk-v1 | 2212/276 | +0.0544 | +0.45 | +1.33 | +0.0037 | 1034/124 | +0.0580 | +0.54 | +1.09 | -0.0222 | 0.65 | +0.05 | passed +1.22 | not admitted | val mean ex best 5 > 0; no year > 40% of net |
-| 22 | ROLL-2 H1 | `ROLL-2/H1/base` | spread-v1 | 2162/325 | +0.0047 | +0.44 | +1.28 | -0.0002 | 1034/152 | +0.0034 | +0.50 | +1.02 | -0.0022 | 0.49 | +0.03 | — | not admitted | dev mean ex best 5 > 0; val mean ex best 5 > 0; no year > 40% of net |
+| 22 | ROLL-2 H1 | `ROLL-2/H1/base` | spread-v1 | 2162/325 | +0.0047 | +0.44 | +1.28 | -0.0002 | 1034/152 | +0.0034 | +0.50 | +1.02 | -0.0022 | 0.49 | -0.00 | — | not admitted | dev mean ex best 5 > 0; val mean ex best 5 > 0; no year > 40% of net |
 | 23 | SUP-1 H1 | `SUP-1/H1/base` | desk-v1 | 2196/2196 | +0.0454 | +0.42 | +1.25 | +0.0014 | 1034/1034 | +0.1171 | +0.83 | +1.70 | +0.0135 | 0.32 | +0.32 | — | not admitted | corr with admitted < 0.3 |
 | 24 | FOMC-1 H2 | `FOMC-1/H2/base` | desk-v1 | 1624/26 | +0.0140 | +0.44 | +1.13 | -0.0033 | 1034/31 | -0.0064 | -0.14 | -0.28 | -0.0335 | 0.60 | -0.00 | — | not admitted | val mean > 0; dev mean ex best 5 > 0; val mean ex best 5 > 0; no year > 40% of net |
 | 25 | VVR-1 H1 | `VVR-1/H1/base` | desk-v1 | 1916/1895 | +0.0462 | +0.36 | +1.00 | -0.0211 | 1034/1014 | +0.0579 | +0.36 | +0.74 | -0.0742 | 0.45 | +0.09 | — | not admitted | dev NW t >= 1; dev mean ex best 5 > 0; val mean ex best 5 > 0; no year > 40% of net |
@@ -99,25 +99,25 @@ Dev and val: sessions / active sessions, mean net bp per session, sqrt(252) Shar
 | 30 | FLY-1 H1 | `FLY-1/H1/base` | desk-v1 | 1184/1184 | +0.0182 | +0.21 | +0.49 | -0.0187 | 1034/1034 | -0.0292 | -0.32 | -0.67 | -0.0793 | — | +0.06 | — | not admitted | val mean > 0; dev NW t >= 1; dev mean ex best 5 > 0; val mean ex best 5 > 0; no year > 40% of net |
 | 31 | SEAS-1 H1 | `SEAS-1/H1_ZN_sign` | desk-v1 | 2211/2102 | +0.0088 | +0.15 | +0.43 | -0.0101 | 1034/980 | +0.0141 | +0.21 | +0.43 | -0.0162 | 1.45 | +0.03 | failed -1.76 | not admitted | holdout spent and failed; dev NW t >= 1; dev mean ex best 5 > 0; val mean ex best 5 > 0; no year > 40% of net |
 | 32 | SEP-1 H1 | `SEP-1/H1/base` | tick-v1 | 1789/1761 | +0.0183 | +0.12 | +0.33 | -0.0611 | 1022/1008 | -0.1479 | -0.43 | -0.86 | -0.2790 | — | +0.00 | — | not admitted | val mean > 0; dev NW t >= 1; dev mean ex best 5 > 0; val mean ex best 5 > 0; no year > 40% of net |
-| 33 | MMOM-1 H1 | `MMOM-1/H1/base` | desk-v1 | 1949/1949 | +0.0026 | +0.02 | +0.05 | -0.0607 | 1034/1023 | -0.1587 | -0.84 | -1.72 | -0.2554 | — | +0.02 | — | not admitted | val mean > 0; dev NW t >= 1; dev mean ex best 5 > 0; val mean ex best 5 > 0; no year > 40% of net |
-| 34 | INV-1 H1 | `INV-1/H1/base` | desk-v1 | 1948/1118 | +0.0020 | +0.02 | +0.05 | -0.0368 | 1034/590 | -0.0760 | -0.51 | -1.04 | -0.1656 | — | +0.02 | — | not admitted | val mean > 0; dev NW t >= 1; dev mean ex best 5 > 0; val mean ex best 5 > 0; no year > 40% of net |
+| 33 | MMOM-1 H1 | `MMOM-1/H1/base` | desk-v1 | 1949/1949 | +0.0026 | +0.02 | +0.05 | -0.0607 | 1034/1023 | -0.1587 | -0.84 | -1.72 | -0.2554 | — | +0.00 | — | not admitted | val mean > 0; dev NW t >= 1; dev mean ex best 5 > 0; val mean ex best 5 > 0; no year > 40% of net |
+| 34 | INV-1 H1 | `INV-1/H1/base` | desk-v1 | 1948/1118 | +0.0020 | +0.02 | +0.05 | -0.0368 | 1034/590 | -0.0760 | -0.51 | -1.04 | -0.1656 | — | +0.01 | — | not admitted | val mean > 0; dev NW t >= 1; dev mean ex best 5 > 0; val mean ex best 5 > 0; no year > 40% of net |
 | 35 | POL-1 H1 | `POL-1/H1/base` | desk-v1 | 2196/2196 | -0.0003 | -0.00 | -0.01 | -0.0620 | 1034/1034 | -0.0537 | -0.48 | -0.98 | -0.0925 | — | +0.15 | — | not admitted | dev mean > 0; val mean > 0; dev NW t >= 1; dev mean ex best 5 > 0; val mean ex best 5 > 0; no year > 40% of net |
 | 36 | CARRY-1 H1 | `CARRY-1/H1/base` | desk-v1 | 2209/2209 | -0.0041 | -0.02 | -0.06 | -0.0547 | 1034/1034 | -0.1464 | -0.74 | -1.58 | -0.2286 | — | +0.02 | — | not admitted | dev mean > 0; val mean > 0; dev NW t >= 1; dev mean ex best 5 > 0; val mean ex best 5 > 0; no year > 40% of net |
-| 37 | OPX-1 H1 | `OPX-1/H1/base` | desk-v1 | 2050/77 | -0.0016 | -0.05 | -0.14 | -0.0165 | 1034/80 | -0.0029 | -0.05 | -0.10 | -0.0430 | — | +0.01 | — | not admitted | dev mean > 0; val mean > 0; dev NW t >= 1; dev mean ex best 5 > 0; val mean ex best 5 > 0; no year > 40% of net |
+| 37 | OPX-1 H1 | `OPX-1/H1/base` | desk-v1 | 2050/77 | -0.0016 | -0.05 | -0.14 | -0.0165 | 1034/80 | -0.0029 | -0.05 | -0.10 | -0.0430 | — | +0.02 | — | not admitted | dev mean > 0; val mean > 0; dev NW t >= 1; dev mean ex best 5 > 0; val mean ex best 5 > 0; no year > 40% of net |
 | 38 | STIR-1 H3 | `STIR-1/H3/base` | tick-v1 | 1158/154 | -0.0038 | -0.12 | -0.27 | -0.0211 | 517/70 | -0.0105 | -1.55 | -2.27 | -0.0119 | — | +0.00 | — | not admitted | dev mean > 0; val mean > 0; dev NW t >= 1; dev mean ex best 5 > 0; val mean ex best 5 > 0; no year > 40% of net |
-| 39 | INTL-1 H1 | `INTL-1/H1/base` | desk-v1 | 2204/2204 | -0.0213 | -0.11 | -0.35 | -0.0758 | 1034/1034 | +0.1480 | +0.64 | +1.35 | +0.0279 | 0.91 | -0.01 | — | not admitted | dev mean > 0; dev NW t >= 1; dev mean ex best 5 > 0; no year > 40% of net |
+| 39 | INTL-1 H1 | `INTL-1/H1/base` | desk-v1 | 2204/2204 | -0.0213 | -0.11 | -0.35 | -0.0758 | 1034/1034 | +0.1480 | +0.64 | +1.35 | +0.0279 | 0.91 | +0.01 | — | not admitted | dev mean > 0; dev NW t >= 1; dev mean ex best 5 > 0; no year > 40% of net |
 | 40 | HLW-1 H1 | `HLW-1/H1/base` | desk-v1 | 2077/2077 | -0.0273 | -0.16 | -0.45 | -0.0903 | 1034/1034 | +0.0093 | +0.05 | +0.11 | -0.0978 | — | +0.00 | — | not admitted | dev mean > 0; dev NW t >= 1; dev mean ex best 5 > 0; val mean ex best 5 > 0; no year > 40% of net |
 | 41 | SPK-1 H2 | `SPK-1/H2/base` | desk-v1 | 2212/161 | -0.0081 | -0.17 | -0.55 | -0.0249 | 1034/55 | -0.0010 | -0.02 | -0.04 | -0.0365 | — | +0.00 | — | not admitted | dev mean > 0; val mean > 0; dev NW t >= 1; dev mean ex best 5 > 0; val mean ex best 5 > 0; no year > 40% of net |
-| 42 | TAIL-1 H1 | `TAIL-1/H1/base` | desk-v1 | 1936/1915 | -0.0470 | -0.24 | -0.67 | -0.1252 | 1034/948 | -0.2304 | -1.00 | -2.06 | -0.2847 | — | +0.02 | — | not admitted | dev mean > 0; val mean > 0; dev NW t >= 1; dev mean ex best 5 > 0; val mean ex best 5 > 0; no year > 40% of net |
+| 42 | TAIL-1 H1 | `TAIL-1/H1/base` | desk-v1 | 1936/1915 | -0.0470 | -0.24 | -0.67 | -0.1252 | 1034/948 | -0.2304 | -1.00 | -2.06 | -0.2847 | — | +0.00 | — | not admitted | dev mean > 0; val mean > 0; dev NW t >= 1; dev mean ex best 5 > 0; val mean ex best 5 > 0; no year > 40% of net |
 | 43 | ZQ-1 H1 | `ZQ-1/H1/base` | tick-v1 | 2196/2196 | -0.0331 | -0.25 | -0.75 | -0.0682 | 1034/1034 | +0.0597 | +0.07 | +0.15 | -0.5489 | — | +0.06 | — | not admitted | dev mean > 0; dev NW t >= 1; dev mean ex best 5 > 0; val mean ex best 5 > 0; no year > 40% of net |
-| 44 | SEAS-3 H1 | `SEAS-3/H1/base` | desk-v1 | 2152/985 | -0.0433 | -0.27 | -0.79 | -0.1098 | 1034/464 | -0.1681 | -0.59 | -1.19 | -0.3284 | — | +0.01 | — | not admitted | dev mean > 0; val mean > 0; dev NW t >= 1; dev mean ex best 5 > 0; val mean ex best 5 > 0; no year > 40% of net |
-| 45 | RREV-1 H2 | `RREV-1/H2/base` | spread-v1 | 2162/325 | -0.0031 | -0.29 | -0.84 | -0.0077 | 1034/152 | -0.0087 | -1.28 | -2.64 | -0.0102 | — | +0.02 | — | not admitted | dev mean > 0; val mean > 0; dev NW t >= 1; dev mean ex best 5 > 0; val mean ex best 5 > 0; no year > 40% of net |
-| 46 | STIR-1 H2 | `STIR-1/H2/base` | tick-v1 | 1148/148 | -0.0047 | -0.42 | -0.90 | -0.0103 | 517/59 | -0.0127 | -1.66 | -2.44 | -0.0129 | — | +0.00 | — | not admitted | dev mean > 0; val mean > 0; dev NW t >= 1; dev mean ex best 5 > 0; val mean ex best 5 > 0; no year > 40% of net |
-| 47 | PFD-1 H1 | `PFD-1/H1/base` | desk-v1 | 1942/1317 | -0.0565 | -0.32 | -0.90 | -0.1243 | 1034/673 | +0.0326 | +0.12 | +0.24 | -0.1829 | — | -0.01 | — | not admitted | dev mean > 0; dev NW t >= 1; dev mean ex best 5 > 0; val mean ex best 5 > 0; no year > 40% of net |
-| 48 | STIR-1 H1 | `STIR-1/H1/base` | tick-v1 | 1164/1164 | -0.0169 | -0.47 | -1.00 | -0.0371 | 517/517 | -0.0187 | -1.39 | -2.03 | -0.0270 | — | -0.01 | — | not admitted | dev mean > 0; val mean > 0; dev NW t >= 1; dev mean ex best 5 > 0; val mean ex best 5 > 0; no year > 40% of net |
-| 49 | CYCLE-1 H1 | `CYCLE-1/H1/base` | desk-v1 | 2196/2196 | -0.1167 | -0.47 | -1.41 | -0.2057 | 1034/1034 | +0.1546 | +0.53 | +1.07 | -0.0549 | — | +0.00 | — | not admitted | dev mean > 0; dev NW t >= 1; dev mean ex best 5 > 0; val mean ex best 5 > 0; no year > 40% of net |
+| 44 | SEAS-3 H1 | `SEAS-3/H1/base` | desk-v1 | 2152/985 | -0.0433 | -0.27 | -0.79 | -0.1098 | 1034/464 | -0.1681 | -0.59 | -1.19 | -0.3284 | — | +0.00 | — | not admitted | dev mean > 0; val mean > 0; dev NW t >= 1; dev mean ex best 5 > 0; val mean ex best 5 > 0; no year > 40% of net |
+| 45 | RREV-1 H2 | `RREV-1/H2/base` | spread-v1 | 2162/325 | -0.0031 | -0.29 | -0.84 | -0.0077 | 1034/152 | -0.0087 | -1.28 | -2.64 | -0.0102 | — | +0.00 | — | not admitted | dev mean > 0; val mean > 0; dev NW t >= 1; dev mean ex best 5 > 0; val mean ex best 5 > 0; no year > 40% of net |
+| 46 | STIR-1 H2 | `STIR-1/H2/base` | tick-v1 | 1148/148 | -0.0047 | -0.42 | -0.90 | -0.0103 | 517/59 | -0.0127 | -1.66 | -2.44 | -0.0129 | — | +0.01 | — | not admitted | dev mean > 0; val mean > 0; dev NW t >= 1; dev mean ex best 5 > 0; val mean ex best 5 > 0; no year > 40% of net |
+| 47 | PFD-1 H1 | `PFD-1/H1/base` | desk-v1 | 1942/1317 | -0.0565 | -0.32 | -0.90 | -0.1243 | 1034/673 | +0.0326 | +0.12 | +0.24 | -0.1829 | — | -0.00 | — | not admitted | dev mean > 0; dev NW t >= 1; dev mean ex best 5 > 0; val mean ex best 5 > 0; no year > 40% of net |
+| 48 | STIR-1 H1 | `STIR-1/H1/base` | tick-v1 | 1164/1164 | -0.0169 | -0.47 | -1.00 | -0.0371 | 517/517 | -0.0187 | -1.39 | -2.03 | -0.0270 | — | +0.02 | — | not admitted | dev mean > 0; val mean > 0; dev NW t >= 1; dev mean ex best 5 > 0; val mean ex best 5 > 0; no year > 40% of net |
+| 49 | CYCLE-1 H1 | `CYCLE-1/H1/base` | desk-v1 | 2196/2196 | -0.1167 | -0.47 | -1.41 | -0.2057 | 1034/1034 | +0.1546 | +0.53 | +1.07 | -0.0549 | — | +0.01 | — | not admitted | dev mean > 0; dev NW t >= 1; dev mean ex best 5 > 0; val mean ex best 5 > 0; no year > 40% of net |
 | 50 | TSM-1 H1 | `TSM-1/H1/base` | desk-v1 | 2189/2181 | -0.0851 | -0.53 | -1.65 | -0.1161 | 1034/1018 | +0.1341 | +0.43 | +0.84 | -0.0458 | — | +0.07 | — | not admitted | dev mean > 0; dev NW t >= 1; dev mean ex best 5 > 0; val mean ex best 5 > 0; no year > 40% of net |
-| 51 | ATT-1 H2 | `ATT-1/H2/base` | desk-v1 | 1990/195 | -0.0491 | -0.67 | -1.90 | -0.0777 | 1292/142 | -0.0194 | -0.16 | -0.36 | -0.0792 | — | +0.01 | — | not admitted | dev mean > 0; val mean > 0; dev NW t >= 1; dev mean ex best 5 > 0; val mean ex best 5 > 0; no year > 40% of net |
+| 51 | ATT-1 H2 | `ATT-1/H2/base` | desk-v1 | 1990/195 | -0.0491 | -0.67 | -1.90 | -0.0777 | 1292/142 | -0.0194 | -0.16 | -0.36 | -0.0792 | — | +0.00 | — | not admitted | dev mean > 0; val mean > 0; dev NW t >= 1; dev mean ex best 5 > 0; val mean ex best 5 > 0; no year > 40% of net |
 
 ## Mechanism, selection and source of each sleeve
 
@@ -202,6 +202,8 @@ Dev and val: sessions / active sessions, mean net bp per session, sqrt(252) Shar
 | SEAS-2c | failed | -1.08 | rejected | HOLDOUTS.md #6; SEAS-2/FINAL.md |  |
 | ONI-1 H1 | failed | -0.22 | rejected | HOLDOUTS.md #7; ONI-1/HOLDOUT.md | net -0.033 bp per trade, 172 trades, 2023-01..2026-11 |
 | LIQ-1 H1 | failed | -0.22 | rejected (same trades as ONI-1) | HOLDOUTS.md #7; LIQ-1/decision.json | LIQ-1 H1 trades ONI-1's overnight trades filtered by the VIX ratio (daily correlation 0.95 here); ONI-1's holdout run, which contains them, failed |
+| OPS-1 H1 | passed | +1.23 | validated (thin; gate t >= 1.0; ex-best-5 about 0) | OPS-1/holdout/REPORT.md; OPS-1/HOLDOUT.md | buyback holdout: net +0.139 bp per pair, 127 pairs on 137 days; without the five best days -0.003; 2025 negative |
+| OPS-1 R1 | failed | -0.48 | rejected | OPS-1/holdout/REPORT.md; OPS-1/HOLDOUT.md | buyback holdout 2024-05..2026-11: net -0.058 bp per pair, 30 UB pairs |
 | FOMC-1 H1-ZT | read | +1.13 | refinement, reported never deciding | FOMC-1/FINAL.md | 13 of 31 meetings traded; per scheduled meeting t 1.29 |
 | SEAS-1 H1 | failed | -1.76 | rejected (family holdout) | HOLDOUTS.md #4; SEAS-1/FINAL.md | the [seas1] holdout was used by SEAS-1b, SEAS-1's follow-up design, and failed; H1 was rejected before the holdout and never run on it |
 | SEAS-1c | read | +1.38 | not a candidate | HOLDOUTS.md #4a | exploratory re-read of the SEAS-1 holdout window, not an independent holdout |
