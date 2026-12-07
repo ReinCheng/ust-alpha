@@ -1,0 +1,69 @@
+# One-figure explainer (drawn by scripts/build_causal_maps.py; schema in src/ustalpha/causal_map.py).
+# Every number comes from the files in `sources`.
+id = "ATT-1"
+verdict = "rejected"
+title = "Attention and the days after a release"
+title_zh = "关注度与数据发布后的几天"
+subtitle = "Do busy pre-release mornings predict a multi-day reversal?"
+subtitle_zh = "发布前早盘越忙，之后几天越会反转吗？"
+sources = ["research/signals/ATT-1/README.md", "research/signals/ATT-1/FINAL.md", "research/signals/ATT-1/review_r1.md", "website/signals/att-1.md"]
+
+[[stage]]
+title = "Many investors watch a release"
+title_zh = "很多投资者盯着一项数据"
+evidence = "Kroner: attention from news over the five days before"
+evidence_zh = "Kroner：用发布前五天的新闻衡量关注度"
+
+[[link]]
+verb = "first reaction overshoots"
+verb_zh = "第一反应过度"
+basis = "literature"
+
+[[stage]]
+title = "Part of the move comes back"
+title_zh = "部分波动随后回吐"
+evidence = "Reversal within about eight trading days"
+evidence_zh = "约八个交易日内回吐"
+
+[[link]]
+verb = "proxied by volume"
+verb_zh = "用早盘成交量代替"
+basis = "assumption"
+broken = true
+
+[[stage]]
+title = "Rule: fade large moves after busy mornings"
+title_zh = "规则：忙碌早晨后反向交易大幅波动"
+evidence = "ZN, 15:00 T+1 to 15:00 T+5"
+evidence_zh = "ZN，第二天 15:00 到第五天 15:00"
+
+[[link]]
+verb = "loses in validation"
+verb_zh = "验证期亏损"
+basis = "data"
+broken = true
+
+[[stage]]
+title = "No reversal; moves kept going"
+title_zh = "没有反转，走势继续"
+evidence = "Development t 0.21; validation −2.72 bp a trade"
+evidence_zh = "开发期 t 值 0.21；验证期每笔 −2.72 个基点"
+
+[stage.chart]
+labels = ["Dev", "Val"]
+labels_zh = ["开发", "验证"]
+values = [0.28, -2.72]
+decimals = 2
+unit = "net bp of yield a trade"
+unit_zh = "扣成本后，每笔收益率基点"
+
+[[link]]
+verb = "too weak to rescue"
+verb_zh = "太弱，无法挽救"
+basis = "data"
+
+[[stage]]
+title = "Result: rejected"
+title_zh = "结果：否决"
+evidence = "Morning volume barely predicts the reaction size"
+evidence_zh = "早盘成交量几乎预测不了反应大小"

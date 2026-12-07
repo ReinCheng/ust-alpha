@@ -119,3 +119,20 @@ return); review; one improvement round (at most ten variants declared before sco
 run by Claude; FINAL, trials, registry, paper and page.
 
 ## Amendments
+
+### Amendment 1 (2026-12-06, at close; corrections and roster, no rule change)
+From the Fable review (`research/audit/fable_review_2026-12-05/XMOM-1.md`, PASS):
+1. **Power comparator (error 1).** Section 4 calls the detectable Sharpe of about 0.55 "near twice
+   the paper's pooled bond Sharpe in the long regime (0.29)". The 0.29 is the Sharpe of holding the
+   bond in the months when the rule is long; it contains the bond premium. The rule's implied
+   bond-leg Sharpe from the paper's Table 1 Panel B is about 0.15, so the gap is nearer four times
+   than two, and the null says even less about the paper than this registration stated.
+2. **ES return as registered is not measurable in this extract (error 2).** The extract holds one ES
+   contract a session, so both studies drop the move between the old contract's last close and the
+   new one's first open at each of 52 ES contract changes. Claude's bridged diagnostic flips 7 of 141
+   equity signs; H1 stays below the gate (t 0.68 to 0.90) and H1c fails validation under either link.
+3. **Roster.** The Grok and Antigravity studies owed under the fast track were cancelled; XMOM-1
+   closes on Claude's full study and Codex's partial-coverage study (Codex voids months with a
+   missing mark; its H1 validation figure covers 14 months, 13 of them flat).
+4. **By-product.** The review's section 4.3 finding (ZF against the ES month in the first session
+   after a month end) is not part of XMOM-1; it was registered separately as EMR-1 on 2026-12-06.

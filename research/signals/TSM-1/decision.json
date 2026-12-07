@@ -1,11 +1,56 @@
-{"id": "TSM-1", "stage": "in review", "verdict": "rejected", "use": "none",
+{
+ "id": "TSM-1",
+ "stage": "closed",
+ "verdict": "rejected",
+ "use": "none",
  "candidate_id": "TSM-1/H1/base",
- "gate": "development: mean weekly net <= 0 or NW t < 1.5 (both Claude and Codex reject; Grok and Antigravity pending, fast track)",
- "cost_id": "desk-v1", "decision_size_dv01_usd": 3000,
+ "gate": "development: mean weekly net <= 0 or NW t < 1.5 (fires in both studies; Fable review 2026-12-05: PASS; Grok and Antigravity studies cancelled)",
+ "cost_id": "desk-v1",
+ "decision_size_dv01_usd": 3000,
  "metrics": [
-  {"sample": "development", "metric": "net_bp_per_week", "value": -0.412, "unit": "bp", "n_obs": 443, "study": "claude", "nw_t": -1.60},
-  {"sample": "development", "metric": "net_bp_per_week", "value": -0.231, "unit": "bp", "n_obs": 378, "study": "codex", "nw_t": -1.32},
-  {"sample": "validation", "metric": "net_bp_per_week", "value": 0.650, "unit": "bp", "n_obs": 208, "study": "claude", "nw_t": 0.71},
-  {"sample": "validation", "metric": "net_bp_per_week", "value": 0.147, "unit": "bp", "n_obs": 171, "study": "codex", "nw_t": 0.45}],
- "evidence": ["research/signals/TSM-1/review_r1.md", "research/signals/TSM-1/claude/REPORT.md", "research/signals/TSM-1/codex/REPORT.md"],
- "date": "2026-12-04"}
+  {
+   "sample": "development",
+   "metric": "net_bp_per_week",
+   "value": -0.412,
+   "unit": "bp",
+   "n_obs": 443,
+   "study": "claude",
+   "nw_t": -1.6
+  },
+  {
+   "sample": "development",
+   "metric": "net_bp_per_week",
+   "value": -0.231,
+   "unit": "bp",
+   "n_obs": 378,
+   "study": "codex",
+   "nw_t": -1.32
+  },
+  {
+   "sample": "validation",
+   "metric": "net_bp_per_week",
+   "value": 0.65,
+   "unit": "bp",
+   "n_obs": 208,
+   "study": "claude",
+   "nw_t": 0.71
+  },
+  {
+   "sample": "validation",
+   "metric": "net_bp_per_week",
+   "value": 0.147,
+   "unit": "bp",
+   "n_obs": 171,
+   "study": "codex",
+   "nw_t": 0.45
+  }
+ ],
+ "evidence": [
+  "research/signals/TSM-1/FINAL.md",
+  "research/signals/TSM-1/review_r1.md",
+  "research/signals/TSM-1/claude/REPORT.md",
+  "research/signals/TSM-1/codex/REPORT.md",
+  "research/audit/fable_review_2026-12-05/TSM-1.md"
+ ],
+ "date": "2026-12-06"
+}

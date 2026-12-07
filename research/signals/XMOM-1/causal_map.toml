@@ -1,0 +1,68 @@
+# One-figure explainer (drawn by scripts/build_causal_maps.py; schema in src/ustalpha/causal_map.py).
+# Every number comes from the files in `sources`.
+id = "XMOM-1"
+verdict = "rejected"
+title = "Equity trend and the next ZF month"
+title_zh = "股票趋势与 ZF 下个月的走势"
+subtitle = "Does a falling equity year predict better bond months?"
+subtitle_zh = "股票过去一年下跌，国债之后会更好吗？"
+sources = ["research/signals/XMOM-1/README.md", "research/signals/XMOM-1/FINAL.md", "research/signals/XMOM-1/review_r1.md", "website/signals/xmom-1.md"]
+
+[[stage]]
+title = "Equities fall over a year"
+title_zh = "股票一年内下跌"
+evidence = "Slow-moving capital across asset classes"
+evidence_zh = "跨资产的资金调整很慢"
+
+[[link]]
+verb = "predicts bond returns"
+verb_zh = "能预测债券收益"
+basis = "literature"
+
+[[stage]]
+title = "Bonds do better next"
+title_zh = "之后债券更好"
+evidence = "Pitkäjärvi et al. 2020: Sharpe 0.61 to 0.89, all legs"
+evidence_zh = "Pitkäjärvi 等 2020：全部资产合计夏普 0.61 升到 0.89"
+
+[[link]]
+verb = "assumed for US bonds"
+verb_zh = "假设美国国债这边也成立"
+basis = "assumption"
+
+[[stage]]
+title = "Rule: ZF when both trends agree"
+title_zh = "规则：两个趋势一致时交易 ZF"
+evidence = "Long if ZF up and ES down over 12 months; mirror short"
+evidence_zh = "ZF 涨且 ES 跌就做多，反之做空"
+
+[[link]]
+verb = "does not pay"
+verb_zh = "不赚钱"
+basis = "data"
+broken = true
+
+[[stage]]
+title = "Weaker than the bond's own trend"
+title_zh = "不如只看债券自身趋势"
+evidence = "Development t 0.68 against a gate of 1.5"
+evidence_zh = "开发期 t 值 0.68，门槛 1.5"
+
+[stage.chart]
+labels = ["Dev", "Val"]
+labels_zh = ["开发", "验证"]
+values = [0.769, 3.470]
+decimals = 3
+unit = "net bp of yield a month"
+unit_zh = "扣成本后，每月收益率基点"
+
+[[link]]
+verb = "spins off EMR-1"
+verb_zh = "衍生出 EMR-1"
+basis = "assumption"
+
+[[stage]]
+title = "Result: rejected"
+title_zh = "结果：否决"
+evidence = "The paper's own bond leg is below buy-and-hold"
+evidence_zh = "论文里债券这一边本就不如一直持有"

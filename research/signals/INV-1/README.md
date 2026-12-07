@@ -124,3 +124,17 @@ AUC-1 for now.
 review; FINAL, `decision.json`, trials, registry, page.
 
 ## Amendments
+
+### Amendment 1 (2026-12-06, at close; corrections and roster, no rule change)
+From the Fable review (`research/audit/fable_review_2026-12-05/INV-1.md`, PASS):
+1. **Clock (review item 5).** "The week after coupon settlement" is this project's translation of
+   the lineage. Fleming, Nguyen and Rosenberg date issuance by auction date and their positions
+   include when-issued positions, so their "following week" starts after the auction week. The
+   review tested the sessions between the last auction and settlement (its check D2): nothing was
+   lost by entering at settlement.
+2. **Lineage units, now read.** Table 7's +3.225 bp (s.e. 0.652) is next-week 10-year excess price
+   return per USD 1bn of issuance-driven coupon inventory at market value, 1990-2020, not duration
+   weighted. Table 10, panel B (per USD 1bn bought by dealers at auction): 0.461 (s.e. 1.193) in
+   2010-2014 and 0.922 (s.e. 1.460) in 2015-2020, neither significant (`review_r1.md`, Literature).
+3. **Roster.** The Grok and Antigravity studies owed under the fast track were cancelled; INV-1
+   closes on the Claude and Codex studies and the review's independent implementation.

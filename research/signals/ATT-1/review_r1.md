@@ -36,3 +36,13 @@ months, or not); CPI and payrolls separately; ZN, ZF, ZB. No consensus-forecast 
 A general reversal of large moves would contradict the inflation-era evidence (moves persisted);
 any pick will be fragile and regime-dependent, and the holdout (2024-01..2025-07) falls in the
 post-2024 low-sensitivity regime.
+
+## Correction (2026-12-06, at close)
+
+The Fable review (`research/audit/fable_review_2026-12-05/ATT-1.md`, section 2, items 2-3) found
+that the H1 development difference is not caused by Codex's attention baseline: attention on
+2011-09-14 is identical in both studies (1.306 against a cut of 1.246). Claude's script drops the
+three events without a 20-morning baseline before computing the expanding median of |S|, against
+README 1.3 ("all earlier events"); Codex's reading is the literal one, so the H1 development number
+of record is Codex's +0.28 (t 0.21) (`codex/REPORT.md`). Convention C1 changed nothing. "2022-2024"
+above means 2022-03..2023-12 (the extract ends 2023-12-29).

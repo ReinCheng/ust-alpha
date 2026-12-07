@@ -136,3 +136,12 @@ which contains the 15:00 decision clock.
 Convention C1 (roll handling) and the round-2 rules in `review_r1.md`: at most ten variants per
 researcher, declared before scoring, picked on development; the holdout needs development desk net >
 0 with NW t >= 2.0 and validation net > 0.
+
+### Amendment 3 (2026-12-06, at close; roster, no rule change)
+The Grok and Antigravity studies owed under the fast track were cancelled after the Fable review
+(`research/audit/fable_review_2026-12-05/REB-1.md`, PASS): two byte-reproduced implementations fail
+kill 1 by a wide margin, and a third or fourth study could not change the verdict. REB-1 closes on
+the Claude and Codex studies (rounds 1 and 2). The holdout was never run. The same dates are the
+declared holdout of XMOM-1 (never run) and of EMR-1 (pre-registered 2026-12-06, a different
+footprint: the session after the month-end rebalance); `configs/holdouts.toml` `[xmom1]` records
+that a later REB-1 follow-up that passes development needs a forward window.

@@ -194,46 +194,6 @@ note = "Pre-registered 2026-12-04 from Brooks and Moskowitz (2017): a weekly ZT-
 note_zh = "2026-12-04 按 Brooks 和 Moskowitz（2017）预注册：每周做 2 年-5 年-10 年蝶式，5 年期相对便宜、套息高时做多 5 年、做空两翼，反之做空。Claude 和 Codex 第一轮：否决；开发期 t 只有 0.53 和 0.81，验证期亏钱；那点收益其实来自利率水平的暴露（真正中性的版本是亏的）。Grok 和 Antigravity 随后做。"
 
 [[study]]
-id = "INV-1"
-title = "Dealer inventory compensation the week after coupon settlement"
-title_zh = "国债发行结算后一周的交易商库存补偿"
-area = "Supply and flows, dealer inventory"
-area_zh = "供给与资金流，交易商库存"
-folder = "research/signals/INV-1/review_r1.md"
-note = "Pre-registered 2026-12-04 from Fleming, Nguyen and Rosenberg (JFE 2024): long ZN for five sessions after each note and bond settlement, sized by the dealer allotment, never into month-end. Round 1 by Claude and Codex: rejected; +0.009 bp a hold in development (t 0.02) and a loss in validation, as the paper's own post-2010 estimates suggest. Grok and Antigravity follow."
-note_zh = "2026-12-04 按 Fleming、Nguyen 和 Rosenberg（JFE 2024）预注册：每次中长期国债发行结算后做多 ZN 五个交易日，仓位按一级交易商分到的量决定，不进入月末窗口。Claude 和 Codex 第一轮：否决；开发期每笔只有 +0.009 bp（t 0.02），验证期亏钱，和论文自己 2010 年后的估计一致。Grok 和 Antigravity 随后做。"
-
-[[study]]
-id = "TSM-1"
-title = "Front-end time-series momentum in Treasury futures"
-title_zh = "短端国债期货的趋势跟随"
-area = "Momentum, policy-path trend"
-area_zh = "动量，政策路径趋势"
-folder = "research/signals/TSM-1/review_r1.md"
-note = "Pre-registered 2026-12-04 from Sihvonen (Review of Finance 2024): long or short ZT on the sign of its last 21-session return, weekly. Round 1 by Claude and Codex: rejected; the rule loses in development before costs (gross -0.40 and -0.23 bp a week, t -1.56 and -1.29; net t -1.60 and -1.32) and trails simply holding ZT. Grok and Antigravity follow."
-note_zh = "2026-12-04 按 Sihvonen（Review of Finance 2024）预注册：看 ZT 过去 21 个交易日涨跌决定做多或做空，每周调整。Claude 和 Codex 第一轮：否决；开发期扣成本前就亏（毛收益每周 -0.40 和 -0.23 bp，t 为 -1.56 和 -1.29；扣成本后 t 为 -1.60 和 -1.32），还不如一直持有 ZT。Grok 和 Antigravity 随后做。"
-
-[[study]]
-id = "HLW-1"
-title = "Fading the long end's excess sensitivity to short-rate moves"
-title_zh = "长端对短端利率反应过度后的回调"
-area = "Curve and relative value, short-rate pass-through"
-area_zh = "曲线与相对价值，短端利率传导"
-folder = "research/signals/HLW-1/review_r1.md"
-note = "Pre-registered 2026-12-04 from Hanson, Lucca and Wright (QJE 2021): a DV01-neutral ZT-ZN flattener after the 2-year rose over six months, a steepener after it fell, monthly. Round 1 by Claude and Codex: rejected; the rule loses in development (t -0.43 and -0.22) and trails simply holding the flattener. Grok and Antigravity follow."
-note_zh = "2026-12-04 按 Hanson、Lucca 和 Wright（QJE 2021）预注册：2 年期利率过去半年上升就做 2 年对 10 年的收平（DV01 中性），下降就做走陡，每月调整。Claude 和 Codex 第一轮：否决；开发期亏钱（t 为 -0.43 和 -0.22），还不如一直做收平。Grok 和 Antigravity 随后做。"
-
-[[study]]
-id = "XMOM-1"
-title = "Equity-to-bond cross-asset momentum in Treasury futures"
-title_zh = "股票趋势预测国债：跨资产动量"
-area = "Cross-asset, equity to bond"
-area_zh = "跨资产，股票到债券"
-folder = "research/signals/XMOM-1/review_r1.md"
-note = "Pre-registered 2026-12-03 from Pitkäjärvi, Suominen and Vaittinen (JFE 2020): long ZF when its own 12-month trend is up and equities' is down, short in the mirror case, monthly. Round 1 by Codex and Claude: all three rules fail the development test (H1 t 0.5-0.7) and trail the bond's own trend; Grok and Antigravity follow."
-note_zh = "2026-12-03 按 Pitkäjärvi、Suominen 和 Vaittinen（JFE 2020）预注册：ZF 自己过去 12 个月上涨而股票下跌时做多，反过来时做空，每月调整一次。Codex 和 Claude 第一轮：三条规则在开发期都没通过（H1 的 t 只有 0.5-0.7），还不如只看国债自己的趋势；Grok 和 Antigravity 随后做。"
-
-[[study]]
 id = "COMBO-1"
 title = "Combining the surviving signals"
 title_zh = "把留下来的信号组合起来"
@@ -242,43 +202,3 @@ area_zh = "组合"
 folder = "research/signals/COMBO-1/codex/REPLAY.md"
 note = "FOMC-1, EOM-1 and OFI-1b in one book that never holds more than USD 3k DV01, each trade using the whole budget when alone: USD 455 a session on validation (Sharpe 1.05), three times the fixed-weight mix; the trade-level replay with 15:00 daily marks and sizes from the published schedule gives USD 447 (Sharpe 1.06). Replayed at larger limits, the same rules reach USD 3,730 a session at 52k DV01 with Sharpe 1.18: size adds dollars, not Sharpe (the Sharpe is not monotone in size: 1.06, 1.01, 0.95, 1.02, 1.18 at 3k-52k). Both books (3k primary, 52k secondary) are frozen for a forward window in 2027 (FORWARD.md). At each rule's P&L-maximising size (up to 51.7k DV01 open) the same rules make about USD 3.8k a session at Sharpe 1.1."
 note_zh = "FOMC-1、EOM-1 和 OFI-1b 放进同一个账户，总风险不超过 3k DV01，单独持仓时用满全部额度：验证期每个交易日约 455 美元（夏普 1.05），是固定权重组合的三倍；逐笔回放、每天盯市、仓位按事先公布的日程决定后为 447 美元（夏普 1.06）。放大到 52k DV01 时每天约 3,730 美元，夏普 1.18：规模增加收益，不增加夏普（夏普随规模上下波动：3k 到 52k 依次为 1.06、1.01、0.95、1.02、1.18）。3k 和 52k 两个账户已冻结，2027 年做前瞻检验（FORWARD.md）。如果每条规则按收益最大的规模交易（同时持仓最多 51.7k DV01），同样的规则每天约 3.8k 美元，夏普 1.1。"
-
-[[study]]
-id = "CARRY-1"
-title = "Treasury curve carry in futures (DV01-neutral 2s10s)"
-title_zh = "期货上的国债曲线套息（DV01 中性 2s10s）"
-area = "Curve and relative value, carry"
-area_zh = "曲线与相对价值，套息"
-folder = "research/signals/CARRY-1"
-note = "Round 1 by Claude and Codex, agreeing to 0.002 bp: rejected (development -0.035 bp a week, t -0.11; validation -0.70, t -1.53). Grok and Antigravity follow."
-note_zh = "Claude 和 Codex 第一轮结果一致到 0.002 bp：否决（开发期每周 -0.035 bp，t -0.11；验证期 -0.70，t -1.53）。Grok 和 Antigravity 随后做。"
-
-[[study]]
-id = "VOL-1"
-title = "Option-implied yield skewness and the next month of ZN"
-title_zh = "期权隐含收益率偏度与 ZN 下个月的走势"
-area = "Volatility and options, implied skew"
-area_zh = "波动率与期权，隐含偏度"
-folder = "research/signals/VOL-1/review_r1.md"
-note = "Round 1 by Claude, Codex and a second Claude study: H1 rejected by all three (development t 0.82 to 1.25, below the gate). Validation disagrees with the pricing rule (+2.24, +2.32 on 10 of 17 priced trades, -3.06 without two degraded months) and does not decide it; secondary validation was seen, so it is not blind for residualised-skew rules (review 2026-12-05). Grok and Antigravity follow."
-note_zh = "Claude、Codex 和第二份 Claude 研究的第一轮：三份都否决 H1（开发期 t 0.82 到 1.25，低于门槛）。验证期结果随定价方法不同而不同（+2.24；+2.32，17 笔只定价了 10 笔；去掉两个数据缺损月份后 -3.06），但不影响判定；次要检验的验证期结果已被看过，所以对残差偏度一类规则不再是盲测（2026-12-05 复核）。Grok 和 Antigravity 随后做。"
-
-[[study]]
-id = "REB-1"
-title = "Front-running 60/40 rebalancing in Treasury futures"
-title_zh = "抢跑 60/40 组合再平衡的国债期货交易"
-area = "Calendar and flows, rebalancing"
-area_zh = "日历与资金流，再平衡"
-folder = "research/signals/REB-1"
-note = "Rounds 1 and 2 by Claude and Codex: rejected. The rebalancing effect sits in equities; the ZN leg earns +0.07 bp a day in development (t 0.6) and both round-2 picks miss the gate. Grok and Antigravity follow."
-note_zh = "Claude 和 Codex 两轮：否决。再平衡效应在股票上；ZN 一侧开发期每天只有 +0.07 bp（t 0.6），第二轮两个改进都没过门槛。Grok 和 Antigravity 随后做。"
-
-[[study]]
-id = "ATT-1"
-title = "Pre-release attention and the days after an 08:30 release"
-title_zh = "数据发布前的关注度与发布后几天的走势"
-area = "Macro events, releases"
-area_zh = "宏观事件，数据发布"
-folder = "research/signals/ATT-1"
-note = "Rounds 1 and 2 by Claude and Codex: rejected. High-attention moves kept going in 2022-2024; both round-2 picks lose in validation (-0.16 and -0.28 bp a trade). Grok and Antigravity follow."
-note_zh = "Claude 和 Codex 两轮：否决。2022-2024 年高关注度的行情继续走而不是回吐；第二轮两个改进在验证期都亏（每笔 -0.16 和 -0.28 bp）。Grok 和 Antigravity 随后做。"

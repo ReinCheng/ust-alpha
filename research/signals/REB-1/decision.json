@@ -1,0 +1,13 @@
+{"id": "REB-1", "stage": "closed", "verdict": "rejected", "use": "none",
+ "candidate_id": "REB-1/H1/base",
+ "gate": "development: mean daily net <= 0 or NW t < 2.0 (fires in both studies; both round-2 picks fail development t >= 2.0; Fable review 2026-12-05: PASS)",
+ "cost_id": "desk-v1", "decision_size_dv01_usd": 3000,
+ "metrics": [
+  {"sample": "development", "metric": "net_bp_per_day", "value": 0.067, "unit": "bp", "n_obs": 2128, "study": "claude", "nw_t": 0.63},
+  {"sample": "development", "metric": "net_bp_per_day", "value": 0.071, "unit": "bp", "n_obs": 2194, "study": "codex", "nw_t": 0.70},
+  {"sample": "validation", "metric": "net_bp_per_day", "value": -0.055, "unit": "bp", "n_obs": 1051, "study": "claude", "nw_t": -0.32},
+  {"sample": "validation", "metric": "net_bp_per_day", "value": 0.028, "unit": "bp", "n_obs": 1067, "study": "codex", "nw_t": 0.17},
+  {"sample": "development", "metric": "net_bp_per_day", "value": 0.126, "unit": "bp", "n_obs": 2128, "study": "claude", "nw_t": 1.29, "note": "round-2 pick: ZB, Threshold only"},
+  {"sample": "development", "metric": "net_bp_per_day", "value": 0.071, "unit": "bp", "n_obs": 2201, "study": "codex", "nw_t": 1.17, "note": "round-2 pick: UB, blended weight above its frozen median"}],
+ "evidence": ["research/signals/REB-1/FINAL.md", "research/signals/REB-1/review_r1.md", "research/signals/REB-1/claude/REPORT.md", "research/signals/REB-1/codex/REPORT.md", "research/audit/fable_review_2026-12-05/REB-1.md"],
+ "date": "2026-12-06"}

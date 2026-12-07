@@ -125,3 +125,21 @@ alone from `research/briefs/signal_tsm1_study.md`; review; round 2 only if a rul
 development; FINAL, `decision.json`, trials, registry, page.
 
 ## Amendments
+
+### Amendment 1 (2026-12-06, at close; corrections and roster, no rule change)
+From the Fable review (`research/audit/fable_review_2026-12-05/TSM-1.md`, PASS):
+1. **Prior exposure (error 1).** Section 2 says no ZT or ZF trend statistic of 2023-2026 was ever
+   computed. That is wrong: FOMC-1's holdout run of 2026-11-30 computed the sign of ZT's 20-session
+   return before each of its 31 meetings of 2023-02..2026-10 and published ZN's window return by that
+   sign (`research/signals/FOMC-1/holdout_fomc1.py`, `holdout_fomc1_events.csv`, column
+   `zt_trend_up`; `holdout_fomc1.json`), and XMOM-1's validation, which computed a 12-month ZF trend
+   rule, runs to 2023-03-17. The `[tsm1]` holdout is therefore partly exposed for the family
+   `momentum.tsmom_front_end`, not clean. It was never run.
+2. **Power note (error 2).** The "0.3-0.8" Sharpe in section 4 is not a strategy Sharpe: 0.82 is the
+   Sharpe of holding the 2-year bond in months after a positive month (it contains the unconditional
+   premium, 0.43). The paper's appendix implies about 0.39 for the long/short form at 2 years, below
+   buy-and-hold, reports that the short side lowers the Sharpe at every maturity, and that the
+   one-month effect fell after the financial crisis.
+3. **Roster.** The Grok and Antigravity studies owed under the fast track were cancelled; TSM-1 closes
+   on Claude's full study and Codex's study, which blanks the signal after unmarked sessions (52% of
+   development weeks flat), plus the review's independent recomputation.

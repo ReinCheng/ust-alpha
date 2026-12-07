@@ -123,3 +123,20 @@ by Claude; FINAL, trials, registry, paper and page.
 Convention C1 (attention baseline) and the round-2 rules in `review_r1.md`: at most ten variants per
 researcher, declared before scoring, picked on development; the holdout needs development net > 0
 with NW t >= 1.5 and validation net > 0.
+
+### Amendment 2 (2026-12-06, at close; corrections and roster, no rule change)
+From the Fable review (`research/audit/fable_review_2026-12-05/ATT-1.md`, PASS):
+1. **Roster.** The Grok and Antigravity studies owed under the fast track were cancelled; ATT-1
+   closes on the Claude and Codex studies (rounds 1 and 2).
+2. **Citation.** "Zhou (IMF WP 26/247)" in the lineage could not be found by search (review item 5);
+   it is marked unverified and carries no weight. Kroner (FEDS 2025-022) and Benamar, Foucault and
+   Vega (RFS 2021) were read by the review.
+3. **What was measured.** Kroner's attention is the share of Bloomberg news on the release topic over
+   the five trading days before it, a slow regime variable; A here is ZN volume on the release
+   morning, which in our data barely predicts the size of the reaction (rank correlation +0.12 in
+   development, −0.05 in validation). ATT-1 tested a volume proxy, not the paper's attention.
+4. **Round 2 was a new direction.** Fades of large reactions regardless of attention were allowed
+   after both round-1 windows were seen; under `PROCESS.md` section 2 step 6 that is a follow-up.
+   Validation vetoed both picks, so nothing reached the holdout.
+5. **Window wording.** "2022-2024" in the round-1 reports and review means 2022-03..2023-12: the
+   extract ends on 2023-12-29.

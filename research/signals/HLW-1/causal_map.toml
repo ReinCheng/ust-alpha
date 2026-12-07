@@ -1,0 +1,68 @@
+# One-figure explainer (drawn by scripts/build_causal_maps.py; schema in src/ustalpha/causal_map.py).
+# Every number comes from the files in `sources`.
+id = "HLW-1"
+verdict = "rejected"
+title = "Short rates and the long end"
+title_zh = "短端利率与长端"
+subtitle = "After the 2-year rises, does the ZT-ZN curve flatten over the next month?"
+subtitle_zh = "2 年期收益率上升后，ZT-ZN 曲线下个月会变平吗？"
+sources = ["research/signals/HLW-1/README.md", "research/signals/HLW-1/FINAL.md", "website/signals/hlw-1.md"]
+
+[[stage]]
+title = "Short-rate news hits the long end"
+title_zh = "短端消息冲击长端"
+evidence = "Refinancing and extrapolation amplify the move"
+evidence_zh = "再融资和外推放大反应"
+
+[[link]]
+verb = "gives back over months"
+verb_zh = "几个月内吐回"
+basis = "literature"
+
+[[stage]]
+title = "Curve flattens after rises"
+title_zh = "短端上升后曲线变平"
+evidence = "Hanson, Lucca and Wright 2021; timing t 2.4 in 2000-2009"
+evidence_zh = "Hanson、Lucca 和 Wright 2021；2000-2009 年择时 t 值 2.4"
+
+[[link]]
+verb = "assumed after 2010"
+verb_zh = "假设 2010 年后仍成立"
+basis = "assumption"
+
+[[stage]]
+title = "Rule: flattener if the 2-year rose"
+title_zh = "规则：2 年期上升就做平"
+evidence = "Long ZN, short ZT, monthly; steepener if it fell"
+evidence_zh = "做多 ZN、做空 ZT，每月决定；下降就做陡"
+
+[[link]]
+verb = "loses before costs"
+verb_zh = "扣成本前就亏"
+basis = "data"
+broken = true
+
+[[stage]]
+title = "Behind the static flattener"
+title_zh = "不如一直做平"
+evidence = "Development t −0.43; minus static t −1.21"
+evidence_zh = "开发期 t 值 −0.43；减去一直做平 t 值 −1.21"
+
+[stage.chart]
+labels = ["Dev", "Val"]
+labels_zh = ["开发", "验证"]
+values = [-0.60, 0.23]
+decimals = 2
+unit = "net bp of yield a month"
+unit_zh = "扣成本后，每月收益率基点"
+
+[[link]]
+verb = "effect ended by 2010"
+verb_zh = "效应 2010 年前已消失"
+basis = "data"
+
+[[stage]]
+title = "Result: rejected"
+title_zh = "结果：否决"
+evidence = "Timing t 0.6 in 2010-2019 on the paper's own data"
+evidence_zh = "用论文自己的数据，2010-2019 年择时 t 值只有 0.6"

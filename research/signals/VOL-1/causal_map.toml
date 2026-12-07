@@ -1,0 +1,68 @@
+# One-figure explainer (drawn by scripts/build_causal_maps.py; schema in src/ustalpha/causal_map.py).
+# Every number comes from the files in `sources`.
+id = "VOL-1"
+verdict = "rejected"
+title = "Option skew and the next month of ZN"
+title_zh = "期权隐含收益率偏度与 ZN 下个月的走势"
+subtitle = "Does high yield skew in note options predict weaker bond returns?"
+subtitle_zh = "国债期权里的收益率偏度高，之后国债会更弱吗？"
+sources = ["research/signals/VOL-1/README.md", "research/signals/VOL-1/FINAL.md", "research/signals/VOL-1/review_r1.md", "website/signals/vol-1.md"]
+
+[[stage]]
+title = "Investors fear a jump up in yields"
+title_zh = "投资者担心收益率跳升"
+evidence = "Puts on note futures trade rich against calls"
+evidence_zh = "国债期货的看跌期权相对看涨期权偏贵"
+
+[[link]]
+verb = "biased beliefs, says the paper"
+verb_zh = "论文认为是有偏的预期"
+basis = "literature"
+
+[[stage]]
+title = "High skew, weaker bonds later"
+title_zh = "偏度高，之后国债偏弱"
+evidence = "Bauer and Chernov 2024: three-month returns, with curve controls"
+evidence_zh = "Bauer 与 Chernov 2024：三个月收益，控制收益率曲线"
+
+[[link]]
+verb = "turned into a monthly rule"
+verb_zh = "变成按月交易的规则"
+basis = "assumption"
+
+[[stage]]
+title = "Rule: trade ZN on the skew z-score"
+title_zh = "规则：按偏度 z 值交易 ZN"
+evidence = "Short if z ≥ +0.84, long if z ≤ −0.84, one month"
+evidence_zh = "z 不低于 +0.84 做空，不高于 −0.84 做多，持有一个月"
+
+[[link]]
+verb = "too weak to pass"
+verb_zh = "太弱，过不了门槛"
+basis = "data"
+broken = true
+
+[[stage]]
+title = "Right sign, too small"
+title_zh = "方向对，但太小"
+evidence = "Development t 1.23 against a gate of 1.5"
+evidence_zh = "开发期 t 值 1.23，门槛 1.5"
+
+[stage.chart]
+labels = ["Dev", "Val"]
+labels_zh = ["开发", "验证"]
+values = [3.20, 2.24]
+decimals = 2
+unit = "net bp of yield a trade"
+unit_zh = "扣成本后，每笔收益率基点"
+
+[[link]]
+verb = "cannot be confirmed"
+verb_zh = "无法确认"
+basis = "data"
+
+[[stage]]
+title = "Result: rejected"
+title_zh = "结果：否决"
+evidence = "Holdout unread; 46 clean months could not detect the paper's effect"
+evidence_zh = "留出样本未动用；46 个干净月份测不出论文的效果"

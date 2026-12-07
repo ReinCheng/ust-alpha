@@ -116,3 +116,19 @@ one brief; review; one improvement round (at most ten variants declared before s
 run by Claude; FINAL, trials, registry, paper and page.
 
 ## Amendments
+
+### Amendment 1 (2026-12-06, at close; roster and two corrections, no rule change)
+1. **Roster.** The Grok and Antigravity studies owed under the fast track were cancelled after the
+   Fable review (`research/audit/fable_review_2026-12-05/CARRY-1.md`, PASS): the rule is
+   deterministic, Claude and Codex agree on every position, and a third or fourth study could only
+   reproduce it. CARRY-1 closes on two studies.
+2. **Power benchmark (Fable review E3).** The "US timing Sharpe 0.31" in the lineage and section 4 is
+   Koijen et al. Table 6 for US Treasuries by maturity against the expanding mean of carry, a
+   duration-timing number, not a DV01-neutral slope number; the paper gives no single-US-slope
+   result. The weekly standard deviation of the DV01-neutral 2s10s in the sample is about 7 bp, not
+   4-5, so t ≥ 1.5 in development needed about 0.49 bp a week, not 0.3. The test was weaker than
+   section 4 says.
+3. **Stress erratum (Fable review E1).** Claude's study looks up the tick by instrument id alone; the
+   vendor reuses ids, so its stress line (−0.41 bp a week, t −1.12, in development; −1.40, t −2.35,
+   in validation) is wrong. With the outright ticks it is −0.100 (t −0.31) and −0.756 (t −1.65),
+   matching Codex (−0.102 and −0.755). The decision cost is `desk-v1`; the verdict does not change.

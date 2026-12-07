@@ -1,0 +1,13 @@
+{"id": "ATT-1", "stage": "closed", "verdict": "rejected", "use": "none",
+ "candidate_id": "ATT-1/H1/base",
+ "gate": "development: mean net per trade <= 0 or NW t < 1.5; validation: mean net <= 0 (H1 and H2 fail both in both studies; both round-2 picks vetoed by validation; Fable review 2026-12-05: PASS)",
+ "cost_id": "desk-v1", "decision_size_dv01_usd": 3000,
+ "metrics": [
+  {"sample": "development", "metric": "net_bp_per_trade", "value": 0.28, "unit": "bp", "n_obs": 43, "study": "codex", "nw_t": 0.21, "note": "number of record (literal reading of README 1.3)"},
+  {"sample": "development", "metric": "net_bp_per_trade", "value": 0.66, "unit": "bp", "n_obs": 42, "study": "claude", "nw_t": 0.48},
+  {"sample": "validation", "metric": "net_bp_per_trade", "value": -2.72, "unit": "bp", "n_obs": 29, "study": "codex", "nw_t": -1.45},
+  {"sample": "validation", "metric": "net_bp_per_trade", "value": -2.72, "unit": "bp", "n_obs": 29, "study": "claude", "nw_t": -1.45},
+  {"sample": "development", "metric": "net_bp_per_trade", "value": -2.65, "unit": "bp", "n_obs": 35, "study": "codex", "nw_t": -1.80, "note": "H2 (ATT-1/H2/base)"},
+  {"sample": "validation", "metric": "net_bp_per_trade", "value": -0.76, "unit": "bp", "n_obs": 25, "study": "codex", "nw_t": -0.35, "note": "H2 (ATT-1/H2/base)"}],
+ "evidence": ["research/signals/ATT-1/FINAL.md", "research/signals/ATT-1/review_r1.md", "research/signals/ATT-1/claude/REPORT.md", "research/signals/ATT-1/codex/REPORT.md", "research/audit/fable_review_2026-12-05/ATT-1.md"],
+ "date": "2026-12-06"}

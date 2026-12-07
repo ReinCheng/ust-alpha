@@ -280,6 +280,8 @@ CATEGORIES: dict[str, list[str]] = {
     "Curve and relative value": ["Curve and butterfly", "Futures basis"],
     "Cross-asset": ["Lead-lag"],
     "Rate risk premia": ["Fed funds and SOFR futures"],
+    "Momentum": ["Time-series momentum"],
+    "Volatility and options": ["Option-implied skew"],
 }
 
 

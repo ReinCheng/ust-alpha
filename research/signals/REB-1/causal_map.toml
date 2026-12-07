@@ -1,0 +1,68 @@
+# One-figure explainer (drawn by scripts/build_causal_maps.py; schema in src/ustalpha/causal_map.py).
+# Every number comes from the files in `sources`.
+id = "REB-1"
+verdict = "rejected"
+title = "Front-running 60/40 rebalancing in ZN"
+title_zh = "抢跑 60/40 再平衡：只做 ZN"
+subtitle = "Does ZN rise the day after equities have beaten bonds?"
+subtitle_zh = "股票跑赢国债后的第二天，ZN 会涨吗？"
+sources = ["research/signals/REB-1/README.md", "research/signals/REB-1/FINAL.md", "research/signals/REB-1/review_r1.md", "website/signals/reb-1.md"]
+
+[[stage]]
+title = "Stocks beat bonds"
+title_zh = "股票跑赢国债"
+evidence = "60/40 funds drift overweight in equities"
+evidence_zh = "60/40 基金的股票占比偏高"
+
+[[link]]
+verb = "forces rebalancing"
+verb_zh = "引发可预测的再平衡"
+basis = "literature"
+
+[[stage]]
+title = "Funds sell stocks, buy bonds"
+title_zh = "基金卖股票、买国债"
+evidence = "Harvey, Mazzoleni and Melone: about 20 bp on the spread"
+evidence_zh = "Harvey 等：对股债价差约 20 个基点"
+
+[[link]]
+verb = "assumed to lift bonds"
+verb_zh = "假设也推高国债这一边"
+basis = "assumption"
+
+[[stage]]
+title = "Rule: hold ZN one day on the weight"
+title_zh = "规则：按权重反向持有 ZN 一天"
+evidence = "Signal from ES and ZN prices through 14:58"
+evidence_zh = "信号只用 14:58 之前的 ES 和 ZN 价格"
+
+[[link]]
+verb = "no timing in the bond leg"
+verb_zh = "国债这边没有择时效果"
+basis = "data"
+broken = true
+
+[[stage]]
+title = "A small long bias, no signal"
+title_zh = "只是偏多，没有信号"
+evidence = "Development t 0.63 against a gate of 2.0"
+evidence_zh = "开发期 t 值 0.63，门槛 2.0"
+
+[stage.chart]
+labels = ["Dev", "Val"]
+labels_zh = ["开发", "验证"]
+values = [0.067, -0.055]
+decimals = 3
+unit = "net bp of yield a day"
+unit_zh = "扣成本后，每天收益率基点"
+
+[[link]]
+verb = "continues as EMR-1"
+verb_zh = "后续为 EMR-1"
+basis = "assumption"
+
+[[stage]]
+title = "Result: rejected"
+title_zh = "结果：否决"
+evidence = "The effect is in equities; the month-end giveback is tested as EMR-1"
+evidence_zh = "效应在股票上；月末回吐另作 EMR-1 检验"

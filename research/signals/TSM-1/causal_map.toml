@@ -1,0 +1,68 @@
+# One-figure explainer (drawn by scripts/build_causal_maps.py; schema in src/ustalpha/causal_map.py).
+# Every number comes from the files in `sources`.
+id = "TSM-1"
+verdict = "rejected"
+title = "One-month momentum in ZT"
+title_zh = "ZT 的一个月动量"
+subtitle = "Does the 2-year future keep moving the way it moved last month?"
+subtitle_zh = "2 年期国债期货会沿着上个月的方向继续走吗？"
+sources = ["research/signals/TSM-1/README.md", "research/signals/TSM-1/FINAL.md", "research/signals/TSM-1/review_r1.md", "website/signals/tsm-1.md"]
+
+[[stage]]
+title = "The Fed moves gradually"
+title_zh = "美联储渐进调息"
+evidence = "Investors under-forecast how far a cycle goes"
+evidence_zh = "市场低估一轮周期能走多远"
+
+[[link]]
+verb = "moves persist"
+verb_zh = "让短端走势延续"
+basis = "literature"
+
+[[stage]]
+title = "Last month predicts next month"
+title_zh = "上个月预测下个月"
+evidence = "Sihvonen 2024, US bonds 1971-2019; weaker after 2008"
+evidence_zh = "Sihvonen 2024，美国国债 1971-2019；2008 年后变弱"
+
+[[link]]
+verb = "assumed after 2010"
+verb_zh = "假设 2010 年后期货也成立"
+basis = "assumption"
+
+[[stage]]
+title = "Rule: ZT in the sign of 21 sessions"
+title_zh = "规则：按 21 天涨跌方向持有 ZT"
+evidence = "Long if up, short if down, weekly"
+evidence_zh = "涨就做多，跌就做空，每周决定"
+
+[[link]]
+verb = "loses before costs"
+verb_zh = "扣成本前就亏"
+basis = "data"
+broken = true
+
+[[stage]]
+title = "Behind simply holding ZT"
+title_zh = "不如一直持有 ZT"
+evidence = "Development t −1.60; minus always long t −1.97"
+evidence_zh = "开发期 t 值 −1.60；减去一直做多 t 值 −1.97"
+
+[stage.chart]
+labels = ["Dev", "Val"]
+labels_zh = ["开发", "验证"]
+values = [-0.412, 0.650]
+decimals = 3
+unit = "net bp of yield a week"
+unit_zh = "扣成本后，每周收益率基点"
+
+[[link]]
+verb = "validation is three weeks"
+verb_zh = "验证期只靠三周"
+basis = "data"
+
+[[stage]]
+title = "Result: rejected"
+title_zh = "结果：否决"
+evidence = "The validation gain sits in FOMC weeks of 2020 and 2022"
+evidence_zh = "验证期的盈利来自 2020 和 2022 年的议息周"

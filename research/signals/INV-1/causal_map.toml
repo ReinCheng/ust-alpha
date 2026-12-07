@@ -1,0 +1,68 @@
+# One-figure explainer (drawn by scripts/build_causal_maps.py; schema in src/ustalpha/causal_map.py).
+# Every number comes from the files in `sources`.
+id = "INV-1"
+verdict = "rejected"
+title = "Dealer inventory after settlement"
+title_zh = "交割后的交易商库存"
+subtitle = "Are dealers paid in ZN returns for carrying new coupon supply?"
+subtitle_zh = "交易商接下新发国债后，ZN 会涨来补偿他们吗？"
+sources = ["research/signals/INV-1/README.md", "research/signals/INV-1/FINAL.md", "website/signals/inv-1.md"]
+
+[[stage]]
+title = "Dealers absorb new supply"
+title_zh = "交易商接下新券"
+evidence = "They take what end investors do not at auction"
+evidence_zh = "招标中终端投资者不要的部分由他们接"
+
+[[link]]
+verb = "paid to carry it"
+verb_zh = "持仓获得补偿"
+basis = "literature"
+
+[[stage]]
+title = "Prices rise as they distribute"
+title_zh = "分销时价格上涨"
+evidence = "Fleming, Nguyen and Rosenberg 2024; insignificant after 2010"
+evidence_zh = "Fleming、Nguyen 和 Rosenberg 2024；2010 年后不显著"
+
+[[link]]
+verb = "assumed in futures"
+verb_zh = "假设期货也成立"
+basis = "assumption"
+
+[[stage]]
+title = "Rule: long ZN after settlement"
+title_zh = "规则：交割后做多 ZN"
+evidence = "Five sessions, sized by the dealer allotment"
+evidence_zh = "持有五天，按交易商接券量定仓位"
+
+[[link]]
+verb = "zero before costs"
+verb_zh = "扣成本前为零"
+basis = "data"
+broken = true
+
+[[stage]]
+title = "No gain in either window"
+title_zh = "两段样本都不赚"
+evidence = "Development t 0.02; validation t −0.98"
+evidence_zh = "开发期 t 值 0.02；验证期 t 值 −0.98"
+
+[stage.chart]
+labels = ["Dev", "Val"]
+labels_zh = ["开发", "验证"]
+values = [0.009, -0.803]
+decimals = 3
+unit = "net bp of yield a hold"
+unit_zh = "扣成本后，每次持仓收益率基点"
+
+[[link]]
+verb = "funds replaced dealers"
+verb_zh = "基金取代了交易商"
+basis = "data"
+
+[[stage]]
+title = "Result: rejected"
+title_zh = "结果：否决"
+evidence = "Dealer share of coupon awards fell from 46% to 10%"
+evidence_zh = "交易商中标份额从 46% 降到 10%"

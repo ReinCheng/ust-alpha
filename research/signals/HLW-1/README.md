@@ -137,3 +137,22 @@ Antigravity; review; one improvement round (at most ten variants declared before
 holdout run by Claude; FINAL, `decision.json`, trials, registry, page.
 
 ## Amendments
+
+### Amendment 1 (2026-12-06, at close; corrections and roster, no rule change)
+From the Fable review (`research/audit/fable_review_2026-12-05/HLW-1.md`, PASS):
+1. **The paper's Table A.9 has its two rows swapped (error 3).** On the Fed's GSW curve the review
+   reproduces seven of the paper's coefficients to two decimals; on the same data the *sign* rule's
+   gross Sharpe is 0.36 / 0.56 / 0.43 / 0.42 for look-backs of 1 / 3 / 6 / 12 months and the *linear*
+   rule's 0.43 / 0.53 / 0.63 / 0.58, each matching the row the paper prints under the other label.
+   The lineage and section 4 above quote the linear rule's figures for the sign rule: H1 is the
+   paper's weaker rule, and at the paper's full size the expected development t was about 1.2
+   (0.43 × √8.1), not 1.8. To be checked against the published QJE appendix when it can be read.
+2. **The registered signal is not the 2-year yield change (error 4).** Chained ZT returns include
+   carry and roll-down; the sign agrees with the GSW 2-year change in 56 of 97 development months.
+   Faithful forms (the GSW 2-year sign, the paper's linear rule with the 1-year) were scored by the
+   review on the seen windows: best development t 1.27, no timing value over the static flattener.
+3. **Stress erratum (error 1).** Claude's study looks up the tick by instrument id alone; with the
+   contract's own tick the stressed net is −0.92 bp a month in development and +0.03 in validation
+   (not −2.52 and −2.80), and the impulse rule (S6) is +0.64 bp a trade (t 0.49), not −4.58.
+4. **Roster.** The Grok and Antigravity studies owed under the fast track were cancelled; HLW-1
+   closes on the Claude and Codex studies and the review's independent recomputation.

@@ -49,3 +49,13 @@ development in the steepener while the curve flattened, and both find the paper'
 
 Verdict **rejected** (kill criterion 1, both studies), use none. No round 2. Stage stays *in review*
 until Grok and Antigravity report; then FINAL, page and registry. The holdout stays unspent.
+
+## Correction (2026-12-06, at close)
+
+"turns negative under the tick stress" (Agreement, S6) is false. Claude's stress used a tick looked
+up by instrument id alone; with the contract's own tick the impulse rule earns +0.64 bp a trade under
+the stress (t 0.49), and Codex's own stress figure was +0.88 (Fable review,
+`research/audit/fable_review_2026-12-05/HLW-1.md`, section 2, item 1). H1's stressed net with the
+correct tick is −0.92 bp a month in development and +0.03 in validation. Codex's validation +2.442
+keeps missing marks inside the 126-session window (flat March to August 2020) and is not a second
+estimate of the registered rule. The verdict is unchanged.

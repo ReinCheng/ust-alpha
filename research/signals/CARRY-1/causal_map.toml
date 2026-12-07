@@ -1,0 +1,68 @@
+# One-figure explainer (drawn by scripts/build_causal_maps.py; schema in src/ustalpha/causal_map.py).
+# Every number comes from the files in `sources`.
+id = "CARRY-1"
+verdict = "rejected"
+title = "Timing the 2s10s curve on its carry"
+title_zh = "按套息方向交易 2s10s 曲线"
+subtitle = "Does the slope leg that carries more per DV01 earn more?"
+subtitle_zh = "每单位 DV01 套息更高的一侧，真的赚得更多吗？"
+sources = ["research/signals/CARRY-1/README.md", "research/signals/CARRY-1/FINAL.md", "website/signals/carry-1.md"]
+
+[[stage]]
+title = "Carry: the return if the curve stays put"
+title_zh = "套息：曲线不动时的收益"
+evidence = "Yield over funding plus roll-down"
+evidence_zh = "收益率减融资成本，加上骑乘收益"
+
+[[link]]
+verb = "predicts returns across assets"
+verb_zh = "在多类资产上预测收益"
+basis = "literature"
+
+[[stage]]
+title = "In US bonds, mostly a static tilt"
+title_zh = "美国国债里主要是固定偏向"
+evidence = "Koijen et al. 2018: Sharpe 0.68 across maturities"
+evidence_zh = "Koijen 等 2018：各期限合计夏普 0.68"
+
+[[link]]
+verb = "assumed to time the slope"
+verb_zh = "假设也能用来择时曲线斜率"
+basis = "assumption"
+
+[[stage]]
+title = "Rule: hold the higher-carry side of 2s10s"
+title_zh = "规则：持有 2s10s 中套息更高的一侧"
+evidence = "Flattener if carry difference > 0, else steepener, weekly"
+evidence_zh = "套息差为正做平坦化，否则做陡峭化，每周决定"
+
+[[link]]
+verb = "loses before costs"
+verb_zh = "扣成本前就亏"
+basis = "data"
+broken = true
+
+[[stage]]
+title = "Negative in both windows"
+title_zh = "两段样本都为负"
+evidence = "Two studies agree on every position"
+evidence_zh = "两份研究每周持仓完全一致"
+
+[stage.chart]
+labels = ["Dev", "Val"]
+labels_zh = ["开发", "验证"]
+values = [-0.033, -0.701]
+decimals = 3
+unit = "net bp of yield a week"
+unit_zh = "扣成本后，每周收益率基点"
+
+[[link]]
+verb = "could not have passed anyway"
+verb_zh = "本来也过不了门槛"
+basis = "data"
+
+[[stage]]
+title = "Result: rejected"
+title_zh = "结果：否决"
+evidence = "Expected t 1.12 even if all carry were earned"
+evidence_zh = "即使套息全部赚到，预期 t 值也只有 1.12"

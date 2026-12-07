@@ -1,0 +1,13 @@
+{"id": "VOL-1", "stage": "closed", "verdict": "rejected", "use": "none",
+ "candidate_id": "VOL-1/H1/base",
+ "gate": "development: mean net per trade <= 0 or NW t < 1.5 (kill 1 fires in all three studies; Fable review 2026-12-05: PASS)",
+ "cost_id": "desk-v1", "decision_size_dv01_usd": 3000,
+ "metrics": [
+  {"sample": "development", "metric": "net_bp_per_trade", "value": 3.20, "unit": "bp", "n_obs": 39, "study": "claude", "nw_t": 1.23},
+  {"sample": "development", "metric": "net_bp_per_trade", "value": 2.32, "unit": "bp", "n_obs": 36, "study": "codex", "nw_t": 0.82, "note": "36 of 39 signalled trades priced"},
+  {"sample": "development", "metric": "net_bp_per_trade", "value": 3.23, "unit": "bp", "n_obs": 39, "study": "claude-b", "nw_t": 1.25},
+  {"sample": "validation", "metric": "net_bp_per_trade", "value": 2.24, "unit": "bp", "n_obs": 17, "study": "claude", "nw_t": 0.47},
+  {"sample": "validation", "metric": "net_bp_per_trade", "value": 2.32, "unit": "bp", "n_obs": 10, "study": "codex", "nw_t": 0.55, "note": "10 of 17 signalled trades priced"},
+  {"sample": "validation", "metric": "net_bp_per_trade", "value": -3.06, "unit": "bp", "n_obs": 15, "study": "claude-b", "nw_t": -0.85, "note": "two vendor-degraded months left out; all 17 priced: +2.26 (t 0.48)"}],
+ "evidence": ["research/signals/VOL-1/FINAL.md", "research/signals/VOL-1/review_r1.md", "research/signals/VOL-1/claude/REPORT.md", "research/signals/VOL-1/codex/REPORT.md", "research/signals/VOL-1/claude-b/REPORT.md", "research/audit/fable_review_2026-12-05/VOL-1.md"],
+ "date": "2026-12-06"}

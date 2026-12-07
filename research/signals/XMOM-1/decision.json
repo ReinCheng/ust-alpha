@@ -1,0 +1,11 @@
+{"id": "XMOM-1", "stage": "closed", "verdict": "rejected", "use": "none",
+ "candidate_id": "XMOM-1/H1/base",
+ "gate": "development: mean monthly net <= 0 or NW t < 1.5 (fires for H1, H1b and H1c in both studies; Fable review 2026-12-05: PASS)",
+ "cost_id": "desk-v1", "decision_size_dv01_usd": 3000,
+ "metrics": [
+  {"sample": "development", "metric": "net_bp_per_month", "value": 0.769, "unit": "bp", "n_obs": 91, "study": "claude", "nw_t": 0.68},
+  {"sample": "development", "metric": "net_bp_per_month", "value": 0.930, "unit": "bp", "n_obs": 47, "study": "codex", "nw_t": 0.53, "note": "months measured (Codex voids months with a missing mark)"},
+  {"sample": "validation", "metric": "net_bp_per_month", "value": 3.470, "unit": "bp", "n_obs": 50, "study": "claude", "nw_t": 1.25},
+  {"sample": "validation", "metric": "net_bp_per_month", "value": -0.669, "unit": "bp", "n_obs": 14, "study": "codex", "nw_t": -1.06, "note": "14 of 50 months measured, 13 flat: not evidence"}],
+ "evidence": ["research/signals/XMOM-1/FINAL.md", "research/signals/XMOM-1/review_r1.md", "research/signals/XMOM-1/claude/REPORT.md", "research/signals/XMOM-1/codex/REPORT.md", "research/audit/fable_review_2026-12-05/XMOM-1.md"],
+ "date": "2026-12-06"}

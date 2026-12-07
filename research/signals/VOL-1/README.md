@@ -111,3 +111,13 @@ by Claude; FINAL, trials, registry, paper and page.
 The December 2022 trade (it exits at the January 2023 month-end) belongs to the holdout, so the
 extract ends at 2022-12-31 with no exception: every option row available after 2022-12-31 23:59 UTC
 and every futures bar after that date are removed. Validation is month-ends 2019-01 .. 2022-11.
+
+### Amendment 2 (2026-12-06, at close; correction of the lineage, no rule change)
+The Fable review (`research/audit/fable_review_2026-12-05/VOL-1.md`, section 2, item 1) found that
+the lineage line above misquotes Bauer and Chernov. In the paper (NBER Working Paper 28954, December
+2021 revision, Tables 4 and B.2) both quoted t-statistics (−2.83 full sample, −2.40 post-crisis) are
+for **three-month** returns with the **level, slope and curvature of the yield curve as controls**;
+ISK alone gives a coefficient of −0.19 (s.e. 0.10, t about −1.9, R² 0.02), which the authors call
+"marginally significant", and the paper has no one-month regression. H1 therefore tested the paper's
+weak form (ISK alone) at a third of its horizon. The verdict does not change: kill criterion 1 fired
+in all three studies. The original lineage text above is kept as registered.
