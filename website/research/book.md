@@ -39,11 +39,15 @@ holdouts. So the hard test moves from the sleeve to the book:
 - **Sleeve admission** (development and validation): a written mechanism, a pre-registered rule,
   net mean above zero in both windows after the desk cost, development t of at least 1.0, still
   positive without the five best days, no more than 40% of the net from one year, and correlation
-  with the book below 0.3. A sleeve that passes is a book candidate, not validated.
+  with the book below 0.3. A sleeve that passes is a book candidate, not validated. Since the
+  audit below, also: no year above 40% of development net or 60% of validation net, and a sleeve
+  that holds the trades of a sleeve whose holdout failed enters only without them.
 - **The book test** (the decision): the construction rule is fixed in advance, then the combined
   book is run once on data no admitted sleeve used for selection, then in a forward paper ledger.
   It passes at a net Sharpe of at least 1.0 with t of at least 2.0. A book of noise sleeves shows
-  a Sharpe near zero there, whatever each sleeve looked like before.
+  a Sharpe near zero there, whatever each sleeve looked like before. Every sleeve admitted so far
+  has already used its historical holdout, so the current book is judged on its forward ledger
+  only.
 
 ## How the sleeves are combined
 
@@ -67,7 +71,7 @@ holdouts. So the hard test moves from the sleeve to the book:
 
 Status, 7 December (later): the event-minute forecast INTRA-2 was rejected by its holdout
 ([INTRA-2](../signals/intra-2.md)) and the slow "Fed put" sleeve FPUT-1 on development
-([FPUT-1](../signals/fput-1.md)); neither enters the ledger.
+([FPUT-1](../signals/fput-1.md)); neither passes the ledger.
 
 ## Honest expectation
 
@@ -93,3 +97,16 @@ just: without its five best days it earns nothing, and 2025 lost. With R1 out, H
 The book is now EOM-1 ZF and OPS-1 H1: Sharpe 1.77 in development and 1.30 in validation, about
 USD 220 a day per unit, so USD 5k a day would need about USD 66-69k DV01. Still two sleeves, both
 thin.
+
+**Audit and ledger 1.1 (same day).** An independent audit (Antigravity) reproduced the ledger
+exactly but found that its rules let too much through. OPS-1 H1 earned most of its history from
+the long-end pairs whose holdout had just failed; without them it fails. Its validation also leaned
+on March-April 2020, when the Fed announced schedules day by day, so those pairs are now left out.
+EOM-1 ZF was a refinement chosen with validation results on the table, so only each study's
+pre-registered rules can now enter. Smaller fixes: each trade is judged in the window its study
+gave it, year shares are checked per window, and validation is scored with weights set on
+development only. One sleeve passes: the month-end index extension's pre-registered ten-year
+rule (EOM-1), with a Sharpe of 1.25 in development and 0.99 in validation, about USD 370-410 a day
+per unit; USD 5k a day would need orders of about USD 37-41k DV01, outside the sizes the desk cost
+table was fitted on. One sleeve is not a book. Details: `research/book/ledger.md` and
+`research/book/review_agy/RESPONSE.md`.

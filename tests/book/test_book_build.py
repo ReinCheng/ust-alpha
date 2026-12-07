@@ -13,9 +13,11 @@ from ustalpha.book.build import (
     leave_one_out,
     ledoit_wolf,
     risk_shares,
+    schafer_strimmer_correlation,
     shared_contract_sessions,
     shrunk_correlation,
 )
+from ustalpha.combo.panel import cme_sessions
 
 
 def test_ledoit_wolf_matches_scikit_learn():
@@ -113,3 +115,73 @@ def test_shared_contract_sessions_only_counts_common_roots():
     active = pd.DataFrame({"a": [True, True, False], "b": [True, False, True], "c": [True] * 3})
     out = shared_contract_sessions(active, {"a": ["ZN"], "b": ["ZN", "ZF"], "c": ["UB"]})
     assert out == {("a", "b"): 1}
+
+
+def test_schafer_strimmer_known_answer_by_hand():
+    # x = 1,2,3,4 and y = 1,3,2,4: standardised products w_k = 1.35, -0.15, -0.15, 1.35, so
+    # wbar = 0.6, r = 4/3 * 0.6 = 0.8, Var(r) = 4/27 * sum (w - wbar)^2 = 4/27 * 2.25 = 1/3, and
+    # lambda = (2 * 1/3) / (2 * 0.8^2) = 25/48; the shrunk r is (1 - 25/48) * 0.8 = 23/60.
+    corr, shrink = schafer_strimmer_correlation([[1, 1], [2, 3], [3, 2], [4, 4]])
+    assert shrink == pytest.approx(25 / 48)
+    assert corr[0, 1] == pytest.approx(23 / 60)
+    assert corr[1, 0] == pytest.approx(23 / 60)
+    assert np.allclose(np.diag(corr), 1.0)
+
+
+def test_schafer_strimmer_matches_a_loop_implementation_and_clips():
+    x = np.array([[1, 2, 0], [2, 1, 1], [3, 4, -1], [4, 3, 2], [6, 7, 0]], dtype=float)
+    corr, shrink = schafer_strimmer_correlation(x)
+    t, n = x.shape
+    z = (x - x.mean(axis=0)) / x.std(axis=0, ddof=1)
+    num = den = 0.0
+    for i in range(n):
+        for j in range(n):
+            if i != j:
+                w = z[:, i] * z[:, j]
+                num += t / (t - 1) ** 3 * float(((w - w.mean()) ** 2).sum())
+                den += (t / (t - 1) * float(w.mean())) ** 2
+    assert shrink == pytest.approx(num / den)
+    assert np.allclose(corr, np.where(np.eye(n, dtype=bool), 1.0, (1 - shrink) * np.corrcoef(x.T)))
+    # Uncorrelated by construction: lambda clips at one.
+    _, flat = schafer_strimmer_correlation([[1, 1], [-1, 1], [1, -1], [-1, -1]])
+    assert flat == 1.0
+
+
+def test_off_diagonal_shrinkage_keeps_a_real_correlation_between_sparse_sleeves():
+    """Audit F4: Ledoit-Wolf on standardised sparse streams zeroes r ~ 0.1; S-S keeps it."""
+    rng = np.random.default_rng(42)
+    a, b = np.zeros(3000), np.zeros(3000)
+    common = rng.normal(size=20)
+    a[:20] = 0.9 * common + np.sqrt(1 - 0.81) * rng.normal(size=20)
+    b[:20] = 0.9 * common + np.sqrt(1 - 0.81) * rng.normal(size=20)
+    a[20:150] = rng.normal(size=130)
+    b[150:280] = rng.normal(size=130)
+    wide = pd.DataFrame({"a": a, "b": b})
+    raw = float(wide.corr().iloc[0, 1])
+    z = ((wide - wide.mean()) / wide.std(ddof=0)).to_numpy()
+    _, lw_shrink = ledoit_wolf(z)
+    corr, shrink, _ = shrunk_correlation(wide)
+    assert lw_shrink == pytest.approx(1.0)
+    assert shrink < 0.35
+    assert 0 < corr.loc["a", "b"] < raw
+
+
+def test_book_reports_union_and_all_covered_and_fits_correlation_on_a_span():
+    days = cme_sessions()
+    days = days[(days >= date(2016, 1, 1)) & (days <= date(2020, 12, 31))]
+    rng = np.random.default_rng(5)
+    wide = pd.DataFrame(rng.normal(0.05, 1.0, size=(len(days), 2)), index=days, columns=["a", "b"])
+    wide.loc[wide.index < date(2017, 1, 1), "b"] = np.nan  # b starts a year late
+    windows = calendar_windows(days[0], date(2019, 1, 1), days[-1])
+    sd = wide.std()
+    book = build_book(wide, sd, windows, corr_span=windows["development"])
+    dev_all = book.stats_all_covered["development"].sessions
+    assert book.stats["development"].sessions == int((wide.index < date(2019, 1, 1)).sum())
+    assert dev_all == int(
+        ((wide.index >= date(2017, 1, 1)) & (wide.index < date(2019, 1, 1))).sum()
+    )
+    assert book.stats_all_covered["validation"].sessions == book.stats["validation"].sessions
+    # the correlation was fitted on development sessions covered by both sleeves only
+    assert book.shared_sessions == dev_all
+    pnl_all = book_pnl(wide, book.weights.weights, all_covered=True)
+    assert len(pnl_all) == wide.dropna().shape[0]

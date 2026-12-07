@@ -11,7 +11,13 @@ decision cost at USD 3k DV01 per order, booked on the exit session) on the devel
 validation windows of configs/holdouts.toml, computes the BOOK section 2 statistics and admission,
 and builds the section 3 version-1 book on the admitted sleeves.
 
-Local outputs (never committed): $USTALPHA_DATA_DIR/book/v1/{daily_streams,correlation,book_daily}.
+Version 1.1 (section 7b, after research/book/review_agy/REVIEW.md; RESPONSE.md there): admission
+statistics keep each trade in its study's window, the family rule covers sub-sleeves, only
+pre-registered primary/H1/H2 rules can enter, per-window year shares, coverage from the window start,
+Schafer-Strimmer correlation, validation scored with development-sd weights, DV01 per order.
+
+Local outputs (never committed): $USTALPHA_DATA_DIR/book/v1/{daily_streams,admission_streams,
+correlation,book_daily}.
 Committed outputs (aggregates only): research/book/ledger.json and research/book/ledger.md.
 The desk cost per order is never printed or written.
 """
@@ -54,13 +60,17 @@ from ustalpha.book.ledger import (
     admit,
     correlations,
     covered_sessions,
+    nw_t,
+    open_trades,
     sleeve_daily,
     sleeve_stats,
+    study_window_daily,
     window_set,
     year_share,
 )
 from ustalpha.combo.panel import cme_sessions
 from ustalpha.config import CONFIG_DIR, DATA_DIR, REPO_ROOT
+from ustalpha.data.gsw import load_gsw_curve
 from ustalpha.eval import desk_cost
 
 LOG = logging.getLogger("book_ledger")
@@ -74,6 +84,8 @@ SESSIONS = cme_sessions()
 BOOK_SPLIT = date(2019, 1, 1)
 BOOK_FIRST = date(2010, 6, 7)
 BOOK_LAST = date(2022, 12, 31)
+# OPS-1 README section 6: in March 2020 the Desk announced schedules day by day (ledger v1.1, F2).
+OPS1_DAILY_SCHEDULE: Final = (date(2020, 3, 12), date(2020, 4, 30))
 
 
 # ---------------------------------------------------------------- sleeve records
@@ -98,6 +110,13 @@ class Sleeve:
     published: dict[str, tuple[float, int]] = field(default_factory=dict)
     reconciled: dict[str, Any] = field(default_factory=dict)
     notes: list[str] = field(default_factory=list)
+    legs: int | None = None  # orders' legs per trade (DV01 accounting); None: one per root
+    contains: tuple[str, ...] = ()  # sleeves whose every trade is a trade of this one
+    replay_trades: pd.DataFrame | None = None  # trades to reconcile, when exclusions apply
+
+    def legs_per_trade(self) -> int:
+        """Legs a trade of this sleeve holds at the same time (each at the unit DV01)."""
+        return self.legs if self.legs is not None else len(self.roots)
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)
@@ -213,7 +232,9 @@ def sig_csv(path: str) -> pd.DataFrame:
 
 
 PANEL_RULES = {
-    # panel rule: (signal, variant, window key, roots, preregistered, selection)
+    # panel rule: (signal, variant, window key, roots, preregistered, selection). Ledger v1.1 (F3):
+    # preregistered only for a study's pre-registered primary/H1/H2 rule; round-2 picks and
+    # post-hoc variants are False (kept for information, never admitted).
     "FOMC-1 H1": ("FOMC-1", "FOMC-1/H1/base", "fomc1", ("ZN",), True, "registered H1"),
     "EOM-1": ("EOM-1", "EOM-1/H1/base (ZN)", "eom1", ("ZN",), True, "registered H1"),
     "OFI-1b": (
@@ -221,7 +242,7 @@ PANEL_RULES = {
         "OFI-1/OFI1b/v01",
         "ofi1",
         ("ZF",),
-        True,
+        False,
         "round-2 pick chosen on development (validation veto); holdout run 2026-12-02",
     ),
     "AUC-1": ("AUC-1", "AUC-1/H1/base", "auc1", ("ZF", "ZN", "ZB", "UB"), True, "registered H1"),
@@ -238,7 +259,7 @@ PANEL_RULES = {
         "SEAS-1/b/UB-zsize",
         "seas1",
         ("UB",),
-        True,
+        False,
         "round-2 pick chosen on development (validation veto); holdout run 2026-12-01",
     ),
     "SEAS-2c": (
@@ -593,31 +614,58 @@ def committed_sleeves(  # noqa: PLR0915
         selection="registered H1", source="REF-1/codex/results.json (H1 events, net_desk_bp)",
         trades=_events(x, "entry_session", "exit_session", "net_desk_bp", "gross_bp"))  # fmt: skip
 
-    # OPS-1 H1 and R1 (desk-v1): sector future against a hedge future around Fed operations.
+    # OPS-1 H1, R1 and H1 ex-R1 (desk-v1): sector future against a hedge future around Fed
+    # operations. Ledger v1.1: pairs whose operation date is in 2020-03-12..2020-04-30 are left
+    # out (F2: the Desk announced schedules day by day, so the 15:00 entry of the session before
+    # could precede the schedule; README section 6). R1 (UB pairs) failed its holdout, so H1, which
+    # holds every R1 trade, may enter only as its complement H1 ex-R1 (F1).
     x = pd.DataFrame(sig_json("OPS-1/claude/results.json")["pairs_table"])
     x = x.loc[x["gross_bp"].notna()]
     # Unit size: ``size_w`` belongs to the round-1 vol-sizing secondary, not to H1 or R1 (round 2
     # reports mean_w = 1.0 for both). Four orders per pair at USD 3k DV01 (two per leg).
     cost = 2 * (x["f"].map(lambda r: order_bp(costs, r)) + x["g"].map(lambda r: order_bp(costs, r)))
     x = x.assign(net_bp=x["gross_bp"] - cost, gross_w=x["gross_bp"])
+    op_day = _d(x["date"].to_numpy()).set_axis(x.index)
+    march_2020 = op_day.between(OPS1_DAILY_SCHEDULE[0], OPS1_DAILY_SCHEDULE[1])
     r2 = sig_json("OPS-1/claude_r2/results.json")["variants"]
-    for name, sub, sel in (
-        ("OPS-1 H1", x, "registered H1"),
+    for name, sub, sel, prereg, contains in (
+        ("OPS-1 H1", x, "registered H1", True, ("OPS-1 R1",)),
         (
             "OPS-1 R1",
             x.loc[x["f"].eq("UB")],
             "round-2 pick (Claude = Codex) chosen on development; validation veto",
+            False,
+            (),
+        ),
+        (
+            "OPS-1 H1 ex-R1",
+            x.loc[x["f"].ne("UB")],
+            "registered H1 without the UB pairs of R1, whose holdout failed (family rule, BOOK "
+            "7b); the exclusion is fixed by the rule, not chosen on data",
+            True,
+            (),
         ),
     ):
         tag = name.split()[1]
-        pub = {
-            wn: (float(r2[tag][wn]["net_bp_per_pair_desk"]), int(r2[tag][wn]["pairs"]))
-            for wn in ADMISSION_WINDOWS
-        }
-        add(name=name, signal="OPS-1", variant=f"OPS-1/{tag}/base", window_key="ops1",
-            roots=tuple(sorted(set(sub["f"]) | set(sub["g"]))), cost_id="desk-v1",
-            preregistered=True, selection=sel, source="OPS-1/claude/results.json (pairs_table)",
-            trades=_events(sub, "entry_session", "date", "net_bp", "gross_w"), published=pub)  # fmt: skip
+        pub = (
+            {
+                wn: (float(r2[tag][wn]["net_bp_per_pair_desk"]), int(r2[tag][wn]["pairs"]))
+                for wn in ADMISSION_WINDOWS
+            }
+            if name != "OPS-1 H1 ex-R1"
+            else {}
+        )
+        dropped = int(march_2020.loc[sub.index].sum())
+        kept = sub.loc[~march_2020.loc[sub.index]]
+        add(name=name, signal="OPS-1", variant=f"OPS-1/{name.split(maxsplit=1)[1].replace(' ', '-')}/base",
+            window_key="ops1", roots=tuple(sorted(set(sub["f"]) | set(sub["g"]))), cost_id="desk-v1",
+            preregistered=prereg, selection=sel, source="OPS-1/claude/results.json (pairs_table)",
+            trades=_events(kept, "entry_session", "date", "net_bp", "gross_w"), published=pub,
+            replay_trades=_events(sub, "entry_session", "date", "net_bp", "gross_w"),
+            legs=2, contains=contains,
+            notes=[f"{dropped} pair(s) with operation date in {OPS1_DAILY_SCHEDULE[0]}..{OPS1_DAILY_SCHEDULE[1]} "
+                   "left out (schedules announced day by day; README section 6); the published "
+                   "comparison is on every pair"])  # fmt: skip
 
     # FOMC-1 H2 (desk view of a tick-v1 study): follow or fade the statement move at the press
     # conference, same session.
@@ -650,7 +698,7 @@ def committed_sleeves(  # noqa: PLR0915
     )
     add(name="FOMC-1 H1-ZT", signal="FOMC-1", variant="FOMC-1/H1/zt-trend-merged",
         window_key="fomc1", roots=("ZN",), cost_id="desk-v1 (desk view of a tick-v1 study)",
-        preregistered=True,
+        preregistered=False,
         selection="merged round-2 refinement fixed in HOLDOUT.md before the holdout (reported, never deciding)",
         source="FOMC-1/codex/results.json (round2_refinement); FOMC-1/holdout_fomc1_events.csv",
         trades=tr)  # fmt: skip
@@ -668,6 +716,17 @@ def committed_sleeves(  # noqa: PLR0915
             source="SEAS-1/seas1_days.csv (daily desk net per rule)",
             trades=trades_frame(y["date"], y["date"], np.nan, y[col], y["window"]),
             start=date(2010, 6, 9))  # fmt: skip
+
+    # FPUT-1 H1 (desk-v1): long ZT for 60 sessions after an ES 20-day drawdown (z < -1.5).
+    x = sig_csv("FPUT-1/claude/trades.csv")
+    x = x.loc[x["rule"].eq("H1_ZT")]
+    gross = x["fomc_part_gross_bp"] + x["outside_part_gross_bp"]
+    add(name="FPUT-1 H1", signal="FPUT-1", variant="FPUT-1/H1/base", window_key="fput1",
+        roots=("ZT",), cost_id="desk-v1", preregistered=True, selection="registered H1",
+        source="FPUT-1/claude/trades.csv",
+        trades=trades_frame(x["entry_session"], x["exit_session"], gross, x["net_bp"], x["window"]),
+        published=published("FPUT-1", "net_bp_per_trade"),
+        notes=["rejected at its development gate (FINAL); gross = FOMC part + outside part"])  # fmt: skip
     return out
 
 
@@ -695,7 +754,7 @@ def eom1_zf_sleeve(costs: Mapping[str, desk_cost.DeskCost]) -> Sleeve:
         ],
         ignore_index=True,
     )
-    ref = sig_json("EOM-1/codex/results.json")["round2_refinement"]
+    ref = sig_json("EOM-1/grok/results.json")["round2_refinement"]  # Grok proposed ZF 3d
     tick_pub = {
         w: (float(ref[w]["mean_net_bp"]), int(ref[w]["n_months"])) for w in ADMISSION_WINDOWS
     }
@@ -706,10 +765,10 @@ def eom1_zf_sleeve(costs: Mapping[str, desk_cost.DeskCost]) -> Sleeve:
     }
     return Sleeve(
         name="EOM-1 ZF", signal="EOM-1", variant="EOM-1/merged/ZF-3d", window_key="eom1",
-        roots=("ZF",), cost_id="desk-v1 (desk view of a tick-v1 study)", preregistered=True,
-        selection="merged round-2 refinement (reported, never deciding)",
+        roots=("ZF",), cost_id="desk-v1 (desk view of a tick-v1 study)", preregistered=False,
+        selection="merged round-2 refinement (reported, never deciding); merged with validation results on the table",
         source="re-run EOM-1/claude/study.py month_rows on the eom1 extract; EOM-1/holdout_eom1_months_ZF.csv",
-        trades=tr, reconciled={"tick-v1 replay vs codex round2_refinement": {"replay": seen, "published": tick_pub}},
+        trades=tr, reconciled={"tick-v1 replay vs grok round2_refinement (ZF 3d)": {"replay": seen, "published": tick_pub}},
     )  # fmt: skip
 
 
@@ -791,7 +850,7 @@ def auc1b_sleeve(costs: Mapping[str, desk_cost.DeskCost]) -> Sleeve:
     )
     return Sleeve(
         name="AUC-1b", signal="AUC-1b", variant="AUC-1/b/gemini-UB", window_key="auc1",
-        roots=("UB",), cost_id="desk-v1 (desk view of a tick-v1 study)", preregistered=True,
+        roots=("UB",), cost_id="desk-v1 (desk view of a tick-v1 study)", preregistered=False,
         selection="round-2 pick chosen on development (validation veto); holdout run 2026-11-30, rejected",
         source="re-run of AUC-1/holdout_auc1b.py day_pnl on the auc1 extract (dev/val); AUC-1/holdout_auc1b_events.csv",
         trades=tr,
@@ -909,7 +968,11 @@ SKIPPED = (
          reason="superseded by the merged ZF 3-day refinement (FINAL), which is in the ledger",
          published="FINAL: ZF 5d +3.77 t 5.0; ZB 3d +2.24 t 4.0 (price bps, development)"),
     Skip(name="INTRA-1", signal="INTRA-1", variant="INTRA-1/forecast",
-         reason="round 1 running; no frozen rule or results yet", published="none"),
+         reason="a walk-forward forecast, not a trade rule: no committed development/validation "
+                "net stream; holdout A (2019-2022) not yet run", published="money about 0 (IC about 0.02) in tuning"),
+    Skip(name="INTRA-2", signal="INTRA-2", variant="INTRA-2/forecast",
+         reason="a forecast (IC gate), not a trade rule; rejected by holdout A (INTRA-2/FINAL.md)",
+         published="holdout A IC 0.024, t 0.55 at 30 minutes"),
     Skip(name="COMBO-1", signal="COMBO-1", variant="COMBO-1/*",
          reason="a combination of other sleeves, not a sleeve", published="panel_report.md"),
 )  # fmt: skip
@@ -925,6 +988,10 @@ MECHANISM_OVERRIDES = {
         "reverts the next session (Harvey, Mazzoleni and Melone)."
     ),
     "GK-112C": "At 08:30 releases the first-minute move is information that the market keeps and extends.",
+    "FPUT-1": (
+        "Money markets learn the Fed's reaction function slowly, so the front end keeps rallying "
+        "after an equity drawdown (FPUT-1/FINAL.md)."
+    ),
 }
 
 
@@ -955,10 +1022,27 @@ def mechanism_line(signal: str) -> str | None:
 # ---------------------------------------------------------------- assembly
 
 
-def build_daily(sleeve: Sleeve, ws: WindowSet) -> pd.DataFrame:
-    """Daily frame of a sleeve: from its panel rows or from its trades (guarded)."""
+@dataclass(frozen=True, slots=True, kw_only=True)
+class Streams:
+    """The two daily views of a sleeve and the trades behind them (None for panel sleeves).
+
+    ``book``: P&L on the exit session, labelled by the calendar window of that session (the
+    book's stream and the correlation input). ``admission``: each trade kept in its study's window
+    (ledger v1.1, F7); the admission statistics use it. ``open``: trades open per session.
+    """
+
+    book: pd.DataFrame
+    admission: pd.DataFrame
+    open: pd.Series
+
+
+def build_daily(sleeve: Sleeve, ws: WindowSet) -> Streams:
+    """Daily views of a sleeve: from its panel rows or from its trades (guarded)."""
     if sleeve.daily is not None:
-        return sleeve.daily
+        # The COMBO-1 panel is daily and its labels equal the calendar windows; the two views
+        # coincide.
+        d = sleeve.daily
+        return Streams(book=d, admission=d, open=d["active"].astype(np.int64))
     if sleeve.trades is None:
         msg = f"{sleeve.name} has neither trades nor a daily frame"
         raise ValueError(msg)
@@ -981,18 +1065,32 @@ def build_daily(sleeve: Sleeve, ws: WindowSet) -> pd.DataFrame:
     if isinstance(val_exit, date) and val_exit > ws.validation[1]:
         ws = replace(ws, validation=(ws.validation[0], val_exit))
         sleeve.notes.append(f"validation coverage extended to the last validation exit {val_exit}")
-    start = sleeve.start or min(trades["entry_day"].min(), ws.development[1])
-    start = max(start, ws.development[0])
-    # A study window label must agree with the ledger's calendar window of the booking session,
-    # except for holds that straddle the development/validation boundary.
-    return sleeve_daily(trades, SESSIONS, ws, start=start, include_spent=bool(spent))
+    # Ledger v1.1 (F10): coverage starts at the window start, not at the first trade; an explicit
+    # ``start`` is a data-availability start.
+    start = max(sleeve.start or ws.development[0], ws.development[0])
+    moved = trades["study_window"].ne(
+        pd.Series(
+            [ws.label(d) for d in trades["exit_day"]], index=trades.index, dtype="str"
+        ).fillna("")
+    )
+    if moved.any():
+        sleeve.notes.append(
+            f"{int(moved.sum())} trade(s) exit outside their study window's calendar span: the "
+            "admission statistics keep them in the study window (F7); the book books them on the exit session"
+        )
+    kw = {"start": start, "include_spent": bool(spent)}
+    return Streams(
+        book=sleeve_daily(trades, SESSIONS, ws, **kw),
+        admission=study_window_daily(trades, SESSIONS, ws, **kw),
+        open=open_trades(trades, SESSIONS),
+    )
 
 
 def reconcile(sleeve: Sleeve) -> None:
     """Per-trade mean net by study window against the published decision metric."""
     if sleeve.trades is None:
         return
-    t = sleeve.trades
+    t = sleeve.replay_trades if sleeve.replay_trades is not None else sleeve.trades
     seen = {}
     for w in ADMISSION_WINDOWS:
         v = t.loc[t["study_window"].eq(w), "net_bp"]
@@ -1037,31 +1135,84 @@ def book_dict(book: Book) -> dict[str, Any]:
         "risk_share": _round(book.weights.risk_share.to_dict(), 4),
         "cap_feasible": book.weights.cap_feasible,
         "cap_binding": book.weights.cap_binding,
-        "ledoit_wolf_shrinkage": _round(book.shrinkage, 4),
+        "correlation_shrinkage": _round(book.shrinkage, 4),
         "sessions_shared_by_all_sleeves": book.shared_sessions,
         "stats": {w: _round(stats_dict_book(s), 4) for w, s in book.stats.items()},
+        "stats_all_covered": {
+            w: _round(stats_dict_book(s), 4) for w, s in book.stats_all_covered.items()
+        },
     }
 
 
 USD_PER_BP_PER_UNIT: Final = 3000.0  # USD 3k DV01: one yield bp on one unit is USD 3,000
 
 
-def usd_target(book: Book, usd_per_day: float) -> dict[str, Any]:
-    """Arithmetic only: units of USD 3k DV01 whose mean daily P&L equals ``usd_per_day``."""
-    out: dict[str, Any] = {}
-    for window, st in book.stats.items():
-        per_unit = st.mean_bp * USD_PER_BP_PER_UNIT
-        units = usd_per_day / per_unit if per_unit > 0 else math.nan
-        out[window] = _round(
-            {
-                "mean_bp_per_session_per_unit": st.mean_bp,
-                "usd_per_session_per_unit": per_unit,
-                "units": units,
-                "dv01_usd": units * USD_PER_BP_PER_UNIT,
-                "daily_sd_usd_at_that_size": st.sd_bp * USD_PER_BP_PER_UNIT * units,
-            },
-            4,
-        )
+@dataclass(frozen=True, slots=True, kw_only=True)
+class SizeInputs:
+    """What the size table needs about each admitted sleeve (no cost value is kept)."""
+
+    legs: Mapping[str, int]
+    open_trades: pd.DataFrame  # sessions x sleeves, trades open on the session
+    desk_ranges: Mapping[
+        str, tuple[tuple[float, float], ...] | None
+    ]  # USD k per root; None: not desk-v1
+
+
+def _range_flag(order_k: float, ranges: tuple[tuple[float, float], ...] | None) -> str:
+    if ranges is None:
+        return "n/a (not a desk-v1 cost)"
+    inside = all(lo <= order_k <= hi for lo, hi in ranges)
+    return "inside" if inside else "outside"
+
+
+def usd_target(
+    book: Book, usd_per_day: float, size: SizeInputs, windows: Mapping[str, tuple[date, date]]
+) -> dict[str, Any]:
+    """Arithmetic only: units of USD 3k DV01 whose mean daily P&L equals ``usd_per_day``.
+
+    Beside the allocation DV01 (units x USD 3k) it reports each sleeve's DV01 per order
+    (weight x allocation DV01) with a flag for whether that order size lies inside the fitted size
+    range of the desk cost table for every root the sleeve trades (the range and the cost are
+    never written), and the peak daily gross DV01: the largest sum over sleeves of weight x
+    allocation DV01 x legs per trade x trades open that session.
+    """
+    out: dict[str, dict[str, Any]] = {}
+    for label, stats in (("union", book.stats), ("all_covered", book.stats_all_covered)):
+        for window, st in stats.items():
+            per_unit = st.mean_bp * USD_PER_BP_PER_UNIT
+            units = usd_per_day / per_unit if per_unit > 0 else math.nan
+            alloc = units * USD_PER_BP_PER_UNIT
+            a, b = windows[window]
+            days = size.open_trades.index
+            inside = (days >= a) & (days <= b)
+            legs_open = size.open_trades.loc[inside, list(book.sleeves)].fillna(0)
+            weight = book.weights.weights
+            gross = (legs_open * pd.Series(size.legs) * weight).sum(axis=1) * alloc
+            sleeves = {
+                n: {
+                    "per_order_dv01_usd": float(weight[n] * alloc),
+                    "legs_per_trade": size.legs[n],
+                    "max_trades_open": int(legs_open[n].max()) if len(legs_open) else 0,
+                    "fitted_cost_range": _range_flag(
+                        float(weight[n] * alloc) / 1000.0, size.desk_ranges[n]
+                    ),
+                }
+                for n in book.sleeves
+            }
+            out[f"{label}:{window}"] = _round(
+                {
+                    "coverage": label,
+                    "window": window,
+                    "mean_bp_per_session_per_unit": st.mean_bp,
+                    "usd_per_session_per_unit": per_unit,
+                    "units": units,
+                    "allocation_dv01_usd": alloc,
+                    "daily_sd_usd_at_that_size": st.sd_bp * alloc,
+                    "peak_daily_gross_dv01_usd": float(gross.max()) if len(gross) else math.nan,
+                    "sleeves": sleeves,
+                },
+                4,
+            )
     return out
 
 
@@ -1082,6 +1233,42 @@ def stats_dict_book(s: Any) -> dict[str, Any]:
     return {k: getattr(s, k) for k in s.__slots__}
 
 
+def ops1_ex_r1_holdout(costs: Mapping[str, desk_cost.DeskCost]) -> HoldoutEvidence:
+    """OPS-1 H1 without its UB pairs, re-read on the buyback holdout already run (report only)."""
+    x = pd.DataFrame(sig_json("OPS-1/holdout/results.json")["pairs_table"])
+    x = x.loc[x["gross_bp"].notna() & x["f"].ne("UB")]
+    cost = 2 * (x["f"].map(lambda r: order_bp(costs, r)) + x["g"].map(lambda r: order_bp(costs, r)))
+    net = x["gross_bp"] - cost
+    per_day = net.groupby(x["date"]).sum()
+    return HoldoutEvidence(
+        status="read",
+        nw_t=round(nw_t(per_day.to_numpy()), 2),
+        verdict="re-read of the spent OPS-1 holdout (not a decision)",
+        source="OPS-1/holdout/results.json (pairs_table); desk-v1",
+        note=f"{len(x)} pairs without UB: net {net.mean():+.3f} bp per pair; NW t on the "
+        f"{len(per_day)} days with a pair (H1's own t uses all eligible days)",
+    )
+
+
+def vol_day_correlation(net: pd.DataFrame, a: str, b: str) -> tuple[float, int]:
+    """Correlation of two sleeves on the top 5% of volatility days (PROCESS section 9).
+
+    A volatility day is ranked by the absolute daily change of the Federal Reserve staff 10-year
+    par yield (``SVENPY10``) among the sessions both sleeves cover. Descriptive, not a decision
+    input.
+    """
+    curve = load_gsw_curve()
+    move = curve["SVENPY10"].diff().abs()
+    move.index = pd.Index(curve["date"].dt.date)
+    shared = net[[a, b]].dropna()
+    moves = move.reindex(shared.index).dropna()
+    if len(moves) < 100:
+        return math.nan, 0
+    top = moves.index[moves >= moves.quantile(0.95)]
+    pair = shared.loc[top]
+    return float(pair.corr().iloc[0, 1]), len(pair)
+
+
 def main() -> None:  # noqa: PLR0912, PLR0915  (one build script; steps follow the docstring)
     """Build sleeves, statistics, admission and the version-1 book; write outputs."""
     logging.basicConfig(level=logging.INFO, format="%(message)s")
@@ -1094,22 +1281,28 @@ def main() -> None:  # noqa: PLR0912, PLR0915  (one build script; steps follow t
         "fomc1", "eom1", "ofi1", "auc1", "gk112", "seas1", "seas2", "ann1", "att1", "auc2",
         "carry1", "tsm1", "fly1", "intl1", "hlw1", "emr1", "eqs1", "inv1", "mmom1", "opx1", "pfd1",
         "roll2", "seas3", "sep1", "spk1", "stir1", "vol1", "zq1", "oni1", "liq1", "coi1", "cycle1",
-        "pol1", "sup1", "xmom1", "vvr1", "tail1", "ref1", "ops1",
+        "pol1", "sup1", "xmom1", "vvr1", "tail1", "ref1", "ops1", "fput1",
     }  # fmt: skip
     windows = {k: window_set(k, config[k], holdout_run=k in RUN_HOLDOUTS) for k in keys}
 
     sleeves = panel_sleeves(windows) + committed_sleeves(costs, windows)
     for builder in (eom1_zf_sleeve, auc1b_sleeve):
         sleeves.append(builder(costs))
+    evidence = dict(HOLDOUT_EVIDENCE) | {"OPS-1 H1 ex-R1": ops1_ex_r1_holdout(costs)}
 
-    daily: dict[str, pd.DataFrame] = {}
+    streams: dict[str, Streams] = {}
     for s in sleeves:
         reconcile(s)
-        daily[s.name] = build_daily(s, windows[s.window_key])
-        LOG.info("%-14s %5d sessions", s.name, len(daily[s.name]))
+        streams[s.name] = build_daily(s, windows[s.window_key])
+        LOG.info("%-16s %5d sessions", s.name, len(streams[s.name].book))
+    daily = {name: st.book for name, st in streams.items()}
 
     long = pd.concat(
         [d.reset_index().assign(sleeve=name) for name, d in daily.items()], ignore_index=True
+    )
+    admission_long = pd.concat(
+        [st.admission.reset_index().assign(sleeve=name) for name, st in streams.items()],
+        ignore_index=True,
     )
     net = long.loc[long["window"].isin(ADMISSION_WINDOWS)].pivot_table(
         index="session_date", columns="sleeve", values="net_bp", aggfunc="first", dropna=False
@@ -1124,12 +1317,12 @@ def main() -> None:  # noqa: PLR0912, PLR0915  (one build script; steps follow t
             if a < b:
                 m = active[a].fillna(False).astype(bool) & active[b].fillna(False).astype(bool)
                 if m.sum() >= 30:
-                    both_active[a, b] = float(net.loc[m, [a, b]].corr().iloc[0, 1])
+                    both_active[a, b] = (float(net.loc[m, [a, b]].corr().iloc[0, 1]), int(m.sum()))
 
     stats: dict[str, dict[str, SleeveStats]] = {}
     candidates = []
     for s in sleeves:
-        d = daily[s.name]
+        d = streams[s.name].admission
         stats[s.name] = {
             w: sleeve_stats(d.loc[d["window"].eq(w)])
             for w in (DEVELOPMENT, VALIDATION, HOLDOUT_SPENT)
@@ -1145,11 +1338,12 @@ def main() -> None:  # noqa: PLR0912, PLR0915  (one build script; steps follow t
                 pooled_year_share=year_share(pooled)[0],
                 mechanism=mech is not None,
                 preregistered=s.preregistered,
-                holdout=HOLDOUT_EVIDENCE.get(s.name),
+                holdout=evidence.get(s.name),
+                contains=s.contains,
             )
         )
         s.reconciled["mechanism"] = mech
-    unknown = set(HOLDOUT_EVIDENCE) - {s.name for s in sleeves}
+    unknown = set(evidence) - {s.name for s in sleeves}
     if unknown:
         msg = f"holdout evidence for sleeves not built: {sorted(unknown)}"
         raise ValueError(msg)
@@ -1170,36 +1364,76 @@ def main() -> None:  # noqa: PLR0912, PLR0915  (one build script; steps follow t
     cost_of = {s.name: s.cost_id for s in sleeves}
     desk_only = [n for n in admitted if cost_of[n].startswith(DESK_COST_PREFIX)]
 
-    # Version-1 book on the admitted sleeves.
+    # Version-1.1 book on the admitted sleeves. Scoring weights: sd and correlation from the
+    # development window only (F8); forward weights: development plus validation (reported).
     book_windows = calendar_windows(BOOK_FIRST, BOOK_SPLIT, BOOK_LAST)
-    sd = pd.Series({n: float(net[n].dropna().std(ddof=1)) for n in admitted})
+    dev_span = book_windows[DEVELOPMENT]
+    sd_dev = pd.Series(
+        {
+            n: float(long.loc[long["sleeve"].eq(n) & long["window"].eq(DEVELOPMENT), "net_bp"].std(ddof=1))
+            for n in admitted
+        }
+    )  # fmt: skip
+    sd_pooled = pd.Series({n: float(net[n].dropna().std(ddof=1)) for n in admitted})
+    by_sleeve = {s.name: s for s in sleeves}
     book_out: dict[str, Any] = {"admitted": admitted}
     if admitted:
         wide = net.loc[:, admitted]
-        book = build_book(wide, sd, book_windows)
-        loo = leave_one_out(wide, sd, book_windows) if len(admitted) > 1 else {}
+        book = build_book(wide, sd_dev, book_windows, corr_span=dev_span)
+        forward = build_book(wide, sd_pooled, book_windows)
+        loo = (
+            leave_one_out(wide, sd_dev, book_windows, corr_span=dev_span)
+            if len(admitted) > 1
+            else {}
+        )
         roots = {s.name: s.roots for s in sleeves}
         overlap = shared_contract_sessions(active.loc[:, admitted], roots)
+        size = SizeInputs(
+            legs={n: by_sleeve[n].legs_per_trade() for n in admitted},
+            open_trades=pd.DataFrame({n: streams[n].open for n in admitted}),
+            desk_ranges={
+                n: (
+                    tuple((costs[r].dv01_min_k, costs[r].dv01_max_k) for r in roots[n])
+                    if cost_of[n].startswith(DESK_COST_PREFIX)
+                    else None
+                )
+                for n in admitted
+            },
+        )
+        pairs: dict[str, Any] = {}
+        pair_sleeves = admitted + [n for n in auc1_open if n not in admitted]
+        for i, a in enumerate(pair_sleeves):
+            for b in pair_sleeves[i + 1 :]:
+                x, y = sorted((a, b))
+                ba = both_active.get((x, y))
+                vc, vn = vol_day_correlation(net, a, b)
+                pairs[f"{a} vs {b}"] = {
+                    "all_shared": _round(float(corr.loc[a, b]), 4),
+                    "both_active": _round(ba[0], 4) if ba else None,
+                    "both_active_sessions": ba[1] if ba else 0,
+                    "top5pct_vol_days": _round(vc, 4),
+                    "top5pct_vol_sessions": vn,
+                }
         book_out |= {
             "windows": {k: [str(a), str(b)] for k, (a, b) in book_windows.items()},
+            "weights_note": "book: weights from development-only sd and correlation (the validation row scores weights fitted without validation); forward: weights from development+validation sd and correlation (the weights a forward book would start with)",
             "book": book_dict(book),
+            "forward_weights_book": book_dict(forward),
             "leave_one_out": {k: book_dict(v) for k, v in loo.items()},
             "netting": {
                 "method": "daily level only: minute positions are not in the committed outputs, so no netting is applied and each sleeve pays its own cost (conservative where sleeves overlap)",
                 "same_root_jointly_active_sessions": {f"{a} | {b}": n for (a, b), n in overlap.items()},
             },
-            "admitted_correlation": _round(corr.loc[admitted, admitted].to_dict(), 4),
-            "admitted_correlation_both_active": {
-                f"{a} | {b}": _round(v, 4) for (a, b), v in both_active.items() if a in admitted and b in admitted
-            },
+            "admitted_pair_correlations": pairs,
         }  # fmt: skip
         book_out["cost_id_per_sleeve"] = {n: cost_of[n] for n in admitted}
-        book_out["usd_5k_per_day"] = usd_target(book, 5000.0)
+        book_out["usd_5k_per_day"] = usd_target(book, 5000.0, size, book_windows)
         if desk_only and desk_only != admitted:
-            desk_book = build_book(net.loc[:, desk_only], sd.loc[desk_only], book_windows)
+            desk_book = build_book(
+                net.loc[:, desk_only], sd_dev.loc[desk_only], book_windows, corr_span=dev_span
+            )
             book_out["desk_v1_only"] = book_dict(desk_book) | {
                 "excluded": [n for n in admitted if n not in desk_only],
-                "usd_5k_per_day": usd_target(desk_book, 5000.0),
             }
         elif desk_only:
             book_out["desk_v1_only"] = {"same_as_book": True}
@@ -1211,8 +1445,13 @@ def main() -> None:  # noqa: PLR0912, PLR0915  (one build script; steps follow t
         "auc1_treated_as_unspent": auc1_open,
     }
     if auc1_open != admitted and len(auc1_open) > 1:
-        sd_open = pd.Series({n: float(net[n].dropna().std(ddof=1)) for n in auc1_open})
-        open_book = build_book(net.loc[:, auc1_open], sd_open, book_windows)
+        sd_open = pd.Series(
+            {
+                n: float(long.loc[long["sleeve"].eq(n) & long["window"].eq(DEVELOPMENT), "net_bp"].std(ddof=1))
+                for n in auc1_open
+            }
+        )  # fmt: skip
+        open_book = build_book(net.loc[:, auc1_open], sd_open, book_windows, corr_span=dev_span)
         book_out["admission_sensitivity"]["auc1_treated_as_unspent_book"] = {
             w: _round(stats_dict_book(st), 4) for w, st in open_book.stats.items()
         }
@@ -1220,6 +1459,7 @@ def main() -> None:  # noqa: PLR0912, PLR0915  (one build script; steps follow t
     # Local outputs.
     OUT_LOCAL.mkdir(parents=True, exist_ok=True)
     _write_parquet(long, OUT_LOCAL / "daily_streams.parquet")
+    _write_parquet(admission_long, OUT_LOCAL / "admission_streams.parquet")
     _write_parquet(corr.reset_index(), OUT_LOCAL / "correlation.parquet")
 
     # Public aggregates.
@@ -1227,6 +1467,7 @@ def main() -> None:  # noqa: PLR0912, PLR0915  (one build script; steps follow t
     by_name = {a.name: a for a in admissions}
     for s in sleeves:
         a = by_name[s.name]
+        adm = streams[s.name].admission
         rows.append(
             {
                 "sleeve": s.name,
@@ -1239,8 +1480,9 @@ def main() -> None:  # noqa: PLR0912, PLR0915  (one build script; steps follow t
                 "selection": s.selection,
                 "source": s.source,
                 "mechanism": s.reconciled.get("mechanism"),
+                "contains": list(s.contains),
                 "stats": {w: stats_dict(v) for w, v in stats[s.name].items()},
-                "pooled_year_share": _round(year_share(daily[s.name].loc[daily[s.name]["window"].isin(ADMISSION_WINDOWS), "net_bp"])[0], 4),
+                "pooled_year_share": _round(year_share(adm.loc[adm["window"].isin(ADMISSION_WINDOWS), "net_bp"])[0], 4),
                 "admission": {
                     "order": a.order,
                     "admitted": a.admitted,
@@ -1249,7 +1491,7 @@ def main() -> None:  # noqa: PLR0912, PLR0915  (one build script; steps follow t
                     "corr_partner": a.corr_partner,
                     "notes": list(a.notes),
                 },
-                "holdout_run": _holdout_dict(HOLDOUT_EVIDENCE.get(s.name)),
+                "holdout_run": _holdout_dict(evidence.get(s.name)),
                 "max_abs_corr_any_sleeve": _round(float(corr.loc[s.name].drop(s.name).abs().max()), 4),
                 "reconciliation": _round({k: v for k, v in s.reconciled.items() if k != "mechanism"}, 4),
                 "notes": s.notes,
@@ -1257,10 +1499,11 @@ def main() -> None:  # noqa: PLR0912, PLR0915  (one build script; steps follow t
         )  # fmt: skip
     result = {
         "built": str(date.today()),
-        "design": "research/BOOK_2026-12-07.md sections 2-3",
+        "version": "1.1 (after the Antigravity audit, research/book/review_agy/RESPONSE.md)",
+        "design": "research/BOOK_2026-12-07.md sections 2-3 and 7b",
         "units": "yield bp per session per USD 3k DV01 unit (baskets: USD 3k DV01 per leg), net of the decision cost at USD 3k DV01 per order; booked on the exit session; flat sessions count",
-        "windows_used": "development and validation of configs/holdouts.toml; holdout_spent only for holdouts already run, never in admission",
-        "admission_rule": "not excluded by a decision holdout already run and failed (its own, or one on the same trades or events; HOLDOUTS.md); mechanism; pre-registered rule; net mean > 0 in development AND validation; development NW t >= 1.0; mean without the 5 best days > 0 in both; no calendar year > 40% of the pooled development+validation net; correlation (all shared sessions, >= 250) with every admitted sleeve < 0.3; evaluated in order of development NW t",
+        "windows_used": "development and validation of configs/holdouts.toml; admission statistics keep each trade in its study's window (decision date), the book books it on the exit session; coverage starts at the window start; holdout_spent only for holdouts already run, never in admission",
+        "admission_rule": "not excluded by a decision holdout already run and failed (its own, or one on the same trades or events; HOLDOUTS.md); not holding the trades of a sleeve whose holdout failed (such a sleeve enters only as its complement, judged on its own); mechanism; pre-registered primary/H1/H2 rule (round-2 picks and post-hoc variants are information only); net mean > 0 in development AND validation; development NW t >= 1.0; mean without the 5 best days > 0 in both; no calendar year > 40% of the pooled development+validation net, > 40% of the development net or > 60% of the validation net; correlation (all shared sessions, >= 250) with every admitted sleeve < 0.3; evaluated in order of development NW t",
         "counts": {"built": len(sleeves), "skipped": len(SKIPPED), "admitted": len(admitted)},
         "sleeves": rows,
         "skipped": [{"name": k.name, "signal": k.signal, "variant": k.variant, "reason": k.reason, "published": k.published} for k in SKIPPED],
@@ -1301,6 +1544,30 @@ def _hold_cell(h: Mapping[str, Any] | None) -> str:
     return f"{h['status']} {_f(h['nw_t'], 2)}" if h else "—"
 
 
+def _merge_same(rows: list[tuple[str, Any]]) -> list[tuple[str, Any]]:
+    """Rows with identical values merged into one, their labels joined with ' = '."""
+    merged: list[tuple[list[str], Any]] = []
+    for label, value in rows:
+        for labels, seen in merged:
+            if seen == value:
+                labels.append(label)
+                break
+        else:
+            merged.append(([label], value))
+    return [(" = ".join(labels), value) for labels, value in merged]
+
+
+def _stats_table(w: Any, rows: list[tuple[str, Mapping[str, Any]]]) -> None:
+    w("| book | window | sessions | mean bp/session/unit | sd | Sharpe | NW t | worst day bp |")
+    w("|---|---|---:|---:|---:|---:|---:|---:|")
+    for label, stats in _merge_same(rows):
+        for name, s in stats.items():
+            w(f"| {label} | {name} | {s['sessions']} | {_f(s['mean_bp'], 4)} | "
+              f"{_f(s['sd_bp'], 3, False)} | {_f(s['sharpe'], 2)} | {_f(s['nw_t'], 2)} | "
+              f"{_f(s['worst_day_bp'], 2)} |")  # fmt: skip
+    w("")
+
+
 def _render_desk_only(w: Any, book: Mapping[str, Any]) -> None:
     """The book of admitted desk-v1 sleeves only (information)."""
     d = book.get("desk_v1_only")
@@ -1314,40 +1581,59 @@ def _render_desk_only(w: Any, book: Mapping[str, Any]) -> None:
         return
     w(f"Leaves out {', '.join(d['excluded'])} (cost not desk-v1). Same construction.")
     w("")
-    w("| | sessions | mean bp/session/unit | sd | Sharpe | NW t | worst day bp |")
-    w("|---|---:|---:|---:|---:|---:|---:|")
-    for name, s in d["stats"].items():
-        w(f"| {name} | {s['sessions']} | {_f(s['mean_bp'], 4)} | {_f(s['sd_bp'], 3, False)} | "
-          f"{_f(s['sharpe'], 2)} | {_f(s['nw_t'], 2)} | {_f(s['worst_day_bp'], 2)} |")  # fmt: skip
-    w("")
+    _stats_table(w, [("desk-v1 only", d["stats"])])
     w("Weights: " + ", ".join(f"{n} {_f(v, 3, False)}" for n, v in d["weights"].items()) + ".")
     w("")
 
 
+def _without(d: Mapping[str, Any], key: str) -> dict[str, Any]:
+    return {k: v for k, v in d.items() if k != key}
+
+
 def _render_usd_target(w: Any, book: Mapping[str, Any]) -> None:
-    """Arithmetic: units of USD 3k DV01 for a mean of USD 5k a day."""
+    """Arithmetic: units of USD 3k DV01 for a mean of USD 5k a day, and the DV01 it implies."""
     w("## What it takes to reach USD 5k a day")
     w("")
     w("Arithmetic only, from the book's mean net bp per session per unit: one unit is USD 3k DV01 "
       "of total allocation (weights sum to one; a basket sleeve's share carries USD 3k DV01 on each "
-      "of its legs), so one bp on one unit is USD 3,000. Units = 5,000 / (mean bp x 3,000); DV01 = "
-      "units x USD 3,000. No claim is made about capacity, market impact or cost at that size: every "
-      "cost here is the decision cost at USD 3k DV01 per order, and these are the windows the "
-      "sleeves were chosen on.")  # fmt: skip
+      "of its legs), so one bp on one unit is USD 3,000. Units = 5,000 / (mean bp x 3,000); "
+      "allocation DV01 = units x USD 3,000. A sleeve's DV01 per order is its weight x the allocation "
+      "DV01; the peak daily gross DV01 adds, on each session, weight x allocation DV01 x legs per "
+      "trade x trades open, and takes the largest session. `fitted range` says whether the order "
+      "size lies inside the size range the desk cost table was fitted on, for every root the sleeve "
+      "trades (the range and the cost are private). No claim is made about capacity, market impact "
+      "or cost at that size: every cost here is the decision cost at USD 3k DV01 per order, and "
+      "these are the windows the sleeves were chosen on.")  # fmt: skip
     w("")
     w(
-        "| book | window | mean bp/session/unit | USD/session/unit | units for USD 5k | DV01 (USD) | daily sd at that size (USD) |"
+        "| coverage | window | mean bp/session/unit | USD/session/unit | units for USD 5k | allocation DV01 (USD) | daily sd at that size (USD) | peak daily gross DV01 (USD) |"
     )
-    w("|---|---|---:|---:|---:|---:|---:|")
-    rows = [("book v1", book.get("usd_5k_per_day", {}))]
-    desk = book.get("desk_v1_only") or {}
-    if desk.get("usd_5k_per_day"):
-        rows.append(("desk-v1 only", desk["usd_5k_per_day"]))
-    for label, target in rows:
-        for window, t in target.items():
-            w(f"| {label} | {window} | {_f(t['mean_bp_per_session_per_unit'], 4)} | "
-              f"{t['usd_per_session_per_unit']:,.0f} | {t['units']:,.1f} | {t['dv01_usd']:,.0f} | "
-              f"{t['daily_sd_usd_at_that_size']:,.0f} |")  # fmt: skip
+    w("|---|---|---:|---:|---:|---:|---:|---:|")
+    target = book.get("usd_5k_per_day", {})
+    for key, t in target.items():
+        twin = target.get(key.replace("all_covered:", "union:"))
+        if (
+            t["coverage"] == "all_covered"
+            and twin
+            and _without(t, "coverage") == _without(twin, "coverage")
+        ):
+            continue  # identical to the union row (one sleeve, or equal coverage)
+        w(f"| {t['coverage'].replace('_', ' ')} | {t['window']} | {_f(t['mean_bp_per_session_per_unit'], 4)} | "
+          f"{t['usd_per_session_per_unit']:,.0f} | {t['units']:,.1f} | {t['allocation_dv01_usd']:,.0f} | "
+          f"{t['daily_sd_usd_at_that_size']:,.0f} | {t['peak_daily_gross_dv01_usd']:,.0f} |")  # fmt: skip
+    w("")
+    w("Per sleeve (union coverage):")
+    w("")
+    w(
+        "| coverage | window | sleeve | DV01 per order (USD) | legs per trade | most trades open | fitted range |"
+    )
+    w("|---|---|---|---:|---:|---:|---|")
+    for t in target.values():
+        if t["coverage"] != "union":
+            continue
+        for n, v in t["sleeves"].items():
+            w(f"| {t['coverage'].replace('_', ' ')} | {t['window']} | {n} | {v['per_order_dv01_usd']:,.0f} | "
+              f"{v['legs_per_trade']} | {v['max_trades_open']} | {v['fitted_cost_range']} |")  # fmt: skip
     w("")
 
 
@@ -1356,20 +1642,21 @@ def render_markdown(r: Mapping[str, Any]) -> str:  # noqa: PLR0912, PLR0915
     out: list[str] = []
     w = out.append
     book = r["book_v1"]
-    w("# BOOK sleeve ledger, version 1")
+    w("# BOOK sleeve ledger, version 1.1")
     w("")
-    w(f"Built {r['built']} by `scripts/build_book_ledger.py` from the design in `{r['design']}`. "
-      "Every number is an aggregate of daily net P&L in yield bp per session per USD 3k DV01 unit "
-      "(baskets: USD 3k DV01 on every leg), net of the sleeve's decision cost at USD 3k DV01 per "
-      "order, booked on the exit session; flat sessions count. Only the development and validation "
-      "windows of `configs/holdouts.toml` are used; a holdout already run appears as "
-      "`holdout_spent` and its stream never enters admission; only the published verdict of a "
-      "decision holdout already run counts, and only to exclude (a failed holdout, its own or one "
-      "on the same trades). No daily series is committed.")  # fmt: skip
+    w(f"Built {r['built']} by `scripts/build_book_ledger.py` from the design in `{r['design']}`; "
+      f"version {r['version']}. Every number is an aggregate of daily net P&L in yield bp per "
+      "session per USD 3k DV01 unit (baskets: USD 3k DV01 on every leg), net of the sleeve's "
+      "decision cost at USD 3k DV01 per order, booked on the exit session; flat sessions count. Only "
+      "the development and validation windows of `configs/holdouts.toml` are used; admission "
+      "statistics keep each trade in the window its study assigned (decision date); a holdout "
+      "already run appears as `holdout_spent` and its stream never enters admission; only the "
+      "published verdict of a decision holdout already run counts, and only to exclude (a failed "
+      "holdout, its own or one on the same trades). No daily series is committed.")  # fmt: skip
     w("")
     w("**These windows were used to choose and judge every sleeve, so the book's Sharpe on them is "
-      "optimistic.** The book's evidence is its own pre-registered holdout and forward ledger "
-      "(BOOK section 2), not this table.")  # fmt: skip
+      "optimistic.** Every admitted sleeve's historical holdout is already spent, so the book has "
+      "no unspent historical holdout: it is judged on its forward ledger only (BOOK section 7b).")  # fmt: skip
     w("")
     c = r["counts"]
     w(f"Sleeves built: {c['built']}. Variants skipped: {c['skipped']} (listed at the end). "
@@ -1379,36 +1666,47 @@ def render_markdown(r: Mapping[str, Any]) -> str:  # noqa: PLR0912, PLR0915
     w("")
     w(r["admission_rule"] + ".")
     w("")
-    w("## Version-1 book")
+    w("## Version-1.1 book")
     w("")
     if book.get("book"):
         b = book["book"]
+        fw = book["forward_weights_book"]
         win = book["windows"]
         w(f"Sleeves: {', '.join(b['sleeves'])}. Book windows by calendar: development "
           f"{win['development'][0]}..{win['development'][1]}, validation {win['validation'][0]}.."
           f"{win['validation'][1]}; a sleeve outside its own development/validation coverage is "
-          "flat in the book.")  # fmt: skip
+          "flat in the book (`union`); `all covered` keeps only sessions every sleeve covers. "
+          f"Weights: {book['weights_note']}.")  # fmt: skip
         w("")
-        w("| | sessions | mean bp/session/unit | sd | Sharpe | NW t | worst day bp |")
-        w("|---|---:|---:|---:|---:|---:|---:|")
-        for name, s in b["stats"].items():
-            w(f"| {name} | {s['sessions']} | {_f(s['mean_bp'], 4)} | {_f(s['sd_bp'], 3, False)} | "
-              f"{_f(s['sharpe'], 2)} | {_f(s['nw_t'], 2)} | {_f(s['worst_day_bp'], 2)} |")  # fmt: skip
-        w("")
-        w("| sleeve | weight | risk share | cost ID | holdout already run (reported only) |")
-        w("|---|---:|---:|---|---|")
+        _stats_table(
+            w,
+            [
+                ("dev-sd weights, union", b["stats"]),
+                ("dev-sd weights, all covered", b["stats_all_covered"]),
+                ("dev+val-sd weights, union", fw["stats"]),
+                ("dev+val-sd weights, all covered", fw["stats_all_covered"]),
+            ],
+        )
+        w(
+            "| sleeve | weight (dev sd) | weight (dev+val sd) | risk share | cost ID | holdout already run (reported only) |"
+        )
+        w("|---|---:|---:|---:|---|---|")
         for n in b["sleeves"]:
             h = next(x["holdout_run"] for x in r["sleeves"] if x["sleeve"] == n)
             hold = f"{h['status']}, t {_f(h['nw_t'], 2)} ({h['verdict']})" if h else "not run"
-            w(f"| {n} | {_f(b['weights'][n], 3, False)} | {_f(b['risk_share'][n], 3, False)} | "
-              f"{book['cost_id_per_sleeve'][n]} | {hold} |")  # fmt: skip
+            w(f"| {n} | {_f(b['weights'][n], 3, False)} | {_f(fw['weights'][n], 3, False)} | "
+              f"{_f(b['risk_share'][n], 3, False)} | {book['cost_id_per_sleeve'][n]} | {hold} |")  # fmt: skip
         w("")
         cap = "binding" if b["cap_binding"] else ("not binding" if b["cap_feasible"] else
-              f"infeasible with {len(b['sleeves'])} sleeves (needs at least 5); equal risk kept")  # fmt: skip
-        w(f"Ledoit-Wolf shrinkage {_f(b['ledoit_wolf_shrinkage'], 3, False)} on "
-          f"{b['sessions_shared_by_all_sleeves']} sessions covered by every sleeve; 20% risk cap "
-          f"{cap}. Weights sum to one (P&L per USD 3k DV01 unit of total allocation); scaling to a "
-          "target daily sd leaves Sharpe unchanged.")  # fmt: skip
+              f"infeasible with {len(b['sleeves'])} sleeve(s) (needs at least 5); equal risk kept")  # fmt: skip
+        shrink = (
+            f"Schafer-Strimmer correlation shrinkage {_f(b['correlation_shrinkage'], 3, False)} on "
+            f"{b['sessions_shared_by_all_sleeves']} development sessions covered by every sleeve; "
+            if len(b["sleeves"]) > 1
+            else "One sleeve: no correlation to estimate; "
+        )
+        w(f"{shrink}20% risk cap {cap}. Weights sum to one (P&L per USD 3k DV01 unit of total "
+          "allocation); scaling to a target daily sd leaves Sharpe unchanged.")  # fmt: skip
         w("")
         w("Netting: " + book["netting"]["method"] + ". Sessions on which two admitted sleeves "
           "trading a common root are both active: "
@@ -1416,7 +1714,7 @@ def render_markdown(r: Mapping[str, Any]) -> str:  # noqa: PLR0912, PLR0915
           + ".")  # fmt: skip
         w("")
         if book["leave_one_out"]:
-            w("Leave one out:")
+            w("Leave one out (dev-sd weights):")
             w("")
             w("| left out | dev Sharpe | dev mean | val Sharpe | val mean | val worst day |")
             w("|---|---:|---:|---:|---:|---:|")
@@ -1425,15 +1723,18 @@ def render_markdown(r: Mapping[str, Any]) -> str:  # noqa: PLR0912, PLR0915
                 w(f"| {n} | {_f(d['sharpe'], 2)} | {_f(d['mean_bp'], 4)} | {_f(v['sharpe'], 2)} | "
                   f"{_f(v['mean_bp'], 4)} | {_f(v['worst_day_bp'], 2)} |")  # fmt: skip
             w("")
-        pairs = book["admitted_correlation"]
-        names = b["sleeves"]
-        if len(names) > 1:
-            w("Correlation of admitted sleeves (all shared sessions):")
+        pairs = book["admitted_pair_correlations"]
+        if pairs:
+            w("Correlation of admitted sleeves, and of the AUC-1 sensitivity book's sleeves (PROCESS "
+              "section 9: all shared sessions, sessions both are active, and the top 5% of volatility "
+              "days, ranked by the absolute daily change of the Fed staff 10-year par yield among "
+              "shared sessions; a dash: one sleeve books no P&L on those sessions, or too few):")  # fmt: skip
             w("")
-            w("| | " + " | ".join(names) + " |")
-            w("|---|" + "---:|" * len(names))
-            for a in names:
-                w(f"| {a} | " + " | ".join(_f(pairs[b2][a], 3) for b2 in names) + " |")
+            w("| pair | all shared | both active (sessions) | top 5% vol days (sessions) |")
+            w("|---|---:|---:|---:|")
+            for k, v in pairs.items():
+                w(f"| {k} | {_f(v['all_shared'], 3)} | {_f(v['both_active'], 3)} ({v['both_active_sessions']}) | "
+                  f"{_f(v['top5pct_vol_days'], 3)} ({v['top5pct_vol_sessions']}) |")  # fmt: skip
             w("")
         _render_desk_only(w, book)
         _render_usd_target(w, book)
@@ -1445,7 +1746,7 @@ def render_markdown(r: Mapping[str, Any]) -> str:  # noqa: PLR0912, PLR0915
         w("## Admission sensitivity (information only)")
         w("")
         w(
-            f"- Without the holdout check (the first ledger): {', '.join(sens['without_holdout_check']) or 'none'}."
+            f"- Without the holdout and family checks (as in the first ledger): {', '.join(sens['without_holdout_check']) or 'none'}."
         )
         w(f"- With AUC-1 treated as unspent (its own H1 was never run on its holdout; AUC-1b, its "
           f"round-2 design on the same auctions, was, and failed): "
@@ -1458,24 +1759,31 @@ def render_markdown(r: Mapping[str, Any]) -> str:  # noqa: PLR0912, PLR0915
         w("")
     w("## Every sleeve")
     w("")
-    w("Dev and val: sessions / active sessions, mean net bp per session, sqrt(252) Sharpe, NW t, "
-      "mean without the 5 best days. `year` is the largest share of pooled dev+val net from one "
-      "calendar year. `corr` is the largest correlation with a sleeve admitted before it. `holdout` "
+    w("Dev and val (admission view: each trade in its study's window): sessions / active "
+      "sessions, mean net bp per session, sqrt(252) Sharpe, NW t, mean without the 5 best days. "
+      "`year` is the largest share of net from one calendar year: pooled dev+val / dev / val. "
+      "`prereg` marks a pre-registered primary/H1/H2 rule. "
+      "`corr` is the largest correlation with a sleeve admitted before it. `holdout` "
       "is a decision holdout already run: `failed` excludes the sleeve (check "
       f"'{HOLDOUT_CHECK}'); `passed`, `watch` and `read` are reported only. Rows are in admission "
       "order (development NW t, highest first).")  # fmt: skip
     w("")
     w(
-        "| # | sleeve | variant | cost | dev sess/act | dev mean | dev SR | dev t | dev ex5 | val sess/act | val mean | val SR | val t | val ex5 | year | corr | holdout | result | failing checks |"
+        "| # | sleeve | variant | cost | prereg | dev sess/act | dev mean | dev SR | dev t | dev ex5 | val sess/act | val mean | val SR | val t | val ex5 | year pooled/dev/val | corr | holdout | result | failing checks |"
     )
-    w("|---:|---|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|---|---|")
+    w(
+        "|---:|---|---|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|---:|---|---|---|"
+    )
     for s in sorted(r["sleeves"], key=lambda x: x["admission"]["order"]):
         d, v, a = s["stats"]["development"], s["stats"]["validation"], s["admission"]
         cost = s["cost_id"].split(" ")[0]
-        w(f"| {a['order']} | {s['sleeve']} | `{s['variant']}` | {cost} | {d['sessions']}/{d['active']} | "
+        yrs = "/".join(
+            _f(x, 2, False) for x in (s["pooled_year_share"], d["year_share"], v["year_share"])
+        )
+        w(f"| {a['order']} | {s['sleeve']} | `{s['variant']}` | {cost} | {'yes' if s['preregistered'] else 'no'} | {d['sessions']}/{d['active']} | "
           f"{_f(d['mean_bp'], 4)} | {_f(d['sharpe'], 2)} | {_f(d['nw_t'], 2)} | {_f(d['mean_ex_best5_bp'], 4)} | "
           f"{v['sessions']}/{v['active']} | {_f(v['mean_bp'], 4)} | {_f(v['sharpe'], 2)} | {_f(v['nw_t'], 2)} | "
-          f"{_f(v['mean_ex_best5_bp'], 4)} | {_f(s['pooled_year_share'], 2, False)} | "
+          f"{_f(v['mean_ex_best5_bp'], 4)} | {yrs} | "
           f"{_f(a['max_corr_with_admitted'], 2)} | {_hold_cell(s['holdout_run'])} | "
           f"{'**admitted**' if a['admitted'] else 'not admitted'} | "
           f"{'; '.join(a['failed']) or '—'} |")  # fmt: skip
