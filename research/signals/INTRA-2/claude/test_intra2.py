@@ -255,9 +255,9 @@ def test_standardiser_winsorises_and_fills_missing() -> None:
 
 def test_candidate_events_merge_and_tenor() -> None:
     """Candidate events merge and tenor."""
-    assert m.tenor_years("9-Year 10-Month") == 10
-    assert m.tenor_years("29-Year 11-Month") == 30
-    assert m.tenor_years("2-Year") == 2
+    assert m.tenor_years("9-Year 10-Month") == pytest.approx(9 + 10 / 12)
+    assert m.tenor_years("29-Year 11-Month") == pytest.approx(29 + 11 / 12)
+    assert m.tenor_years("2-Year") == 2.0
     bls = pd.DataFrame(
         {
             "event": ["cpi", "empsit"],
@@ -294,11 +294,24 @@ def test_candidate_events_merge_and_tenor() -> None:
     ]
     a = ev.loc[ev["type"] == "auction"].iloc[0]
     assert a["kind"] == "3y+10y"
-    assert a["auc_tenor_y"] == 10.0
+    assert a["auc_tenor_y"] == pytest.approx(9 + 11 / 12)
     assert a["auc_reopen"] == 1.0
     assert ev["n_prior_events"].tolist() == [0.0, 1.0, 0.0, 1.0]
     f = ev.loc[ev["type"] == "fomc"].iloc[0]
     assert (f["fomc_sep"], f["fomc_pc"]) == (1.0, 1.0)
+
+
+def test_vol_rx_rel_uses_every_earlier_candidate_of_the_type() -> None:
+    """A dropped candidate still enters the reaction-volume history; warm-up uses what exists."""
+    days = weekdays(date(2016, 3, 7), 4)
+    zn = make_panel("ZN", days, seed=4, lo=8 * 60, hi=10 * 60)
+    hist = events_frame([(d, 8 * 60 + 30, "bls") for d in days])
+    vol = m.reaction_volume(hist, zn)
+    kept = hist.iloc[[0, 2, 3]]  # the second event was dropped (e.g. a roll day)
+    rel = m.vol_rx_rel(kept, hist, zn)
+    assert np.isnan(rel[0])  # no earlier event of the type
+    assert rel[1] == pytest.approx(vol[2] / np.median(vol[:2]))
+    assert rel[2] == pytest.approx(vol[3] / np.median(vol[:3]))
 
 
 def test_trades_and_money_signs() -> None:

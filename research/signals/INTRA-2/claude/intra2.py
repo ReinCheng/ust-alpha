@@ -29,6 +29,7 @@ import itertools
 import json
 import math
 import re
+import sys
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from datetime import date, datetime, time
@@ -72,9 +73,10 @@ LAST_EXIT_START: Final = 14 * 60 + 59  # an exit bar may start at 14:59 at the l
 ON_END: Final = 8 * 60 + 20  # overnight range ends at 08:20
 HALF_DAY_FROM: Final = 14 * 60  # no ZN bar starting 14:00-14:59 -> half day
 VOL_LOOKBACK: Final = 20
-VOL_MIN: Final = 5
+VOL_MIN: Final = 1
 RV_LOOKBACK: Final = 20
-RV_MIN: Final = 10
+RV_MIN: Final = 1
+TARGET_SD_DDOF = 0  # event-type target sd (reconciliation: ddof 0, as the input z-scores)
 SECONDARY_K: Final = 3.0
 STRESS_MULT: Final = 2.0
 
@@ -147,8 +149,9 @@ READINGS: Final = """\
    session on 2014-10-03 (an NFP day), so that event is dropped as "no_zn_session"; 2017-04-14
    (CPI on Good Friday) has no session either.
 6.**Auctions.** Calendar rows with security type Note or Bond, not TIPS, not FRN, competitive close
-   01:00 PM. Tenor in years is the benchmark tenor: years + months / 12 rounded (9y10m -> 10,
-   29y11m -> 30); reopening from the calendar flag. Auction rows closing at 11:30 are not events.
+   01:00 PM. Tenor in years is the calendar term in decimal years, years + months / 12
+   (9y10m -> 9.833; reconciled with Codex); reopening from the calendar flag. Auction rows
+   closing at 11:30 are not events.
 7. **FOMC.** Rows with scheduled = 1 at `statement_et`; `fomc_sep` from the `sep` column;
    `fomc_pc` = a press-conference time is listed.
 8. **Returns.** Treasury roots: simple price return x 1e4 / duration, sign flipped to yield
@@ -160,14 +163,19 @@ READINGS: Final = """\
 10. **presett_ZN.** From the close of the 14:59 bar of the previous ZN session (fallback: the last
    bar starting 14:00-14:59 of that session, PROCESS 2b C1) to the close of the bar starting at e-1.
 11. **vol_rx_rel.** ZN volume of the two bars starting at e and e+1 (the reaction window), divided
-   by the median of the same measure over the previous (up to) 20 KEPT events of the same type
-   (bls/auction/fomc); missing (NaN, later 0) when fewer than 5 earlier events exist.
+   by the median of the same measure over the previous 20 candidate events of the same type
+   (kept or not; the window counts events, the median uses those with a value; whatever history
+   exists during warm-up, so only the first event of each type is missing). A missing minute bar
+   is a minute without trades and counts as volume 0; a day without a ZN session has no value.
+   (Reconciled with Codex: candidate history and warm-up adopted from Codex.)
 12. **rv60_rel.** Square root of the sum of squared one-minute ZN yield changes on the as-of grid of
    closes at e-60, e-59, ..., e (60 changes), divided by the median of the same measure at the same
-   New York minute over the previous 20 ZN sessions; missing when fewer than 10 of them have a
-   value.
-13. **on_range_bp.** log(max high / min low) x 1e4 / 6.3 over the ZN bars of the session that start
-   before 08:20 New York (the session opens at 18:00, 18:30 in 2010, the previous evening).
+   New York minute over the previous 20 ZN sessions (median of those with a value, any number
+   during warm-up; reconciled with Codex). No exact endpoint bar is required: the grid uses the
+   as-of rule of reading 8.
+13. **on_range_bp.** (max high / min low - 1) x 1e4 / 6.3 (the README's price-return
+   conversion; reconciled with Codex) over the ZN bars of the session that start before 08:20
+   New York (the session opens at 18:00, 18:30 in 2010, the previous evening).
 14. **n_prior_events.** Number of candidate events (any type, kept or not) at earlier minutes of the
    same date.
 15. **Interactions** are raw rx_ZN times each type dummy, then winsorised and z-scored like every
@@ -374,14 +382,14 @@ def round_trip_bp(root: str) -> float:
 _TERM = re.compile(r"(\d+)-Year(?: (\d+)-Month)?")
 
 
-def tenor_years(term: str) -> int:
-    """Benchmark tenor of an auction term: ``9-Year 10-Month`` -> 10."""
+def tenor_years(term: str) -> float:
+    """Auction term in decimal years: ``9-Year 10-Month`` -> 9.8333."""
     m = _TERM.fullmatch(term.strip())
     if m is None:
         msg = f"unparsed security term {term!r}"
         raise ValueError(msg)
     months = int(m.group(2) or 0)
-    return round(int(m.group(1)) + months / 12)
+    return int(m.group(1)) + months / 12
 
 
 def _hhmm(s: str) -> int:
@@ -429,7 +437,7 @@ def candidate_events(
         rows.append(
             {
                 "type": "auction",
-                "kind": "+".join(f"{t}y" for t in sorted(tenors)),
+                "kind": "+".join(f"{round(t)}y" for t in sorted(tenors)),
                 "date": date.fromisoformat(str(d)),
                 "minute": 13 * 60,
                 "auc_tenor_y": float(max(tenors)),
@@ -554,17 +562,48 @@ def apply_drops(ev: pd.DataFrame, zn: Panel, rolls: set[int], half: set[int]) ->
 
 
 def _prior_median(values: F64, groups: Sequence[str], lookback: int, min_n: int) -> F64:
-    """Median of the previous ``lookback`` finite values of the same group (NaN below ``min_n``)."""
+    """Median of the finite values among the previous ``lookback`` rows of the same group.
+
+    The window counts rows (events), missing ones included; NaN below ``min_n`` finite values.
+    """
     out = np.full(len(values), np.nan)
     hist: dict[str, list[float]] = {}
     for k, (v, g) in enumerate(zip(values.tolist(), groups, strict=True)):
         h = hist.setdefault(g, [])
-        prev = h[-lookback:]
+        prev = np.asarray(h[-lookback:], dtype=np.float64)
+        prev = prev[np.isfinite(prev)]
         if len(prev) >= min_n:
             out[k] = float(np.median(prev))
-        if math.isfinite(v):
-            h.append(v)
+        h.append(v)
     return out
+
+
+def reaction_volume(ev: pd.DataFrame, zn: Panel) -> F64:
+    """ZN volume of the bars starting at e and e+1 (a missing bar traded 0; no session -> NaN)."""
+    sess = ev["sess"].to_numpy(dtype=np.int64)
+    e = np.asarray(
+        [ny_ns(d, m) for d, m in zip(ev["date"], ev["minute"], strict=True)], dtype=np.int64
+    )
+    vol = zn.volume_between(e, e + 2 * MIN_NS, sess)
+    has_session = np.isin(sess, zn.sess)
+    return np.asarray(np.where(has_session, vol, np.nan), dtype=np.float64)
+
+
+def vol_rx_rel(ev: pd.DataFrame, history: pd.DataFrame, zn: Panel) -> F64:
+    """Reaction volume over the median of the previous 20 candidate events of the same type.
+
+    ``history`` holds every candidate event (kept or not) in time order and includes the rows of
+    ``ev``; rows are matched on (date, minute, type).
+    """
+    h = history.reset_index(drop=True)
+    vol = reaction_volume(h, zn)
+    rel = vol / _prior_median(vol, list(h["type"]), VOL_LOOKBACK, VOL_MIN)
+    keys = zip(h["date"], h["minute"], h["type"], strict=True)
+    look = dict(zip(keys, rel.tolist(), strict=True))
+    return np.asarray(
+        [look[k] for k in zip(ev["date"], ev["minute"], ev["type"], strict=True)],
+        dtype=np.float64,
+    )
 
 
 def rv60(zn: Panel, sess: I64, end_ns: I64) -> F64:
@@ -599,7 +638,12 @@ def rv60_rel(zn: Panel, ev: pd.DataFrame, zn_sessions: I64) -> F64:
     return out
 
 
-def build_inputs(ev: pd.DataFrame, panels: Mapping[str, Panel], zn_sessions: I64) -> pd.DataFrame:
+def build_inputs(
+    ev: pd.DataFrame,
+    panels: Mapping[str, Panel],
+    zn_sessions: I64,
+    history: pd.DataFrame | None = None,
+) -> pd.DataFrame:
     """Raw inputs (README section 1, blocks A-E) of kept events, in ``ev`` order.
 
     Every value uses only bars closing at or before the decision (close of the bar starting e+1).
@@ -608,6 +652,8 @@ def build_inputs(ev: pd.DataFrame, panels: Mapping[str, Panel], zn_sessions: I64
         ev: kept events in time order (``apply_drops`` output rows with ``kept``).
         panels: front-contract panels of ZN, ZT, ZF, ZB, ES, NQ, CL, GC, 6E, 6J.
         zn_sessions: sorted ZN session ordinals (previous-session lookups).
+        history: every candidate event in time order (the vol_rx_rel denominator); ``ev``
+            itself when omitted.
 
     Returns:
         Frame indexed like ``ev`` with the columns of ``INPUTS`` (NaN = missing).
@@ -629,8 +675,7 @@ def build_inputs(ev: pd.DataFrame, panels: Mapping[str, Panel], zn_sessions: I64
     same = (signs[0] != 0) & (signs[0] == signs[1]) & (signs[1] == signs[2])
     x["agree_TFN"] = np.where(np.isfinite(signs).all(axis=0), same.astype(float), np.nan)
     x["twist_TB"] = x["rx_ZT"] - x["rx_ZB"]
-    vol = zn.volume_between(e, dec, sess)
-    x["vol_rx_rel"] = vol / _prior_median(vol, list(ev["type"]), VOL_LOOKBACK, VOL_MIN)
+    x["vol_rx_rel"] = vol_rx_rel(ev, ev if history is None else history, zn)
     # C. pre-event
     t30 = e - 29 * MIN_NS  # close of the bar starting at e-30
     x["pre30_ZN"] = yield_bp(zn.asof(t30, sess), zn.asof(e, sess), DURATION["ZN"])
@@ -655,7 +700,7 @@ def build_inputs(ev: pd.DataFrame, panels: Mapping[str, Panel], zn_sessions: I64
     x["rv60_rel"] = rv60_rel(zn, ev, zn_sessions)
     on_end = np.asarray([ny_ns(d, ON_END) for d in ev["date"]], dtype=np.int64)
     hi, lo = zn.session_range(sess, on_end)
-    x["on_range_bp"] = np.log(hi / lo) * 1e4 / DURATION["ZN"]
+    x["on_range_bp"] = (hi / lo - 1.0) * 1e4 / DURATION["ZN"]
     # E. event description
     typ = ev["type"].to_numpy(dtype=object)
     kind = ev["kind"].astype(str)
@@ -760,7 +805,7 @@ def fit_one(
     st = Standardiser.fit(x_tr)
     z_tr, z_te = st.transform(x_tr), st.transform(x_te)
     t_tr_a = np.asarray(t_tr, dtype=object)
-    sds = {t: float(np.std(y_tr[t_tr_a == t], ddof=0)) for t in sorted(set(t_tr))}
+    sds = {t: float(np.std(y_tr[t_tr_a == t], ddof=TARGET_SD_DDOF)) for t in sorted(set(t_tr))}
     s_tr = np.asarray([sds[t] for t in t_tr], dtype=np.float64)
     model = Ridge(alpha=c * len(y_tr), fit_intercept=True)
     model.fit(z_tr, y_tr / s_tr)
@@ -921,10 +966,19 @@ def money(tf: pd.DataFrame, days: Sequence[date], rt: float, n_years: float) -> 
     }
 
 
-def matrix_hash(z: F64) -> str:
-    """SHA-256 (first 16 hex) of a standardised matrix rounded to 8 decimals."""
-    r = np.round(np.asarray(z, dtype=np.float64), 8) + 0.0  # +0.0 turns -0.0 into 0.0
-    return hashlib.sha256(np.ascontiguousarray(r).tobytes()).hexdigest()[:16]
+HASH_FORMAT: Final = (
+    "SHA-256 of UTF-8 CSV: header event_id + inputs in canonical order, one row per predicted "
+    "event in time order, standardised values rounded to 12 decimals (-0 -> 0) printed %.12f, "
+    "LF line ends (the format of Codex's build, adopted so the hashes compare)"
+)
+
+
+def matrix_hash(z: F64, event_ids: Sequence[str], inputs: Sequence[str]) -> str:
+    """SHA-256 of a standardised matrix in ``HASH_FORMAT``."""
+    frame = pd.DataFrame(np.asarray(z, dtype=np.float64), columns=list(inputs)).round(12) + 0.0
+    frame.insert(0, "event_id", list(event_ids))
+    body = frame.to_csv(index=False, float_format="%.12f", lineterminator="\n")
+    return hashlib.sha256(body.encode("utf-8")).hexdigest()
 
 
 # ---------------------------------------------------------------------------------------------
@@ -951,7 +1005,7 @@ def prepare() -> Study:
     rolls = roll_days(load_front("ZN"))
     ev = apply_drops(candidate_events(bls, auc, fomc), zn, rolls, half)
     kept = ev.loc[ev["kept"]].copy()
-    x = build_inputs(kept, panels, zn_sessions)
+    x = build_inputs(kept, panels, zn_sessions, history=ev)
     y = build_targets(kept, zn, DURATION["ZN"])
     y1 = build_targets(kept, zn, DURATION["ZN"], shift=1).add_suffix("_late")
     meta = kept.drop(columns=[c for c in INPUTS if c in kept.columns])
@@ -1255,10 +1309,16 @@ def evaluate(st: Study) -> dict[str, Any]:
         best = max(CS, key=lambda c: (grid[f"full/h{h}/c{c:g}"]["pooled"]["ic"], c))
         choice[f"h{h}"] = best
     res["choice"] = {**choice, "rule": "highest pooled 2016-2018 out-of-sample IC (ties: larger c)"}
-    # ---- matrix hashes (standardised inputs of each predicted year, full model) -----------
-    hashes: dict[str, str] = {}
-    for yr_fit in preds["full", 30, choice["h30"]][1]:
-        hashes[str(yr_fit.year)] = matrix_hash(yr_fit.z_test)
+    # ---- matrix hashes (standardised inputs of each predicted year; Codex's format) --------
+    hashes: dict[str, Any] = {"format": HASH_FORMAT}
+    for model, inputs in (("full", INPUTS), ("M0", M0_INPUTS)):
+        p, fits = preds[model, 30, choice["h30"]]
+        hashes[model] = {
+            str(fr.year): matrix_hash(
+                fr.z_test, list(d.loc[p.index[p["fit_year"] == fr.year], "event_id"]), inputs
+            )
+            for fr in fits
+        }
     res["matrix_hash_standardised_by_year"] = hashes
     res["chosen"] = {
         f"h{h}": _chosen_detail(d, h, choice[f"h{h}"], preds=preds, grid=grid, rt=rt["ZN"])
@@ -1402,9 +1462,15 @@ def report(res: dict[str, Any]) -> str:
         "",
     ]
     lines += [
-        "Standardised input-matrix hash per predicted year (full model, h30 fit; rows in "
-        "event order, columns in the canonical order, rounded to 1e-8): "
-        + ", ".join(f"{k} `{v}`" for k, v in res["matrix_hash_standardised_by_year"].items())
+        "Standardised input-matrix hash per predicted year (SHA-256 in Codex's CSV format, "
+        "first 16 hex shown, full value in `results.json`): full model "
+        + ", ".join(
+            f"{k} `{v[:16]}`" for k, v in res["matrix_hash_standardised_by_year"]["full"].items()
+        )
+        + "; M0 "
+        + ", ".join(
+            f"{k} `{v[:16]}`" for k, v in res["matrix_hash_standardised_by_year"]["M0"].items()
+        )
         + ".",
         "",
     ]
@@ -1544,8 +1610,87 @@ def report(res: dict[str, Any]) -> str:
         + " |",
         "",
     ]
+    lines += [reconciliation(res), ""]
     lines += [discussion(res), "", "## Readings (every choice the README left open)", "", READINGS]
     return "\n".join(lines) + "\n"
+
+
+RECONCILIATION: Final = """\
+## Reconciliation with Codex
+
+Codex's independent build (`../codex/`) was compared event by event after round 1. Event lists
+agree exactly (1,095 kept, same ids). For every input that differed, the cause was traced in both
+codes and one reading chosen: the literal README section 1 / brief reading, else (README silent)
+the simpler and more causal one.
+
+| input | cause of the difference | agreed reading | side that changes |
+|---|---|---|---|
+| vol_rx_rel | Claude's denominator used only earlier KEPT events and needed 5 of them; Codex used every earlier candidate event of the type, with whatever history exists | README: "the previous 20 events of the same type", i.e. candidates, kept or not; the window counts events and the median uses those with a value; warm-up uses what exists (README silent; simpler) | Claude (done) |
+| vol_rx_rel (missing bar) | a missing one-minute bar at e or e+1: Claude 0 volume, Codex NaN | a missing ohlcv-1m bar is a minute without trades, so its volume is 0 (the data's own value, not a fill); no effect on 2010-2018 values | Codex (no effect on development numbers) |
+| rv60_rel (warm-up) | Claude needed 10 of the 20 trailing sessions, Codex 1 | README silent: use what exists (simpler) | Claude (done) |
+| rv60_rel (unit) | Claude: simple price return x 1e4 / 6.3 (yield bp); Codex: log returns | README's yield-bp conversion for ZN (median effect 3e-5 relative) | Codex |
+| rv60_rel (endpoints) | Codex requires exact bars at e-60 and e (else NaN, also inside the trailing medians); Claude uses the as-of grid throughout | brief: a missing feature bar takes the last bar of the session (as-of); one rule for every feature bar is the simpler one | Codex (2 events NaN, 20100813-0830-bls and 20150814-0830-bls; other ratios move up to 7%) |
+| pre30_ZN | Codex requires the exact bar starting at e-30 (NaN otherwise); Claude as-of | same as-of rule as every other feature bar (the brief names only reaction, fill and exit bars as exact) | Codex (2 events: 20110912-1300-auction, 20180828-1300-auction) |
+| on_range_bp | Claude log(H/L); Codex H/L - 1 | README: yield bp = price return x 1e4 / 6.3, read literally | Claude (done) |
+| auc_tenor_y | Claude rounded to the benchmark (9y10m -> 10); Codex decimal years (9.833) | README "tenor in years": the calendar term converted, no rounding rule (simpler) | Claude (done); 2016-09-12 gives 9.917 and reopening = 1 in both |
+| rx_ZT, rx_ZF, rx_ZB, rx_6J, rx_GC, rx_CL, twist_TB, agree_TFN; n of rx_ES, rx_NQ, rx_6E, pre30_ES | not a model difference: the values entering the model agree exactly; Codex's `matrix_summary` reports moments BEFORE its as-of carry (exact-bar values only), Claude's after it | `matrix_summary` describes the input as defined (after the as-of rule, before winsorising) | Codex (summary only) |
+| presett_ZN | none: values and missing count (13) agree | - | - |
+
+Not inputs, but they move the model: Codex divides the target by the event-type sd with ddof = 1,
+Claude with ddof = 0 (the convention both builds use for the input z-scores). The README is
+silent; the agreed reading is ddof = 0, the same convention as the inputs (side that changes:
+Codex). The bootstrap draws differ in their random stream (t only, never the IC or the choice).
+
+Cross-check of the model code: fed Codex's raw inputs and ddof = 1, this code reproduces Codex's
+round-1 grid (pooled IC 0.1196 at 15 minutes, c = 0.001; 0.0719 at c = 0.001 against 0.0704 at
+c = 0.01 at 30 minutes, Codex's own numbers). The two builds therefore differ only by the readings
+above, and the different 30-minute choice comes from pre30_ZN, rv60_rel and the ddof. The M0
+matrix hashes (rx_ZN only) already agree for every year.
+"""  # noqa: E501 (markdown table rows)
+
+
+def reconciliation(res: dict[str, Any]) -> str:
+    """The reconciliation section: the agreed readings plus the comparison numbers."""
+    lines = [RECONCILIATION]
+    g = res["ic_grid"]
+    ic30 = {c: g[f"full/h30/c{c:g}"]["pooled"]["ic"] for c in CS}
+    lines += [
+        "After the change, the 30-minute choice is a near tie: pooled IC "
+        + ", ".join(f"{v:.5f} at c = {c:g}" for c, v in ic30.items() if c < 10)
+        + ". The registered rule picks the highest, but differences in the fifth decimal are "
+        "noise; whichever of c = 0.001..0.1 is used, the tuning-window reading is the same.",
+        "",
+    ]
+    cmp_ = res.get("codex_comparison", {})
+    if "per_input" in cmp_:
+        lines += [
+            "Per input after the change (raw inputs on kept events; Codex's numbers from its "
+            "`matrix_summary.csv`; max over years; for the other roots Codex's moments are before "
+            "its as-of carry, see the last column):",
+            "",
+            "| input | n Claude | n Codex (pre-carry) | Codex share missing after carry | "
+            "max abs d(mean) | max rel d(sd) |",
+            "|---|---|---|---|---|---|",
+        ]
+        for col, v in cmp_["per_input"].items():
+            lines.append(
+                f"| {col} | {v['n_mine']} | {v['n_codex']} | "
+                f"{_f(v['codex_share_missing_after_carry'], 4)} | {_f(v['max_abs_dmean'], 5)} | "
+                f"{_f(v['max_rel_dsd'], 4)} |"
+            )
+        lines.append("")
+    if "matrix_hash" in cmp_:
+        cells = [
+            f"{model} {yr}: {'equal' if v['equal'] else 'differs'}"
+            for model, per in cmp_["matrix_hash"].items()
+            for yr, v in per.items()
+        ]
+        lines += [
+            "Standardised-matrix hashes against Codex's round-1 run (before Codex adopts the "
+            "readings above): " + "; ".join(cells) + ".",
+            "",
+        ]
+    return "\n".join(lines)
 
 
 def discussion(res: dict[str, Any]) -> str:
@@ -1564,11 +1709,12 @@ def discussion(res: dict[str, Any]) -> str:
     my, gs = c30["mean_y_bp"], c30["gross_by_side_year_rt"]
     return f"""## What this says (tuning window, seen, not evidence)
 
-1. **No horizon reaches t 2 on the tuning window.** 30 minutes (primary): IC {_f(c30["ic"]["ic"])}
+1. **Tuning IC, positive and weak.** 30 minutes (primary): IC {_f(c30["ic"]["ic"])}
    (t {_f(c30["ic"]["t"], 2)}) at c = {c30["c"]:g}; 15 minutes: IC {_f(c15["ic"]["ic"])}
-   (t {_f(c15["ic"]["t"], 2)}) at c = {c15["c"]:g}. Both are positive and close to the README's
-   expectation (section 4: a positive IC under t 2 is the most likely result; the holdout MDE is
-   about 0.11, so an IC of this size would most likely not pass gate 1 on holdout A).
+   (t {_f(c15["ic"]["t"], 2)}) at c = {c15["c"]:g}. Any t near 2 here is optimistic: the same
+   three years chose c. Both ICs are close to the README's expectation (section 4: a positive IC
+   under t 2 is the most likely result; the holdout MDE is about 0.11, so the 30-minute IC would
+   most likely not pass gate 1 on holdout A, and the 15-minute one is at the MDE).
 2. **The c choice is weakly determined.** At 30 minutes the pooled IC is flat over c = 0.001..1
    ({", ".join(_f(v) for v in ic30)} for c = {", ".join(f"{c:g}" for c in CS)}): the choice is
    noise between neighbours. At 15 minutes the IC falls monotonically in c
@@ -1636,15 +1782,74 @@ def _jsonable(x: Any) -> Any:
     return x
 
 
-def main() -> None:
-    """Run the round-1 study and write every output next to this file."""
+def compare_summary(mine: pd.DataFrame, codex: pd.DataFrame) -> dict[str, Any]:
+    """Per input: n, mean and sd of this build's raw inputs against Codex's ``matrix_summary``.
+
+    Codex's ``n/mean/sd`` of the other roots (ZT, ZF, ZB, cross-asset) are BEFORE its as-of
+    carry; the inputs that enter the model are after it. ``max_abs_dmean`` and ``max_rel_dsd``
+    are over years; ``n_mine``/``n_codex`` sum the years.
+    """
+    m = mine.set_index(["input", "year"])
+    c = codex.set_index(["input", "year"])
+    out: dict[str, Any] = {}
+    for col in INPUTS:
+        a, b = m.loc[col], c.loc[col].reindex(m.loc[col].index)
+        rel_sd = (a["sd"] / b["sd"] - 1.0).abs().replace([np.inf], np.nan)
+        out[col] = {
+            "n_mine": int(a["n"].sum()),
+            "n_codex": int(b["n"].sum()),
+            "codex_share_missing_after_carry": float(
+                (b["share_missing_after_bar_carry"] * b["n_kept"]).sum() / b["n_kept"].sum()
+            ),
+            "max_abs_dmean": float((a["mean"] - b["mean"]).abs().max()),
+            "max_rel_dsd": float(rel_sd.max()) if rel_sd.notna().any() else 0.0,
+        }
+    return out
+
+
+def compare_hashes(mine: Mapping[str, Any], codex: Mapping[str, Any]) -> dict[str, Any]:
+    """Per predicted year: does this build's standardised-matrix hash equal Codex's (h30 fits)?"""
+    out: dict[str, Any] = {}
+    for model, key in (("full", "full_fits"), ("M0", "m0_fits")):
+        theirs = {
+            str(f["predicted_year"]): f["standardized_test_sha256"]
+            for f in codex["horizons"]["30"][key]
+        }
+        out[model] = {
+            yr: {"mine": h[:16], "codex": theirs.get(yr, "")[:16], "equal": h == theirs.get(yr)}
+            for yr, h in mine[model].items()
+        }
+    return out
+
+
+def main(argv: Sequence[str] | None = None) -> None:
+    """Run the round-1 study and write every output next to this file.
+
+    ``--codex-summary PATH`` adds the per-input comparison with Codex's ``matrix_summary.csv``.
+    """
+    args = list(sys.argv[1:] if argv is None else argv)
+    codex_path = (
+        Path(args[args.index("--codex-summary") + 1]) if "--codex-summary" in args else None
+    )
+    codex_res = Path(args[args.index("--codex-results") + 1]) if "--codex-results" in args else None
     st = prepare()
     ev = st.events
     ev.loc[:, ["event_id", "type", "kind", "e_ny", "kept", "drop_reason"]].to_csv(
         OUT / "events.csv", index=False
     )
-    matrix_summary(st.data).to_csv(OUT / "matrix_summary.csv", index=False, float_format="%.6g")
-    res = _jsonable(evaluate(st))
+    summary = matrix_summary(st.data)
+    summary.to_csv(OUT / "matrix_summary.csv", index=False, float_format="%.6g")
+    raw = evaluate(st)
+    if codex_path is not None:
+        raw["codex_comparison"] = {
+            "source": "research/signals/INTRA-2/codex/matrix_summary.csv",
+            "per_input": compare_summary(summary, pd.read_csv(codex_path)),
+        }
+    if codex_res is not None:
+        raw.setdefault("codex_comparison", {})["matrix_hash"] = compare_hashes(
+            raw["matrix_hash_standardised_by_year"], json.loads(codex_res.read_text())
+        )
+    res = _jsonable(raw)
     trials = res.pop("trials")
     (OUT / "results.json").write_text(json.dumps(res, indent=1) + "\n")
     (OUT / "trials.jsonl").write_text("".join(json.dumps(t) + "\n" for t in trials))

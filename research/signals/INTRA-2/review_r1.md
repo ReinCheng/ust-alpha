@@ -28,3 +28,15 @@ type means removed the IC is still 0.081. ZF as the target replicates better (IC
 compare with Codex (event list first, then the matrix), Antigravity look-ahead review, then
 HOLDOUT.md and holdout A once. Correlation with FOMC-1/OPS-1 days to be computed by Claude at
 admission (the brief kept those folders from the agent).
+
+## Reconciliation, step 1 (Claude build, 2026-12-07)
+
+Every input difference was traced in both codes. Claude's build adopted four readings (vol_rx_rel over
+all earlier candidate events of the type with whatever history exists; rv60_rel with whatever
+history exists; on_range_bp as H/L − 1; auction tenor in decimal years). Codex is asked to adopt three
+(pre30_ZN from the last bar of the session; rv60_rel on simple returns converted to yield bp on the
+last-bar grid; the event-type sd of the target with ddof 0) and to report matrix moments after its
+last-bar fill. Fed Codex's inputs, Claude's code reproduces Codex's IC grid exactly. New Claude grid:
+15 minutes c 0.001 IC 0.118 (t 2.06, still the grid edge); 30 minutes c 0.001/0.01/0.1 = 0.0714 /
+0.0717 / 0.0717 (a tie in the fifth decimal). The registered rule (highest pooled IC) stands; once
+both builds produce identical matrices it gives one answer, which `HOLDOUT.md` will record.
