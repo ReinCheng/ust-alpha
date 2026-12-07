@@ -198,3 +198,8 @@ The order can change when a study teaches something new; every change is dated h
   futures (SR3, SR1, e.g. SFRZ6) are tradable and SOFR options are not: VRP-2 (SOFR option short
   volatility) is dropped, `AGENTS.md` no longer lists SOFR options as tradable, and the STIR option
   chain build stays on hold unless a futures signal needs option-implied inputs.
+- 2026-12-07: Antigravity's review of the Treasury option chain fixes
+  ([OPTION_CHAIN_FIXES_REVIEW.md](../data_reports/review_agy/OPTION_CHAIN_FIXES_REVIEW.md)): the built
+  chain is sound (F1-F3 resolved). Backlog, one chain-maintenance task before any option-implied
+  futures feature uses it: N5 (`contract_key` repeats every ten years; joins need the expiry year)
+  and coverage cleanup N1-N3. VRP-1 items N4, N6, N7 are moot.
