@@ -109,3 +109,5 @@ they make about 0.12 bp a day, while the combined position changes so often that
 times that. In 2016-18 the gross rises to about 0.23 bp a day, but net is still -0.73. Aggregating
 weak minute-level edges does not pay at desk cost; the lesson for the book is that a sleeve needs a
 gross edge per trade of the same order as one order's cost before combination can help.
+
+Intake note (Claude): candidate ids were normalised to `<ID>/<hypothesis>/<variant>` (dashes dropped from the hypothesis part, a fourth segment joined with `_`) and walk-forward rows recorded as sample `development`; values unchanged.

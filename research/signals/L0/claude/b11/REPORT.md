@@ -102,3 +102,5 @@ before a one-minute-delayed order can fill; and the volume rule had the sign bac
 thread with every earlier intraday screen: the predictable part of a minute-scale move is used up
 within about a minute, so it belongs to execution (when and how to fill an order we already want), not
 to a stand-alone signal.
+
+Intake note (Claude): candidate ids were normalised to `<ID>/<hypothesis>/<variant>` (dashes dropped from the hypothesis part, a fourth segment joined with `_`) and walk-forward rows recorded as sample `development`; values unchanged.
