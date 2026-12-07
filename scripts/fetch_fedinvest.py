@@ -20,6 +20,11 @@ Every weekday in ``[start, end]`` is requested once; the raw page is kept gzippe
 ``raw/fedinvest/html/<year>/<date>.html.gz`` and one JSON line per date is appended to
 ``raw/fedinvest/manifest.jsonl``. Dates already in the manifest are skipped (resume).
 ``--build`` parses every raw page into ``cash/fedinvest/year=<Y>/part.parquet``.
+
+Manual pages: automated fetching stopped on 2026-12-06 (the site's robots.txt disallows automated
+clients; see ``research/data_reports/fedinvest.md``). Pages saved by hand from a browser ("Save
+Page As", HTML) are filed with ``--import DIR``: each file is dated by its own "Prices For:"
+heading, stored like a fetched page (manifest ``source`` = ``manual``), and the table is rebuilt.
 """
 
 import argparse
@@ -324,6 +329,43 @@ def _fetch_locked(todo: list[date], raw_dir: Path, manifest: Path) -> int:
     return 0
 
 
+def import_pages(src_dir: Path, raw_dir: Path) -> dict[str, int]:
+    """File browser-saved FedInvest pages from ``src_dir`` into the raw tree and manifest.
+
+    Each ``*.htm``/``*.html`` file is dated by its "Prices For:" heading. Files without a heading
+    or a price table, and dates whose identical page is already stored, are skipped.
+
+    Returns:
+        Counts: ``imported``, ``skipped_no_date``, ``skipped_duplicate``.
+    """
+    manifest = raw_dir / "manifest.jsonl"
+    raw_dir.mkdir(parents=True, exist_ok=True)
+    known: set[str] = set()
+    if manifest.exists():
+        for line in manifest.read_text(encoding="utf-8").splitlines():
+            if line.strip():
+                known.add(str(json.loads(line).get("sha256")))
+    counts = {"imported": 0, "skipped_no_date": 0, "skipped_duplicate": 0}
+    files = sorted(p for p in src_dir.iterdir() if p.suffix.lower() in {".htm", ".html"})
+    for path in files:
+        body = path.read_bytes()
+        text = body.decode("utf-8", "replace")
+        day = fedinvest_page_date(text)
+        if day is None or not fedinvest_rows(text):
+            log.warning("%s: no 'Prices For' heading or no price table; skipped", path.name)
+            counts["skipped_no_date"] += 1
+            continue
+        if hashlib.sha256(body).hexdigest() in known:
+            counts["skipped_duplicate"] += 1
+            continue
+        record = save_day(raw_dir, day, body) | {"source": "manual"}
+        with manifest.open("a", encoding="utf-8") as fh:
+            fh.write(json.dumps(record) + "\n")
+        known.add(str(record["sha256"]))
+        counts["imported"] += 1
+    return counts
+
+
 # --- data-report checks (``--checks``): printed as Markdown -----------------------------------
 
 CHECK_TERMS: Final = ((2, "ZT"), (5, "ZF"), (10, "ZN"), (30, "ZB"))
@@ -493,6 +535,9 @@ def main() -> int:
     parser.add_argument("--refetch", action="store_true", help="fetch even final dates again")
     parser.add_argument("--build", action="store_true", help="parse raw pages into Parquet")
     parser.add_argument("--checks", action="store_true", help="print the data-report checks")
+    parser.add_argument(
+        "--import", dest="import_dir", type=Path, default=None, help="file hand-saved pages"
+    )
     args = parser.parse_args()
     logging.basicConfig(
         level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s", stream=sys.stderr
@@ -501,6 +546,11 @@ def main() -> int:
     log.info("data dir %s", DATA_DIR)
     if args.checks:
         return run_checks()
+    if args.import_dir is not None:
+        counts = import_pages(args.import_dir, raw_dir)
+        log.info("imported %s", counts)
+        log.info("built %s", build_fedinvest_table(raw_dir))
+        return 0
     if args.build:
         summary = build_fedinvest_table(raw_dir)
         log.info("built %s", summary)

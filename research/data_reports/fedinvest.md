@@ -1,7 +1,7 @@
 # FedInvest cash Treasury prices per CUSIP and the security master
 
 Built 2026-12-06 for Part D1 of `research/briefs/data_free_build.md`.
-Status: **history fetch paused**, see [Fetch status and terms](#fetch-status-and-terms).
+Status: **automated fetch stopped; history by hand (owner, 2026-12-06)**, see [Fetch status and terms](#fetch-status-and-terms).
 Only 263 price dates are on disk: 2025-12-01 to 2026-12-04 in full, plus nine probe
 dates in 2008 to 2015. Every number below comes from those dates and must be rerun
 once the fetch finishes.
@@ -236,6 +236,10 @@ check on the full history before relying on it.
   should decide whether this use is acceptable. If it is acceptable, resume with the
   command below. It skips dates already fetched and needs about 5.4 hours. If it is not, ask
   the Fiscal Service for the history, or use a licensed vendor.
+- **Owner's decision (2026-12-06): no automated fetching; the owner downloads pages by hand.**
+  Pages saved from a browser are filed with `scripts/fetch_fedinvest.py --import <folder>`
+  (dated by each page's "Prices For:" heading, manifest `source` = `manual`), which also
+  rebuilds the table. The resume command below is kept for reference only and is not to be run.
 - The Fiscal Data API has no such restriction. The TA_WS gap fill (one request) sits under
   the same robots.txt.
 - Whatever is decided, never commit or publish FedInvest raw pages or prices. Publish only

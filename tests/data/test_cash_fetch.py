@@ -157,3 +157,22 @@ def test_fetch_appends_the_manifest_and_stops_when_refused(
     assert fetch.fetch([date(2026, 12, 4), date(2026, 12, 3)], tmp_path) == 3
     assert fetch.fetch([date(2026, 12, 3)], tmp_path, refetch=True) == 0
     assert len((tmp_path / "manifest.jsonl").read_text().splitlines()) == 2
+
+
+def test_import_pages_files_by_heading_and_skips_duplicates(tmp_path: Path) -> None:
+    src = tmp_path / "saved"
+    src.mkdir()
+    (src / "Historical Prices.html").write_bytes(PAGE)
+    (src / "copy.htm").write_bytes(PAGE)
+    (src / "empty.html").write_bytes(b"<html><body>no table</body></html>")
+    (src / "notes.txt").write_text("ignored")
+    raw = tmp_path / "raw"
+    counts = fetch.import_pages(src, raw)
+    assert counts == {"imported": 1, "skipped_no_date": 1, "skipped_duplicate": 1}
+    lines = (raw / "manifest.jsonl").read_text(encoding="utf-8").splitlines()
+    assert len(lines) == 1
+    record = json.loads(lines[0])
+    assert record["date"] == "2026-12-03"
+    assert record["source"] == "manual"
+    assert gzip.decompress((raw / record["path"]).read_bytes()) == PAGE
+    assert fetch.import_pages(src, raw)["skipped_duplicate"] == 2
