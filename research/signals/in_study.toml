@@ -24,6 +24,16 @@ note = "Pre-registered 2026-12-07, ranked first of eight event sleeves by the li
 note_zh = "2026-12-07 预注册，在八个事件策略的文献卡片里排第一。在预定事件附近，ZN 接下来 30 分钟的波动（标准差）是 1.3-3.7 bp 收益率，而平时约 1.0，所以同样弱的预测面对同样的成本更值钱；这些时段上的单一特征规则（第一分钟反向或顺势、拍卖后半段、FOMC 声明）在这里都已失败。用一个岭回归，输入是事件发生两分钟后已知的约 30 个变量（ZT、ZF、ZN、ZB、股指、原油、黄金、外汇在头两分钟的变动，曲线是否同向，事件前的漂移，波动率，事件类型），每年 1 月重新拟合；预测强度在前一半时交易 ZN 15 或 30 分钟，3k DV01，成本按 desk-v1。2016-2018 选惩罚参数；2019-2022（约 540 个事件）一次留出检验做决定：信息系数 t >= 2、净收益 t >= 1.65、每笔净收益至少半个往返成本、4 年里 3 年信息系数为正，而且模型必须胜过只用第一分钟顺势的基准。功效：只能检测到约 0.1 的信息系数。第一轮（只用开发期）由一个 Claude 代理和 Codex 独立完成。"
 
 [[study]]
+id = "FPUT-1"
+title = "The two-year future after an equity drawdown (the Fed put), held 60 sessions"
+title_zh = "股市大跌后持有两年期国债期货 60 个交易日（美联储托底）"
+area = "Slow sleeve, policy expectations"
+area_zh = "慢节奏策略，政策预期"
+folder = "research/signals/FPUT-1/README.md"
+note = "Pre-registered 2026-12-07, first of the slow-sleeve cards after Gemini Deep Research #29. After a large equity fall the Fed has eased more than money markets priced (Schmeling, Schrimpf and Steffensen, JFE 2022; Cieslak, RFS 2018). Rule: when the S&P 500 future's 20-day return is 1.5 standard deviations below normal, buy ZT at USD 3k DV01 and hold 60 sessions, one position at a time, desk-v1 cost. Development 2010-2017 (about 12 trades), validation 2018-2021, holdout 2022-2026 run once (validated only at t >= 2.0). Power is low: a 60-session ZT hold has sd about 20 bp, so only a mean of about 14 bp is detectable, and 2011-2015 sat at the zero lower bound. The holdout contains 2022, when the Fed tightened into the drawdown. Round 1 by Codex and a Claude agent."
+note_zh = "2026-12-07 预注册，是 Gemini 深度研究 #29 之后慢节奏策略卡片里的第一条。股市大跌后，美联储降息往往比货币市场定价的更多（Schmeling、Schrimpf 和 Steffensen，JFE 2022；Cieslak，RFS 2018）。规则：标普 500 期货 20 天收益比常态低 1.5 个标准差时，买入 ZT（3k DV01），持有 60 个交易日，同一时间只持一笔，成本按 desk-v1。开发期 2010-2017（约 12 笔），验证期 2018-2021，留出期 2022-2026 只跑一次（t >= 2.0 才算验证通过）。功效很低：持有 60 天的 ZT 标准差约 20 bp，只能检测到约 14 bp 的均值，而且 2011-2015 处在零利率下限。留出期包括 2022 年，那年美联储在股市下跌时仍在加息。第一轮由 Codex 和一个 Claude 代理独立完成。"
+
+[[study]]
 id = "EMR-1"
 title = "Treasury giveback in the session after month-end rebalancing, signed by the equity month"
 title_zh = "月末再平衡后一个交易日国债的回吐（按股票当月涨跌定方向）"

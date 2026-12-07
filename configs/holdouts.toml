@@ -517,3 +517,12 @@ forward = ["2026-12-08", "2027-12-31"]       # read once after 130 events
 # fill at e+3 minutes, e = 08:30 BLS releases, 13:00 nominal coupon auctions, scheduled FOMC statements.
 # Event minutes of 2019-2026 were read by GK-112/GK-112C, AUC-1/AUC-1b, FOMC-1 and ANN-1 single rules;
 # none chose an input or c here; gate 5 rejects a pass that is only the first-minute ride. README 2a.
+
+[fput1]
+declared = "2026-12-07"
+development = ["2010-06-07", "2017-12-31"]   # trigger sessions; first trigger possible about 2011-06 (252-session z)
+validation = ["2018-01-01", "2021-12-31"]    # triggers whose 60-session exit falls after 2021-12-31 are dropped
+holdout = ["2022-01-01", "2026-08-20"]       # trigger sessions; exits by 2026-11-20; one run by Claude
+# Family slow.equity_drawdown_front_end (new). Footprint: ZT 60-session holds after ES 20-day drawdowns
+# (z < -1.5). Only the trigger count 2011-2018 and the unconditional ZT 60-session sd were read before
+# registration. No ZT return conditioned on drawdowns was ever computed here.
