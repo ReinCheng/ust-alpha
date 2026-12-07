@@ -124,6 +124,28 @@ net t 0.07; the gap's size and sign predict nothing (slope t -0.16) and ordinary
 looking: ZN rallies on closure-session mornings whatever the gap (-0.44 bp in yield, t -3.65), decaying
 to -0.13 (t -0.8) in 2016-18; not a card.
 
-### J3 AUCRV-1 and J4 EVCRV-1 (Codex)
+### J3 AUCRV-1 and J4 EVCRV-1 (Codex, 2026-12-07): both stop at L0 as screened
 
-(Pending.)
+`codex/b12/REPORT.md`. **AUCRV-1** H1 (263 auctions): gross +0.068 bp (0.80x the two-leg round
+trip), net -0.018, net t -0.40; positive in one sub-period of three. Dead: the post-auction rebound
+against a neighbour is smaller than the two-leg cost. The exact `security_term` filter kept 11
+reopenings and dropped 136 reopenings labelled by remaining term (the card meant to include them);
+with gross at 0.8x the cost this does not change the verdict, and no round 2 is earned. The 5-year
+slice (+0.24 gross, t 2.14) is a post-hoc slice, not a card.
+
+**EVCRV-1** H1 (2s10s): 45 trades, gross +0.392 bp (4.3x), net +0.302, net t 1.61, positive in all
+three sub-periods; fails on t and validation MDE (0.80). The trade count is the problem, not the
+sign: Codex read "the median |c5| of the 40 previous events" as needing 40 complete events, so each of
+26 missing ZT 08:35 bars voided the next 40 thresholds (281 events lost). Without the size filter (Sc,
+382 trades) gross is +0.183 (gross t 2.74), net +0.092 (t 1.39): the reversal is there before costs;
+the filter exists to keep the larger moves where it pays.
+
+## Amendment 1 (2026-12-07, after the J4 result above, before any amended run)
+
+J4's threshold is read as **the median |c5| of the 40 previous release dates that have a defined,
+non-zero c5** (strictly before the event), the same reading the Claude screen used for J1's
+250-session median. Nothing else changes (event set, clocks, legs, costs, pass rule, secondaries).
+Because this reading is fixed after seeing the strict-reading result, the strict result stays on
+record, and the amended H1 counts toward L1 only if (1) it passes the batch rule on development and
+(2) an independent second screen from this text (Antigravity) reproduces it within rounding. The
+amended run is logged as `EVCRV-1/H1a/2s10s` and its secondaries as `EVCRV-1/Sxa/...`.
