@@ -1,4 +1,4 @@
-"""Tests of the INTRA-1 holdout A code (``holdout_intra1.py`` and its extract script).
+"""Tests of the INTRA-1 holdout A and B code (``holdout_intra1.py`` and its extract script).
 
 Run: ``uv run --locked python -m pytest research/signals/INTRA-1/test_holdout_intra1.py -q``.
 
@@ -10,9 +10,15 @@ gates, Holm's thresholds and order, Amendment A1 and every outcome, money in rou
 stream correlation, the cost scrub, the run guards (flag, existing results, uncommitted or changed
 files, missing inputs, exclusive create, the holdout refused outside ``main``), and the extract
 script's refusals (a row on or after 2023-01-01, a calendar without 2019-2022 rows, development
-rows that differ, an existing output or holdout result).
+rows that differ, an existing output or holdout result). Holdout B: the decision of Amendment A1
+(gates 1 and 4 only; confirm or close, h15 under the Holm order), gate 4 over 2023-2026 with 2026
+partial, the B guards (flag, conflicts, existing result, holdout A's outcome, HOLDOUT_B.md at HEAD,
+exclusive create), holdout A refusing a second run on the real repository, and the B extract's
+refusals (a row after 2026-11-20, a calendar without 2023-2026 rows, the trimmed 2026 option
+partition).
 """
 
+import dataclasses
 import datetime as dt
 import importlib.util
 import json
@@ -818,6 +824,9 @@ def _options_tree(root: Path, years: dict[int, list[str]]) -> None:
         _write_part(d / "part.parquet", days)
 
 
+A_2018: Any = dataclasses.replace(X.A, option_years=tuple(range(2018, 2023)))
+
+
 @pytest.fixture
 def options_env(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> tuple[Path, Path, Path]:
     """Synthetic option sources (one table, 2018 and 2019-2022) and a development extract."""
@@ -826,7 +835,6 @@ def options_env(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> tuple[Path, 
     _options_tree(src, years)
     _options_tree(dev / "options" / "oi", {2018: years[2018]})
     monkeypatch.setattr(X, "OPTIONS", {"oi": src})
-    monkeypatch.setattr(X, "OPTION_YEARS", tuple(range(2018, 2023)))
     out.mkdir()
     return src, dev, out
 
@@ -834,7 +842,7 @@ def options_env(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> tuple[Path, 
 def test_extract_options_copy_and_check(options_env: tuple[Path, Path, Path]) -> None:
     """The partitions are copied and counted when every check passes."""
     _, dev, out = options_env
-    counts = X.copy_options(out, dev)
+    counts = X.copy_options(out, dev, A_2018)
     assert counts == {"oi": {str(y): 2 for y in range(2018, 2023)}}
     assert (out / "options" / "oi" / "year=2022" / "part.parquet").is_file()
 
@@ -845,7 +853,7 @@ def test_extract_options_copy_and_check(options_env: tuple[Path, Path, Path]) ->
         (2022, ["2022-03-01", "2023-01-03"], "on or after 2023-01-01"),
         (2021, ["2021-03-01", "2022-01-03"], "outside 2021"),
         (2020, [], "no rows"),
-        (2018, ["2018-03-01", "2018-06-02"], "differ from intra1"),
+        (2018, ["2018-03-01", "2018-06-02"], "rows before 2019-01-01 differ from dev"),
     ],
 )
 def test_extract_options_refusals(
@@ -855,7 +863,7 @@ def test_extract_options_refusals(
     src, dev, out = options_env
     _write_part(src / f"year={year}" / "part.parquet", days)
     with pytest.raises(ValueError, match=match):
-        X.copy_options(out, dev)
+        X.copy_options(out, dev, A_2018)
 
 
 def test_extract_build_refuses_existing_output_or_result(
@@ -865,12 +873,566 @@ def test_extract_build_refuses_existing_output_or_result(
     win = {"holdout": ["2019-01-01", "2022-12-31"]}
     done = tmp_path / "results.json"
     done.write_text("{}")
-    monkeypatch.setattr(X, "RESULTS", done)
+    assert X.A.results.is_file()  # holdout A has run: the real extract is never rebuilt
     with pytest.raises(FileExistsError, match="has run"):
         X.build(tmp_path / "new", win=win)
-    monkeypatch.setattr(X, "RESULTS", tmp_path / "absent.json")
+    with pytest.raises(FileExistsError, match="has run"):
+        X.build(tmp_path / "new", win=win, h=dataclasses.replace(X.A, results=done))
+    fresh = dataclasses.replace(X.A, results=tmp_path / "absent.json")
     (tmp_path / "exists").mkdir()
     with pytest.raises(FileExistsError, match="never overwritten"):
-        X.build(tmp_path / "exists", win=win)
-    with pytest.raises(ValueError, match=r"differs from HOLDOUT\.md"):
-        X.build(tmp_path / "new", win={"holdout": ["2019-01-01", "2023-06-30"]})
+        X.build(tmp_path / "exists", win=win, h=fresh)
+    with pytest.raises(ValueError, match="differs from the plan"):
+        X.build(tmp_path / "new", win={"holdout": ["2019-01-01", "2023-06-30"]}, h=fresh)
+
+
+# --------------------------------------------------------------------------------------------
+# Holdout B: Amendment A1's decision on gates 1 and 4 (HOLDOUT_B.md)
+# --------------------------------------------------------------------------------------------
+
+B_YEARS = {"2023": 0.02, "2024": 0.03, "2025": 0.01, "2026": 0.02}
+NO_MONEY = {"daily_mean_rt": -1.9, "daily_nw_t": -1.3, "net_per_trade_rt": -0.6}
+
+
+def _gb(**kw: Any) -> Any:
+    """Gate inputs of a holdout B horizon: IC passes, money fails (as on holdout A)."""
+    return _gi(**({"ic_by_year": B_YEARS} | NO_MONEY | kw))
+
+
+def _decide_b(g30: Any, g15: Any) -> Any:
+    inputs = {30: g30, 15: g15}
+    return H.decide_b(H.gates(g30), H.holm_ic(inputs))
+
+
+def test_b_frozen_window() -> None:
+    """Holdout B predicts 2023-2026 to 2026-11-20 from the A start; the plan and config agree."""
+    assert H.HOLDOUT_B_YEARS == (2023, 2024, 2025, 2026)
+    assert (dt.date(2023, 1, 1), dt.date(2026, 11, 20)) == (H.HOLDOUT_B_START, H.HOLDOUT_B_END)
+    assert H.HOLDOUT_B_DATES == ["2023-01-01", "2026-11-20"]
+    assert H.SPAN_B == ["2010-06-07", "2026-11-21"]
+    assert (X.B.window, X.B.years, X.B.last) == (
+        tuple(H.HOLDOUT_B_DATES),
+        H.HOLDOUT_B_YEARS,
+        "2026-11-20",
+    )
+    assert X.B.dev == X.A.output  # checked equal to intra1_ha before 2023
+    assert X.B.output == H.EXTRACT_B
+    assert H.EXTRACT_B != H.EXTRACT
+    assert H.OUT_B.name == "holdout_b"
+    assert X.B.results == H.OUT_B / "results.json"
+    toml = (HERE.parents[2] / "configs" / "holdouts.toml").read_text()
+    assert 'holdout_b = ["2023-01-01", "2026-11-20"]' in toml
+
+
+def test_b_decide_confirms_both_with_money_failing() -> None:
+    """Gates 1 and 4 hold on both horizons: watch, combination candidate; money never decides."""
+    d = _decide_b(_gb(ic_t=2.8), _gb(ic_t=4.0))
+    assert (d["verdict"], d["stage"], d["use"]) == ("watch", "holdout", "combination candidate")
+    assert d["confirmed_horizons"] == [30, 15]
+    assert "book input" in d["reason"]
+    assert "never as a sleeve" in d["next"]
+
+
+def test_b_decide_closes_when_neither_confirms() -> None:
+    """Gate 1 fails at h30 (t 1.9) and h15 (Holm first, t 2.1 < 2.24): closed."""
+    d = _decide_b(_gb(ic_t=1.9), _gb(ic_t=2.1))
+    assert (d["verdict"], d["stage"], d["use"]) == ("rejected", "closed", "none")
+    assert d["confirmed_horizons"] == []
+    assert "efficiency finding" in d["next"]
+
+
+def test_b_decide_h30_uses_its_unadjusted_threshold() -> None:
+    """h30 at t 2.1 confirms on its own 2.0 even though Holm's first step (2.24) fails it."""
+    d = _decide_b(_gb(ic_t=2.1), _gb(ic_t=1.5))
+    assert d["confirmed_horizons"] == [30]
+    assert d["by_horizon"]["15"]["confirmed"] is False
+    # h30 first in the Holm order (smaller p) and below 2.24: h15 is not tested
+    d2 = _decide_b(_gb(ic_t=2.1), _gb(ic_t=2.05))
+    assert d2["confirmed_horizons"] == [30]
+
+
+def test_b_decide_h15_under_holm() -> None:
+    """h15 first needs 2.24; h15 second needs 2.0 after h30 passes 2.24."""
+    assert _decide_b(_gb(ic_t=1.0), _gb(ic_t=2.3))["confirmed_horizons"] == [15]
+    assert _decide_b(_gb(ic_t=1.0), _gb(ic_t=2.2))["confirmed_horizons"] == []
+    assert _decide_b(_gb(ic_t=2.6), _gb(ic_t=2.05))["confirmed_horizons"] == [30, 15]
+    assert _decide_b(_gb(ic_t=2.6), _gb(ic_t=1.95))["confirmed_horizons"] == [30]
+
+
+def test_b_decide_negative_ic_fails_gate_1() -> None:
+    """A large negative IC never confirms, whatever its t."""
+    d = _decide_b(_gb(ic=-0.03, ic_t=-3.0), _gb(ic=-0.02, ic_t=-4.0))
+    assert d["use"] == "none"
+
+
+@pytest.mark.parametrize(
+    ("years", "positive", "ok"),
+    [
+        ({"2023": 0.02, "2024": 0.03, "2025": 0.01, "2026": -0.01}, 3, True),  # 2026 partial < 0
+        ({"2023": -0.02, "2024": 0.03, "2025": 0.01, "2026": 0.004}, 3, True),  # 2026 counts
+        ({"2023": -0.02, "2024": 0.03, "2025": 0.01, "2026": -0.001}, 2, False),
+        ({"2023": 0.02, "2024": -0.03, "2025": 0.01, "2026": math.nan}, 2, False),  # no 2026
+        ({"2023": 0.02, "2024": 0.03, "2025": 0.0, "2026": 0.01}, 3, True),  # IC 0 is not > 0
+    ],
+)
+def test_b_year_gate_with_2026_partial(years: dict[str, float], positive: int, ok: bool) -> None:
+    """Gate 4 counts 2026 (to 2026-11-20) as one of the four years; it decides with gate 1."""
+    g = H.gates(_gb(ic_by_year=years))
+    assert g["values"]["gate_4"]["years_ic_positive"] == positive
+    assert g["pass"]["4"] is ok
+    d = _decide_b(_gb(ic_by_year=years, ic_t=3.0), _gb(ic_by_year=years, ic_t=3.5))
+    assert (d["verdict"] == "watch") is ok
+
+
+def test_b_half_day_list_to_the_window_end() -> None:
+    """The fixed list to 2026-11-20 includes Good Friday 2026 and stops before Thanksgiving."""
+    got = H.fixed_half_days(dt.date(2026, 1, 1), H.HOLDOUT_B_END)
+    assert [d.isoformat() for d in got] == ["2026-04-03", "2026-07-03"]
+
+
+def _b_result(verdict: str = "watch") -> dict[str, Any]:
+    """A results dict with every field the holdout B report reads (synthetic numbers)."""
+    inputs = {30: _gb(ic_t=2.8), 15: _gb(ic_t=4.0)}
+    primary, hol, a1 = H.gates(inputs[30]), H.holm(inputs), H.holm_ic(inputs)
+    if verdict != "watch":
+        inputs = {30: _gb(ic_t=1.0), 15: _gb(ic_t=1.0)}
+        primary, hol, a1 = H.gates(inputs[30]), H.holm(inputs), H.holm_ic(inputs)
+    money = {
+        "trades": 10,
+        "trades_per_day": 1.0,
+        "hit_rate_gross": 0.5,
+        "gross_per_trade_rt": 0.3,
+        "net_per_trade_rt": -0.7,
+        "daily_net_mean_rt": -0.7,
+        "daily_net_nw_t": -1.0,
+        "best_day": {"net_rt": 2.0, "date": "2024-01-02"},
+        "worst_day": {"net_rt": -2.0, "date": "2024-01-03"},
+        "daily_net_mean_without_best5_rt": -0.9,
+        "orders_per_day": 2.0,
+        "long_share": 0.5,
+        "corr_daily_pnl_own_daily_return": 0.0,
+        "hit_rate_net": 0.45,
+    }
+    ic = {"ic": 0.02, "se": 0.007, "t": 2.8, "n": 100, "sessions": 10}
+    hz = {
+        "ic": ic,
+        "ic_by_year": dict.fromkeys(B_YEARS, ic),
+        "ic_year_demeaned_diagnostic": 0.02,
+        "money_primary": money,
+        "money_stress_two_round_trips": money,
+        "money_secondary_3rt": money,
+        "deciles": [],
+    }
+    repro = {"ic_chosen": {"pooled": {"ic": 0.0233, "t": 2.57}}, "chosen": "M2_iter=300"}
+    half = {
+        "dropped_half_day_total": 0,
+        "fixed_list_only": 0,
+        "engine_rule_only": 0,
+        "both_rules": 0,
+        "fixed_list_only_dates": [],
+    }
+    return H.clean(
+        {
+            "model": "M2_iter=300",
+            "decision": H.decide_b(primary, a1),
+            "gates_h30_primary": primary,
+            "holm": hol,
+            "holm_ic_a1": a1,
+            "reproduction_round6": {"horizons": {"h15": repro, "h30": repro}},
+            "hygiene": {
+                "weekend_roll_rows_removed": {},
+                "half_days": {"predicted_years": half},
+                "days_to_me_differences": {"all_years": 0, "predicted_years": []},
+            },
+            "zn_session_counts": [],
+            "window": {"predicted_years": list(H.HOLDOUT_B_YEARS)},
+            "horizons": {"h30": hz, "h15": hz},
+            "block_f": {
+                h: {
+                    "ic_with_f": ic,
+                    "ic_with_f_minus_without": {"diff": 0.0, "t": 0.0},
+                    "money_primary_with_f": money,
+                }
+                for h in ("h30", "h15")
+            },
+            "replication": {},
+        }
+    )
+
+
+def test_b_report_shows_the_a1_decision() -> None:
+    """The B report leads with gates 1 and 4 and lists gates 2 and 3 as reported only."""
+    text = H.report_md(_b_result(), "B")
+    assert text.startswith("# INTRA-1 holdout B (2023-01-01..2026-11-20), run once")
+    assert "**watch** (stage holdout, use combination candidate)" in text
+    assert "| h30 primary (unadjusted) | 0.0300 (t 2.80; needs 2) pass |" in text
+    assert "4 of 4 (2023 0.0200, 2024 0.0300, 2025 0.0100, 2026 0.0200) pass | confirmed |" in text
+    assert "| h15 Holm first | 0.0300 (t 4.00; needs 2.24) pass |" in text
+    assert "Gates 2 and 3 (reported only; they never decide on holdout B)" in text
+    closed = H.report_md(_b_result("rejected"), "B")
+    assert "**rejected** (stage closed, use none)" in closed
+    assert "not tested" in closed or "not confirmed" in closed
+
+
+# --------------------------------------------------------------------------------------------
+# Holdout B guards
+# --------------------------------------------------------------------------------------------
+
+
+def _a_done(out_a: Path, use: str = "forecast-layer candidate") -> Path:
+    out_a.mkdir(parents=True, exist_ok=True)
+    (out_a / "results.json").write_text(json.dumps({"decision": {"use": use}}))
+    return out_a
+
+
+def _point_b(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> tuple[Path, Path]:
+    """Point holdout B at temporary folders with holdout A done and every input present."""
+    out_b, extract, streams, ref = _inputs(tmp_path)
+    out_b = tmp_path / "holdout_b"
+    monkeypatch.setattr(H, "OUT", _a_done(tmp_path / "holdout_a"))
+    monkeypatch.setattr(H, "OUT_B", out_b)
+    monkeypatch.setattr(H, "EXTRACT_B", extract)
+    monkeypatch.setattr(H, "BOOK_STREAMS", streams)
+    monkeypatch.setattr(H, "REF_ROLLS", ref)
+    monkeypatch.setattr(H, "git", _fake_git("", H.COMMITTED_B))
+    return out_b, extract
+
+
+@pytest.mark.parametrize(
+    "argv",
+    [
+        ["--run-holdout-b-once", "--run-holdout-once"],
+        ["--run-holdout-b-once", "--dev-check"],
+        ["--run-holdout-b-once", "--reproduce-on-b-extract"],
+    ],
+)
+def test_b_guard_flag_conflicts(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path, argv: list[str]
+) -> None:
+    """Holdout B runs only with its own flag alone."""
+    out_b, _ = _point_b(monkeypatch, tmp_path)
+    monkeypatch.setattr(H, "git", _no("git"))
+    monkeypatch.setattr(H, "run", _no("run"))
+    assert H.main(argv) == 2
+    assert not out_b.exists()
+
+
+def test_b_guard_needs_its_flag() -> None:
+    """Without --run-holdout-b-once refusal_b refuses; holdout A's flag never starts B."""
+    assert "only with --run-holdout-b-once" in str(H.refusal_b([], Path("x"), Path("y")))
+    assert "only with --run-holdout-b-once" in str(
+        H.refusal_b(["--run-holdout-once"], Path("x"), Path("y"))
+    )
+
+
+@pytest.mark.parametrize("existing", ["results.json", "REPORT.md"])
+def test_b_guard_refuses_a_second_run(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path, existing: str
+) -> None:
+    """An existing holdout B result stops the run before git or data."""
+    out_b, _ = _point_b(monkeypatch, tmp_path)
+    out_b.mkdir()
+    (out_b / existing).write_text("{}")
+    monkeypatch.setattr(H, "git", _no("git"))
+    monkeypatch.setattr(H, "run", _no("run"))
+    assert H.main(["--run-holdout-b-once"]) == 2
+    assert (out_b / existing).read_text() == "{}"
+
+
+@pytest.mark.parametrize("use", [None, "none", "combination candidate"])
+def test_b_guard_needs_holdout_a_with_a1(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path, use: str | None
+) -> None:
+    """Holdout B starts only after holdout A ended in Amendment A1's outcome."""
+    out_b, _ = _point_b(monkeypatch, tmp_path)
+    out_a = tmp_path / "a_other"
+    if use is not None:
+        _a_done(out_a, use)
+    monkeypatch.setattr(H, "OUT", out_a)
+    monkeypatch.setattr(H, "git", _no("git"))
+    monkeypatch.setattr(H, "run", _no("run"))
+    assert H.main(["--run-holdout-b-once"]) == 2
+    assert not out_b.exists()
+
+
+def test_b_guard_on_the_real_repository() -> None:
+    """In this repository holdout A ran with A1's outcome and holdout B has not run."""
+    assert H.refusal_b(["--run-holdout-b-once"], H.OUT_B, H.OUT) is None
+    assert json.loads((H.OUT / "results.json").read_text())["decision"]["use"] == H.A_USE
+
+
+@pytest.mark.parametrize(
+    ("status", "tracked", "changed"),
+    [
+        (" M research/signals/INTRA-1/HOLDOUT_B.md", H.COMMITTED_B, ""),
+        (" M research/signals/INTRA-1/HOLDOUT.md", H.COMMITTED_B, ""),
+        (" M research/signals/INTRA-1/README.md", H.COMMITTED_B, ""),
+        (" M research/signals/INTRA-1/holdout_intra1.py", H.COMMITTED_B, ""),
+        (" M research/signals/INTRA-1/claude/intra1.py", H.COMMITTED_B, ""),
+        ("?? research/signals/INTRA-1/HOLDOUT_B.md", H.COMMITTED_B[:-2] + H.COMMITTED_B[-1:], ""),
+        ("", H.COMMITTED_B[:-1], ""),
+        ("", H.COMMITTED_B, "research/signals/INTRA-1/claude/intra1.py"),
+    ],
+)
+def test_b_guard_refuses_uncommitted_or_changed_files(
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+    status: str,
+    tracked: tuple[str, ...],
+    changed: str,
+) -> None:
+    """HOLDOUT_B.md, HOLDOUT.md, the README, the engine and the wrapper must equal HEAD."""
+    out_b, _ = _point_b(monkeypatch, tmp_path)
+    monkeypatch.setattr(H, "git", _fake_git(status, tracked, changed))
+    monkeypatch.setattr(H, "run", _no("run"))
+    assert H.main(["--run-holdout-b-once"]) == 3
+    assert not out_b.exists()
+
+
+def test_b_committed_list() -> None:
+    """The B list is A's list plus HOLDOUT_B.md and holdout A's result, all present."""
+    assert set(H.COMMITTED) < set(H.COMMITTED_B)
+    assert {
+        "research/signals/INTRA-1/HOLDOUT_B.md",
+        "research/signals/INTRA-1/HOLDOUT.md",
+        "research/signals/INTRA-1/README.md",
+        "research/signals/INTRA-1/claude/intra1.py",
+        "research/signals/INTRA-1/holdout_intra1.py",
+        "research/signals/INTRA-1/holdout_a/results.json",
+    } <= set(H.COMMITTED_B)
+    root = HERE.parents[2]
+    assert all((root / p).is_file() for p in H.COMMITTED_B)
+
+
+def test_b_guard_refuses_missing_extract(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+    """A missing B extract manifest stops the run."""
+    out_b, extract = _point_b(monkeypatch, tmp_path)
+    (extract / "MANIFEST.json").unlink()
+    monkeypatch.setattr(H, "run", _no("run"))
+    assert H.main(["--run-holdout-b-once"]) == 4
+    assert not out_b.exists()
+
+
+def test_b_main_writes_once_with_provenance(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    """B runs the B extract for 2023-2026 to 2026-11-20, writes once, records HOLDOUT_B.md."""
+    out_b, extract = _point_b(monkeypatch, tmp_path)
+    calls: list[tuple[Any, ...]] = []
+
+    def fake_run(directory: Path, end: dt.date, years: Any, **k: Any) -> dict[str, Any]:
+        calls.append((directory, end, tuple(years), k["holdout_confirmed"], k["which"]))
+        return _fake_result()
+
+    monkeypatch.setattr(H, "run", fake_run)
+    monkeypatch.setattr(H, "report_md", lambda res, which="A": f"report {which}\n")
+    assert H.main(["--run-holdout-b-once"]) == 0
+    assert calls == [(extract, dt.date(2026, 11, 20), (2023, 2024, 2025, 2026), True, "B")]
+    res = json.loads((out_b / "results.json").read_text())
+    assert res["git_head"] == "0" * 40
+    assert res["run"].startswith("holdout B")
+    assert {
+        "HOLDOUT_B.md",
+        "HOLDOUT.md",
+        "README.md",
+        "claude/intra1.py",
+        "holdout_intra1.py",
+    } <= set(res["sha256"])
+    assert res["sha256"]["HOLDOUT_B.md"] == H.sha256(H.PLAN_B)
+    assert all(len(v) == 64 for v in res["sha256"].values())
+    assert (out_b / "REPORT.md").read_text() == "report B\n"
+    monkeypatch.setattr(H, "run", _no("run"))
+    assert H.main(["--run-holdout-b-once"]) == 2
+
+
+def test_b_exclusive_create(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+    """A results.json appearing during the run is never overwritten (mode 'x')."""
+    out_b, _ = _point_b(monkeypatch, tmp_path)
+
+    def racing_run(*a: Any, **k: Any) -> dict[str, Any]:
+        out_b.mkdir()
+        (out_b / "results.json").write_text("first")
+        return _fake_result()
+
+    monkeypatch.setattr(H, "run", racing_run)
+    monkeypatch.setattr(H, "report_md", lambda res, which="A": "second\n")
+    with pytest.raises(FileExistsError):
+        H.main(["--run-holdout-b-once"])
+    assert (out_b / "results.json").read_text() == "first"
+
+
+def test_b_main_refuses_a_cost_field(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+    """A numeric cost field in the B result stops the write."""
+    out_b, _ = _point_b(monkeypatch, tmp_path)
+    monkeypatch.setattr(H, "run", lambda *a, **k: _fake_result() | {"rt_cost_bp": 0.1})
+    assert H.main(["--run-holdout-b-once"]) == 5
+    assert not out_b.exists()
+
+
+def test_a_refuses_to_run_again_on_the_real_repository(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Holdout A's real result exists, so its flag stops before git or data (unchanged path)."""
+    assert (H.OUT / "results.json").is_file()
+    monkeypatch.setattr(H, "git", _no("git"))
+    monkeypatch.setattr(H, "run", _no("run"))
+    assert H.main(["--run-holdout-once"]) == 2
+    assert H.refusal(["--run-holdout-once"], H.OUT) is not None
+
+
+def test_run_refuses_the_b_extract_and_b_years_outside_main(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    """The B extract, B years or B end need main's confirmation."""
+    monkeypatch.setattr(H, "reproduce_round6", _no("reproduce_round6"))
+    monkeypatch.setattr(H, "prepare", _no("prepare"))
+    with pytest.raises(PermissionError):
+        H.run(H.EXTRACT_B, H.DEV_END, H.TUNE_YEARS)
+    with pytest.raises(PermissionError):
+        H.run(tmp_path, H.HOLDOUT_B_END, H.HOLDOUT_B_YEARS, which="B")
+
+
+def test_run_b_refuses_another_window(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+    """Even confirmed, holdout B runs only on its frozen years and end."""
+    monkeypatch.setattr(H, "reproduce_round6", _no("reproduce_round6"))
+    monkeypatch.setattr(H, "check_manifest", _no("check_manifest"))
+    with pytest.raises(ValueError, match="holdout B is"):
+        H.run(tmp_path, dt.date(2026, 11, 30), H.HOLDOUT_B_YEARS, holdout_confirmed=True, which="B")
+    with pytest.raises(ValueError, match="holdout B is"):
+        H.run(tmp_path, H.HOLDOUT_B_END, (2024, 2025, 2026), holdout_confirmed=True, which="B")
+
+
+def test_check_manifest_b(tmp_path: Path) -> None:
+    """The B extract must carry B's study, span and window; A's extract is not B's."""
+    good = {
+        "study": "INTRA-1 holdout B",
+        "span": ["2010-06-07", "2026-11-21"],
+        "windows": {"holdout_b": ["2023-01-01", "2026-11-20"]},
+    }
+    (tmp_path / "MANIFEST.json").write_text(json.dumps(good))
+    assert H.check_manifest(tmp_path, holdout=True, which="B")["study"] == "INTRA-1 holdout B"
+    with pytest.raises(ValueError, match="holdout A extract"):
+        H.check_manifest(tmp_path, holdout=True, which="A")
+    for bad in (
+        good | {"study": "INTRA-1 holdout A"},
+        good | {"span": ["2010-06-07", "2026-12-01"]},
+        good | {"windows": {"holdout_b": ["2023-01-01", "2026-11-30"]}},
+    ):
+        (tmp_path / "MANIFEST.json").write_text(json.dumps(bad))
+        with pytest.raises(ValueError, match="holdout B extract"):
+            H.check_manifest(tmp_path, holdout=True, which="B")
+
+
+# --------------------------------------------------------------------------------------------
+# The holdout B extract's refusals (synthetic tables; no row after 2026-11-20 may pass)
+# --------------------------------------------------------------------------------------------
+
+
+def test_b_extract_span_refuses_after_2026_11_20(tmp_path: Path) -> None:
+    """A session on 2026-11-21 or later is refused; 2026-11-20 is the last session kept."""
+    con = X.connect_utc()
+    ok, late = tmp_path / "ok.parquet", tmp_path / "late.parquet"
+    pd.DataFrame({"session_date": pd.to_datetime(["2010-06-08", "2026-11-20"]).date}).to_parquet(ok)
+    pd.DataFrame({"session_date": pd.to_datetime(["2026-11-20", "2026-11-23"]).date}).to_parquet(
+        late
+    )
+    assert X.check_span(con, ok, "ok", X.B) == ("2010-06-08", "2026-11-20")
+    with pytest.raises(ValueError, match="after 2026-11-20"):
+        X.check_span(con, late, "late", X.B)
+    assert "DATE '2026-11-21'" in X.bars_query("ZN", X.B)
+
+
+def test_b_extract_calendar_checks() -> None:
+    """B calendars: no row after 2026-11-20, rows in each of 2023-2026, rows before 2023 equal."""
+    dev = _cal(["2018-05-01", "2022-03-01"])
+    full = _cal(
+        ["2018-05-01", "2022-03-01", "2023-03-01", "2024-03-01", "2025-03-01", "2026-11-20"]
+    )
+    assert X.check_calendar(full, "operationDate", dev, "fed_tsy_ops.csv", X.B) == 6
+    with pytest.raises(ValueError, match="after 2026-11-20"):
+        X.check_calendar(
+            _cal([*full["operationDate"], "2026-11-23"]),
+            "operationDate",
+            dev,
+            "fed_tsy_ops.csv",
+            X.B,
+        )
+    with pytest.raises(ValueError, match=r"no rows in \[2026\]"):
+        X.check_calendar(
+            full.loc[full["operationDate"] != "2026-11-20"],
+            "operationDate",
+            dev,
+            "fed_tsy_ops.csv",
+            X.B,
+        )
+    with pytest.raises(ValueError, match="before 2023-01-01 differ from intra1_ha"):
+        X.check_calendar(full, "operationDate", _cal(["2018-05-01"]), "fed_tsy_ops.csv", X.B)
+    assert X.file_names(X.B, X.AUCTIONS) == (
+        "coupon_auctions_to_2026.csv",
+        "coupon_auctions_to_2022.csv",
+    )
+    assert X.file_names(X.A, X.AUCTIONS) == (
+        "coupon_auctions_to_2022.csv",
+        "coupon_auctions_to_2018.csv",
+    )
+
+
+B_2021: Any = dataclasses.replace(X.B, option_years=tuple(range(2021, 2027)))
+
+
+@pytest.fixture
+def options_env_b(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> tuple[Path, Path, Path]:
+    """Synthetic option sources 2021-2026 (2026 runs past the window end) and an A extract."""
+    src, dev, out = tmp_path / "src", tmp_path / "dev", tmp_path / "out"
+    years = {y: [f"{y}-03-01", f"{y}-06-01"] for y in range(2021, 2026)}
+    years[2026] = ["2026-03-02", "2026-11-20", "2026-11-23", "2026-11-30"]
+    _options_tree(src, years)
+    _options_tree(dev / "options" / "oi", {y: years[y] for y in (2021, 2022)})
+    monkeypatch.setattr(X, "OPTIONS", {"oi": src})
+    out.mkdir()
+    return src, dev, out
+
+
+def test_b_extract_trims_the_last_option_year(options_env_b: tuple[Path, Path, Path]) -> None:
+    """2026 keeps trade dates to 2026-11-20 only; earlier years are byte copies."""
+    src, dev, out = options_env_b
+    counts = X.copy_options(out, dev, B_2021)
+    assert counts["oi"] == {"2021": 2, "2022": 2, "2023": 2, "2024": 2, "2025": 2, "2026": 2}
+    got = pd.read_parquet(out / "options" / "oi" / "year=2026" / "part.parquet")
+    assert X.trade_dates(got).tolist() == ["2026-03-02", "2026-11-20"]
+    assert got["v"].tolist() == [0, 1]
+    same = (out / "options" / "oi" / "year=2025" / "part.parquet").read_bytes()
+    assert same == (src / "year=2025" / "part.parquet").read_bytes()
+
+
+@pytest.mark.parametrize(
+    ("year", "days", "match"),
+    [
+        (2025, ["2025-03-01", "2026-11-23"], "after 2026-11-20"),
+        (2024, [], "no rows"),
+        (2022, ["2022-03-01", "2022-06-02"], "rows before 2023-01-01 differ from dev"),
+    ],
+)
+def test_b_extract_options_refusals(
+    options_env_b: tuple[Path, Path, Path], year: int, days: list[str], match: str
+) -> None:
+    """A post-window date in another year, an empty B year or a changed 2022 row is refused."""
+    src, dev, out = options_env_b
+    _write_part(src / f"year={year}" / "part.parquet", days)
+    with pytest.raises(ValueError, match=match):
+        X.copy_options(out, dev, B_2021)
+
+
+def test_b_extract_build_guards(tmp_path: Path) -> None:
+    """The B extract is not built over an existing one, after B has run, or for another window."""
+    win = {"holdout_b": ["2023-01-01", "2026-11-20"]}
+    done = tmp_path / "results.json"
+    done.write_text("{}")
+    with pytest.raises(FileExistsError, match="holdout B has run"):
+        X.build(tmp_path / "new", win=win, h=dataclasses.replace(X.B, results=done))
+    fresh = dataclasses.replace(X.B, results=tmp_path / "absent.json")
+    (tmp_path / "exists").mkdir()
+    with pytest.raises(FileExistsError, match="never overwritten"):
+        X.build(tmp_path / "exists", win=win, h=fresh)
+    with pytest.raises(ValueError, match="differs from the plan"):
+        X.build(tmp_path / "new", win={"holdout_b": ["2023-01-01", "2026-11-30"]}, h=fresh)
+    with pytest.raises(ValueError, match="differs from the plan"):
+        X.build(tmp_path / "new", win={"holdout": ["2019-01-01", "2022-12-31"]}, h=fresh)

@@ -1,14 +1,20 @@
 #!/usr/bin/env python3
-"""INTRA-1 holdout A (Claude, run once): the frozen walk-forward ZN forecast on 2019-2022.
+"""INTRA-1 holdouts A and B (Claude, each run once): the frozen walk-forward ZN forecast.
 
-Usage (from the repository root, once, after this file, the plan and the extract script are
-committed and the extract is built)::
+Holdout A forecasts 2019-2022 (``HOLDOUT.md``); holdout B forecasts 2023-2026-11-20 under
+Amendment A1 (``HOLDOUT_B.md``). Usage (from the repository root, once each, after this file, the
+plan and the extract script are committed and the extract is built)::
 
     uv run --locked python scripts/study_extract_intra1_holdout.py
     uv run --locked python research/signals/INTRA-1/holdout_intra1.py --run-holdout-once
 
+    uv run --locked python scripts/study_extract_intra1_holdout.py --holdout-b
+    uv run --locked python research/signals/INTRA-1/holdout_intra1.py --run-holdout-b-once
+
     # development only (reads nothing dated 2019 or later; writes nothing):
     uv run --locked python research/signals/INTRA-1/holdout_intra1.py --dev-check
+    # the round-6 reproduction on the holdout B extract (sessions to 2018-12-31 only):
+    uv run --locked python research/signals/INTRA-1/holdout_intra1.py --reproduce-on-b-extract
 
 Implements ``HOLDOUT.md`` (binding) with README sections 1, 3 and 5. The model code is the
 round-1 Claude engine ``claude/intra1.py`` (commit 6e46071, imported unchanged): sessions, inputs
@@ -43,6 +49,19 @@ never written or printed. Refuses to run without ``--run-holdout-once``, when
 HEAD, or when the engine or the Codex build changed since their frozen commits. Records the commit
 hash and the SHA-256 of the engine, the wrapper, the plan and the other inputs. Outputs are created
 exclusively (never overwritten).
+
+Holdout B (``--run-holdout-b-once``, ``HOLDOUT_B.md``) runs the same code on the extract
+``intra1_hb`` (sessions to 2026-11-20): the same round-6 reproduction first, then the walk-forward
+for 2023, 2024, 2025 and 2026 (to 2026-11-20) with M2 300 frozen, models fitted on every kept
+session from 2010-06-07 to 31 December of the year before. Only gates 1 and 4 decide (Amendment
+A1): h = 30 on its unadjusted gate 1 (t >= 2.0) and gate 4 (IC > 0 in at least 3 of the 4 years);
+h = 15 under the Holm order of ``HOLDOUT.md`` (``holm_ic``). Confirmed on a horizon: verdict watch,
+use combination candidate (a book input for netting and timing); not confirmed on either: closed.
+Gates 2 and 3, the deciles, ZF and ZB, block F, the Codex check and the book correlations are
+reported and never decide. It refuses without the flag, when ``holdout_b/results.json`` or
+``holdout_b/REPORT.md`` exists, when holdout A has not run with Amendment A1's outcome, or unless
+``HOLDOUT_B.md``, ``HOLDOUT.md``, the README, the engine, this file and holdout A's result equal
+HEAD; it writes ``holdout_b/REPORT.md`` and ``holdout_b/results.json``.
 """
 
 import argparse
@@ -81,6 +100,7 @@ CODEX_PATH: Final = HERE / "codex" / "intra1.py"
 ROUND6: Final = HERE / "claude" / "results.json"
 ROUND6_GRID: Final = HERE / "claude" / "grid_counts.csv"
 PLAN: Final = HERE / "HOLDOUT.md"
+PLAN_B: Final = HERE / "HOLDOUT_B.md"
 README: Final = HERE / "README.md"
 EXTRACT_SCRIPT: Final = REPO_ROOT / "scripts" / "study_extract_intra1_holdout.py"
 EXTRACT: Path = DATA_DIR / "studies" / "intra1_ha"  # module-level so the tests can move it
@@ -88,8 +108,12 @@ DEV_EXTRACT: Path = DATA_DIR / "studies" / "intra1"
 REF_ROLLS: Path = DATA_DIR / "ref" / "v1" / "rolls_volume.parquet"
 BOOK_STREAMS: Path = DATA_DIR / "book" / "v1" / "daily_streams.parquet"
 OUT: Path = HERE / "holdout_a"  # module-level so the tests can point the guard elsewhere
+EXTRACT_B: Path = DATA_DIR / "studies" / "intra1_hb"
+OUT_B: Path = HERE / "holdout_b"
 RUN_FLAG: Final = "--run-holdout-once"
+RUN_B_FLAG: Final = "--run-holdout-b-once"
 DEV_FLAG: Final = "--dev-check"
+REPRO_B_FLAG: Final = "--reproduce-on-b-extract"
 ENGINE_COMMIT: Final = "6e46071"
 CODEX_COMMIT: Final = "bacd1e0"
 
@@ -101,6 +125,12 @@ HOLDOUT_END: Final = dt.date(2022, 12, 31)
 HOLDOUT_YEARS: Final = (2019, 2020, 2021, 2022)
 SPAN: Final = ["2010-06-07", "2023-01-01"]  # the extract's sessions (end exclusive)
 HOLDOUT_DATES: Final = ["2019-01-01", "2022-12-31"]  # configs/holdouts.toml [intra1] holdout
+HOLDOUT_B_START: Final = dt.date(2023, 1, 1)
+HOLDOUT_B_END: Final = dt.date(2026, 11, 20)
+HOLDOUT_B_YEARS: Final = (2023, 2024, 2025, 2026)  # 2026 runs to 2026-11-20
+SPAN_B: Final = ["2010-06-07", "2026-11-21"]  # the B extract's sessions (end exclusive)
+HOLDOUT_B_DATES: Final = ["2023-01-01", "2026-11-20"]  # configs/holdouts.toml [intra1] holdout_b
+A_USE: Final = "forecast-layer candidate"  # holdout A's outcome that leads to holdout B
 CHOSEN_LABEL: Final = "M2_iter=300"  # frozen at both horizons (HOLDOUT.md)
 PRIMARY_H: Final = 30
 OWN_ROOTS: Final = ("ZN", "ZF", "ZB")  # ZN decides; ZF and ZB are the replication
@@ -130,6 +160,11 @@ COMMITTED: Final = (
     "src/ustalpha/ta/bars.py",
     "src/ustalpha/ta/stats.py",
     "configs/holdouts.toml",
+)
+COMMITTED_B: Final = (
+    *COMMITTED,
+    "research/signals/INTRA-1/HOLDOUT_B.md",
+    "research/signals/INTRA-1/holdout_a/results.json",
 )
 FROZEN: Final = {
     "research/signals/INTRA-1/claude/intra1.py": ENGINE_COMMIT,
@@ -791,6 +826,53 @@ def decide(primary: Json, holm_res: Json, ic_holm: Json) -> Json:
     }
 
 
+def decide_b(primary: Json, ic_holm: Json) -> Json:
+    """The outcome of holdout B (``HOLDOUT_B.md``, Amendment A1): gates 1 and 4 only.
+
+    h = 30 confirms on its unadjusted gate 1 (IC > 0, t >= 2.0) and gate 4 (IC > 0 in at least 3
+    of the 4 years 2023-2026, 2026 to 2026-11-20); h = 15 under the Holm order (``holm_ic``: the
+    smaller-p horizon first at t >= 2.24, the other at 2.0 only if the first confirms). Gates 2
+    and 3 are in ``primary`` and ``holm`` for the report and never decide. Confirmed on a horizon:
+    verdict watch, use combination candidate (a book input for netting and timing, never a sleeve
+    with its own risk). Not confirmed on either: rejected, closed.
+    """
+    h30 = bool(primary["pass"]["1"] and primary["pass"]["4"])
+    h15 = bool(ic_holm["pass"]["15"])
+    confirmed = [h for h, ok in ((30, h30), (15, h15)) if ok]
+    per = {
+        "30": {"confirmed": h30, "rule": "unadjusted gate 1 (t >= 2.0) and gate 4"},
+        "15": {
+            "confirmed": h15,
+            "rule": f"Holm order {ic_holm['order']}: first at t >= {T_IC_HOLM}, second at "
+            f"t >= {T_IC} only if the first confirms; gate 4",
+        },
+    }
+    if confirmed:
+        hs = ", ".join(f"h{h}" for h in confirmed)
+        return {
+            "verdict": "watch",
+            "stage": "holdout",
+            "use": "combination candidate",
+            "confirmed_horizons": confirmed,
+            "by_horizon": per,
+            "reason": f"Amendment A1 on holdout B: gates 1 and 4 confirm on {hs}; the frozen "
+            "forecast at that horizon becomes a book input",
+            "next": "it may net and time the orders of admitted sleeves (BOOK v2, EXEC-1) at no "
+            "added round trip, never as a sleeve with its own risk; its use is judged on the "
+            "book's forward ledger",
+        }
+    return {
+        "verdict": "rejected",
+        "stage": "closed",
+        "use": "none",
+        "confirmed_horizons": [],
+        "by_horizon": per,
+        "reason": "Amendment A1 on holdout B: gates 1 and 4 do not confirm on either horizon; "
+        "INTRA-1 is closed",
+        "next": "publish the efficiency finding for intraday ZN with both holdouts",
+    }
+
+
 # ----------------------------------------------------------------------------------------------
 # Reproduction of round 6 (hygiene off, development only)
 # ----------------------------------------------------------------------------------------------
@@ -1202,15 +1284,19 @@ def reported(name: str, fn: Callable[[], Json]) -> Json:
         return {"error": f"{type(exc).__name__}: {str(exc)[:300]}"}
 
 
-def check_manifest(directory: Path, *, holdout: bool) -> Json:
-    """The extract's manifest; the holdout extract must match HOLDOUT.md's span and window."""
+def check_manifest(directory: Path, *, holdout: bool, which: str = "A") -> Json:
+    """The extract's manifest; a holdout extract must match its plan's span and window."""
     manifest: Json = json.loads((directory / "MANIFEST.json").read_text())
+    study, span, key, dates, plan = {
+        "A": ("INTRA-1 holdout A", SPAN, "holdout", HOLDOUT_DATES, "HOLDOUT.md"),
+        "B": ("INTRA-1 holdout B", SPAN_B, "holdout_b", HOLDOUT_B_DATES, "HOLDOUT_B.md"),
+    }[which]
     if holdout and (
-        manifest.get("study") != "INTRA-1 holdout A"
-        or manifest.get("span") != SPAN
-        or manifest["windows"]["holdout"] != HOLDOUT_DATES
+        manifest.get("study") != study
+        or manifest.get("span") != span
+        or manifest.get("windows", {}).get(key) != dates
     ):
-        msg = f"{directory} is not the INTRA-1 holdout A extract of HOLDOUT.md"
+        msg = f"{directory} is not the INTRA-1 holdout {which} extract of {plan}"
         raise ValueError(msg)
     return manifest
 
@@ -1223,6 +1309,7 @@ def run(
     holdout_confirmed: bool = False,
     codex: bool = True,
     streams: Path | None = None,
+    which: str = "A",
 ) -> Json:
     """Reproduce round 6, then the decision and every reported item for ``years`` (no file written).
 
@@ -1230,19 +1317,23 @@ def run(
     end from 2019-01-01 or the holdout extract is refused unless ``holdout_confirmed`` (set only
     by ``main`` after its guards). The round-6 reproduction runs first and reads sessions up to
     2018-12-31 only; nothing later is read unless it passes. ``streams`` (the BOOK daily streams)
-    adds the stream correlations.
+    adds the stream correlations. ``which`` = "B" checks the extract against ``HOLDOUT_B.md`` and
+    decides by ``decide_b`` (gates 1 and 4 only); "A" is holdout A as it ran.
     """
     if not holdout_confirmed and (
         end >= HOLDOUT_START
         or max(years) >= HOLDOUT_START.year
-        or directory.resolve() == EXTRACT.resolve()
+        or directory.resolve() in {EXTRACT.resolve(), EXTRACT_B.resolve()}
     ):
         msg = f"the holdout runs only through main() with {RUN_FLAG}"
         raise PermissionError(msg)
     if max(years) > end.year or min(years) <= START.year:
         msg = f"predicted years {years} do not fit the span {START}..{end}"
         raise ValueError(msg)
-    manifest = check_manifest(directory, holdout=holdout_confirmed)
+    if which == "B" and (end != HOLDOUT_B_END or tuple(years) != HOLDOUT_B_YEARS):
+        msg = f"holdout B is {HOLDOUT_B_YEARS} to {HOLDOUT_B_END}, not {years} to {end}"
+        raise ValueError(msg)
+    manifest = check_manifest(directory, holdout=holdout_confirmed, which=which)
     _log("round-6 reproduction (hygiene off, sessions to 2018-12-31)")
     reproduction = reproduce_round6(directory)  # raises before any later row is read
     _log(f"reproduced; inputs with hygiene to {end}")
@@ -1263,7 +1354,9 @@ def run(
         "model": CHOSEN_LABEL,
         "money_unit": "multiples of the desk-v1 ZN round trip at USD 3k DV01 per order (RT); "
         "ZF and ZB replication in their own round trips",
-        "decision": decide(primary, holm_res, ic_holm),
+        "decision": decide_b(primary, ic_holm)
+        if which == "B"
+        else decide(primary, holm_res, ic_holm),
         "gates_h30_primary": primary,
         "holm": holm_res,
         "holm_ic_a1": ic_holm,
@@ -1390,12 +1483,9 @@ def _money_row(name: str, m: Json) -> str:
     )
 
 
-def report_md(res: Json) -> str:
-    """REPORT.md from the results (every number comes from ``results.json``)."""
+def _decision_lines_a(res: Json) -> list[str]:
+    """Title and decision of holdout A (as it ran)."""
     d = res["decision"]
-    hz = res["horizons"]
-    hy = res["hygiene"]
-    hd = hy["half_days"]["predicted_years"]
     lines = [
         "# INTRA-1 holdout A (2019-2022), run once",
         "",
@@ -1430,6 +1520,87 @@ def report_md(res: Json) -> str:
         + ", ".join(f"h{h} {_f(v)}" for h, v in res["holm_ic_a1"]["pass"].items())
         + ". The h30 decision uses the primary row (unadjusted thresholds); h15 uses Holm.",
         "",
+    ]
+    return lines
+
+
+def _ic_gate_row(name: str, g: Json, confirmed: bool, *, tested: bool = True) -> str:
+    """Gates 1 and 4 of one horizon (holdout B), with the IC of each year."""
+    v = g["values"]
+    years = v["gate_4"]["ic_by_year"]
+    by_year = ", ".join(f"{y} {_f(x, 4)}" for y, x in years.items())
+    gate1 = (
+        f"{_f(v['gate_1']['ic'], 4)} (t {_f(v['gate_1']['t'], 2)}; needs "
+        f"{g['thresholds']['gate_1_ic_t']:g}) {_f(g['pass']['1'])}"
+    )
+    gate4 = f"{v['gate_4']['years_ic_positive']} of {len(years)} ({by_year}) {_f(g['pass']['4'])}"
+    verdict = "confirmed" if confirmed else ("not confirmed" if tested else "not tested")
+    return f"| {name} | {gate1} | {gate4} | {verdict} |"
+
+
+def _decision_lines_b(res: Json) -> list[str]:
+    """Title and decision of holdout B: gates 1 and 4 decide; gates 2 and 3 are reported."""
+    d = res["decision"]
+    hol = res["holm"]
+    a1 = res["holm_ic_a1"]
+    first, second = a1["order"]
+    lines = [
+        "# INTRA-1 holdout B (2023-01-01..2026-11-20), run once",
+        "",
+        f"Run {res.get('run_at_utc', '')} at commit `{res.get('git_head', '')}` by "
+        "`holdout_intra1.py` (plan `HOLDOUT_B.md` with `HOLDOUT.md`, engine `claude/intra1.py` "
+        f"unchanged; model {res['model']} at both horizons, fitted each January on every kept "
+        "session from 2010-06-07). 2026 runs to 2026-11-20. Money in multiples of the desk-v1 ZN "
+        "round trip at USD 3k DV01 per order (RT); the cost itself is not written. Signs: a "
+        "forecast > 0 predicts a price rise (long ZN).",
+        "",
+        "## Decision (Amendment A1: gates 1 and 4 only)",
+        "",
+        f"**{d['verdict']}** (stage {d['stage']}, use {d['use']}): {d['reason']}. "
+        f"Next: {d['next']}.",
+        "",
+        "| horizon (thresholds) | gate 1 IC | gate 4 years IC > 0 (IC by year) | decision |",
+        "|---|---|---|---|",
+        _ic_gate_row(
+            "h30 primary (unadjusted)", res["gates_h30_primary"], d["by_horizon"]["30"]["confirmed"]
+        ),
+    ]
+    h15_first = first == 15
+    tested15 = h15_first or bool(a1["pass"][str(first)])
+    lines += [
+        _ic_gate_row(
+            f"h15 Holm {'first' if h15_first else 'second'}",
+            hol["assigned"]["15"],
+            d["by_horizon"]["15"]["confirmed"],
+            tested=tested15,
+        ),
+        "",
+        "Holm order (smaller one-sided gate-1 p first): "
+        + ", ".join(f"h{h} p {_f(p, 4)}" for h, p in hol["p_gate_1_one_sided"].items())
+        + f"; h{first} first at t >= {T_IC_HOLM:g}, h{second} at t >= {T_IC:g} only if the "
+        "first confirms. Gates 1 and 4 under that order: "
+        + ", ".join(f"h{h} {_f(v)}" for h, v in a1["pass"].items())
+        + ". The h30 decision uses its own unadjusted gate 1 (t >= 2.0).",
+        "",
+        "### Gates 2 and 3 (reported only; they never decide on holdout B)",
+        "",
+        "| horizon (thresholds) | gate 1 IC | gate 2 daily net (RT) | gate 3 net/trade (RT) "
+        "| gate 4 years IC > 0 |",
+        "|---|---|---|---|---|",
+        _gate_row("h30 primary", res["gates_h30_primary"]),
+        _gate_row(f"h15 Holm {'first' if h15_first else 'second'}", hol["assigned"]["15"]),
+        "",
+    ]
+    return lines
+
+
+def report_md(res: Json, which: str = "A") -> str:
+    """REPORT.md from the results (every number comes from ``results.json``)."""
+    hz = res["horizons"]
+    hy = res["hygiene"]
+    hd = hy["half_days"]["predicted_years"]
+    lines = _decision_lines_b(res) if which == "B" else _decision_lines_a(res)
+    lines += [
         "## Reproduction of round 6 (hygiene off, development only, before any holdout row)",
         "",
         "| h | chosen | pooled IC 2016-18 (t) | matrix hashes 2016-18 |",
@@ -1620,6 +1791,28 @@ def refusal(argv: Sequence[str], out: Path) -> str | None:
     return None
 
 
+def refusal_b(argv: Sequence[str], out: Path, out_a: Path) -> str | None:
+    """Why holdout B must not start (None when it may).
+
+    Needs ``--run-holdout-b-once`` alone, no holdout B result yet, and holdout A's result with
+    Amendment A1's outcome (``HOLDOUT_B.md`` is written for that case only).
+    """
+    if RUN_B_FLAG not in argv:
+        return f"refusing: holdout B runs once, only with {RUN_B_FLAG}"
+    if others := [f for f in (RUN_FLAG, DEV_FLAG, REPRO_B_FLAG) if f in argv]:
+        return f"refusing: {RUN_B_FLAG} does not go together with {', '.join(others)}"
+    for name in ("results.json", "REPORT.md"):
+        if (out / name).exists():
+            return f"refusing: {name} exists; INTRA-1 holdout B has already run"
+    a = out_a / "results.json"
+    if not a.is_file():
+        return "refusing: holdout A has not run (holdout_a/results.json is missing)"
+    use = json.loads(a.read_text()).get("decision", {}).get("use")
+    if use != A_USE:
+        return f"refusing: holdout A's outcome is use {use!r}, not {A_USE!r} (Amendment A1)"
+    return None
+
+
 def git(*args: str) -> str:
     """Output of a read-only git command at the repository root."""
     return subprocess.run(
@@ -1627,13 +1820,13 @@ def git(*args: str) -> str:
     ).stdout.strip()
 
 
-def uncommitted() -> str | None:
+def uncommitted(paths: Sequence[str] = COMMITTED) -> str | None:
     """Why the plan and code are not exactly HEAD's, or the frozen builds changed (None if ok)."""
-    dirty = git("status", "--porcelain", "--untracked-files=all", "--", *COMMITTED)
+    dirty = git("status", "--porcelain", "--untracked-files=all", "--", *paths)
     if dirty:
         return f"refusing: commit the plan and code first:\n{dirty}"
-    tracked = set(git("ls-files", "--", *COMMITTED).splitlines())
-    if missing := [p for p in COMMITTED if p not in tracked]:
+    tracked = set(git("ls-files", "--", *paths).splitlines())
+    if missing := [p for p in paths if p not in tracked]:
         return f"refusing: not committed: {missing}"
     for path, commit in FROZEN.items():
         if git("diff", "--name-only", commit, "HEAD", "--", path):
@@ -1677,17 +1870,98 @@ def dev_check(*, codex: bool) -> Json:
     return res
 
 
-def main(argv: Sequence[str] | None = None) -> int:
+def reproduce_on_b_extract() -> Json:
+    """The round-6 reproduction on the holdout B extract (sessions to 2018-12-31 only).
+
+    Checks the B extract's manifest, then rebuilds round 6 from it with hygiene off; reads no
+    session after 2018-12-31 and writes nothing. Raises ``ReproductionError`` on any difference.
+    """
+    manifest = check_manifest(EXTRACT_B, holdout=True, which="B")
+    res = clean(reproduce_round6(EXTRACT_B))
+    if leaks := cost_leaks(res):
+        msg = f"cost fields in the reproduction: {leaks}"
+        raise ValueError(msg)
+    return {"extract": manifest["study"], "span": manifest["span"], "reproduction": res}
+
+
+def header(which: str, extract: Path) -> Json:
+    """Provenance of a holdout run: commit, frozen commits, SHA-256s and versions."""
+    plan_b = {"HOLDOUT_B.md": PLAN_B, "holdout_a/results.json": OUT / "results.json"}
+    if which != "B":
+        plan_b = {}
+    files = {
+        "holdout_intra1.py": Path(__file__).resolve(),
+        "claude/intra1.py": ENGINE_PATH,
+        "HOLDOUT.md": PLAN,
+        **plan_b,
+        "README.md": README,
+        "codex/intra1.py": CODEX_PATH,
+        "claude/results.json": ROUND6,
+        "scripts/study_extract_intra1_holdout.py": EXTRACT_SCRIPT,
+        "extract MANIFEST.json": extract / "MANIFEST.json",
+        "ref rolls_volume.parquet": REF_ROLLS,
+        "book daily_streams.parquet": BOOK_STREAMS,
+    }
+    return {
+        "study": "INTRA-1",
+        "run": "holdout A, run once (HOLDOUT.md)"
+        if which == "A"
+        else "holdout B, run once (HOLDOUT_B.md, Amendment A1: gates 1 and 4 decide)",
+        "run_at_utc": dt.datetime.now(dt.UTC).strftime("%Y-%m-%dT%H:%M:%SZ"),
+        "git_head": git("rev-parse", "HEAD"),
+        "frozen_commits": {"engine": ENGINE_COMMIT, "codex": CODEX_COMMIT},
+        "sha256": {k: sha256(v) for k, v in files.items()},
+        "versions": versions(),
+        "cost_id": "desk-v1",
+        "decision_size": "USD 3k DV01 per order, two orders a trade",
+    }
+
+
+def write_once(out: Path, res: Json, which: str) -> None:
+    """Write results.json and REPORT.md, each created exclusively (never overwritten)."""
+    text = json.dumps(res, indent=1, allow_nan=False) + "\n"
+    report = report_md(res) if which == "A" else report_md(res, "B")
+    out.mkdir(parents=True, exist_ok=True)
+    with (out / "results.json").open("x", encoding="utf-8") as fh:
+        fh.write(text)
+    with (out / "REPORT.md").open("x", encoding="utf-8") as fh:
+        fh.write(report)
+
+
+def main_b(args: Sequence[str]) -> int:
+    """Run holdout B once and write ``holdout_b/results.json`` and ``holdout_b/REPORT.md``."""
+    why = refusal_b(args, OUT_B, OUT)
+    if why:
+        print(why, file=sys.stderr)
+        return 2
+    why = uncommitted(COMMITTED_B)
+    if why:
+        print(why, file=sys.stderr)
+        return 3
+    why = missing_inputs(EXTRACT_B, BOOK_STREAMS, REF_ROLLS)
+    if why:
+        print(why, file=sys.stderr)
+        return 4
+    res = header("B", EXTRACT_B)
+    res |= run(
+        EXTRACT_B,
+        HOLDOUT_B_END,
+        HOLDOUT_B_YEARS,
+        holdout_confirmed=True,
+        streams=BOOK_STREAMS,
+        which="B",
+    )
+    if leaks := cost_leaks(res):
+        print(f"refusing to write: cost fields {leaks}", file=sys.stderr)
+        return 5
+    write_once(OUT_B, res, "B")
+    d = res["decision"]
+    print(f"INTRA-1 holdout B: {d['verdict']} ({d['reason']})")
+    return 0
+
+
+def main_a(args: Sequence[str]) -> int:
     """Run holdout A once and write ``holdout_a/results.json`` and ``holdout_a/REPORT.md``."""
-    args = list(sys.argv[1:] if argv is None else argv)
-    parser = argparse.ArgumentParser(description=(__doc__ or "").splitlines()[0])
-    parser.add_argument(RUN_FLAG, action="store_true", help="run the one-time holdout")
-    parser.add_argument(DEV_FLAG, action="store_true", help="development check only")
-    parser.add_argument("--no-codex", action="store_true", help="development check without Codex")
-    ns = parser.parse_args(args)
-    if ns.dev_check and not ns.run_holdout_once:
-        print(json.dumps(dev_check(codex=not ns.no_codex), indent=1, allow_nan=False))
-        return 0
     why = refusal(args, OUT)
     if why:
         print(why, file=sys.stderr)
@@ -1700,42 +1974,38 @@ def main(argv: Sequence[str] | None = None) -> int:
     if why:
         print(why, file=sys.stderr)
         return 4
-    res: Json = {
-        "study": "INTRA-1",
-        "run": "holdout A, run once (HOLDOUT.md)",
-        "run_at_utc": dt.datetime.now(dt.UTC).strftime("%Y-%m-%dT%H:%M:%SZ"),
-        "git_head": git("rev-parse", "HEAD"),
-        "frozen_commits": {"engine": ENGINE_COMMIT, "codex": CODEX_COMMIT},
-        "sha256": {
-            "holdout_intra1.py": sha256(Path(__file__).resolve()),
-            "claude/intra1.py": sha256(ENGINE_PATH),
-            "HOLDOUT.md": sha256(PLAN),
-            "README.md": sha256(README),
-            "codex/intra1.py": sha256(CODEX_PATH),
-            "claude/results.json": sha256(ROUND6),
-            "scripts/study_extract_intra1_holdout.py": sha256(EXTRACT_SCRIPT),
-            "extract MANIFEST.json": sha256(EXTRACT / "MANIFEST.json"),
-            "ref rolls_volume.parquet": sha256(REF_ROLLS),
-            "book daily_streams.parquet": sha256(BOOK_STREAMS),
-        },
-        "versions": versions(),
-        "cost_id": "desk-v1",
-        "decision_size": "USD 3k DV01 per order, two orders a trade",
-    }
+    res = header("A", EXTRACT)
     res |= run(EXTRACT, holdout_confirmed=True, streams=BOOK_STREAMS)
     if leaks := cost_leaks(res):
         print(f"refusing to write: cost fields {leaks}", file=sys.stderr)
         return 5
-    text = json.dumps(res, indent=1, allow_nan=False) + "\n"
-    report = report_md(res)
-    OUT.mkdir(parents=True, exist_ok=True)
-    with (OUT / "results.json").open("x", encoding="utf-8") as fh:
-        fh.write(text)
-    with (OUT / "REPORT.md").open("x", encoding="utf-8") as fh:
-        fh.write(report)
+    write_once(OUT, res, "A")
     d = res["decision"]
     print(f"INTRA-1 holdout A: {d['verdict']} ({d['reason']})")
     return 0
+
+
+def main(argv: Sequence[str] | None = None) -> int:
+    """Run holdout A or B once and write its ``results.json`` and ``REPORT.md``."""
+    args = list(sys.argv[1:] if argv is None else argv)
+    parser = argparse.ArgumentParser(description=(__doc__ or "").splitlines()[0])
+    parser.add_argument(RUN_FLAG, action="store_true", help="run the one-time holdout A")
+    parser.add_argument(RUN_B_FLAG, action="store_true", help="run the one-time holdout B")
+    parser.add_argument(DEV_FLAG, action="store_true", help="development check only")
+    parser.add_argument(
+        REPRO_B_FLAG, action="store_true", help="round-6 reproduction on the B extract only"
+    )
+    parser.add_argument("--no-codex", action="store_true", help="development check without Codex")
+    ns = parser.parse_args(args)
+    if ns.run_holdout_b_once:
+        return main_b(args)
+    if ns.reproduce_on_b_extract and not (ns.run_holdout_once or ns.dev_check):
+        print(json.dumps(reproduce_on_b_extract(), indent=1, allow_nan=False))
+        return 0
+    if ns.dev_check and not ns.run_holdout_once:
+        print(json.dumps(dev_check(codex=not ns.no_codex), indent=1, allow_nan=False))
+        return 0
+    return main_a(args)
 
 
 if __name__ == "__main__":

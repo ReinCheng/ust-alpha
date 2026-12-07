@@ -52,3 +52,19 @@ uv run --locked python research/signals/INTRA-1/holdout_intra1.py --run-holdout-
 The script refuses without the flag, refuses if `holdout_b/results.json` exists, refuses unless
 this file, `HOLDOUT.md`, the README and the engine equal HEAD, and writes `holdout_b/REPORT.md` and
 `holdout_b/results.json` with the commit hash and SHA-256s.
+
+## Pre-run notes (2026-12-07, before the run; from the code build)
+
+1. Extract `data/studies/intra1_hb/` (sessions 2010-06-08..2026-11-20) equals `intra1_ha` on every
+   row before 2023-01-01. The 2026 option partitions run to 2026-11-30 in the source and are cut at
+   2026-11-20 (rows checked equal to the source); three auction rows and three Fed operation rows
+   after 2026-11-20 are cut from the calendars.
+2. On the B extract (development rows only) the wrapper reproduces round 6 exactly (h15 IC 0.0200
+   t 3.29, h30 0.0233 t 2.57, M2 300, identical matrix hashes).
+3. The run also refuses unless `holdout_a/results.json` equals HEAD and records the A1 outcome.
+4. 2026 (to 11-20) counts as one of the four years of gate 4, as planned. Reported-only items
+   (Codex check, block F, book correlations) first touch B data at the run; an error there is
+   recorded and does not stop the run or change the decision.
+5. Stage and use after the run are set in `decision.json` by Claude: confirmed -> verdict watch, use
+   combination candidate (book input), stage closed for the holdout phase; not confirmed -> closed,
+   rejected, none.
