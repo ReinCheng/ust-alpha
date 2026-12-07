@@ -6,7 +6,7 @@ import logging
 import math
 import os
 from collections.abc import Callable, Mapping, Sequence
-from concurrent.futures import ProcessPoolExecutor, as_completed
+from concurrent.futures import ProcessPoolExecutor
 from dataclasses import asdict, dataclass, replace
 from datetime import date, time, timedelta
 from itertools import islice
@@ -52,6 +52,7 @@ DECISIONS: Final = np.arange(8 * 60 + 30, 14 * 60 + 26, GRID_STEP, dtype=np.int6
 N_SLOTS: Final = len(DECISIONS)
 SLOT_COLS: Final = DECISIONS - FIRST_MINUTE
 SEED: Final = 20261207
+RUN_ID: Final = "codex-r1-20261207-step2"
 BOOT_DRAWS: Final = 2000
 BLOCK_SESSIONS: Final = 5
 PERMUTATIONS: Final = 3
@@ -61,13 +62,13 @@ EVENT_TYPES: Final = ("bls", "auction", "fomc", "fedop")
 EVENT_CAP: Final = 480
 STATE_FEATURES: Final = ("rv30_rel", "vol30_rel", "pos_on_range", "pos_day_range", "on_range_bp")
 HISTORY_FEATURES: Final = ("prev_target_h", "sum_ret5_session")
-OPTION_FEATURES: Final = ("zn_oi_near", "zn_call_minus_put_oi_near", "zn_oi_gamma_near")
-OPTION_KEYS: Final = ("trade_date", "option_root", "series", "expiry_at", "underlying_id")
+OPTION_FEATURES: Final = ("zn_call_minus_put_oi_near", "zn_oi_gamma_near")
+OPTION_SERIES: Final = ("option_root", "series", "expiry_at", "underlying_id")
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)
 class MinuteTape:
-    """One root's weekday rows, with exact close slots and its fixed overnight price extrema."""
+    """Weekday front-contract rows with as-of close slots and observed bar coverage."""
 
     sessions: tuple[date, ...]
     prices: FloatArray
@@ -91,15 +92,15 @@ class StateTape:
 
 @dataclass(frozen=True, slots=True, kw_only=True)
 class Calendar:
-    """Registered event clocks in New York minutes and refunding weeks keyed by Monday."""
+    """Scheduled event clocks in New York minutes and refunding weeks keyed by Monday."""
 
-    minutes: Mapping[str, Mapping[date, tuple[int, ...]]]
+    minutes: Mapping[str, Mapping[date, tuple[float, ...]]]
     refund_weeks: frozenset[date]
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)
 class Grid:
-    """The traded root's date universe, eligibility statuses and exact minute prices."""
+    """The traded root's date universe, eligibility statuses and as-of minute closes."""
 
     root: str
     dates: tuple[date, ...]
@@ -111,7 +112,7 @@ class Grid:
 
 @dataclass(frozen=True, slots=True, kw_only=True)
 class Panel:
-    """Raw and forward-filled decision inputs, and exact-close labels in yield bp."""
+    """Raw and forward-filled decision inputs, and as-of-close labels in yield bp."""
 
     grid: Grid
     horizon: int
@@ -138,7 +139,7 @@ def load_rolls(extract: Path) -> dict[str, pd.DataFrame]:
     """Read only development front schedules, preserving the extract's dated roll information."""
     rolls = pd.read_parquet(
         extract / "rolls.parquet",
-        columns=["session_date", "root", "front_id", "rolled"],
+        columns=["session_date", "root", "front_id", "second_id", "rolled"],
         filters=[
             ("session_date", ">=", pd.Timestamp(START)),
             ("session_date", "<=", pd.Timestamp(END)),
@@ -179,12 +180,11 @@ def load_tape(extract: Path, root: str, schedule: pd.DataFrame) -> MinuteTape:
 
 
 def pack_tape(minutes: pd.DataFrame, schedule: pd.DataFrame, *, with_state: bool) -> MinuteTape:
-    """Index finished one-minute bars by session and exact close, with NaNs at missing slots.
+    """Carry the last finished close in each dated front session to every minute endpoint.
 
-    The overnight interval comprises bars starting at or after 18:00 on the prior NY calendar
-    day and closing at or before 08:20 on the session date. A Friday evening mark never serves
-    as a Monday overnight start. Prior 15:00 comes from the immediately preceding weekday front
-    session only, provided the dated contract is unchanged.
+    Bars before the first tape minute can seed the carry. Prices are missing until the first
+    observation. The 15:00 reference comes from the immediately preceding weekday front session
+    only when the dated contract is unchanged. The session screen uses observed bars.
     """
     dates = tuple(schedule.index)
     weekday_rows = np.flatnonzero(_weekday_mask(dates))
@@ -201,9 +201,20 @@ def pack_tape(minutes: pd.DataFrame, schedule: pd.DataFrame, *, with_state: bool
     pair = (row[in_tape], tod[in_tape] - FIRST_MINUTE)
     shape = (len(sessions), LAST_MINUTE - FIRST_MINUTE + 1)
     prices = _scatter(minutes, "close", shape, pair, in_tape)
+    before_tape = (row >= 0) & ((on_date & (tod < FIRST_MINUTE)) | (~on_date & (tod > 18 * 60)))
+    seed = (
+        minutes.loc[before_tape, ["session_date", "close"]]
+        .sort_index()
+        .groupby("session_date")["close"]
+        .last()
+        .reindex(weekday_schedule.index)
+        .to_numpy(dtype=float)
+    )
+    prices[:, 0] = np.where(np.isnan(prices[:, 0]), seed, prices[:, 0])
     observed = prices[np.isfinite(prices)]
     if np.any(observed <= 0) or np.isinf(prices).any():
         raise ValueError("Invalid minute close in the development tape")
+    prices = pd.DataFrame(prices).ffill(axis=1).to_numpy(dtype=float)
     prior_mark = np.full(len(sessions), np.nan)
     prior_mark[1:] = np.where(~rolled[1:], prices[:-1, MARK - FIRST_MINUTE], np.nan)
     coverage = seen & (tod > ANCHOR) & (tod <= MARK)
@@ -293,9 +304,21 @@ def _read_calendar(path: Path, date_column: str) -> pd.DataFrame:
     return csv.loc[dates.between(START, END)].assign(day=dates)
 
 
-def _minute(text: str) -> int:
-    clock = time.fromisoformat(text)
-    return clock.hour * 60 + clock.minute
+def _minute(text: str) -> float:
+    timestamp = text.strip()
+    clock = (
+        time.strptime(timestamp, "%I:%M %p")
+        if timestamp.upper().endswith(("AM", "PM"))
+        else time.fromisoformat(timestamp)
+    )
+    return clock.hour * 60 + clock.minute + (clock.second + clock.microsecond / 1e6) / 60
+
+
+def _scheduled_minutes(frame: pd.DataFrame, column: str) -> dict[date, tuple[float, ...]]:
+    return {
+        cast("date", day): tuple(sorted({_minute(value) for value in clocks}))
+        for day, clocks in frame.groupby("day")[column]
+    }
 
 
 def _monday(day: date) -> date:
@@ -303,30 +326,29 @@ def _monday(day: date) -> date:
 
 
 def load_calendar(extract: Path) -> Calendar:
-    """Read the development event days and apply the fixed registration clocks."""
+    """Read each development event's scheduled New York clock from its frozen calendar."""
     folder = extract / "calendars"
     bls = _read_calendar(folder / "us_bls_0830.csv", "date")
     auctions = _read_calendar(folder / "coupon_auctions_to_2018.csv", "auction_date")
     fomc = _read_calendar(folder / "fomc_events.csv", "date")
     ops = _read_calendar(folder / "fed_tsy_ops.csv", "operationDate")
-    nominal = auctions.loc[
-        (auctions["security_type"] == "Note")
-        & (auctions["security_term"] == "10-Year")
-        & (auctions["inflation_index_security"] == "No")
-        & (auctions["floating_rate"] == "No"),
+    coupon = auctions.loc[
+        auctions["security_type"].isin(("Note", "Bond")) & auctions["floating_rate"].ne("Yes")
+    ]
+    nominal = coupon.loc[
+        (coupon["security_type"] == "Note")
+        & (coupon["security_term"] == "10-Year")
+        & (coupon["inflation_index_security"] == "No"),
         "day",
     ]
     categories = ("Outright Coupon", "Outright TIPS", "Outright Bill")
     fed = ops.loc[ops["operationType"].str.startswith(categories)]
     return Calendar(
         minutes={
-            "bls": dict.fromkeys(bls["day"], (8 * 60 + 30,)),
-            "auction": dict.fromkeys(auctions["day"], (13 * 60,)),
-            "fomc": dict.fromkeys(fomc.loc[fomc["scheduled"] == "1", "day"], (14 * 60,)),
-            "fedop": {
-                cast("date", day): tuple(sorted({_minute(value) for value in clock}))
-                for day, clock in fed.groupby("day")["closeTime"]
-            },
+            "bls": _scheduled_minutes(bls, "time_et"),
+            "auction": _scheduled_minutes(coupon, "closing_time_comp"),
+            "fomc": _scheduled_minutes(fomc.loc[fomc["scheduled"] == "1"], "statement_et"),
+            "fedop": _scheduled_minutes(fed, "closeTime"),
         },
         refund_weeks=frozenset(_monday(day) for day in nominal if day.month in (2, 5, 8, 11)),
     )
@@ -426,7 +448,9 @@ def _state_features(tape: MinuteTape, grid: Grid) -> dict[str, FloatArray]:
     one_min_bp = price_up_bp(grid.prices[:, 1:], grid.prices[:, :-1], grid.root)
     view = np.lib.stride_tricks.sliding_window_view
     rv = np.sqrt(np.square(view(one_min_bp, 30, axis=1)[:, SLOT_COLS - 30]).sum(axis=2))
-    vol = view(state.volume[idx], 30, axis=1)[:, SLOT_COLS - 29].sum(axis=2)
+    volume = state.volume[idx]
+    volume[np.isnan(volume)] = 0.0
+    vol = view(volume, 30, axis=1)[:, SLOT_COLS - 29].sum(axis=2)
     after_anchor = ANCHOR - FIRST_MINUTE + 1
     cum_high = np.fmax.accumulate(state.highs[idx, after_anchor:], axis=1)
     cum_low = np.fmin.accumulate(state.lows[idx, after_anchor:], axis=1)
@@ -450,7 +474,7 @@ def _state_features(tape: MinuteTape, grid: Grid) -> dict[str, FloatArray]:
 
 def _event_offsets(
     dates: tuple[date, ...],
-    events: Mapping[date, tuple[int, ...]],
+    events: Mapping[date, tuple[float, ...]],
     horizon: int,
 ) -> tuple[FloatArray, FloatArray, BoolArray]:
     future = np.full((len(dates), N_SLOTS), EVENT_CAP, dtype=float)
@@ -567,7 +591,8 @@ def load_options(extract: Path, schedule: pd.DataFrame) -> pd.DataFrame | None:
     oi = _option_parts(
         folder / "oi",
         (
-            *OPTION_KEYS,
+            "trade_date",
+            *OPTION_SERIES,
             "side",
             "strike_px",
             "open_interest",
@@ -579,76 +604,131 @@ def load_options(extract: Path, schedule: pd.DataFrame) -> pd.DataFrame | None:
         mixed_roots=True,
     )
     iv = _option_parts(
-        folder / "iv_expiries", (*OPTION_KEYS, "available_at", "atm_iv_ann", "time_to_expiry_days")
+        folder / "iv_expiries", ("trade_date", *OPTION_SERIES, "available_at", "atm_iv_ann")
     )
     return option_snapshots(oi, iv, schedule)
 
 
-def option_snapshots(oi: pd.DataFrame, iv: pd.DataFrame, schedule: pd.DataFrame) -> pd.DataFrame:
-    """Aggregate prior-front near-ATM OI and Black-76 gamma at the next 08:20 NY cutoff."""
+def _live_near_options(oi: pd.DataFrame, schedule: pd.DataFrame) -> pd.DataFrame:
     weekday = schedule.loc[_weekday_mask(cast("Sequence[date]", schedule.index.to_list()))]
     dates = cast("Sequence[date]", weekday.index.to_list())
     cutoff = _local_times(dates[1:], np.array([ANCHOR], dtype=np.int64))
     front = pd.DataFrame(
         {
             "trade_date": dates[:-1],
+            "session_date": dates[1:],
             "anchor_utc": cutoff,
-            "underlying_id": weekday["front_id"].iloc[:-1].to_numpy(dtype=np.int64),
+            "front_id": weekday["front_id"].iloc[:-1].to_numpy(),
+            "next_id": weekday["second_id"].iloc[:-1].to_numpy(),
         }
     )
-    rows = oi.merge(front, on=["trade_date", "underlying_id"], validate="many_to_one")
+    rows = oi.merge(front, on="trade_date", validate="many_to_one")
     anchor = rows["anchor_utc"]
-    near = rows.loc[
+    live = rows.loc[
         rows["available_at"].le(anchor)
         & rows["definition_at"].le(anchor)
         & rows["future_settle_at"].le(anchor)
         & rows["expiry_at"].gt(anchor)
-        & rows["strike_px"].sub(rows["future_settle_px"]).abs().le(1.0)
         & rows["side"].isin(["C", "P"])
-        & rows["open_interest"].ge(0)
+        & rows["open_interest"].gt(0)
+        & rows["strike_px"].gt(0)
+        & rows["future_settle_px"].gt(0)
     ]
-    total_oi, imbalance, gamma = OPTION_FEATURES
-    totals = near.assign(
-        signed_oi=near["open_interest"].where(near["side"].eq("C"), -near["open_interest"])
+    on_front = live["underlying_id"].eq(live["front_id"])
+    has_front = on_front.groupby(live["session_date"]).transform("any")
+    use_next = ~has_front & live["underlying_id"].eq(live["next_id"]).fillna(False)
+    at_money = live["strike_px"].sub(live["future_settle_px"]).abs().le(1.0)
+    near = live.loc[(on_front | use_next) & at_money]
+    return near.assign(
+        used_next_contract=use_next.loc[near.index],
+        expiry_at=pd.DatetimeIndex(near["expiry_at"]).as_unit("ns"),
     )
-    totals = totals.groupby("trade_date", sort=True).agg(
+
+
+def _with_option_volatility(near: pd.DataFrame, iv: pd.DataFrame) -> pd.DataFrame:
+    valid = iv.loc[
+        iv["atm_iv_ann"].gt(0) & np.isfinite(iv["atm_iv_ann"]) & iv["available_at"].notna()
+    ]
+    if near.empty or valid.empty:
+        return near.assign(iv_ann=np.nan, used_earlier_expiry_iv=False, used_median_iv=False)
+    valid = valid.rename(columns={"trade_date": "iv_date"}).assign(
+        iv_available_at=pd.DatetimeIndex(valid["available_at"]).as_unit("ns"),
+        expiry_at=pd.DatetimeIndex(valid["expiry_at"]).as_unit("ns"),
+        underlying_id=valid["underlying_id"].astype(near["underlying_id"].dtype),
+    )
+    keys = ["session_date", *OPTION_SERIES]
+    wanted = near.loc[:, [*keys, "anchor_utc"]].drop_duplicates().sort_values("anchor_utc")
+    expiry = pd.merge_asof(
+        wanted,
+        valid.sort_values(["iv_available_at", "iv_date"]),
+        by=list(OPTION_SERIES),
+        left_on="anchor_utc",
+        right_on="iv_available_at",
+    )
+    medians = (
+        valid.groupby("iv_date", as_index=False)
+        .agg(iv_ready_at=("iv_available_at", "max"), median_iv_ann=("atm_iv_ann", "median"))
+        .sort_values(["iv_ready_at", "iv_date"])
+        .drop(columns="iv_date")
+    )
+    expiry = pd.merge_asof(expiry, medians, left_on="anchor_utc", right_on="iv_ready_at")
+    matched = near.merge(
+        expiry[[*keys, "iv_date", "atm_iv_ann", "median_iv_ann"]], on=keys, validate="many_to_one"
+    )
+    return matched.assign(
+        used_earlier_expiry_iv=matched["iv_date"].fillna(date.max).lt(matched["trade_date"]),
+        used_median_iv=matched["atm_iv_ann"].isna() & matched["median_iv_ann"].notna(),
+        iv_ann=matched["atm_iv_ann"].fillna(matched["median_iv_ann"]),
+    )
+
+
+def option_snapshots(oi: pd.DataFrame, iv: pd.DataFrame, schedule: pd.DataFrame) -> pd.DataFrame:
+    """Build two 08:20 NY snapshots from timely prior OI and as-of ATM IV.
+
+    Calls less puts is in contracts. Unsigned Black-76 gamma times OI uses the same options,
+    with time to expiration measured from the cutoff and zero discounting. A missing series IV
+    uses the median of the latest fully published IV date, if available.
+    """
+    near = _with_option_volatility(_live_near_options(oi, schedule), iv)
+    years_to_expiry = (near["expiry_at"] - near["anchor_utc"]) / pd.Timedelta(days=365)
+    sqrt_variance = near["iv_ann"] * np.sqrt(years_to_expiry)
+    futures = near["future_settle_px"]
+    d1 = np.log(futures / near["strike_px"]) / sqrt_variance + 0.5 * sqrt_variance
+    gamma_oi = near["open_interest"] * np.exp(-0.5 * d1**2)
+    gamma_oi /= np.sqrt(2 * np.pi) * futures * sqrt_variance
+    imbalance, gamma = OPTION_FEATURES
+    values = near.assign(
+        signed_oi=near["open_interest"].where(near["side"].eq("C"), -near["open_interest"]),
+        gamma_oi=gamma_oi,
+        missing_gamma=gamma_oi.isna(),
+    )
+    totals = values.groupby("session_date", as_index=False).agg(
         **{
-            total_oi: ("open_interest", "sum"),
             imbalance: ("signed_oi", "sum"),
+            gamma: ("gamma_oi", "sum"),
             "available_at": ("anchor_utc", "first"),
+            "missing_gamma": ("missing_gamma", "any"),
+            "used_next_contract": ("used_next_contract", "any"),
+            "used_earlier_expiry_iv": ("used_earlier_expiry_iv", "any"),
+            "used_median_iv": ("used_median_iv", "any"),
         },
     )
-    by_expiry = iv.rename(columns={"available_at": "iv_available_at"})
-    matched = near.merge(by_expiry, on=list(OPTION_KEYS), validate="many_to_one")
-    known = matched.loc[
-        matched["iv_available_at"].le(matched["anchor_utc"])
-        & matched["atm_iv_ann"].gt(0)
-        & matched["time_to_expiry_days"].gt(0)
-        & matched["future_settle_px"].gt(0)
-        & matched["strike_px"].gt(0)
-    ]
-    sqrt_variance = known["atm_iv_ann"] * np.sqrt(known["time_to_expiry_days"] / 365.0)
-    futures = known["future_settle_px"]
-    d1 = np.log(futures / known["strike_px"]) / sqrt_variance + 0.5 * sqrt_variance
-    gamma_oi = known["open_interest"] * np.exp(-0.5 * d1**2)
-    gamma_oi /= np.sqrt(2 * np.pi) * futures * sqrt_variance
-    totals[gamma] = gamma_oi.groupby(known["trade_date"]).sum(min_count=1)
-    return totals.reset_index().rename(columns={"trade_date": "session_date"})
+    totals[gamma] = totals[gamma].mask(totals.pop("missing_gamma"))
+    return totals
 
 
 def with_options(panel: Panel, daily: pd.DataFrame) -> Panel:
-    """Join one pre-aggregated, point-in-time Block F snapshot from the prior Treasury session.
+    """Join the point-in-time Block F snapshot keyed by its decision session.
 
     Require its UTC availability by 08:20 NY. Missing or late snapshots stay missing for the day.
-    The snapshot columns are near-ATM OI, call-minus-put OI and OI-weighted gamma proxy.
+    The two model columns are near-ATM call-minus-put OI and the OI-weighted gamma proxy.
     """
     data = daily.assign(session_date=_dates(daily["session_date"])).set_index("session_date")
     if not data.index.is_unique:
         raise ValueError("Block F requires one snapshot per session_date")
     if not isinstance(data["available_at"].dtype, pd.DatetimeTZDtype):
         raise ValueError("Block F requires a timezone-aware available_at")
-    prior = dict(zip(panel.grid.all_dates[1:], panel.grid.all_dates[:-1], strict=True))
-    joined = data.reindex([prior.get(day) for day in panel.grid.dates])
+    joined = data.reindex(panel.grid.dates)
     ready = pd.DatetimeIndex(joined["available_at"]) <= _local_times(
         panel.grid.dates,
         np.array([ANCHOR], dtype=np.int64),
@@ -973,7 +1053,7 @@ def score_ic(panel: Panel, forecasts: FloatArray) -> tuple[dict[str, ICScore], .
 
 @dataclass(frozen=True, slots=True, kw_only=True)
 class Ledger:
-    """Selected entries, exact observed gross yield bp, and missing entry attempts."""
+    """Selected entries, as-of-close gross yield bp, and missing entry attempts."""
 
     rows: IntArray
     side: FloatArray
@@ -991,8 +1071,8 @@ def trade_ledger(
 ) -> Ledger:
     """Apply the threshold at decision t, entering/exiting at scheduled closes within the cutoff.
 
-    An absent entry bar is a missed fill. An absent exit leaves the accepted trade unpriced and
-    disables later trades for that session. Eligibility never depends on an eventual target.
+    Both endpoints use the last available close in the session. An entry without a prior close
+    is skipped. An unavailable exit leaves the trade unpriced and disables later trades that day.
     """
     exits = DECISIONS + latency + panel.horizon
     qualifies = (np.abs(forecast_bp) >= threshold_bp) & (forecast_bp != 0.0)
@@ -1597,51 +1677,49 @@ READINGS: Final = (
     "At 30 minutes the 14:25 target ends at 14:56 after the required one-minute fill delay. "
     "That decision remains on the forecast grid and is ineligible for trades. The 30-minute "
     "rule's last eligible decision is 14:20. Positions are busy from the scheduled entry until "
-    "the exit close and decisions during that interval are skipped. Exact entry and exit bars "
-    "are required for labels. An absent entry close is an unfilled attempt. An absent exit "
-    "close leaves the trade unpriced and disables new entries that day. Such days are omitted "
-    "from daily P&L inference. Per-trade economics and hourly sums use priced trades. Turnover "
-    "counts two orders of USD 3k DV01 per accepted entry and is averaged over all eligible days.",
-    "**A and B.** Use exact close endpoints within one session. The registered `sprev15` is "
+    "the exit close and decisions during that interval are skipped. The entry and exit prices "
+    "are the last completed closes as of their scheduled endpoints. The P&L diagnostics use "
+    "priced trades. Turnover counts two orders of USD 3k DV01 per accepted entry and is averaged "
+    "over all eligible days.",
+    "**A and B.** Take the last completed close at or before each return endpoint. The "
+    "registered `sprev15` is "
     "the explicit prior-session mark comparison, using the immediately preceding weekday "
-    "front session's exact 15:00 close and requiring the same front ID. All intraday returns "
+    "front session's 15:00 as-of close and requiring the same front ID. All intraday returns "
     "and targets stay in one session and contract. Auxiliary-root rolls do not exclude the "
     "traded root's session. OLS uses an intercept and listwise-complete 5-minute rows pooled "
     "over the 60 prior eligible grid sessions. The residual subtracts the two slopes only. "
     "Parquet columns are in Databento price units. Treasury inputs use the registered durations "
     "and cross-asset inputs are log price bp.",
     "**C and E.** RV is the square root of the sum of 30 squared one-minute yield-bp returns. "
-    "Volume sums the 30 completed one-minute bars. Both require complete windows and divide by "
-    "the same-slot median of finite values over the preceding 20 eligible sessions. The range "
+    "Volume sums the same 30 minutes. A minute without a bar carries the price and contributes "
+    "zero volume. Both divide by the same-slot median of finite values over the preceding 20 "
+    "eligible sessions. The range "
     "uses bar highs and lows, with 18:00-08:20 New York overnight and 08:20 to the decision "
     "during the day. Position is clipped to [0, 1] and a zero-width range gives a missing "
     "position. The overnight width is high/low - 1 in yield bp. The previous target is the "
     "most recent grid label whose scheduled exit is strictly before t. The session sum begins "
-    "at 08:20 and accumulates completed, observed 5-minute returns.",
-    "**D.** The registered 08:30 BLS, 13:00 coupon and 14:00 scheduled FOMC clocks are applied "
-    "literally. Some auction and FOMC source rows have historical off-clock times. Fed Treasury "
-    "operations use recorded close times for outright Treasury bills, nominal coupons and "
-    "TIPS. A coincident event gives both distances zero. The README specifies events in the "
-    "next h minutes, so the flag covers (t, t+h]. The worker brief extends this to t+1+h. "
-    "Every event in the extract falls on the five-minute grid, so both readings yield the "
-    "same flags here. Month end counts intervening weekday Treasury "
+    "at 08:20 and accumulates as-of-close 5-minute returns.",
+    "**D.** Read `time_et` for BLS, `closing_time_comp` for Note and Bond auctions with "
+    "floating-rate notes excluded, `statement_et` for scheduled FOMC, and `closeTime` for "
+    "outright Treasury bill, coupon and TIPS operations. A coincident event gives both distances "
+    "zero. The event flag covers (t, t+h]. Month end counts intervening weekday Treasury "
     "front sessions, including screened-out dates and excluding the decision date. Refunding "
     "weeks start Monday and use nominal 10-year auctions in February, May, August and November. "
     "Historical schedules are treated as known. The extract does not carry vintage "
     "timestamps for announcements or changes.",
-    "**F and replication.** Block F uses first-published option OI on the previous Treasury "
-    "session's ZN front, for live options within one price point of its settlement. The OI, "
-    "definition and settlement each must be available by today's 08:20 New York. Total OI "
-    "and calls less puts sum the timely rows. The gamma proxy sums unsigned OI times "
-    "undiscounted Black-76 gamma, using only matching expiries with a published prior-session "
-    "ATM IV by the same cutoff. Many IV snapshots arrive later, leaving gamma missing on "
-    "those days. There is no carry from older sessions. ZF and ZB "
+    "**F and replication.** Use timely OI from the preceding Treasury session's ZN front, "
+    "or from the next contract in the dated volume schedule when the front has no live "
+    "options. OI, definitions and the futures settlement must be available by 08:20 New York. "
+    "Both inputs use the same live strikes within one point of that settlement. Gamma sums "
+    "unsigned OI times Black-76 gamma from the latest timely IV for the series and the time "
+    "from 08:20 to expiry. A series with no timely IV uses the latest fully published date's "
+    "median ATM IV. Gamma is missing when there is no timely IV for the proxy. ZF and ZB "
     "refit the ZN-selected estimator and parameter with their own grid screen, target, C-state "
     "and E-history. A and B retain their registered roots and the curve residual remains a ZN "
     "input. Each replication uses its own root's desk round trip.",
     "**Transforms and inference.** CSV `n` counts finite raw inputs before imputation and "
     "`sd` is sample SD. Forward-filling happens on the decision grid within each session. "
-    "Fit moments use only rows with exact, matured training labels. The registered expanding "
+    "Fit moments use only rows with available, matured training labels. The registered expanding "
     "train-fit winsor limits and population-SD z-scores avoid learning the distribution of "
     "the test year. Remaining missing z-scores are zero. Hashes use the canonical input order "
     "in `feature_order` and the entire standardised year grid in UTC order. The arrays are "
@@ -1663,7 +1741,7 @@ READINGS: Final = (
     "fills by one bar and keeps the horizon, forecasts and thresholds fixed. The tick-v1 "
     "stress charges one contract tick from the library's static contracts table and USD 2.50 "
     "per contract, converted with the entry price and duration proxy. The trade-aligned path "
-    "uses completed entries and exact available "
+    "uses completed entries and as-of "
     "closes, with pointwise five-session-block 95% bands. Book-sleeve P&L and intraminute "
     "spread and depth are absent from the extract. Daily own-return correlations use the "
     "08:20-15:00 move. The only OOS regime available in this round is 2016-2018.",
@@ -1818,11 +1896,103 @@ def _horizon_lines(horizon: int, study: HorizonStudy) -> list[str]:
     ]
 
 
+def _reconciliation_lines(
+    studies: Mapping[int, HorizonStudy],
+    grid_counts: pd.DataFrame,
+    matrix_summary: pd.DataFrame,
+    f_coverage: Mapping[str, int],
+    f_usage: Mapping[str, int],
+) -> list[str]:
+    raw_n = (
+        matrix_summary.loc[matrix_summary["year"].isin(YEARS) & matrix_summary["horizon"].eq(15)]
+        .groupby("input")["n"]
+        .sum()
+    )
+    missing = (
+        grid_counts.loc[grid_counts["root"].eq("ZN") & grid_counts["year"].isin(YEARS)]
+        .groupby("horizon")["missing_target"]
+        .sum()
+    )
+    # The comparison is to the initial codex-r1-20261207 run of this frozen extract.
+    prior = (
+        (15, "A-E", 0.01972, -0.61, studies[15].zn),
+        (30, "A-E", 0.02706, 0.27, studies[30].zn),
+        (15, "A-F", 0.02265, -0.64, studies[15].block_f),
+        (30, "A-F", 0.02678, 0.99, studies[30].block_f),
+    )
+    return [
+        "## Reconciliation with Claude, step 2",
+        "",
+        "The comparison uses the original Codex run on the same frozen extract. A-E selects "
+        "one model per horizon by pooled tuning IC. The Block F refits use those selections.",
+        "",
+        "- **R4, scheduled clocks.** FOMC uses 12:30 and 14:15 where recorded in training. "
+        "Coupon auctions use their recorded close, including 11:30. The extract labels some "
+        "FRNs `Note`, so the floating-rate flag also filters them. In tuning, 792 minutes-to "
+        "and 378 minutes-since auction values changed, along with 63 event flags at 15 minutes "
+        "and 126 at 30. Fed Treasury operations use their recorded close times.",
+        "- **R6, as-of returns and labels.** The last close within each endpoint's session "
+        "and front contract feeds A-E returns, targets and the simulated fills. Finite raw "
+        f"`ret_ZT_1m` rose from 41,851 to {raw_n['ret_ZT_1m']:,} tuning rows. Missing ZN "
+        f"tuning labels fell from 323 to {missing[15]:,} at 15 minutes and from 325 to "
+        f"{missing[30]:,} at 30 minutes. Eligibility still uses observed bar coverage.",
+        "- **R8, sparse state windows.** An absent bar carries the close and contributes "
+        "zero volume. Finite raw tuning rows rose from "
+        f"49,464 to {raw_n['rv30_rel']:,} for `rv30_rel` and from "
+        f"49,541 to {raw_n['vol30_rel']:,} for `vol30_rel`.",
+        *(
+            [
+                "- **F3, registered columns.** Dropping total near-ATM OI reduced Block F "
+                "from three inputs to two, calls less puts and OI-weighted gamma.",
+                "- **F4, next contract.** The dated volume schedule supplied the next "
+                f"contract for {f_usage['used_next_contract']:,} tuning sessions. Calls less "
+                f"puts coverage rose from 681 to {f_coverage[OPTION_FEATURES[0]]:,} sessions.",
+                "- **F2 and F5, timely IV and common option set.** "
+                f"{f_usage['used_earlier_expiry_iv']:,} tuning sessions used an earlier "
+                "published IV for at least one series. "
+                f"{f_usage['used_median_iv']:,} used the timely median for at least one "
+                "series with no published IV of its own. Measuring time to expiry at 08:20 "
+                "and computing unsigned gamma for the same options as calls less puts raised "
+                f"gamma coverage from 121 to {f_coverage[OPTION_FEATURES[1]]:,} sessions. "
+                "Calls and puts both contributed positive gamma in the original build as well.",
+            ]
+            if f_coverage
+            else []
+        ),
+        "- **Retained conventions.** IC uses the non-circular five-session bootstrap. "
+        "The 30-minute trade rule stops decisions at 14:20. ZF and ZB keep the ZN curve "
+        "residual inputs.",
+        "",
+        *_table(
+            (
+                "Horizon",
+                "Inputs",
+                "Pooled IC before → after",
+                "Primary daily net NW t before → after",
+            ),
+            [
+                (
+                    f"{horizon}m",
+                    inputs,
+                    f"{ic:.5f} → {result.ic['pooled']['ic']:.5f}",
+                    f"{net_t:.2f} → {result.primary['daily_net_nw_t']:.2f}",
+                )
+                for horizon, inputs, ic, net_t, result in prior
+                if result is not None
+            ],
+        ),
+        "",
+    ]
+
+
 def _report(
     studies: Mapping[int, HorizonStudy],
     grid_counts: pd.DataFrame,
+    matrix_summary: pd.DataFrame,
+    *,
     block_status: str,
     f_coverage: Mapping[str, int],
+    f_usage: Mapping[str, int],
 ) -> str:
     totals = grid_counts.loc[grid_counts["horizon"] == HORIZONS[0]]
     totals = totals.groupby("root").sum(numeric_only=True)
@@ -1839,9 +2009,8 @@ def _report(
         [
             "# INTRA-1 round 1 development results",
             "",
-            "**2016-2018 is seen tuning data and provides no confirmatory evidence.** No holdout "
-            "was read. The choices below are provisional pending agreement with the independent "
-            "build. The registration defines the timing, model grid and choice rule. "
+            "**2016-2018 is the seen tuning sample.** The run used the frozen development "
+            "extract. Model choices are provisional pending independent matrix reconciliation. "
             "[INTRA-1 pre-registration](../README.md)",
             "",
             block_status,
@@ -1876,6 +2045,7 @@ def _report(
             "`grid_counts.csv` gives the annual decision and label counts. `matrix_summary.csv` "
             "gives ZN raw-input summaries for each horizon and year.",
             "",
+            *_reconciliation_lines(studies, grid_counts, matrix_summary, f_coverage, f_usage),
             *(
                 line
                 for horizon, study in studies.items()
@@ -1912,7 +2082,7 @@ def _trials(studies: Mapping[int, HorizonStudy], sha: str) -> str:
             selected = v.spec == study.choice
             row = {
                 "candidate_id": f"INTRA-1/ZN/{h}m/{v.spec.model}/{v.spec.value}",
-                "run_id": "codex-r1-20261207",
+                "run_id": RUN_ID,
                 "sample": "development",
                 "window": "tuning_seen_2016_2018",
                 "horizon": h,
@@ -1928,6 +2098,9 @@ def _trials(studies: Mapping[int, HorizonStudy], sha: str) -> str:
                 diagnostics = {"ZN": study.zn} | study.replications
                 if study.block_f is not None:
                     diagnostics["ZN+F"] = study.block_f
+                row["fixed_configuration_ic"] = {
+                    root: result.ic for root, result in diagnostics.items() if root != "ZN"
+                }
                 row["gross_register"] = {
                     root: {
                         rule: {key: value for key, value in money.items() if "gross" in key}
@@ -1949,25 +2122,24 @@ def _run_studies(
     options: Mapping[int, Panel],
     rt_bp: Mapping[str, float],
 ) -> dict[int, HorizonStudy]:
-    studies = {}
     with ProcessPoolExecutor(
         max_workers=WORKERS,
         mp_context=get_context("spawn"),
         initializer=_configure_logging,
     ) as pool:
-        tunes = {pool.submit(_tune, panel, rt_bp["ZN"]): h for h, panel in primary.items()}
-        replicas = {}
-        option_fits = {}
-        for future in as_completed(tunes):
-            h = tunes[future]
-            study = future.result()
-            studies[h] = study
-            replicas[h] = {
+        tunes = {h: pool.submit(_tune, panel, rt_bp["ZN"]) for h, panel in primary.items()}
+        studies = {h: job.result() for h, job in tunes.items()}
+        replicas = {
+            h: {
                 root: pool.submit(_evaluate_fixed, panels[h], study.choice, rt_bp[root])
                 for root, panels in replications.items()
             }
-            if h in options:
-                option_fits[h] = pool.submit(_evaluate_fixed, options[h], study.choice, rt_bp["ZN"])
+            for h, study in studies.items()
+        }
+        option_fits = {
+            h: pool.submit(_evaluate_fixed, panel, studies[h].choice, rt_bp["ZN"])
+            for h, panel in options.items()
+        }
         return {
             h: replace(
                 studies[h],
@@ -2015,7 +2187,9 @@ def run(extract: Path, output: Path) -> None:
         {} if daily is None else {h: with_options(panel, daily) for h, panel in primary.items()}
     )
     studies = _run_studies(primary, panels, options, rt_bp)
-    matrix_summary = [_input_summary(panel) for panel in (options or primary).values()]
+    matrix_summary = pd.concat(
+        [_input_summary(panel) for panel in (options or primary).values()], ignore_index=True
+    )
     f_coverage = (
         {
             name: int(
@@ -2029,6 +2203,14 @@ def run(extract: Path, output: Path) -> None:
         if options
         else {}
     )
+    f_usage = {}
+    if daily is not None:
+        tuning_dates = [day for day in primary[15].grid.dates if day.year in YEARS]
+        snapshots = daily.loc[daily["session_date"].isin(tuning_dates)]
+        f_usage = {
+            flag: int(snapshots[flag].sum())
+            for flag in ("used_next_contract", "used_earlier_expiry_iv", "used_median_iv")
+        }
     summary = {
         "sample": "development only, 2016-2018 tuning is seen and supplies no evidence",
         "development_window": [START.isoformat(), END.isoformat()],
@@ -2044,17 +2226,30 @@ def run(extract: Path, output: Path) -> None:
         "code_sha256": sha,
         "extract_manifest_sha256": manifest_sha,
         "block_f_tuning_sessions_with_value": f_coverage,
+        "block_f_tuning_sessions_by_iv_and_contract": f_usage,
         "horizons": {str(h): asdict(study) for h, study in studies.items()},
     }
-    pd.concat(matrix_summary, ignore_index=True).to_csv(
+    matrix_summary.to_csv(
         output / "matrix_summary.csv",
         index=False,
         float_format="%.12g",
     )
     grid_counts.to_csv(output / "grid_counts.csv", index=False)
     (output / "results.json").write_text(_json(summary, indent=2) + "\n")
-    (output / "REPORT.md").write_text(_report(studies, grid_counts, block_status, f_coverage))
-    (output / "trials.jsonl").write_text(_trials(studies, sha))
+    (output / "REPORT.md").write_text(
+        _report(
+            studies,
+            grid_counts,
+            matrix_summary,
+            block_status=block_status,
+            f_coverage=f_coverage,
+            f_usage=f_usage,
+        )
+    )
+    trials = output / "trials.jsonl"
+    previous = trials.read_text().splitlines() if trials.is_file() else []
+    history = "".join(f"{line}\n" for line in previous if json.loads(line)["run_id"] != RUN_ID)
+    trials.write_text(history + _trials(studies, sha))
     logger.info("Wrote the development artifacts")
 
 

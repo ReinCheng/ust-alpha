@@ -34,3 +34,17 @@ What this means for the book (`research/BOOK_2026-12-07.md`): an IC of 0.02 is r
 not a stand-alone strategy. Its use is as the forecast layer that other sleeves' trades are timed
 and netted against, and the event-local version (INTRA-2), where the same IC acts on moves three to
 ten times larger.
+
+## Reconciliation, step 2 (2026-12-07): complete
+
+Both builds applied the lead decisions (R4 actual calendar clocks, FRN excluded; R6/R8 Claude's
+readings; Block F two inputs, unsigned gamma; non-circular 5-day bootstrap; no 14:25 decision at
+h = 30; ZN residual kept in the replication). All six round-6 matrix hashes (h 15 and 30 x
+2016-2018) are identical across the builds. Both choose M2 (HistGB) 300 iterations at both
+horizons. Pooled tuning IC (seen): 15 minutes 0.0200 (t 3.3), 30 minutes 0.0233 (t 2.6). Money is
+about zero: the primary rule nets about +0.07 to +0.09 round trips a trade (daily NW t 0.25 and
+0.19) and turns negative with a one-bar-later fill. Block F adds no IC. Open question left as coded
+by both builds: in the ZF/ZB replication, blocks C and E use the replicated root (the README says
+only the target and cost change). Antigravity's review (`review_agy/REVIEW.md`): no look-ahead; the
+corruption test passed; carry into `HOLDOUT.md`: compute `days_to_me` from a holiday calendar, not
+from the sample's last session (holdout B ends mid-month).

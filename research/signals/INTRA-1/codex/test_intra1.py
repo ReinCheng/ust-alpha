@@ -4,6 +4,7 @@ import math
 from collections.abc import Sequence
 from dataclasses import replace
 from datetime import date
+from pathlib import Path
 from typing import Final
 
 import intra1 as study
@@ -24,7 +25,8 @@ EMPTY_CAL: Final = study.Calendar(minutes={}, refund_weeks=frozenset())
 
 def _schedule(dates: Sequence[date], ids: Sequence[int] | None = None) -> pd.DataFrame:
     return pd.DataFrame(
-        {"front_id": 1 if ids is None else ids, "rolled": False}, index=pd.Index(list(dates))
+        {"front_id": 1 if ids is None else ids, "second_id": 2, "rolled": False},
+        index=pd.Index(list(dates)),
     )
 
 
@@ -165,6 +167,64 @@ def test_session_screen_uses_close_times_coverage_and_the_dated_front() -> None:
     assert tape.prior_mark[6] == pytest.approx(110.0)
 
 
+def test_asof_endpoints_stay_with_the_dated_front() -> None:
+    """Last known closes drive sparse returns and fills without crossing a roll or a day."""
+    dates = tuple(pd.bdate_range("2016-03-14", periods=3).date)
+    schedule = _schedule(dates, ids=(1, 1, 2))
+    minute = np.array([899, 901, 449, 499, 505, 509, 512, 525, 527, 515], dtype=np.int64)
+    days = np.repeat(dates, [2, 7, 1])
+    times = pd.DatetimeIndex(
+        [study._local_times((day,), np.array([t]))[0] for day, t in zip(days, minute, strict=True)]
+    )
+    close = np.array([100, 110, 99, 101, 102, 103, 104, 105, 115, 120], dtype=float)
+    values = pd.DataFrame(np.repeat(close[:, None], len(OHLCV), axis=1), index=times, columns=OHLCV)
+    bars = _minute_bars(values, pd.Series(days, index=times), pd.Series([1] * 9 + [2], index=times))
+    tape = study.pack_tape(bars, schedule, with_state=False)
+    grid = replace(_grid(dates), prices=tape.prices)
+    targets = study._target(grid, 15)
+    features = study._return_features({"ZN": tape, "ES": tape}, grid, ("ZN", "ES"))
+    point_to_bp = 1e4 / 6.3
+    assert features["ret_ZN_1m"][1, 0] == 0.0
+    assert features["ret_ZN_5m"][1, 0] == pytest.approx((103 / 102 - 1) * point_to_bp)
+    assert features["ret_ZN_60m"][1, 0] == pytest.approx((103 / 99 - 1) * point_to_bp)
+    assert features["ret_ES_s0820"][1, 0] == pytest.approx(math.log(103 / 101) * 1e4)
+    assert features["ret_ZN_sprev15"][1, 0] == pytest.approx((103 / 100 - 1) * point_to_bp)
+    assert np.isnan(features["ret_ZN_sprev15"][2]).all()
+    assert np.isnan(features["ret_ZN_1m"][2, :2]).all()
+    assert np.isnan(targets[2, 0])
+    assert targets[1, 0] == pytest.approx((105 / 103 - 1) * point_to_bp)
+    prior = study._history(grid, targets, 15)["sum_ret5_session"]
+    assert prior[1, 0] == pytest.approx((102 / 101 + 103 / 102 - 2) * point_to_bp)
+
+    panel = _toy_panel(grid, 15)
+    forecast = np.zeros(len(grid.times))
+    forecast[study.N_SLOTS] = 1.0
+    ledger = study.trade_ledger(panel, forecast, np.full_like(forecast, 0.5))
+    assert ledger.missing_entry == 0
+    np.testing.assert_allclose(ledger.entry_price, [103.0])
+    np.testing.assert_allclose(ledger.gross_bp, [targets[1, 0]])
+
+
+def test_sparse_rv_and_volume_use_unchanged_closes_and_zero_volume() -> None:
+    """One absent bar gives a flat minute, the remaining price jump, and zero volume."""
+    dates = tuple(pd.bdate_range("2016-03-01", periods=21).date)
+    minutes = np.arange(8 * 60, 8 * 60 + 31, dtype=np.int64)
+    times = study._local_times(dates, minutes)
+    step = 0.0001
+    close = np.tile(100 * (1 + step) ** np.arange(len(minutes)), len(dates))
+    values = pd.DataFrame({name: close for name in OHLCV if name != "volume"}, index=times)
+    values = values.assign(volume=10.0).drop(times[-6])
+    schedule = _schedule(dates)
+    days = pd.Series(np.repeat(dates, len(minutes)), index=times)
+    bars = _minute_bars(values, days, pd.Series(1, index=times))
+    tape = study.pack_tape(bars, schedule, with_state=True)
+    grid = replace(_grid(dates), prices=tape.prices)
+    state = study._state_features(tape, grid)
+    assert state["vol30_rel"][-1, 0] == pytest.approx(29 / 30)
+    assert state["rv30_rel"][-1, 0] == pytest.approx(math.sqrt((28 + (2 + step) ** 2) / 30))
+    assert np.isnan(state["vol30_rel"][:-1, 0]).all()
+
+
 @pytest.mark.parametrize(("horizon", "first_history"), [(15, 4), (30, 7)])
 def test_label_and_previous_target_have_distinct_availability(
     horizon: int,
@@ -208,6 +268,41 @@ def test_event_boundaries_and_session_local_fill() -> None:
     assert pd.isna(filled.iloc[0])
     assert filled.iloc[study.N_SLOTS - 1] == pytest.approx(4.0)
     assert filled.iloc[study.N_SLOTS :].isna().all()
+
+
+def test_calendar_uses_scheduled_clocks_and_only_coupon_auctions(tmp_path: Path) -> None:
+    """Read source clocks with AM/PM and off-grid times, excluding FRNs and surprise FOMCs."""
+    calendars = tmp_path / "calendars"
+    calendars.mkdir()
+    (calendars / "us_bls_0830.csv").write_text("date,time_et\n2016-05-11,08:30\n")
+    (calendars / "coupon_auctions_to_2018.csv").write_text(
+        "auction_date,security_type,security_term,closing_time_comp,inflation_index_security,"
+        "floating_rate\n"
+        "2016-05-11,Note,10-Year,11:30 AM,No,No\n"
+        "2016-05-11,Bond,30-Year,01:00 PM,No,No\n"
+        "2016-05-12,Note,2-Year,01:00 PM,No,Yes\n"
+        "2016-05-12,Bill,4-Week,11:30 AM,No,No\n"
+    )
+    (calendars / "fomc_events.csv").write_text(
+        "date,statement_et,scheduled\n2016-05-11,12:30,1\n2016-05-12,14:15,1\n2016-05-13,14:00,0\n"
+    )
+    (calendars / "fed_tsy_ops.csv").write_text(
+        "operationDate,operationType,closeTime\n"
+        "2016-05-11,Outright Coupon Purchase,11:07:30\n"
+        "2016-05-12,Outright Agency Debt Purchase,11:00\n"
+    )
+    day, other = date(2016, 5, 11), date(2016, 5, 12)
+    calendar = study.load_calendar(tmp_path)
+    assert calendar.minutes == {
+        "bls": {day: (510.0,)},
+        "auction": {day: (690.0, 780.0)},
+        "fomc": {day: (750.0,), other: (855.0,)},
+        "fedop": {day: (667.5,)},
+    }
+    clock = study._clock_features(_grid((day, other)), calendar, 15)
+    assert clock["to_auction"][0, (11 * 60 + 20 - 510) // 5] == 10.0
+    assert clock["to_fomc"][1, (14 * 60 + 10 - 510) // 5] == 5.0
+    assert clock["evt_in_h"][1, (14 * 60 - 510) // 5] == 1.0
 
 
 def test_every_walk_forward_fit_ignores_predicted_and_later_years() -> None:
@@ -309,39 +404,40 @@ def test_session_bootstrap_reranks_exact_ties() -> None:
     np.testing.assert_array_equal(draws, study.session_block_counts(11, draws=13))
 
 
-def test_block_f_uses_previous_front_and_independent_publication_cutoffs() -> None:
-    """Late IV leaves gamma missing for that expiry without blocking timely near-ATM OI."""
+def test_block_f_uses_the_latest_timely_iv_for_the_same_options() -> None:
+    """Unsigned gamma covers both sides and uses earlier expiry IV or the known median."""
+    older = date(2016, 3, 10)
     prior, day = date(2016, 3, 11), date(2016, 3, 14)
     schedule = _schedule((prior, day))
-    early = pd.Timestamp("2016-03-14 12:19:00", tz="UTC")
-    late = early + pd.Timedelta(minutes=2)
+    cutoff = pd.Timestamp("2016-03-14 12:20:00", tz="UTC")
+    late = cutoff + pd.Timedelta(minutes=1)
+    early = cutoff - pd.Timedelta(days=1)
     expiry = pd.Timestamp("2016-03-23 17:00:00", tz="UTC")
     oi = pd.DataFrame(
         {
             "trade_date": prior,
             "option_root": "OZN",
-            "series": ["a", "a", "b", "b", "a", "a"],
+            "series": ["a", "a", "b", "c", "b", "a", "a"],
             "expiry_at": expiry,
-            "underlying_id": [1, 1, 1, 1, 2, 1],
-            "side": ["C", "P", "C", "C", "C", "C"],
-            "strike_px": [100, 101, 100, 100, 100, 102],
+            "underlying_id": [1, 1, 1, 1, 1, 2, 1],
+            "side": ["C", "P", "P", "C", "C", "C", "C"],
+            "strike_px": [100, 101, 100, 99, 100, 100, 102],
             "future_settle_px": 100.0,
-            "available_at": [early, early, early, late, early, early],
+            "available_at": [cutoff, early, early, early, late, early, early],
             "definition_at": early,
             "future_settle_at": early,
-            "open_interest": [10, 5, 2, 50, 40, 30],
+            "open_interest": [10, 5, 2, 4, 50, 40, 30],
         }
     )
     iv = pd.DataFrame(
         {
-            "trade_date": prior,
+            "trade_date": [prior, prior, older, older],
             "option_root": "OZN",
-            "series": ["a", "b"],
+            "series": ["a", "b", "b", "d"],
             "expiry_at": expiry,
             "underlying_id": 1,
-            "available_at": [early, late],
-            "atm_iv_ann": 0.08,
-            "time_to_expiry_days": 20.0,
+            "available_at": [cutoff, late, early, early],
+            "atm_iv_ann": [0.08, 0.7, 0.06, 0.14],
         }
     )
     panel = _toy_panel(_grid((prior, day)), 15)
@@ -349,16 +445,72 @@ def test_block_f_uses_previous_front_and_independent_publication_cutoffs() -> No
     joined = study.with_options(panel, daily)
     cols = list(study.OPTION_FEATURES)
     assert joined.raw.loc[:, cols].iloc[: study.N_SLOTS].isna().all().all()
-    total, imbalance, gamma = joined.raw.loc[:, cols].iloc[study.N_SLOTS]
-    sqrt_var = 0.08 * math.sqrt(20.0 / 365.0)
-    d_call = 0.5 * sqrt_var
-    d_put = math.log(100.0 / 101) / sqrt_var + d_call
-    expected_gamma = (10 * math.exp(-0.5 * d_call**2) + 5 * math.exp(-0.5 * d_put**2)) / (
-        math.sqrt(2 * math.pi) * 100.0 * sqrt_var
+    imbalance, gamma = joined.raw.loc[:, cols].iloc[study.N_SLOTS]
+    assert len(cols) == 2
+    expected_gamma = _known_gamma(
+        (100, 101, 100, 99), (10, 5, 2, 4), (0.08, 0.08, 0.06, 0.10), expiry, cutoff
     )
-    assert (total, imbalance, gamma) == pytest.approx((17.0, 7.0, expected_gamma))
-    iv.loc[:, "available_at"] = late
-    assert study.option_snapshots(oi, iv, schedule)[cols[-1]].isna().all()
+    assert (imbalance, gamma) == pytest.approx((7.0, expected_gamma))
+    assert daily.loc[0, "used_earlier_expiry_iv"]
+    assert daily.loc[0, "used_median_iv"]
+    assert not daily.loc[0, "used_next_contract"]
+    iv.loc[iv["available_at"].gt(cutoff), "atm_iv_ann"] *= 20.0
+    pd.testing.assert_frame_equal(study.option_snapshots(oi, iv, schedule), daily)
+    no_timely_iv = iv.assign(available_at=late)
+    assert study.option_snapshots(oi, no_timely_iv, schedule)[cols[-1]].isna().all()
+
+
+def _known_gamma(
+    strikes: tuple[int, ...],
+    interests: tuple[int, ...],
+    volatilities: tuple[float, ...],
+    expiry: pd.Timestamp,
+    cutoff: pd.Timestamp,
+) -> float:
+    time_to_expiry = math.sqrt((expiry - cutoff) / pd.Timedelta(days=365))
+    pieces = []
+    for strike, interest, vol in zip(strikes, interests, volatilities, strict=True):
+        sqrt_var = vol * time_to_expiry
+        d1 = math.log(100 / strike) / sqrt_var + 0.5 * sqrt_var
+        pieces.append(interest * math.exp(-0.5 * d1**2) / (math.sqrt(2 * math.pi) * 100 * sqrt_var))
+    return math.fsum(pieces)
+
+
+def test_block_f_uses_the_scheduled_next_contract_when_the_front_has_expired() -> None:
+    """A front expiring at the cutoff is ineligible and a farther contract is skipped."""
+    prior, day = date(2016, 3, 11), date(2016, 3, 14)
+    schedule = _schedule((prior, day))
+    cutoff = pd.Timestamp("2016-03-14 12:20:00", tz="UTC")
+    early = cutoff - pd.Timedelta(minutes=1)
+    expiry = cutoff + pd.Timedelta(days=10)
+    oi = pd.DataFrame(
+        {
+            "trade_date": prior,
+            "option_root": "OZN",
+            "series": ["front", "next", "far"],
+            "expiry_at": [cutoff, expiry, expiry],
+            "underlying_id": [1, 2, 3],
+            "side": ["C", "P", "C"],
+            "strike_px": [102, 100, 100],
+            "future_settle_px": 100.0,
+            "available_at": early,
+            "definition_at": early,
+            "future_settle_at": early,
+            "open_interest": [200, 10, 1000],
+        }
+    )
+    iv = oi.loc[[1, 2], ["trade_date", *study.OPTION_SERIES, "available_at"]].assign(
+        atm_iv_ann=0.08
+    )
+    daily = study.option_snapshots(oi, iv, schedule)
+    imbalance, gamma = study.OPTION_FEATURES
+    assert daily.loc[0, "session_date"] == day
+    assert daily.loc[0, "used_next_contract"]
+    assert daily.loc[0, imbalance] == -10
+    expected_gamma = _known_gamma((100,), (10,), (0.08,), expiry, cutoff)
+    assert daily.loc[0, gamma] == pytest.approx(expected_gamma)
+    oi.loc[0, "expiry_at"] = expiry
+    assert study.option_snapshots(oi, iv, schedule).empty
 
 
 def test_cached_boost_permutations_match_full_public_predict() -> None:
