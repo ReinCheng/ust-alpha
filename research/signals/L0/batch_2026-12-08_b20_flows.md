@@ -122,5 +122,9 @@ agents (P: E5-E6, Q: E7-E8, R: E9-E10, S: E1-E4); a passing card gets a Codex se
 |---|---|---|---|---|---|---|
 | E9 COUPON15-1 H1 | agent R | 34 | -0.81 | -0.50 | +1.65 | rejected at L0 (underpowered; dev loses; S1 all months dev t 1.31 from 2013-15 only, val t -0.60) |
 | E10 SLOPEPOOL-1 H1 | agent R | 152 | +0.63 | +0.43 | +0.18 | rejected at L0 (gross 2.4x RT; ex-best-5 < 0 both windows; flatteners earn, steepeners lose) |
+| E1 IDXIN-1 H1 | agent S | 86 | +0.39 | +0.73 | | rejected at L0 (t; underpowered; S1 to ME+3 t 0.95) |
+| E2 IDXOUT-1 H1 | agent S | 131 | +4.00 | +2.37 | | **passes L0 as written**; registered SR3-hedge diagnostic: gross +0.40, net -0.63 bp, so the ZT-hedged profit is mostly a 1y-vs-2y curve position (2019-2020 cuts); unregistered placebo (notes with 1.25-2 years left, same windows, ZT hedge): gross +0.85 bp. Claude review: mechanism not established; independent second screen and a maturity-matched bill hedge (batch 20b) before any validation read |
+| E3 REOPEN-1 H1 | agent S | 51 | +0.06 | +0.16 | | rejected at L0 (gross 1.7x RT; regime; stress) |
+| E4 NEWISS-1 H1 | agent S | 155 | +0.25 | +0.15 | | rejected at L0 (t; stress; S1 10 sessions t 0.94) |
 | E7 SECLEND-1 H1 | agent Q | 146 | -0.08 | -0.11 | | rejected at L0 (gross -0.0004 bp: cash and hedge cancel in every bucket) |
 | E8 HUMP20-1 H1 | agent Q | 7 | +0.17 | +0.33 | | rejected at L0 (underpowered; gross 2.9x RT; best day 96% of net) |
