@@ -93,6 +93,11 @@ starts). Model floors and flags: `.claude/skills/ai-fleet/SKILL.md`.
   client flow data is not available; the desk cost table is the only execution-cost data; yes to a
   passive-execution retest of the TA near misses (batch 14, `research/signals/L0/batch_2026-12-07_b14_passive.md`).
   Batch 13 (STIR trend and momentum on Eurodollar packs) rejected; STIR strip rebuilt (842b1bd).
+  Batch 14 (passive-execution retest of the TA near misses) rejected: passive fills are adversely
+  selected, so the TA lane is closed for standalone sleeves. DR#43 (calendar spreads, implied repo):
+  the rules need cash CTD and repo data we do not hold; the futures-only roll residue is ROLL-2/RREV-1
+  (rejected). Notebooks 13-36 added for 24 finished studies. Next: an untested-idea gap scan
+  (`research/ideas/gap_scan_2026-12-07/`) and DR#44 (slow curve and fly sleeves) feed L0 batch 15.
 - Studies between pre-registration and FINAL are listed in `research/signals/in_study.toml` (shown
   on Home and Papers as "Studies in progress", with Chinese fields); move a study to
   `registry.toml` when its FINAL and page are written. Home page is styled as a paper's first page
