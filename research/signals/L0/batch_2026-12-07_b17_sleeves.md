@@ -96,4 +96,13 @@ with known-answer tests for input timing.
 
 ## Results
 
-(none yet)
+| card | screener | dev net bp/trade (t) | val net bp/trade (t) | L0 | book-candidate |
+|---|---|---|---|---|---|
+| N1 FLYPCA-1 | Claude agent C | +0.54 (1.47) | -0.64 (-1.26) | fail (t, MDE) | no (validation loses) |
+| N2 FOMCCRV-1 | Claude agent C | +0.28 (0.14) | +2.31 (0.67) | fail | no (2010 is 526% of dev net) |
+| N3 EQDD-1 | Claude agent C | -1.94 (-0.53) | -9.76 (-1.51) | fail | no (level beta 0.54; 2022 -94 bp) |
+| N4 LIBOIS-1 | Claude agent C | +2.99 (1.08) | -10.24 (-0.96) | fail (t, MDE) | no (validation loses; 2016 is 56% of dev) |
+| N5 AUCRES-1 | Claude agent C | -0.48 (-0.58) | -1.16 (-1.18) | fail | no (shorts lose in both windows) |
+
+No secondary is significant (lowest Holm p 0.10). Report: `L0/claude/b17a/REPORT.md`. N6-N9 not yet
+screened.
