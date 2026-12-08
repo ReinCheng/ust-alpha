@@ -85,6 +85,8 @@ with futures earned about +0.3 bp per ten sessions in 2018-2020, which is the ca
 | CMB-1, IDXIN-1, NEWISS-1, REOPEN-1, SECLEND-1, HUMP20-1 | cash-management bills; new issues into the index; new issues' first weeks; reopenings; Federal Reserve lending demand; the 20-year sector | t between -0.11 and 0.73 | rejected |
 | TIPSAUC-1, TIPSSEAS-1 | TIPS around auctions; TIPS seasonal inflation carry | t 0.32 and -0.54 | rejected |
 | COUPON15-1, SLOPEPOOL-1 | mid-month coupon reinvestment; pooled curve momentum (futures, 2010-2018) | t -0.50 and 0.43 | rejected |
+| EOMREV-1 | short the 5-year future for two days after month-end (does the month-end bid reverse?) | +0.72 bp a trade, t 1.16 (2010-2018); -1.23 in 2019-2022 | rejected: there is no payback, which supports EOM-1 being lasting price pressure |
+| IDXDUR-1 | size EOM-1 by the index's projected month-end extension, measured from auction records | Sharpe falls from 1.10 to 1.01 (2010-2018) and 1.14 to 1.00 (2019-2022); smaller-extension months earned more | not adopted: EOM-1 keeps its fixed size |
 
 What the day taught: on daily prices, the only consistent profit in cash Treasuries in 2018-2020 is
 in the front end against futures, and every time it turned out to be either the basis (cash richening
