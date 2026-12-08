@@ -34,4 +34,9 @@ Screener: Claude agent M. Run id `claude-r4-20261208`.
 
 ## Results
 
-(filled when the screen comes in)
+**Validation 2021-2022 fails all four tests: weekly-cohort mean -0.126 bp per trade, cohort t -2.41
+(85 cohorts); 2021 -0.06 and 2022 -0.19 bp per trade; negative in every root. LBASIS-1 is rejected and
+the long-basis line is closed.** Reported only: development cohort t 1.73, recent 2.53, pooled
+2018-2024 1.70 (+0.086 bp per trade, carried by ZT and ZF). The trade is regime-bound: it earned in
+2019-2020 and 2023-2024 and lost in 2018 and 2021-2022; the sign of the net-basis change, not the
+carry, decided each window.

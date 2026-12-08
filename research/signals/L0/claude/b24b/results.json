@@ -1,0 +1,1033 @@
+{
+  "run_id": "claude-r4-20261208",
+  "candidate_id": "LBASIS-1/H1/uncond10",
+  "cost_id": "desk-v1",
+  "code_sha256": "504d0d1d797c957b9aa841ec2fecd98b5cc24ada436f33310c0a8a0f11d1d81d",
+  "b19main_sha256": "29acb41466199e4cd0174ac6cd50d1aaaf16b7dba31241eaa9c233943fde2aa4",
+  "b19c_sha256": "346892a639f1514a3a22579ec69d03f91aa52cf3b199052be0def8bc83f92c04",
+  "b24m_sha256": "4ed861d43a302f39dc6b39d418e9cae910a98dd02c25c2f6b7f35c13aa253485",
+  "rulings_batch19": [
+    "R1 Window and reads: development 2018-01-02..2020-12-31 only. Basis table: year=2018..2020 partitions, rows with session_date <= 2020-12-31. FedInvest, SOFR/EFFR and the holiday calendar through ustalpha.cashrv.windows/financing (bounded to development). Futures marks: ustalpha.data.basis.read_futures_marks(2018-01-02, 2020-12-31, panel v2), the marks the basis table was built on (11:30 = close of the 11:29 bar, 15:30 = last close 14:59-15:29). BGCR from the NY Fed rates partitions 2018-2020. CFTC TFF partitions 2016-2020 with available_at <= 2020-12-31. EOM-1 daily from data/combo1 filtered to <= 2020-12-31. CRES-1 H1b re-run with the cashrv engine on the same development inputs.",
+    "R2 Sessions are FedInvest survey dates (cashrv Market.sessions). Hold N sessions: exit due at session position + N, moved to the next full session if that day is an early close; no entries on early-close days (batch 18b).",
+    "R3 First notice day (FND) = last weekday of the month before the contract month that is not a cash-lane holiday. FND-k = the k-th survey session strictly before FND. The latest exit is the 15:30 mark of FND-2 (the card's entry clause and B2's 'exit at FND-2'); the position is flat afterwards. An entry is allowed only if its scheduled exit (after the early-close move) is on or before FND-2.",
+    "R4 B1 decision row: the 11:30 survey row of the volume front (contract_position = front) for the root whose cusip is the contract's CTD, with available_at <= 13:00 New York of the session (asserted). No such row: no trade (B1 names no fallback). CF = that row's factor.",
+    "R5 Execution at the session's 15:30: cash eod_px with the batch 18b spike rule (cashrv 'checked': buy quote released by 15:30 and |eod yield - buy yield| <= 10 bp) and the 15:30 mark of the same dated contract. An entry that fails either: no trade.",
+    "R6 Exit: the first full session on or after the due date with a cash eod_px and a futures mark; if it fails the spike rule, the first of the next three such sessions that passes; failing all, the third (forced). The search never passes FND-2: if the cap binds, the last searched session on or before FND-2 is used (forced). No feasible exit: trade not booked (counted).",
+    "R7 B1 P&L per 100 face of CTD: cash leg = cashrv.pnl._cash_path (dirty-price change, coupons at settlement, actual/360 financing of the entry dirty price at each night's SOFR, EFFR before 2018-04-02, T+1 on the cash-lane calendar, intermediate spike marks carried forward); futures leg = -CF x change of the 15:30 mark of the same dated contract (missing intermediate marks carried forward). Divided by the CTD's DV01 per 100 at the entry eod price (cashrv cash_risk), so P&L is yield bp per unit of CTD DV01. Fixed hedge ratio for the hold; daily marks; the book is the daily sum over open trades, each USD 3k DV01; the daily mean is over all development sessions (flat days are zero).",
+    "R8 Costs (desk-v1 via cashrv OrderCosts, each order USD 3k DV01: the CF-ratio futures hedge has the CTD's DV01 by construction): cash order at UST<bucket>YR of the CTD's cashrv bucket on the order day, futures order at the root; two orders at entry and two at exit. Z3N (diagnostic, not in desk-v1): the dearer of ZT and ZF per futures order.",
+    "R9 Cost stress: every desk-v1 order doubled plus 10 bp a year added to the long cash financing on every financed night (EFFR nights before 2018-04-02 included).",
+    "R10 Gates (H1 decides; secondaries reported with the same gates): (1) mean daily net > 0 and t >= 2.0, SE = max(iid, NW lag 10, NW lag 21) over all development sessions; (2) net sum > 0 in 2018-2019, in 2020 and in the window without 2020-03-01..2020-04-30; (3) mean gross per trade >= 3 x mean round trip per trade; (4) delay: every booked trade shifted one session (entry and exit + 1 session, same CTD, contract and CF ratio, DV01 at the shifted entry; exit truncated at FND-2; dropped if the shifted entry is not a full session, fails R5, or is not before the exit) keeps a positive mean gross per trade; (5) mean daily net under R9 > 0. The 18b session-one share is not applied (card: item 4 as the delay check only).",
+    "R11 S1: trade only if the decision row's IRR - SOFR is >= the median of the same root's front survey values over the previous 60 sessions (today excluded, at least 40 finite values). Rows without SOFR (before 2018-04-02) give no S1 trade.",
+    "R12 C0.1: 'realized carry' is read as the annualized return of buying the CTD at 15:30, financing it, carrying its coupons and delivering it at the last delivery day against the futures (invoice = F x CF + accrued), computed by this script's own accrual and coupon code (cash.coupon_period, nominal coupon dates, T+1 on the cash-lane calendar) from FedInvest eod_px and the 15:30 mark, versus the table's ctd_irr_bp on the eod row. Two rows per contract expiry: the first session the contract is the volume front and FND-2. Pass if |difference| <= 2 bp for >= 90% of contract expiries at each of the two dates.",
+    "R13 C0.2: one control trade per root and contract expiry whose first front session has a SOFR fixing: entry at the first front session with a decision row and R5 fills, exit at FND-2 (R6). The trade's gross P&L in price points per 100 is compared with the change of the traded cusip's net_basis_sofr_pts (table eod rows). The net basis re-prices the remaining carry at each day's fixing while the trade pays realized nightly rates; that financing term D = (r0 H0 - r1 H1)/1e4 - realized financing (H from this script) is removed. Pass if |P&L - dNB - D| <= 0.02 points for >= 95% of control trades; the raw share (without D) is reported.",
+    "R14 C0.3: on the C0.2 control trades' daily gross (entry day excluded), per root pooled, |corr(daily gross bp, futures yield change bp)| <= 0.3 in every root, the futures yield change being -CF x dF / CTD DV01 per 100 (the futures price change over the futures DV01).",
+    "R15 B2 signal: cheapness in 32nds = 32 x (NB_front/CF_front - NB_next/CF_next), NB = net_basis_sofr_pts of each contract's CTD row, which equals (fair - market) x CF for the card's fair price. Survey rows of both contracts with available_at <= 13:00; otherwise the previous session's eod rows of both (available_at <= 13:00 asserted), flagged; otherwise no signal. Rows need SOFR, so the March 2018 roll has no signal.",
+    "R16 B2 trade: at most one trade per root and roll (the card's 'at most 72'). Entry on the first full session in FND-10..FND-4 whose |cheapness| meets the threshold and whose 15:30 marks of both contracts exist; side +1 (buy front, sell next) or -1 (mirror). Front leg USD 3k DV01 at its CTD futures DV01; next contracts = front contracts x front DV01 / next DV01 (signal rows). Exit at 15:30 of the first later session on or before FND-3 whose signal has side x cheapness <= 0, else FND-2; a missing mark at exit moves it to the next session with both marks (flagged). P&L bp per 3k = side x face/100 x (dF_front/DV01_front - dF_next/DV01_next). Costs: desk-v1 at the root, four orders at 3k. Stress: orders doubled (no financing leg). Gates as R10 with the regime item replaced by: daily net sum positive in at least 2 of 2018, 2019, 2020.",
+    "R17 B2 S1: H1 trades kept only if the root's latest CFTC TFF futures-only asset-manager net long (long - short contracts) released by 13:00 New York on the entry day is above the median of the root's latest 104 weekly releases including it (at least 100 releases).",
+    "R18 Units: bp of yield per USD 3k DV01 unit; USD/day = mean daily bp x 3,000.",
+    "R19 Diagnostics: B1 carry vs net-basis change per trade: carry = (IRR0 - SOFR0) x (H0 - H1)/1e4 from the traded cusip's entry eod row and this script's H; net-basis part = gross - carry (trades entered before 2018-04-02 excluded). IRR - SOFR deciles are pooled H1 entry deciles. Correlations with CRES-1 H1b and EOM-1 are Pearson on daily net over development sessions (flat days zero). BGCR financing replaces SOFR nightly (EFFR before 2018-04-02). Z3N: the H1 rule from 2020-07-14."
+  ],
+  "rulings_batch24b": [
+    "R50 Rule: batch 19 B1 H1 with rulings R1-R19, unchanged (every full session, each of ZT, ZF, ZN, TN, ZB, UB, front CTD from the 11:30 survey row available by 13:00, long USD 3k DV01 of the CTD against CF-weighted futures, 15:30 fills with the 18b spike rule, 10 sessions, FND-2 rule, SOFR financing, desk-v1 four orders).",
+    "R51 Calendars: development uses its screened calendar (cash-lane development holidays and early closes, as batch 19); recent uses batch 24's R42-R43; validation uses batch 19c's R33 holidays and SIFMA early closes plus R43: any FedInvest session on which no root has a 15:30 front futures mark is an early close (expected: 2021-04-02, Good Friday). The added dates are reported.",
+    "R52 Cohort statistic: each trade belongs to the ISO week (ISO year and week number) of its entry session; a cohort's value is the mean net bp per trade of its trades; weeks without trades are not cohorts. The statistic is the mean over cohorts in time order; its SE is the Newey-West (Bartlett) long-run SD with lag 2 divided by sqrt(number of cohorts); t = mean / SE. Pooled 2018-2024 concatenates the three windows' cohorts in time order. By root: the same statistic on that root's trades only.",
+    "R53 Test (validation decides): cohort mean > 0 and cohort t >= 1.0; mean net per trade > 0 among trades entered in 2021 and among trades entered in 2022; mean gross per trade >= 3 x mean round trip per trade; mean cost-stress net per trade > 0 (desk-v1 doubled on all four orders and SOFR + 10 bp on every financed night, summed over the trade). Development and recent are reported with the same numbers (their years in place of 2021-2022).",
+    "R54 Trial rows: candidate LBASIS-1/H1/uncond10, run claude-r4-20261208, sample 'development', 'validation' or 'recent'; finite values only; results.json has no nulls."
+  ],
+  "development": {
+    "calendar_and_reads": {
+      "last_dates_read": {
+        "basis_table": "2020-12-31",
+        "fedinvest": "2020-12-31",
+        "futures_marks": "2020-12-31",
+        "sofr": "2020-12-30"
+      },
+      "sessions": 750,
+      "full_sessions": 732,
+      "sessions_without_any_15_30_mark": [
+        "2020-02-27",
+        "2020-06-30"
+      ]
+    },
+    "slate": {
+      "trades": 3411,
+      "by_root": {
+        "ZT": 569,
+        "ZF": 577,
+        "ZN": 574,
+        "TN": 554,
+        "ZB": 569,
+        "UB": 568
+      },
+      "skipped": {
+        "exit after FND-2": 832,
+        "early close or not a session": 106,
+        "entry fill (spike or missing mark)": 33,
+        "no in-window exit": 54
+      },
+      "round_trips_bp_by_root": {
+        "ZT": 0.06982,
+        "ZF": 0.06774000000000001,
+        "ZN": 0.08430000000000001,
+        "TN": 0.06762000000000001,
+        "ZB": 0.07618000000000001,
+        "UB": 0.08387999999999998
+      }
+    },
+    "tests": {
+      "cohort_mean_positive_and_t_ge_1": true,
+      "net_per_trade_positive_each_year": false,
+      "gross_ge_3x_round_trip": false,
+      "cost_stress_net_per_trade_positive": false
+    },
+    "passes_all": false,
+    "cohort": {
+      "cohorts": 135,
+      "trades": 3411,
+      "mean_bp": 0.16995559678408143,
+      "se_bp": 0.09850780243262316,
+      "t": 1.7253008653840058,
+      "share_positive_cohorts": 0.5407407407407407
+    },
+    "metrics": {
+      "trades": 3411,
+      "gross_bp_per_trade": 0.22411064702235878,
+      "net_bp_per_trade": 0.14916092553305949,
+      "round_trip_bp_per_trade": 0.07494972148929933,
+      "gross_over_round_trip": 2.9901464951321444,
+      "stress_net_bp_per_trade": -0.005672197255474479,
+      "usd_per_trade_net": 447.48277659917846,
+      "hit_rate_net": 0.5230137789504544,
+      "net_bp_per_trade_2018": -0.08188513868855365,
+      "net_bp_per_trade_2019": 0.22184706840830323,
+      "net_bp_per_trade_2020": 0.3260085502355981
+    },
+    "by_root": {
+      "TN": {
+        "tests": {
+          "cohort_mean_positive_and_t_ge_1": false,
+          "net_per_trade_positive_each_year": false,
+          "gross_ge_3x_round_trip": false,
+          "cost_stress_net_per_trade_positive": false
+        },
+        "passes_all": false,
+        "cohort": {
+          "cohorts": 134,
+          "trades": 554,
+          "mean_bp": 0.04853507958515891,
+          "se_bp": 0.07002210468518054,
+          "t": 0.6931393993849897,
+          "share_positive_cohorts": 0.4925373134328358
+        },
+        "metrics": {
+          "trades": 554,
+          "gross_bp_per_trade": 0.09424361506656719,
+          "net_bp_per_trade": 0.026623615066567206,
+          "round_trip_bp_per_trade": 0.06762000000000001,
+          "gross_over_round_trip": 1.3937239731820048,
+          "stress_net_bp_per_trade": -0.08837883064864141,
+          "usd_per_trade_net": 79.87084519970162,
+          "hit_rate_net": 0.4855595667870036,
+          "net_bp_per_trade_2018": -0.08015599581694563,
+          "net_bp_per_trade_2019": 0.10570954150574657,
+          "net_bp_per_trade_2020": 0.055215258405069
+        }
+      },
+      "UB": {
+        "tests": {
+          "cohort_mean_positive_and_t_ge_1": false,
+          "net_per_trade_positive_each_year": false,
+          "gross_ge_3x_round_trip": false,
+          "cost_stress_net_per_trade_positive": false
+        },
+        "passes_all": false,
+        "cohort": {
+          "cohorts": 134,
+          "trades": 568,
+          "mean_bp": 0.03811629530500023,
+          "se_bp": 0.056547806866528216,
+          "t": 0.6740543518330864,
+          "share_positive_cohorts": 0.4253731343283582
+        },
+        "metrics": {
+          "trades": 568,
+          "gross_bp_per_trade": 0.10324034834951651,
+          "net_bp_per_trade": 0.019360348349516547,
+          "round_trip_bp_per_trade": 0.08387999999999998,
+          "gross_over_round_trip": 1.2308100661601875,
+          "stress_net_bp_per_trade": -0.08730237316333925,
+          "usd_per_trade_net": 58.08104504854964,
+          "hit_rate_net": 0.4982394366197183,
+          "net_bp_per_trade_2018": -0.042646870407214925,
+          "net_bp_per_trade_2019": 0.04023269487292575,
+          "net_bp_per_trade_2020": 0.06623142472694486
+        }
+      },
+      "ZB": {
+        "tests": {
+          "cohort_mean_positive_and_t_ge_1": false,
+          "net_per_trade_positive_each_year": false,
+          "gross_ge_3x_round_trip": false,
+          "cost_stress_net_per_trade_positive": false
+        },
+        "passes_all": false,
+        "cohort": {
+          "cohorts": 133,
+          "trades": 569,
+          "mean_bp": -0.01445667061171036,
+          "se_bp": 0.07544832921903998,
+          "t": -0.19161021537985373,
+          "share_positive_cohorts": 0.3308270676691729
+        },
+        "metrics": {
+          "trades": 569,
+          "gross_bp_per_trade": 0.05244130207464452,
+          "net_bp_per_trade": -0.023738697925355483,
+          "round_trip_bp_per_trade": 0.07618000000000001,
+          "gross_over_round_trip": 0.688386742906859,
+          "stress_net_bp_per_trade": -0.1327402055059627,
+          "usd_per_trade_net": -71.21609377606644,
+          "hit_rate_net": 0.37258347978910367,
+          "net_bp_per_trade_2018": -0.10489442347315077,
+          "net_bp_per_trade_2019": 2.2297678883867593e-05,
+          "net_bp_per_trade_2020": 0.04134361310165053
+        }
+      },
+      "ZF": {
+        "tests": {
+          "cohort_mean_positive_and_t_ge_1": true,
+          "net_per_trade_positive_each_year": true,
+          "gross_ge_3x_round_trip": true,
+          "cost_stress_net_per_trade_positive": true
+        },
+        "passes_all": true,
+        "cohort": {
+          "cohorts": 135,
+          "trades": 577,
+          "mean_bp": 0.22984797963246784,
+          "se_bp": 0.09111777431058875,
+          "t": 2.5225372477711776,
+          "share_positive_cohorts": 0.6666666666666666
+        },
+        "metrics": {
+          "trades": 577,
+          "gross_bp_per_trade": 0.30620249069259814,
+          "net_bp_per_trade": 0.23846249069259814,
+          "round_trip_bp_per_trade": 0.06774000000000001,
+          "gross_over_round_trip": 4.520261155780899,
+          "stress_net_bp_per_trade": 0.07379110845449058,
+          "usd_per_trade_net": 715.3874720777944,
+          "hit_rate_net": 0.6377816291161178,
+          "net_bp_per_trade_2018": 0.0077547464362662825,
+          "net_bp_per_trade_2019": 0.29505491232626496,
+          "net_bp_per_trade_2020": 0.4368261330113723
+        }
+      },
+      "ZN": {
+        "tests": {
+          "cohort_mean_positive_and_t_ge_1": true,
+          "net_per_trade_positive_each_year": false,
+          "gross_ge_3x_round_trip": false,
+          "cost_stress_net_per_trade_positive": false
+        },
+        "passes_all": false,
+        "cohort": {
+          "cohorts": 133,
+          "trades": 574,
+          "mean_bp": 0.12536295192395286,
+          "se_bp": 0.0794364917595162,
+          "t": 1.5781531780566687,
+          "share_positive_cohorts": 0.5639097744360902
+        },
+        "metrics": {
+          "trades": 574,
+          "gross_bp_per_trade": 0.19157647553123558,
+          "net_bp_per_trade": 0.10727647553123562,
+          "round_trip_bp_per_trade": 0.08430000000000001,
+          "gross_over_round_trip": 2.2725560561237907,
+          "stress_net_bp_per_trade": -0.04171303450599418,
+          "usd_per_trade_net": 321.82942659370684,
+          "hit_rate_net": 0.5418118466898955,
+          "net_bp_per_trade_2018": -0.05640493201731183,
+          "net_bp_per_trade_2019": 0.15161175319298198,
+          "net_bp_per_trade_2020": 0.23985514869630856
+        }
+      },
+      "ZT": {
+        "tests": {
+          "cohort_mean_positive_and_t_ge_1": true,
+          "net_per_trade_positive_each_year": false,
+          "gross_ge_3x_round_trip": true,
+          "cost_stress_net_per_trade_positive": true
+        },
+        "passes_all": false,
+        "cohort": {
+          "cohorts": 134,
+          "trades": 569,
+          "mean_bp": 0.5493711364660434,
+          "se_bp": 0.24291219149239407,
+          "t": 2.2616038046128493,
+          "share_positive_cohorts": 0.6492537313432836
+        },
+        "metrics": {
+          "trades": 569,
+          "gross_bp_per_trade": 0.5924553627747472,
+          "net_bp_per_trade": 0.5226353627747472,
+          "round_trip_bp_per_trade": 0.06982,
+          "gross_over_round_trip": 8.48546781401815,
+          "stress_net_bp_per_trade": 0.23918584263408244,
+          "usd_per_trade_net": 1567.9060883242416,
+          "hit_rate_net": 0.5992970123022847,
+          "net_bp_per_trade_2018": -0.21879820763657148,
+          "net_bp_per_trade_2019": 0.735655459461033,
+          "net_bp_per_trade_2020": 1.0990394162930712
+        }
+      }
+    },
+    "by_year": {
+      "2018": {
+        "trades": 1175,
+        "gross_bp_per_trade": -0.006923504646000455,
+        "cost_bp_per_trade": 0.0749616340425532,
+        "net_bp_per_trade": -0.08188513868855365,
+        "net_sum_bp": -96.21503795905055
+      },
+      "2019": {
+        "trades": 1190,
+        "gross_bp_per_trade": 0.2968229843746898,
+        "cost_bp_per_trade": 0.07497591596638656,
+        "net_bp_per_trade": 0.22184706840830323,
+        "net_sum_bp": 263.99801140588085
+      },
+      "2020": {
+        "trades": 1046,
+        "gross_bp_per_trade": 0.40091508943253873,
+        "cost_bp_per_trade": 0.07490653919694074,
+        "net_bp_per_trade": 0.3260085502355981,
+        "net_sum_bp": 341.00494354643564
+      }
+    },
+    "carry_basis_split": {
+      "trades": 3123,
+      "carry_bp_per_trade": 0.1068100038265819,
+      "basis_change_bp_per_trade": 0.15326982834550396,
+      "gross_bp_per_trade": 0.26007983217208586,
+      "by_root": {
+        "TN": {
+          "trades": 508,
+          "carry_bp_per_trade": 0.00219025405620327,
+          "basis_change_bp_per_trade": 0.11766723586231684
+        },
+        "UB": {
+          "trades": 520,
+          "carry_bp_per_trade": -0.011011172305644456,
+          "basis_change_bp_per_trade": 0.11830202106122804
+        },
+        "ZB": {
+          "trades": 521,
+          "carry_bp_per_trade": 0.0566665541502566,
+          "basis_change_bp_per_trade": 0.007802952476136218
+        },
+        "ZF": {
+          "trades": 528,
+          "carry_bp_per_trade": 0.17691029614295095,
+          "basis_change_bp_per_trade": 0.16863606723703364
+        },
+        "ZN": {
+          "trades": 526,
+          "carry_bp_per_trade": 0.11402665191578812,
+          "basis_change_bp_per_trade": 0.10829061522146409
+        },
+        "ZT": {
+          "trades": 520,
+          "carry_bp_per_trade": 0.2985978317410247,
+          "basis_change_bp_per_trade": 0.3986608111642357
+        }
+      }
+    },
+    "daily_view_with_marking_fix": {
+      "net_daily_bp": 0.6950654603733138,
+      "net_daily_t": 0.21272469190150944,
+      "daily_sd_bp": 88.40225534801276,
+      "usd_per_day_net": 2085.1963811199416
+    }
+  },
+  "recent": {
+    "calendar_and_reads": {
+      "last_dates_read": {
+        "basis_table": "2024-12-31",
+        "fedinvest": "2024-12-31",
+        "futures_marks": "2024-12-31",
+        "sofr_effr": "2024-12-30"
+      },
+      "early_closes_added_r43": [
+        "2023-04-07",
+        "2024-03-29"
+      ],
+      "sessions": 501,
+      "full_sessions": 487
+    },
+    "slate": {
+      "trades": 2281,
+      "by_root": {
+        "ZT": 378,
+        "ZF": 380,
+        "ZN": 381,
+        "TN": 379,
+        "ZB": 380,
+        "UB": 383
+      },
+      "skipped": {
+        "entry fill (spike or missing mark)": 27,
+        "exit after FND-2": 544,
+        "early close or not a session": 72,
+        "no in-window exit": 53
+      },
+      "round_trips_bp_by_root": {
+        "ZT": 0.06982,
+        "ZF": 0.06774000000000002,
+        "ZN": 0.08430000000000003,
+        "TN": 0.06762000000000001,
+        "ZB": 0.07618000000000001,
+        "UB": 0.08388
+      }
+    },
+    "tests": {
+      "cohort_mean_positive_and_t_ge_1": true,
+      "net_per_trade_positive_each_year": true,
+      "gross_ge_3x_round_trip": true,
+      "cost_stress_net_per_trade_positive": true
+    },
+    "passes_all": true,
+    "cohort": {
+      "cohorts": 89,
+      "trades": 2281,
+      "mean_bp": 0.16092102161199728,
+      "se_bp": 0.06370854327850407,
+      "t": 2.525893912038226,
+      "share_positive_cohorts": 0.6629213483146067
+    },
+    "metrics": {
+      "trades": 2281,
+      "gross_bp_per_trade": 0.2528819804102784,
+      "net_bp_per_trade": 0.17793507992803376,
+      "round_trip_bp_per_trade": 0.07494690048224463,
+      "gross_over_round_trip": 3.374148614327121,
+      "stress_net_bp_per_trade": 0.019246229598013337,
+      "usd_per_trade_net": 533.8052397841012,
+      "hit_rate_net": 0.6058746163963175,
+      "net_bp_per_trade_2023": 0.14401347807576584,
+      "net_bp_per_trade_2024": 0.21454690909219534
+    },
+    "by_root": {
+      "TN": {
+        "tests": {
+          "cohort_mean_positive_and_t_ge_1": true,
+          "net_per_trade_positive_each_year": true,
+          "gross_ge_3x_round_trip": false,
+          "cost_stress_net_per_trade_positive": false
+        },
+        "passes_all": false,
+        "cohort": {
+          "cohorts": 89,
+          "trades": 379,
+          "mean_bp": 0.043050722333258955,
+          "se_bp": 0.03910647727587354,
+          "t": 1.1008591244248631,
+          "share_positive_cohorts": 0.6179775280898876
+        },
+        "metrics": {
+          "trades": 379,
+          "gross_bp_per_trade": 0.13088640941243734,
+          "net_bp_per_trade": 0.06326640941243729,
+          "round_trip_bp_per_trade": 0.06762000000000001,
+          "gross_over_round_trip": 1.935616820651247,
+          "stress_net_bp_per_trade": -0.05607010883156732,
+          "usd_per_trade_net": 189.79922823731187,
+          "hit_rate_net": 0.6015831134564644,
+          "net_bp_per_trade_2023": 0.07767672217225194,
+          "net_bp_per_trade_2024": 0.04750264186302677
+        }
+      },
+      "UB": {
+        "tests": {
+          "cohort_mean_positive_and_t_ge_1": false,
+          "net_per_trade_positive_each_year": true,
+          "gross_ge_3x_round_trip": false,
+          "cost_stress_net_per_trade_positive": false
+        },
+        "passes_all": false,
+        "cohort": {
+          "cohorts": 89,
+          "trades": 383,
+          "mean_bp": 0.05015764491143627,
+          "se_bp": 0.06118006936956755,
+          "t": 0.819836352398546,
+          "share_positive_cohorts": 0.6292134831460674
+        },
+        "metrics": {
+          "trades": 383,
+          "gross_bp_per_trade": 0.1512914233257268,
+          "net_bp_per_trade": 0.06741142332572676,
+          "round_trip_bp_per_trade": 0.08388,
+          "gross_over_round_trip": 1.803665037264268,
+          "stress_net_bp_per_trade": -0.041352814395613335,
+          "usd_per_trade_net": 202.23426997718028,
+          "hit_rate_net": 0.5796344647519582,
+          "net_bp_per_trade_2023": 0.059800469690058485,
+          "net_bp_per_trade_2024": 0.07564283513821587
+        }
+      },
+      "ZB": {
+        "tests": {
+          "cohort_mean_positive_and_t_ge_1": false,
+          "net_per_trade_positive_each_year": false,
+          "gross_ge_3x_round_trip": false,
+          "cost_stress_net_per_trade_positive": false
+        },
+        "passes_all": false,
+        "cohort": {
+          "cohorts": 89,
+          "trades": 380,
+          "mean_bp": 0.023455061048263556,
+          "se_bp": 0.07016014717069198,
+          "t": 0.33430746647665877,
+          "share_positive_cohorts": 0.5168539325842697
+        },
+        "metrics": {
+          "trades": 380,
+          "gross_bp_per_trade": 0.10561815307599855,
+          "net_bp_per_trade": 0.029438153075998515,
+          "round_trip_bp_per_trade": 0.07618000000000001,
+          "gross_over_round_trip": 1.3864288930952813,
+          "stress_net_bp_per_trade": -0.0828074711310591,
+          "usd_per_trade_net": 88.31445922799554,
+          "hit_rate_net": 0.5184210526315789,
+          "net_bp_per_trade_2023": 0.06954514211783518,
+          "net_bp_per_trade_2024": -0.014194725112373225
+        }
+      },
+      "ZF": {
+        "tests": {
+          "cohort_mean_positive_and_t_ge_1": true,
+          "net_per_trade_positive_each_year": true,
+          "gross_ge_3x_round_trip": true,
+          "cost_stress_net_per_trade_positive": true
+        },
+        "passes_all": true,
+        "cohort": {
+          "cohorts": 89,
+          "trades": 380,
+          "mean_bp": 0.1664384519440628,
+          "se_bp": 0.04978257962539023,
+          "t": 3.3433071005258923,
+          "share_positive_cohorts": 0.7191011235955056
+        },
+        "metrics": {
+          "trades": 380,
+          "gross_bp_per_trade": 0.25037692477126633,
+          "net_bp_per_trade": 0.18263692477126633,
+          "round_trip_bp_per_trade": 0.06774000000000002,
+          "gross_over_round_trip": 3.696145922221232,
+          "stress_net_bp_per_trade": 0.013275010110899436,
+          "usd_per_trade_net": 547.910774313799,
+          "hit_rate_net": 0.6657894736842105,
+          "net_bp_per_trade_2023": 0.19969727108207633,
+          "net_bp_per_trade_2024": 0.1644639471793165
+        }
+      },
+      "ZN": {
+        "tests": {
+          "cohort_mean_positive_and_t_ge_1": true,
+          "net_per_trade_positive_each_year": true,
+          "gross_ge_3x_round_trip": false,
+          "cost_stress_net_per_trade_positive": false
+        },
+        "passes_all": false,
+        "cohort": {
+          "cohorts": 89,
+          "trades": 381,
+          "mean_bp": 0.11276203514598421,
+          "se_bp": 0.040733840459560355,
+          "t": 2.7682642705377076,
+          "share_positive_cohorts": 0.6404494382022472
+        },
+        "metrics": {
+          "trades": 381,
+          "gross_bp_per_trade": 0.20535213379983833,
+          "net_bp_per_trade": 0.12105213379983833,
+          "round_trip_bp_per_trade": 0.08430000000000003,
+          "gross_over_round_trip": 2.4359683724773222,
+          "stress_net_bp_per_trade": -0.03253166246915655,
+          "usd_per_trade_net": 363.156401399515,
+          "hit_rate_net": 0.6089238845144357,
+          "net_bp_per_trade_2023": 0.117062548535183,
+          "net_bp_per_trade_2024": 0.125323591936453
+        }
+      },
+      "ZT": {
+        "tests": {
+          "cohort_mean_positive_and_t_ge_1": true,
+          "net_per_trade_positive_each_year": true,
+          "gross_ge_3x_round_trip": true,
+          "cost_stress_net_per_trade_positive": true
+        },
+        "passes_all": true,
+        "cohort": {
+          "cohorts": 89,
+          "trades": 378,
+          "mean_bp": 0.579695325585537,
+          "se_bp": 0.2061928233876009,
+          "t": 2.8114233854581197,
+          "share_positive_cohorts": 0.6966292134831461
+        },
+        "metrics": {
+          "trades": 378,
+          "gross_bp_per_trade": 0.6766030170769284,
+          "net_bp_per_trade": 0.6067830170769283,
+          "round_trip_bp_per_trade": 0.06982,
+          "gross_over_round_trip": 9.690676268646927,
+          "stress_net_bp_per_trade": 0.3169477446088932,
+          "usd_per_trade_net": 1820.3490512307849,
+          "hit_rate_net": 0.6613756613756614,
+          "net_bp_per_trade_2023": 0.3431619808695402,
+          "net_bp_per_trade_2024": 0.8906825945310388
+        }
+      }
+    },
+    "by_year": {
+      "2023": {
+        "trades": 1184,
+        "gross_bp_per_trade": 0.21895721118387396,
+        "cost_bp_per_trade": 0.0749437331081081,
+        "net_bp_per_trade": 0.14401347807576584,
+        "net_sum_bp": 170.51195804170675
+      },
+      "2024": {
+        "trades": 1097,
+        "gross_bp_per_trade": 0.28949722814415524,
+        "cost_bp_per_trade": 0.07495031905195991,
+        "net_bp_per_trade": 0.21454690909219534,
+        "net_sum_bp": 235.3579592741383
+      }
+    },
+    "carry_basis_split": {
+      "trades": 2281,
+      "carry_bp_per_trade": -0.584953073713201,
+      "basis_change_bp_per_trade": 0.8378350541234795,
+      "gross_bp_per_trade": 0.2528819804102784,
+      "by_root": {
+        "TN": {
+          "trades": 379,
+          "carry_bp_per_trade": -0.18920736586279813,
+          "basis_change_bp_per_trade": 0.32009377527523547
+        },
+        "UB": {
+          "trades": 383,
+          "carry_bp_per_trade": -0.40264673351518154,
+          "basis_change_bp_per_trade": 0.5539381568409084
+        },
+        "ZB": {
+          "trades": 380,
+          "carry_bp_per_trade": -0.05570121768579069,
+          "basis_change_bp_per_trade": 0.1613193707617892
+        },
+        "ZF": {
+          "trades": 380,
+          "carry_bp_per_trade": -0.3693496763318944,
+          "basis_change_bp_per_trade": 0.6197266011031607
+        },
+        "ZN": {
+          "trades": 381,
+          "carry_bp_per_trade": -0.18565273930606227,
+          "basis_change_bp_per_trade": 0.3910048731059006
+        },
+        "ZT": {
+          "trades": 378,
+          "carry_bp_per_trade": -2.3177291987808637,
+          "basis_change_bp_per_trade": 2.994332215857792
+        }
+      }
+    },
+    "daily_view_with_marking_fix": {
+      "net_daily_bp": 0.8334084544473194,
+      "net_daily_t": 0.20088962871765628,
+      "daily_sd_bp": 91.55137394673599,
+      "usd_per_day_net": 2500.225363341958
+    }
+  },
+  "validation": {
+    "calendar_and_reads": {
+      "last_dates_read": {
+        "basis_table": "2022-12-30",
+        "fedinvest": "2022-12-30",
+        "futures_marks": "2022-12-30",
+        "sofr": "2022-12-29"
+      },
+      "early_closes_added_r43": [
+        "2021-04-02"
+      ],
+      "sessions": 500,
+      "full_sessions": 487
+    },
+    "slate": {
+      "trades": 2267,
+      "by_root": {
+        "ZT": 370,
+        "ZF": 377,
+        "ZN": 378,
+        "TN": 380,
+        "ZB": 380,
+        "UB": 382
+      },
+      "skipped": {
+        "exit after FND-2": 571,
+        "early close or not a session": 72,
+        "entry fill (spike or missing mark)": 17,
+        "no in-window exit": 54
+      },
+      "round_trips_bp_by_root": {
+        "ZT": 0.06982,
+        "ZF": 0.06774000000000001,
+        "ZN": 0.08430000000000003,
+        "TN": 0.06762000000000001,
+        "ZB": 0.07618000000000001,
+        "UB": 0.08387999999999998
+      }
+    },
+    "tests": {
+      "cohort_mean_positive_and_t_ge_1": false,
+      "net_per_trade_positive_each_year": false,
+      "gross_ge_3x_round_trip": false,
+      "cost_stress_net_per_trade_positive": false
+    },
+    "passes_all": false,
+    "cohort": {
+      "cohorts": 85,
+      "trades": 2267,
+      "mean_bp": -0.1260219026180277,
+      "se_bp": 0.05236498139150405,
+      "t": -2.406606462357573,
+      "share_positive_cohorts": 0.4
+    },
+    "metrics": {
+      "trades": 2267,
+      "gross_bp_per_trade": -0.04712227051941752,
+      "net_bp_per_trade": -0.12207725066939545,
+      "round_trip_bp_per_trade": 0.07495498014997795,
+      "gross_over_round_trip": -0.6286743112349604,
+      "stress_net_bp_per_trade": -0.275199575975968,
+      "usd_per_trade_net": -366.2317520081864,
+      "hit_rate_net": 0.4053815615350684,
+      "net_bp_per_trade_2021": -0.05912476462927113,
+      "net_bp_per_trade_2022": -0.19175792992012788
+    },
+    "by_root": {
+      "TN": {
+        "tests": {
+          "cohort_mean_positive_and_t_ge_1": false,
+          "net_per_trade_positive_each_year": false,
+          "gross_ge_3x_round_trip": false,
+          "cost_stress_net_per_trade_positive": false
+        },
+        "passes_all": false,
+        "cohort": {
+          "cohorts": 85,
+          "trades": 380,
+          "mean_bp": -0.13010245806857643,
+          "se_bp": 0.06266734739758888,
+          "t": -2.0760805023890656,
+          "share_positive_cohorts": 0.29411764705882354
+        },
+        "metrics": {
+          "trades": 380,
+          "gross_bp_per_trade": -0.04274674218279211,
+          "net_bp_per_trade": -0.1103667421827921,
+          "round_trip_bp_per_trade": 0.06762000000000001,
+          "gross_over_round_trip": -0.6321612271930214,
+          "stress_net_bp_per_trade": -0.22386614829180185,
+          "usd_per_trade_net": -331.1002265483763,
+          "hit_rate_net": 0.3394736842105263,
+          "net_bp_per_trade_2021": -0.15637623315403576,
+          "net_bp_per_trade_2022": -0.05924508554807691
+        }
+      },
+      "UB": {
+        "tests": {
+          "cohort_mean_positive_and_t_ge_1": false,
+          "net_per_trade_positive_each_year": false,
+          "gross_ge_3x_round_trip": false,
+          "cost_stress_net_per_trade_positive": false
+        },
+        "passes_all": false,
+        "cohort": {
+          "cohorts": 85,
+          "trades": 382,
+          "mean_bp": -0.02317984467091609,
+          "se_bp": 0.023815978649722798,
+          "t": -0.9732896141635519,
+          "share_positive_cohorts": 0.4
+        },
+        "metrics": {
+          "trades": 382,
+          "gross_bp_per_trade": 0.055618552447943004,
+          "net_bp_per_trade": -0.02826144755205697,
+          "round_trip_bp_per_trade": 0.08387999999999998,
+          "gross_over_round_trip": 0.6630728713393301,
+          "stress_net_bp_per_trade": -0.13453586898645445,
+          "usd_per_trade_net": -84.78434265617092,
+          "hit_rate_net": 0.43717277486910994,
+          "net_bp_per_trade_2021": -0.04688093308670572,
+          "net_bp_per_trade_2022": -0.007800474437058357
+        }
+      },
+      "ZB": {
+        "tests": {
+          "cohort_mean_positive_and_t_ge_1": false,
+          "net_per_trade_positive_each_year": false,
+          "gross_ge_3x_round_trip": false,
+          "cost_stress_net_per_trade_positive": false
+        },
+        "passes_all": false,
+        "cohort": {
+          "cohorts": 85,
+          "trades": 380,
+          "mean_bp": -0.10739873422838347,
+          "se_bp": 0.033284582829831766,
+          "t": -3.22668109669459,
+          "share_positive_cohorts": 0.2
+        },
+        "metrics": {
+          "trades": 380,
+          "gross_bp_per_trade": -0.02639097961699544,
+          "net_bp_per_trade": -0.10257097961699545,
+          "round_trip_bp_per_trade": 0.07618000000000001,
+          "gross_over_round_trip": -0.34642924149377047,
+          "stress_net_bp_per_trade": -0.21324066049430532,
+          "usd_per_trade_net": -307.71293885098635,
+          "hit_rate_net": 0.3026315789473684,
+          "net_bp_per_trade_2021": -0.08383546369536118,
+          "net_bp_per_trade_2022": -0.12338821952992242
+        }
+      },
+      "ZF": {
+        "tests": {
+          "cohort_mean_positive_and_t_ge_1": false,
+          "net_per_trade_positive_each_year": false,
+          "gross_ge_3x_round_trip": false,
+          "cost_stress_net_per_trade_positive": false
+        },
+        "passes_all": false,
+        "cohort": {
+          "cohorts": 85,
+          "trades": 377,
+          "mean_bp": -0.05881373806982251,
+          "se_bp": 0.0504231796324628,
+          "t": -1.1664028032051714,
+          "share_positive_cohorts": 0.4823529411764706
+        },
+        "metrics": {
+          "trades": 377,
+          "gross_bp_per_trade": 0.006615853500902053,
+          "net_bp_per_trade": -0.061124146499097975,
+          "round_trip_bp_per_trade": 0.06774000000000001,
+          "gross_over_round_trip": 0.09766538973873712,
+          "stress_net_bp_per_trade": -0.22301300844272492,
+          "usd_per_trade_net": -183.37243949729393,
+          "hit_rate_net": 0.519893899204244,
+          "net_bp_per_trade_2021": -0.009955048715811895,
+          "net_bp_per_trade_2022": -0.11833004795344589
+        }
+      },
+      "ZN": {
+        "tests": {
+          "cohort_mean_positive_and_t_ge_1": false,
+          "net_per_trade_positive_each_year": false,
+          "gross_ge_3x_round_trip": false,
+          "cost_stress_net_per_trade_positive": false
+        },
+        "passes_all": false,
+        "cohort": {
+          "cohorts": 85,
+          "trades": 378,
+          "mean_bp": -0.09452259585710372,
+          "se_bp": 0.04534817407064379,
+          "t": -2.0843749013985784,
+          "share_positive_cohorts": 0.3411764705882353
+        },
+        "metrics": {
+          "trades": 378,
+          "gross_bp_per_trade": -0.025579064433010106,
+          "net_bp_per_trade": -0.10987906443301011,
+          "round_trip_bp_per_trade": 0.08430000000000003,
+          "gross_over_round_trip": -0.30342899683286,
+          "stress_net_bp_per_trade": -0.25942672696689323,
+          "usd_per_trade_net": -329.63719329903034,
+          "hit_rate_net": 0.3968253968253968,
+          "net_bp_per_trade_2021": -0.0677298377295387,
+          "net_bp_per_trade_2022": -0.15673770194133868
+        }
+      },
+      "ZT": {
+        "tests": {
+          "cohort_mean_positive_and_t_ge_1": false,
+          "net_per_trade_positive_each_year": false,
+          "gross_ge_3x_round_trip": false,
+          "cost_stress_net_per_trade_positive": false
+        },
+        "passes_all": false,
+        "cohort": {
+          "cohorts": 85,
+          "trades": 370,
+          "mean_bp": -0.35980447660958703,
+          "se_bp": 0.19374112169145857,
+          "t": -1.8571404638742197,
+          "share_positive_cohorts": 0.4117647058823529
+        },
+        "metrics": {
+          "trades": 370,
+          "gross_bp_per_trade": -0.2557444065753425,
+          "net_bp_per_trade": -0.3255644065753425,
+          "round_trip_bp_per_trade": 0.06982,
+          "gross_over_round_trip": -3.66291043505217,
+          "stress_net_bp_per_trade": -0.6060674120799462,
+          "usd_per_trade_net": -976.6932197260276,
+          "hit_rate_net": 0.43783783783783786,
+          "net_bp_per_trade_2021": 0.012747273141882808,
+          "net_bp_per_trade_2022": -0.6944579330466674
+        }
+      }
+    },
+    "by_year": {
+      "2021": {
+        "trades": 1191,
+        "gross_bp_per_trade": 0.015826721516824595,
+        "cost_bp_per_trade": 0.07495148614609573,
+        "net_bp_per_trade": -0.05912476462927113,
+        "net_sum_bp": -70.41759467346192
+      },
+      "2022": {
+        "trades": 1076,
+        "gross_bp_per_trade": -0.11679908233648478,
+        "cost_bp_per_trade": 0.07495884758364313,
+        "net_bp_per_trade": -0.19175792992012788,
+        "net_sum_bp": -206.3315325940576
+      }
+    },
+    "carry_basis_split": {
+      "trades": 2267,
+      "carry_bp_per_trade": 0.08283693189364685,
+      "basis_change_bp_per_trade": -0.12995920241306438,
+      "gross_bp_per_trade": -0.04712227051941752,
+      "by_root": {
+        "TN": {
+          "trades": 380,
+          "carry_bp_per_trade": -0.10766665775708353,
+          "basis_change_bp_per_trade": 0.06491991557429144
+        },
+        "UB": {
+          "trades": 382,
+          "carry_bp_per_trade": -0.08825109784288734,
+          "basis_change_bp_per_trade": 0.14386965029083035
+        },
+        "ZB": {
+          "trades": 380,
+          "carry_bp_per_trade": 0.14803843926403623,
+          "basis_change_bp_per_trade": -0.17442941888103164
+        },
+        "ZF": {
+          "trades": 377,
+          "carry_bp_per_trade": 0.1233792825330615,
+          "basis_change_bp_per_trade": -0.11676342903215946
+        },
+        "ZN": {
+          "trades": 378,
+          "carry_bp_per_trade": 0.17754987375208453,
+          "basis_change_bp_per_trade": -0.20312893818509464
+        },
+        "ZT": {
+          "trades": 370,
+          "carry_bp_per_trade": 0.25009223030536826,
+          "basis_change_bp_per_trade": -0.5058366368807108
+        }
+      }
+    },
+    "daily_view_with_marking_fix": {
+      "net_daily_bp": -0.5682733619456253,
+      "net_daily_t": -0.1301556530275505,
+      "daily_sd_bp": 96.35155851737515,
+      "usd_per_day_net": -1704.820085836876
+    }
+  },
+  "pooled_2018_2024": {
+    "cohort": {
+      "cohorts": 309,
+      "trades": 7959,
+      "mean_bp": 0.08593564649445438,
+      "se_bp": 0.05064959848160558,
+      "t": 1.6966698467642076,
+      "share_positive_cohorts": 0.5372168284789643
+    },
+    "net_bp_per_trade": 0.08014935381851884,
+    "by_root": {
+      "TN": {
+        "cohorts": 308,
+        "trades": 1313,
+        "mean_bp": -0.0023490064407716165,
+        "se_bp": 0.0376382830166465,
+        "t": -0.062410031821396,
+        "share_positive_cohorts": 0.474025974025974
+      },
+      "UB": {
+        "cohorts": 308,
+        "trades": 1333,
+        "mean_bp": 0.02467963367194802,
+        "se_bp": 0.03115075242708502,
+        "t": 0.7922644478561462,
+        "share_positive_cohorts": 0.4772727272727273
+      },
+      "ZB": {
+        "cohorts": 307,
+        "trades": 1329,
+        "mean_bp": -0.029199117809363587,
+        "se_bp": 0.03993362626937868,
+        "t": -0.7311912424981457,
+        "share_positive_cohorts": 0.3485342019543974
+      },
+      "ZF": {
+        "cohorts": 309,
+        "trades": 1334,
+        "mean_bp": 0.1321790671115529,
+        "se_bp": 0.04612002176042455,
+        "t": 2.865980154956808,
+        "share_positive_cohorts": 0.6310679611650486
+      },
+      "ZN": {
+        "cohorts": 307,
+        "trades": 1333,
+        "mean_bp": 0.060829554026138474,
+        "se_bp": 0.039669465832792634,
+        "t": 1.5334099602584998,
+        "share_positive_cohorts": 0.5244299674267101
+      },
+      "ZT": {
+        "cohorts": 308,
+        "trades": 1317,
+        "mean_bp": 0.30722479140177833,
+        "se_bp": 0.1388045676976129,
+        "t": 2.213362258157603,
+        "share_positive_cohorts": 0.5974025974025974
+      }
+    },
+    "by_entry_year": {
+      "2018": -0.08188513868855364,
+      "2019": 0.22184706840830323,
+      "2020": 0.32600855023559805,
+      "2021": -0.05912476462927113,
+      "2022": -0.1917579299201279,
+      "2023": 0.1440134780757659,
+      "2024": 0.21454690909219534
+    }
+  },
+  "non_finite_fields": []
+}
