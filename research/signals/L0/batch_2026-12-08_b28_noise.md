@@ -43,4 +43,6 @@ and closes predictably, a rule is written for the next episode only.
 
 ## Results
 
-(to be filled)
+| item | screener | result |
+|---|---|---|
+| W2 DEBTCEIL-1 | Claude agent | one large kink in four episodes: 2023 peaked at about 129 bp over the bill curve (bills maturing X to X+14 days) and halved the session after the deal was announced; 2021 kinks were 5-8 bp; 2019 shows no kink tied to the X-date. Every kink closed on deal news or a chamber vote, before the law was signed. Information only: a narrow rule may be written for the next episode (enter at a kink of 25 bp or more once Treasury names an X-date within 35 days; exit at the first deal or chamber vote; never hold past X-3), and it cannot be tested before it runs |
