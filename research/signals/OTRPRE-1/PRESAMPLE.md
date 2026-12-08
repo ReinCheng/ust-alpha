@@ -1,0 +1,39 @@
+# OTRPRE-1: one-time test on the pre-2018 cash history (pre-registration)
+
+Written 2026-12-08 by Claude (push time in git), before the pre-2018 FedInvest prices were built into
+the cash table or read by any study.
+
+## Why
+
+OTRPRE-1 (short the current on-the-run note from the new issue's announcement to its issue, hedged;
+`research/signals/L0/batch_2026-12-08_b33_twins.md`, scout card `CARDS_round2.md` Rank 5) was the
+cash lane's best lead: positive in every year 2018-2024 in two independent builds, gross 8-10x the
+round trip, but rejected at L0 for power (46-74 development events), a floored daily t of 1.15-1.83
+and year concentration. On 2026-12-08 the owner added FedInvest daily prices from 2011-07-01 to
+2017-12-29 by hand (`data/raw/fedinvest/manual_inbox/`; audit: about 1,750 dates, 300-390 CUSIPs a
+day, no duplicate keys). No study has read those years, so they are an untouched sample for the rule
+as it was frozen on 2026-12-08.
+
+## Rule (frozen)
+
+- Code: screen D's `research/signals/L0/claude/b33d/run_b33d.py` (the stricter build; its OTRPRE-1
+  H1 and S1 exactly as committed in 3946fdb) and, as a replication, screen C's
+  `research/signals/L0/claude/b33c/run_b33c.py`. The only change allowed is a new sample name
+  `presample` = 2011-07-01..2017-12-29 (or the first FedInvest date on disk at the run, if the owner
+  adds earlier years before it; the run records the span), with the same calendar, bracket, spike,
+  financing (EFFR before SOFR exists, as the engine already does), SOMA-fee and cost rules.
+- Decision variant: H1 with the SOMA fee charged (`OTRPRE-1/H1`), as in batch 33. S1 (twin hedge) is
+  reported beside it and decides nothing.
+
+## Pass rule (one run, no retries)
+
+H1 passes the pre-sample if, in screen D's build: net > 0, floored daily t >= 2.0, net > 0 in at
+least five of the seven calendar years 2011-2017 (2011 is half a year), and net > 0 at 2x cost.
+Screen C's build must agree in sign. A pass makes OTRPRE-1 a book candidate subject to (a) the
+repo-special question (no CUSIP repo data is held; the break-even special in batch 33 was about
+35-45 bp a year) and (b) a forward ledger from 2027-01. A fail closes OTRPRE-1.
+
+## After the run
+
+The pre-2018 years then join the cash lane as an earlier sample for later cards (a `presample`
+window in `configs/holdouts.toml`), but only after this one-time read.
