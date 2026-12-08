@@ -31,4 +31,13 @@ Screener: Claude background agent (`research/signals/L0/claude/b26/`), run id `c
 
 ## Results
 
-(filled when the screen comes in)
+| card | dev trades | dev net bp/trade (t) | val t | recent t | verdict |
+|---|---|---|---|---|---|
+| SBREG-1 H1 | 43 | +2.13 (0.74) | 0.24 | -0.02 | rejected at L0 (t, MDE); in development the positive-correlation regime almost never occurred (0.7% of Fridays), so half the hypothesis had no test |
+| EVRP-1 H1 | 25 | -5.22 (-1.38) | -0.26 | -1.59 | rejected (every gate) |
+| EVRP-1 S1 (flattener) | 25 | -2.77 (-1.11) | -1.07 | 0.32 | rejected |
+| CTACRD-1 H1 | | | | | **not run**: the local legacy COT table holds open interest only, no non-commercial positions |
+| CTACRD-1 P1 (TFF leveraged-fund proxy) | 9 | +7.23 (1.72) | no trades | -0.67 | rejected; a proxy decides nothing |
+
+Data gap to close: the CFTC legacy futures-only report with non-commercial long and short (the fetch
+script keeps open interest only).
