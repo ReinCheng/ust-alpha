@@ -89,6 +89,10 @@ with futures earned about +0.3 bp per ten sessions in 2018-2020, which is the ca
 | COUPON15-1, SLOPEPOOL-1 | mid-month coupon reinvestment; pooled curve momentum (futures, 2010-2018) | t -0.50 and 0.43 | rejected |
 | EOMREV-1 | short the 5-year future for two days after month-end (does the month-end bid reverse?) | +0.72 bp a trade, t 1.16 (2010-2018); -1.23 in 2019-2022 | rejected: there is no payback, which supports EOM-1 being lasting price pressure |
 | IDXDUR-1 | size EOM-1 by the index's projected month-end extension, measured from auction records | Sharpe falls from 1.10 to 1.01 (2010-2018) and 1.14 to 1.00 (2019-2022); smaller-extension months earned more | not adopted: EOM-1 keeps its fixed size |
+| MINUTES-1 | hold the 10-year future into the FOMC minutes release | loses before costs in 2010-2018 and 2019-2022 | rejected |
+| LBASIS-2 on 2023-2024 | the same frozen rule on the newly opened years | the filter fired five times; all lost | closed |
+| LBASIS-1 on 2023-2024 | long basis every day, frozen rule | +0.18 bp a trade, positive in both years and 11 of 12 contract-years; fails only the daily statistics, which a few March 2023 bank-stress days dominate | the most persistent result so far (positive per trade in 2019, 2020, 2023 and 2024); its 2021-2022 test with a per-trade statistic is running |
+| BILLSR3-1 on 2023-2024 | frozen bill rule | 16 trades, +1.9 bp each, but the five best days are all of the profit | closed |
 
 What the day taught: on daily prices, the only consistent profit in cash Treasuries in 2018-2020 is
 in the front end against futures, and every time it turned out to be either the basis (cash richening
