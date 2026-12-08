@@ -175,4 +175,17 @@ skew and open interest, event calendars, speeches, EPU and foreign 10-year yield
 | M13 STIRCARRY-1 | Claude agent B | +2.99 (1.02) | -7.44 (-1.77) | fail | no (2011 is 106% of dev net) |
 | M14 STIRMR-1 | Claude agent B | -5.78 (-2.39) | -7.67 (-1.84) | fail | no (slope trends; reversion loses, Holm p 0.034 wrong sign) |
 
-Reports: `L0/claude/b16a/REPORT.md`, `L0/claude/b16b/REPORT.md`. M6-M9 (Codex) and M15-M18 (Antigravity) pending.
+| M6 TFFAM-1 | Codex | no trades (0) | -3.12 (-0.77) | fail | no (no development trigger after holiday-shifted reports were dropped) |
+| M7 TFFSTIR-1 | Codex | -1.62 (-0.20) | -94.85 (-2.56) | fail | no |
+| M8 FRINV-1 | Codex | -0.30 (-0.25) | +0.59 (0.25) | fail | no (val ex-best-5 < 0) |
+| M9 CUST-1 | Codex | -1.72 (-0.63) | +3.07 (0.71) | fail | no (val ex-best-5 < 0) |
+| M15 SLOPEMOM-1 | Antigravity | +13.67 (2.37) | +4.80 (0.57) | fail (MDE only: 18.9 > 13.7 bp/trade, 23 trades) | no (2010-12 year share 41.9% of dev; val ex-best-5 < 0; one val year is 101% of val net) |
+| M16 CONVX-1 | Antigravity | -2.81 (-0.75) | -0.87 (-0.12) | fail | no |
+| M17 VRPZN-1 | Antigravity | -4.23 (-1.66) | +2.24 (0.62) | fail | no (wrong sign in dev; 2022 is 86% of val) |
+| M18 PCR-1 | Antigravity | -2.39 (-0.71) | -1.54 (-0.35) | fail | no |
+
+Batch 16 ends with no pass and no book candidate. Nearest miss: SLOPEMOM-1 (2s10s 63-day slope
+momentum), positive in every development year but only 23 trades, concentrated, and weak in
+validation; with batch 13 (STIR trend) and M14 (slope reversion loses) it points to slow curve trend
+as a real but thin effect, which is a candidate for a pooled, many-curve design rather than a single card.
+Reports: `L0/claude/b16a/`, `L0/claude/b16b/`, `L0/codex/b16/`, `L0/agy/b16/` (each `REPORT.md`).

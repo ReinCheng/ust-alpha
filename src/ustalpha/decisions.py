@@ -106,8 +106,10 @@ def validate_trial(t: Any) -> list[str]:
     run = t.get("run_id", "")
     if not isinstance(run, str) or not RUN.match(run):
         out.append(f"run_id {run!r} is not <agent>-r<round>-<yyyymmdd>")
-    if t.get("cost_id") not in COST_IDS:
-        out.append(f"cost_id {t.get('cost_id')!r} not in {sorted(COST_IDS)}")
+    cost = t.get("cost_id")
+    # a multi-leg trial may price legs with different models, joined by "+" (e.g. desk-v1+tick-v1)
+    if not isinstance(cost, str) or not set(cost.split("+")) <= COST_IDS:
+        out.append(f"cost_id {cost!r} not in {sorted(COST_IDS)} (or a '+' join of them)")
     if t.get("status") not in {"ok", "failed"}:
         out.append("status must be ok or failed")
     if t.get("status") == "ok":

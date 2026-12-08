@@ -67,6 +67,8 @@ def test_trial_records() -> None:
     }
     assert decisions.validate_trial(failed) == []
     assert decisions.validate_trial({**ok, "run_id": "codex-20261203"})
+    assert decisions.validate_trial({**ok, "cost_id": "desk-v1+tick-v1"}) == []  # legs priced apart
+    assert decisions.validate_trial({**ok, "cost_id": "desk-v1+free"})
 
 
 def test_overlay_takes_the_verdict_from_the_record(tmp_path: Path) -> None:
