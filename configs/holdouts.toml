@@ -539,3 +539,13 @@ holdout = ["2023-01-01", "2026-11-20"]       # declared, not run at L1; one run 
 # 20-session trend sign before 31 meetings of 2023-2026; EMR-1's holdout (ZF, equity-filtered 12-month
 # trend, 2023-03..2026-11) was run and rejected; INTRA-1 holdout B read ZN 2023-2026 intraday. No
 # ZN or TN daily multi-speed trend statistic of any window was computed before this registration.
+
+[cashlane]
+declared = "2026-12-08"   # cash Treasury lane (batches 18, 18b, 18c and later cash/basis batches)
+development = ["2018-01-02", "2020-12-31"]
+validation = ["2021-01-01", "2022-12-31"]
+holdout = ["2023-01-01", "2026-12-04"]
+# Exposure: the FedInvest audit (research/data_reports/fedinvest.md) reports coverage, clock fits and
+# outlier counts for 2023-2026 (data quality, no returns). The basis build's first report showed
+# implied-repo-minus-SOFR percentiles for 2023-2026; Claude read one row (ZT 2023: median -84.8 bp,
+# EOD) before those rows were sealed in the committed report (2026-12-08). No return was computed.
