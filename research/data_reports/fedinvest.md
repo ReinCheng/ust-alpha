@@ -2,9 +2,9 @@
 
 Built 2026-12-06 for Part D1 of `research/briefs/data_free_build.md`.
 Status: **automated fetch stopped; history by hand (owner, 2026-12-06)**, see [Fetch status and terms](#fetch-status-and-terms).
-Only 263 price dates are on disk: 2025-12-01 to 2026-12-04 in full, plus nine probe
-dates in 2008 to 2015. Every number below comes from those dates and must be rerun
-once the fetch finishes.
+The initial HTML fetch covered 263 price dates, from 2025-12-01 to 2026-12-04 plus nine probe
+dates in 2008 to 2015. The [manual inbox audit](#manual-inbox-2018-10-to-2026-12) extends the
+coverage, quality and timing checks. The earlier tables describe the HTML sample.
 
 ## Sources
 
@@ -267,7 +267,194 @@ stops two runs from overlapping.
 1. The exact END OF DAY source and its posting time are unconfirmed. The 15:30 estimate
    comes from data, and the release rule (13:00 on the next price date) is a conservative
    guess.
-2. All timing and GSW numbers cover 2025-2026 only.
+2. The GSW comparison covers 2025-2026. The manual inbox timing check below covers 2019-2026.
 3. The cause of the 2008-2010 10y gap to GSW is unknown.
 4. The EOD bill prices on the day before a holiday look about two days off.
 5. Terms of use and robots.txt, as above.
+
+## Manual inbox 2018-10 to 2026-12
+
+The audited inbox contains **962,261 rows on 2,233 price dates** from 2018-01-02 through 2026-12-04.
+The requested October-start window accounts for **888,558 rows on 2,045 dates**. The earlier
+nine months add 188 dates. All 108 monthly ZIPs were read in place. The 23 loose CSVs for
+November and December 2026 match their archived copies. The normalized inbox has zero duplicate
+`(date, cusip)` keys. The combined build yields **964,486 rows on 2,242 dates in 13 year partitions**,
+including nine HTML-only historical probe dates. [FedInvest Historical Prices](https://www.treasurydirect.gov/GA-FI/FedInvest/selectSecurityPriceDate)
+
+The builder uses the manual CSV on overlapping dates and keeps the HTML-only dates. Both sources
+use the same price and date parser. CSV rates are decimal fractions and are converted to percentage
+points at the HTML display precision of three decimals. Zero prices become NaN. BUY and SELL are
+available at 13:00 New York on the price date. EOD is available at 13:00 New York on the next
+observed FedInvest price date, or the next weekday after the latest date. The output stores the
+release timestamps in UTC.
+
+To rebuild the year partitions under the configured `USTALPHA_DATA_DIR`, run
+`uv run --locked python scripts/ingest_fedinvest_inbox.py`. Add `--audit-only` to reproduce the
+aggregate tables with the local security master, auction table and futures panel.
+
+### Coverage and calendars
+
+The calendar comparison runs from the first through the last supplied CSV date. The repository's
+default Treasury bond calendar omits Columbus Day and Veterans Day and allows extra full closures.
+Its 18 unobserved dates comprise nine Columbus Days, eight Veterans Day observances and one
+national day of mourning. The repository federal calendar includes these closures. Removing Good
+Friday from its business-day set leaves zero missing dates and nine dates with prices outside the
+set. This second check is an operating-calendar proxy. It includes some early closes among its
+exclusions. [Treasury calendar conventions](../../.claude/skills/ust-market-microstructure/references/futures.md), [federal calendar and national days of mourning](../../src/ustalpha/data/funding.py).
+
+| Year | Price days | CUSIPs min | CUSIPs median | CUSIPs max | Missing vs. default bond calendar | Missing vs. federal calendar with Good Friday excluded | Observed outside the latter calendar |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 2018 | 249 | 388 | 393 | 404 | 3 | 0 | 0 |
+| 2019 | 250 | 401 | 403 | 406 | 2 | 0 | 0 |
+| 2020 | 251 | 403 | 420 | 425 | 2 | 0 | 0 |
+| 2021 | 251 | 421 | 425 | 430 | 2 | 0 | 3 |
+| 2022 | 249 | 426 | 431 | 437 | 2 | 0 | 0 |
+| 2023 | 250 | 436 | 441 | 446 | 1 | 0 | 2 |
+| 2024 | 251 | 444 | 452 | 456 | 2 | 0 | 1 |
+| 2025 | 250 | 453 | 457 | 461 | 2 | 0 | 2 |
+| 2026, through Dec 4 | 232 | 458 | 462 | 465 | 2 | 0 | 1 |
+| Full inbox | 2,233 | 388 | 431 | 465 | 18 | 0 | 9 |
+
+October through December 2018 alone contains 61 price dates with 395, 400 and 404 daily CUSIPs
+at the minimum, median and maximum. All three 2018 calendar exceptions in the table fall in that
+quarter.
+
+### HTML overlap and security master
+
+The sources share **254 dates and 117,214 `(date, cusip)` keys**. There are zero source-only
+keys on overlapping dates, zero one-sided missing prices and zero normalized differences in type,
+coupon, maturity or call date.
+
+| Field | Paired nonmissing prices | Different prices | Maximum absolute difference per 100 par |
+| --- | ---: | ---: | ---: |
+| BUY | 109,092 | 0 | 0.000000 |
+| SELL | 117,214 | 0 | 0.000000 |
+| EOD | 116,749 | 0 | 0.000000 |
+
+All 1,897 manual CUSIPs match the security master by CUSIP. **Zero maturities and zero fixed
+coupons differ.** The maturity check covers all 1,897 CUSIPs. The coupon check covers 1,853
+including zero-coupon bills. The other 44 are FRNs, whose printed rates reset.
+[Fiscal Data auction records](https://api.fiscaldata.treasury.gov/services/api/fiscal_service/v1/accounting/od/auctions_query).
+
+### Missing prices and yield flags
+
+The shares are percentages of rows in each year and security type. Across the complete inbox,
+7.19% of BUY, 0.094% of SELL and 0.048% of EOD prices are missing. All 465 EOD missing values
+are on the latest delivered date, 2026-12-04. SELL is missing across all CUSIPs on one date in
+2024 and one in 2025, with one other missing SELL observation in 2020.
+
+| Year | Security type | Rows | BUY missing % | SELL missing % | EOD missing % |
+| --- | --- | ---: | ---: | ---: | ---: |
+| 2018 | bill | 8,352 | 2.502 | 0.000 | 0.000 |
+| 2018 | bond | 17,990 | 1.723 | 0.000 | 0.000 |
+| 2018 | frn | 1,992 | 12.299 | 0.000 | 0.000 |
+| 2018 | note | 59,365 | 10.254 | 0.000 | 0.000 |
+| 2018 | tips | 10,387 | 3.553 | 0.000 | 0.000 |
+| 2019 | bill | 10,170 | 3.943 | 0.000 | 0.000 |
+| 2019 | bond | 18,439 | 1.508 | 0.000 | 0.000 |
+| 2019 | frn | 2,000 | 12.300 | 0.000 | 0.000 |
+| 2019 | note | 59,485 | 10.490 | 0.000 | 0.000 |
+| 2019 | tips | 10,719 | 3.461 | 0.000 | 0.000 |
+| 2020 | bill | 12,608 | 3.141 | 0.000 | 0.000 |
+| 2020 | bond | 19,112 | 1.952 | 0.000 | 0.000 |
+| 2020 | frn | 2,008 | 12.351 | 0.050 | 0.000 |
+| 2020 | note | 59,487 | 10.712 | 0.000 | 0.000 |
+| 2020 | tips | 11,264 | 3.303 | 0.000 | 0.000 |
+| 2021 | bill | 12,786 | 3.207 | 0.000 | 0.000 |
+| 2021 | bond | 20,297 | 1.833 | 0.000 | 0.000 |
+| 2021 | frn | 2,008 | 12.301 | 0.000 | 0.000 |
+| 2021 | note | 59,847 | 10.580 | 0.000 | 0.000 |
+| 2021 | tips | 11,772 | 3.160 | 0.000 | 0.000 |
+| 2022 | bill | 12,327 | 3.188 | 0.000 | 0.000 |
+| 2022 | bond | 21,506 | 1.586 | 0.000 | 0.000 |
+| 2022 | frn | 1,992 | 12.299 | 0.000 | 0.000 |
+| 2022 | note | 59,335 | 10.200 | 0.000 | 0.000 |
+| 2022 | tips | 12,177 | 3.039 | 0.000 | 0.000 |
+| 2023 | bill | 12,388 | 3.221 | 0.000 | 0.000 |
+| 2023 | bond | 22,902 | 0.672 | 0.000 | 0.000 |
+| 2023 | frn | 2,000 | 12.300 | 0.000 | 0.000 |
+| 2023 | note | 60,250 | 10.568 | 0.000 | 0.000 |
+| 2023 | tips | 12,725 | 2.923 | 0.000 | 0.000 |
+| 2024 | bill | 12,425 | 3.565 | 0.402 | 0.000 |
+| 2024 | bond | 24,776 | 1.271 | 0.392 | 0.000 |
+| 2024 | frn | 2,008 | 12.649 | 0.398 | 0.000 |
+| 2024 | note | 60,826 | 10.721 | 0.396 | 0.000 |
+| 2024 | tips | 13,217 | 5.031 | 0.401 | 0.000 |
+| 2025 | bill | 12,374 | 3.556 | 0.404 | 0.000 |
+| 2025 | bond | 26,150 | 1.338 | 0.394 | 0.000 |
+| 2025 | frn | 2,000 | 12.650 | 0.400 | 0.000 |
+| 2025 | note | 60,539 | 11.008 | 0.400 | 0.000 |
+| 2025 | tips | 13,174 | 5.093 | 0.395 | 0.000 |
+| 2026 | bill | 11,483 | 3.187 | 0.000 | 0.435 |
+| 2026 | bond | 25,588 | 1.383 | 0.000 | 0.442 |
+| 2026 | frn | 1,856 | 12.284 | 0.000 | 0.431 |
+| 2026 | note | 55,932 | 10.545 | 0.000 | 0.431 |
+| 2026 | tips | 12,223 | 4.639 | 0.000 | 0.434 |
+
+`yield_outliers` used the existing 25 bp threshold against both finite neighbours for each
+CUSIP and price field. The input contains 932,772 rows with over 30 days to maturity before
+checking for finite yields. The count is assigned to the year of the flagged price date.
+
+| Year | BUY flags | SELL flags | EOD flags |
+| --- | ---: | ---: | ---: |
+| 2018 | 0 | 55 | 45 |
+| 2019 | 0 | 25 | 23 |
+| 2020 | 0 | 72 | 79 |
+| 2021 | 0 | 39 | 41 |
+| 2022 | 7 | 99 | 133 |
+| 2023 | 142 | 172 | 163 |
+| 2024 | 2 | 35 | 157 |
+| 2025 | 15 | 55 | 69 |
+| 2026 | 0 | 33 | 57 |
+| Total | 166 | 585 | 767 |
+
+### Snapshot time by year, 2019–2026
+
+The existing `snapshot_time_profile` compares on-the-run Treasury yield changes with changes
+in the matching `rates_1m/v2` front future at each one-minute bar end. Pairs stay within the
+calendar year and require the same cash CUSIP and futures contract on both dates, with at least
+50 pairs per minute. Each peak cell shows New York time, day-pair count and R². The three EOD
+anchors show R². In the 2026 futures panel, the last 15:00 bar end available across all four
+roots is 2026-11-25.
+
+| Year | Tenor / root | BUY peak (pairs, R²) | SELL peak (pairs, R²) | EOD peak (pairs, R²) | EOD 15:00 | EOD 15:30 | EOD 16:00 |
+| --- | --- | --- | --- | --- | ---: | ---: | ---: |
+| 2019 | 2y / ZT | 11:32 (186, 0.977) | 11:32 (186, 0.969) | 15:30 (160, 0.973) | 0.928 | 0.973 | 0.935 |
+| 2019 | 5y / ZF | 11:30 (199, 0.994) | 11:30 (199, 0.992) | 15:30 (196, 0.993) | 0.949 | 0.993 | 0.971 |
+| 2019 | 10y / ZN | 11:30 (217, 0.981) | 11:30 (217, 0.980) | 15:30 (210, 0.976) | 0.948 | 0.976 | 0.959 |
+| 2019 | 30y / ZB | 11:29 (215, 0.970) | 11:29 (215, 0.970) | 15:30 (201, 0.970) | 0.925 | 0.970 | 0.941 |
+| 2020 | 2y / ZT | 11:26 (185, 0.703) | 11:26 (185, 0.691) | 15:03 (180, 0.702) | 0.695 | 0.672 | 0.652 |
+| 2020 | 5y / ZF | 11:30 (194, 0.959) | 11:30 (194, 0.954) | 15:30 (189, 0.944) | 0.921 | 0.944 | 0.873 |
+| 2020 | 10y / ZN | 11:33 (227, 0.948) | 11:39 (227, 0.946) | 15:30 (220, 0.965) | 0.927 | 0.965 | 0.897 |
+| 2020 | 30y / ZB | 11:30 (231, 0.933) | 11:30 (231, 0.934) | 15:38 (212, 0.949) | 0.866 | 0.946 | 0.901 |
+| 2021 | 2y / ZT | 11:27 (178, 0.876) | 11:33 (167, 0.847) | 15:29 (150, 0.851) | 0.829 | 0.841 | 0.782 |
+| 2021 | 5y / ZF | 11:30 (188, 0.987) | 11:30 (188, 0.984) | 15:30 (190, 0.984) | 0.958 | 0.984 | 0.955 |
+| 2021 | 10y / ZN | 11:30 (228, 0.928) | 11:30 (228, 0.926) | 15:30 (223, 0.919) | 0.879 | 0.919 | 0.887 |
+| 2021 | 30y / ZB | 11:29 (232, 0.944) | 11:29 (232, 0.944) | 15:30 (226, 0.947) | 0.905 | 0.947 | 0.908 |
+| 2022 | 2y / ZT | 11:30 (185, 0.983) | 11:30 (185, 0.980) | 15:31 (178, 0.982) | 0.942 | 0.982 | 0.953 |
+| 2022 | 5y / ZF | 11:30 (199, 0.994) | 11:30 (199, 0.993) | 15:30 (199, 0.991) | 0.947 | 0.991 | 0.954 |
+| 2022 | 10y / ZN | 11:30 (227, 0.961) | 11:30 (227, 0.961) | 15:30 (225, 0.962) | 0.926 | 0.962 | 0.926 |
+| 2022 | 30y / ZB | 11:30 (231, 0.908) | 11:30 (231, 0.907) | 15:30 (228, 0.904) | 0.870 | 0.904 | 0.860 |
+| 2023 | 2y / ZT | 11:30 (185, 0.995) | 11:30 (185, 0.993) | 15:30 (184, 0.994) | 0.968 | 0.994 | 0.970 |
+| 2023 | 5y / ZF | 11:30 (195, 0.994) | 11:30 (195, 0.994) | 15:30 (194, 0.994) | 0.969 | 0.994 | 0.965 |
+| 2023 | 10y / ZN | 11:30 (222, 0.966) | 11:30 (222, 0.966) | 15:30 (220, 0.965) | 0.938 | 0.965 | 0.942 |
+| 2023 | 30y / ZB | 11:30 (220, 0.934) | 11:30 (220, 0.934) | 15:30 (216, 0.936) | 0.898 | 0.936 | 0.910 |
+| 2024 | 2y / ZT | 11:31 (184, 0.988) | 11:31 (184, 0.985) | 15:28 (171, 0.985) | 0.960 | 0.984 | 0.968 |
+| 2024 | 5y / ZF | 11:30 (193, 0.995) | 11:30 (193, 0.993) | 15:30 (195, 0.995) | 0.975 | 0.995 | 0.968 |
+| 2024 | 10y / ZN | 11:30 (217, 0.982) | 11:30 (217, 0.980) | 15:30 (210, 0.979) | 0.952 | 0.979 | 0.953 |
+| 2024 | 30y / ZB | 11:30 (219, 0.977) | 11:30 (219, 0.976) | 15:30 (204, 0.977) | 0.947 | 0.977 | 0.946 |
+| 2025 | 2y / ZT | 11:30 (180, 0.984) | 11:30 (180, 0.982) | 15:29 (163, 0.982) | 0.958 | 0.980 | 0.953 |
+| 2025 | 5y / ZF | 11:30 (196, 0.993) | 11:30 (196, 0.991) | 15:29 (186, 0.992) | 0.961 | 0.992 | 0.953 |
+| 2025 | 10y / ZN | 11:30 (220, 0.969) | 11:30 (220, 0.969) | 15:29 (208, 0.964) | 0.912 | 0.960 | 0.941 |
+| 2025 | 30y / ZB | 11:30 (223, 0.977) | 11:30 (223, 0.976) | 15:29 (194, 0.973) | 0.905 | 0.971 | 0.947 |
+| 2026 | 2y / ZT | 11:30 (169, 0.982) | 11:30 (169, 0.971) | 15:30 (165, 0.975) | 0.919 | 0.975 | 0.943 |
+| 2026 | 5y / ZF | 11:30 (174, 0.994) | 11:30 (174, 0.992) | 15:29 (170, 0.993) | 0.940 | 0.992 | 0.971 |
+| 2026 | 10y / ZN | 11:30 (204, 0.970) | 11:30 (204, 0.971) | 15:31 (202, 0.972) | 0.902 | 0.971 | 0.947 |
+| 2026 | 30y / ZB | 11:29 (202, 0.972) | 11:29 (202, 0.972) | 15:30 (202, 0.970) | 0.899 | 0.970 | 0.936 |
+
+BUY and SELL peak inside the 11:15–11:45 survey window in all eight years. EOD peaks after
+15:00 in every year and tenor. The 15:30 bar fits better than 15:00 in 31 of 32 comparisons.
+The 2020 2y profile is the exception at those anchors and peaks at 15:03 with R² of 0.702.
+The 2020 30y peaks at 15:38, with a similar fit at 15:30. The other 30 EOD peaks fall between
+15:28 and 15:31. Correlation estimates the market snapshot clock. The exact valuation source,
+posting time and reason for the weaker 2020 2y fit remain open.

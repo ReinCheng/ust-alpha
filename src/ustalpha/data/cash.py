@@ -14,16 +14,21 @@ A zero in the source means "no price" and is stored as NaN. TIPS prices are real
 inflation-adjusted) clean prices; FRN prices have no yield here.
 """
 
+import csv
 import gzip
 import json
 import logging
 import re
-from collections.abc import Iterable, Mapping, Sequence
+from collections.abc import Iterable, Iterator, Mapping, Sequence
+from dataclasses import dataclass
 from datetime import date, datetime
 from enum import StrEnum
 from html.parser import HTMLParser
+from io import StringIO
 from pathlib import Path
+from tempfile import TemporaryDirectory
 from typing import Any, Final, override
+from zipfile import ZipFile
 from zoneinfo import ZoneInfo
 
 import numpy as np
@@ -59,6 +64,8 @@ EASTERN: Final = ZoneInfo("America/New_York")
 _PRICES_FOR = re.compile(r"Prices For:\s*([A-Z][a-z]+ \d{1,2}, \d{4})")
 _TERM = re.compile(r"(?:(\d+)-Year)?\s*(?:(\d+)-Month)?\s*(?:(\d+)-Week)?\s*(?:(\d+)-Day)?")
 _PRICE_COLUMNS: Final = ("buy_px", "sell_px", "eod_px")
+_CSV_DAY = re.compile(r"fedinvest_(\d{4}-\d{2}-\d{2})\.csv")
+_ZIP_MONTH = re.compile(r"fedinvest_(\d{4}-\d{2})\.zip")
 
 
 class SecurityType(StrEnum):
@@ -81,7 +88,7 @@ _FEDINVEST_TYPES: Final = {
 
 
 class FedInvestParseError(ValueError):
-    """A FedInvest page does not have the expected layout."""
+    """A FedInvest page or CSV does not have the expected layout or values."""
 
 
 class _TableParser(HTMLParser):
@@ -150,10 +157,10 @@ def fedinvest_rows(html: str) -> list[list[str]]:
         return []
     header, *body = parser.rows
     if tuple(header) != FEDINVEST_COLUMNS:
-        msg = f"unexpected FedInvest header {header}"
+        msg = "unexpected FedInvest header, expected the eight documented columns"
         raise FedInvestParseError(msg)
     if bad := [row for row in body if len(row) != len(FEDINVEST_COLUMNS)]:
-        msg = f"{len(bad)} FedInvest rows without eight cells, first {bad[0]}"
+        msg = f"{len(bad)} FedInvest rows without eight cells"
         raise FedInvestParseError(msg)
     return body
 
@@ -195,16 +202,54 @@ def parse_fedinvest_page(html: str, day: date) -> pd.DataFrame:
         FedInvestParseError: Layout changes, a heading for another date, or bad numbers.
     """
     rows = fedinvest_rows(html)
-    if rows and fedinvest_page_date(html) != day:
-        msg = f"page for {day} shows prices for {fedinvest_page_date(html)}"
+    if rows:
+        heading_day = fedinvest_page_date(html)
+        if heading_day != day:
+            msg = f"page for {day} shows prices for {heading_day}"
+            raise FedInvestParseError(msg)
+    return _parse_fedinvest_rows(rows, day)
+
+
+def parse_fedinvest_csv(text: str, day: date) -> pd.DataFrame:
+    """Parse a headerless FedInvest CSV into the same typed rows as the HTML parser.
+
+    Args:
+        text: The day's eight-column CSV export as text, with RATE as a decimal fraction.
+        day: Price date from the export filename.
+
+    Returns:
+        Rows in source order, with coupon in percentage points and prices per 100 par.
+        Source zeros are NaN. Apply ``add_release_times`` with all price dates, as for HTML.
+
+    Raises:
+        FedInvestParseError: Malformed CSV, a row without eight fields, or bad values.
+    """
+    try:
+        reader = csv.reader(StringIO(text.removeprefix("\ufeff"), newline=""), strict=True)
+        rows = [[" ".join(cell.split()) for cell in row] for row in reader if row]
+    except csv.Error as exc:
+        msg = f"malformed FedInvest CSV on {day}"
+        raise FedInvestParseError(msg) from exc
+    if bad := sum(len(row) != len(FEDINVEST_COLUMNS) for row in rows):
+        msg = f"{bad} FedInvest CSV rows without eight fields on {day}"
         raise FedInvestParseError(msg)
+    return _parse_fedinvest_rows(rows, day, rate_is_fraction=True)
+
+
+def _parse_fedinvest_rows(
+    rows: list[list[str]], day: date, *, rate_is_fraction: bool = False
+) -> pd.DataFrame:
     frame = pd.DataFrame(rows, columns=list(FEDINVEST_COLUMNS), dtype="str")
     try:
         prices = {
             name: pd.to_numeric(frame[column]).astype("float64")
             for name, column in zip(_PRICE_COLUMNS, ("BUY", "SELL", "END OF DAY"), strict=True)
         }
-        coupon = pd.to_numeric(frame["RATE"].str.removesuffix("%")).astype("float64")
+        rate = frame["RATE"] if rate_is_fraction else frame["RATE"].str.removesuffix("%")
+        coupon = pd.to_numeric(rate).astype("float64")
+        if rate_is_fraction:
+            # Match the HTML display precision, including for the printed FRN rate.
+            coupon = (100 * coupon).round(3)
         maturity = pd.to_datetime(frame["MATURITY DATE"].replace("", None), format="%m/%d/%Y")
         call = pd.to_datetime(frame["CALL DATE"].replace("", None), format="%m/%d/%Y")
     except (ValueError, TypeError) as exc:
@@ -213,7 +258,7 @@ def parse_fedinvest_page(html: str, day: date) -> pd.DataFrame:
     raw_type = frame["SECURITY TYPE"]
     unknown = set(raw_type) - set(_FEDINVEST_TYPES) - {""}
     if unknown:
-        msg = f"unknown FedInvest security types {sorted(unknown)} on {day}"
+        msg = f"unknown FedInvest security types on {day} ({len(unknown)} distinct labels)"
         raise FedInvestParseError(msg)
     security_type = raw_type.map(_FEDINVEST_TYPES)
     out = pd.DataFrame(
@@ -286,7 +331,7 @@ def add_release_times(frame: pd.DataFrame, price_dates: Sequence[pd.Timestamp]) 
     """Add ``buy_sell_available_at`` and ``eod_available_at`` (UTC) to parsed rows.
 
     Args:
-        frame: Rows from ``parse_fedinvest_page``.
+        frame: Rows from ``parse_fedinvest_page`` or ``parse_fedinvest_csv``.
         price_dates: Every date with a FedInvest price table, used to find the next one.
 
     Returns:
@@ -309,52 +354,192 @@ def add_release_times(frame: pd.DataFrame, price_dates: Sequence[pd.Timestamp]) 
     )
 
 
+@dataclass(frozen=True, slots=True, kw_only=True)
+class FedInvestSources:
+    """Normalized price days and input counts before merging the HTML and CSV sources."""
+
+    web: dict[date, pd.DataFrame]
+    manual: dict[date, pd.DataFrame]
+    web_no_prices: frozenset[date]
+    archives: int
+    loose_files: int
+    duplicate_copies: int
+
+
+def _csv_day(name: str) -> date:
+    match = _CSV_DAY.fullmatch(name)
+    if match is None:
+        msg = f"expected a FedInvest daily CSV filename, got {name}"
+        raise FedInvestParseError(msg)
+    return date.fromisoformat(match[1])
+
+
+def _archive_exports(path: Path) -> Iterator[tuple[date, str]]:
+    month = _ZIP_MONTH.fullmatch(path.name)
+    if month is None:
+        msg = f"expected a FedInvest monthly ZIP filename, got {path.name}"
+        raise FedInvestParseError(msg)
+    with ZipFile(path) as archive:
+        members = [
+            member
+            for member in archive.infolist()
+            if member.filename.endswith(".csv")
+            and "__MACOSX" not in Path(member.filename).parts
+            and not Path(member.filename).name.startswith("._")
+        ]
+        if not members:
+            msg = f"no daily CSV files in {path.name}"
+            raise FedInvestParseError(msg)
+        for member in members:
+            day = _csv_day(Path(member.filename).name)
+            if day.isoformat()[:7] != month[1]:
+                msg = f"daily CSV for {day} is outside the month of {path.name}"
+                raise FedInvestParseError(msg)
+            yield day, archive.read(member).decode("utf-8-sig")
+
+
+def _validate_fedinvest_day(frame: pd.DataFrame, day: date, source: str) -> None:
+    if frame.empty:
+        msg = f"{source} has no price rows for {day}"
+        raise FedInvestParseError(msg)
+    if duplicates := int(frame.duplicated(["date", "cusip"]).sum()):
+        msg = f"{source} repeats {duplicates} (date, cusip) keys on {day}"
+        raise FedInvestParseError(msg)
+
+
+def _read_fedinvest_inbox(
+    archives: Sequence[Path], loose_files: Sequence[Path]
+) -> tuple[dict[date, pd.DataFrame], int]:
+    days: dict[date, pd.DataFrame] = {}
+    duplicate_copies = 0
+    conflicts: set[date] = set()
+    archive_exports = (export for archive in archives for export in _archive_exports(archive))
+    loose_exports = (
+        (_csv_day(path.name), path.read_text(encoding="utf-8-sig")) for path in loose_files
+    )
+    for exports in (archive_exports, loose_exports):
+        for day, csv_text in exports:
+            frame = parse_fedinvest_csv(csv_text, day)
+            _validate_fedinvest_day(frame, day, "manual CSV")
+            if day not in days:
+                days[day] = frame
+                continue
+            first = days[day].sort_values("cusip", ignore_index=True)
+            if first.equals(frame.sort_values("cusip", ignore_index=True)):
+                duplicate_copies += 1
+            else:
+                conflicts.add(day)
+    if conflicts:
+        dates = ", ".join(day.isoformat() for day in sorted(conflicts))
+        msg = f"manual CSV copies disagree on {len(conflicts)} price dates: {dates}"
+        raise FedInvestParseError(msg)
+    return days, duplicate_copies
+
+
+def read_fedinvest_sources(
+    raw_dir: Path = FEDINVEST_RAW_DIR, *, inbox_dir: Path | None = None
+) -> FedInvestSources:
+    """Read the HTML manifest and the manual CSV inbox, retaining both on overlapping days.
+
+    Args:
+        raw_dir: Directory containing the manifest and compressed HTML pages.
+        inbox_dir: Require CSV inputs in this directory. Otherwise look for ``manual_inbox``
+            under ``raw_dir`` and support existing HTML-only builds if it does not exist.
+
+    Returns:
+        Normalized rows grouped by price date, without release times. Equal manual copies
+        are counted once per extra file. The HTML source may be absent for a CSV-only build.
+
+    Raises:
+        FedInvestParseError: A bad price day or conflicting CSV copies.
+        FileNotFoundError: A specified inbox has no exports, or neither source is present.
+    """
+    inbox = raw_dir / "manual_inbox" if inbox_dir is None else inbox_dir
+    archives = sorted(inbox.glob("fedinvest_*.zip"))
+    loose = sorted(inbox.rglob("fedinvest_*.csv"))
+    if (inbox_dir is not None or inbox.exists()) and not (archives or loose):
+        msg = f"no FedInvest CSV exports in {inbox}"
+        raise FileNotFoundError(msg)
+    manual, duplicate_copies = _read_fedinvest_inbox(archives, loose)
+
+    web: dict[date, pd.DataFrame] = {}
+    no_prices: frozenset[date] = frozenset()
+    if (raw_dir / "manifest.jsonl").is_file() or not manual:
+        manifest = read_manifest(raw_dir)
+        with_prices = manifest.loc[manifest["status"].eq("prices")]
+        for timestamp, path in zip(with_prices["date"], with_prices["path"], strict=True):
+            day = timestamp.date()
+            html = gzip.decompress(Path(path).read_bytes()).decode("utf-8", "replace")
+            frame = parse_fedinvest_page(html, day)
+            _validate_fedinvest_day(frame, day, "HTML page")
+            web[day] = frame
+        no_prices = frozenset(manifest.loc[manifest["status"].eq("no_prices"), "date"].dt.date)
+    return FedInvestSources(
+        web=web,
+        manual=manual,
+        web_no_prices=no_prices,
+        archives=len(archives),
+        loose_files=len(loose),
+        duplicate_copies=duplicate_copies,
+    )
+
+
 def build_fedinvest_table(
     raw_dir: Path = FEDINVEST_RAW_DIR,
     out_dir: Path = FEDINVEST_DIR,
     securities_root: Path = SECURITIES_DIR,
+    *,
+    sources: FedInvestSources | None = None,
 ) -> dict[str, int]:
-    """Parse every raw page in the manifest into ``out_dir/year=<Y>/part.parquet``.
+    """Build ``out_dir/year=<Y>/part.parquet`` from HTML pages and manual CSV exports.
 
-    Years are rewritten whole, so the build is idempotent. Pages whose EOD column is all
-    zero (fetched before the EOD valuation was filled) keep NaN EOD prices. Missing terms
-    are filled from the security master (``fill_terms``), which must be built first.
+    Manual CSVs take precedence on days with both sources. Missing terms are filled from
+    the security master, and release times use the union of the price dates. Years are
+    rewritten whole, so the build is idempotent.
+
+    Args:
+        raw_dir: Directory for ``read_fedinvest_sources`` if no sources are passed.
+        out_dir: Destination for the year partitions.
+        securities_root: Directory containing the security master.
+        sources: Already loaded inputs, for callers that compare the two sources first.
 
     Returns:
         Counts of dates with prices, dates without prices, rows and years written.
 
     Raises:
-        FedInvestParseError: A raw page fails to parse.
-        ValueError: Duplicate ``(date, cusip)`` rows within a day.
+        FedInvestParseError: A price day fails to parse, or duplicates disagree.
+        ValueError: No price days are available.
     """
-    manifest = read_manifest(raw_dir)
-    with_prices = manifest.loc[manifest["status"].eq("prices")]
-    price_dates = list(with_prices["date"])
-    frames = []
-    for day, path in zip(with_prices["date"], with_prices["path"], strict=True):
-        html = gzip.decompress(Path(path).read_bytes()).decode("utf-8", "replace")
-        frames.append(parse_fedinvest_page(html, day.date()))
-    table = pd.concat(frames, ignore_index=True)
+    inputs = read_fedinvest_sources(raw_dir) if sources is None else sources
+    days = inputs.web | inputs.manual
+    if not days:
+        msg = "no FedInvest price days to build"
+        raise ValueError(msg)
     master_path = securities_root / "securities.parquet"
     if not master_path.is_file():
         msg = f"security master missing ({master_path}); run fetch_treasury_securities.py"
         raise FileNotFoundError(msg)
-    table = add_release_times(fill_terms(table, pd.read_parquet(master_path)), price_dates)
-    if table.duplicated(["date", "cusip"]).any():
-        dupes = table.loc[table.duplicated(["date", "cusip"], keep=False)]
-        msg = f"duplicate (date, cusip) rows, e.g. {dupes.head(4).to_dict('records')}"
-        raise ValueError(msg)
+    price_dates = [pd.Timestamp(day) for day in days]
+    parsed = pd.concat(list(days.values()), ignore_index=True)
+    if duplicates := int(parsed.duplicated(["date", "cusip"]).sum()):
+        msg = f"FedInvest input repeats {duplicates} (date, cusip) keys"
+        raise FedInvestParseError(msg)
+    table = add_release_times(fill_terms(parsed, pd.read_parquet(master_path)), price_dates)
     table = table.sort_values(["date", "cusip"], ignore_index=True)
     years = table["date"].dt.year
-    for year, part in table.groupby(years):
-        target = out_dir / f"year={year}"
-        target.mkdir(parents=True, exist_ok=True)
-        tmp = target / "part.parquet.tmp"
-        part.to_parquet(tmp, index=False, compression="zstd")
-        tmp.replace(target / "part.parquet")
+    out_dir.mkdir(parents=True, exist_ok=True)
+    with TemporaryDirectory(prefix=".build-", dir=out_dir) as temp:
+        staging = Path(temp)
+        for year, part in table.groupby(years):
+            part.to_parquet(staging / f"year={year}", index=False, compression="zstd")
+        parts = sorted(staging.iterdir())
+        for part_path in parts:
+            (out_dir / part_path.name).mkdir(exist_ok=True)
+        for part_path in parts:
+            part_path.replace(out_dir / part_path.name / "part.parquet")
     return {
         "price_dates": len(price_dates),
-        "no_price_dates": int(manifest["status"].eq("no_prices").sum()),
+        "no_price_dates": len(inputs.web_no_prices.difference(days)),
         "rows": len(table),
         "years": int(years.nunique()),
     }
