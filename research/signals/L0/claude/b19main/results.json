@@ -1,0 +1,270 @@
+{
+  "run_id": "claude-r0-20261208",
+  "sample": "development",
+  "window": [
+    "2018-01-02",
+    "2020-12-31"
+  ],
+  "cost_id": "desk-v1",
+  "code_sha256": "29acb41466199e4cd0174ac6cd50d1aaaf16b7dba31241eaa9c233943fde2aa4",
+  "rulings": [
+    "R1 Window and reads: development 2018-01-02..2020-12-31 only. Basis table: year=2018..2020 partitions, rows with session_date <= 2020-12-31. FedInvest, SOFR/EFFR and the holiday calendar through ustalpha.cashrv.windows/financing (bounded to development). Futures marks: ustalpha.data.basis.read_futures_marks(2018-01-02, 2020-12-31, panel v2), the marks the basis table was built on (11:30 = close of the 11:29 bar, 15:30 = last close 14:59-15:29). BGCR from the NY Fed rates partitions 2018-2020. CFTC TFF partitions 2016-2020 with available_at <= 2020-12-31. EOM-1 daily from data/combo1 filtered to <= 2020-12-31. CRES-1 H1b re-run with the cashrv engine on the same development inputs.",
+    "R2 Sessions are FedInvest survey dates (cashrv Market.sessions). Hold N sessions: exit due at session position + N, moved to the next full session if that day is an early close; no entries on early-close days (batch 18b).",
+    "R3 First notice day (FND) = last weekday of the month before the contract month that is not a cash-lane holiday. FND-k = the k-th survey session strictly before FND. The latest exit is the 15:30 mark of FND-2 (the card's entry clause and B2's 'exit at FND-2'); the position is flat afterwards. An entry is allowed only if its scheduled exit (after the early-close move) is on or before FND-2.",
+    "R4 B1 decision row: the 11:30 survey row of the volume front (contract_position = front) for the root whose cusip is the contract's CTD, with available_at <= 13:00 New York of the session (asserted). No such row: no trade (B1 names no fallback). CF = that row's factor.",
+    "R5 Execution at the session's 15:30: cash eod_px with the batch 18b spike rule (cashrv 'checked': buy quote released by 15:30 and |eod yield - buy yield| <= 10 bp) and the 15:30 mark of the same dated contract. An entry that fails either: no trade.",
+    "R6 Exit: the first full session on or after the due date with a cash eod_px and a futures mark; if it fails the spike rule, the first of the next three such sessions that passes; failing all, the third (forced). The search never passes FND-2: if the cap binds, the last searched session on or before FND-2 is used (forced). No feasible exit: trade not booked (counted).",
+    "R7 B1 P&L per 100 face of CTD: cash leg = cashrv.pnl._cash_path (dirty-price change, coupons at settlement, actual/360 financing of the entry dirty price at each night's SOFR, EFFR before 2018-04-02, T+1 on the cash-lane calendar, intermediate spike marks carried forward); futures leg = -CF x change of the 15:30 mark of the same dated contract (missing intermediate marks carried forward). Divided by the CTD's DV01 per 100 at the entry eod price (cashrv cash_risk), so P&L is yield bp per unit of CTD DV01. Fixed hedge ratio for the hold; daily marks; the book is the daily sum over open trades, each USD 3k DV01; the daily mean is over all development sessions (flat days are zero).",
+    "R8 Costs (desk-v1 via cashrv OrderCosts, each order USD 3k DV01: the CF-ratio futures hedge has the CTD's DV01 by construction): cash order at UST<bucket>YR of the CTD's cashrv bucket on the order day, futures order at the root; two orders at entry and two at exit. Z3N (diagnostic, not in desk-v1): the dearer of ZT and ZF per futures order.",
+    "R9 Cost stress: every desk-v1 order doubled plus 10 bp a year added to the long cash financing on every financed night (EFFR nights before 2018-04-02 included).",
+    "R10 Gates (H1 decides; secondaries reported with the same gates): (1) mean daily net > 0 and t >= 2.0, SE = max(iid, NW lag 10, NW lag 21) over all development sessions; (2) net sum > 0 in 2018-2019, in 2020 and in the window without 2020-03-01..2020-04-30; (3) mean gross per trade >= 3 x mean round trip per trade; (4) delay: every booked trade shifted one session (entry and exit + 1 session, same CTD, contract and CF ratio, DV01 at the shifted entry; exit truncated at FND-2; dropped if the shifted entry is not a full session, fails R5, or is not before the exit) keeps a positive mean gross per trade; (5) mean daily net under R9 > 0. The 18b session-one share is not applied (card: item 4 as the delay check only).",
+    "R11 S1: trade only if the decision row's IRR - SOFR is >= the median of the same root's front survey values over the previous 60 sessions (today excluded, at least 40 finite values). Rows without SOFR (before 2018-04-02) give no S1 trade.",
+    "R12 C0.1: 'realized carry' is read as the annualized return of buying the CTD at 15:30, financing it, carrying its coupons and delivering it at the last delivery day against the futures (invoice = F x CF + accrued), computed by this script's own accrual and coupon code (cash.coupon_period, nominal coupon dates, T+1 on the cash-lane calendar) from FedInvest eod_px and the 15:30 mark, versus the table's ctd_irr_bp on the eod row. Two rows per contract expiry: the first session the contract is the volume front and FND-2. Pass if |difference| <= 2 bp for >= 90% of contract expiries at each of the two dates.",
+    "R13 C0.2: one control trade per root and contract expiry whose first front session has a SOFR fixing: entry at the first front session with a decision row and R5 fills, exit at FND-2 (R6). The trade's gross P&L in price points per 100 is compared with the change of the traded cusip's net_basis_sofr_pts (table eod rows). The net basis re-prices the remaining carry at each day's fixing while the trade pays realized nightly rates; that financing term D = (r0 H0 - r1 H1)/1e4 - realized financing (H from this script) is removed. Pass if |P&L - dNB - D| <= 0.02 points for >= 95% of control trades; the raw share (without D) is reported.",
+    "R14 C0.3: on the C0.2 control trades' daily gross (entry day excluded), per root pooled, |corr(daily gross bp, futures yield change bp)| <= 0.3 in every root, the futures yield change being -CF x dF / CTD DV01 per 100 (the futures price change over the futures DV01).",
+    "R15 B2 signal: cheapness in 32nds = 32 x (NB_front/CF_front - NB_next/CF_next), NB = net_basis_sofr_pts of each contract's CTD row, which equals (fair - market) x CF for the card's fair price. Survey rows of both contracts with available_at <= 13:00; otherwise the previous session's eod rows of both (available_at <= 13:00 asserted), flagged; otherwise no signal. Rows need SOFR, so the March 2018 roll has no signal.",
+    "R16 B2 trade: at most one trade per root and roll (the card's 'at most 72'). Entry on the first full session in FND-10..FND-4 whose |cheapness| meets the threshold and whose 15:30 marks of both contracts exist; side +1 (buy front, sell next) or -1 (mirror). Front leg USD 3k DV01 at its CTD futures DV01; next contracts = front contracts x front DV01 / next DV01 (signal rows). Exit at 15:30 of the first later session on or before FND-3 whose signal has side x cheapness <= 0, else FND-2; a missing mark at exit moves it to the next session with both marks (flagged). P&L bp per 3k = side x face/100 x (dF_front/DV01_front - dF_next/DV01_next). Costs: desk-v1 at the root, four orders at 3k. Stress: orders doubled (no financing leg). Gates as R10 with the regime item replaced by: daily net sum positive in at least 2 of 2018, 2019, 2020.",
+    "R17 B2 S1: H1 trades kept only if the root's latest CFTC TFF futures-only asset-manager net long (long - short contracts) released by 13:00 New York on the entry day is above the median of the root's latest 104 weekly releases including it (at least 100 releases).",
+    "R18 Units: bp of yield per USD 3k DV01 unit; USD/day = mean daily bp x 3,000.",
+    "R19 Diagnostics: B1 carry vs net-basis change per trade: carry = (IRR0 - SOFR0) x (H0 - H1)/1e4 from the traded cusip's entry eod row and this script's H; net-basis part = gross - carry (trades entered before 2018-04-02 excluded). IRR - SOFR deciles are pooled H1 entry deciles. Correlations with CRES-1 H1b and EOM-1 are Pearson on daily net over development sessions (flat days zero). BGCR financing replaces SOFR nightly (EFFR before 2018-04-02). Z3N: the H1 rule from 2020-07-14."
+  ],
+  "last_dates_read": {
+    "basis_table": "2020-12-31",
+    "fedinvest": "2020-12-31",
+    "futures_marks_basis": "2020-12-31",
+    "futures_marks_cashrv": "2020-12-31",
+    "futures_marks_15_00": "2020-12-31",
+    "sofr_effr": "2020-12-30"
+  },
+  "c0": {
+    "irr_vs_realized_carry": {
+      "first_front_session": {
+        "contract_expiries": 70,
+        "missing": 8,
+        "share_within_2bp": 1.0,
+        "median_abs_diff_bp": 1.2434497875801753e-14,
+        "p95_abs_diff_bp": 0.020448009434707596,
+        "max_abs_diff_bp": 0.05536137568867616
+      },
+      "fnd_minus_2": {
+        "contract_expiries": 72,
+        "missing": 6,
+        "share_within_2bp": 1.0,
+        "median_abs_diff_bp": 0.0,
+        "p95_abs_diff_bp": 6.821210263296962e-13,
+        "max_abs_diff_bp": 1.1084466677857563e-12
+      },
+      "pass": true
+    },
+    "identity": {
+      "control_trades": 66,
+      "skipped": {
+        "no control trade": 6,
+        "FND-2 outside development": 6
+      },
+      "raw_share_within_0_02": 0.2727272727272727,
+      "raw_median_abs_pts": 0.0429467810861042,
+      "raw_max_abs_pts": 0.6866577512591443,
+      "adjusted_share_within_0_02": 1.0,
+      "adjusted_median_abs_pts": 7.91033905045424e-15,
+      "adjusted_p95_abs_pts": 8.230034723576488e-05,
+      "adjusted_max_abs_pts": 0.0003056249999787153,
+      "mean_sessions_held": 58.10606060606061,
+      "pass": true
+    },
+    "residual_duration": {
+      "TN": {
+        "trade_days": 638,
+        "corr": 0.30863356691241506,
+        "slope_gross_on_futures_dy": 0.15832017275900065,
+        "corr_by_year": {
+          "2018": -0.021632692115966867,
+          "2019": 0.08706267893153018,
+          "2020": 0.43110444120944186
+        },
+        "days_with_15_00_mark": 630,
+        "corr_with_move_to_15_00": 0.3070044402798866,
+        "corr_with_move_15_00_to_15_30": -0.0017572638931848638
+      },
+      "UB": {
+        "trade_days": 639,
+        "corr": 0.3142016486085419,
+        "slope_gross_on_futures_dy": 0.1960225132742938,
+        "corr_by_year": {
+          "2018": -0.02781614819247009,
+          "2019": -0.005983338002639867,
+          "2020": 0.393605695482027
+        },
+        "days_with_15_00_mark": 631,
+        "corr_with_move_to_15_00": 0.3086735298937169,
+        "corr_with_move_15_00_to_15_30": 0.023699847347181884
+      },
+      "ZB": {
+        "trade_days": 638,
+        "corr": 0.3543873039500288,
+        "slope_gross_on_futures_dy": 0.22420110242706606,
+        "corr_by_year": {
+          "2018": 0.0028276161343504234,
+          "2019": 0.05208597774879015,
+          "2020": 0.4590060480441191
+        },
+        "days_with_15_00_mark": 630,
+        "corr_with_move_to_15_00": 0.3400473482339194,
+        "corr_with_move_15_00_to_15_30": 0.06876646472733847
+      },
+      "ZF": {
+        "trade_days": 641,
+        "corr": 0.22539902390118535,
+        "slope_gross_on_futures_dy": 0.10727107822183345,
+        "corr_by_year": {
+          "2018": -0.01935412142336612,
+          "2019": 0.06569000335583869,
+          "2020": 0.4021054707255312
+        },
+        "days_with_15_00_mark": 633,
+        "corr_with_move_to_15_00": 0.21611971555677242,
+        "corr_with_move_15_00_to_15_30": 0.0823350848561452
+      },
+      "ZN": {
+        "trade_days": 638,
+        "corr": 0.2159300820205477,
+        "slope_gross_on_futures_dy": 0.11580029544431557,
+        "corr_by_year": {
+          "2018": 0.021584608168515814,
+          "2019": 0.009800939515407564,
+          "2020": 0.3308665410410758
+        },
+        "days_with_15_00_mark": 630,
+        "corr_with_move_to_15_00": 0.21901916012421466,
+        "corr_with_move_15_00_to_15_30": -0.02616612296970632
+      },
+      "ZT": {
+        "trade_days": 641,
+        "corr": 0.22182700152392582,
+        "slope_gross_on_futures_dy": 0.11373365709501537,
+        "corr_by_year": {
+          "2018": 0.07027410683763612,
+          "2019": 0.0957634457308732,
+          "2020": 0.45278308047663174
+        },
+        "days_with_15_00_mark": 633,
+        "corr_with_move_to_15_00": 0.20322577731881894,
+        "corr_with_move_15_00_to_15_30": 0.1092435482640248
+      },
+      "all_roots_pooled_corr": 0.2879190363181719,
+      "pass": false
+    },
+    "pass": false
+  },
+  "b1_round_trips_bp_by_root": {
+    "LBASIS-1/H1/uncond10": {
+      "ZT": 0.06982,
+      "ZF": 0.06774000000000001,
+      "ZN": 0.08430000000000001,
+      "TN": 0.06762000000000001,
+      "ZB": 0.07618000000000001,
+      "UB": 0.08387999999999998
+    },
+    "LBASIS-1/S1/irr10": {
+      "ZT": 0.06982,
+      "ZF": 0.06774,
+      "ZN": 0.08430000000000001,
+      "TN": 0.06762000000000001,
+      "ZB": 0.07618000000000003,
+      "UB": 0.08387999999999997
+    },
+    "LBASIS-1/S2/uncond20": {
+      "ZT": 0.06982,
+      "ZF": 0.06774000000000002,
+      "ZN": 0.08430000000000003,
+      "TN": 0.06762000000000001,
+      "ZB": 0.07618000000000001,
+      "UB": 0.08387999999999997
+    }
+  },
+  "b1_trade_counts": {
+    "LBASIS-1/H1/uncond10": {
+      "trades": 3411,
+      "by_root": {
+        "ZT": 569,
+        "ZF": 577,
+        "ZN": 574,
+        "TN": 554,
+        "ZB": 569,
+        "UB": 568
+      },
+      "skipped": {
+        "exit after FND-2": 832,
+        "early close or not a session": 106,
+        "entry fill (spike or missing mark)": 33,
+        "no in-window exit": 54
+      }
+    },
+    "LBASIS-1/S1/irr10": {
+      "trades": 1488,
+      "by_root": {
+        "ZT": 250,
+        "ZF": 258,
+        "ZN": 255,
+        "TN": 237,
+        "ZB": 229,
+        "UB": 259
+      },
+      "skipped": {
+        "exit after FND-2": 233,
+        "early close or not a session": 48,
+        "entry fill (spike or missing mark)": 24,
+        "no in-window exit": 30
+      }
+    },
+    "LBASIS-1/S2/uncond20": {
+      "trades": 2696,
+      "by_root": {
+        "ZT": 451,
+        "ZF": 457,
+        "ZN": 454,
+        "TN": 436,
+        "ZB": 449,
+        "UB": 449
+      },
+      "skipped": {
+        "exit after FND-2": 1487,
+        "early close or not a session": 106,
+        "entry fill (spike or missing mark)": 33,
+        "no in-window exit": 114
+      }
+    }
+  },
+  "b2_round_trips_bp_by_root": {
+    "ZT": 0.07175999999999999,
+    "ZF": 0.07932,
+    "ZN": 0.10868,
+    "TN": 0.08124,
+    "ZB": 0.05892,
+    "UB": 0.09508
+  },
+  "b2_trade_counts": {
+    "trades": 63,
+    "by_root": {
+      "TN": 11,
+      "UB": 11,
+      "ZB": 10,
+      "ZF": 9,
+      "ZN": 11,
+      "ZT": 11
+    },
+    "long_short": {
+      "long": 54,
+      "short": 9
+    },
+    "skipped": {
+      "entry marks missing": 2,
+      "no signal in window": 3
+    },
+    "fallback_entries": 40,
+    "late_exits": 0,
+    "signal_days": 1343,
+    "signal_days_fallback": 796
+  },
+  "stopped": "C0 failed (residual_duration): no card return was computed"
+}
