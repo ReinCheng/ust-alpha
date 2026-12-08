@@ -113,6 +113,8 @@ with futures earned about +0.3 bp per ten sessions in 2018-2020, which is the ca
 | SETREV-1, CLOSE16-1, LDNFIX-1 | fade a sharp push into a benchmark time (the 15:00 futures settlement, the 16:00 cash close, the London 16:00 fix), two independent builds | no fade works in 2010-2018; after 15:00 the push continues instead (fading it loses in 2019-2022, t -1.8 to -2.9) | rejected; the continuation after 15:00 is a lead for a later card |
 | SWEEP-1 | fade one-second sweeps of two ticks or more away from news (order flow) | reverted in 2010-2014, then stopped; gross barely covers costs; lost in 2019-2022 (t -2.4 to -3.1) | rejected |
 | MMF397-1 | notes richen as they cross 397 days to maturity and money funds may buy them (cash, two independent builds) | no richening in any window (2018-2020 -0.4 to -0.5 bp an event) | rejected |
+| EXLIQ-1, MARGIN-1 | trade against futures from exercised options after Treasury option expiry; fade a big day on which open interest fell (margin-call selling) | expiry: the 10-year future barely moves afterwards (gross a twentieth of the cost); margin: few events, a handful of days, -2 bp an event in 2023-2024 | rejected |
+| BILLREOP-1 | the reopened 13-week bill against the bill a week longer, auction to settlement (cash, two independent builds) | about zero in 2018-2020; large gains only in 2022 and 2023 | rejected: the pair is a bet on the forward rate one week out rising, which rate hikes and the debt limit paid, not a reopening discount |
 
 What the day taught: on daily prices, the only consistent profit in cash Treasuries in 2018-2020 is
 in the front end against futures, and every time it turned out to be either the basis (cash richening
