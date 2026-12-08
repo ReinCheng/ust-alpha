@@ -91,4 +91,44 @@ before any return is computed. Claude compares the two and writes the decision b
 
 ## Results
 
-(to be filled after both screens)
+Screeners: Claude (background agent, `claude/b30/`) and Antigravity (Gemini 4 Neon High, `agy/b30/`).
+Codex was out of quota (until 2026-12-14), so Antigravity took its place. Antigravity's quota also
+ran out after it had written its rulings and its complete run script but before running it; Claude
+ran that script unchanged (recorded code hash `9bac51cf...`). The committed copy differs only in a
+line-1 lint exemption and the default extract path (a local path removed). Its trial rows carry the
+project's name for Antigravity runs, `gemini-r0-20261208`.
+
+Each cell: trades, net bp/trade (t). Development t from Claude (iid per trade; C1 floored daily t);
+the two implementations agree on every sign and on trade counts within 3, except N1 S1 (21 against 26: Claude also applies the exclusions to the exit session).
+
+| card | development | validation | recent | Antigravity development |
+|---|---|---|---|---|
+| N1 H1 follow core surprise, ZN to 15:00 | 26, -1.12 (-2.01) | 35, +1.05 (1.09) | 11, +1.47 (0.84) | 26, -1.12 (-1.93) |
+| N1 S1 hold to next session | 21, -0.15 (-0.18) | 33, +1.70 (1.07) | 11, -2.26 (-0.78) | 26, -0.73 (-0.84) |
+| N1 S2 in ZT | 25, -0.23 (-0.65) | 35, +1.32 (1.59) | 11, +0.94 (0.59) | 25, -0.23 (-0.70) |
+| N2 H1 model disagrees, fade | 5, -2.79 (-1.49) | 11, +2.26 (1.15) | 4, -1.43 (-0.37) | 5, -2.79 |
+| N2 S1 model agrees | 20, -0.64 (-1.19) | 24, +0.49 (0.45) | 7, +3.12 (1.96) | 20, -0.64 (-1.70) |
+| N3 H1 nowcast vs trend, pre-release | 32, -0.95 (-1.66) | 36, -2.54 (-1.97) | 14, +2.95 (1.17) | 35, -1.03 (-2.01) |
+| N3 S1 core | 11, -1.23 (-1.20) | 23, -2.13 (-1.20) | 13, +0.13 (0.05) | 12, -1.42 (-1.66) |
+| C1 CTACRD-1 H1 | 13, +2.69 (0.70) | 3, -56.34 (-1.77) | 2, +3.96 (0.15) | 11, +3.62 (1.48) |
+
+**N0 (is the nowcast surprise a usable stand-in?): yes in development.** ZN's 08:29-08:44 yield move
+on CPI days loads on the core surprise at +14.8 bp per percentage point (HC1 t 2.43), R^2 0.36 over
+56 days (both implementations). It weakens after 2019 (validation core t -0.56 with headline t 1.94,
+R^2 0.23; recent R^2 0.22): the two surprises correlate 0.87 and the headline carries the fit.
+
+**Decision (Claude, 2026-12-08): every card is rejected at L0; none is a book candidate.** Every card
+has fewer than 100 development trades (underpowered by construction, as the file expected).
+- N1: the nowcast surprise moves the market in the first 15 minutes, but there is no drift after
+  08:44 in its direction. Development is significantly the wrong way (t -2.0); the positive
+  validation and recent means turn negative without their five best trades.
+- N2: only 5 development days on which the model and the first reaction disagree. Too few events.
+- N3: the premise fails. The nowcast-minus-trend gap does not predict the sign of the surprise
+  (correlation -0.11 in development and validation, -0.38 in recent; sign hit rate 41-46%).
+- C1 (CTACRD-1): 17 signals in 402 development Mondays; 98% of development net is 2016; the three
+  validation trades (all 2022 longs) lose 169 bp together. Rejected.
+- Daily correlation with EOM-1 below 0.07 for every card (irrelevant, nothing passes).
+
+What the batch leaves: a free, real-time CPI-surprise series that explains a third of the first
+15-minute ZN move in 2013-2018. It is an input for event sizing or for an intraday reaction model,
+not a sleeve by itself. The legacy COT positions table is now held for any later card.
