@@ -59,15 +59,3 @@ The cash placebo filled 2262 trades. Gross was **+0.0168 bp/trade** against the 
 Fallbacks were 623 of 983 fills (63.4%). SOMA fees hit 12 of 1343 short legs (0.9%). Failed gates were net and t, regime, gross cost, stressed cost.
 
 The EOD marks proxy execution. The survey spread comes from the morning dealer poll. The SOMA charge measures published lending fees. The cost and funding sensitivities keep the same order list. `results.json` has date-marked regimes, concentration, exposure, fallback reasons, and residual path coverage.
-
-### Reading the development result
-
-- The accounting and causality fixtures passed. The largest daily-to-trade difference across the live ledgers was 4.55e-13 bp.
-- The bought bonds' mean residual went from +1.071 bp at entry to +0.768 bp at session 10. The hedge legs went from -0.082 to +0.154 bp. Session one earned 24.3% of the mean 10-session gross. The figure shows the gross path with 95% Newey–West bands and the residual means with available observations. The 2019–21 regime shown in the legend ends in 2020 for this sample. [Impulse figure](impulse.png)
-- Removing the five best days changes cumulative desk-v1 net from +29.0 to -482.2 book bp. The trailing PCA check finds a mean slope beta of -0.864 on 542 matched days. Single-bond fallbacks were common. The 18b gates describe these development results. The registered test windows remain sealed.
-
-Reproduce the development run from the repository root.
-
-```sh
-uv run --locked python research/signals/L0/codex/b29/run_b29.py --sample development
-```

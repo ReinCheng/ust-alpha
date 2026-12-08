@@ -18,7 +18,7 @@ from ustalpha.cashrv.curve import (
     stale_flags,
     survey_universe,
 )
-from ustalpha.cashrv.windows import ny_clock, settle_days
+from ustalpha.cashrv.windows import development_holidays, market_closures, ny_clock, settle_days
 from ustalpha.data import cash
 from ustalpha.eval.lookahead import assert_causal
 
@@ -276,3 +276,11 @@ def test_c0_every_post_decision_input_leaves_universe_curve_residual_s_and_entri
     for column in ("residual_bp", "s"):
         assert base[2][column].to_numpy().tobytes() == shock[2][column].to_numpy().tobytes()
     assert base[3] == shock[3]
+
+
+def test_market_closures_cover_thanksgiving_in_every_window():
+    """A futures roll on Thanksgiving (no 15:30 mark) must find the closure in any sample."""
+    assert market_closures("development") == development_holidays()
+    assert date(2021, 11, 25) in market_closures("validation")
+    assert date(2023, 11, 23) in market_closures("recent")
+    assert date(2021, 11, 24) not in market_closures("validation")

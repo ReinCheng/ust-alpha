@@ -12,7 +12,7 @@ from ustalpha.cashrv.windows import (
     EARLY_CLOSES,
     NY,
     check_dates,
-    development_holidays,
+    market_closures,
     ny_clock,
     resolve_range,
 )
@@ -155,17 +155,28 @@ def _clock_marks(root: str, lo: date, hi: date, *, morning: bool, sample: str) -
             next_id=next_id.loc[roll].astype(int),
             next_symbol=schedule["symbol"].shift(-1).loc[roll],
         )
-        if not morning and sample == "development":
-            closed = development_holidays() | EARLY_CLOSES
+        if not morning:
+            closed = market_closures(sample) | EARLY_CLOSES
             available = set(pd.DatetimeIndex(front["session_date"]).date)
             dates = pd.DatetimeIndex(schedule["session_date"])
             full = dates[[day not in closed for day in dates.date]]
-            rolls = rolls.assign(
-                session_date=[
-                    full[full < day][-1] if day.date() in closed - available else day
-                    for day in pd.DatetimeIndex(rolls["session_date"])
-                ]
-            )
+            if sample == "development":
+                # Audited rule: a roll on an unmarked closure moves back to the last full session.
+                rolls = rolls.assign(
+                    session_date=[
+                        full[full < day][-1] if day.date() in closed - available else day
+                        for day in pd.DatetimeIndex(rolls["session_date"])
+                    ]
+                )
+            else:
+                # Later samples: an unmarked closure after the roll defers the joint close to the
+                # next full session (e.g. Thanksgiving followed by an early close).
+                rolls = rolls.assign(
+                    next_day=[
+                        full[full > day][0] if day.date() in closed - available else day
+                        for day in pd.DatetimeIndex(rolls["next_day"])
+                    ]
+                )
         empty_index = pd.MultiIndex.from_arrays([[], []])
         other = pd.Series(dtype=float, index=empty_index)
         if not rolls.empty:

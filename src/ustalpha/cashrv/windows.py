@@ -174,6 +174,14 @@ def development_holidays() -> frozenset[date]:
     return _bond_holidays(date(2018, 1, 1), date(2021, 1, 4)) | {date(2018, 12, 5)}
 
 
+def market_closures(sample: str) -> frozenset[date]:
+    """Return the full bond-market closures of a sample (audited list for development)."""
+    if sample == "development":
+        return development_holidays()
+    start, end = resolve_range(sample)
+    return _bond_holidays(start, end + timedelta(days=7))
+
+
 def settlement_holidays(sessions: Collection[date], *, sample: str) -> frozenset[date]:
     """Return the audited or bond-market holidays for the sample's T+1 calendar."""
     start, end = resolve_range(sample)
