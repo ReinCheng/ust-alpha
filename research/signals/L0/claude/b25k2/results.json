@@ -1,0 +1,549 @@
+{
+  "card": "K2 FLYCASH-1",
+  "candidate_id": "FLYCASH-1/H1/z2",
+  "run_id": "claude-r0-20261208",
+  "cost_id": "desk-v1",
+  "code_sha256": "7beb3d550e94d1c83b20817e2851570fcdbc5e2144595c70287e6346532566bc",
+  "rulings": [
+    "R1 Data and windows. Cash-lane windows from ustalpha.cashrv.windows: development 2018-01-02..2020-12-31 decides L0. Validation 2021-01-01..2022-12-31 and recent 2023-01-01..2024-12-31 are read once each, only if every development L0 gate passes (a book-track flag alone does not open them). Every window is computed on its own, with no warm-up from an earlier window; basis partitions after 2024 and EOM-1 rows after 2024-12-31 are never read.",
+    "R2 Curve. Each survey date's NSS dirty-price fit exactly as batch 18b (ustalpha.cashrv.curve.survey_universe + fit_surveys: 11:30 buy_px released by 13:00 New York, nominal fixed-coupon non-callable notes and bonds with 1.5-30 years, on-the-run, first off-the-run and when-issued issues out, stale quotes out, 1/duration^2 weights renormalised by hedge bucket, tau pairs with tau2 >= 2 x tau1). Settlement T+1 on the bond calendar: development uses the library's development holidays; validation and recent use the same rule (ust_micro bond_holidays plus federal October-November holidays), checked against FedInvest's missing weekdays.",
+    "R3 Par yields. From the fitted continuously compounded NSS zero curve z(t) (percent), discount D(t) = exp(-z(t) t / 100); par yield at maturity T (years, from settlement) = 200 x (1 - D(T)) / sum_{i=1..2T} D(i/2), percent, semiannual bond-equivalent (the GSW par definition, full coupon periods, no accrued). T = 2, 5, 10 and 30.",
+    "R4 Flies (bp of yield). 2s5s10s = 2 x y5 - y2 - y10; 5s10s30s = 2 x y10 - y5 - y30; value known at 13:00 New York on the survey date.",
+    "R5 z-score. z_t = (fly_t - mean) / sd over the fly values of the previous 60 survey sessions t-60..t-1 (day t excluded, house convention of 18b and batch 20), sample sd, needing at least 50 defined values; otherwise undefined (no entry, no z exit).",
+    "R6 Direction. z_t > +2 (fly high: body cheap to the wings) sells the fly yield: long the body future, short both wing futures. z_t < -2 buys the fly yield: short the body, long the wings. 'Long fly' below means long fly yield (z < -2).",
+    "R7 Sizes. One unit = USD 3k DV01 per wing: each wing order 3k, the body one order of 6k (2x). Both 3k and 6k are inside desk-v1's fitted range for ZT, ZF, ZN and UB. Contract DV01 = the basis v1 CTD futures DV01 (USD per contract) of the contract held into the next session, taken from the latest basis row of that dated contract whose available_at is at or before 15:30 New York on the session (in practice the same day's 11:30 survey row, released 13:00); the EOD row of the same day is released the next day and is never used for that day. Converted to price bp per 100 par: USD / contract face x 10,000. Each leg's contract count is fixed at entry (cashrv.pnl.futures_path: yield-bp P&L = 100 x same-contract price change / entry DV01); across a roll the count carries to the next contract and the roll costs two orders of that leg.",
+    "R8 Trading clock. Decisions at 13:00 on survey dates; fills at that day's 15:30 futures marks (last 1-minute close 15:00-15:30 New York, both contracts marked on roll sessions, cashrv.marks). A 'full session' is a survey date that is not a SIFMA early close and has a 15:30 mark and a causal CTD DV01 for all three legs. No entry on other days.",
+    "R9 Entry. One open trade per fly. A flat fly enters on a full session t with |z_t| > 2, except on the session of its previous exit (no same-day re-entry). It needs its 10-session time exit inside the window; otherwise it is not entered (logged).",
+    "R10 Exit. Every survey session s after entry: if z_s is defined and |z_s| <= 0.5, or z_s has the opposite sign to the entry z (the fly crossed its mean between two surveys; counted), an exit is due at s. The time exit is due on the 10th survey session after entry. A due exit fills at the first full session on or after it.",
+    "R11 Costs. desk-v1 per order through ustalpha.eval.desk_cost at the leg's own size (wings 3k, body 6k), in bp per unit: wing order = c(3k), body order = 2 x c(6k). Entry and exit orders, plus two orders per leg on each interior roll session. Round trips are stated before any return. Cost stress (gate 5): every order cost doubled on all dates (no funding leg: the trade is futures only).",
+    "R12 P&L and units. Daily mark-to-market in fly bp per unit (USD 3k per bp); USD per day = daily bp x 3,000. Entry and exit costs are booked on the entry and exit sessions, roll costs on the roll session. Daily and trade sums must agree to 1e-9. Pooled H1 = the sum of the two flies' daily P&L (both flies trade at once when both signal).",
+    "R13 Decision. H1 FLYCASH-1/H1/z2 is the pooled two-fly book; each fly alone is a diagnostic. Gates on development (batch 20 shared cash gates): (1) daily net mean > 0 and floored t >= 2.0, SE = max(iid, Newey-West lag 10, lag 21) over every survey session including flat days; (2) net positive in at least two of 2018, 2019, 2020 and positive without March-April 2020; (3) mean gross per trade >= 3x mean realised round trip (orders plus rolls); (4) delay: the same trades shifted one session (entry and exit each to the next full session, same side, sizes re-taken at the shifted entry; a trade that cannot shift inside the window counts zero) keep a positive mean gross per original trade, and the mean session-one gross is at most 50% of the mean full-hold gross (undefined, so failed, when that gross is not positive); (5) stressed daily net mean > 0. Under 100 trades: 'underpowered', cannot pass on t alone.",
+    "R14 Book track (batch 20): flag when gate 1 fails only on t, t >= 1.0, gates 2-5 pass and |corr(daily net, EOM-1 daily net)| < 0.3 (EOM-1 = book ledger sleeve EOM-1; missing rows on a survey session count 0). Validation is not read on a flag alone.",
+    "R15 Validation and recent (only after a development pass): net > 0 and net without the best 5 days > 0, each window alone; reported with the development statistics.",
+    "R16 Diagnostics (no gate): per fly and pooled; by year; long vs short fly; exit reasons; event path of the cash fitted fly and the futures fly in trade direction; exposure of the daily gross to the level (ZN futures yield change) and slope (ZT minus ZN futures yield change); correlation of daily changes of the cash fly and the futures fly; best day share; net without the best 1% of trades."
+  ],
+  "round_trip_bp_per_unit_before_returns": {
+    "2s5s10s": 0.19641999999999998,
+    "5s10s30s": 0.217
+  },
+  "inputs": {
+    "development": {
+      "sessions": 750,
+      "full_sessions": {
+        "2s5s10s": 730,
+        "5s10s30s": 730
+      },
+      "dv01_missing_sessions": {
+        "ZT": 0,
+        "ZF": 0,
+        "ZN": 0,
+        "UB": 0
+      },
+      "holiday_check": {
+        "missing_weekdays": 33,
+        "unexplained_by_calendar": [],
+        "calendar_closures_with_survey": []
+      },
+      "last_read": {
+        "fedinvest_prices": "2020-12-31",
+        "futures_15_30_marks": "2020-12-31",
+        "basis_v1": "2020-12-31",
+        "auctions": "2020-12-29"
+      },
+      "par_yield_mean_pct": {
+        "y2": 1.5979124558548494,
+        "y5": 1.7842906219103658,
+        "y10": 1.962858307858031,
+        "y30": 2.4568804135353473
+      },
+      "fly_mean_sd_bp": {
+        "2s5s10s": [
+          0.7810480107851078,
+          14.466201245206374
+        ],
+        "5s10s30s": [
+          -31.54544197296511,
+          18.849243854012084
+        ]
+      }
+    }
+  },
+  "development": {
+    "2s5s10s": {
+      "trades": 20,
+      "sessions": 750,
+      "active_sessions": 162,
+      "net_daily_bp": -0.0025315171999719275,
+      "net_daily_t_floored": -0.12424717395368756,
+      "net_iid_se_bp": 0.0203748473258276,
+      "net_nw10_se_bp": 0.014567155738071316,
+      "net_nw21_se_bp": 0.0128735843148871,
+      "gross_daily_t_floored": 0.1321113475063062,
+      "sharpe_annual": -0.07202050429648887,
+      "usd_per_day": -7.594551599915783,
+      "net_total_bp": -1.8986378999789455,
+      "net_bp_per_trade": -0.09493189499894736,
+      "gross_bp_per_trade": 0.10148810500105258,
+      "round_trip_bp_per_trade": 0.19641999999999996,
+      "gross_over_round_trip": 0.5166892628095541,
+      "net_by_year_bp": {
+        "2018": -8.259334806107617,
+        "2019": 6.283963591841985,
+        "2020": 0.07673331428668817
+      },
+      "net_ex_march_april_2020_bp": -1.172066469624454,
+      "shifted_gross_bp_per_trade": 0.5881483967393232,
+      "shifted_trades": 20,
+      "session1_gross_bp_per_trade": -0.24373949066538173,
+      "session1_share": -2.40165574736915,
+      "stress_net_daily_bp": -0.007769383866638597,
+      "corr_eom1": 0.007443729501710562,
+      "best_day_share_of_net": null,
+      "net_without_best_5_days_bp": -19.33183245327863,
+      "net_without_best_1pct_trades_bp": -5.3290425126597,
+      "underpowered": true,
+      "gates": {
+        "net_and_t": false,
+        "regime": false,
+        "gross_cost": false,
+        "delay_and_session_one": true,
+        "stressed_cost": false
+      },
+      "passes_l0": false,
+      "book_track_flag": false,
+      "by_side": {
+        "long_fly": {
+          "trades": 14,
+          "gross_bp_per_trade": -0.25451318267290046,
+          "net_bp_per_trade": -0.4509331826729004,
+          "net_total_bp": -6.3130645574206055
+        },
+        "short_fly": {
+          "trades": 6,
+          "gross_bp_per_trade": 0.9321577762402762,
+          "net_bp_per_trade": 0.7357377762402763,
+          "net_total_bp": 4.414426657441657
+        }
+      },
+      "exit_reasons": {
+        "time": 9,
+        "band": 7,
+        "crossed": 4
+      },
+      "skipped_entries": {
+        "time exit outside the window": 3
+      },
+      "mean_hold_sessions": 7.15,
+      "corr_cash_vs_futures_fly_change": 0.16300978631693525,
+      "exposure": {
+        "level_beta": 0.02459768386061961,
+        "slope_beta": 0.15460352160560145,
+        "r2": 0.07677261283318926,
+        "days": 142
+      }
+    },
+    "5s10s30s": {
+      "trades": 22,
+      "sessions": 750,
+      "active_sessions": 230,
+      "net_daily_bp": 0.02065876619288547,
+      "net_daily_t_floored": 0.45205363039019797,
+      "net_iid_se_bp": 0.045699812597574975,
+      "net_nw10_se_bp": 0.03452346296712281,
+      "net_nw21_se_bp": 0.031753922826028944,
+      "gross_daily_t_floored": 0.6035250352576378,
+      "sharpe_annual": 0.2620351786986812,
+      "usd_per_day": 61.97629857865641,
+      "net_total_bp": 15.494074644664103,
+      "net_bp_per_trade": 0.7042761202120044,
+      "gross_bp_per_trade": 0.941003392939277,
+      "round_trip_bp_per_trade": 0.23672727272727265,
+      "gross_over_round_trip": 3.975052735150557,
+      "net_by_year_bp": {
+        "2018": 14.868373274556216,
+        "2019": -2.668724031815746,
+        "2020": 3.294425401923628
+      },
+      "net_ex_march_april_2020_bp": 5.250523438055183,
+      "shifted_gross_bp_per_trade": 1.3947684465603358,
+      "shifted_trades": 22,
+      "session1_gross_bp_per_trade": 0.35811103277515416,
+      "session1_share": 0.38056295594915357,
+      "stress_net_daily_bp": 0.013714766192885459,
+      "corr_eom1": 0.007001522643461228,
+      "best_day_share_of_net": 0.9726914361689494,
+      "net_without_best_5_days_bp": -25.84640814821877,
+      "net_without_best_1pct_trades_bp": 2.572645802965833,
+      "underpowered": true,
+      "gates": {
+        "net_and_t": false,
+        "regime": true,
+        "gross_cost": true,
+        "delay_and_session_one": true,
+        "stressed_cost": true
+      },
+      "passes_l0": false,
+      "book_track_flag": false,
+      "by_side": {
+        "long_fly": {
+          "trades": 14,
+          "gross_bp_per_trade": 1.2540636564169798,
+          "net_bp_per_trade": 1.00606365641698,
+          "net_total_bp": 14.084891189837721
+        },
+        "short_fly": {
+          "trades": 8,
+          "gross_bp_per_trade": 0.3931479318532971,
+          "net_bp_per_trade": 0.17614793185329702,
+          "net_total_bp": 1.4091834548263762
+        }
+      },
+      "exit_reasons": {
+        "time": 17,
+        "band": 5
+      },
+      "skipped_entries": {},
+      "mean_hold_sessions": 9.545454545454545,
+      "corr_cash_vs_futures_fly_change": 0.3386784898448206,
+      "exposure": {
+        "level_beta": -0.028909192691970165,
+        "slope_beta": -0.022833395660157397,
+        "r2": 0.002992464870584799,
+        "days": 208
+      }
+    },
+    "pooled": {
+      "trades": 42,
+      "sessions": 750,
+      "active_sessions": 329,
+      "net_daily_bp": 0.01812724899291353,
+      "net_daily_t_floored": 0.3562451233280766,
+      "net_iid_se_bp": 0.050884202493965414,
+      "net_nw10_se_bp": 0.03872489006483783,
+      "net_nw21_se_bp": 0.033679912432556615,
+      "gross_daily_t_floored": 0.5942076813033489,
+      "sharpe_annual": 0.20649929184559512,
+      "usd_per_day": 54.381746978740594,
+      "net_total_bp": 13.595436744685149,
+      "net_bp_per_trade": 0.323700874873456,
+      "gross_bp_per_trade": 0.5412342082067891,
+      "round_trip_bp_per_trade": 0.21753333333333333,
+      "gross_over_round_trip": 2.4880518305552672,
+      "net_by_year_bp": {
+        "2018": 6.609038468448596,
+        "2019": 3.615239560026232,
+        "2020": 3.371158716210319
+      },
+      "net_ex_march_april_2020_bp": 4.078456968430728,
+      "shifted_gross_bp_per_trade": 1.010663660931282,
+      "shifted_trades": 42,
+      "session1_gross_bp_per_trade": 0.071515545422518,
+      "session1_share": 0.13213419317944164,
+      "stress_net_daily_bp": 0.005945382326246862,
+      "corr_eom1": 0.009268753399287342,
+      "best_day_share_of_net": 1.101306563327619,
+      "net_without_best_5_days_bp": -23.748750036209685,
+      "net_without_best_1pct_trades_bp": 0.6740079029868804,
+      "underpowered": true,
+      "gates": {
+        "net_and_t": false,
+        "regime": true,
+        "gross_cost": false,
+        "delay_and_session_one": true,
+        "stressed_cost": true
+      },
+      "passes_l0": false,
+      "book_track_flag": false,
+      "by_side": {
+        "long_fly": {
+          "trades": 28,
+          "gross_bp_per_trade": 0.49977523687203973,
+          "net_bp_per_trade": 0.27756523687203977,
+          "net_total_bp": 7.771826632417113
+        },
+        "short_fly": {
+          "trades": 14,
+          "gross_bp_per_trade": 0.6241521508762881,
+          "net_bp_per_trade": 0.4159721508762882,
+          "net_total_bp": 5.823610112268034
+        }
+      },
+      "corr_between_flies": 0.04596301879725718,
+      "exposure": {
+        "level_beta": -0.011397030686175428,
+        "slope_beta": 0.04844117856286436,
+        "r2": 0.00656274467752882,
+        "days": 303
+      }
+    }
+  },
+  "development_passes_l0": false,
+  "validation": "not read: development fails L0",
+  "recent": "not read: development fails L0",
+  "development_event_paths": {
+    "2s5s10s": {
+      "offset": [
+        -10,
+        -9,
+        -8,
+        -7,
+        -6,
+        -5,
+        -4,
+        -3,
+        -2,
+        -1,
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15
+      ],
+      "cash_bp": [
+        10.4212,
+        10.9164,
+        11.0573,
+        9.3568,
+        8.6308,
+        7.8667,
+        8.207,
+        7.9422,
+        7.4917,
+        9.0331,
+        0.0,
+        0.8189,
+        0.8078,
+        2.7648,
+        2.6014,
+        3.097,
+        5.9123,
+        3.7589,
+        3.2275,
+        4.3456,
+        4.1858,
+        5.3215,
+        4.4927,
+        5.5824,
+        4.4409,
+        3.9368
+      ],
+      "futures_bp": [
+        1.4153,
+        1.5411,
+        1.3755,
+        1.4829,
+        1.2445,
+        1.0115,
+        1.0224,
+        0.7587,
+        0.4193,
+        0.2917,
+        0.0,
+        -0.2437,
+        -0.5967,
+        -0.3929,
+        -0.119,
+        -0.1212,
+        0.2456,
+        0.3381,
+        0.3263,
+        0.8129,
+        0.8981,
+        1.3292,
+        0.8917,
+        0.73,
+        0.4972,
+        0.5587
+      ],
+      "n": [
+        20,
+        20,
+        20,
+        20,
+        20,
+        20,
+        20,
+        20,
+        20,
+        20,
+        20,
+        20,
+        20,
+        20,
+        20,
+        20,
+        20,
+        20,
+        20,
+        20,
+        20,
+        20,
+        20,
+        20,
+        20,
+        20
+      ]
+    },
+    "5s10s30s": {
+      "offset": [
+        -10,
+        -9,
+        -8,
+        -7,
+        -6,
+        -5,
+        -4,
+        -3,
+        -2,
+        -1,
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15
+      ],
+      "cash_bp": [
+        6.161,
+        5.2575,
+        5.258,
+        4.9783,
+        4.588,
+        4.1865,
+        4.1534,
+        3.4875,
+        2.8067,
+        2.2102,
+        0.0,
+        0.6175,
+        1.0872,
+        1.1381,
+        1.1238,
+        0.3644,
+        0.2394,
+        0.3299,
+        0.6683,
+        0.2652,
+        0.4669,
+        -0.2388,
+        0.4145,
+        0.2596,
+        0.1812,
+        -0.1502
+      ],
+      "futures_bp": [
+        3.5783,
+        3.3746,
+        3.1369,
+        2.9381,
+        2.2308,
+        2.4119,
+        2.552,
+        2.1274,
+        1.1009,
+        1.0506,
+        0.0,
+        0.3581,
+        0.1195,
+        0.1933,
+        0.1069,
+        -0.1725,
+        0.0322,
+        1.0019,
+        1.0761,
+        0.4251,
+        0.9837,
+        1.4603,
+        1.5442,
+        0.8394,
+        0.7798,
+        0.9783
+      ],
+      "n": [
+        22,
+        22,
+        22,
+        22,
+        22,
+        22,
+        22,
+        22,
+        22,
+        22,
+        22,
+        22,
+        22,
+        22,
+        22,
+        22,
+        22,
+        22,
+        22,
+        22,
+        22,
+        22,
+        22,
+        22,
+        22,
+        22
+      ]
+    }
+  },
+  "trades_by_entry_year": {
+    "2s5s10s 2018": {
+      "trades": 7,
+      "net_bp_per_trade": -1.1799049723010884,
+      "gross_bp_per_trade": -0.9834849723010884
+    },
+    "2s5s10s 2019": {
+      "trades": 8,
+      "net_bp_per_trade": 0.7854954489802479,
+      "gross_bp_per_trade": 0.981915448980248
+    },
+    "2s5s10s 2020": {
+      "trades": 5,
+      "net_bp_per_trade": 0.015346662857337457,
+      "gross_bp_per_trade": 0.21176666285733742
+    },
+    "5s10s30s 2018": {
+      "trades": 5,
+      "net_bp_per_trade": 2.9736746549112434,
+      "gross_bp_per_trade": 3.234074654911244
+    },
+    "5s10s30s 2019": {
+      "trades": 10,
+      "net_bp_per_trade": -0.08232879478592423,
+      "gross_bp_per_trade": 0.13467120521407572
+    },
+    "5s10s30s 2020": {
+      "trades": 7,
+      "net_bp_per_trade": 0.2069984739953034,
+      "gross_bp_per_trade": 0.4549984739953024
+    }
+  },
+  "figures": [
+    "fig1_cumulative_net.png",
+    "fig2_event_paths_development.png"
+  ]
+}
