@@ -63,4 +63,21 @@ Run ids `codex-r1-20261208`, `gemini-r1-20261208`; candidate ids as above.
 
 ## Results
 
-(filled as screens come in)
+Screened with batch 18b (same run, same screeners).
+
+| card | screener | trades | net bp/trade | floored daily t | gates failed | verdict |
+|---|---|---|---|---|---|---|
+| CRES-1 H1c | Codex | 933 | +0.24 | 0.50 | t; cost stress (-3.48 bp/day) | rejected at L0 |
+| CRES-1 H1c | Antigravity | 973 | +0.22 | 1.62 | t; cost stress (-2.79 bp/trade) | rejected at L0 |
+
+The cash hedge does what it should: daily SD falls 3.3x, basis correlation falls from 0.86 to 0.28 and
+the annualised Sharpe doubles (to 1.2 in Antigravity's screen). But what is left is small and comes
+from one episode: 2019 earns about nothing (+0.04 to +0.06 bp/trade, so batch 18's good 2019 was
+basis drift), and March-April 2020 is 75-77% of development net. The FedInvest survey half-spread of
+off-the-run bonds (mid minus bid, about 0.75-1.5 bp a side) is far above desk-v1, and charging it
+turns every version negative. Secondaries (S1c, S2c) and sensitivities (s >= 1.5, 2.5; SOMA charge)
+change nothing. Book admission would fail on concentration as well.
+
+**Conclusion for CRES-1:** daily fitted-curve residual reversion on FedInvest prices is real in the
+residuals but too small and too episodic to trade at daily frequency; it is closed at L0 (batches
+18, 18b, 18c; five independent screens).

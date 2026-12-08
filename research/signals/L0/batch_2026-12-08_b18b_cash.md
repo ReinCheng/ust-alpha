@@ -123,4 +123,16 @@ Run ids `codex-r1-20261208`, `gemini-r1-20261208`.
 
 ## Results
 
-(filled as screens come in)
+Screened 06:43-07:21 on 2026-12-08 by Codex (revised `src/ustalpha/cashrv/`) and Antigravity (own code,
+blind). D0 passes in both (EOD clock 15:00-16:00 in every bucket-year; stale quotes under 0.4%); C0
+passes in both (hedge slopes 0.88-1.10, causality and conservation tests, placebo daily gross t 1.08
+and 1.26). The batch-18 engine is in git at 901b289 (`L0/codex/b18/run_b18.py` runs against it).
+
+| card | screener | trades | net bp/trade | floored daily t | gates failed | verdict |
+|---|---|---|---|---|---|---|
+| CRES-1 H1b | Codex | 977 | +0.40 | 0.22 | t; session-one share 68%; cost stress (-1.41 bp/day) | rejected at L0 |
+| CRES-1 H1b | Antigravity | 978 | +0.36 | 1.06 | t; cost stress (-1.13 bp/trade) | rejected at L0 |
+
+The two screens differ in size (Codex used the single-future fallback on 286 trades and gets a much
+larger floored SE) but agree on the verdict. With the bracket hedge the trade is still a cash-futures
+basis position (basis correlation 0.86 in Antigravity's screen).

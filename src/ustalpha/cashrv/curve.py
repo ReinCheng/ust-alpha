@@ -1,6 +1,6 @@
-"""Causal FedInvest survey cross-sections, NSS fits and residual surprise."""
+"""Causal FedInvest eligibility, dirty-price NSS curve and residual surprise."""
 
-from collections.abc import Mapping, Sequence
+from collections.abc import Collection, Mapping, Sequence
 from dataclasses import dataclass
 from datetime import date
 from typing import Final, cast
@@ -8,8 +8,9 @@ from typing import Final, cast
 import numpy as np
 import pandas as pd
 from numpy.typing import ArrayLike, NDArray
+from scipy.optimize import least_squares
 
-from ustalpha.cashrv.windows import check_dates, ny_clock
+from ustalpha.cashrv.windows import check_dates, ny_clock, settle_days
 from ustalpha.data import cash
 
 DAYS_PER_YEAR: Final = 365.25
@@ -17,33 +18,32 @@ CASH_BUCKETS: Final = (2, 3, 5, 7, 10, 20, 30)
 HEDGE_ROOTS: Final = ("ZT", "ZF", "ZN", "TN", "ZB", "UB")
 HEDGE_CUTS: Final = (3.5, 6.5, 8.5, 12.0, 22.0)
 NOMINAL_TYPES: Final = ("MARKET BASED NOTE", "MARKET BASED BOND")
+ISSUE_TENORS: Final = (2, 3, 5, 7, 10, 20, 30)
 TAU_GRID: Final = tuple(
-    (a, b) for a in (0.5, 1.0, 2.0, 3.0, 5.0) for b in (5.0, 8.0, 12.0, 20.0) if b > a
+    (a, b) for a in (0.5, 1.0, 2.0, 3.0, 5.0) for b in (5.0, 8.0, 12.0, 20.0) if b >= 2 * a
 )
 type FloatArray = NDArray[np.float64]
 
 
 def cash_bucket(maturity_years: ArrayLike) -> NDArray[np.int64]:
-    """Map remaining years to desk cash buckets, with ties going to the shorter bucket."""
+    """Map remaining years to desk cash buckets, with midpoint ties going shorter."""
     buckets = np.asarray(CASH_BUCKETS, dtype=np.int64)
-    boundaries = (buckets[1:] + buckets[:-1]) / 2
-    return buckets[np.searchsorted(boundaries, maturity_years, side="left")]
+    return buckets[np.searchsorted((buckets[1:] + buckets[:-1]) / 2, maturity_years, side="left")]
 
 
-def remaining_years(
-    maturity: pd.Series | Sequence[date], day: pd.Series | Sequence[date]
-) -> FloatArray:
-    """Return remaining maturity in actual calendar days divided by 365.25."""
-    maturity_days, trade_days = (
-        pd.DatetimeIndex(x if isinstance(x, pd.Series) else list(x)).to_numpy(dtype="datetime64[D]")
-        for x in (maturity, day)
+def remaining_years(maturity: ArrayLike, day: ArrayLike) -> FloatArray:
+    """Return the difference between civil dates in actual days divided by 365.25."""
+    return np.asarray(
+        (
+            np.asarray(maturity, dtype="datetime64[D]") - np.asarray(day, dtype="datetime64[D]")
+        ).astype(float)
+        / DAYS_PER_YEAR,
+        dtype=np.float64,
     )
-    days = maturity_days - trade_days
-    return np.asarray(days.astype(float) / DAYS_PER_YEAR, dtype=np.float64)
 
 
 def survey_calendar(prices: pd.DataFrame, *, sample: str) -> tuple[date, ...]:
-    """Unique survey date labels in chronological order, checked against the sample."""
+    """Return unique chronological FedInvest survey dates within the sample."""
     labels = pd.DatetimeIndex(prices["date"]).unique().sort_values()
     if labels.empty or labels.hasnans:
         msg = "FedInvest survey must contain dated sessions"
@@ -53,124 +53,244 @@ def survey_calendar(prices: pd.DataFrame, *, sample: str) -> tuple[date, ...]:
     return days
 
 
-def survey_universe(prices: pd.DataFrame, auctions: pd.DataFrame, *, sample: str) -> pd.DataFrame:
-    """Build the eligible 13:00 New York survey panel without reading execution columns.
+def excluded_issues(auctions: pd.DataFrame, days: Sequence[date]) -> pd.MultiIndex:
+    """Return (date, CUSIP) keys for current, first off-the-run and when-issued bonds."""
+    new = (
+        auctions.loc[
+            auctions["security_type"].isin(("note", "bond"))
+            & ~auctions["reopening"]
+            & ~auctions["cash_management_bill"]
+        ]
+        .sort_values(["issue_date", "auction_date", "cusip"])
+        .drop_duplicates("cusip")
+    )
+    keys: list[tuple[date, str]] = []
+    for tenor in ISSUE_TENORS:
+        issues = new.loc[new["term_years"].round().eq(tenor)]
+        if tenor == 20:
+            issues = issues.loc[issues["auction_date"].ge(pd.Timestamp("2020-05-01"))]
+        auctioned = pd.DatetimeIndex(issues["auction_date"]).date
+        issued = pd.DatetimeIndex(issues["issue_date"]).date
+        announced = pd.DatetimeIndex(issues["announcement_date"]).date
+        cusips = issues["cusip"].to_numpy(dtype=str)
+        if not (pd.isna(auctioned) | pd.isna(issued) | pd.isna(announced)).any():
+            for day in days:
+                known = (announced <= day) & (auctioned <= day)
+                names = [
+                    *cusips[known & (issued <= day)][-2:],
+                    *cusips[known & (issued > day)],
+                ]
+                keys.extend((day, str(cusip)) for cusip in names)
+        else:
+            msg = f"Missing auction, issue or announcement date for original {tenor}y issues"
+            raise ValueError(msg)
+    return pd.MultiIndex.from_tuples(keys, names=["date", "cusip"])
 
-    Returns:
-        One row per date and CUSIP with survey clean price per 100, coupon and yield in
-        percent, remaining years, cash bucket and hedge root. The T+1 yield and on-the-run
-        exclusion follow the FedInvest weekday and Treasury auction conventions.
-    """
+
+def stale_flags(
+    eligible: pd.DataFrame, previous_quotes: pd.DataFrame, moves: pd.DataFrame
+) -> pd.DataFrame:
+    """Attach exact quote-equality and >=2 yield bp morning futures-move flags."""
+    before = previous_quotes[["date", "cusip", "buy_px"]].rename(columns={"buy_px": "prior_buy_px"})
+    out = eligible.merge(
+        before,
+        how="left",
+        left_on=["previous_day", "cusip"],
+        right_on=["date", "cusip"],
+        suffixes=("", "_previous"),
+        validate="many_to_one",
+    )
+    out = out.drop(columns="date_previous").merge(
+        moves, how="left", on=["date", "root"], validate="many_to_one"
+    )
+    observed = out["prior_buy_px"].gt(0) & out["future_move_bp"].notna()
+    same_px = out["buy_px"].eq(out["prior_buy_px"])
+    material = observed & out["future_move_bp"].ge(2)
+    return out.assign(observed=observed, material_move=material, stale=material & same_px)
+
+
+def cash_risk(
+    clean: pd.Series, coupon: pd.Series, maturity: pd.Series, settle: pd.Series
+) -> pd.DataFrame:
+    """Street yield in percent, dirty price per 100, USD DV01 per 100 and modified duration."""
+    yld = cash.yield_from_price(clean, coupon, maturity, settle)
+    stl, mat = (np.asarray(days, dtype="datetime64[D]") for days in (settle, maturity))
+    previous, following, left = cash.coupon_period(stl, mat)
+    accrued = coupon / 2 * ((stl - previous) / (following - previous))
+    dirty = clean + accrued
+    dv01 = (
+        cash.price_from_yield(yld - 0.01, coupon, maturity, settle)
+        - cash.price_from_yield(yld + 0.01, coupon, maturity, settle)
+    ) / 2
+    return pd.DataFrame(
+        {
+            "yield_pct": yld,
+            "dirty_px": dirty,
+            "dv01_usd_per_100": dv01,
+            "mod_duration": 10_000 * dv01 / dirty,
+            "coupons_left": left,
+        },
+        index=clean.index,
+    )
+
+
+def survey_universe(
+    prices: pd.DataFrame,
+    auctions: pd.DataFrame,
+    moves: pd.DataFrame,
+    holidays: Collection[date],
+    *,
+    sample: str,
+) -> pd.DataFrame:
+    """Return 13:00 eligible survey rows, flagging stale rows before final exclusion."""
     days = survey_calendar(prices, sample=sample)
     if prices.duplicated(["date", "cusip"]).any():
         msg = "FedInvest prices repeat a (date, CUSIP) key"
         raise ValueError(msg)
-    terms = sorted(auctions.loc[~auctions["reopening"], "term_years"].dropna().round().unique())
-    on_run_pairs = [
-        cash.on_the_run_panel(pd.DatetimeIndex(days), float(term), auction_table=auctions)
-        for term in terms
-    ]
-    if not on_run_pairs:
-        msg = "missing on-the-run auction history"
-        raise ValueError(msg)
-    on_run = pd.MultiIndex.from_frame(pd.concat(on_run_pairs, ignore_index=True))
-
+    exclude = excluded_issues(auctions, days)
     cols = ["date", "cusip", "security_type", "coupon_pct", "maturity", "buy_px"]
-    nominal = prices.loc[prices["type_raw"].isin(NOMINAL_TYPES), [*cols, "buy_sell_available_at"]]
+    nominal = prices.loc[
+        prices["type_raw"].isin(NOMINAL_TYPES) & prices["call_date"].isna(),
+        [*cols, "buy_sell_available_at"],
+    ]
     term = remaining_years(nominal["maturity"], nominal["date"])
     available = pd.DatetimeIndex(nominal["buy_sell_available_at"])
     if available.tz is None:
-        msg = "survey release times must be timezone-aware"
+        msg = "Survey release timestamps must be timezone-aware"
         raise ValueError(msg)
-    decision = ny_clock(pd.DatetimeIndex(nominal["date"]).date, 13)
-    in_range = (term >= 1.5) & (term <= 30)
-    quoted = np.isfinite(nominal["buy_px"]) & nominal["buy_px"].gt(0)
-    fixed = np.isfinite(nominal["coupon_pct"]) & nominal["coupon_pct"].ge(0)
-    off_run = ~pd.MultiIndex.from_frame(nominal[["date", "cusip"]]).isin(on_run)
-    valid = in_range & quoted & fixed & off_run & (available <= decision)
-    out: pd.DataFrame = nominal.loc[valid, cols]
+    dates = pd.DatetimeIndex(nominal["date"]).date
+    decision = ny_clock(dates, 13)
+    pairs = pd.MultiIndex.from_arrays([dates, nominal["cusip"]])
+    quoted = np.isfinite(nominal["buy_px"]) & nominal["buy_px"].gt(0) & (available <= decision)
+    valid = (
+        (term >= 1.5)
+        & (term <= 30)
+        & quoted
+        & np.isfinite(nominal["coupon_pct"])
+        & nominal["coupon_pct"].ge(0)
+        & ~pairs.isin(exclude)
+    )
     years = term[valid]
-    settle = cash.settlement_date(out["date"], out["security_type"])
-    yields_pct = cash.yield_from_price(out["buy_px"], out["coupon_pct"], out["maturity"], settle)
-    if out.empty or not np.isfinite(yields_pct).all():
-        msg = "missing or invalid nominal off-the-run survey yields"
-        raise ValueError(msg)
-    return out.assign(
-        date=pd.DatetimeIndex(out["date"]).date,
-        settle=pd.DatetimeIndex(settle).date,
+    calendar = pd.Index(days, name="date")
+    previous = calendar.to_series().shift(1)
+    out = nominal.loc[valid, cols].assign(
+        date=dates[valid],
+        settle=settle_days(dates[valid], holidays),
         decision_at=decision[valid],
         maturity_years=years,
         cash_bucket=cash_bucket(years),
         root=np.asarray(HEDGE_ROOTS)[np.searchsorted(HEDGE_CUTS, years, side="right")],
-        yield_pct=yields_pct,
-    ).sort_values(["date", "cusip"], ignore_index=True)
+        previous_day=previous.reindex(dates[valid]).to_numpy(),
+    )
+    flags = stale_flags(out, nominal.loc[quoted].assign(date=dates[quoted]), moves)
+    risk = cash_risk(flags["buy_px"], flags["coupon_pct"], flags["maturity"], flags["settle"])
+    if flags.empty or not np.isfinite(risk["mod_duration"]).all():
+        msg = "Missing or invalid nominal off-the-run survey yields"
+        raise ValueError(msg)
+    return flags.join(risk).sort_values(["date", "cusip"], ignore_index=True)
 
 
 def _loadings(years: FloatArray, tau1: float, tau2: float) -> FloatArray:
     a, b = years / tau1, years / tau2
     slope = -np.expm1(-a) / a
     return np.asarray(
-        np.column_stack(
-            [np.ones_like(a), slope, slope - np.exp(-a), -np.expm1(-b) / b - np.exp(-b)]
+        np.stack(
+            [np.ones_like(a), slope, slope - np.exp(-a), -np.expm1(-b) / b - np.exp(-b)], axis=-1
         ),
         dtype=np.float64,
     )
 
 
+def _cashflows(
+    maturity: pd.Series, settle: pd.Series, coupon: pd.Series
+) -> tuple[FloatArray, FloatArray]:
+    mat, stl = (np.asarray(values, dtype="datetime64[D]") for values in (maturity, settle))
+    _, _, left = cash.coupon_period(stl, mat)
+    months = mat.astype("datetime64[M]")
+    month = np.timedelta64(1, "M")
+    next_month = (months + month).astype("datetime64[D]")
+    end_of_month = mat == next_month - np.timedelta64(1, "D")
+    offsets = np.arange(left.max())
+    grid = months[:, None] - (6 * offsets)[None, :] * month
+    first = grid.astype("datetime64[D]")
+    last = (grid + month).astype("datetime64[D]") - np.timedelta64(1, "D")
+    coupon_day = np.minimum(first + (mat - months)[:, None], last)
+    dates = np.where(end_of_month[:, None], last, coupon_day)
+    times = np.asarray((dates - stl[:, None]).astype(float) / DAYS_PER_YEAR, dtype=np.float64)
+    flows = np.where(offsets < left[:, None], np.asarray(coupon)[:, None] / 2, 0.0)
+    flows[:, 0] += 100
+    return np.maximum(times, 0.001), flows
+
+
 @dataclass(frozen=True, slots=True, kw_only=True)
 class NSS:
-    """Svensson coefficients in yield percent and decay constants in years."""
+    """Continuously compounded NSS zero-yield coefficients in percent and taus in years."""
 
     tau1: float
     tau2: float
     beta_pct: FloatArray
 
-    def yield_pct(self, maturity_years: ArrayLike) -> FloatArray:
-        """Evaluate the same-day fit in percent at positive finite remaining maturities."""
-        years = np.asarray(maturity_years, dtype=np.float64)
-        if not (np.isfinite(years) & (years > 0)).all():
-            msg = "NSS needs finite positive maturities"
-            raise ValueError(msg)
-        return np.asarray(_loadings(years, self.tau1, self.tau2) @ self.beta_pct, dtype=np.float64)
+    def prices(self, times: FloatArray, flows: FloatArray) -> FloatArray:
+        """Return fitted dirty prices per 100 using provided dated cash flows."""
+        slopes = _loadings(times, self.tau1, self.tau2) * (times / 100)[..., None]
+        return np.asarray((flows * np.exp(-(slopes @ self.beta_pct))).sum(axis=1))
 
 
-def fit_nss(maturity_years: ArrayLike, yields_pct: ArrayLike) -> tuple[NSS, FloatArray]:
-    """Fit the registered tau grid by OLS and return observed minus fitted yield in bp."""
-    years, y = (np.asarray(values, dtype=np.float64) for values in (maturity_years, yields_pct))
-    if (
-        years.shape != y.shape
-        or y.ndim != 1
-        or len(y) < 4
-        or not (np.isfinite(years) & (years > 0) & np.isfinite(y)).all()
-    ):
-        msg = "NSS requires a finite cross-section of at least four positive maturities"
+def _price_fit(
+    cross: pd.DataFrame,
+    times: FloatArray,
+    flows: FloatArray,
+    weights: FloatArray,
+    taus: tuple[float, float],
+) -> tuple[float, NSS, FloatArray]:
+    tau1, tau2 = taus
+    design = _loadings(cross["maturity_years"].to_numpy(dtype=float), tau1, tau2) * weights[:, None]
+    initial, _, rank, _ = np.linalg.lstsq(
+        design, cross["yield_pct"].to_numpy(dtype=float) * weights, rcond=None
+    )
+    if rank < 4:
+        msg = "NSS price fit requires a full-rank survey cross-section"
         raise ValueError(msg)
-    best: tuple[NSS, FloatArray] | None = None
-    best_sse = np.inf
-    for tau1, tau2 in TAU_GRID:
-        design = _loadings(years, tau1, tau2)
-        beta, _, rank, _ = np.linalg.lstsq(design, y, rcond=None)
-        error_pct = y - design @ beta
-        sse = float(error_pct @ error_pct)
-        if rank == 4 and sse < best_sse:
-            best_sse = sse
-            best = NSS(tau1=tau1, tau2=tau2, beta_pct=beta), 100 * error_pct
-    if best is None:
-        msg = "NSS has no full-rank grid fit"
+    slopes = _loadings(times, tau1, tau2) * (times / 100)[..., None]
+    prices = cross["dirty_px"].to_numpy(dtype=float)
+
+    def errors(beta: FloatArray) -> FloatArray:
+        discounted = flows * np.exp(-(slopes @ beta))
+        return np.asarray((discounted.sum(axis=1) - prices) * weights)
+
+    def jacobian(beta: FloatArray) -> FloatArray:
+        discounted = flows * np.exp(-(slopes @ beta))
+        return np.asarray(-(discounted[..., None] * slopes).sum(axis=1) * weights[:, None])
+
+    estimate = least_squares(errors, initial, jac=jacobian, method="lm")
+    fit = NSS(tau1=tau1, tau2=tau2, beta_pct=np.asarray(estimate.x, dtype=np.float64))
+    weighted = errors(fit.beta_pct)
+    loss = float(weighted @ weighted) if estimate.success else np.inf
+    return loss, fit, weighted / weights / cross["dv01_usd_per_100"].to_numpy(dtype=float)
+
+
+def fit_nss(cross: pd.DataFrame) -> tuple[NSS, FloatArray]:
+    """Fit NSS to dirty cash prices with equal bucket weights and return cheapness in yield bp."""
+    inverse = 1 / cross["mod_duration"] ** 2
+    normalized = inverse / inverse.groupby(cross["root"]).transform("sum")
+    weights = np.sqrt(normalized.to_numpy(dtype=float))
+    times, flows = _cashflows(cross["maturity"], cross["settle"], cross["coupon_pct"])
+    loss, fit, error = min(
+        (_price_fit(cross, times, flows, weights, taus) for taus in TAU_GRID),
+        key=lambda result: result[0],
+    )
+    if not np.isfinite(loss):
+        msg = "No converged NSS dirty-price fit"
         raise ValueError(msg)
-    return best
+    return fit, error
 
 
 def residual_surprise(residuals: pd.DataFrame, sessions: Sequence[date]) -> pd.Series:
-    """Standardize each bp residual using only the previous 60 survey sessions.
-
-    The result is dimensionless and in input row order. Fewer than 40 observations or
-    a zero trailing sample standard deviation gives an undefined surprise.
-    """
+    """Return residual z-scores using 40+ eligible observations in the prior 60 survey dates."""
     keys = pd.MultiIndex.from_frame(residuals[["date", "cusip"]])
     calendar = pd.Index(sessions, name="date")
     if keys.has_duplicates or calendar.has_duplicates or not calendar.is_monotonic_increasing:
-        msg = "surprise requires unique residual keys and strictly ascending sessions"
+        msg = "Surprise requires unique residual keys and strictly ascending sessions"
         raise ValueError(msg)
     wide = residuals.pivot_table(
         index="date", columns="cusip", values="residual_bp", aggfunc="first", dropna=False
@@ -179,32 +299,28 @@ def residual_surprise(residuals: pd.DataFrame, sessions: Sequence[date]) -> pd.S
     sigma = history.std(ddof=1)
     surprise = (wide - history.mean()) / sigma.where(sigma.gt(0))
     long = surprise.reset_index().melt(id_vars="date", var_name="cusip", value_name="s")
-    return pd.Series(
-        long.set_index(["date", "cusip"])["s"].reindex(keys).to_numpy(),
-        index=residuals.index,
-        name="s",
-    )
+    values = long.set_index(["date", "cusip"])["s"].reindex(keys).to_numpy()
+    return pd.Series(values, index=residuals.index, name="s")
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)
 class SurveyFits:
-    """CUSIP survey rows with yield bp residuals and a decision-time fit by date."""
+    """Eligible residuals in yield bp and timestamped survey fits by civil date."""
 
     panel: pd.DataFrame
     fits: Mapping[date, NSS]
 
 
 def fit_surveys(survey: pd.DataFrame, sessions: Sequence[date], *, sample: str) -> SurveyFits:
-    """Fit NSS and compute surprise using survey data released by each decision."""
+    """Fit each 13:00 survey independently, then attach causal same-CUSIP surprise."""
     check_dates(sessions, sample)
     check_dates(pd.DatetimeIndex(survey["date"]).date, sample)
+    universe = survey.loc[~survey["stale"]].reset_index(drop=True)
     fits: dict[date, NSS] = {}
-    residual = np.full(len(survey), np.nan)
-    for key, positions in survey.groupby("date").indices.items():
-        day = cast("date", key)
-        cross = survey.iloc[positions]
-        fit, error_bp = fit_nss(cross["maturity_years"], cross["yield_pct"])
-        fits[day] = fit
+    residual = np.full(len(universe), np.nan)
+    for key, positions in universe.groupby("date").indices.items():
+        fit, error_bp = fit_nss(universe.iloc[positions])
+        fits[cast("date", key)] = fit
         residual[positions] = error_bp
-    panel = survey.assign(residual_bp=residual)
+    panel = universe.assign(residual_bp=residual)
     return SurveyFits(panel=panel.assign(s=residual_surprise(panel, sessions)), fits=fits)

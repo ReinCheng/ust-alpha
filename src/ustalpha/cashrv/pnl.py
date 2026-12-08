@@ -1,477 +1,547 @@
-"""Settlement, financing, hedge marks and fixed-DV01 cash RV accounting."""
+"""Cash RV sizing, order costs, fills and daily settlement P&L."""
 
-import csv
-from collections.abc import Mapping, Sequence
-from dataclasses import dataclass
-from datetime import date, timedelta
-from itertools import pairwise
-from pathlib import Path
-from typing import Final
+from collections.abc import Collection, Mapping, Sequence
+from dataclasses import dataclass, field
+from datetime import date
+from typing import Final, cast
 
 import numpy as np
 import pandas as pd
-from numpy.typing import ArrayLike, NDArray
 
 from ustalpha.cashrv.curve import (
-    CASH_BUCKETS,
     HEDGE_ROOTS,
     NOMINAL_TYPES,
     FloatArray,
     cash_bucket,
+    cash_risk,
     remaining_years,
     survey_calendar,
 )
-from ustalpha.cashrv.windows import check_dates, ny_clock, resolve_range
-from ustalpha.config import DATA_DIR
-from ustalpha.data import cash, store
-from ustalpha.data._duckdb import connect_utc
-from ustalpha.data.frames import utc_frame
-from ustalpha.data.funding import RATES_DIR
-from ustalpha.data.gsw import GSW_PATH, PUBLICATION_LAG_WEEKDAYS
+from ustalpha.cashrv.financing import Financing, financing_fractions
+from ustalpha.cashrv.marks import CTD_YEARS
+from ustalpha.cashrv.windows import check_dates, ny_clock, settle_days
+from ustalpha.data import cash
 from ustalpha.eval import desk_cost
-from ustalpha.risk.dv01 import futures_dv01_bp_series, futures_yield_change_bp
-from ustalpha.screen.marks import held_contract_returns
+from ustalpha.risk.dv01 import quote_relative_duration
 
-SOFR_START: Final = date(2018, 4, 3)
 DV01_USD: Final = desk_cost.DECISION_K * 1_000
-_RATE_TYPES: Final = ("EFFR", "SOFR")
-_EXACT_FRONT: Final = """
-SELECT session_date, instrument_id, symbol, ts, close AS mark_px
-FROM read_parquet($paths, hive_partitioning = false)
-WHERE session_date BETWEEN $lo AND $hi
-  AND CAST(timezone('America/New_York', ts) AS TIME) = TIME '15:29:00'
-ORDER BY session_date
-"""
-_EXACT_OTHER: Final = """
-SELECT session_date, instrument_id, symbol, ts_event AS ts, close AS mark_px
-FROM read_parquet($paths, hive_partitioning = false)
-WHERE session_date BETWEEN $lo AND $hi AND session_date IN (SELECT day FROM wanted_rolls)
-  AND CAST(timezone('America/New_York', ts_event) AS TIME) = TIME '15:29:00'
-"""
+SPRING_2020: Final = (date(2020, 3, 1), date(2020, 4, 30))
+PNL_COLUMNS: Final = (
+    "cash_bp",
+    "hedge_bp",
+    "gross_bp",
+    "order_bp",
+    "roll_bp",
+    "cost_bp",
+    "net_bp",
+    "stress_net_bp",
+    "soma_bp",
+    "net_usd",
+)
 
 
-def settle_days(days: Sequence[date]) -> pd.Series:
-    """T+1 weekday settlement labels for nominal coupon securities."""
-    labels = pd.Series(pd.DatetimeIndex(list(days)))
-    return cash.settlement_date(labels, pd.Series("note", index=labels.index, dtype="str"))
+@dataclass(frozen=True, slots=True, kw_only=True)
+class Leg:
+    """A hedge identifier and its positive fraction of the main USD DV01."""
+
+    name: str
+    share: float
 
 
-def accrued_and_remaining(
-    coupon_pct: ArrayLike, maturity: ArrayLike, settle: ArrayLike
-) -> tuple[FloatArray, NDArray[np.int64]]:
-    """Return accrued USD per 100 par and scheduled semiannual coupons remaining at settlement."""
-    coupons = np.asarray(coupon_pct, dtype=np.float64)
-    maturity_days = np.asarray(maturity, dtype="datetime64[D]")
-    settlement_days = np.asarray(settle, dtype="datetime64[D]")
-    if not (np.isfinite(coupons) & (coupons >= 0) & (settlement_days < maturity_days)).all():
-        msg = "coupon accounting requires finite coupons and settlement before maturity"
-        raise ValueError(msg)
-    prior, following, left = cash.coupon_period(settlement_days, maturity_days)
-    accrued_px = coupons / 2 * ((settlement_days - prior) / (following - prior))
-    return np.asarray(accrued_px, dtype=np.float64), left
-
-
-def bond_dv01(
-    yield_pct: FloatArray, coupon_pct: pd.Series, maturity: pd.Series, settle: pd.Series
-) -> FloatArray:
-    """Return USD per yield bp per 100 par using a symmetric 1 bp street-price shock."""
-    lower = cash.price_from_yield(yield_pct - 0.01, coupon_pct, maturity, settle)
-    upper = cash.price_from_yield(yield_pct + 0.01, coupon_pct, maturity, settle)
-    return (lower - upper) / 2
-
-
-def read_rates(*, sample: str) -> pd.DataFrame:
-    """Read effective-night SOFR and EFFR percent, including a prior as-of anchor."""
-    start, end = resolve_range(sample)
-    anchor = start - timedelta(days=7)
-    parts = [
-        pd.read_parquet(
-            RATES_DIR / f"year={year}" / "part.parquet",
-            columns=["date", "rate_type", "rate_pct", "available_at"],
-            filters=[
-                ("date", ">=", pd.Timestamp(anchor, tz="UTC")),
-                ("date", "<=", pd.Timestamp(end, tz="UTC")),
-                ("rate_type", "in", list(_RATE_TYPES)),
-            ],
-        )
-        for year in range(anchor.year, end.year + 1)
-    ]
-    rates = pd.concat(parts, ignore_index=True)
-    if rates.empty or rates.duplicated(["date", "rate_type"]).any():
-        msg = "funding rates must have unique, nonempty effective dates by series"
-        raise ValueError(msg)
-    return rates
-
-
-def known_funding_pct(rates: pd.DataFrame, decisions: pd.DatetimeIndex) -> FloatArray:
-    """Latest SOFR or pre-launch EFFR released by each 13:00 decision, in percent."""
-    if decisions.tz is None or pd.DatetimeIndex(rates["available_at"]).tz is None:
-        msg = "funding release and decision times must be timezone-aware"
-        raise ValueError(msg)
-    switch = ny_clock([SOFR_START], 0)[0]
-    known = np.full(len(decisions), np.nan)
-    for rate_type, mask in (("EFFR", decisions < switch), ("SOFR", decisions >= switch)):
-        known[mask] = (
-            rates.loc[rates["rate_type"].eq(rate_type)]
-            .sort_values("available_at")
-            .set_index("available_at")["rate_pct"]
-            .reindex(decisions[mask], method="ffill")
-            .to_numpy(dtype=float)
-        )
-    return known
-
-
-def financing_fractions(rates: pd.DataFrame, settlements: Sequence[date]) -> FloatArray:
-    """Simple ACT/360 financing fractions between consecutive settlement labels.
-
-    Each night is charged on its start date using the applicable effective rate, with
-    that print covering up to four calendar nights. Missing rates propagate as NaN.
-    The first fraction is zero and settlements must be strictly ascending.
-    """
-    labels = pd.DatetimeIndex(list(settlements), tz="UTC")
-    if labels.empty or not labels.is_monotonic_increasing or labels.has_duplicates:
-        msg = "settlements must be nonempty and strictly ascending"
-        raise ValueError(msg)
-    switch = pd.Timestamp(SOFR_START, tz="UTC")
-    before = rates["date"].lt(switch)
-    keep = (rates["rate_type"].eq("EFFR") & before) | (rates["rate_type"].eq("SOFR") & ~before)
-    applicable = rates.loc[keep].set_index("date")["rate_pct"].sort_index()
-    nights = pd.date_range(labels[0], labels[-1], inclusive="left", freq="D")
-    fractions = applicable.reindex(nights, method="ffill", tolerance=pd.Timedelta(days=3)) / 36_000
-    offsets = np.asarray((labels - labels[0]).days, dtype=int)
-    values = fractions.to_numpy(dtype=float)
-    return np.asarray(
-        [0.0, *(values[a:b].sum() for a, b in pairwise(offsets))],
-        dtype=np.float64,
-    )
-
-
-def _published_par_curve(start: date, end: date) -> pd.DataFrame:
-    # GSW is an ascending, unpartitioned CSV. Stop at the upper bound while streaming.
-    columns = [f"SVENPY{i:02d}" for i in range(1, 31)]
-    anchor = start - timedelta(days=45)
-    with GSW_PATH.open(encoding="utf-8-sig", newline="") as source:
-        rows = csv.reader(source)
-        header = next((row for row in rows if row and row[0].strip().upper() == "DATE"), [])
-        labels = [item.strip().upper() for item in header]
-        positions = [labels.index(column) for column in columns]
-        values = []
-        for row in rows:
-            day = date.fromisoformat(row[0])
-            if day > end:
-                break
-            if day >= anchor:
-                values.append((day, *(row[i].strip() for i in positions)))
-    if not values:
-        msg = "no GSW reference curve in the cash sample and its initial reference state"
-        raise ValueError(msg)
-    frame = pd.DataFrame(values, columns=["date", *columns])
-    published = pd.to_datetime(frame["date"], utc=True) + pd.offsets.BDay(PUBLICATION_LAG_WEEKDAYS)
-    par = frame.loc[:, columns].apply(pd.to_numeric, errors="coerce")
-    out: pd.DataFrame = par.assign(date=published).loc[published.le(pd.Timestamp(end, tz="UTC"))]
-    return out
-
-
-def exact_close(bars: pd.DataFrame, *, sample: str) -> pd.DataFrame:
-    """Select bar-start 15:29 New York closes, available at 15:30:00 New York."""
-    days = pd.DatetimeIndex(bars["session_date"]).date
-    check_dates(days, sample)
-    stamps = pd.DatetimeIndex(bars["ts"])
-    if stamps.tz is None:
-        msg = "minute bar starts must be timezone-aware"
-        raise ValueError(msg)
-    end = stamps + pd.Timedelta(minutes=1)
-    exact = end == ny_clock(days, 15, 30)
-    return bars.loc[exact].assign(session_date=days[exact], mark_at=end[exact])
-
-
-def _year_parts(root: Path, start: date, end: date) -> list[str]:
-    parts = [
-        str(path)
-        for year in range(start.year, end.year + 1)
-        for path in sorted((root / f"year={year}").glob("*.parquet"))
-    ]
-    if not parts:
-        msg = "no local Treasury futures parquet partitions for the requested sample"
-        raise FileNotFoundError(msg)
-    return parts
-
-
-def read_futures_marks(
-    roots: Sequence[str],
-    *,
-    sample: str,
-    start: date | str | None = None,
-    end: date | str | None = None,
-) -> dict[str, pd.DataFrame]:
-    """Read 15:30 futures points and causal entry DV01 proxies for each root.
-
-    Rolls and same-contract previous marks come from the screen harness. GSW reference
-    dates are the publication-day labels so the entry mark uses an already published curve.
-    """
-    lo, hi = resolve_range(sample, start, end)
-    if not roots or set(roots).difference(HEDGE_ROOTS):
-        msg = "cash hedges must be specified Treasury futures roots"
-        raise ValueError(msg)
-    version = store.latest_version("rates_1m", DATA_DIR)
-    if version is None:
-        msg = "the front Treasury futures panel is missing"
-        raise FileNotFoundError(msg)
-    curve = _published_par_curve(lo, hi)
-    with connect_utc() as con:
-        result = {}
-        for root in roots:
-            panel = DATA_DIR / "panels" / "rates_1m" / version / f"root={root}"
-            front = con.execute(
-                _EXACT_FRONT, {"paths": _year_parts(panel, lo, hi), "lo": lo, "hi": hi}
-            ).df()
-            front = exact_close(utc_frame(front), sample=sample)
-            if front.empty or front["session_date"].duplicated().any():
-                msg = f"{root} requires unique and nonempty 15:30 front marks"
-                raise ValueError(msg)
-            switch = front["instrument_id"].shift(-1).ne(front["instrument_id"])
-            roll_days = front.loc[switch & front["instrument_id"].shift(-1).notna(), "session_date"]
-            other_px = pd.Series(dtype=float, index=pd.MultiIndex.from_arrays([[], []]))
-            if not roll_days.empty:
-                norm = DATA_DIR / "norm" / "v1" / "ohlcv-1m" / f"root={root}"
-                con.register("wanted_rolls", pd.DataFrame({"day": pd.to_datetime(roll_days)}))
-                other = con.execute(
-                    _EXACT_OTHER, {"paths": _year_parts(norm, lo, hi), "lo": lo, "hi": hi}
-                ).df()
-                con.unregister("wanted_rolls")
-                exact = exact_close(utc_frame(other), sample=sample)
-                nexts = front.assign(
-                    instrument_id=front["instrument_id"].shift(-1),
-                    symbol=front["symbol"].shift(-1),
-                )
-                keys = ["session_date", "instrument_id", "symbol"]
-                other_px = exact.merge(
-                    nexts.loc[roll_days.index, keys], on=keys, validate="one_to_one"
-                ).set_index(keys[:2])["mark_px"]
-            marks = held_contract_returns(front, other_px)
-            sessions = pd.DatetimeIndex(marks["session_date"], tz="UTC")
-            # The DV01 API uses strict prior dates. As-of a 15:30 mark, a curve released
-            # at 00:00 UTC on the same date is already available.
-            dv01 = futures_dv01_bp_series(root, sessions + pd.Timedelta(days=1), curve=curve)
-            result[root] = marks.assign(dv01_bp=dv01.to_numpy()).set_index("session_date")
-    return result
+class SizeOutsideFitError(ValueError):
+    """A desk order size is outside the fitted range."""
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)
 class OrderCosts:
-    """Only the desk-v1 fixed-size per-order costs in yield bp."""
+    """Calculate size-dependent costs without disclosing the model."""
 
-    cash_bp: Mapping[int, float]
-    futures_bp: Mapping[str, float]
+    models: Mapping[str, desk_cost.DeskCost] = field(repr=False)
 
-    def round_trip_bp(self, bucket: int, root: str | None) -> float:
-        """Base two cash orders and, if hedged, two futures orders at USD 3,000 DV01."""
-        return 2 * (self.cash_bp[bucket] + (self.futures_bp[root] if root else 0.0))
-
-
-def read_order_costs(*, sample: str) -> OrderCosts:
-    """Load desk-v1 at the decision size without returning private model parameters."""
-    resolve_range(sample)
-    models = desk_cost.load()
-    return OrderCosts(
-        cash_bp={
-            bucket: models[f"UST{bucket}YR"].order_cost_bp(desk_cost.DECISION_K)
-            for bucket in CASH_BUCKETS
-        },
-        futures_bp={root: models[root].order_cost_bp(desk_cost.DECISION_K) for root in HEDGE_ROOTS},
-    )
+    def per_order_bp(self, name: str, share: float = 1.0) -> float:
+        """Return the leg's per-order desk cost in its own yield bp."""
+        model = self.models[name]
+        size = share * desk_cost.DECISION_K
+        if not model.dv01_min_k <= size <= model.dv01_max_k:
+            msg = f"{name} hedge order outside the desk-v1 fitted size range"
+            raise SizeOutsideFitError(msg)
+        return model.order_cost_bp(size)
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)
 class Market:
-    """Sample-local cash marks, futures marks, funding increments, and costs."""
+    """Historical execution marks and financing on the bounded survey calendar."""
 
     sample: str
     sessions: tuple[date, ...]
+    full_sessions: tuple[date, ...]
+    settlement: pd.Series
     cash_marks: Mapping[str, pd.DataFrame]
     futures_marks: Mapping[str, pd.DataFrame]
-    funding: pd.Series
+    financing: Financing
     costs: OrderCosts
+
+
+def _cash_marks(prices: pd.DataFrame, settles: pd.Series) -> dict[str, pd.DataFrame]:
+    nominal = prices.loc[
+        prices["type_raw"].isin(NOMINAL_TYPES) & np.isfinite(prices["coupon_pct"])
+    ].assign(date=lambda f: pd.DatetimeIndex(f["date"]).date)
+    settle = pd.Series(settles.reindex(nominal["date"]).to_numpy(), index=nominal.index)
+    tradeable = settle.lt(nominal["maturity"]).to_numpy()
+    data, settle = nominal.loc[tradeable], settle.loc[tradeable]
+    maturity, coupon, px = data["maturity"], data["coupon_pct"], data["eod_px"]
+    eod = cash_risk(px, coupon, maturity, settle)
+    buy = cash.yield_from_price(data["buy_px"], coupon, maturity, settle)
+    sell = cash.yield_from_price(data["sell_px"], coupon, maturity, settle)
+    use = pd.DatetimeIndex(data["buy_sell_available_at"]) <= ny_clock(
+        pd.DatetimeIndex(data["date"]).date, 15, 30
+    )
+    half_spread_bp = np.where(use, np.maximum(0.0, 100 * (sell - buy)), np.nan)
+    gap_bp = 100 * (eod["yield_pct"].to_numpy(dtype=float) - buy)
+    good = eod["dirty_px"].notna() & use & (np.abs(gap_bp) <= 10 + 1e-9)
+    term = remaining_years(maturity, data["date"])
+    marked = (
+        data[["date", "cusip", "maturity", "coupon_pct", "eod_px"]]
+        .join(eod)
+        .assign(
+            maturity_years=term,
+            cash_bucket=cash_bucket(term),
+            checked=good,
+            gap_bp=gap_bp,
+            half_spread_bp=half_spread_bp,
+        )
+    )
+    if marked.duplicated(["date", "cusip"]).any():
+        msg = "Cash marks must have unique date and CUSIP keys"
+        raise ValueError(msg)
+    return {
+        str(cusip): block.drop(columns="cusip").set_index("date").sort_index()
+        for cusip, block in marked.groupby("cusip", sort=False)
+    }
 
 
 def prepare_market(
     prices: pd.DataFrame,
-    rates: pd.DataFrame,
     futures: Mapping[str, pd.DataFrame],
+    rates: pd.DataFrame,
     costs: OrderCosts,
+    holidays: Collection[date],
     *,
+    early: Collection[date],
     sample: str,
 ) -> Market:
-    """Prepare execution-only dirty USD per 100, fixed cash flows and entry DV01."""
+    """Prepare clean and dirty cash marks per 100, yield risk, and T+1 funding intervals."""
     sessions = survey_calendar(prices, sample=sample)
-    for marks in futures.values():
-        check_dates(pd.DatetimeIndex(marks.index).date, sample)
-    if prices.duplicated(["date", "cusip"]).any():
-        msg = "execution prices must have unique date and CUSIP keys"
-        raise ValueError(msg)
-    col = ["date", "cusip", "maturity", "coupon_pct", "eod_px"]
-    nominal = prices.loc[
-        prices["type_raw"].isin(NOMINAL_TYPES)
-        & prices["eod_px"].gt(0)
-        & np.isfinite(prices["eod_px"])
-        & np.isfinite(prices["coupon_pct"]),
-        col,
-    ]
-    settle = settle_days(list(pd.DatetimeIndex(nominal["date"]).date)).set_axis(nominal.index)
-    pending = nominal["maturity"].gt(settle)
-    nominal, settle = nominal.loc[pending], settle.loc[pending]
-    maturity, coupon, px = nominal["maturity"], nominal["coupon_pct"], nominal["eod_px"]
-    accrued_px, coupons_left = accrued_and_remaining(coupon, maturity, settle)
-    yields_pct = cash.yield_from_price(px, coupon, maturity, settle)
-    marks = nominal.drop(columns="eod_px").assign(
-        date=pd.DatetimeIndex(nominal["date"]).date,
-        dirty_px=px + accrued_px,
-        coupons_left=coupons_left,
-        dv01_usd_per_100=bond_dv01(yields_pct, coupon, maturity, settle),
-    )
-    funding = financing_fractions(rates, list(pd.DatetimeIndex(settle_days(sessions)).date))
+    for source in futures.values():
+        check_dates(pd.DatetimeIndex(source.index).date, sample)
+    settles = settle_days(sessions, holidays)
+    settlement = pd.Series(settles, index=pd.Index(sessions))
     return Market(
         sample=sample,
         sessions=sessions,
-        cash_marks={
-            str(cusip): rows.drop(columns="cusip").set_index("date").sort_index()
-            for cusip, rows in marks.groupby("cusip", sort=False)
-        },
-        futures_marks=dict(futures),
-        funding=pd.Series(funding, index=pd.Index(sessions)),
+        full_sessions=tuple(day for day in sessions if day not in early),
+        settlement=settlement,
+        cash_marks=_cash_marks(prices, settlement),
+        futures_marks=futures,
+        financing=financing_fractions(rates, sessions, list(settles.date)),
         costs=costs,
     )
 
 
+def bracket_weights(target: float, low: float, high: float) -> tuple[float, float] | None:
+    """Find positive DV01 shares that match total DV01 and DV01-weighted modified duration."""
+    if not low < target < high:
+        return None
+    upper = (target - low) / (high - low)
+    return 1 - upper, upper
+
+
 @dataclass(frozen=True, slots=True, kw_only=True)
-class Order:
-    """One cash position with optional opposing hedge, at sample-local survey marks."""
+class FairHedge:
+    """Cash hedge candidates frozen on the 13:00 survey."""
+
+    nearest: str
+    shorter: str = ""
+    longer: str = ""
+
+
+@dataclass(frozen=True, slots=True, kw_only=True)
+class Entry:
+    """A decision-time instruction with an unpriced main bond and scheduled exit."""
 
     cusip: str
-    entry: date
-    exit: date
-    root: str | None
+    entry_day: date
+    due: date
+    root: str
+    style: str
     side: int = 1
+    fair: FairHedge | None = None
+
+
+@dataclass(frozen=True, slots=True, kw_only=True)
+class Trade:
+    """A priced main position and fixed hedge weights through its actual exit."""
+
+    entry: Entry
+    exit: date
+    cash_legs: tuple[Leg, ...] = ()
+    futures: tuple[Leg, ...] = ()
+    fallback: str = ""
+    forced: bool = False
 
 
 class UnpricedTradeError(ValueError):
-    """The selected trade lacks an exact endpoint, financing, or entry DV01."""
+    """An order has no valid mark at entry, or no in-window exit."""
+
+
+class UnresolvedExitError(UnpricedTradeError):
+    """A filled position has no registered exit inside the authorized sample."""
+
+
+def _futures_on(market: Market, root: str, day: date) -> pd.Series:
+    marks = market.futures_marks[root]
+    if day not in marks.index:
+        msg = f"Missing futures entry mark for {root}"
+        raise UnpricedTradeError(msg)
+    return cast("pd.Series", marks.loc[day])
+
+
+def _future_duration(mark: pd.Series) -> float:
+    px = mark["next_px"] if mark["roll_out"] else mark["mark_px"]
+    return float(quote_relative_duration(px, mark["dv01_bp"]))
+
+
+def _futures_hedge(
+    market: Market,
+    entry: Entry,
+    mark: pd.Series,
+) -> tuple[tuple[Leg, ...], str]:
+    root = entry.root
+    single = (Leg(name=root, share=1.0),)
+    current = _futures_on(market, root, entry.entry_day)
+    if entry.style == "future_single":
+        return single, ""
+    step = 1 if mark["maturity_years"] >= CTD_YEARS[root] else -1
+    index = HEDGE_ROOTS.index(root) + step
+    if not 0 <= index < len(HEDGE_ROOTS):
+        return single, "futures curve end"
+    near = HEDGE_ROOTS[index]
+    try:
+        neighbor = _futures_on(market, near, entry.entry_day)
+    except UnpricedTradeError:
+        return single, "missing neighbour futures mark"
+    endpoints = [(root, _future_duration(current)), (near, _future_duration(neighbor))]
+    return _try_bracket(
+        float(mark["mod_duration"]),
+        endpoints,
+        [name for name, _ in endpoints],
+        market.costs,
+        single,
+    )
+
+
+def _try_bracket(
+    target: float,
+    endpoints: Sequence[tuple[str, float]],
+    cost_names: Sequence[str],
+    costs: OrderCosts,
+    single: tuple[Leg, ...],
+) -> tuple[tuple[Leg, ...], str]:
+    order = sorted(zip(endpoints, cost_names, strict=True), key=lambda pair: pair[0][1])
+    weights = bracket_weights(target, order[0][0][1], order[1][0][1])
+    if weights is None:
+        return single, "duration outside bracket"
+    try:
+        for (_, name), share in zip(order, weights, strict=True):
+            costs.per_order_bp(name, share)
+    except SizeOutsideFitError:
+        return single, "hedge order outside fitted range"
+    legs = tuple(
+        Leg(name=endpoint[0], share=share)
+        for (endpoint, _), share in zip(order, weights, strict=True)
+    )
+    return legs, ""
+
+
+def _cash_on(market: Market, cusip: str, day: date) -> pd.Series:
+    marks = market.cash_marks.get(cusip)
+    if marks is None or day not in marks.index:
+        msg = "Missing cash entry mark"
+        raise UnpricedTradeError(msg)
+    row = marks.loc[day]
+    if not row["checked"]:
+        msg = "Cash entry spike, missing EOD or BUY comparator"
+        raise UnpricedTradeError(msg)
+    return cast("pd.Series", row)
+
+
+def _cash_hedge(
+    market: Market,
+    entry: Entry,
+    mark: pd.Series,
+) -> tuple[tuple[Leg, ...], str]:
+    fair = entry.fair
+    if fair is None:
+        msg = "Missing eligible fair cash hedge"
+        raise UnpricedTradeError(msg)
+    single = (Leg(name=fair.nearest, share=1.0),)
+    if entry.style == "cash_single":
+        return single, ""
+    if not fair.shorter or not fair.longer:
+        return single, "no fair bracket within three years"
+    names = (fair.shorter, fair.longer)
+    rows = tuple(_cash_on(market, name, entry.entry_day) for name in names)
+    return _try_bracket(
+        float(mark["mod_duration"]),
+        [(name, float(row["mod_duration"])) for name, row in zip(names, rows, strict=True)],
+        [f"UST{row['cash_bucket']}YR" for row in rows],
+        market.costs,
+        single,
+    )
+
+
+def _exit_marks(
+    market: Market,
+    start: date,
+    names: Sequence[str],
+    future_roots: Sequence[str],
+) -> tuple[date, bool]:
+    index = pd.Index(market.full_sessions)
+    for root in future_roots:
+        index = index.intersection(market.futures_marks[root].index, sort=False)
+    first = int(index.searchsorted(start))
+    days = index[first:]
+    if days.empty:
+        msg = "No full session for cash exit inside the window"
+        raise UnresolvedExitError(msg)
+    complete = np.ones(len(days), dtype=bool)
+    sound = np.ones(len(days), dtype=bool)
+    for name in names:
+        marks = market.cash_marks[name]
+        clean = marks["eod_px"].reindex(days)
+        complete &= (clean.gt(0) & np.isfinite(clean)).to_numpy(dtype=bool)
+        sound &= marks["checked"].reindex(days, fill_value=False).to_numpy(dtype=bool)
+    found = np.flatnonzero(complete)
+    if len(found):
+        i = int(found[0])
+        for j in range(i, min(i + 4, len(days))):
+            if sound[j]:
+                return days[j], False
+        forced = found[found >= i + 3]
+        if len(forced):
+            return days[forced[0]], True
+    msg = "No registered cash exit inside the window"
+    raise UnresolvedExitError(msg)
+
+
+def prepare_trade(market: Market, entry: Entry, *, shifted_from: Trade | None = None) -> Trade:
+    """Price an already selected order and resolve its in-window joint cash exit."""
+    check_dates((entry.entry_day, entry.due), market.sample)
+    if (
+        entry.entry_day >= entry.due
+        or entry.entry_day not in market.full_sessions
+        or entry.side not in (-1, 1)
+    ):
+        msg = "Entry must be a full session before its due date with a signed cash side"
+        raise UnpricedTradeError(msg)
+    main = _cash_on(market, entry.cusip, entry.entry_day)
+    futures: tuple[Leg, ...] = ()
+    cash_legs: tuple[Leg, ...] = ()
+    fallback = ""
+    if shifted_from is not None:
+        futures, cash_legs = shifted_from.futures, shifted_from.cash_legs
+    elif entry.style in ("future_bracket", "future_single"):
+        futures, fallback = _futures_hedge(market, entry, main)
+    elif entry.style in ("cash_bracket", "cash_single"):
+        cash_legs, fallback = _cash_hedge(market, entry, main)
+    elif entry.style != "unhedged":
+        msg = f"Unknown cash RV hedge style {entry.style}"
+        raise ValueError(msg)
+    for leg in cash_legs:
+        _cash_on(market, leg.name, entry.entry_day)
+    for leg in futures:
+        _futures_on(market, leg.name, entry.entry_day)
+    exit_day, forced = _exit_marks(
+        market,
+        entry.due,
+        [entry.cusip, *(leg.name for leg in cash_legs)],
+        [leg.name for leg in futures],
+    )
+    return Trade(
+        entry=entry,
+        exit=exit_day,
+        cash_legs=cash_legs,
+        futures=futures,
+        fallback=fallback,
+        forced=forced,
+    )
+
+
+def trade_sessions(market: Market, trade: Trade) -> pd.Index:
+    """Return survey sessions from entry to the actual exit, inclusive."""
+    return market.settlement.loc[trade.entry.entry_day : trade.exit].index
+
+
+def _futures_during(marks: pd.DataFrame, days: pd.Index) -> pd.DataFrame:
+    during = marks.loc[days[0] : days[-1]]
+    if during.empty or during.index[0] != days[0] or during.index[-1] != days[-1]:
+        msg = "Missing futures endpoint at a full cash session"
+        raise UnpricedTradeError(msg)
+    if not np.isfinite(during["prev_px"].to_numpy(dtype=float)[1:]).all():
+        msg = "A required same-contract futures mark is missing"
+        raise UnpricedTradeError(msg)
+    return during
+
+
+def futures_path(marks: pd.DataFrame, days: pd.Index) -> FloatArray:
+    """Return long yield-bp P&L at fixed entry DV01 from same-contract futures moves."""
+    during = _futures_during(marks, days)
+    dv01 = float(during["dv01_bp"].iloc[0])
+    if not np.isfinite(dv01) or dv01 <= 0:
+        msg = "Missing futures entry DV01"
+        raise UnpricedTradeError(msg)
+    move = 100 * (during["mark_px"] - during["prev_px"]).to_numpy(dtype=float)[1:] / dv01
+    daily = np.zeros(len(days))
+    np.add.at(daily, days.searchsorted(during.index[1:]), move)
+    return daily
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)
-class HedgePath:
-    """Long-equivalent gross bp, rolls and marking coverage along a survey hold."""
+class Charges:
+    """Order, roll and stressed costs in bp per unit of the main USD DV01."""
 
-    long_bp: FloatArray
-    rolls: NDArray[np.int64]
-    gaps: NDArray[np.int64]
-    paired: NDArray[np.bool_]
+    order: FloatArray
+    roll: FloatArray
+    stressed: FloatArray
 
 
-def hedge_path(marks: pd.DataFrame, sessions: Sequence[date]) -> HedgePath:
-    """Mark a fixed-entry-DV01 long hedge across exact endpoints and harness rolls."""
-    entry, exit_day = sessions[0], sessions[-1]
-    if entry not in marks.index or exit_day not in marks.index:
-        msg = "missing exact futures endpoint"
+def _multiplier(day: date) -> int:
+    return 2 if SPRING_2020[0] <= day <= SPRING_2020[1] else 1
+
+
+def trade_costs(market: Market, trade: Trade, days: pd.Index) -> Charges:
+    """Cost each cash, futures and roll order before calculating any returns."""
+    orders, roll, stress = (np.zeros(len(days)) for _ in range(3))
+    for leg in (Leg(name=trade.entry.cusip, share=1.0), *trade.cash_legs):
+        a, b = (market.cash_marks[leg.name].loc[day] for day in (days[0], days[-1]))
+        for i, row in ((0, a), (-1, b)):
+            cost = market.costs.per_order_bp(f"UST{row['cash_bucket']}YR", leg.share)
+            orders[i] += leg.share * cost
+            stress[i] += leg.share * float(
+                np.maximum(_multiplier(days[i]) * cost, float(row["half_spread_bp"]))
+            )
+    for leg in trade.futures:
+        source = market.futures_marks[leg.name]
+        during = _futures_during(source, days)
+        cost = leg.share * market.costs.per_order_bp(leg.name, leg.share)
+        orders[[0, -1]] += cost
+        stress[[0, -1]] += [cost * _multiplier(day) for day in (days[0], days[-1])]
+        switches = during.iloc[1:-1].loc[during["roll_out"].iloc[1:-1]].index
+        np.add.at(roll, days.searchsorted(switches), 2 * cost)
+        np.add.at(
+            stress, days.searchsorted(switches), [2 * cost * _multiplier(day) for day in switches]
+        )
+    return Charges(order=orders, roll=roll, stressed=stress)
+
+
+@dataclass(frozen=True, slots=True, kw_only=True)
+class Carry:
+    """GC funding stress in bp annualized and published SOMA ACT/360 fractions."""
+
+    add_sofr_bp: float = 0.0
+    soma: pd.DataFrame | None = None
+
+
+GC: Final = Carry()
+
+
+def _cash_path(
+    market: Market,
+    name: str,
+    days: pd.Index,
+    side: int,
+    carry: Carry,
+) -> tuple[FloatArray, FloatArray]:
+    marks = market.cash_marks[name].reindex(days)
+    settle = market.settlement.reindex(days).to_numpy(dtype="datetime64[D]")
+    first = marks.iloc[0]
+    maturity = np.full(len(days), first["maturity"], dtype="datetime64[D]")
+    prev, following, remaining = cash.coupon_period(settle, maturity)
+    coupon = float(first["coupon_pct"]) / 2
+    accrued = coupon * ((settle - prev) / (following - prev))
+    accepted = marks["checked"].eq(True).to_numpy(dtype=bool, copy=True)
+    accepted[-1] = True  # Includes the registered forced exit.
+    clean = marks["eod_px"].where(accepted).ffill().to_numpy(dtype=float)
+    total = clean + accrued + coupon * (remaining[0] - remaining)
+    funding = market.financing.fractions.reindex(days).fillna({"sofr_per_bp_fraction": 0.0})
+    gc = funding["gc_fraction"].to_numpy(dtype=float, copy=True)
+    if side > 0 and carry.add_sofr_bp:
+        gc += carry.add_sofr_bp * funding["sofr_per_bp_fraction"].to_numpy(dtype=float)
+    gc[0] = 0
+    dv01, dirty = float(first["dv01_usd_per_100"]), float(first["dirty_px"])
+    if not np.isfinite(gc).all() or not np.isfinite(dv01) or dv01 <= 0:
+        msg = "Missing funding or valid cash entry DV01"
         raise UnpricedTradeError(msg)
-    during = marks.loc[entry:exit_day]
-    dv01 = float(during["dv01_bp"].iloc[0])
-    if not np.isfinite(dv01) or dv01 <= 0:
-        msg = "missing futures entry DV01"
-        raise UnpricedTradeError(msg)
-    prev = during["prev_px"].to_numpy(dtype=float)[1:]
-    current = during["mark_px"].to_numpy(dtype=float)[1:]
-    if bool(during["roll_out"].iloc[0]) and not np.isfinite(prev[0]):
-        msg = "missing carried contract at the futures entry mark"
-        raise UnpricedTradeError(msg)
-    move = -futures_yield_change_bp(prev, current, dv01)
-    missing = ~np.isfinite(move)
-    idx = pd.Index(sessions)
-    post = idx.searchsorted(during.index)
-    rolls = np.zeros(len(idx), dtype=np.int64)
-    gaps = np.zeros(len(idx), dtype=np.int64)
-    long_bp = np.zeros(len(idx))
-    np.add.at(rolls, post[1:-1], during["roll_out"].to_numpy(dtype=np.int64)[1:-1])
-    np.add.at(gaps, post[1:], missing)
-    np.add.at(long_bp, post[1:], np.where(missing, 0.0, move))
-    marked = idx.isin(during.index)
-    paired = marked & np.r_[False, marked[:-1]] & (gaps == 0)
-    return HedgePath(long_bp=long_bp, rolls=rolls, gaps=gaps, paired=paired)
+    fees = np.zeros(len(days))
+    if side < 0 and carry.soma is not None and name in carry.soma:
+        fee = carry.soma[name].reindex(days).fillna(0).to_numpy(dtype=float, copy=True)
+        fee[0] = 0
+        fees = dirty * fee / dv01
+    pnl = side * (np.r_[0.0, np.diff(total)] - dirty * gc) / dv01
+    return pnl - fees, fees
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)
 class Fill:
-    """Daily paired marks, signed P&L in yield bp and coverage of a selected trade."""
+    """Daily main and hedge yield-bp P&L, paid costs, and short fee coverage."""
 
-    order: Order
+    trade: Trade
     daily: pd.DataFrame
     cash_bucket: int
-    hedge_rolls: int
-    roll_gaps: int
+    charged_shorts: int
 
 
-def execute(market: Market, order: Order) -> Fill:
-    """Execute a cash order at exact marks and account for cash, hedge and desk-v1 costs."""
-    check_dates((order.entry, order.exit), market.sample)
-    if order.entry >= order.exit or order.side not in (-1, 1):
-        msg = "require positive holding length and a side of +1 or -1"
-        raise ValueError(msg)
-    sessions = market.funding.loc[order.entry : order.exit].index
-    if order.entry not in sessions or order.exit not in sessions:
-        msg = "entry and exit must be survey dates"
-        raise ValueError(msg)
-    live = market.cash_marks.get(order.cusip)
-    if live is None or order.entry not in live.index or order.exit not in live.index:
-        msg = "missing cash EOD endpoint"
-        raise UnpricedTradeError(msg)
-    marks = live.reindex(sessions)
-    first, last = marks.iloc[0], marks.iloc[-1]
-    financing = market.funding.reindex(sessions).to_numpy(dtype=float, copy=True)
-    financing[0] = 0.0
-    dv01 = float(first["dv01_usd_per_100"])
-    if not np.isfinite(financing).all() or not np.isfinite(dv01) or dv01 <= 0:
-        msg = "missing settlement financing or cash entry DV01"
-        raise UnpricedTradeError(msg)
-    cash_present = marks["dirty_px"].notna().to_numpy(dtype=bool)
-    cash_value = (
-        marks["dirty_px"]
-        + (first["coupons_left"] - marks["coupons_left"]) * first["coupon_pct"] / 2
-    )
-    change_px = cash_value.ffill().diff().fillna(0.0).to_numpy(dtype=float)
-    cash_bp = order.side * (change_px - float(first["dirty_px"]) * financing) / dv01
-    buckets = cash_bucket(
-        remaining_years([first["maturity"], last["maturity"]], [order.entry, order.exit])
-    )
-    cost_bp = np.zeros(len(sessions))
-    cost_bp[[0, -1]] = [market.costs.cash_bp[int(bucket)] for bucket in buckets]
-    hedge_bp = np.zeros(len(sessions))
-    paired = cash_present & np.r_[False, cash_present[:-1]]
-    n_rolls = n_gaps = 0
-    if order.root is not None:
-        hedge = hedge_path(market.futures_marks[order.root], list(sessions))
-        hedge_bp = -order.side * hedge.long_bp
-        order_bp = market.costs.futures_bp[order.root]
-        cost_bp[[0, -1]] += order_bp
-        cost_bp += 2 * order_bp * hedge.rolls
-        paired &= hedge.paired
-        n_rolls, n_gaps = int(hedge.rolls.sum()), int(hedge.gaps.sum())
-    gross_bp = cash_bp + hedge_bp
+def execute(
+    market: Market,
+    trade: Trade,
+    charges: Charges,
+    carry: Carry = GC,
+) -> Fill:
+    """Book daily long/short cash carry and futures variation after the cost prepass."""
+    days = trade_sessions(market, trade)
+    main = trade.entry
+    cash_bp, soma_bp = _cash_path(market, main.cusip, days, main.side, carry)
+    charged = int((soma_bp > 0).any())
+    hedge_bp = np.zeros(len(days))
+    for leg in trade.cash_legs:
+        bp, fee = _cash_path(market, leg.name, days, -main.side, carry)
+        hedge_bp += leg.share * bp
+        soma_bp += leg.share * fee
+        charged += int((fee > 0).any())
+    for leg in trade.futures:
+        hedge_bp -= main.side * leg.share * futures_path(market.futures_marks[leg.name], days)
+    gross = cash_bp + hedge_bp
+    costs = charges.order + charges.roll
+    net = gross - costs
     daily = pd.DataFrame(
         {
             "cash_bp": cash_bp,
             "hedge_bp": hedge_bp,
-            "gross_bp": gross_bp,
-            "cost_bp": cost_bp,
-            "net_bp": gross_bp - cost_bp,
-            "net_usd": DV01_USD * (gross_bp - cost_bp),
-            "paired": paired,
+            "gross_bp": gross,
+            "order_bp": charges.order,
+            "roll_bp": charges.roll,
+            "cost_bp": costs,
+            "net_bp": net,
+            "stress_net_bp": gross - charges.stressed,
+            "soma_bp": soma_bp,
+            "net_usd": net * DV01_USD,
         },
-        index=sessions,
+        index=days,
     )
+    buckets = market.cash_marks[main.cusip]["cash_bucket"]
     return Fill(
-        order=order,
+        trade=trade,
         daily=daily,
-        cash_bucket=int(buckets[0]),
-        hedge_rolls=n_rolls,
-        roll_gaps=n_gaps,
+        cash_bucket=int(buckets.reindex([main.entry_day]).iloc[0]),
+        charged_shorts=charged,
     )

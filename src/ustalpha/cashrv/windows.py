@@ -1,16 +1,44 @@
-"""B18 sample boundaries and civil-date versus timestamp conventions."""
+"""Cash lane sample boundaries and FedInvest calendar conventions."""
 
-from collections.abc import Iterable
+from collections.abc import Collection, Iterable
 from datetime import date, timedelta
+from functools import cache
+from runpy import run_path
 from typing import Final
 from zoneinfo import ZoneInfo
 
+import numpy as np
 import pandas as pd
+from pandas.tseries.holiday import USFederalHolidayCalendar
 
+from ustalpha.config import REPO_ROOT
 from ustalpha.data import cash
 from ustalpha.screen.windows import HoldoutSealedError, Window, check_day
 
 NY: Final = ZoneInfo("America/New_York")
+EARLY_CLOSES: Final = frozenset(
+    date.fromisoformat(day)
+    for day in (
+        "2018-03-29",
+        "2018-05-25",
+        "2018-07-03",
+        "2018-11-23",
+        "2018-12-24",
+        "2018-12-31",
+        "2019-04-18",
+        "2019-05-24",
+        "2019-07-03",
+        "2019-11-29",
+        "2019-12-24",
+        "2019-12-31",
+        "2020-04-09",
+        "2020-05-22",
+        "2020-07-02",
+        "2020-11-27",
+        "2020-12-24",
+        "2020-12-31",
+    )
+)
 WINDOWS: Final = {
     "development": Window(sample="development", start=date(2018, 1, 2), end=date(2020, 12, 31)),
     "validation": Window(sample="validation", start=date(2021, 1, 1), end=date(2022, 12, 31)),
@@ -85,6 +113,8 @@ def read_auction_state(*, sample: str) -> pd.DataFrame:
         columns=[
             "cusip",
             "auction_date",
+            "issue_date",
+            "announcement_date",
             "security_type",
             "reopening",
             "cash_management_bill",
@@ -96,3 +126,32 @@ def read_auction_state(*, sample: str) -> pd.DataFrame:
             ("security_type", "in", ["note", "bond"]),
         ],
     )
+
+
+@cache
+def development_holidays() -> frozenset[date]:
+    """Return full development closures from the FedInvest coverage audit."""
+    script = REPO_ROOT / ".claude/skills/ust-market-microstructure/scripts/ust_micro.py"
+    bond_holidays = run_path(str(script))["bond_holidays"]
+    start, end = date(2018, 1, 1), date(2021, 1, 4)
+    base = {day for year in range(start.year, end.year + 1) for day in bond_holidays(year)}
+    # The audit identifies these extra observed closures on the FedInvest operating calendar.
+    observed = {
+        day.date()
+        for day in USFederalHolidayCalendar().holidays(start, end)
+        if day.month in (10, 11)
+    }
+    return frozenset(base | observed | {date(2018, 12, 5)})
+
+
+def settle_days(days: Iterable[date], holidays: Collection[date]) -> pd.DatetimeIndex:
+    """Return T+1 settlement dates on the supplied bond-market calendar."""
+    labels = pd.DatetimeIndex(list(days)).as_unit("ns")
+    # The NumPy weekmask applies the holiday calendar without a slow per-row DateOffset.
+    settled = np.busday_offset(
+        labels.to_numpy(dtype="datetime64[D]"),
+        1,
+        roll="backward",
+        holidays=np.asarray(sorted(holidays), dtype="datetime64[D]"),
+    )
+    return pd.DatetimeIndex(settled).as_unit("ns")
