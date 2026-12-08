@@ -122,3 +122,5 @@ agents (P: E5-E6, Q: E7-E8, R: E9-E10, S: E1-E4); a passing card gets a Codex se
 |---|---|---|---|---|---|---|
 | E9 COUPON15-1 H1 | agent R | 34 | -0.81 | -0.50 | +1.65 | rejected at L0 (underpowered; dev loses; S1 all months dev t 1.31 from 2013-15 only, val t -0.60) |
 | E10 SLOPEPOOL-1 H1 | agent R | 152 | +0.63 | +0.43 | +0.18 | rejected at L0 (gross 2.4x RT; ex-best-5 < 0 both windows; flatteners earn, steepeners lose) |
+| E7 SECLEND-1 H1 | agent Q | 146 | -0.08 | -0.11 | | rejected at L0 (gross -0.0004 bp: cash and hedge cancel in every bucket) |
+| E8 HUMP20-1 H1 | agent Q | 7 | +0.17 | +0.33 | | rejected at L0 (underpowered; gross 2.9x RT; best day 96% of net) |
