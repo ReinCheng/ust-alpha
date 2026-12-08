@@ -128,6 +128,9 @@ convention = "google"
 "research/signals/OPS-1/grok/_new_main.py" = ["F821", "PERF401"]
 "research/signals/OPS-1/grok/_schema_probe.py" = ["PTH123"]
 "research/signals/OPS-1/grok/probe.py" = ["E501"]
+# tests/screen (ustalpha.screen tests) makes ruff classify the sibling module `screen` imported here as
+# first-party; the file is a frozen L0 screen whose sha256 is recorded in trials.jsonl, so it is not reordered.
+"research/signals/L0/codex/test_screen.py" = ["I001"]
 
 [tool.ruff.lint.flake8-tidy-imports]
 ban-relative-imports = "all"
