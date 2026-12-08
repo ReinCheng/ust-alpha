@@ -35,4 +35,13 @@ returns). Run id `claude-r1-20261208`.
 
 ## Results
 
-(filled as the screen comes in)
+| card | trades | net bp/trade | floored t | verdict |
+|---|---|---|---|---|
+| ROLLFV-1 H1 | 63 | -0.14 | -1.14 | rejected at L0 (all five gates; the front-vs-next cheapness is a persistent level gap, probably the front's delivery option, not a transient mispricing) |
+| ROLLFV-1 S1 | 42 | -0.27 | -1.73 | rejected at L0 |
+| LBASIS-1 H1b | 3,411 | +0.15 | 0.20 | rejected at L0 (t; gross 2.97x RT; cost stress). Fitted beta averages 1.0, so C0.3b is unchanged; the floored daily SE is set by stale futures marks on early-close days and the March 2020 whipsaw |
+
+Pooled diagnostic (decides nothing): net per trade rises monotonically with implied repo minus SOFR at
+entry, from -0.29 bp in the lowest decile to +1.01 bp in the highest (median spread +35 bp). This is
+the carry mechanism; a rule built on it is results-informed and goes to batch 19c with validation as
+its test. ROLLFV-1 is closed.
