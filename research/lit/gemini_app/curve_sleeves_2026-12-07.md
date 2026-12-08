@@ -76,3 +76,11 @@ ZB 0.28, UB 0.18, SR3 pack about 0.35-0.39. Our desk-v1 numbers stay the referen
 - The report's 2010-2018 restriction is sensible: GSW yields are a smoothed curve, so a fly residual
   on GSW is partly fit noise; trade it in futures and score it on futures P&L only.
 - Rule 1's 0.25 buffer and its 50/50 weights are free choices; freeze them before looking.
+
+## Source check (Antigravity, 2026-12-07 night)
+
+Grok was out of balance, so Antigravity (Gemini 4 Neon High, read mode) checked the twelve claims:
+`research/lit/gemini_app/agy_check/dr44_check.md` (sources in `dr44_sources.md`). Eight are marked
+verified and four partly verified. Caveat: the headless run had web search only and could not open
+pages or PDFs, so "verified" rests on search summaries, not on reading the source tables. Treat
+numbers from this report as leads until a page is opened.
