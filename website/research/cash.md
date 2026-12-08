@@ -73,6 +73,24 @@ with futures earned about +0.3 bp per ten sessions in 2018-2020, which is the ca
   coupon and principal reinvestment in mid-month; and pooled curve momentum in futures.
 - The thirty ideas behind them are in `research/ideas/brainstorm_2026-12-08_cash.md`.
 
+## Results so far (8 December, morning)
+
+| Card | Idea | Development result | Status |
+|---|---|---|---|
+| LBASIS-1 | long-basis carry, all six contracts, 10 sessions | +0.14 bp a trade net, t 1.54; gross only 2.9x the round trip; the two-year contract carries it (gross 8x the cost) | rejected; main screen pending |
+| IDXOUT-1 | buy notes the index sells at one year to maturity, ZT hedge | +4.0 bp a trade, t 2.37: passes as written | not established: hedged with SOFR futures matched to its maturity the profit disappears, so it may be a front-end curve position; a second screen with a bill hedge and a stayer control is running |
+| IDXIN-1 | new issues into the month-end index rebalance | +0.39 bp a trade, t 0.73 (86 trades) | rejected |
+| NEWISS-1 | a new issue's first weeks | +0.25, t 0.15 | rejected |
+| REOPEN-1 | after a reopening settles | +0.06, t 0.16 | rejected |
+| SECLEND-1 | rising Federal Reserve lending demand for an issue | no gross edge | rejected |
+| HUMP20-1 | 20-year sector against its wings | 7 trades | rejected (too few) |
+| TIPSAUC-1, TIPSSEAS-1 | TIPS around auctions; TIPS seasonal inflation carry | t 0.32 and -0.54 | rejected |
+| COUPON15-1, SLOPEPOOL-1 | mid-month coupon reinvestment; pooled curve momentum (futures) | t -0.50 and 0.43 | rejected |
+
+Still running: the main basis screen (including the calendar roll), bills against SOFR futures,
+cash-management bills, and batch 21's month-end extension size, cheapest-to-deliver richening and
+old on-the-run cards.
+
 Every card follows the same path as the futures cards: written down before any return is computed,
 screened on development only, a second independent screen for anything that passes, and the
 validation and holdout windows read once.
