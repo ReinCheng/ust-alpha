@@ -24,4 +24,11 @@ Screener: Claude background agent (`research/signals/L0/claude/b23/`), run id `c
 
 ## Results
 
-(filled when the screen comes in)
+| variant | dev net bp/trade (t) | val net bp/trade (t) | verdict |
+|---|---|---|---|
+| H1 +ZN into the release | -0.36 (-0.64) | -0.57 (-0.73) | rejected (gross negative; underpowered, 68 trades) |
+| S1 +ZN after the release | +0.46 (0.74) | +0.43 (0.47) | rejected |
+| S2 H1 on ZF | -0.13 (-0.24) | -0.41 (-0.49) | rejected |
+
+No premium for holding duration into the minutes; the FOMC-1 effect does not extend to this
+second, smaller release.
