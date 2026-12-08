@@ -101,6 +101,7 @@ with futures earned about +0.3 bp per ten sessions in 2018-2020, which is the ca
 | CTDRICH-1 | buy the cheapest-to-deliver bond ten sessions before first notice, hedged with cash neighbours or its own future | 22 and 69 trades, t 0.06 and 0.04 | rejected: in 21 of 22 baskets the runner-up was more than 5 bp of implied repo away, so the delivery option was rarely live |
 | OLDOTR-1 | buy the old on-the-run note when a new one is issued, hold ten sessions, futures hedge | t 0.07 (156 trades); from the issue day itself +0.34 bp a trade, survives double costs, but t 0.47 and one tenor (3-year) carries it | rejected |
 | BILLTAX-1 | bills maturing just before corporate tax dates, against bills maturing just after | the pre-tax bill does get richer (about 16 bp in yield, against 5 bp on other mid-month dates), but the trade loses 3.5 bp an event (t -3.49) on tax and placebo dates alike | rejected: matching DV01 on very short bills means owning far more bills than are shorted, and bills yielded below the SOFR funding rate |
+| FRNDM-1 | buy floating-rate notes when their discount margin is unusually wide | 10 trades, +1.8 bp each, t 1.11; nearly all of it from March-April 2020 | rejected: one episode, and the margin also moves with expected bill-rate cuts |
 | CTACRD-1 | fade trend-and-positioning exhaustion (futures) | not run: needs CFTC legacy positions we do not hold | waiting for data |
 
 What the day taught: on daily prices, the only consistent profit in cash Treasuries in 2018-2020 is
