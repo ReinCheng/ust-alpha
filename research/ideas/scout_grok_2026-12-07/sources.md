@@ -48,3 +48,37 @@ Dates are the publication or draft dates printed on the page. "Opened" means the
 33. Dallas Fed, 16 October 2026, "Contract design, higher yields make basis trade alternatives attractive." https://www.dallasfed.org/research/economics/2026/1016 — snippet only. Not used for a number.
 34. Q4 2026 TBAC charge PDF, 4 November 2026. https://home.treasury.gov/system/files/221/CombinedChargesforArchivesQ42026.pdf — search extract only. Implied-repo range not used as a ranked idea.
 35. Or Shachar paper list, Federal Reserve Bank of New York. https://www.newyorkfed.org/research/economists/shachar/papers — search snippet. Staff Report 1170 (November 2025) is the paper behind source 21. The PDF was not opened. The blog was.
+
+## Data check, same day
+
+36. Adlai Fisher, Charles Martineau, and Jinfei Sheng data page. https://sites.google.com/site/shengjinfei/data — opened. Dropbox links for the 1980–2020 file and the updated file are on the page.
+37. Charles Martineau, mai_rfs repository. https://github.com/charlesmartineau/mai_rfs — opened. No LICENSE file. CITATION.cff is a citation, not a licence.
+38. Daily unemployment and monetary attention CSV, updated file. https://raw.githubusercontent.com/charlesmartineau/mai_rfs/main/MAI%20Data/monetary%20and%20unemployment%20updated%20to%202025/MAI_Daily.csv — opened. Read through 2025-10-20. The file continued past that window.
+39. Commit list for that repository. https://github.com/charlesmartineau/mai_rfs/commits/main/ — opened. Dates used: 2026-01-10, 2024-06-24, 2023-07-31.
+40. UBC thesis PDF with the attention-index construction. https://open.library.ubc.ca/media/download/pdf/24/1.0348752/4 — location of the month-average denominator. Not re-read as a full PDF this turn. The within-month step is from the CSV in source 38.
+41. Fisher, Martineau, and Sheng, Review of Financial Studies HTML record. https://academic.oup.com/rfs/article/35/11/5057/6535733 — record opened. The PDF https://academic.oup.com/rfs/article-pdf/35/11/5057/46558642/hhac011.pdf returned "Just a moment" and was not read.
+42. Gao, Hu, Li, and Liu, ScienceDirect HTML, re-fetched this check. https://www.sciencedirect.com/science/article/pii/S0378426626000439 — captcha. Construction lines are from the extract opened earlier the same day (source 10). SSRN https://papers.ssrn.com/sol3/papers.cfm?abstract_id=6754141 returned "Just a moment."
+43. CFTC press release 5857-10, 22 July 2010. https://www.cftc.gov/PressRoom/PressReleases/5857-10 — opened. TFF report begins.
+44. CFTC press release 5943-10, 6 December 2010. https://www.cftc.gov/PressRoom/PressReleases/5943-10 — opened. History drop on 3 December 2010.
+45. CFTC TFF explanatory notes. https://www.cftc.gov/marketreports/commitmentsoftraders/ssLINK/tfmexplanatorynotes — opened. History "will soon be available back to June 13, 2006."
+46. CFTC legacy COT archive, 13 June 2006, CBOT. https://www.cftc.gov/files/dea/cotarchives/2006/futures/deacbtlf061306.htm — opened. 2-year and 10-year note rows are on the page.
+47. CFTC press release 5737-09, 19 October 2009. https://www.cftc.gov/PressRoom/PressReleases/5737-09 — opened. Disaggregated commodity report, not the TFF.
+48. CFTC public reporting, legacy COT catalog. https://publicreporting.cftc.gov/Commitments-of-Traders/Legacy_All — catalog page opened.
+49. Yao Li and Michael Rockinger PDF, data section read this check. http://wp.lancs.ac.uk/fofi2026/files/2026/03/FoFI-2026-125-Yao-Li.pdf — opened. PMI sentence is in section 4.2. Cover still says do not cite.
+50. St. Louis Fed notice, 16 June 2016, ISM series removed from FRED on 24 June 2016. https://fred.stlouisfed.org/news/2016/06/institute-for-supply-management-data-to-be-removed-from-fred — opened. The news.research.stlouisfed.org URL redirects here.
+51. S&P Global, PMI and ISM comparison. https://www.spglobal.com/market-intelligence/en/news-insights/research/sp-global-pmi-and-ism-survey-comparisons — direct fetch "Access Denied." The 2007 and 1948 history lines are a search extract only.
+52. ISM manufacturing PMI history table, archived 24 December 2013. https://web.archive.org/web/20131224165222/http://www.ism.ws/ISMReport/content.cfm?ItemNumber=10752 — search extract. Header "1948 - Present."
+53. Philadelphia Fed MBOS. https://www.philadelphiafed.org/surveys-and-data/manufacturing-business-outlook-survey — direct fetch returned 404. Search extract still shows the May 1968 history and the 8:30 a.m. line. ALFRED's current link is https://www.philadelphiafed.org/surveys-and-data/regional-economic-analysis/manufacturing-business-outlook-survey.
+54. Philadelphia MBOS readme, 7 March 2025. https://www.philadelphiafed.org/-/media/frbp/assets/surveys-and-data/mbos/readme.txt — search extract. Diffusion indexes from May 1968.
+55. Philadelphia MBOS PDF archive. https://www.philadelphiafed.org/surveys-and-data/mbos-archives — search extract. PDFs since May 1968.
+56. ALFRED release 351, Manufacturing Business Outlook Survey dates. https://alfred.stlouisfed.org/release/downloaddates?rid=351 — opened. First date shown 2015-06-18, last 2026-11-19.
+57. New York Fed, Empire State Manufacturing Survey overview. https://www.newyorkfed.org/survey/empire/empiresurvey_overview — opened. 8:30 a.m. clock, July 2001 data, January seasonal revision.
+58. Richmond Fed manufacturing survey, about page. https://www.richmondfed.org/region_communities/regional_data_analysis/business_surveys/manufacturing/about — opened. 10:00 a.m. on the fourth Tuesday. Monthly since November 1993.
+59. Richmond release schedule. https://www.richmondfed.org/region_communities/regional_data_analysis/business_surveys/manufacturing/release_schedule — search extract of the 2025 dates.
+60. Kansas City Fed manufacturing release dates. https://www.kansascityfed.org/surveys/manufacturing-survey/manufacturing-survey-release-dates — search extract. Calendar days, no clock.
+61. Kansas City Fed, 7 July 2002 manufacturing release. https://www.kansascityfed.org/documents/6480/pdf-2002Jul07mfg.pdf — search extract. Quarterly from October 1994, monthly from the July 2001 release.
+62. Dallas Fed, Texas Manufacturing Outlook Survey. https://www.dallasfed.org/research/surveys/tmos — opened. Publishing begins at 9:30 a.m. CT.
+63. Dallas Fed historical files. https://www.dallasfed.org/research/surveys/tmos/data — opened. Downloads from June 2004.
+64. FedInvest historical price form. https://www.treasurydirect.gov/GA-FI/FedInvest/selectSecurityPriceDate.htm — opened. Date form only. No CUSIP row and no start year.
+65. Treasury daily bill-rate archives. https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rate-archives — opened via search. Constant-maturity files, including bill-rates-2010-2019.csv and bill-rates-2020-2023.csv.
+66. Zhang, Hung, and Chiu abstract pages re-checked. https://onlinelibrary.wiley.com/doi/10.1002/fut.22567 — abstract only. Body did not open. No Sharpe on the abstract.
