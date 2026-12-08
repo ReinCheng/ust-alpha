@@ -540,12 +540,16 @@ def main() -> int:
         results = list(ex.map(lambda ag: run_one(ag, a, prompt, run_dir), agents))
     if a.mode == "edit":  # inspect the tree even when the worker failed or timed out
         results[0]["gate"] = run_gate(a.cwd, run_dir, before, a.allow)
-        results[0]["ok"] = results[0]["ok"] and results[0]["gate"]["passed"]
-        if not results[0]["ok"]:
+        if not results[0]["gate"]["passed"]:
             results[0]["error"] = (
                 f"GATE FAILED: make check rc={results[0]['gate']['make_check_rc']}, "
                 f"out_of_scope={results[0]['gate']['out_of_scope']}"
             )
+        elif not results[0]["ok"]:  # gate passed; the worker itself failed (quota, timeout, crash)
+            results[0]["error"] = (
+                f"WORKER FAILED (gate passed): {results[0].get('error') or 'see the agent log'}"
+            )
+        results[0]["ok"] = results[0]["ok"] and results[0]["gate"]["passed"]
     (run_dir / "summary.json").write_text(json.dumps(results, indent=2))
 
     if a.json:
