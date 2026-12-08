@@ -164,10 +164,15 @@ skew and open interest, event calendars, speeches, EPU and foreign 10-year yield
 
 | card | screener | dev net bp/trade (t) | val net bp/trade (t) | L0 | book-candidate |
 |---|---|---|---|---|---|
+| M1 EOMC-1 | Claude agent A | -0.83 (-1.77) | -1.60 (-2.01) | fail | no (ZF richens more than ZB per DV01 at month-end) |
+| M2 PREMAC-1 | Claude agent A | -0.22 (-0.66) | -0.07 (-0.12) | fail | no |
+| M3 AUCMID-1 | Claude agent A | -0.22 (-0.55) | -1.47 (-1.23) | fail | no (no pre-auction concession in 2/5/7y) |
+| M4 TAXDAY-1 | Claude agent A | -0.48 (-0.55) | +3.85 (1.25) | fail | no (dev loses; 2022 is 84% of val) |
+| M5 QRASIZE-1 | Claude agent A | +1.28 (0.39) | +4.40 (1.59) | fail | no (12 dev events; ex-best-5 < 0) |
 | M10 JPY-1 | Claude agent B | -5.32 (-1.56) | -6.28 (-1.14) | fail | no |
 | M11 OILCRV-1 | Claude agent B | +3.85 (1.84) | +0.10 (0.03) | fail (t, MDE) | no (2015 is 67% of dev net; val flat) |
 | M12 VIXREV-1 | Claude agent B | +1.34 (0.24) | -5.85 (-0.83) | fail | no |
 | M13 STIRCARRY-1 | Claude agent B | +2.99 (1.02) | -7.44 (-1.77) | fail | no (2011 is 106% of dev net) |
 | M14 STIRMR-1 | Claude agent B | -5.78 (-2.39) | -7.67 (-1.84) | fail | no (slope trends; reversion loses, Holm p 0.034 wrong sign) |
 
-Report: `L0/claude/b16b/REPORT.md`. M1-M9 and M15-M18 pending.
+Reports: `L0/claude/b16a/REPORT.md`, `L0/claude/b16b/REPORT.md`. M6-M9 (Codex) and M15-M18 (Antigravity) pending.
