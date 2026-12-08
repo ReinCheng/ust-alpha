@@ -1,0 +1,148 @@
+# Ranked untested and partly tested signal ideas (2026-12-07)
+# Companion to research/ideas/gap_scan_2026-12-07/GAP_SCAN.md.
+# Harsh cut: ranks 1-5 deserve an L0 screen now; ranks 6-7 are borderline cheap checks;
+# ranks 8-12 are below the bar and listed only to complete the top 12.
+
+[[card]]
+rank = 1
+id = "SWSP-1"
+title = "Dealer-inventory-conditioned synthetic 2y/5y swap-spread reversion"
+family = "swaps_spreads"
+instrument = "ZF (or ZT) vs DV01-matched GE/SR3 quarterly pack strip"
+rule = "Fridays 15:00 NY (after Thu 16:15 FR 2004 release): when 2y rolling z-score of 5y swap_spread <= -1.5 AND FR 2004 dealer net Treasury coupon inventory (within series break) > 52w median, long ZF (USD 3k DV01) vs short DV01-matched GE/SR3 5y pack strip; exit after 15 sessions or z >= -0.25 (secondary: 2y ZT vs white+red packs)."
+holding = "15 sessions (3 weeks)"
+data = "data/swaps/v1/swap_spread/, data/funding/nyfed_primary_dealer.parquet, data/panels/rates_1m/ (ZT, ZF), data/features/v1/stir_strip/ (GE, SR3)"
+closest_failed = "CARRY-1 / FLY-1 (Treasury-only curve/fly, rejected) and INV-1 (5d post-auction allotment on outright ZN, rejected)"
+prior = "Medium-High (deserves L0 screen): strong balance-sheet mechanism (Du-Hebert-Li 2023; Hanson-Malkhozov-Venter 2024), newly built 2010-2026 local data, 3x-8x RT, DV01-neutral, near-zero correlation with EOM-1."
+
+[[card]]
+rank = 2
+id = "SOMA-1"
+title = "SOMA securities-lending specialness across deliverable maturity sectors"
+family = "basis_repo"
+instrument = "DV01-neutral ZN vs ZF curve (secondary: ZN front-back calendar spread)"
+rule = "Daily 12:30 NY (after 12:20 NY SOMA seclending release): map lent CUSIPs to CME deliverable maturity buckets and compute par-weighted excess fee above 5 bp floor. When S_ZN - S_ZF > 60d 90th percentile AND > 10 bp, long ZN / short ZF (USD 3k DV01/leg) at 12:35 NY for 5 sessions (mirror when S_ZF - S_ZN spikes)."
+holding = "5 sessions"
+data = "data/funding/nyfed_seclending/details/, data/funding/nyfed_seclending/operations/, data/cash/securities/, data/panels/rates_1m/ (ZT, ZF, ZN, ZB)"
+closest_failed = "CRV-1 (intraday price-only curve reversion, rejected) and ROLL-2 (unconditional calendar roll, rejected)"
+prior = "Medium (deserves L0 screen): direct daily physical collateral-scarcity price 1999-2026 (D'Amico-Fan-Kitsul 2014), 4x-16x RT, DV01-neutral, untouched holdout; risk is weak cash-to-futures pass-through."
+
+[[card]]
+rank = 3
+id = "ECON-1"
+title = "Market-implied economic trend composite (inflation, growth, risk, policy)"
+family = "cross_asset"
+instrument = "ZN (secondary: ZF)"
+rule = "Biweekly Fridays 15:00 NY (FRED TIPS lagged 2 sessions): compute 63-session vol-scaled changes of 4 equal-weight pillars: t5yifr_pct, mean(HG, CL), ES, and GE/SR3 red-pack rate. Position ZN = clip(-mean(clip(z_i, -2, 2)), -1, 1) * USD 3k DV01; rebalance every 10 sessions."
+holding = "10 sessions (biweekly)"
+data = "data/macro/tips_fred/ (t5yifr_pct, t10yie_pct), data/panels/rates_1m/ (ZN, ZF, ES, CL, HG), data/features/v1/stir_strip/ (GE, SR3)"
+closest_failed = "TREND-1 (own-price ZN EWMAC, dev t 0.04), COI-1 (commodity OI, val t -2.06), XMOM-1 (12m ES+ZF, dev t 0.68)"
+prior = "Medium (deserves L0 screen): avoids price-only trend failure using 4 macro-fundamental pillars (DR#29 #7), >25x RT, two-sided (low EOM-1 corr); risk is low inflation variance in 2010-2018."
+
+[[card]]
+rank = 4
+id = "TFF-1"
+title = "CFTC TFF leveraged-fund steepener crowding squeeze (2s10s curve)"
+family = "positioning_flows"
+instrument = "DV01-neutral ZN vs ZT (2s10s; secondary: ZT vs ZF)"
+rule = "Fridays 15:35 NY (after 15:30 NY CFTC TFF release): compute leveraged-fund DV01-weighted slope net position (ZT+ZF minus ZB+UB) over total OI DV01. When in trailing 156w top decile AND 10d ZN vol > 60d median, hold 2s10s flattener (long ZN, short ZT, USD 3k DV01/leg) for 5 sessions (mirror in bottom decile)."
+holding = "5 sessions"
+data = "data/positioning/cftc_tff/ (futures_only), data/panels/rates_1m/ (ZT, ZF, ZN, ZB, UB)"
+closest_failed = "HLW-1 (monthly 2s10s fade of 2y moves, rejected) and COI-1 (CFTC commodity OI, rejected)"
+prior = "Medium-Low (deserves L0 screen): breaks the outright ZN basis-trade confound using cross-tenor leveraged-fund crowding (Monin FEDS Notes 2026, CL-016; GK-071), 5x-16x RT, DV01-neutral, data already built."
+
+[[card]]
+rank = 5
+id = "OSKEW-1"
+title = "Cross-tenor Treasury option skew differential (OZF vs OZB) into 5s30s curve"
+family = "vol_options"
+instrument = "DV01-neutral ZF vs ZB (5s30s; options used strictly as inputs)"
+rule = "Fridays 14:30 NY (using Thu settled marks): take nearest 15-45 DTE monthly OZF and OZB 5-day smoothed 25d risk reversal (call IV - put IV). Let z = 52w z-score of (RR25_OZF - RR25_OZB). When z >= +1.0, long ZF / short ZB (USD 3k DV01/leg) at 14:35 NY for 5 sessions; mirror when z <= -1.0."
+holding = "5 sessions"
+data = "data/features/v1/option_chain/root=ZF/, data/features/v1/option_chain/root=ZB/, data/panels/rates_1m/ (ZF, ZB)"
+closest_failed = "VOL-1 (monthly outright ZN on OZN skew, dev t 1.23, val t 0.47, rejected) and FLY-1 (rejected)"
+prior = "Low-Medium (deserves L0 screen): strips outright level noise via cross-tenor skew differential (DR#38 #4; Bauer-Chernov 2024), 7x-22x RT, DV01-neutral, rebuilt 2010-2026 option chain ready."
+
+[[card]]
+rank = 6
+id = "FRINV-1"
+title = "Primary-dealer FR 2004 maturity-bucket inventory skew on 5s30s curve"
+family = "regime_filter"
+instrument = "DV01-neutral ZB vs ZF (5s30s)"
+rule = "Thursdays 16:25 NY (after 16:15 NY FR 2004 release, 8-day lag): z-score (52w within series break) of primary-dealer net >11y coupon position minus 3-6y coupon position. When z >= +1.5, hold 5s30s flattener (long ZB, short ZF, USD 3k DV01/leg) for 5 sessions; mirror when z <= -1.5."
+holding = "5 sessions"
+data = "data/funding/nyfed_primary_dealer.parquet, data/panels/rates_1m/ (ZF, ZB)"
+closest_failed = "INV-1 (5d post-settlement long ZN by auction allotment, dev +0.009, val -0.80, rejected) and SUP-1 (rejected)"
+prior = "Low-Medium (borderline cheap check): uses retained net dealer inventory by maturity (Duffie SR 1070, CX-012) rather than auction allotments, 5x-16x RT; caveat is 8-day reporting lag and post-2010 erosion."
+
+[[card]]
+rank = 7
+id = "MIDCOUP-1"
+title = "Mid-month coupon and redemption reinvestment bid (15th of month)"
+family = "calendar_seasonality"
+instrument = "ZN (secondary: ZF)"
+rule = "Monthly on business day on/after the 15th (T), skipping holds overlapping FOMC days: long ZN from 15:00 NY on T-2 to 15:00 NY on T, sized in [0.5, 1.5] x USD 3k DV01 by scheduled coupon+redemption cash from security master (equal weight secondary)."
+holding = "2 sessions"
+data = "data/panels/rates_1m/ (ZN, ZF), data/cash/securities/, configs/calendars/fomc_dates.csv"
+closest_failed = "INV-1 (5d *after* settlement, rejected) and REF-1 (pre-refunding estimates near month-end, rejected)"
+prior = "Low-Medium (borderline cheap check): mirrors EOM-1 forced cash reinvestment on disjoint mid-month dates (DR#6 #7; GK-018), 9x-28x RT; caveat is no published bp effect size and low power if restricted to quarterly refunding 15ths."
+
+[[card]]
+rank = 8
+id = "MBS-1"
+title = "Convexity-hedging continuation on large 20-day yield breaks near mortgage par"
+family = "positioning_flows"
+instrument = "ZN"
+rule = "When 15:00-to-15:00 ZN yield move > 8 bp AND breaks trailing 20-session 15:00 yield high/low AND aligns with 20-session yield trend (optional FRED MORTGAGE30US near 3y mean gate): follow the break in ZN from 15:00 NY to next 15:00 NY (USD 3k DV01)."
+holding = "1 session (secondary: 3 sessions)"
+data = "data/panels/rates_1m/ (ZN), free FRED MORTGAGE30US (optional gate)"
+closest_failed = "CVX-1 (L0 b1 first 252d yield record, 25 events, +0.29 t 0.17, stopped) and TSM-1 (rejected)"
+prior = "Low (below bar - skip): real mechanism (Hanson 2014; Malkhozov et al. 2016; GM-416; GK-578), but dormant in high-rate out-of-the-money regimes (DR#35) and ~40-50 dev events fail validation MDE."
+
+[[card]]
+rank = 9
+id = "SPK-2"
+title = "Non-Chair Federal Reserve Board Governor and Vice Chair speeches"
+family = "event_macro"
+instrument = "ZN (secondary: ZF)"
+rule = "Non-Chair Board speeches/testimonies outside blackout with PDF cover time S in 08:00-14:45 NY and no scheduled macro/auction/FOMC release in [S-5m, S+16m]: follow sign of ZN S..S+15m move from S+16m to S+120m (USD 3k DV01)."
+holding = "104 minutes"
+data = "data/speeches/fed_board_speeches.csv, data/panels/rates_1m/ (ZN, ZF), configs/events/"
+closest_failed = "SPK-1 (Chair speeches, H1 dev +0.143 t 0.83, matched non-speech days equal; H2 -0.219, rejected)"
+prior = "Low (below bar - skip): 4x more events than SPK-1 (GM-123, Istrefi et al. 2024), but SPK-1 showed Chair speeches finish pricing within 15 minutes; non-Chair speeches carry less news, not slower digestion."
+
+[[card]]
+rank = 10
+id = "TIPSAUC-1"
+title = "TIPS auction concession and post-auction rebound via nominal futures"
+family = "auction_supply"
+instrument = "ZF (5y TIPS), ZN (10y TIPS), UB (30y TIPS)"
+rule = "On 13:00 NY TIPS auctions (excluding EOM-1 and FOMC days): short term-matched nominal future 10:00-12:59 NY, then long 13:05-15:00 NY at USD 3k DV01 (secondary: long 13:05 to T+3 vs ZT)."
+holding = "3 hours + 2 hours (secondary: 3 sessions)"
+data = "configs/calendars/treasury_auctions_notes_bonds.csv, data/panels/rates_1m/ (ZT, ZF, ZN, UB)"
+closest_failed = "AUC-1 / AUC-1b (nominal auctions, holdout rejected -0.281 bp) and AUCRV-1 (nominal hedged, rejected)"
+prior = "Low (below bar - skip): illiquid TIPS auctions were excluded from prior auction studies (DR#29 #10), but without 2010-2022 cash TIPS prices a nominal-futures-only trade captures weak dealer-hedge spillover at best."
+
+[[card]]
+rank = 11
+id = "SEMI-1"
+title = "1-second non-news drift-burst and realized-semivariance fade"
+family = "microstructure"
+instrument = "ZN (secondary: UB)"
+rule = "Every minute 09:00-14:30 NY outside event windows: from 1-second bars over trailing 15m, compute realized semivariance asymmetry RS_asym and drift-burst t-stat T_db. When |T_db| > 4.0, |RS_asym| > 0.5, and 15m volume > 2.5x 20d same-clock median, fade at t+1s for 15 minutes (USD 3k DV01)."
+holding = "15 minutes"
+data = "data/norm/v1/ohlcv-1s/ (ZN, UB), data/ref/v1/rolls_volume.parquet, configs/calendars/"
+closest_failed = "VOLREV-1 (15m bar volume, rejected -0.085 bp), REV5PAS-1 (5m fade at t+1s, gross +0.021 = 0.39x RT), OFI-1b (closed)"
+prior = "Low (below bar - skip): real academic phenomenon (Christensen-Oomen-Reno 2022; CX-056 quick test), but every intraday ZN/UB reversal hits a <=0.10 bp gross ceiling and decays post-2020; unlikely to clear 3x RT (0.16 bp)."
+
+[[card]]
+rank = 12
+id = "ZQZT-1"
+title = "08:30 release next-meeting ZQ vs 2-year ZT surprise residual"
+family = "event_macro"
+instrument = "ZT (secondary: ZT hedged with next-meeting ZQ)"
+rule = "On CPI and NFP 08:30 NY releases: compute 08:29->08:32 dZT minus trailing 24-event beta * meeting-weighted dZQ. When |residual| >= trailing 24-event median and dZQ != 0, hold ZT in sign(residual) from 08:33 to 09:00 NY (USD 3k DV01)."
+holding = "27 minutes"
+data = "configs/events/us_bls_0830_2009_2026.csv, configs/calendars/fomc_dates.csv, data/panels/rates_1m/ (ZT), data/norm/v1/ohlcv-1m/ (ZQ)"
+closest_failed = "GK-112C (08:30 ride, rejected), REL-1 (curve-agree ride, -0.168 bp), EVCRV-1 (08:30 2s10s fade, rejected), INTRA-2 (holdout A rejected)"
+prior = "Very Low (below bar - skip): clean 08:30 holdout and Cleveland Fed 2024-03 mechanism (CX-210), but 2010-2015 ZLB zeroes out dZQ, ZQ hedging costs 0.25-0.50 bp, and four prior 08:30 tests show pricing finishes in 1-2 minutes."
