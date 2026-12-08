@@ -1,6 +1,6 @@
 # L0 batch 34: the post-settlement continuation (results-informed) and two cash cards (pre-registration)
 
-Written 2026-12-08 18:55 New York by Claude, before any return of the new rules was computed.
+Written 2026-12-08 (pushed 16:46 New York; an earlier header gave 18:55 by mistake) by Claude, before any return of the new rules was computed.
 
 ## Cards
 

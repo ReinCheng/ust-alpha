@@ -1,6 +1,6 @@
 # L0 batch 30: two new inputs, the inflation nowcast and CFTC legacy positions (pre-registration)
 
-Written 2026-12-08 14:10 New York by Claude, before any return of these cards was computed. The owner
+Written 2026-12-08 (pushed 14:09 New York; an earlier header gave 14:10 by mistake) by Claude, before any return of these cards was computed. The owner
 approved two free downloads on 2026-12-08: the Cleveland Fed inflation-nowcast history and the CFTC
 legacy Commitments of Traders files. Both close data gaps named in `research/STRATEGY_2026-12-08.md`
 section 8: we hold no consensus forecasts, so no study could measure a CPI surprise, and CTACRD-1

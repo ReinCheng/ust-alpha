@@ -1,6 +1,6 @@
 # L0 batch 33: delivery scarcity, twin-hedged auction cards and the FOMC window in STIR (pre-registration)
 
-Written 2026-12-08 17:40 New York by Claude, before any return of these cards was computed. Source:
+Written 2026-12-08 (pushed 16:25 New York; an earlier header gave 17:40 by mistake) by Claude, before any return of these cards was computed. Source:
 scout round 2 (`research/ideas/gap_scan_2026-12-08/CARDS_round2.md`, no returns computed there).
 Its main new tool is the same-maturity twin hedge (an older note maturing on the same day as the
 traded one), which removes the curve exposure that turned IDXOUT-1, MMF397-1 and BILLREOP-1 into

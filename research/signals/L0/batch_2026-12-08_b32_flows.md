@@ -1,6 +1,6 @@
 # L0 batch 32: option exercise, weekly bill reopenings and margin-call selling (pre-registration)
 
-Written 2026-12-08 16:10 New York by Claude, before any return of these cards was computed. The last
+Written 2026-12-08 (pushed 15:56 New York; an earlier header gave 16:10 by mistake) by Claude, before any return of these cards was computed. The last
 three cards of the scout list (`research/ideas/gap_scan_2026-12-08/CARDS.md`, no returns computed
 there), run next to batch 31 to keep the search broad.
 

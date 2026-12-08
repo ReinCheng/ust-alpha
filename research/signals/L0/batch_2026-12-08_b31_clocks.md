@@ -1,6 +1,6 @@
 # L0 batch 31: benchmark clocks and forced flows not yet used (pre-registration)
 
-Written 2026-12-08 15:45 New York by Claude, before any return of these cards was computed. Why this
+Written 2026-12-08 (pushed 15:42 New York; an earlier header gave 15:45 by mistake) by Claude, before any return of these cards was computed. Why this
 batch: the aggregator test (`research/book/AGGREGATOR_2026-12-08.md`) showed that sleeves chosen on
 development and validation decay to a book Sharpe of about 0.4 out of sample; the families that held
 were forced flows on fixed clocks (month-end, FOMC day, the 15:00 settlement) and order flow. A scout
