@@ -84,10 +84,11 @@ sections make clear it is the end-of-month duration rule, summarised under item 
 - **Rule 5 has too few events.** The stress score fires in a handful of episodes (March 2020, April
   2025); it cannot be tested on 2010-2018 development data with any power. Keep it as a risk overlay
   idea for the book (halt or cut risk in stress), not a sleeve.
-- **One testable residue.** A calendar-spread roll-window rule using only futures prices (front and
-  back contract bars, which we have in ohlcv-1s) could test whether the DV01-tail-hedged spread drifts
-  during FPD-7 to FPD-2 when asset managers sell it. The report says the unconditional drift has no
-  post-2018 support, so the prior is weak; parked unless breadth runs out.
+- **The futures-only residue is already tested.** A roll-window rule on futures prices alone (the
+  calendar spread drifting during the roll as asset managers sell it) is ROLL-2 (calendar-spread
+  pressure in the quarterly roll, H1 development +0.099 bp, t 1.39, rejected) and RREV-1 (fading the
+  pre-roll move, rejected). This report's finding that the unconditional drift has no post-2018
+  support agrees.
 
 ## Source check needed
 
