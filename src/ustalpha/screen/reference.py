@@ -10,7 +10,7 @@ from functools import cache
 
 import pandas as pd
 
-from ustalpha.screen.engine import simulate, treasury
+from ustalpha.screen.engine import LegMarks, Simulation, simulate, treasury
 from ustalpha.screen.marks import session_calendar
 from ustalpha.screen.windows import Window, window
 
@@ -39,3 +39,14 @@ def eom1_mtm(sample: str) -> pd.Series:
     w = window(sample)
     sim = simulate(eom_last3(w), {"ZN": treasury("ZN")}, sample=sample)
     return sim.daily["net_bp"].rename("eom1_mtm")
+
+
+def eom1_on_marks(marks: LegMarks, *, sample: str) -> Simulation:
+    """Run the ZN EOM-1 proxy from supplied 15:00 marks without opening any data readers."""
+    w = window(sample)
+    days = pd.DatetimeIndex(marks.between(w.start, w.end).session_date)
+    ranks = days.to_series().groupby(days.to_period("M")).cumcount(ascending=False)
+    # Calendar targets are available before even the earliest eligible 14:00 fallback.
+    decisions = (days + pd.Timedelta(hours=13)).tz_localize("America/New_York")
+    targets = pd.DataFrame({"ZN": ranks.between(1, 3).to_numpy(dtype=float)}, index=decisions)
+    return simulate(targets, {"ZN": treasury("ZN")}, sample=sample, marks={"ZN": marks})

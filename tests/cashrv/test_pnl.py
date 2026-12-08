@@ -1,3 +1,4 @@
+from dataclasses import replace
 from datetime import date
 
 import numpy as np
@@ -282,3 +283,25 @@ def test_window_end_and_shortened_session_orders_conserve():
     assert sim.daily.loc[early[-1], "net_bp"] == 0
     assert sim.daily["net_bp"].sum() == pytest.approx(sim.trades["net_bp"].sum(), abs=1e-9)
     assert sim.plan.skipped["no in-window scheduled exit"] > 0
+
+
+def test_cf_hedge_pnl_and_delayed_fill_use_the_same_cash_face_ratio():
+    days = tuple(pd.bdate_range("2019-06-13", periods=4).date)
+    px = pd.Series([100.0, 99.0, 101.0, 100.0], index=pd.Index(days))
+    dated = pd.DataFrame({"mark_px": px, "prev_px": px.shift(), "roll_out": False})
+    market = _market(_cash(days, eod=[100, 100.03, 100.07, 100.01]), futures={"ZFM9": dated})
+    entry = replace(
+        _entry(days, due=2),
+        style="future_cf",
+        basis_hedge=pnl.BasisHedge(symbol="ZFM9", conversion_factor=0.8, dv01_bp=4.5),
+    )
+    orders = cards.plan_entries(market, [entry])
+    for plan in (orders, cards.delayed_plan(market, orders)):
+        sim = cards.simulate(market, plan)
+        fill = sim.fills[0]
+        day0, day1 = fill.trade.entry.entry_day, fill.trade.exit
+        dv01 = market.cash_marks["T"].loc[day0, "dv01_usd_per_100"]
+        assert fill.daily["hedge_bp"].sum() == pytest.approx(-0.8 * (px[day1] - px[day0]) / dv01)
+        assert fill.daily["roll_bp"].sum() == 0
+        share = 0.8 * 4.5 / (100 * dv01)
+        assert fill.daily["order_bp"].iloc[0] == pytest.approx(0.16 + (0.1 + 0.06 * share) * share)

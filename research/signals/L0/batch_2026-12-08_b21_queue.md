@@ -95,5 +95,19 @@ Run ids `codex-r0-20261208`, `claude-r0-20261208`.
 
 The extension series (same-day composition change of the index-eligible universe from auction
 records) averages 0.08-0.09 years of duration a month and matches the one published figure we could
-check (January 2020: 0.064 against the street's 0.07). EOM-1 keeps its fixed size. G2 and G3 run on
-Codex from 11:12.
+check (January 2020: 0.064 against the street's 0.07). EOM-1 keeps its fixed size. G2 and G3 ran on
+Codex (run codex-r0-20261208, `codex/b21/REPORT.md`):
+
+| card | screener | dev trades | dev net bp/trade | floored t | verdict |
+|---|---|---|---|---|---|
+| G2 CTDRICH-1 H1 (FND-10, CTD vs cash bracket) | Codex | 22 | +0.05 | 0.06 | rejected at L0 (underpowered; 1 of 3 years positive; delay negative; stress negative; r 0.44 with EOM-1) |
+| G2 CTDRICH-1 S1 (CTD vs its own future, CF hedge) | Codex | 69 | +0.02 | 0.04 | rejected (gross only 1.3x round trip; stress negative) |
+| G3 OLDOTR-1 H1 (old on-the-run, +5 sessions, 10-day hold) | Codex | 156 | +0.10 | 0.07 | rejected at L0 (2018 negative; gross 2.3x round trip; stress negative; first session > 100% of gross) |
+| G3 OLDOTR-1 S1 (same, from issue day) | Codex | 153 | +0.34 | 0.47 | rejected at L0 (passes cost, delay, stress and 3x round trip, but t 0.47, ex-best-5 negative, 2018 negative, 3y issues carry it) |
+
+The CTD does not cheapen measurably into first notice: 21 of 22 fills had a runner-up more than 5 bp
+of implied repo away, so the delivery option is rarely live and the CTD trades like any other bond.
+The old on-the-run issue-day secondary is the best cash-lane result so far (stressed net +0.16
+bp/trade) but its daily t is far below 1 and one tenor carries it; it stays a note, not a sleeve.
+Engine additions (dated futures with fixed CF hedges, futures CTD brackets, strict cash brackets,
+issue-event calendar) were reviewed and merged with `make check` green.

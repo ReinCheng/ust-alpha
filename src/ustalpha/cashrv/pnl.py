@@ -46,6 +46,8 @@ class Leg:
 
     name: str
     share: float
+    cost_name: str = ""
+    dv01_bp: float | None = None
 
 
 class SizeOutsideFitError(ValueError):
@@ -166,6 +168,23 @@ class FairHedge:
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)
+class FutureEndpoint:
+    """A hedge root and its quote-relative duration in years, frozen at decision time."""
+
+    name: str
+    duration: float
+
+
+@dataclass(frozen=True, slots=True, kw_only=True)
+class BasisHedge:
+    """Decision-time dated future, conversion factor and CTD DV01 in price bp per yield bp."""
+
+    symbol: str
+    conversion_factor: float
+    dv01_bp: float
+
+
+@dataclass(frozen=True, slots=True, kw_only=True)
 class Entry:
     """A decision-time instruction with an unpriced main bond and scheduled exit."""
 
@@ -176,6 +195,8 @@ class Entry:
     style: str
     side: int = 1
     fair: FairHedge | None = None
+    futures_bracket: tuple[FutureEndpoint, FutureEndpoint] | None = None
+    basis_hedge: BasisHedge | None = None
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)
@@ -199,8 +220,8 @@ class UnresolvedExitError(UnpricedTradeError):
 
 
 def _futures_on(market: Market, root: str, day: date) -> pd.Series:
-    marks = market.futures_marks[root]
-    if day not in marks.index:
+    marks = market.futures_marks.get(root)
+    if marks is None or day not in marks.index:
         msg = f"Missing futures entry mark for {root}"
         raise UnpricedTradeError(msg)
     return cast("pd.Series", marks.loc[day])
@@ -238,6 +259,44 @@ def _futures_hedge(
         market.costs,
         single,
     )
+
+
+def _ctd_hedge(market: Market, entry: Entry, mark: pd.Series) -> tuple[tuple[Leg, ...], str]:
+    single = (Leg(name=entry.root, share=1.0),)
+    _futures_on(market, entry.root, entry.entry_day)
+    if entry.futures_bracket is None:
+        return single, "no survey bracket"
+    names = [point.name for point in entry.futures_bracket]
+    try:
+        for name in names:
+            _futures_on(market, name, entry.entry_day)
+    except UnpricedTradeError:
+        return single, "missing neighbour futures mark"
+    return _try_bracket(
+        float(mark["mod_duration"]),
+        [(point.name, point.duration) for point in entry.futures_bracket],
+        names,
+        market.costs,
+        single,
+    )
+
+
+def _cf_hedge(market: Market, entry: Entry, mark: pd.Series) -> tuple[Leg, ...]:
+    ctd = entry.basis_hedge
+    if ctd is None:
+        msg = "Missing decision-time conversion factor hedge"
+        raise UnpricedTradeError(msg)
+    if entry.root not in market.costs.models:
+        msg = "No desk-v1 cost for the dated future"
+        raise UnpricedTradeError(msg)
+    # Convert CF times cash face to a futures DV01 share. The lead-leg
+    # normalization gets reset at a delayed fill, while CF stays fixed.
+    share = ctd.conversion_factor * ctd.dv01_bp / (100 * float(mark["dv01_usd_per_100"]))
+    try:
+        market.costs.per_order_bp(entry.root, share)
+    except SizeOutsideFitError as exc:
+        raise UnpricedTradeError(str(exc)) from exc
+    return (Leg(name=ctd.symbol, share=share, cost_name=entry.root, dv01_bp=ctd.dv01_bp),)
 
 
 def _try_bracket(
@@ -288,16 +347,23 @@ def _cash_hedge(
     if entry.style == "cash_single":
         return single, ""
     if not fair.shorter or not fair.longer:
-        return single, "no fair bracket within three years"
+        return _cash_fallback(entry, single, "no fair bracket within three years")
     names = (fair.shorter, fair.longer)
     rows = tuple(_cash_on(market, name, entry.entry_day) for name in names)
-    return _try_bracket(
+    legs, fallback = _try_bracket(
         float(mark["mod_duration"]),
         [(name, float(row["mod_duration"])) for name, row in zip(names, rows, strict=True)],
         [f"UST{row['cash_bucket']}YR" for row in rows],
         market.costs,
         single,
     )
+    return _cash_fallback(entry, legs, fallback)
+
+
+def _cash_fallback(entry: Entry, legs: tuple[Leg, ...], reason: str) -> tuple[tuple[Leg, ...], str]:
+    if reason and entry.style == "cash_bracket_strict":
+        raise UnpricedTradeError(reason)
+    return legs, reason
 
 
 def _exit_marks(
@@ -348,11 +414,15 @@ def prepare_trade(market: Market, entry: Entry, *, shifted_from: Trade | None = 
     futures: tuple[Leg, ...] = ()
     cash_legs: tuple[Leg, ...] = ()
     fallback = ""
-    if shifted_from is not None:
+    if entry.style == "future_cf":
+        futures = _cf_hedge(market, entry, main)
+    elif shifted_from is not None:
         futures, cash_legs = shifted_from.futures, shifted_from.cash_legs
+    elif entry.style == "future_ctd":
+        futures, fallback = _ctd_hedge(market, entry, main)
     elif entry.style in ("future_bracket", "future_single"):
         futures, fallback = _futures_hedge(market, entry, main)
-    elif entry.style in ("cash_bracket", "cash_single"):
+    elif entry.style in ("cash_bracket", "cash_single", "cash_bracket_strict"):
         cash_legs, fallback = _cash_hedge(market, entry, main)
     elif entry.style != "unhedged":
         msg = f"Unknown cash RV hedge style {entry.style}"
@@ -387,23 +457,30 @@ def _futures_during(marks: pd.DataFrame, days: pd.Index) -> pd.DataFrame:
     if during.empty or during.index[0] != days[0] or during.index[-1] != days[-1]:
         msg = "Missing futures endpoint at a full cash session"
         raise UnpricedTradeError(msg)
-    if not np.isfinite(during["prev_px"].to_numpy(dtype=float)[1:]).all():
+    if not np.isfinite(during[["mark_px", "prev_px"]].to_numpy(dtype=float)[1:]).all():
         msg = "A required same-contract futures mark is missing"
         raise UnpricedTradeError(msg)
     return during
 
 
-def futures_path(marks: pd.DataFrame, days: pd.Index) -> FloatArray:
+def futures_path(
+    marks: pd.DataFrame, days: pd.Index, *, dv01_bp: float | None = None
+) -> FloatArray:
     """Return long yield-bp P&L at fixed entry DV01 from same-contract futures moves."""
     during = _futures_during(marks, days)
-    dv01 = float(during["dv01_bp"].iloc[0])
-    if not np.isfinite(dv01) or dv01 <= 0:
-        msg = "Missing futures entry DV01"
-        raise UnpricedTradeError(msg)
+    dv01 = _entry_dv01(during, dv01_bp)
     move = 100 * (during["mark_px"] - during["prev_px"]).to_numpy(dtype=float)[1:] / dv01
     daily = np.zeros(len(days))
     np.add.at(daily, days.searchsorted(during.index[1:]), move)
     return daily
+
+
+def _entry_dv01(during: pd.DataFrame, dv01_bp: float | None) -> float:
+    dv01 = float(during["dv01_bp"].iloc[0]) if dv01_bp is None else dv01_bp
+    if not np.isfinite(dv01) or dv01 <= 0:
+        msg = "Missing futures entry DV01"
+        raise UnpricedTradeError(msg)
+    return dv01
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)
@@ -433,7 +510,8 @@ def trade_costs(market: Market, trade: Trade, days: pd.Index) -> Charges:
     for leg in trade.futures:
         source = market.futures_marks[leg.name]
         during = _futures_during(source, days)
-        cost = leg.share * market.costs.per_order_bp(leg.name, leg.share)
+        _entry_dv01(during, leg.dv01_bp)
+        cost = leg.share * market.costs.per_order_bp(leg.cost_name or leg.name, leg.share)
         orders[[0, -1]] += cost
         stress[[0, -1]] += [cost * _multiplier(day) for day in (days[0], days[-1])]
         switches = during.iloc[1:-1].loc[during["roll_out"].iloc[1:-1]].index
@@ -519,7 +597,11 @@ def execute(
         soma_bp += leg.share * fee
         charged += int((fee > 0).any())
     for leg in trade.futures:
-        hedge_bp -= main.side * leg.share * futures_path(market.futures_marks[leg.name], days)
+        hedge_bp -= (
+            main.side
+            * leg.share
+            * futures_path(market.futures_marks[leg.name], days, dv01_bp=leg.dv01_bp)
+        )
     gross = cash_bp + hedge_bp
     costs = charges.order + charges.roll
     net = gross - costs

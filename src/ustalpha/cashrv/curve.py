@@ -141,13 +141,13 @@ def survey_universe(
     holidays: Collection[date],
     *,
     sample: str,
+    exclude_on_the_run: bool = True,
 ) -> pd.DataFrame:
-    """Return 13:00 eligible survey rows, flagging stale rows before final exclusion."""
+    """Return 13:00 nominal survey risk, with optional on-the-run exclusion and stale flags."""
     days = survey_calendar(prices, sample=sample)
     if prices.duplicated(["date", "cusip"]).any():
         msg = "FedInvest prices repeat a (date, CUSIP) key"
         raise ValueError(msg)
-    exclude = excluded_issues(auctions, days)
     cols = ["date", "cusip", "security_type", "coupon_pct", "maturity", "buy_px"]
     nominal = prices.loc[
         prices["type_raw"].isin(NOMINAL_TYPES) & prices["call_date"].isna(),
@@ -160,7 +160,6 @@ def survey_universe(
         raise ValueError(msg)
     dates = pd.DatetimeIndex(nominal["date"]).date
     decision = ny_clock(dates, 13)
-    pairs = pd.MultiIndex.from_arrays([dates, nominal["cusip"]])
     quoted = np.isfinite(nominal["buy_px"]) & nominal["buy_px"].gt(0) & (available <= decision)
     valid = (
         (term >= 1.5)
@@ -168,8 +167,10 @@ def survey_universe(
         & quoted
         & np.isfinite(nominal["coupon_pct"])
         & nominal["coupon_pct"].ge(0)
-        & ~pairs.isin(exclude)
     )
+    if exclude_on_the_run:
+        pairs = pd.MultiIndex.from_arrays([dates, nominal["cusip"]])
+        valid &= ~pairs.isin(excluded_issues(auctions, days))
     years = term[valid]
     calendar = pd.Index(days, name="date")
     previous = calendar.to_series().shift(1)

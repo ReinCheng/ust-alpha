@@ -98,6 +98,8 @@ with futures earned about +0.3 bp per ten sessions in 2018-2020, which is the ca
 | VMDUR-1 | volatility-managed duration, timing part only (futures) | t -2.02 in 2013-2018 | rejected |
 | WKD-2 | duration over weekends and holidays, tested on 2019-2024 | t -2.28: the 2010-2018 weekend premium reversed | rejected |
 | SBREG-1, EVRP-1 | stock-bond correlation regime; equity variance premium into the long bond (futures) | t 0.74 and -1.38 in 2010-2018 | rejected |
+| CTDRICH-1 | buy the cheapest-to-deliver bond ten sessions before first notice, hedged with cash neighbours or its own future | 22 and 69 trades, t 0.06 and 0.04 | rejected: in 21 of 22 baskets the runner-up was more than 5 bp of implied repo away, so the delivery option was rarely live |
+| OLDOTR-1 | buy the old on-the-run note when a new one is issued, hold ten sessions, futures hedge | t 0.07 (156 trades); from the issue day itself +0.34 bp a trade, survives double costs, but t 0.47 and one tenor (3-year) carries it | rejected |
 | CTACRD-1 | fade trend-and-positioning exhaustion (futures) | not run: needs CFTC legacy positions we do not hold | waiting for data |
 
 What the day taught: on daily prices, the only consistent profit in cash Treasuries in 2018-2020 is
@@ -105,8 +107,9 @@ in the front end against futures, and every time it turned out to be either the 
 against futures) or the slope between one and two years. The single-security flows we can see in
 public data (index entry and exit, reopenings, new issues, lending demand) show no edge once the
 curve is hedged properly. The basis carry was the one mechanism left standing; it failed its 2021-2022
-test, so the long-basis line waits for the sealed years. Still running: batch 21's month-end extension size (a possible upgrade to EOM-1),
-cheapest-to-deliver richening and old on-the-run cards.
+test, so the long-basis line waits for the sealed years. Batch 21 closed the last cash cards of the
+day: sizing EOM-1 by the index extension, cheapest-to-deliver richening and the old on-the-run note
+all failed.
 
 Every card follows the same path as the futures cards: written down before any return is computed,
 screened on development only, a second independent screen for anything that passes, and the
