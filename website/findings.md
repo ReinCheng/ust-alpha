@@ -6,7 +6,7 @@ hide:
 <div class="paper" markdown>
 
 <div class="paper-head" markdown>
-<p class="paper-series">UST Alpha Lab. Synthesis of the working papers and every closed study, December 2026 (updated 7 December: fast screens, the technical-analysis scan and the plan ahead).</p>
+<p class="paper-series">UST Alpha Lab. Synthesis of the working papers and closed studies, updated 7 December 2026.</p>
 
 # What Our Pre-Registered Treasury Futures Studies Found
 
@@ -15,51 +15,73 @@ hide:
 </div>
 
 <div class="abstract" markdown>
-We studied published and practitioner anomalies in CME Treasury, SOFR, Eurodollar and fed funds
-futures from 2010 to 2026: 29 published working papers (33 registry rows) plus 17 signal studies
-opened on the fast track since 4 December (16 closed and rejected after round 1; 1 in study as
-watch). Each was pre-registered and implemented independently by two to four AI researchers; a
-rule that passed development and validation was judged once on a holdout window no researcher saw.
-On 5-6 December the strongest model available (Fable 5.2) re-checked every studied signal and gave
-one recommendation each; its corrections are applied here. Results are net of each study's decision
-cost at USD 3k DV01 per order (one tick plus fees for studies registered before December 2026, the
-desk's realised cost after). Four signals are alive: the FOMC drift (validated, thinly), the
-month-end bid (watch), a STIR rule after equity falls (EQS-1, watch) and Fed purchase-day pressure
-(OPS-1, validated thinly on its Treasury buyback holdout). Everything else studied is rejected or closed,
-including the strip-wide order-flow fade (OFI-1b, closed with no use), the post-release ride
-(GK-112C, rejected), the month-end rebalancing giveback (EMR-1, rejected by its holdout), the
-one-model forecast after scheduled news (INTRA-2, rejected by its holdout), the all-day intraday
-forecast (INTRA-1, rejected by its second holdout: a real IC of about 0.02 that never paid a round
-trip and decayed to about 0.007) and the front-end "Fed put" (FPUT-1, rejected on development). Since 6 December new ideas first pass a fast screen: fourteen cards and a scan of every textbook
-technical rule (2,560 settings on five contracts, two independent implementations) found nothing
-that survives. Many effects are real before costs and gone after them; what survives is slow
-and calendar-driven, and on pooled evidence each live calendar sleeve is a Sharpe of about 0.4-1.0.
-Forward tracking of such sleeves cannot confirm them for years. Reaching a Sharpe of 2-3 requires
-many more weakly correlated signals and netting of trades between them, not a better single signal.
+We studied published and practitioner rules in CME Treasury, SOFR, Eurodollar and fed funds
+futures from 2010 to 2026. Studies that reached a holdout tested their frozen rules once on
+unseen data. The 7 December results close the technical-analysis scans, the
+short-rate trend and momentum rules, and both intraday forecasts. Some rules showed gross gains,
+but the gains were too small, too concentrated, or failed to carry over to fresh data. The
+original ZN month-end rule (EOM-1) is the only sleeve admitted to the book. FOMC-1 and OPS-1 passed
+their individual study gates with thin evidence, and EQS-1 remains on watch. Many effects are real before costs and gone after
+them; what survives is slow and calendar-driven, and each live calendar sleeve is a Sharpe of about
+0.4-1.0 on pooled evidence. Reaching a Sharpe of 2-3 needs many more weakly correlated sleeves and
+netting of trades between them, not a better single signal.
 </div>
 
 ## 1 The scoreboard
 
-<p class="tbl-caption"><b>Table 1.</b> Verdict and evidence. Holdout figures are net of the study's
-decision cost at USD 3k DV01 per order (`tick-v1`, one tick plus USD 2.50, for FOMC-1 and EOM-1;
-`desk-v1` after); the desk view is shown beside.</p>
+<p class="tbl-caption"><b>Table 1.</b> Verdict and evidence. Net Treasury trading figures use each
+study's decision cost at USD 3k DV01 per order.</p>
 
 | Paper | Signal | What it trades | Verdict | Evidence |
 |---|---|---|---|---|
 | [WP4](signals/fomc-1.md) | FOMC-1 H1 | long ZN around scheduled FOMC meetings | **validated** (thin) | holdout +21.2 price bps a meeting, t 1.22 (`tick-v1`; desk view +22.5, t 1.29); over all 131 meetings +12.86, plain t 2.10, Newey-West t 1.75 |
 | [WP3](signals/eom-1.md) | EOM-1 | long ZN over the last three days of the month | **watch** | holdout +0.94 bp of yield a month, t 0.88 (`tick-v1`; desk view +1.15, t 1.07); over all 196 months +14.0 price bps, t 4.0 |
 | — | EQS-1 | after an equity fall, long the STIR contract a year or two out | **watch** (round 1) | +0.52 bp a book month in development (t 2.4), +0.65 in validation (t 1.4, one tranche); forward ledger from December 2026 |
-| [OPS-1](signals/ops-1.md) | OPS-1 H1 | on Fed purchase days, the bought sector against its neighbour | **validated** (thin), use forward watch | holdout on 137 Treasury buybacks +0.139 bp a pair, t 1.23 (`desk-v1`), zero without its five best days; development +0.185 (t 3.6), validation +0.115 (t 1.7); the round-2 long-end rule R1 lost on the buybacks (−0.058, t −0.48) and is rejected |
-| [EMR-1](signals/emr-1.md) | EMR-1 H1 | ZF after month-end rebalancing, signed by the month's equity return | **rejected** by its holdout (7 December) | found by search, so development (+1.70 bp a trade, t 4.3) was not evidence; holdout on 44 month ends 2023-2026 −0.597 bp a trade, t −0.69 (`desk-v1`), and the long trades after an equity fall lost −1.35 |
-| [INTRA-2](signals/intra-2.md) | INTRA-2 | one walk-forward forecast of ZN's next 15-30 minutes, two minutes after 08:30 releases, 13:00 auctions and FOMC statements | **rejected** by holdout A (7 December) | tuning IC 0.072 at 30 minutes (seen); holdout A, 536 events 2019-2022: IC 0.024 (t 0.55) at 30 minutes and 0.018 (t 0.36) at 15; the event minutes are efficient with respect to the inputs held; holdout B unread |
-| [INTRA-1](signals/intra-1.md) | INTRA-1 | one walk-forward forecast of ZN's next 15-30 minutes every five minutes of the day, from 70 causal inputs | **rejected** by holdout B (7 December) | holdout A, 982 sessions 2019-2022: IC 0.0242 (t 2.84) at 30 minutes but −0.64 round trips a trade net; holdout B, 951 sessions 2023-2026, IC only (Amendment A1): 0.0069 (t 0.78), not confirmed; intraday ZN is efficient with respect to the inputs held |
-| [FPUT-1](signals/fput-1.md) | FPUT-1 H1 | after an equity drawdown, long ZT for 60 sessions (the Fed put) | **rejected** on development (7 December) | +4.74 bp a trade over 12 trades, t 0.85 (gate 1.0), about what holding ZT 60 sessions from any day earns (+4.43); validation rests on one trade; holdout not run |
+| [OPS-1](signals/ops-1.md) | OPS-1 H1 | on Fed purchase days, the bought sector against its neighbour | **validated** (thin), use forward watch | The holdout averaged +0.139 bp of yield per pair across 127 pairs on 137 eligible Treasury buyback days (daily t 1.23). The mean turned slightly negative without the five best days. Development averaged +0.185 (t 3.6), validation +0.115 (t 1.7). The round-2 long-end rule R1 was rejected on buybacks (−0.058 bp per pair, t −0.48). |
+| [EMR-1](signals/emr-1.md) | EMR-1 H1 | ZF after month-end rebalancing, signed by the month's equity return | **rejected** by its holdout (7 December) | The rule was selected using development and validation data. Across 44 month ends in the 2023-2026 holdout it averaged −0.597 bp of yield per trade (t −0.69). Long trades after an equity fall averaged −1.35 bp. |
+| [INTRA-2](signals/intra-2.md) | INTRA-2 | one walk-forward forecast of ZN's next 15-30 minutes, two minutes after 08:30 releases, 13:00 auctions and FOMC statements | **rejected** by holdout A (7 December) | Across 536 events in 2019-2022 the information coefficient (IC) was 0.024 at 30 minutes (t 0.55) and 0.018 at 15 minutes (t 0.36). Holdout B stayed unread. |
+| [INTRA-1](signals/intra-1.md) | INTRA-1 | one walk-forward forecast of ZN's next 15-30 minutes every five minutes of the day, from 70 causal inputs | **rejected** by holdout B (7 December) | At 30 minutes, holdout A (982 sessions in 2019-2022) had IC 0.0242 (t 2.84) and net −0.64 round trips per trade. Holdout B (951 sessions in 2023-2026) judged forecast accuracy alone and did not confirm it (IC 0.0069, t 0.78). |
+| [FPUT-1](signals/fput-1.md) | FPUT-1 H1 | after an equity drawdown, long ZT for 60 sessions (the Fed put) | **rejected** on development (7 December) | The 12 development trades averaged +4.74 bp of yield per trade (t 0.85), close to the +4.43 bp from holding ZT without the equity filter. One trade carried validation. The holdout stayed unread. |
+| [TREND-1](signals/trend-1.md) | TREND-1 | daily trend following across several lookbacks in ZN, also tested on TN and other maturities | **rejected** on development (7 December) | ZN averaged net +0.005 bp of yield per session in development (t 0.04) and +0.347 in validation (t 1.73). The rule lagged always-long ZN in development. The holdout stayed unread. |
+| [EXEC-1](signals/exec-1.md) | EXEC-1 | immediate versus passive ZN execution in a public trade-tape replay | **validated** in the replay, research benchmark only | Using order-book imbalance to time entry reduced simulated execution costs in the confirmation window. The review flagged optimistic passive fills. |
 | [WP8](signals/ofi-1.md) | OFI-1b | fade strip-wide order-flow extremes in ZF, ten minutes | **watch** recorded, use none (closed) | holdout +0.031 bp a day, t 0.84; gone with a one-minute delay; lost in the latest year; +0.006 bp a day (t 0.31) over everything after development |
 | [WP1](signals/gk-112.md) | GK-112, GK-112C | fade, or ride, the first minute after 08:30 releases | rejected (GK-112C corrected from watch on 6 December) | the fade loses before costs; the ride never passed its gate and its gross edge is gone since 2020 outside 2022 |
 | [WP2](signals/auc-1.md), [5](signals/zq-1.md), [6](signals/seas-1.md), [7](signals/crv-1.md), [9](signals/ref-1.md) | AUC-1, ZQ-1, SEAS-1, CRV-1, REF-1, FOMC-1 H2 | auction pressure, fed funds premium, close momentum, curve reversion, pre-refunding gain, press-conference regime | rejected | each fails development, validation or holdout |
 | [WP10](signals/xa-1.md), [11](signals/seas-2.md) | XA-1, SEAS-2 | other futures leading Treasuries; time-of-day drift | rejected | XA-1's gross edge is ZN's own reversal, not a lead; SEAS-2's hours fail validation |
-| [L0](research/screens.md) | 14 fast-screen cards and TA-SCAN (82 technical rules, 2,560 settings) | weekend drift, trend flips, the owner's momentum rules, leveraged-ETF close, option pinning, calendar spreads, every textbook technical rule | stop at L0 | no card passes; no technical setting survives Romano-Wolf on any contract; gross per trade within +/-0.05 bp of yield |
+| [L0](research/screens.md) | Batches 1–14 and the separate GAM-1 screen | 14 initial cards, three TA waves, event and clock trades, intraday rules, two short-rate trend and momentum rules, and two reversal retests | stopped at L0 | No screen advanced. The technical scans found no surviving setting, the short-rate rules lacked power, and passive entry worsened both reversals. |
 | — | ONI-1 and the fast-track studies | overnight flow reversal (rejected on its holdout); some thirty more | rejected or closed | listed on the Signals page and in `research/CONCLUSIONS.md` |
+
+### Screens completed on 7 December
+
+- **TA wave 1 (batch 7).** The textbook scan covered 82 rules and 2,560 settings across five
+  contracts. No setting survived the multiple-testing correction in either implementation.
+  [Batch results](https://github.com/ReinCheng/ust-alpha/blob/main/research/signals/L0/batch_2026-12-07_ta.md#results)
+- **TA wave 2 (batch 8).** The scan covered 45 practitioner setups, or 90 settings per contract.
+  No setting passed on any contract. [Batch results](https://github.com/ReinCheng/ust-alpha/blob/main/research/signals/L0/batch_2026-12-07_ta2.md#results)
+- **Event trades (batch 9).** Both independent implementations found net losses on the
+  post-auction trade (AUC-3) and the post-release continuation trade (REL-1).
+  [Batch results](https://github.com/ReinCheng/ust-alpha/blob/main/research/signals/L0/batch_2026-12-07_evt.md#results)
+- **TA wave 3 (batch 10).** The daily chart-image model (CHART-1) lost after costs. None of
+  TAD-1's 148 registered daily and weekly settings survived the multiple-testing correction.
+  TREND-1 was the accompanying daily trend study. [Batch results](https://github.com/ReinCheng/ust-alpha/blob/main/research/signals/L0/batch_2026-12-07_ta3.md#results)
+- **Intraday rules (batch 11).** All six cards stopped. The chart model (CHART-2), listed-spread
+  reversion (ICS-1), volume and gamma filters (VOLREV-1 and GAMMA-2), and the short-rate lead
+  (STIRLEAD-1) lost after costs. The netted combination (AGG-1) averaged −0.878 bp of yield per
+  day (t −9.72) in the development walk-forward replay. [Batch results](https://github.com/ReinCheng/ust-alpha/blob/main/research/signals/L0/batch_2026-12-07_intraday.md#results)
+- **Clock trades (batch 12).** Four cards stopped, covering reopening gaps (GAP-1), pre-holiday
+  drift (HOL-1), and curve trades after auctions and releases (AUCRV-1 and EVCRV-1). The amended
+  release reversal averaged net +0.119 bp of yield per trade over 172 trades (t 1.30). An
+  independent screen confirmed the result and the failure to pass. [Batch results](https://github.com/ReinCheng/ust-alpha/blob/main/research/signals/L0/batch_2026-12-07_b12_clocks.md#results)
+- **Short-rate futures (batch 13).** On Eurodollar red packs, trend following (STRD-1) averaged
+  net +4.42 rate bp per trade over 25 trades (t 0.59). Asymmetric one-month momentum (SIHV-1)
+  averaged net +1.28 over 54 trades (t 0.55). Both failed on statistical strength and power.
+  [Batch results](https://github.com/ReinCheng/ust-alpha/blob/main/research/signals/L0/batch_2026-12-07_b13_stir.md#results)
+- **Execution retest (batch 14).** Passive entry worsened both reversals. R05-PAS averaged net
+  −0.206 bp of yield per trade in validation and REV5-PAS averaged −0.131 in development.
+  Immediate entry also left both negative. [Batch results](https://github.com/ReinCheng/ust-alpha/blob/main/research/signals/L0/batch_2026-12-07_b14_passive.md#results)
+- **Option open-interest gamma (GAM-1).** The gamma proxy failed to improve the ZN reversal.
+  The high-gamma rule averaged net −0.086 bp of yield per trade over 380 development trades
+  (t −1.51). [Screen result](https://github.com/ReinCheng/ust-alpha/blob/main/research/signals/L0/batch_2026-12-07_gam.md)
 
 ## 2 What we learned
 
@@ -90,18 +112,18 @@ decision cost at USD 3k DV01 per order (`tick-v1`, one tick plus USD 2.50, for F
    December review).
 
 6. **Price-only intraday rules have no edge.** The owner's quiet-hour momentum rules lose before
-   costs over 13,000 trades, and 2,560 technical-analysis settings (trend, oscillators, volatility,
-   session levels, candlesticks, chart patterns, published intraday momentum) find only what chance
-   gives, in two independent implementations ([fast screens](research/screens.md)). The desk round
-   trip is about 0.06 bp of yield; intraday effects earn 0.00-0.05 bp a trade.
-7. **Single weak predictors cannot pay the cost; combined ones might.** Every anomaly we tested is
-   one predictor. The plan from 7 December ([where we go next](research/next.md)) combines them
-   in one walk-forward forecast and trades only its large values, adds event sleeves with large
-   edges per trade, and uses the trade-flow and option-positioning data we hold.
-   Tested on 7 December, the combination did not pay either: the all-day forecast
-   ([INTRA-1](signals/intra-1.md)) found an IC of about 0.02 that never paid a round trip and fell to
-   about 0.007 on its second holdout, and the event-minute forecast ([INTRA-2](signals/intra-2.md))
-   failed its first.
+   costs over 13,000 trades, and three technical-analysis waves (about 2,800 settings: trend,
+   oscillators, volatility, session levels, candlesticks, chart patterns, daily trend) find only what
+   chance gives, in two independent implementations ([fast screens](research/screens.md)). The desk
+   round trip is about 0.06 bp of yield; intraday effects earn 0.00-0.05 bp a trade.
+7. **Single weak predictors cannot pay the cost, and combining them did not either.** The all-day
+   forecast ([INTRA-1](signals/intra-1.md)) found an IC of about 0.02 that never paid a round trip
+   and fell to about 0.007 on its second holdout; the event-minute forecast
+   ([INTRA-2](signals/intra-2.md)) failed its first.
+8. **Faster or cheaper entry can only help if the edge is still there.** The quiet-hour momentum
+   rules lost before costs. In the reversal retest, passive fills came as the market moved
+   against the order. The CCI reversal also lost before costs in validation with both immediate
+   and delayed crossing.
 
 ## 3 How far combination can go
 
@@ -158,18 +180,18 @@ December 2026 to **USD 5k a day** in `research/BOOK_2026-12-07.md`), with a wors
 USD 363,318; the Sharpe stays near 1 at every size. `COMBO-1` is frozen for a forward window from
 January 2027; before it opens, its review decides whether OFI-1b stays in.
 
-**Active book design (7 December 2026):** `research/BOOK_2026-12-07.md`, `research/book/ledger.md`
-(v1.1) and `research/book/FORWARD_BOOK-1.md` supersede `COMBO-1` as the active book protocol
-([The book](research/book.md)). Out of 53 rebuilt sleeves, ledger v1.1 admits only `EOM-1` (ZN, H1;
-development Sharpe 1.25, +0.1363 bp/session, USD 409 a day per USD 3k DV01 unit; validation Sharpe
-0.99, +0.1222 bp/session, USD 367 a day per unit). Reaching the USD 5k a day target on `EOM-1` alone
-would take 12.2-13.6 units (USD 36.7k-40.9k DV01), outside the desk cost table's fitted range. Under
-`FORWARD_BOOK-1.md`, one sleeve is monitoring only (reading `COMBO-1`'s frozen 2027 `EOM-1` sleeve);
-`BOOK-1` activates only once at least two sleeves qualify under the frozen joining rule.
+**What this means for the book.** Of 53 rebuilt sleeves, the ledger admits only the original ZN
+month-end rule, EOM-1. At USD 3k DV01 per order, it averaged net +0.1363 bp of yield per session in
+development (Sharpe 1.25) and +0.1222 in validation (Sharpe 0.99). Those windows were used for
+admission. EOM-1 will be monitored through COMBO-1, and the BOOK-1 forward ledger starts once two
+sleeves satisfy the frozen joining rule. The technical-analysis lane, the tested short-rate daily
+price rules and the intraday forecast layer are closed. The plan calls for event-driven trades
+around Fed operations, settlement and quarter end, signed futures trade flow, execution timing
+for existing orders, and slower U.S. rates ideas such as the SOFR quarter-end turn and swap-spread
+reversion. Relative value remains on the plan where the trade can be executed as a single order.
+[The book](research/book.md) · [Where we go next](research/next.md)
 
 ## 4 What comes next
-
-The full plan is on [where we go next](research/next.md). In short:
 
 1. COMBO-1, before its forward window opens on 4 January 2027: OFI-1b in or out, planning numbers on
    pooled estimates, FOMC-1 sized by risk rather than by the cost table. FOMC-1 and EOM-1 stay
@@ -177,18 +199,12 @@ The full plan is on [where we go next](research/next.md). In short:
    replaces the planned EOM-2 forward test, which could not decide anything).
 2. The signals on watch: EQS-1 starts its forward ledger in December 2026; OPS-1 H1 (validated
    thinly on Treasury buybacks; R1 rejected) starts a forward ledger of every buyback from
-   8 December 2026. EMR-1 was rejected by its holdout on 7 December.
+   8 December 2026.
 3. Add breadth: signal families that are structurally uncorrelated with the calendar sleeves and
-   whose edge per trade exceeds the round trip.
+   whose edge per trade exceeds the round trip, within US Treasuries, SOFR and fed funds futures
+   (the desk does not trade other countries' bonds or options on futures).
 4. Forward test: OFI-1F on true aggressor flow (December 2026 to February 2027), scored once as
    promised; it cannot change OFI-1b's status.
-5. The intraday search changes method (7 December): a walk-forward forecast that combines weak
-   predictors (closed on 7 December: INTRA-1 and its event-minute half INTRA-2 were both rejected
-   by their holdouts), event sleeves with large edges per trade (post-auction,
-   post-release, Fed purchases, settlement, quarter end), trade-flow signals from the data we hold
-   (option dealer gamma was closed without registration after Deep Research #32 found no direct
-   evidence or public data that signs dealer gamma), relative value with one cost, and execution
-   timing.
 
 ## 5 How this was checked
 
