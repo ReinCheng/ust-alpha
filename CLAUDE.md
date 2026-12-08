@@ -106,6 +106,11 @@ starts). Model floors and flags: `.claude/skills/ai-fleet/SKILL.md`.
   Cash data = FedInvest daily CUSIP prices 2019-2026 (`data/raw/fedinvest/manual_inbox/`); desk-v1 is the
   cost benchmark for cash and futures (orders up to about 10k DV01). Overnight 12-07: Grok out of
   balance (its web jobs moved to agy), Codex b15/b16 rerun after its quota reset; DR#46 (basis) started.
+- 2026-12-08: FedInvest cash prices 2018-01..2026-12 ingested (0b98969). Cash lane opened: batch 18
+  (`research/signals/L0/batch_2026-12-08_b18_cash.md`; cash windows dev 2018-20, val 2021-22, 2023+
+  sealed) with engine `src/ustalpha/cashrv/`. CRES-1 (fitted-curve residual reversion) rejected at
+  L0 (t 1.36 Codex, 1.45 Antigravity) but the mechanism is real; the futures hedge makes it a basis
+  bet. Repaired 18b (after Antigravity's red-team review) and results-informed 18c (cash hedge) in study.
 - Studies between pre-registration and FINAL are listed in `research/signals/in_study.toml` (shown
   on Home and Papers as "Studies in progress", with Chinese fields); move a study to
   `registry.toml` when its FINAL and page are written. Home page is styled as a paper's first page
