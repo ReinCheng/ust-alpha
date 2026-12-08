@@ -99,3 +99,34 @@ sections make clear it is the end-of-month duration rule, summarised under item 
 - CME SER-9725 and SER-9834 (calendar-spread tick halvings and dates).
 - TBAC Q4 2026 charge (Morgan Stanley IRR minus SOFR OIS figures).
 - Siriwardane, Sunderam and Wallen (2025, JF) basis spread.
+
+## Source check (Grok, 2026-12-07)
+
+Grok 4.7 (xhigh) opened the ten items; notes in `grok_check/dr43_check.md`, URLs in
+`grok_check/dr43_sources.md`. Hartley and Schwarz and Fleming-Liu-Nguyen were checked with DR#42.
+Six items VERIFIED, four PARTLY; nothing invented. What matters:
+
+- **ohlcv.io (VERIFIED, but weaker than the report says).** Units are price basis points, not yield.
+  The authors say the three-day window was picked after seeing the chart; with the last two days
+  instead, ZT keeps +2.4 (t 1.7) and ZF +2.8 (t 0.7). Cost is half a tick a side, nothing else. So
+  it is an in-sample practitioner note, not independent support for EOM-1.
+- **Open Family Office (VERIFIED as pages, not as evidence).** Both rules are rejected by the site's
+  own deflated-Sharpe gate (curve-carry ETF rule Sharpe +0.24 after its v6 fix; ZB steep-curve rule
+  Sharpe -0.06 net).
+- **CME SER-9725 / SER-9834 (VERIFIED).** Calendar-spread tick cut to 1/8 of 1/32 for the 5-year
+  (trade date 2026-04-27) and the 10-year (2026-11-02).
+- **TBAC Q4 2026 (PARTLY).** Implied repo 0-15 bp above matched SOFR OIS "over the last two years"
+  (Morgan Stanley, September 2026); asset-manager net long about USD 1.15 trillion, peak 1.4 trillion
+  in February 2026 (CFTC TFF, not Morgan Stanley).
+- **Dallas Fed (PARTLY).** "Two ticks a quarter" is the authors' assumption for a carry-to-risk proxy,
+  not a measured profit.
+- **Siriwardane-Sunderam-Wallen (PARTLY).** 15 bp is an average absolute spread from a broken
+  working-paper sentence; hedge funds are on the profitable side 60% of days (58% in the later
+  draft), which is not the same as earning 15 bp.
+- **Barth-Kahn (PARTLY):** peak USD 400-500 billion (2021 paper); "surpassed USD 1 trillion" gross
+  (2025 abstract); no leverage multiple found. **Fleckenstein-Longstaff (VERIFIED):** +58.70 bp mean
+  five-year funding basis, 1991-2018. **Irwin-Sanders-Yan (VERIFIED):** index-roll spread impact
+  gone in 2012-2019 (commodities). **Fees (VERIFIED):** non-member Treasury futures exchange fees
+  USD 0.65-0.95 per contract, equity-member 0.13-0.14.
+
+Conclusion unchanged: nothing here opens a testable futures-only sleeve.
