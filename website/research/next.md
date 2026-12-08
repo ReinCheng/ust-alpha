@@ -7,6 +7,27 @@ entries in `in_study.toml` of which 16 are closed and rejected after round 1, 1 
 rules. The full plan is in `research/STRATEGY_2026-12-07.md`; this page is its summary. How the
 sleeves are combined into one book is on [The book](book.md).
 
+## Update, 8 December 2026: from futures to cash and the basis
+
+After batches 15-17 (32 slow futures sleeves, none admitted) the lead wrote a second memo
+(`research/STRATEGY_2026-12-08.md`). Its reading of the record: what works is forced,
+price-insensitive flow on a known clock; what fails is forecasting the most efficient rates
+instrument, CME futures, from public information; and the search had been where the desk has no
+edge. Its ranking, which replaces the one below where they differ:
+
+1. **Cash relative value across Treasury securities**, on daily prices for every CUSIP
+   (FedInvest, 2018-2026), with futures or cash hedges and the desk's own cash costs.
+2. **The cash-futures basis**: implied repo against SOFR, the cheapest-to-deliver issue, the
+   quarterly roll.
+3. **Forced flows on new clocks**, now at the level of single securities (index entry and exit,
+   reopenings, Federal Reserve securities lending) and in bills.
+4. Stop new futures-only cards built on public information; return to them only with a pooled
+   design or a new clock.
+
+First results and the cards now in screening are on [Cash Treasuries and the basis](cash.md):
+the first cash study (fitted-curve residual reversion) is closed, and the basis and
+single-security flow batches are running.
+
 ## Why the intraday work has found nothing
 
 1. **The effects are smaller than the cost.** A desk round trip costs about 0.06 bp of yield. A

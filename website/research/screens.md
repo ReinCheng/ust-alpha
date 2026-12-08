@@ -81,6 +81,29 @@ build: the review found the stop could sit on the winning side of the entry and 
 better than the market; built correctly it loses 0.21 bp a trade on ZN. Together the two waves
 tested 2,650 settings.
 
+## Batches 15-17: slow sleeves on futures (7 December 2026)
+
+When the target became a book of many weakly correlated sleeves, the screen moved to holds of one
+day to four weeks, with a shared harness (`src/ustalpha/screen/`) whose positive control is the
+month-end rule. A card now also needed to pass book admission: positive in development and
+validation, development t of at least 1, not driven by its best days or one year, and correlation
+below 0.3 with the month-end sleeve. Thirty-two cards were screened; none passed either test.
+
+| Card | What it trades | Development t | Why it stopped |
+|---|---|---|---|
+| SLOPEMOM-1 | 2s10s curve momentum, 63 sessions | +2.37 | 23 trades; one period carries it; weak in validation |
+| QTRBILL-1 | ZT long into quarter-end | +2.49 | it is the month-end effect again; flat in validation |
+| OILCRV-1 | curve after oil shocks | +1.84 | 2015 is two thirds of it; flat in validation |
+| FLYPCA-1 | PCA butterfly reversion | +1.47 | negative in validation |
+| OSKEW-1 | option skew into the 5s30s curve | +1.37 | profit from five trades |
+| LIBOIS-1 | funding stress into the front end | +1.08 | loses 10 bp a trade in validation |
+| STIRCARRY-1 | carry on the SOFR/Eurodollar strip | +1.02 | one year is all of it |
+| 25 others | macro trends, positioning (CFTC, dealers, custody), auctions, tax days, holidays, option volatility, put-call ratios, payroll reversals, FOMC curve moves, swap spreads, SOMA lending | -2.39 to +0.61 | no edge |
+
+Batch files: `research/signals/L0/batch_2026-12-07_b15_slow.md`, `..._b16_sleeves.md`,
+`..._b17_sleeves.md`. With batches 13-14 this closed the futures-only, public-information route and
+moved the work to cash Treasuries: see [Cash Treasuries and the basis](cash.md).
+
 ## What the screens say
 
 Bars alone carry no tradable information for Treasury futures at 5 to 60 minutes. That agrees with

@@ -1,0 +1,78 @@
+# Cash Treasuries and the basis
+
+From 8 December 2026 the project studies cash Treasuries, not only futures. The direction memo of
+that day (`research/STRATEGY_2026-12-08.md`) explains why: after more than a hundred signals and about
+15,600 tested settings, the rules that survive are forced flows (month-end extension, FOMC days,
+option expiry), and forecasting futures from public information has failed again and again. A
+Treasury desk's natural edge is relative value across the roughly 400 securities it can trade and the
+cash-futures basis, so that is where the research now goes.
+
+## The data
+
+- **Cash prices.** TreasuryDirect FedInvest prices for every marketable Treasury (bills, notes,
+  bonds, TIPS, FRNs), 2 January 2018 to 4 December 2026, about 960,000 security-days. Each day
+  has a mid and a bid from the New York Fed's dealer survey (about 11:30 New York, usable from
+  13:00) and an end-of-day value. Fitting each price clock against futures shows the end-of-day
+  value tracks the market at about 15:30 New York in every maturity bucket and year (30 of 32
+  checks; the two exceptions are in 2020). The manual CSV files and the earlier web download agree
+  on all 117,214 overlapping rows. Audit: `research/data_reports/fedinvest.md`.
+- **The basis.** For every Treasury futures contract and session: the deliverable basket under CME
+  rules, conversion factors (21 published values matched), gross and net basis, implied repo against
+  SOFR, the cheapest-to-deliver issue, and futures DV01 from that issue. With the actual CTD, the
+  two-year contract's DV01 is about 11% higher than the synthetic par-bond proxy used before.
+  Report: `research/data_reports/basis.md`.
+- **Costs.** The desk's own execution cost (`desk-v1`), which covers cash buckets of 2, 3, 5, 7, 10,
+  20 and 30 years as well as futures, at USD 3k DV01 per order. A hedged cash trade (cash in and
+  out, futures in and out) costs about 0.07 bp of yield.
+
+## The windows
+
+The cash lane has its own split, fixed before any return was computed: development 2018-2020,
+validation 2021-2022 (read once, only for a rule that passes development), and everything from
+2023 sealed. The seal date is the same as the futures lane's, so no futures data from the sealed
+years is read to hedge a cash trade.
+
+## First study: fitted-curve residual reversion (CRES-1)
+
+The idea is the classic one. Fit a smooth curve to the off-the-run notes and bonds each day. When
+one issue suddenly turns cheap against the curve and its own recent history, buy it, hedge the
+duration, and wait for it to come back.
+
+| Batch | Version | Screens | Net per trade (bp) | Daily t | Outcome |
+|---|---|---|---|---|---|
+| 18 | futures hedge, as first written | Codex; Antigravity (own code) | +0.78; +0.75 | 1.36; 1.45 | rejected |
+| 18b | the same after a red-team review (causal universe, first off-the-run excluded, stale-quote filter, bracketing futures hedge, stricter statistics) | Codex; Antigravity | +0.40; +0.36 | 0.22; 1.06 | rejected |
+| 18c | hedged with two fairly priced cash bonds instead of futures | Codex; Antigravity | +0.24; +0.22 | 0.50; 1.62 | rejected |
+
+What the five screens agree on:
+
+- **The mispricing is real.** The bought issues are about 0.9 bp cheap on entry, 0.5 bp a day
+  later and 0.2 bp after ten sessions.
+- **A futures hedge turns it into a basis trade.** Long cash against short futures is long the
+  cash-futures basis. In the calm year 2019 that basis paid well; in March 2020 it blew out, and the
+  five best days of the whole sample fall in that fortnight.
+- **What is left after a cash hedge is small and episodic.** Hedging with cash cuts daily volatility
+  to a third and doubles the Sharpe ratio, but 2019 then earns almost nothing and March-April 2020
+  carries three quarters of the profit.
+- **Off-the-run spreads are the binding cost.** FedInvest's survey half-spread for older issues is
+  0.75-1.5 bp a side, far above the desk average; charged at that level, every version loses.
+
+CRES-1 is closed at the fast screen. Its most useful by-product: a randomly chosen cash bond hedged
+with futures earned about +0.3 bp per ten sessions in 2018-2020, which is the carry of the basis trade.
+
+## In screening now
+
+- **Batch 19, the basis** (`research/signals/L0/batch_2026-12-08_b19_basis.md`): long-basis carry
+  (long the cheapest-to-deliver issue, short futures at its conversion factor) and the futures
+  calendar roll against a fair value built from both contracts' deliverable issues.
+- **Batch 20, forced flows at the level of single securities**
+  (`research/signals/L0/batch_2026-12-08_b20_flows.md`): new issues bought into the month-end index
+  rebalance; notes that leave the index at one year to maturity; reopenings after settlement; a new
+  issue's first weeks; bills against SOFR futures after supply shocks; cash-management bills at
+  issue; rising Federal Reserve securities-lending demand; the 20-year sector against its wings;
+  coupon and principal reinvestment in mid-month; and pooled curve momentum in futures.
+- The thirty ideas behind them are in `research/ideas/brainstorm_2026-12-08_cash.md`.
+
+Every card follows the same path as the futures cards: written down before any return is computed,
+screened on development only, a second independent screen for anything that passes, and the
+validation and holdout windows read once.

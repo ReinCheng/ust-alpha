@@ -1,6 +1,6 @@
 # L0 batch 19: the cash-futures basis (pre-registration)
 
-Written 2026-12-08 08:20 New York by Claude, before any basis return was computed. Data: the daily
+Written 2026-12-08 07:50 New York by Claude, before any basis return was computed. Data: the daily
 basis table `data/derived/basis/v1` (`ustalpha.data.basis`, report `research/data_reports/basis.md`,
 commit de053ec), FedInvest cash prices, the 15:30 futures marks and the cash engine
 `src/ustalpha/cashrv/` (accounting, financing, marks, desk-v1 costs). Windows: the cash lane's

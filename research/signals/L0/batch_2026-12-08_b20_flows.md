@@ -1,6 +1,6 @@
 # L0 batch 20: CUSIP-level forced flows, bills and two futures sleeves (pre-registration)
 
-Written 2026-12-08 08:45 New York by Claude, before any return of these cards was computed. Ideas:
+Written 2026-12-08 07:56 New York by Claude, before any return of these cards was computed. Ideas:
 `research/ideas/brainstorm_2026-12-08_cash.md` (rows 1-10). Nothing here may change after the first
 screen starts.
 
