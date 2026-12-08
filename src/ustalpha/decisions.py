@@ -21,7 +21,9 @@ STAGES: Final = frozenset(
 )
 VERDICTS: Final = frozenset({"rejected", "watch", "validated"})
 USES: Final = frozenset({"none", "research benchmark", "combination candidate", "forward watch"})
-SAMPLES: Final = frozenset({"development", "validation", "holdout", "reused holdout", "forward"})
+SAMPLES: Final = frozenset(
+    {"development", "validation", "recent", "holdout", "reused holdout", "forward"}
+)  # "recent": 2023-2024, opened by the owner 2026-12-08
 COST_IDS: Final = frozenset(
     {
         "desk-v1",
