@@ -101,3 +101,28 @@ holdout A (`2019-2022`, IC t 0.55) and `INTRA-1` failed to pay costs on holdout 
 a trade) and failed IC confirmation on holdout B (`2023-2026`, IC 0.0069, t 0.78). Intraday Treasury
 futures are efficient with respect to the bar-level inputs we hold, and the next effort belongs on
 new data (trade-flow history, consensus forecasts, issuance calendars) or on slower books.
+
+
+## Update, 8 December 2026 evening: five batches, one lead
+
+After the owner's instruction to keep searching until a high-Sharpe book is in reach, five more
+batches ran (30-34, 23 cards), each screened by two independent builds. Two findings shape what comes
+next.
+
+1. **The aggregator test** (`research/book/AGGREGATOR_2026-12-08.md`, and the book page): books of
+   our near-miss sleeves reach a Sharpe of 3.3-3.6 on the data used to pick them but about 0.4 on the
+   holdouts each sleeve had already run. Combining sleeves cannot replace sleeves that hold out of
+   sample. Five that did (month-end, FOMC on the two-year, the 15:00 settlement window, order flow, the
+   long-bond auction rule) are frozen as an exploratory forward book, BOOK-2.
+2. **New clocks and new inputs, no new sleeve.** The Cleveland Fed nowcast gives a usable CPI surprise
+   (it explains a third of the first 15-minute move) but no drift to trade; benchmark clocks (after
+   the 15:00 settlement, the 16:00 close, the London fix), one-second sweeps, money-fund eligibility,
+   bill reopenings, option exercise, margin calls, delivery scarcity and tax thresholds all fail.
+   The one lead is **OTRPRE-1**: shorting the current on-the-run note from the new issue's
+   announcement to its issue earns +0.4 to +0.5 bp an event in every year 2018-2024 in both builds,
+   but on too few events, and its real cost (the repo special on the shorted note) is not in our data.
+
+What would move the search now is data, not more cards on the data we hold: bond-level repo rates
+(OTRPRE-1's cost), a longer cash history (FedInvest before 2018, for power), consensus forecasts,
+and the free Federal Reserve and Treasury files by bond (SOMA holdings, purchase results, STRIPS,
+the Daily Treasury Statement). Each is an owner decision.
