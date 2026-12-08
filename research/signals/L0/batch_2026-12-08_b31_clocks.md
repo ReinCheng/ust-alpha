@@ -56,4 +56,40 @@ Two independent Claude background agents per lane (Codex and Antigravity are out
 
 ## Results
 
-(to be filled after the screens)
+Four independent Claude screens (A and B for the futures cards, C and D for MMF397-1), each from the
+card text alone. Each cell: trades (or event dates), net bp per trade, floored daily t (MMF397-1:
+t clustered by date). Desk-v1 at USD 3k DV01.
+
+| card (H1) | screen | development | validation | recent |
+|---|---|---|---|---|
+| SETREV-1 | A | 104, -0.03 (-0.59) | 59, -0.33 (-2.85) | 28, +0.32 (1.02) |
+| SETREV-1 | B | 76, -0.02 (-0.28) | 49, -0.22 (-1.84) | 23, +0.19 (1.13) |
+| CLOSE16-1 | A | 95, -0.13 (-1.59) | 53, -0.06 (-0.39) | 18, -0.31 (-1.91) |
+| CLOSE16-1 | B | 88, -0.11 (-1.24) | 52, -0.08 (-0.54) | 18, -0.31 (-1.91) |
+| LDNFIX-1 | A | 55, +0.06 (0.38) | 42, +0.11 (0.54) | 15, -0.22 (-0.43) |
+| LDNFIX-1 | B | 51, +0.01 (0.08) | 42, +0.13 (0.60) | 13, -0.15 (-0.32) |
+| SWEEP-1 | A | 3,392, +0.01 (1.03) | 1,888, -0.06 (-3.09) | 915, -0.02 (-0.63) |
+| SWEEP-1 | B | 3,341, +0.01 (0.62) | 1,852, -0.05 (-2.39) | 890, -0.02 (-0.53) |
+| MMF397-1 | C | 68 dates, -0.49 (-1.73) | 45, +0.74 (1.66) | 45, -0.47 (-0.88) |
+| MMF397-1 | D | 70 dates, -0.38 (-1.29) | 46, +0.33 (0.67) | 46, -0.31 (-0.60) |
+
+The pairs agree on every sign. Trade counts differ where the screens read the text differently
+(SETREV-1: B excludes month-end days E-3..E from H1, A keeps them and reports them apart).
+
+**Decision (Claude, 2026-12-08): all five cards rejected at L0; no book candidate.**
+- SETREV-1: the settlement push is not given back. Both screens find it continues after 15:00
+  (the fade loses in validation, and B's longer exits at 15:30 and 16:00 lose in development with t
+  -2.3 and -2.0). That continuation is a results-informed lead for a later card, labelled as such.
+- CLOSE16-1: no reversal after the 16:00 close, even before costs.
+- LDNFIX-1: 51-55 development trades (2010-2014 Fed operations closing near 11:00 exclude whole
+  years); the ZF secondary was the batch's best development arm (+0.26-0.27 bp, t 1.8-1.9) but is zero
+  or negative in validation and recent. The London-clock falsification had 0-7 trades per window.
+- SWEEP-1: one-second sweeps did revert in 2010-2014 and stopped after; gross is about 1.1-1.2x the
+  round trip; a 60-second delay turns it negative.
+- MMF397-1: no richening at the 397-day line in any window; the bill-hedged variant is a front-end
+  curve bet (-5 bp an event in 2022), as IDXOUT-1 was.
+- Every futures arm loses in every window under the one-tick-per-side stress.
+
+Process notes: screen B read UB and TN desk-v1 costs through the private table's loader (the
+batch-30 extract lacks those roots) and checked the shared roots match; no parameter is printed.
+TN 1-second partitions for 2013-2015 are missing locally.
