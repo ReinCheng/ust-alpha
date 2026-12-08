@@ -7,6 +7,19 @@ entries in `in_study.toml` of which 16 are closed and rejected after round 1, 1 
 rules. The full plan is in `research/STRATEGY_2026-12-07.md`; this page is its summary. How the
 sleeves are combined into one book is on [The book](book.md).
 
+## Update, 8 December 2026 afternoon: better inputs, not more cards
+
+Batches 18-27 screened about 47 cards in one day across cash relative value, the basis, single-security
+flows, bills, floating-rate notes, TIPS, the SOFR quarter-end turn, month-end variants and a combined
+forecast from 49 public daily predictors. None became a sleeve; EOM-1 is still the only one. The
+failures share three patterns. Effects that do exist in prices are too small for the trade that would
+capture them (the SOFR turn is over-priced by about 1.7 bp, about what a one-month SOFR fly costs).
+What survives in the front end turns out to be a curve or basis position. Public daily information is
+priced, alone or combined. The lead's memo (`research/STRATEGY_2026-12-08.md`, section 8) therefore
+moves the bet from more cards to better inputs: cash prices a desk can act on (batch 28 measures how
+much of the cash mispricing is noise in the daily survey), consensus forecasts for macro releases,
+CFTC positions, and growing the book with the nearest candidates.
+
 ## Update, 8 December 2026: from futures to cash and the basis
 
 After batches 15-17 (32 slow futures sleeves, none admitted) the lead wrote a second memo
