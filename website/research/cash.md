@@ -27,10 +27,12 @@ cash-futures basis, so that is where the research now goes.
 
 ## The windows
 
-The cash lane has its own split, fixed before any return was computed: development 2018-2020,
-validation 2021-2022 (read once, only for a rule that passes development), and everything from
-2023 sealed. The seal date is the same as the futures lane's, so no futures data from the sealed
-years is read to hedge a cash trade.
+The cash lane has its own split, fixed before any return was computed: development 2018-2020 and
+validation 2021-2022 (read once, only for a rule that passes development). On 8 December the owner
+opened 2023-2024 for research (the `recent` window, in both the cash and futures lanes), so the
+regime of high rates and the large basis trade can be studied; everything from 2025 stays sealed as
+the holdout. The one study whose own holdout falls in those years and has not been run yet (Treasury
+buybacks, from May 2024) keeps it.
 
 ## First study: fitted-curve residual reversion (CRES-1)
 

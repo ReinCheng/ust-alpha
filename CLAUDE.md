@@ -111,6 +111,11 @@ starts). Model floors and flags: `.claude/skills/ai-fleet/SKILL.md`.
   sealed) with engine `src/ustalpha/cashrv/`. CRES-1 (fitted-curve residual reversion) rejected at
   L0 (t 1.36 Codex, 1.45 Antigravity) but the mechanism is real; the futures hedge makes it a basis
   bet. Repaired 18b (after Antigravity's red-team review) and results-informed 18c (cash hedge) in study.
+- 2026-12-08 (owner): 2023-2024 opened for research as the `recent` sample (futures and cash lanes);
+  the shared seal is now 2025-01-01 (PROCESS section 4, `configs/holdouts.toml [shared_seal]`). OPS-1's
+  unrun buyback holdout (from 2024-05-01) stays protected on its own footprint. Batches 18-23 (about 30
+  cards on cash, basis, single-security flows, TIPS, bills, month-end variants, FOMC minutes): no new
+  sleeve; EOM-1 unchanged (sizing by index extension and post-month-end reversal both rejected).
 - Studies between pre-registration and FINAL are listed in `research/signals/in_study.toml` (shown
   on Home and Papers as "Studies in progress", with Chinese fields); move a study to
   `registry.toml` when its FINAL and page are written. Home page is styled as a paper's first page

@@ -1,13 +1,15 @@
 """Sample windows of the slow-signal screen and the holdout guard.
 
-Two samples exist (PROCESS section 1, L0 batch screens; ``research/BOOK_2026-12-07.md`` section 2):
+Three samples exist (PROCESS sections 1 and 4; ``research/BOOK_2026-12-07.md`` section 2):
 
 - ``development``: sessions 2010-06-07..2018-12-31;
-- ``validation``: sessions 2019-01-01..2022-12-31.
+- ``validation``: sessions 2019-01-01..2022-12-31;
+- ``recent``: sessions 2023-01-01..2024-12-31, opened for research by the owner on 2026-12-08
+  (it was part of the sealed holdout before that day).
 
-Everything dated 2023-01-01 or later is the sealed holdout: no reader, engine or verdict function
+Everything dated 2025-01-01 or later is the sealed holdout: no reader, engine or verdict function
 of ``ustalpha.screen`` accepts or produces a row dated there (``HoldoutSealedError``). A development
-run also refuses to read data past 2018-12-31, so validation stays unread until it is asked for.
+run also refuses to read data past 2018-12-31, so later samples stay unread until asked for.
 Inputs may start before a window (lookback); only the end is guarded.
 """
 
@@ -17,14 +19,14 @@ from typing import Final, Literal, get_args
 
 import pandas as pd
 
-type Sample = Literal["development", "validation"]
+type Sample = Literal["development", "validation", "recent"]
 
-HOLDOUT_START: Final = date(2023, 1, 1)
+HOLDOUT_START: Final = date(2025, 1, 1)  # moved from 2023-01-01 by the owner, 2026-12-08
 DATA_START: Final = date(2010, 1, 1)  # earliest date any screen reader looks at (lookback)
 
 
 class HoldoutSealedError(ValueError):
-    """A request or a produced row is dated in the sealed holdout (2023-01-01 or later)."""
+    """A request or a produced row is dated in the sealed holdout (2025-01-01 or later)."""
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)
@@ -54,6 +56,7 @@ class Window:
 WINDOWS: Final[dict[str, Window]] = {
     "development": Window(sample="development", start=date(2010, 6, 7), end=date(2018, 12, 31)),
     "validation": Window(sample="validation", start=date(2019, 1, 1), end=date(2022, 12, 31)),
+    "recent": Window(sample="recent", start=date(2023, 1, 1), end=date(2024, 12, 31)),
 }
 SAMPLES: Final[tuple[str, ...]] = get_args(Sample.__value__)
 
@@ -67,7 +70,7 @@ def window(sample: str) -> Window:
     try:
         return WINDOWS[sample]
     except KeyError:
-        msg = f"sample must be one of {SAMPLES}, got {sample!r} (the 2023+ holdout is sealed)"
+        msg = f"sample must be one of {SAMPLES}, got {sample!r} (the 2025+ holdout is sealed)"
         raise ValueError(msg) from None
 
 
@@ -82,13 +85,13 @@ def check_read(end: date, sample: str) -> Window:
     """Validate the last date a reader may return for ``sample``; returns the window.
 
     Raises:
-        HoldoutSealedError: ``end`` is 2023-01-01 or later.
+        HoldoutSealedError: ``end`` is 2025-01-01 or later.
         ValueError: ``end`` is after the sample's window (e.g. a development run reading 2019).
     """
     w = window(sample)
     check_day(end, "requested end")
     if end > w.end:
-        msg = f"{sample} reads end at {w.end}; requested end {end} (pass sample='validation')"
+        msg = f"{sample} reads end at {w.end}; requested end {end} (pass a later sample)"
         raise ValueError(msg)
     return w
 

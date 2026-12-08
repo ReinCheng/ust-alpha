@@ -49,7 +49,7 @@ import pandas as pd
 
 from ustalpha.book import ledger
 from ustalpha.config import DATA_DIR
-from ustalpha.screen.windows import WINDOWS, HoldoutSealedError, check_day, window
+from ustalpha.screen.windows import HOLDOUT_START, WINDOWS, HoldoutSealedError, check_day, window
 
 NW_LAG: Final = 10
 DAYS_PER_YEAR: Final = 252
@@ -252,7 +252,7 @@ def _eom1_booked_all() -> pd.Series:
     if not BOOK_STREAMS.is_file():
         return pd.Series(dtype=float)
     s = pd.read_parquet(BOOK_STREAMS, filters=[("sleeve", "=", EOM1_SLEEVE)])
-    s = s.loc[s["session_date"] < date(2023, 1, 1)]
+    s = s.loc[s["session_date"] < HOLDOUT_START]
     return pd.Series(
         s["net_bp"].to_numpy(dtype=float), index=pd.Index(s["session_date"], name="session_date")
     ).sort_index()

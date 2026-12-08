@@ -544,8 +544,18 @@ holdout = ["2023-01-01", "2026-11-20"]       # declared, not run at L1; one run 
 declared = "2026-12-08"   # cash Treasury lane (batches 18, 18b, 18c and later cash/basis batches)
 development = ["2018-01-02", "2020-12-31"]
 validation = ["2021-01-01", "2022-12-31"]
-holdout = ["2023-01-01", "2026-12-04"]
+recent = ["2023-01-01", "2024-12-31"]       # opened for research by the owner, 2026-12-08
+holdout = ["2025-01-01", "2026-12-04"]      # was 2023-01-01..; moved by the owner, 2026-12-08
 # Exposure: the FedInvest audit (research/data_reports/fedinvest.md) reports coverage, clock fits and
 # outlier counts for 2023-2026 (data quality, no returns). The basis build's first report showed
 # implied-repo-minus-SOFR percentiles for 2023-2026; Claude read one row (ZT 2023: median -84.8 bp,
 # EOD) before those rows were sealed in the committed report (2026-12-08). No return was computed.
+
+[shared_seal]
+declared = "2026-12-08"
+# Owner, 2026-12-08: the shared screens' seal moves from 2023-01-01 to 2025-01-01; 2023-2024 is the
+# `recent` sample (futures and cash lanes). Unrun study holdouts that overlap it stay protected on
+# their own footprint: OPS-1 ([ops1], buyback days from 2024-05-01). Rejected or closed studies whose
+# declared holdouts covered 2023-2024 never ran them; those windows are opened with this entry.
+recent = ["2023-01-01", "2024-12-31"]
+holdout = ["2025-01-01", "2026-12-04"]

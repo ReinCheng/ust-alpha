@@ -37,18 +37,46 @@ EARLY_CLOSES: Final = frozenset(
         "2020-11-27",
         "2020-12-24",
         "2020-12-31",
+        # 2021-2024: SIFMA 14:00 early closes (2021-2022 as used by batch 19c; 2023-2024 added
+        # 2026-12-08 when the recent window opened; check against SIFMA before relying on them)
+        "2021-04-01",
+        "2021-05-28",
+        "2021-07-02",
+        "2021-11-26",
+        "2021-12-23",
+        "2021-12-31",
+        "2022-04-14",
+        "2022-05-27",
+        "2022-07-01",
+        "2022-11-25",
+        "2022-12-23",
+        "2022-12-30",
+        "2023-04-06",
+        "2023-05-26",
+        "2023-07-03",
+        "2023-11-24",
+        "2023-12-22",
+        "2023-12-29",
+        "2024-03-28",
+        "2024-05-24",
+        "2024-07-03",
+        "2024-11-29",
+        "2024-12-24",
+        "2024-12-31",
     )
 )
 WINDOWS: Final = {
     "development": Window(sample="development", start=date(2018, 1, 2), end=date(2020, 12, 31)),
     "validation": Window(sample="validation", start=date(2021, 1, 1), end=date(2022, 12, 31)),
+    # opened for research by the owner, 2026-12-08; the cash holdout is now 2025-01-01 on
+    "recent": Window(sample="recent", start=date(2023, 1, 1), end=date(2024, 12, 31)),
 }
 
 
 def window(sample: str) -> Window:
     """Return the inclusive cash lane window for a named, unsealed sample."""
     if sample == "holdout":
-        msg = "the 2023+ cash holdout is sealed"
+        msg = "the 2025+ cash holdout is sealed"
         raise HoldoutSealedError(msg)
     if sample not in WINDOWS:
         msg = f"unknown cash sample {sample!r}"

@@ -5,7 +5,7 @@ validation unless ``samples`` says otherwise), simulates each target (``engine.s
 it (``verdict.l0_verdict``) and, with both samples, applies the book admission rule
 (``verdict.sleeve_admission``). The signal receives the ``Window`` and must only read data up to
 ``window.end`` (pass ``sample=window.sample`` to every ``marks`` reader, which enforces it). The
-2023+ holdout is sealed everywhere.
+2025+ holdout is sealed everywhere (2023-2024 opened as the "recent" sample on 2026-12-08).
 """
 
 import inspect

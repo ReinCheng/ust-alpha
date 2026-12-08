@@ -1,6 +1,6 @@
 """Slow-signal screen: daily target positions -> L0 verdict, validation read and book admission.
 
-Modules: ``windows`` (samples and the sealed 2023+ holdout), ``marks`` (Treasury 15:00 marks, CME
+Modules: ``windows`` (samples and the sealed 2025+ holdout), ``marks`` (Treasury 15:00 marks, CME
 settlements, GE/SR3 packs, session calendar), ``engine`` (execution clock, rolls, costs, trades),
 ``verdict`` (L0 gates, book admission, trial rows), ``card`` (``run_card``), ``reference`` and
 ``examples`` (benchmark and EOM-1 proxy).

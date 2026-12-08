@@ -183,9 +183,9 @@ def test_trades_split_on_sign_change_and_reconcile():
 
 def test_target_in_holdout_raises():
     days = sessions(3)
-    target = pd.DataFrame({"ZN": [1.0]}, index=pd.Index([date(2023, 1, 3)]))
+    target = pd.DataFrame({"ZN": [1.0]}, index=pd.Index([date(2025, 1, 3)]))
     with pytest.raises(HoldoutSealedError):
-        simulate(target, ZN, sample="validation", marks={"ZN": leg(days, [np.nan, 0, 0])})
+        simulate(target, ZN, sample="recent", marks={"ZN": leg(days, [np.nan, 0, 0])})
 
 
 def test_columns_must_match_legs_and_values_be_finite():

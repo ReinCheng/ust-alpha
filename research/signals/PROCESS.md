@@ -227,6 +227,18 @@ window). Reading prices for another question is allowed and recorded; choosing a
 target from those prices is not, and makes the window a forward window for that family. A window
 spent under one ID is spent for every alias of the same family and footprint.
 
+**The 2023-2024 years opened for research (owner, 2026-12-08).** The shared screens sealed
+everything from 2023-01-01. On 2026-12-08 the owner opened 2023-01-01..2024-12-31 for research: it
+is the `recent` sample of `ustalpha.screen.windows` (futures lane) and `ustalpha.cashrv.windows`
+(cash lane), and the shared seal is now 2025-01-01. Rules:
+- New cards may read `recent` (as a further development or validation window, stated in each
+  pre-registration). Everything from 2025-01-01 stays sealed.
+- A study whose own registered holdout covers 2023-2024 and has **not** been run keeps that
+  holdout: no statistic may be computed on its footprint inside it until it is run. Today that is
+  OPS-1 (Treasury buyback days from 2024-05-01). Studies that were rejected or closed before their
+  holdout ran have nothing left to protect; their declared windows are recorded as opened.
+- Reading prices on such days for another question is allowed and recorded, as above.
+
 **Holdout ledger and the bar for `validated`** (2026-12-06). `research/signals/HOLDOUTS.md` lists
 every holdout run in order with its t. Seven had been run by 2026-12-06 (AUC-1b, EOM-1, FOMC-1,
 SEAS-1b, OFI-1b, SEAS-2c, ONI-1); the expected maximum t of seven pure-noise holdouts is about 1.35.

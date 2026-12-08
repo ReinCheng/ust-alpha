@@ -23,11 +23,14 @@ def test_windows():
 
 def test_holdout_and_validation_guards():
     with pytest.raises(HoldoutSealedError):
-        check_read(date(2023, 1, 1), "validation")
+        check_read(date(2025, 1, 1), "recent")
+    with pytest.raises(ValueError, match="validation reads end"):
+        check_read(date(2023, 1, 1), "validation")  # the recent sample is its own window
     with pytest.raises(ValueError, match="development reads end"):
         check_read(date(2019, 1, 2), "development")
     assert check_read(date(2018, 12, 31), "development").sample == "development"
     assert resolve_range(None, None, "validation") == (date(2010, 1, 1), date(2022, 12, 31))
+    assert check_read(date(2024, 12, 31), "recent").sample == "recent"  # opened 2026-12-08
 
 
 def test_clip_uses_new_york_dates():

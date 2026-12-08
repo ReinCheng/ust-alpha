@@ -106,7 +106,7 @@ def test_stir_order_cost_is_half_tick_plus_fee():
 
 def test_readers_guard_the_windows():
     with pytest.raises(HoldoutSealedError):
-        mk.treasury_marks(["ZN"], end="2023-01-03", sample="validation")
+        mk.treasury_marks(["ZN"], end="2025-01-03", sample="recent")
     with pytest.raises(ValueError, match="development reads end"):
         mk.settlement_marks(["ES"], end="2019-01-02", sample="development")
     with pytest.raises(ValueError, match="sample"):

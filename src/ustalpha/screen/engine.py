@@ -16,7 +16,7 @@ Conventions (all fixed here; a study that departs from them says so):
 - **Window.** Each sample is simulated from flat to flat: the target in force at the window's
   first mark is entered there (decisions before it collapse onto it) and every position is closed
   at the window's last mark (exit orders charged). Decisions that would execute after the window
-  are dropped; any decision dated 2023-01-01 or later raises ``HoldoutSealedError``.
+  are dropped; any decision dated 2025-01-01 or later raises ``HoldoutSealedError``.
 - **P&L.** Booked daily, per leg, in yield bp per USD 3k DV01 (rate bp for STIR legs):
   ``units held after the previous mark x long_ret_bp`` of the leg (``marks``). The return into a
   session is always measured inside one contract (rolls: ``marks``). A missing return (roll gap)
@@ -266,7 +266,7 @@ def simulate(
         and ``trades`` (see ``trade_list``). Yield bp per USD 3k DV01 (rate bp for STIR legs).
 
     Raises:
-        HoldoutSealedError: a decision is dated 2023-01-01 or later.
+        HoldoutSealedError: a decision is dated 2025-01-01 or later.
         ValueError: columns do not match the legs, non-finite values, or empty marks.
     """
     w = window(sample)

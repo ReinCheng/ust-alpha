@@ -124,7 +124,7 @@ def test_rows_outside_the_window_or_in_the_holdout_raise():
     d = _daily("development")
     with pytest.raises(ValueError, match="outside"):
         l0_verdict(d, _trades(d), "TEST-1/H1/x", "desk-v1", sample="validation", eom1_book=EMPTY)
-    late = d.set_axis(pd.Index([date(2023, 1, 2), *list(d.index)[1:]]))
+    late = d.set_axis(pd.Index([date(2025, 1, 2), *list(d.index)[1:]]))
     with pytest.raises(HoldoutSealedError):
         l0_verdict(late.sort_index(), _trades(d), "TEST-1/H1/x", "desk-v1", eom1_book=EMPTY)
 
