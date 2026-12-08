@@ -99,3 +99,30 @@ before they are relied on.
   Nguyen 2026 (SR 1188), Fleming-Nguyen-Rosenberg 2024 (SR 299), the JPMorgan Chase Institute TIPS
   study, Kerssenfischer et al. 2026, arXiv 2506.18147, 2508.20225, 2604.20406 and 2608.02002, and the
   Volcker statement that Treasury futures fall outside the government-obligations exemption.
+
+## Source check (Grok, 2026-12-07)
+
+Grok 4.7 (xhigh) opened the ten items; full notes in `grok_check/dr42_check.md` and URLs in
+`grok_check/dr42_sources.md`. Every paper exists; none was invented. Nine items are PARTLY right, one
+(JPMorgan Chase Institute TIPS study) and the four arXiv IDs are VERIFIED. Corrections that matter:
+
+- Harvey, Mazzoleni and Melone (NBER w33554): +2 bp (calendar) and +4 bp (threshold) next-day 10-year
+  futures per 1 SD are right, but the regression is equity minus bond; the "|t| 2.8-3.1" quoted for
+  bonds is not in the paper. Front-running book Sharpe above 1 over 1997-2023, gross.
+- Hartley and Schwarz (2019): +15/+22/+33 bp a month in 5-, 10- and 30-year futures over the last
+  five days are right (Table 8), but not stated net of costs; "Sharpe about 1" is the cash strategy
+  (10-year five-day Sharpe 0.84). This also checks the DR#43 end-of-month numbers.
+- Fleming, Nguyen and Rosenberg (SR 299, rev. 2024): next-week issuance-driven inventory coefficient is
+  3.23 bp per USD 1 billion on the 10-year (not 4.853); non-issuance flow is predictive the same week,
+  not the next.
+- Fleming, Liu and Nguyen (SR 1188): six-hour auction pressure about 0.7-1.2 bp, less than half after
+  2014 (the quoted 0.68/1.19 and "0.75 bp drop" are not in the text).
+- Czech et al. (2021): hedge-fund 1.28 bp (one day) and 2.88 bp (five days) right; mutual-fund horizon
+  is one to two months (not 1-12), with no reversal over the next year.
+- Menkveld, Sarkar and van der Wel: 24% is the share of explained variance after 08:30 announcements
+  (1994-1997), not of total variance.
+- Volcker: the government-obligations exemption does not cover Treasury futures; market making and
+  hedging are the routes the agencies name, but underwriting and other permissions remain.
+
+None of these corrections changes Claude's conclusion above: every public-data version is already
+tested here, and new value would need the desk's own flow, which is not available.
