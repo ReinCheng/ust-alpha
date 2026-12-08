@@ -558,6 +558,11 @@ def _row(
     }
 
 
+def _defined(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """Drop rows with an undefined metric (NaN): the trial ledger accepts finite values only."""
+    return [r for r in rows if r["value"] is not None]
+
+
 def trial_rows(
     verdict: L0Verdict, *, run_id: str, code: str, note: str = ""
 ) -> list[dict[str, Any]]:
@@ -597,7 +602,7 @@ def trial_rows(
     spec += [(f"info_{k}", ok, "pass", n) for k, ok in verdict.info_gates.items()]
     if verdict.passed is not None:
         spec.append(("rule_all_pass", verdict.passed, "pass", n))
-    return [_row(verdict, s, row, **kw) for row in spec]
+    return _defined([_row(verdict, s, row, **kw) for row in spec])
 
 
 def admission_rows(
@@ -619,7 +624,7 @@ def admission_rows(
         rows.append(_row(adm, sample, (f"adm_{c.name}_pass", c.passed, "pass", n), **kw))
     flag: RowSpec = ("book_candidate", adm.book_candidate, "pass", dev_n + val_n)
     rows.append(_row(adm, "validation", flag, **kw))
-    return rows
+    return _defined(rows)
 
 
 def dumps_rows(rows: Sequence[Mapping[str, Any]]) -> str:

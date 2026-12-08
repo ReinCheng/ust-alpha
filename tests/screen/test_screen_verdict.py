@@ -6,6 +6,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
+from ustalpha.decisions import validate_trial
 from ustalpha.screen.verdict import (
     booked_on_exit,
     l0_verdict,
@@ -192,6 +193,7 @@ def test_trial_rows_match_the_ledger_format():
     ]
     assert all(list(r) == keys for r in rows)
     json.dumps(rows, allow_nan=False)
+    assert all(validate_trial(r) == [] for r in rows)  # no undefined (null) values
     metrics = {r["metric"] for r in rows}
     assert {
         "daily_net_nw_t",
