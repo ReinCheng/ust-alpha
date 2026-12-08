@@ -132,3 +132,28 @@ ten-year rule (`EOM-1`, ZN H1), with a Sharpe of 1.25 in development (+0.1363 bp
 fitted on. One sleeve is not a book: under `research/book/FORWARD_BOOK-1.md`, `BOOK-1` activates
 only once at least two sleeves qualify. Details: `research/book/ledger.md`,
 `research/book/FORWARD_BOOK-1.md` and `research/book/review_agy/RESPONSE.md`.
+
+## The aggregator test (8 December 2026)
+
+The owner asked whether an aggregator can turn our many weak sleeves into a Sharpe of 2-3. We
+combined the ledger's sleeves at equal risk, one per family, choosing them on development and
+validation only, and scored the books on the holdouts each sleeve had already run (2022-2026).
+
+| book | sleeves | development Sharpe | validation Sharpe | Sharpe on the spent holdouts |
+|---|---:|---:|---:|---:|
+| development >= 0.5, validation > 0 | 15 | 3.57 | 3.35 | 0.46 |
+| development and validation >= 0.5 | 13 | 3.32 | 3.45 | 0.35 |
+| development >= 0.3, validation > 0 | 19 | 3.33 | 3.33 | 0.46 |
+
+In the windows used to pick them, the books reach the target. Out of sample they earn a Sharpe of
+about 0.4: combining sleeves diversifies away noise, but when the sleeves were picked on the same
+data, most of what looks like signal is selection. An aggregator multiplies real sleeves; it does not
+create them.
+
+Five sleeves had positive spent holdouts: FOMC-1 on the two-year (0.73), the 15:00 settlement window
+on TN (SEAS-1c, 0.78), order flow (OFI-1b, 0.56), the month-end extension (0.54 on the five-year) and
+the long-bond auction rule (AUC-1b, 0.16). Their equal-risk book earned 1.12 on those holdouts, but
+it was chosen with those results in view, so that is an upper bound. It is now frozen as an
+exploratory forward book, BOOK-2, paper-traded from 9 December 2026 beside BOOK-1. New research
+goes first to the families that held out of sample: forced flows on fixed clocks and order flow.
+Details: `research/book/AGGREGATOR_2026-12-08.md`.
