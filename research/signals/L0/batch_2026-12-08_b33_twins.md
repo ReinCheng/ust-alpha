@@ -37,4 +37,42 @@ Two independent Claude background agents per lane; neither may read the other's 
 
 ## Results
 
-(to be filled after the screens)
+Four independent Claude screens (A and B futures, C and D cash). Each cell: events, net bp per event
+(cash: SOMA-fee-charged decision version), t (event or date-clustered / floored daily).
+
+| card (H1) | screen | development | validation | recent |
+|---|---|---|---|---|
+| SQZ-1 | A | 115, -0.53 (-5.29 / -3.39) | 84, -0.37 (-3.93 / -2.85) | not read (ROLL-2 holdout) |
+| SQZ-1 | B | 115, -0.53 (-5.29 / -3.47) | 84, -0.37 (-3.93 / -2.91) | not read |
+| FOMCSTIR-1 | A | 69, +0.28 (0.30) | 31, +0.51 (0.23) | 16, +10.07 (1.88) |
+| FOMCSTIR-1 | B | 69, +0.28 (0.30) | 31, +0.51 (0.23) | 16, +10.07 (1.88) |
+| TWINAUC-1 | C | 57, -0.05 (-0.37 / -0.08) | -0.10 | -0.13 |
+| TWINAUC-1 | D | 53, -0.05 (-0.37 / -0.16) | 34, +0.09 (0.43 / 0.30) | 15, -0.37 (-2.63 / -0.67) |
+| REOPENPRE-1 | C | 28, -0.23 (-1.51 / -1.54) | -0.04 | -0.08 |
+| REOPENPRE-1 | D | 3, -0.36 | 2, -0.24 | 4, +0.07 |
+| OTRPRE-1 | C | 74, +0.42 (3.37 / 1.15) | +0.26 | +0.26 |
+| OTRPRE-1 | D | 46, +0.53 (3.65 / 1.83) | 24, +0.42 (1.48 / 1.07) | 23, +0.50 (2.43 / 1.42) |
+| OTRPRE-1 S1 (twin hedge) | C | 87, +0.50 (2.38 / 1.65) | +0.46 | +0.39 |
+| OTRPRE-1 S1 (twin hedge) | D | 52, +0.51 (2.36 / 2.17) | 39, +0.46 (2.66 / 1.72) | 39, +0.39 (2.91 / 1.37) |
+
+Event counts differ in the cash lane because the card's strict maturity bracket often cannot bracket
+the traded issue's duration (35-90% of events unpriced, depending on the card), and the two screens
+drop or keep borderline events differently (C ruling R2, D ruling R5). Both also ran a
+duration-chosen bracket as information; it changes no conclusion.
+
+**Decision (Claude, 2026-12-08): all five cards rejected at L0; no book candidate.**
+- SQZ-1: loses in every window and root; the scarcity signal is nearly always long the spread, the
+  side that loses the roll drift ROLL-2 found (both screens reproduce ROLL-2's spread marks).
+- FOMCSTIR-1: FOMC-1's window on the red pack (per-meeting correlation 0.8-0.98, negative intercept
+  over FOMC-1); gross 1.5x the round trip.
+- TWINAUC-1: gross about zero. REOPENPRE-1: untestable as written (3-28 priced events), flat otherwise.
+- **OTRPRE-1 is the cash lane's strongest lead so far, and still fails.** Both screens: positive in
+  every year 2018-2024; gross 8-10x the round trip; positive with a one-session delay and at 2x cost;
+  correlation with the EOM-1 proxy near zero; the twin-hedged S1 is positive in all three windows in
+  both screens (+0.39 to +0.51 bp an event). It fails on power (46-74 development events), on the
+  floored daily t (1.15-1.83 for H1, below 2) and on year concentration (2019 is 47% of development
+  net, 2022 74% of validation). The premium is lost between the auction and issue, not before the
+  auction. Its open risk is the repo special on the shorted on-the-run: the SOMA fee charged only
+  0.02-0.20 bp an event, and D's break-even special is about 35-45 bp a year; we hold no CUSIP repo
+  data to check it. It goes to the queue as a lead that needs CUSIP-level repo data before any further
+  test (owner question on paid data).
