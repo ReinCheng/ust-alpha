@@ -93,6 +93,7 @@ with futures earned about +0.3 bp per ten sessions in 2018-2020, which is the ca
 | LBASIS-2 on 2023-2024 | the same frozen rule on the newly opened years | the filter fired five times; all lost | closed |
 | LBASIS-1 on 2023-2024 | long basis every day, frozen rule | +0.18 bp a trade, positive in both years and 11 of 12 contract-years; fails only the daily statistics, which a few March 2023 bank-stress days dominate | closed: on 2021-2022, measured per trade (weekly cohorts, so the daily noise is gone), it lost in both years and every contract (t -2.41); the trade is regime-bound, earning only in 2019-2020 and 2023-2024 |
 | BILLSR3-1 on 2023-2024 | frozen bill rule | 16 trades, +1.9 bp each, but the five best days are all of the profit | closed |
+| DAILYML-1 | 49 public daily predictors combined in a walk-forward ridge and tree model (futures, 2013-2024 out of sample) | out-of-sample IC near zero and changing sign by year; t -0.06 to 0.39 in 2013-2018 | rejected: combining public predictors does not create a daily forecast |
 | FLYCASH-1 | butterflies from the fitted cash curve, traded in futures | t 0.36 (42 trades): the cash fly reverts, the futures fly barely follows | rejected |
 | VMDUR-1 | volatility-managed duration, timing part only (futures) | t -2.02 in 2013-2018 | rejected |
 | WKD-2 | duration over weekends and holidays, tested on 2019-2024 | t -2.28: the 2010-2018 weekend premium reversed | rejected |
