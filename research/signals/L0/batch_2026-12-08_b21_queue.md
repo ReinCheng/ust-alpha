@@ -85,4 +85,9 @@ Run ids `codex-r0-20261208`, `claude-r0-20261208`.
 
 ## Results
 
-(filled as screens come in)
+| card | screener | dev trades | dev net bp/trade | floored t | verdict |
+|---|---|---|---|---|---|
+| G4 TIPSAUC-1 H1 | Claude agent T | 22 | +0.91 | 0.32 | rejected at L0 (underpowered; one March 2020 trade is all of it; delay negative; no pre-auction cheapening either). New TIPS have no FedInvest price before issue, so H1 is reopenings only |
+| G5 TIPSSEAS-1 H1 | Claude agent T | 38 | -2.91 | -0.54 | rejected at L0 (the known accrual is earned, +4.2 bp, but the 1x real-DV01 hedge leaves a nominal level beta near 1; the filter picks worse months) |
+
+G1-G3 run on Codex from 11:12.
