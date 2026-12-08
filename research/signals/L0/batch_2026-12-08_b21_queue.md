@@ -90,4 +90,10 @@ Run ids `codex-r0-20261208`, `claude-r0-20261208`.
 | G4 TIPSAUC-1 H1 | Claude agent T | 22 | +0.91 | 0.32 | rejected at L0 (underpowered; one March 2020 trade is all of it; delay negative; no pre-auction cheapening either). New TIPS have no FedInvest price before issue, so H1 is reopenings only |
 | G5 TIPSSEAS-1 H1 | Claude agent T | 38 | -2.91 | -0.54 | rejected at L0 (the known accrual is earned, +4.2 bp, but the 1x real-DV01 hedge leaves a nominal level beta near 1; the filter picks worse months) |
 
-G1-G3 run on Codex from 11:12.
+| G1 IDXDUR-1 H1 | Claude agent (reassigned from Codex) | 103 | +2.53 | 3.25 | passes L0 only because it is 98% the unsized EOM proxy (B0: +2.71, t 3.52); **not a replacement sizing**: Sharpe falls 1.10 to 1.01 (development) and 1.14 to 1.00 (validation), and months with a smaller projected extension earned more (development +3.45 vs +1.89 bp per trade) |
+| G1 IDXDUR-1 S1 | Claude agent | 49 | +1.89 | 1.62 | rejected at L0 |
+
+The extension series (same-day composition change of the index-eligible universe from auction
+records) averages 0.08-0.09 years of duration a month and matches the one published figure we could
+check (January 2020: 0.064 against the street's 0.07). EOM-1 keeps its fixed size. G2 and G3 run on
+Codex from 11:12.
