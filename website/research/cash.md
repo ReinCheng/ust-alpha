@@ -118,6 +118,8 @@ with futures earned about +0.3 bp per ten sessions in 2018-2020, which is the ca
 | SQZ-1, FOMCSTIR-1 | scarce deliverable supply decides the futures roll spread; the FOMC-day window on SOFR futures (two independent builds) | roll: loses in every window and contract (-0.5 bp a roll, t -3.4); SOFR: the same bet as FOMC-1 (correlation 0.8-0.98), nothing left over | rejected |
 | TWINAUC-1, REOPENPRE-1 | the old same-maturity twin around a new auction; short a reopened issue before its auction (cash) | twin: about zero before costs; reopening: too few priceable events | rejected |
 | OTRPRE-1 | short the current on-the-run note from the new issue's announcement to its issue, hedged (cash, two independent builds) | positive in every year 2018-2024, +0.4 to +0.5 bp an event, gross 8-10x the cost, with a twin hedge positive in all three windows | rejected at the screen (46-74 events, daily t 1.2-1.8, one year carries half), but the cash lane's best lead; its open risk is the repo cost of shorting the on-the-run, which needs bond-level repo data we do not hold |
+| SETMOM-1 | follow the push into the 15:00 settlement until 16:00 (an idea taken from batch 31's results, so judged only on 2019-2024) | about zero in the 10-year (2019-2022 -0.01 to -0.07 bp, 2023-2024 -0.09); the continuation was a 2011-2015 feature | rejected |
+| DEMIN-1, DLVSTAT-1 | notes crossing the tax de minimis price; notes entering a futures delivery basket (cash) | gross below twice the cost; 8-12 basket dates a window, no effect | rejected |
 
 What the day taught: on daily prices, the only consistent profit in cash Treasuries in 2018-2020 is
 in the front end against futures, and every time it turned out to be either the basis (cash richening

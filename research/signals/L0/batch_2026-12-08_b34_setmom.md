@@ -36,4 +36,28 @@ Two independent Claude background agents, each screening all three cards:
 
 ## Results
 
-(to be filled after the screens)
+Two independent Claude screens (A `claude/b34a`, B `claude/b34b`). Each cell: events (cash: trades),
+net bp per event, floored daily t. Cash figures: SOMA-fee-charged version.
+
+| card | screen | development | validation | recent |
+|---|---|---|---|---|
+| SETMOM-1 H1 (ZN to 16:00) | A | 78, +0.30 (1.71), contaminated | 48, -0.07 (-0.22) | 24, -0.09 |
+| SETMOM-1 H1 | B | 76, +0.26 (1.47), contaminated | 49, -0.01 (-0.04) | 23, -0.08 (-0.42) |
+| SETMOM-1 S2 (UB to 16:00) | A | 95, +0.32 (2.55) | 52, +0.67 (1.24) | 22, +0.08 |
+| SETMOM-1 S2 | B | 91, +0.27 (2.10) | 53, +0.62 (1.21) | 21, +0.05 (0.24) |
+| DEMIN-1 H1 | A | 222, +0.05 (0.24) | 208, +0.04 | 209, +0.02 |
+| DEMIN-1 H1 | B | 111, +0.13 (0.67) | 37, +0.13 (0.11) | 60, -0.11 (-0.08) |
+| DLVSTAT-1 H1 | A | 60, +0.11 (0.16) | 38, -0.04 | 43, -0.40 |
+| DLVSTAT-1 H1 | B | 63, -0.09 (-0.23) | 35, +0.01 (0.02) | 32, -0.07 (-0.07) |
+
+**Decision (Claude, 2026-12-08): all three cards rejected; no book candidate.**
+- SETMOM-1: the continuation after 15:00 that batch 31 saw in development is a 2011-2015 feature; on
+  the deciding windows ZN earns about zero (validation -0.01 to -0.07, recent -0.08 to -0.09). The UB
+  arm is positive in validation but 2020 carries 93% of it (floored t 1.2) and it fails the one-tick
+  stress in recent. Cross-check: B's H1 cut at 15:15 reproduces batch 31's SETREV-1 with the sign
+  reversed, so the two batches' code agrees.
+- DEMIN-1: gross about 1.8x the round trip, negative under 2x cost and with a delay; the down-crossing
+  side the tax story predicts loses. The strict bracket leaves many events unpriced (the two screens
+  differ in how many); neither choice changes the verdict.
+- DLVSTAT-1: 8-12 event dates per window, as registered; no effect. The basket-leavers arm is
+  positive in all three windows in screen A but with floored t below 0.4.
