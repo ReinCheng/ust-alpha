@@ -37,4 +37,19 @@ Claude agent M (batch 19 main and 19b code). Run id `claude-r2-20261208`.
 
 ## Results
 
-(filled when the screen comes in)
+**Validation 2021-2022: fails all five tests; LBASIS-2 rejected; the long-basis line is closed until
+the sealed 2023+ years are due.**
+
+| test | validation | pass | development (in-sample, decides nothing) |
+|---|---|---|---|
+| net > 0, floored t >= 1 | -0.33 bp/day, t -0.08 | no | +0.53, t 1.80 |
+| each year positive | 2021: no trade (spread never reached +20 bp); 2022: -161.7 bp | no | all three years positive |
+| without best five days | -5.66 bp/day | no | +0.12 |
+| gross >= 3x round trip | -0.26 bp per trade | no | 11.3x |
+| cost stress | -0.50 bp/day | no | +0.42 |
+
+In 2022 (491 trades) the carry was earned (+0.48 bp per trade) but the net basis moved against the
+long-basis position by more (-0.74), in every root but UB, and the hikes added about 0.18 bp per trade
+of financing above the flat-SOFR estimate. Trades entered at a wider spread lost more. Validation was
+read in two runs with the same rule (the first stopped in a diagnostic after the tests were saved;
+every test number reproduced exactly).
