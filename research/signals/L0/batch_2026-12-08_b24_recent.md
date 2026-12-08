@@ -34,4 +34,15 @@ R1, R2: Claude agent M (batch 19-19c code). R3: Claude agent P (batch 20 E5 code
 
 ## Results
 
-(filled when the screens come in)
+| rule | trades | net bp/trade | floored t | tests passed | verdict |
+|---|---|---|---|---|---|
+| R1 LBASIS-2 | 5 | -0.32 | -0.01 | 0 of 5 | closed: implied repo sat far below SOFR in 2023-2024; the 2018-2020 ordering by spread reversed |
+| R2 LBASIS-1 | 2,281 | +0.18 | 0.19 | 3 of 5 (each year +, 3.4x RT, cost stress) | fails t and without-best-5 |
+
+R2 is positive per trade in both years and in 11 of 12 root-years (ZT 56% of net), but its daily
+series is dominated by a few +/-400-830 bp days in the March 2023 bank stress, likely the cash close
+marked before the 15:30 futures mark; the registered daily statistic cannot see through that. Per
+trade, the unconditional long basis was positive in 2019, 2020, 2023 and 2024 and negative in 2018;
+2021-2022 was never run for this exact rule. Calendar note: Good Fridays 2021-04-02, 2023-04-07 and
+2024-03-29 have FedInvest prices but no 15:30 futures mark (treated as early closes by agent M's R43).
+R3 (BILLSR3-1) pending.
