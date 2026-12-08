@@ -96,4 +96,7 @@ Run ids `codex-r0-20261208`, `claude-r0-20261208`.
 
 ## Results
 
-(to be filled)
+| card | screener | dev trades | dev net bp/trade | t | verdict |
+|---|---|---|---|---|---|
+| T2 BILLTAX-1 H1 (build) | Claude agent | 12 tax dates | -3.47 | -3.49 across tax dates | rejected at L0: the pre-tax bill does richen in yield (spread -16 bp against -5 bp on placebo dates, mostly two 2019 repo-stress events) but the trade loses on tax and placebo dates alike: a DV01-matched pair of very short bills is net long bills financed at SOFR, and bills yielded below SOFR (about -38 bp of carry per event) |
+| T2 BILLTAX-1 S1 (fade) | Claude agent | 12 | -8.88 | -2.69 | rejected (same financing drag; 2019-09 SOFR spike alone -37 bp) |
