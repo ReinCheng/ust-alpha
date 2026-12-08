@@ -104,5 +104,11 @@ with known-answer tests for input timing.
 | N4 LIBOIS-1 | Claude agent C | +2.99 (1.08) | -10.24 (-0.96) | fail (t, MDE) | no (validation loses; 2016 is 56% of dev) |
 | N5 AUCRES-1 | Claude agent C | -0.48 (-0.58) | -1.16 (-1.18) | fail | no (shorts lose in both windows) |
 
-No secondary is significant (lowest Holm p 0.10). Report: `L0/claude/b17a/REPORT.md`. N6-N9 not yet
-screened.
+| N6 BEMOM-1 | Claude agent D | +0.95 (0.61) | -0.74 (-0.26) | fail (t, MDE) | no (validation loses) |
+| N7 NFPREV-1 | Claude agent D | -1.04 (-0.46) | +4.77 (0.81) | fail | no (development loses) |
+| N8 HOLI-1 | Claude agent D | -0.51 (-0.94) | -0.10 (-0.11) | fail | no |
+| N9 QTRBILL-1 | Claude agent D | +2.88 (2.49) | +0.07 (0.03) | fail (MDE only) | no (EOM-1 r 0.41; 2016 is 46% of dev; val ex-best-5 < 0) |
+
+Batch 17 ends with no pass and no book candidate. QTRBILL-1 is the only near miss: its development
+edge is month-end duration (r 0.41 with EOM-1) and it is flat in validation. Reports:
+`L0/claude/b17a/REPORT.md`, `L0/claude/b17b/REPORT.md`.
