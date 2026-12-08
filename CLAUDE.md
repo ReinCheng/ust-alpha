@@ -98,6 +98,11 @@ starts). Model floors and flags: `.claude/skills/ai-fleet/SKILL.md`.
   the rules need cash CTD and repo data we do not hold; the futures-only roll residue is ROLL-2/RREV-1
   (rejected). Notebooks 13-36 added for 24 finished studies. Next: an untested-idea gap scan
   (`research/ideas/gap_scan_2026-12-07/`) and DR#44 (slow curve and fly sleeves) feed L0 batch 15.
+- 2026-12-07 night: shared sleeve harness `src/ustalpha/screen/` (932e884; EOM proxy is its positive
+  control). Batches 15-17 (slow sleeves on futures and public data): 17 cards screened, none passes L0
+  or book admission; 15 still running. Direction memo `research/STRATEGY_2026-12-08.md`: stop new
+  futures-only public-information cards; main bet is cash Treasury RV on the owner's daily CUSIP closes
+  (Muse), then cash-futures basis, consensus-surprise data, and forced flows on new clocks.
 - Studies between pre-registration and FINAL are listed in `research/signals/in_study.toml` (shown
   on Home and Papers as "Studies in progress", with Chinese fields); move a study to
   `registry.toml` when its FINAL and page are written. Home page is styled as a paper's first page
