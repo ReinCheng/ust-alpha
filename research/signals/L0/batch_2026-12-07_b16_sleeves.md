@@ -159,3 +159,15 @@ skew and open interest, event calendars, speeches, EPU and foreign 10-year yield
   ideas wait for that data; batch 17).
 - In batch 15: swap spreads (SWSP-1), SOMA lending (SOMA-1), macro composite (ECON-1, which also
   covers copper/gold), TFF curve crowding (TFF-1), cross-tenor skew (OSKEW-1).
+
+## Results
+
+| card | screener | dev net bp/trade (t) | val net bp/trade (t) | L0 | book-candidate |
+|---|---|---|---|---|---|
+| M10 JPY-1 | Claude agent B | -5.32 (-1.56) | -6.28 (-1.14) | fail | no |
+| M11 OILCRV-1 | Claude agent B | +3.85 (1.84) | +0.10 (0.03) | fail (t, MDE) | no (2015 is 67% of dev net; val flat) |
+| M12 VIXREV-1 | Claude agent B | +1.34 (0.24) | -5.85 (-0.83) | fail | no |
+| M13 STIRCARRY-1 | Claude agent B | +2.99 (1.02) | -7.44 (-1.77) | fail | no (2011 is 106% of dev net) |
+| M14 STIRMR-1 | Claude agent B | -5.78 (-2.39) | -7.67 (-1.84) | fail | no (slope trends; reversion loses, Holm p 0.034 wrong sign) |
+
+Report: `L0/claude/b16b/REPORT.md`. M1-M9 and M15-M18 pending.
