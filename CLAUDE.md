@@ -103,6 +103,9 @@ starts). Model floors and flags: `.claude/skills/ai-fleet/SKILL.md`.
   or book admission; 15 still running. Direction memo `research/STRATEGY_2026-12-08.md`: stop new
   futures-only public-information cards; main bet is cash Treasury RV on the owner's daily CUSIP closes
   (Muse), then cash-futures basis, consensus-surprise data, and forced flows on new clocks.
+  Cash data = FedInvest daily CUSIP prices 2019-2026 (`data/raw/fedinvest/manual_inbox/`); desk-v1 is the
+  cost benchmark for cash and futures (orders up to about 10k DV01). Overnight 12-07: Grok out of
+  balance (its web jobs moved to agy), Codex b15/b16 rerun after its quota reset; DR#46 (basis) started.
 - Studies between pre-registration and FINAL are listed in `research/signals/in_study.toml` (shown
   on Home and Papers as "Studies in progress", with Chinese fields); move a study to
   `registry.toml` when its FINAL and page are written. Home page is styled as a paper's first page
