@@ -10,7 +10,7 @@ import pandas as pd
 from ustalpha.cashrv.cards import Plan, plan_entries, simulate
 from ustalpha.cashrv.curve import HEDGE_ROOTS
 from ustalpha.cashrv.marks import CTD_YEARS
-from ustalpha.cashrv.pnl import Entry, Market, UnpricedTradeError, futures_path
+from ustalpha.cashrv.pnl import GC, Carry, Entry, Market, UnpricedTradeError, futures_path
 from ustalpha.screen.verdict import newey_west_t
 
 type ControlRows = list[dict[str, str | bool | int | float]]
@@ -77,19 +77,27 @@ def reconcile_control(market: Market, eligible: pd.DataFrame) -> ControlRows:
     return results
 
 
-def placebo_control(market: Market, plan: Plan) -> dict[str, str | bool | int | float]:
-    """C0.4 daily gross lag-10 NW t, cost identity and four-year daily MDE."""
-    sim = simulate(market, plan)
+def placebo_control(
+    market: Market, plan: Plan, carry: Carry = GC, *, max_gross_per_trade_bp: float = np.inf
+) -> dict[str, str | bool | int | float]:
+    """C0.4 gross mean and lag-10 daily t, cost identity and four-year daily MDE."""
+    sim = simulate(market, plan, carry)
     gross, net = (sim.daily[name].to_numpy(dtype=float) for name in ("gross_bp", "net_bp"))
     t = newey_west_t(gross, lag=10)
+    trade_mean = float(sim.trades["gross_bp"].mean())
     paid = fsum(sim.daily["order_bp"]) + fsum(sim.daily["roll_bp"])
     identity_error = (fsum(gross - net) - paid) / len(gross)
     sd = float(np.std(gross, ddof=1))
     return {
-        "passed": abs(t) < 2 and isclose(identity_error, 0.0, abs_tol=1e-12),
+        "passed": (
+            abs(t) < 2
+            and trade_mean <= max_gross_per_trade_bp
+            and isclose(identity_error, 0.0, abs_tol=1e-12)
+        ),
         "trades": len(sim.fills),
         "days": len(gross),
         "gross_daily_bp": float(gross.mean()),
+        "gross_bp_per_trade": trade_mean,
         "gross_daily_nw_t": t,
         "net_daily_bp": float(net.mean()),
         "mean_order_and_roll_cost_bp": paid / len(gross),

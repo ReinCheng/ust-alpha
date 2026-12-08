@@ -157,19 +157,30 @@ def read_auction_state(*, sample: str) -> pd.DataFrame:
 
 
 @cache
-def development_holidays() -> frozenset[date]:
-    """Return full development closures from the FedInvest coverage audit."""
+def _bond_holidays(start: date, end: date) -> frozenset[date]:
     script = REPO_ROOT / ".claude/skills/ust-market-microstructure/scripts/ust_micro.py"
     bond_holidays = run_path(str(script))["bond_holidays"]
-    start, end = date(2018, 1, 1), date(2021, 1, 4)
     base = {day for year in range(start.year, end.year + 1) for day in bond_holidays(year)}
-    # The audit identifies these extra observed closures on the FedInvest operating calendar.
     observed = {
         day.date()
         for day in USFederalHolidayCalendar().holidays(start, end)
         if day.month in (10, 11)
     }
-    return frozenset(base | observed | {date(2018, 12, 5)})
+    return frozenset(base | observed)
+
+
+def development_holidays() -> frozenset[date]:
+    """Return full development closures from the FedInvest coverage audit."""
+    return _bond_holidays(date(2018, 1, 1), date(2021, 1, 4)) | {date(2018, 12, 5)}
+
+
+def settlement_holidays(sessions: Collection[date], *, sample: str) -> frozenset[date]:
+    """Return the audited or bond-market holidays for the sample's T+1 calendar."""
+    start, end = resolve_range(sample)
+    check_dates(sessions, sample)
+    if sample == "development":
+        return development_holidays()
+    return _bond_holidays(start, end + timedelta(days=7)).difference(sessions)
 
 
 def settle_days(days: Iterable[date], holidays: Collection[date]) -> pd.DatetimeIndex:

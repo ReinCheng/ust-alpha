@@ -1,3 +1,4 @@
+from dataclasses import replace
 from datetime import date
 from math import sqrt
 
@@ -54,6 +55,34 @@ def test_se_floor_uses_iid_for_negatively_serial_correlated_pnl():
     assert result.t == pytest.approx(1 / iid)
     persistent = cards.se_floor(np.repeat(alternating, 20))
     assert persistent.se_bp > persistent.iid_se_bp
+
+
+def test_seeded_cash_placebo_keeps_inventory_and_fair_hedge_rules():
+    rows = pd.DataFrame(
+        {
+            "cusip": ["HELD", "B", "L", "H"],
+            "root": "ZF",
+            "maturity_years": [5.1, 5.0, 4.1, 5.8],
+            "s": [0.2, 0.8, -0.3, 0.1],
+        }
+    )
+    day, due = date(2019, 6, 3), date(2019, 6, 17)
+    variant = replace(cards.B18C[0], capped=True)
+    prior = cards.Entry(
+        cusip="HELD", entry_day=date(2019, 5, 30), due=due, root="ZF", style="cash_bracket"
+    )
+    live = [Trade(entry=prior, exit=day)]
+    first = cards.entry_instructions(rows, day, due, variant, live, rng=np.random.default_rng(1))
+    second = cards.entry_instructions(
+        rows.iloc[::-1], day, due, variant, live, rng=np.random.default_rng(1)
+    )
+    assert first == second
+    assert len(first) == 1
+    assert first[0].fair is not None
+    assert "HELD" not in (first[0].cusip, first[0].fair.nearest)
+    assert not cards.entry_instructions(
+        rows, day, due, variant, live * 6, rng=np.random.default_rng(1)
+    )
 
 
 def test_holm_uses_only_supplied_secondaries():

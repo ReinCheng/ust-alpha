@@ -86,8 +86,10 @@ def entry_instructions(
     due: date,
     variant: Variant,
     open_trades: Sequence[Trade] = (),
+    *,
+    rng: np.random.Generator | None = None,
 ) -> tuple[Entry, ...]:
-    """Rank at 13:00 using survey rows and open inventory only, before checking EOD."""
+    """Rank eligible names at 13:00, or draw eligible longs for a seeded placebo."""
     held = {trade.entry.cusip for trade in open_trades}
     held.update(leg.name for trade in open_trades for leg in trade.cash_legs)
     long_inventory = {trade.entry.cusip for trade in open_trades if trade.entry.side == 1}
@@ -98,6 +100,11 @@ def entry_instructions(
         if variant.capped and open_counts[root] >= 6:
             continue
         bucket = available.loc[available["root"].eq(root)]
+        if rng is not None:
+            if not bucket.empty:
+                random_long = bucket.sort_values("cusip").iloc[int(rng.integers(len(bucket)))]
+                intent.append((root, 1, random_long))
+            continue
         for side in (1, -1) if variant.mirror else (1,):
             tail = bucket.loc[(side * bucket["s"]).ge(variant.threshold)].sort_values(
                 ["s", "cusip"], ascending=[side < 0, True]
@@ -166,7 +173,13 @@ def plan_entries(market: Market, entries: Iterable[Entry]) -> Plan:
     return Plan(orders=tuple(orders), skipped=dict(skipped))
 
 
-def plan_variant(market: Market, panel: pd.DataFrame, variant: Variant) -> Plan:
+def plan_variant(
+    market: Market,
+    panel: pd.DataFrame,
+    variant: Variant,
+    *,
+    rng: np.random.Generator | None = None,
+) -> Plan:
     """Process 13:00 instructions and mark fills at the close in survey-date order."""
     grouped = panel.groupby("date", sort=False)
     by_day = dict(iter(grouped))
@@ -184,10 +197,10 @@ def plan_variant(market: Market, panel: pd.DataFrame, variant: Variant) -> Plan:
         due = _due_date(market, position, variant.hold)
         if due is None:
             skipped["no in-window scheduled exit"] += len(
-                entry_instructions(rows, day, day, variant, live)
+                entry_instructions(rows, day, day, variant, live, rng=rng)
             )
             continue
-        entries = entry_instructions(rows, day, due, variant, live)
+        entries = entry_instructions(rows, day, due, variant, live, rng=rng)
         plan = plan_entries(market, entries)
         orders.extend(plan.orders)
         live.extend(priced.trade for priced in plan.orders)

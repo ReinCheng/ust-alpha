@@ -94,16 +94,20 @@ def concentration(sim: Simulation) -> Numbers:
     return finite(values)
 
 
+def _regime_sessions(dates: pd.Index) -> dict[str, pd.Index]:
+    years = pd.DatetimeIndex(dates).year
+    return {
+        f"{start}-{end % 100:02d}": block
+        for start, end in ((2010, 2015), (2016, 2018), (2019, 2021), (2022, 2023), (2024, 2026))
+        if len(block := dates[(years >= start) & (years <= end)])
+    }
+
+
 def regime_table(sim: Simulation) -> dict[str, Numbers]:
     """Daily P&L date splits for each year and for intersecting PROCESS regimes."""
-    days = pd.DatetimeIndex(sim.daily.index)
-    regimes = (
-        ("2018", days.year == 2018),
-        ("2019", days.year == 2019),
-        ("2020", days.year == 2020),
-        ("2016-18", days.year <= 2018),
-        ("2019-21", days.year >= 2019),
-    )
+    days = sim.daily.index
+    years = pd.DatetimeIndex(days).year
+    groups = {str(year): days[years == year] for year in sorted(set(years))}
     return {
         label: finite(
             {
@@ -113,8 +117,8 @@ def regime_table(sim: Simulation) -> dict[str, Numbers]:
                 "net_daily_t": se_floor(values).t,
             }
         )
-        for label, mask in regimes
-        if len(values := sim.daily.loc[mask, "net_bp"])
+        for label, dates in (groups | _regime_sessions(days)).items()
+        if len(values := sim.daily.loc[dates, "net_bp"])
     }
 
 
@@ -130,12 +134,14 @@ def execution_summary(sim: Simulation, market: Market) -> Numbers:
         gross_inventory[positions[trade.entry.entry_day] : positions[trade.exit] + 1] += 1 + bool(
             trade.futures or trade.cash_legs
         )
+    fallbacks = sum(bool(f.trade.fallback) for f in fills)
     data: Numbers = {
         "short_legs": shorts,
         "soma_charged_short_legs": charged,
         "soma_charged_short_share": charged / shorts if shorts else np.nan,
         "soma_total_bp": float(sim.daily["soma_bp"].sum()),
-        "fallbacks": sum(bool(f.trade.fallback) for f in fills),
+        "fallbacks": fallbacks,
+        "fallback_share": fallbacks / len(fills) if fills else np.nan,
         "forced_exits": sum(f.trade.forced for f in fills),
         "deferred_exits": sum(f.trade.exit != f.trade.entry.due for f in fills),
         "max_gross_dv01_usd": float(gross_inventory.max()) * DV01_USD,
@@ -147,6 +153,8 @@ def residual_paths(
     sim: Simulation,
     surveys: SurveyFits,
     market: Market,
+    *,
+    before: int = 0,
 ) -> dict[str, list[Numbers] | Numbers]:
     """Observed buy-survey residuals and same-day EOD price-source change in yield bp."""
     dates = pd.Index(market.sessions)
@@ -160,9 +168,9 @@ def residual_paths(
             continue
         entry = dates.get_indexer(pd.Index([day for day, _ in samples]))
         cusip = np.asarray([bond for _, bond in samples], dtype=str)
-        for h in range(21):
+        for h in range(-before, 21):
             offsets = entry + h
-            valid = offsets < len(dates)
+            valid = (offsets >= 0) & (offsets < len(dates))
             keys = pd.MultiIndex.from_arrays([dates.take(offsets[valid]), cusip[valid]])
             values = cols["residual_bp"].reindex(keys)
             path.append(
@@ -324,11 +332,7 @@ def impulse_paths(sim: Simulation, market: Market, carry: Carry) -> dict[str, li
     """Gross impulse paths with NW bands, from five sessions before entry to five past exit."""
     rows = pd.DataFrame(_portfolio_paths(sim, market, carry), columns=["entry", "session", "bp"])
     dates = pd.Index(market.sessions)
-    groups = {
-        "development": dates,
-        "2016-18": dates[pd.DatetimeIndex(dates).year <= 2018],
-        "2019-21": dates[pd.DatetimeIndex(dates).year >= 2019],
-    }
+    groups = {market.sample: dates} | _regime_sessions(dates)
     output: dict[str, list[Numbers]] = {}
     for label, calendar in groups.items():
         selected = rows.loc[rows["entry"].isin(calendar)]

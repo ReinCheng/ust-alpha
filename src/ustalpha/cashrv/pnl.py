@@ -490,6 +490,7 @@ class Charges:
     order: FloatArray
     roll: FloatArray
     stressed: FloatArray
+    survey: FloatArray | None = None
 
 
 def _multiplier(day: date) -> int:
@@ -498,15 +499,15 @@ def _multiplier(day: date) -> int:
 
 def trade_costs(market: Market, trade: Trade, days: pd.Index) -> Charges:
     """Cost each cash, futures and roll order before calculating any returns."""
-    orders, roll, stress = (np.zeros(len(days)) for _ in range(3))
+    orders, roll, stress, survey = (np.zeros(len(days)) for _ in range(4))
     for leg in (Leg(name=trade.entry.cusip, share=1.0), *trade.cash_legs):
         a, b = (market.cash_marks[leg.name].loc[day] for day in (days[0], days[-1]))
         for i, row in ((0, a), (-1, b)):
             cost = market.costs.per_order_bp(f"UST{row['cash_bucket']}YR", leg.share)
+            half_spread = float(row["half_spread_bp"])
             orders[i] += leg.share * cost
-            stress[i] += leg.share * float(
-                np.maximum(_multiplier(days[i]) * cost, float(row["half_spread_bp"]))
-            )
+            survey[i] += leg.share * half_spread
+            stress[i] += leg.share * float(np.maximum(_multiplier(days[i]) * cost, half_spread))
     for leg in trade.futures:
         source = market.futures_marks[leg.name]
         during = _futures_during(source, days)
@@ -519,7 +520,9 @@ def trade_costs(market: Market, trade: Trade, days: pd.Index) -> Charges:
         np.add.at(
             stress, days.searchsorted(switches), [2 * cost * _multiplier(day) for day in switches]
         )
-    return Charges(order=orders, roll=roll, stressed=stress)
+    return Charges(
+        order=orders, roll=roll, stressed=stress, survey=None if trade.futures else survey
+    )
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)

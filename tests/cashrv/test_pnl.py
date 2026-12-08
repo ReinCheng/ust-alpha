@@ -260,6 +260,16 @@ def test_cash_bracket_uses_own_order_sizes_and_matches_eod_duration():
     charges = pnl.trade_costs(market, trade, pnl.trade_sessions(market, trade))
     expected = 0.16 + sum(leg.share * (0.1 + 0.06 * leg.share) for leg in trade.cash_legs)
     assert charges.order.tolist() == pytest.approx([expected, 0, 0, expected])
+    assert charges.survey is not None
+    expected_survey = [
+        market.cash_marks["T"].loc[day, "half_spread_bp"]
+        + sum(
+            leg.share * market.cash_marks[leg.name].loc[day, "half_spread_bp"]
+            for leg in trade.cash_legs
+        )
+        for day in (days[0], days[-1])
+    ]
+    assert charges.survey.tolist() == pytest.approx([expected_survey[0], 0, 0, expected_survey[1]])
 
 
 def test_window_end_and_shortened_session_orders_conserve():

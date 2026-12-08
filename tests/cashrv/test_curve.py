@@ -1,3 +1,4 @@
+from dataclasses import replace
 from datetime import date
 
 import numpy as np
@@ -7,7 +8,9 @@ import pytest
 from ustalpha.cashrv import cards, financing, marks, pnl
 from ustalpha.cashrv.curve import (
     NSS,
+    TAU_GRID,
     _cashflows,
+    calibrate_survey_taus,
     cash_risk,
     fit_nss,
     fit_surveys,
@@ -64,7 +67,7 @@ def _flat_moves(days):
     )
 
 
-def test_dirty_price_nss_recovers_known_discount_curve():
+def _known_dirty_prices():
     maturities = pd.date_range("2020-09-28", "2048-12-28", periods=18).normalize()
     settle = pd.Series(pd.Timestamp("2019-04-17"), index=np.arange(len(maturities)))
     coupon = pd.Series(np.linspace(1.2, 5.4, len(maturities)))
@@ -83,10 +86,42 @@ def test_dirty_price_nss_recovers_known_discount_curve():
         maturity_years=(maturity - settle).dt.days / 365.25,
         root=np.repeat(["ZF", "TN", "UB"], 6),
     )
-    estimate, residual = fit_nss(observations)
+    return true, observations
+
+
+@pytest.mark.parametrize("fixed_taus", [None, (2, 8)], ids=["free", "fixed"])
+def test_dirty_price_nss_recovers_known_discount_curve(fixed_taus):
+    true, observations = _known_dirty_prices()
+    estimate, residual = fit_nss(observations, fixed_taus=fixed_taus)
     assert (estimate.tau1, estimate.tau2) == (2, 8)
     np.testing.assert_allclose(estimate.beta_pct, true.beta_pct, atol=1e-10)
     np.testing.assert_allclose(residual, 0, atol=1e-9)
+
+
+def test_calibration_sums_equal_bucket_price_losses_only_in_development():
+    _, observations = _known_dirty_prices()
+    days = (date(2019, 4, 16), date(2019, 4, 17))
+    second = observations.assign(dirty_px=observations["dirty_px"] + 0.001)
+    survey = pd.concat(
+        [observations.assign(date=days[0]), second.assign(date=days[1])], ignore_index=True
+    ).assign(stale=False)
+    calibrated = calibrate_survey_taus(survey, sample="development")
+    assert calibrated.taus == (2, 8)
+    assert calibrated.daily_sse.shape == (2, len(TAU_GRID))
+    assert calibrated.daily_weight.tolist() == [3, 3]
+    pair = (1.0, 8.0)
+    fit, residual_bp = fit_nss(second, fixed_taus=pair)
+    assert (fit.tau1, fit.tau2) == pair
+    price_error = residual_bp * second["dv01_usd_per_100"]
+    inverse = second["mod_duration"] ** -2
+    weights = inverse / inverse.groupby(second["root"]).transform("sum")
+    assert calibrated.daily_sse[1, TAU_GRID.index(pair)] == pytest.approx(
+        (weights * price_error**2).sum()
+    )
+    with pytest.raises(ValueError, match="only be calibrated on development"):
+        calibrate_survey_taus(survey, sample="validation")
+    with pytest.raises(ValueError, match="Fixed NSS taus"):
+        fit_nss(second, fixed_taus=(3.0, 5.0))
 
 
 def test_otr_first_offrun_and_when_issued_through_auction_to_issue_gap():
@@ -143,7 +178,10 @@ def test_surprise_passes_generic_future_corruption_and_truncation():
     assert_causal(score, residual)
 
 
-def test_c0_every_post_decision_input_leaves_universe_curve_residual_s_and_entries_identical():
+@pytest.mark.parametrize("fixed_taus", [None, (2, 8)], ids=["free", "fixed"])
+def test_c0_every_post_decision_input_leaves_universe_curve_residual_s_and_entries_identical(
+    fixed_taus,
+):
     dates = tuple(pd.bdate_range("2019-01-02", periods=51).date)
     day = dates[45]
     cut = ny_clock([day], 13)[0]
@@ -189,11 +227,11 @@ def test_c0_every_post_decision_input_leaves_universe_curve_residual_s_and_entri
         financing.soma_charges(lending, market.financing.nights, cutoff_hour=15, cutoff_minute=30)
         changes = marks.morning_moves({"ZF": am}, dates)
         universe = survey_universe(prices, issues, changes, (), sample="development")
-        fits = fit_surveys(universe, dates, sample="development")
+        fits = fit_surveys(universe, dates, sample="development", fixed_taus=fixed_taus)
         rows = fits.panel.loc[fits.panel["date"].eq(day)]
         entries = tuple(
             cards.entry_instructions(rows, day, dates[-1], v)
-            for v in (cards.B18B[0], cards.B18C[0])
+            for v in (cards.B18B[0], replace(cards.B18C[0], capped=True))
         )
         return universe.loc[universe["date"].eq(day)], fits.fits[day], rows, entries
 

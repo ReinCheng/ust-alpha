@@ -1,6 +1,6 @@
 """Causal FedInvest eligibility, dirty-price NSS curve and residual surprise."""
 
-from collections.abc import Collection, Mapping, Sequence
+from collections.abc import Collection, Iterator, Mapping, Sequence
 from dataclasses import dataclass
 from datetime import date
 from typing import Final, cast
@@ -23,6 +23,7 @@ TAU_GRID: Final = tuple(
     (a, b) for a in (0.5, 1.0, 2.0, 3.0, 5.0) for b in (5.0, 8.0, 12.0, 20.0) if b >= 2 * a
 )
 type FloatArray = NDArray[np.float64]
+type TauPair = tuple[float, float]
 
 
 def cash_bucket(maturity_years: ArrayLike) -> NDArray[np.int64]:
@@ -242,7 +243,7 @@ def _price_fit(
     times: FloatArray,
     flows: FloatArray,
     weights: FloatArray,
-    taus: tuple[float, float],
+    taus: TauPair,
 ) -> tuple[float, NSS, FloatArray]:
     tau1, tau2 = taus
     design = _loadings(cross["maturity_years"].to_numpy(dtype=float), tau1, tau2) * weights[:, None]
@@ -270,14 +271,31 @@ def _price_fit(
     return loss, fit, weighted / weights / cross["dv01_usd_per_100"].to_numpy(dtype=float)
 
 
-def fit_nss(cross: pd.DataFrame) -> tuple[NSS, FloatArray]:
-    """Fit NSS to dirty cash prices with equal bucket weights and return cheapness in yield bp."""
+def _price_fits(
+    cross: pd.DataFrame, grid: Sequence[TauPair]
+) -> Iterator[tuple[float, NSS, FloatArray]]:
     inverse = 1 / cross["mod_duration"] ** 2
     normalized = inverse / inverse.groupby(cross["root"]).transform("sum")
     weights = np.sqrt(normalized.to_numpy(dtype=float))
     times, flows = _cashflows(cross["maturity"], cross["settle"], cross["coupon_pct"])
+    return (_price_fit(cross, times, flows, weights, taus) for taus in grid)
+
+
+def fit_nss(cross: pd.DataFrame, *, fixed_taus: TauPair | None = None) -> tuple[NSS, FloatArray]:
+    """Fit one day's dirty prices and return equal-bucket cheapness residuals in yield bp.
+
+    Omit fixed_taus to select that day's best pair on the standard grid. Supply a pair
+    in years to refit only the four yield coefficients to that day's survey.
+    """
+    grid = TAU_GRID
+    if fixed_taus is not None:
+        tau1, tau2 = fixed_taus
+        if not 0 < 2 * tau1 <= tau2 < np.inf:
+            msg = "Fixed NSS taus must be finite and positive, with tau2 at least twice tau1"
+            raise ValueError(msg)
+        grid = (fixed_taus,)
     loss, fit, error = min(
-        (_price_fit(cross, times, flows, weights, taus) for taus in TAU_GRID),
+        _price_fits(cross, grid),
         key=lambda result: result[0],
     )
     if not np.isfinite(loss):
@@ -312,15 +330,56 @@ class SurveyFits:
     fits: Mapping[date, NSS]
 
 
-def fit_surveys(survey: pd.DataFrame, sessions: Sequence[date], *, sample: str) -> SurveyFits:
-    """Fit each 13:00 survey independently, then attach causal same-CUSIP surprise."""
+@dataclass(frozen=True, slots=True, kw_only=True)
+class TauCalibration:
+    """Development-only curve losses in squared dirty price points, in TAU_GRID order."""
+
+    taus: TauPair
+    daily_sse: FloatArray
+    daily_weight: FloatArray
+
+
+def calibrate_survey_taus(survey: pd.DataFrame, *, sample: str) -> TauCalibration:
+    """Choose a fixed pair by summed daily weighted squared price error on development."""
+    if sample != "development":
+        msg = "A fixed NSS tau pair can only be calibrated on development"
+        raise ValueError(msg)
+    check_dates(pd.DatetimeIndex(survey["date"]).date, sample)
+    grouped = survey.loc[~survey["stale"]].groupby("date", sort=True)
+    if not grouped.ngroups:
+        msg = "NSS tau calibration requires eligible development surveys"
+        raise ValueError(msg)
+    losses = np.asarray(
+        [[loss for loss, _, _ in _price_fits(cross, TAU_GRID)] for _, cross in grouped],
+        dtype=np.float64,
+    )
+    total = losses.sum(axis=0)
+    best = int(total.argmin())
+    if not np.isfinite(total[best]):
+        msg = "No fixed NSS tau pair converged on every development survey"
+        raise ValueError(msg)
+    return TauCalibration(
+        taus=TAU_GRID[best],
+        daily_sse=losses,
+        daily_weight=np.asarray(grouped["root"].nunique(), dtype=np.float64),
+    )
+
+
+def fit_surveys(
+    survey: pd.DataFrame,
+    sessions: Sequence[date],
+    *,
+    sample: str,
+    fixed_taus: TauPair | None = None,
+) -> SurveyFits:
+    """Fit 13:00 surveys with free or frozen taus, and attach causal surprise in SD units."""
     check_dates(sessions, sample)
     check_dates(pd.DatetimeIndex(survey["date"]).date, sample)
     universe = survey.loc[~survey["stale"]].reset_index(drop=True)
     fits: dict[date, NSS] = {}
     residual = np.full(len(universe), np.nan)
     for key, positions in universe.groupby("date").indices.items():
-        fit, error_bp = fit_nss(universe.iloc[positions])
+        fit, error_bp = fit_nss(universe.iloc[positions], fixed_taus=fixed_taus)
         fits[cast("date", key)] = fit
         residual[positions] = error_bp
     panel = universe.assign(residual_bp=residual)
