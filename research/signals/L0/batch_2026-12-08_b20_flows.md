@@ -115,4 +115,10 @@ before anything else.
 
 ## Results
 
-(filled as screens come in)
+Codex hit its usage limit at dispatch (resets 11:10), so every card was screened by Claude background
+agents (P: E5-E6, Q: E7-E8, R: E9-E10, S: E1-E4); a passing card gets a Codex second screen.
+
+| card | screener | dev trades | dev net bp/trade | dev t | val t | verdict |
+|---|---|---|---|---|---|---|
+| E9 COUPON15-1 H1 | agent R | 34 | -0.81 | -0.50 | +1.65 | rejected at L0 (underpowered; dev loses; S1 all months dev t 1.31 from 2013-15 only, val t -0.60) |
+| E10 SLOPEPOOL-1 H1 | agent R | 152 | +0.63 | +0.43 | +0.18 | rejected at L0 (gross 2.4x RT; ex-best-5 < 0 both windows; flatteners earn, steepeners lose) |

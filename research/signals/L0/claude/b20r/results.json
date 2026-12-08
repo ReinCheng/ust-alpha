@@ -1,0 +1,3497 @@
+{
+ "E9 COUPON15-1": {
+  "holm": {
+   "development": {
+    "COUPON15-1/H1/zn": {
+     "p_two_sided": 0.6158081044859873,
+     "p_holm": 1.0
+    },
+    "COUPON15-1/S1/allmonths": {
+     "p_two_sided": 0.19059025296765997,
+     "p_holm": 0.5717707589029799
+    },
+    "COUPON15-1/S2/zb": {
+     "p_two_sided": 0.8529221087696275,
+     "p_holm": 1.0
+    }
+   },
+   "validation": {
+    "COUPON15-1/H1/zn": {
+     "p_two_sided": 0.09806524333203148,
+     "p_holm": 0.29419572999609445
+    },
+    "COUPON15-1/S1/allmonths": {
+     "p_two_sided": 0.5511234896171242,
+     "p_holm": 0.5511234896171242
+    },
+    "COUPON15-1/S2/zb": {
+     "p_two_sided": 0.26419422942587345,
+     "p_holm": 0.5283884588517469
+    }
+   }
+  },
+  "variants": {
+   "COUPON15-1/H1/zn": {
+    "role": "H1",
+    "rule": "+ZN, mark 3 sessions before the 15th to the payment mark, Feb/May/Aug/Nov",
+    "card_id": "COUPON15-1/H1/zn",
+    "run_id": "claude-r0-20261208",
+    "code": "e3585f548b35bae7c6833dd38ffc04f34c82df6972b13e11f72119ab138086ad",
+    "l0_passed": false,
+    "book_candidate": false,
+    "samples": {
+     "development": {
+      "card_id": "COUPON15-1/H1/zn",
+      "sample": "development",
+      "cost_id": "desk-v1",
+      "first_session": "2010-06-08",
+      "last_session": "2018-12-31",
+      "sessions": 2142,
+      "active_sessions": 102,
+      "trades": 34,
+      "gross_per_trade_bp": -0.7605284800413232,
+      "net_per_trade_bp": -0.8148684800413231,
+      "cost_per_trade_bp": 0.05434,
+      "round_trip_bp": 0.05434,
+      "gross_per_day_bp": -0.012071880635576553,
+      "net_per_day_bp": -0.012934420318116235,
+      "sd_daily_net_bp": 1.0978093968504823,
+      "nw_t_net": -0.501800154440599,
+      "nw_t_gross": -0.46849137446086836,
+      "sharpe_annual": -0.18703388555077557,
+      "sharpe_annual_gross": -0.17461070499641065,
+      "usd_per_day": -38.80326095434871,
+      "gross_over_round_trip": -13.995739419236717,
+      "mde_bp": 0.09726757952468659,
+      "mde_nw_bp": 0.10569807482331674,
+      "mde_per_trade_bp": 4.867631331003962,
+      "n_val_trades_expected": 15.870287539936102,
+      "n_val_sessions_expected": 999.8281150159744,
+      "top5_trade_share": null,
+      "best_day_share": null,
+      "turnover_units_per_day": 0.031746031746031744,
+      "turnover_units_per_year": 7.935143769968051,
+      "roll_units_per_year": 0.0,
+      "long": {
+       "trades": 34,
+       "gross_per_trade_bp": -0.7605284800413232,
+       "net_per_trade_bp": -0.8148684800413231,
+       "net_sum_bp": -27.705528321404984
+      },
+      "short": {
+       "trades": 0,
+       "gross_per_trade_bp": null,
+       "net_per_trade_bp": null,
+       "net_sum_bp": 0.0
+      },
+      "subperiods": [
+       {
+        "name": "2010-12",
+        "start": "2010-06-07",
+        "end": "2012-12-31",
+        "sessions": 643,
+        "active": 30,
+        "trades": 10,
+        "gross_bp": -16.301203696038836,
+        "net_bp": -16.844603696038842,
+        "mean_daily_net_bp": -0.026196895328209707,
+        "net_per_trade_bp": -1.6844603696038838,
+        "nw_t": -0.5010898691243816,
+        "positive": false
+       },
+       {
+        "name": "2013-15",
+        "start": "2013-01-01",
+        "end": "2015-12-31",
+        "sessions": 749,
+        "active": 36,
+        "trades": 12,
+        "gross_bp": 35.476016411026094,
+        "net_bp": 34.8239364110261,
+        "mean_daily_net_bp": 0.04649390709082256,
+        "net_per_trade_bp": 2.9019947009188414,
+        "nw_t": 1.0321288968137292,
+        "positive": true
+       },
+       {
+        "name": "2016-18",
+        "start": "2016-01-01",
+        "end": "2018-12-31",
+        "sessions": 750,
+        "active": 36,
+        "trades": 12,
+        "gross_bp": -45.032781036392244,
+        "net_bp": -45.68486103639224,
+        "mean_daily_net_bp": -0.06091314804852299,
+        "net_per_trade_bp": -3.807071753032687,
+        "nw_t": -1.690416400140843,
+        "positive": false
+       }
+      ],
+      "by_year": [
+       {
+        "name": "2010",
+        "start": "2010-06-07",
+        "end": "2010-12-31",
+        "sessions": 143,
+        "active": 6,
+        "trades": 2,
+        "gross_bp": -19.315421364795476,
+        "net_bp": -19.42410136479548,
+        "mean_daily_net_bp": -0.13583287667689145,
+        "net_per_trade_bp": -9.712050682397738,
+        "nw_t": -0.710264844811497,
+        "positive": false
+       },
+       {
+        "name": "2011",
+        "start": "2011-01-01",
+        "end": "2011-12-31",
+        "sessions": 251,
+        "active": 12,
+        "trades": 4,
+        "gross_bp": 5.646614601424912,
+        "net_bp": 5.429254601424911,
+        "mean_daily_net_bp": 0.021630496420019567,
+        "net_per_trade_bp": 1.3573136503562278,
+        "nw_t": 0.4830159038879522,
+        "positive": true
+       },
+       {
+        "name": "2012",
+        "start": "2012-01-01",
+        "end": "2012-12-31",
+        "sessions": 249,
+        "active": 12,
+        "trades": 4,
+        "gross_bp": -2.6323969326682715,
+        "net_bp": -2.849756932668271,
+        "mean_daily_net_bp": -0.011444806958507112,
+        "net_per_trade_bp": -0.7124392331670678,
+        "nw_t": -0.1882201617302932,
+        "positive": false
+       },
+       {
+        "name": "2013",
+        "start": "2013-01-01",
+        "end": "2013-12-31",
+        "sessions": 250,
+        "active": 12,
+        "trades": 4,
+        "gross_bp": -4.907519761083721,
+        "net_bp": -5.1248797610837205,
+        "mean_daily_net_bp": -0.02049951904433488,
+        "net_per_trade_bp": -1.2812199402709301,
+        "nw_t": -0.2788316858450904,
+        "positive": false
+       },
+       {
+        "name": "2014",
+        "start": "2014-01-01",
+        "end": "2014-12-31",
+        "sessions": 249,
+        "active": 12,
+        "trades": 4,
+        "gross_bp": 36.80393369861347,
+        "net_bp": 36.58657369861347,
+        "mean_daily_net_bp": 0.1469340309181264,
+        "net_per_trade_bp": 9.146643424653368,
+        "nw_t": 1.9895025971905782,
+        "positive": true
+       },
+       {
+        "name": "2015",
+        "start": "2015-01-01",
+        "end": "2015-12-31",
+        "sessions": 250,
+        "active": 12,
+        "trades": 4,
+        "gross_bp": 3.579602473496351,
+        "net_bp": 3.3622424734963516,
+        "mean_daily_net_bp": 0.013448969893985406,
+        "net_per_trade_bp": 0.8405606183740875,
+        "nw_t": 0.1643347199621274,
+        "positive": true
+       },
+       {
+        "name": "2016",
+        "start": "2016-01-01",
+        "end": "2016-12-31",
+        "sessions": 251,
+        "active": 12,
+        "trades": 4,
+        "gross_bp": -32.066049259037115,
+        "net_bp": -32.28340925903712,
+        "mean_daily_net_bp": -0.1286191603945702,
+        "net_per_trade_bp": -8.070852314759279,
+        "nw_t": -1.951210367980517,
+        "positive": false
+       },
+       {
+        "name": "2017",
+        "start": "2017-01-01",
+        "end": "2017-12-31",
+        "sessions": 250,
+        "active": 12,
+        "trades": 4,
+        "gross_bp": -2.5119316485715837,
+        "net_bp": -2.729291648571585,
+        "mean_daily_net_bp": -0.01091716659428634,
+        "net_per_trade_bp": -0.6823229121428953,
+        "nw_t": -0.17600342776068972,
+        "positive": false
+       },
+       {
+        "name": "2018",
+        "start": "2018-01-01",
+        "end": "2018-12-31",
+        "sessions": 249,
+        "active": 12,
+        "trades": 4,
+        "gross_bp": -10.454800128783543,
+        "net_bp": -10.672160128783545,
+        "mean_daily_net_bp": -0.042860080838488135,
+        "net_per_trade_bp": -2.6680400321958855,
+        "nw_t": -0.7639295604288461,
+        "positive": false
+       }
+      ],
+      "corr_eom1_booked": 0.0008071074773132845,
+      "corr_eom1_mtm": 0.0008194088411294781,
+      "gates": {
+       "net_t_ge_2": false,
+       "sign_right_2_of_3": false,
+       "positive_2016_18": false,
+       "gross_ge_3x_round_trip": false,
+       "mde_per_trade_le_dev_mean_per_trade": false
+      },
+      "info_gates": {
+       "mde_daily_le_dev_mean_daily": false
+      },
+      "passed": false,
+      "roll_orders": 0,
+      "roll_gaps": 0
+     },
+     "validation": {
+      "card_id": "COUPON15-1/H1/zn",
+      "sample": "validation",
+      "cost_id": "desk-v1",
+      "first_session": "2019-01-02",
+      "last_session": "2022-12-30",
+      "sessions": 999,
+      "active_sessions": 48,
+      "trades": 16,
+      "gross_per_trade_bp": 2.6805464150988367,
+      "net_per_trade_bp": 2.6262064150988365,
+      "cost_per_trade_bp": 0.05434,
+      "round_trip_bp": 0.05434,
+      "gross_per_day_bp": 0.04293167431589727,
+      "net_per_day_bp": 0.042061364005586965,
+      "sd_daily_net_bp": 1.0840067460518867,
+      "nw_t_net": 1.6543065474593266,
+      "nw_t_gross": 1.6844048330710217,
+      "sharpe_annual": 0.6159587624427202,
+      "sharpe_annual_gross": 0.6284576054847184,
+      "usd_per_day": 126.1840920167609,
+      "gross_over_round_trip": 49.32915743648945,
+      "mde_bp": 0.14063717656938807,
+      "mde_nw_bp": 0.10426012992209505,
+      "mde_per_trade_bp": 4.192349762856182,
+      "n_val_trades_expected": 7.468370607028754,
+      "n_val_sessions_expected": 466.30638977635783,
+      "top5_trade_share": 0.9235009262601304,
+      "best_day_share": 0.23921557757360049,
+      "turnover_units_per_day": 0.03203203203203203,
+      "turnover_units_per_year": 8.0,
+      "roll_units_per_year": 0.0,
+      "long": {
+       "trades": 16,
+       "gross_per_trade_bp": 2.6805464150988367,
+       "net_per_trade_bp": 2.6262064150988365,
+       "net_sum_bp": 42.01930264158138
+      },
+      "short": {
+       "trades": 0,
+       "gross_per_trade_bp": null,
+       "net_per_trade_bp": null,
+       "net_sum_bp": 0.0
+      },
+      "subperiods": [
+       {
+        "name": "2019",
+        "start": "2019-01-01",
+        "end": "2019-12-31",
+        "sessions": 250,
+        "active": 12,
+        "trades": 4,
+        "gross_bp": 25.605630298989436,
+        "net_bp": 25.388270298989436,
+        "mean_daily_net_bp": 0.10155308119595774,
+        "net_per_trade_bp": 6.347067574747358,
+        "nw_t": 1.8927325742600416,
+        "positive": true
+       },
+       {
+        "name": "2020",
+        "start": "2020-01-01",
+        "end": "2020-12-31",
+        "sessions": 248,
+        "active": 12,
+        "trades": 4,
+        "gross_bp": 16.83194982817058,
+        "net_bp": 16.61458982817058,
+        "mean_daily_net_bp": 0.06699431382326847,
+        "net_per_trade_bp": 4.153647457042645,
+        "nw_t": 1.972689158326734,
+        "positive": true
+       },
+       {
+        "name": "2021",
+        "start": "2021-01-01",
+        "end": "2021-12-31",
+        "sessions": 251,
+        "active": 12,
+        "trades": 4,
+        "gross_bp": -3.9883595821306086,
+        "net_bp": -4.20571958213061,
+        "mean_daily_net_bp": -0.01675585490888689,
+        "net_per_trade_bp": -1.051429895532652,
+        "nw_t": -0.24990735198064884,
+        "positive": false
+       },
+       {
+        "name": "2022",
+        "start": "2022-01-01",
+        "end": "2022-12-31",
+        "sessions": 250,
+        "active": 12,
+        "trades": 4,
+        "gross_bp": 4.439522096551977,
+        "net_bp": 4.222162096551976,
+        "mean_daily_net_bp": 0.016888648386207905,
+        "net_per_trade_bp": 1.0555405241379943,
+        "nw_t": 0.45056364497569057,
+        "positive": true
+       }
+      ],
+      "by_year": [
+       {
+        "name": "2019",
+        "start": "2019-01-01",
+        "end": "2019-12-31",
+        "sessions": 250,
+        "active": 12,
+        "trades": 4,
+        "gross_bp": 25.605630298989436,
+        "net_bp": 25.388270298989436,
+        "mean_daily_net_bp": 0.10155308119595774,
+        "net_per_trade_bp": 6.347067574747358,
+        "nw_t": 1.8927325742600416,
+        "positive": true
+       },
+       {
+        "name": "2020",
+        "start": "2020-01-01",
+        "end": "2020-12-31",
+        "sessions": 248,
+        "active": 12,
+        "trades": 4,
+        "gross_bp": 16.83194982817058,
+        "net_bp": 16.61458982817058,
+        "mean_daily_net_bp": 0.06699431382326847,
+        "net_per_trade_bp": 4.153647457042645,
+        "nw_t": 1.972689158326734,
+        "positive": true
+       },
+       {
+        "name": "2021",
+        "start": "2021-01-01",
+        "end": "2021-12-31",
+        "sessions": 251,
+        "active": 12,
+        "trades": 4,
+        "gross_bp": -3.9883595821306086,
+        "net_bp": -4.20571958213061,
+        "mean_daily_net_bp": -0.01675585490888689,
+        "net_per_trade_bp": -1.051429895532652,
+        "nw_t": -0.24990735198064884,
+        "positive": false
+       },
+       {
+        "name": "2022",
+        "start": "2022-01-01",
+        "end": "2022-12-31",
+        "sessions": 250,
+        "active": 12,
+        "trades": 4,
+        "gross_bp": 4.439522096551977,
+        "net_bp": 4.222162096551976,
+        "mean_daily_net_bp": 0.016888648386207905,
+        "net_per_trade_bp": 1.0555405241379943,
+        "nw_t": 0.45056364497569057,
+        "positive": true
+       }
+      ],
+      "corr_eom1_booked": -0.0034043246900750815,
+      "corr_eom1_mtm": -0.0027800362417090226,
+      "gates": {},
+      "info_gates": {},
+      "passed": null,
+      "roll_orders": 0,
+      "roll_gaps": 0
+     }
+    },
+    "admission": {
+     "card_id": "COUPON15-1/H1/zn",
+     "checks": [
+      {
+       "name": "dev_mean_net_gt_0",
+       "value": -0.012934420318116235,
+       "threshold": 0.0,
+       "passed": false
+      },
+      {
+       "name": "val_mean_net_gt_0",
+       "value": 0.042061364005586965,
+       "threshold": 0.0,
+       "passed": true
+      },
+      {
+       "name": "dev_nw_t_ge_1",
+       "value": -0.5039618449232737,
+       "threshold": 1.0,
+       "passed": false
+      },
+      {
+       "name": "dev_mean_ex_best5_gt_0",
+       "value": -0.031424549898859545,
+       "threshold": 0.0,
+       "passed": false
+      },
+      {
+       "name": "val_mean_ex_best5_gt_0",
+       "value": 0.001934778767332114,
+       "threshold": 0.0,
+       "passed": true
+      },
+      {
+       "name": "dev_year_share_le_40pct",
+       "value": null,
+       "threshold": 0.4,
+       "passed": false
+      },
+      {
+       "name": "val_year_share_le_60pct",
+       "value": 0.6042049416085682,
+       "threshold": 0.6,
+       "passed": false
+      },
+      {
+       "name": "corr_eom1_lt_0.3",
+       "value": -0.0002923471115272862,
+       "threshold": 0.3,
+       "passed": true
+      },
+      {
+       "name": "corr_eom1_booked",
+       "value": -0.00029506697855413694,
+       "threshold": 0.3,
+       "passed": true
+      },
+      {
+       "name": "corr_eom1_mtm",
+       "value": -0.0002923471115272862,
+       "threshold": 0.3,
+       "passed": true
+      }
+     ],
+     "book_candidate": false,
+     "note": "data checks only; mechanism and pre-registration are judged on the card (BOOK_2026-12-07.md sections 2 and 7b)"
+    }
+   },
+   "COUPON15-1/S1/allmonths": {
+    "role": "S1",
+    "rule": "+ZN, mark 3 sessions before the 15th to the payment mark, every month",
+    "card_id": "COUPON15-1/S1/allmonths",
+    "run_id": "claude-r0-20261208",
+    "code": "e3585f548b35bae7c6833dd38ffc04f34c82df6972b13e11f72119ab138086ad",
+    "l0_passed": false,
+    "book_candidate": false,
+    "samples": {
+     "development": {
+      "card_id": "COUPON15-1/S1/allmonths",
+      "sample": "development",
+      "cost_id": "desk-v1",
+      "first_session": "2010-06-08",
+      "last_session": "2018-12-31",
+      "sessions": 2142,
+      "active_sessions": 309,
+      "trades": 103,
+      "gross_per_trade_bp": 1.1567047020530297,
+      "net_per_trade_bp": 1.1023647020530294,
+      "cost_per_trade_bp": 0.054339999999999986,
+      "round_trip_bp": 0.054339999999999986,
+      "gross_per_day_bp": 0.05562118782047713,
+      "net_per_day_bp": 0.05300819995866575,
+      "sd_daily_net_bp": 1.9182567748101844,
+      "nw_t_net": 1.30883498635369,
+      "nw_t_gross": 1.3729607004870445,
+      "sharpe_annual": 0.4386686382536819,
+      "sharpe_annual_gross": 0.46027021404119345,
+      "usd_per_day": 159.02459987599724,
+      "gross_over_round_trip": 21.28643176394976,
+      "mde_bp": 0.16996046301654177,
+      "mde_nw_bp": 0.16607683485578972,
+      "mde_per_trade_bp": 2.4666936222561064,
+      "n_val_trades_expected": 48.077635782747606,
+      "n_val_sessions_expected": 999.8281150159744,
+      "top5_trade_share": 0.7478207505667993,
+      "best_day_share": 0.13355080083462204,
+      "turnover_units_per_day": 0.096171802054155,
+      "turnover_units_per_year": 24.038817891373803,
+      "roll_units_per_year": 0.0,
+      "long": {
+       "trades": 103,
+       "gross_per_trade_bp": 1.1567047020530297,
+       "net_per_trade_bp": 1.1023647020530294,
+       "net_sum_bp": 113.54356431146203
+      },
+      "short": {
+       "trades": 0,
+       "gross_per_trade_bp": null,
+       "net_per_trade_bp": null,
+       "net_sum_bp": 0.0
+      },
+      "subperiods": [
+       {
+        "name": "2010-12",
+        "start": "2010-06-07",
+        "end": "2012-12-31",
+        "sessions": 643,
+        "active": 93,
+        "trades": 31,
+        "gross_bp": -12.549622047532882,
+        "net_bp": -14.234162047532879,
+        "mean_daily_net_bp": -0.022137110493830294,
+        "net_per_trade_bp": -0.4591665176623506,
+        "nw_t": -0.2576445978756501,
+        "positive": false
+       },
+       {
+        "name": "2013-15",
+        "start": "2013-01-01",
+        "end": "2015-12-31",
+        "sessions": 749,
+        "active": 108,
+        "trades": 36,
+        "gross_bp": 144.6546963836942,
+        "net_bp": 142.69845638369418,
+        "mean_daily_net_bp": 0.190518633356067,
+        "net_per_trade_bp": 3.9638460106581714,
+        "nw_t": 2.7552693861630613,
+        "positive": true
+       },
+       {
+        "name": "2016-18",
+        "start": "2016-01-01",
+        "end": "2018-12-31",
+        "sessions": 750,
+        "active": 108,
+        "trades": 36,
+        "gross_bp": -12.964490024699268,
+        "net_bp": -14.92073002469925,
+        "mean_daily_net_bp": -0.019894306699599,
+        "net_per_trade_bp": -0.41446472290831243,
+        "nw_t": -0.37908831534301246,
+        "positive": false
+       }
+      ],
+      "by_year": [
+       {
+        "name": "2010",
+        "start": "2010-06-07",
+        "end": "2010-12-31",
+        "sessions": 143,
+        "active": 21,
+        "trades": 7,
+        "gross_bp": -28.202278446998662,
+        "net_bp": -28.582658446998657,
+        "mean_daily_net_bp": -0.199878730398592,
+        "net_per_trade_bp": -4.083236920999808,
+        "nw_t": -0.7623232212255917,
+        "positive": false
+       },
+       {
+        "name": "2011",
+        "start": "2011-01-01",
+        "end": "2011-12-31",
+        "sessions": 251,
+        "active": 36,
+        "trades": 12,
+        "gross_bp": 33.6946344401449,
+        "net_bp": 33.0425544401449,
+        "mean_daily_net_bp": 0.13164364318782829,
+        "net_per_trade_bp": 2.7535462033454086,
+        "nw_t": 1.3296215869915433,
+        "positive": true
+       },
+       {
+        "name": "2012",
+        "start": "2012-01-01",
+        "end": "2012-12-31",
+        "sessions": 249,
+        "active": 36,
+        "trades": 12,
+        "gross_bp": -18.041978040679126,
+        "net_bp": -18.694058040679124,
+        "mean_daily_net_bp": -0.07507653831598042,
+        "net_per_trade_bp": -1.557838170056593,
+        "nw_t": -0.6230095902651253,
+        "positive": false
+       },
+       {
+        "name": "2013",
+        "start": "2013-01-01",
+        "end": "2013-12-31",
+        "sessions": 250,
+        "active": 36,
+        "trades": 12,
+        "gross_bp": 41.78347956259162,
+        "net_bp": 41.131399562591625,
+        "mean_daily_net_bp": 0.1645255982503665,
+        "net_per_trade_bp": 3.427616630215969,
+        "nw_t": 1.4744800892097203,
+        "positive": true
+       },
+       {
+        "name": "2014",
+        "start": "2014-01-01",
+        "end": "2014-12-31",
+        "sessions": 249,
+        "active": 36,
+        "trades": 12,
+        "gross_bp": 56.6447999438302,
+        "net_bp": 55.992719943830195,
+        "mean_daily_net_bp": 0.2248703612202016,
+        "net_per_trade_bp": 4.666059995319183,
+        "nw_t": 1.819565880424228,
+        "positive": true
+       },
+       {
+        "name": "2015",
+        "start": "2015-01-01",
+        "end": "2015-12-31",
+        "sessions": 250,
+        "active": 36,
+        "trades": 12,
+        "gross_bp": 46.22641687727234,
+        "net_bp": 45.57433687727236,
+        "mean_daily_net_bp": 0.18229734750908944,
+        "net_per_trade_bp": 3.7978614064393628,
+        "nw_t": 1.4782812356546902,
+        "positive": true
+       },
+       {
+        "name": "2016",
+        "start": "2016-01-01",
+        "end": "2016-12-31",
+        "sessions": 251,
+        "active": 36,
+        "trades": 12,
+        "gross_bp": -37.78962099371651,
+        "net_bp": -38.4417009937165,
+        "mean_daily_net_bp": -0.15315418722596216,
+        "net_per_trade_bp": -3.203475082809709,
+        "nw_t": -1.5180533957879534,
+        "positive": false
+       },
+       {
+        "name": "2017",
+        "start": "2017-01-01",
+        "end": "2017-12-31",
+        "sessions": 250,
+        "active": 36,
+        "trades": 12,
+        "gross_bp": 26.923250405601536,
+        "net_bp": 26.27117040560153,
+        "mean_daily_net_bp": 0.10508468162240613,
+        "net_per_trade_bp": 2.189264200466795,
+        "nw_t": 1.2283984906580083,
+        "positive": true
+       },
+       {
+        "name": "2018",
+        "start": "2018-01-01",
+        "end": "2018-12-31",
+        "sessions": 249,
+        "active": 36,
+        "trades": 12,
+        "gross_bp": -2.0981194365842946,
+        "net_bp": -2.750199436584289,
+        "mean_daily_net_bp": -0.011044977656965016,
+        "net_per_trade_bp": -0.22918328638202365,
+        "nw_t": -0.14562664300451844,
+        "positive": false
+       }
+      ],
+      "corr_eom1_booked": -0.0021238133216726087,
+      "corr_eom1_mtm": -0.001921838705605641,
+      "gates": {
+       "net_t_ge_2": false,
+       "sign_right_2_of_3": false,
+       "positive_2016_18": false,
+       "gross_ge_3x_round_trip": true,
+       "mde_per_trade_le_dev_mean_per_trade": false
+      },
+      "info_gates": {
+       "mde_daily_le_dev_mean_daily": false
+      },
+      "passed": false,
+      "roll_orders": 0,
+      "roll_gaps": 0
+     },
+     "validation": {
+      "card_id": "COUPON15-1/S1/allmonths",
+      "sample": "validation",
+      "cost_id": "desk-v1",
+      "first_session": "2019-01-02",
+      "last_session": "2022-12-30",
+      "sessions": 999,
+      "active_sessions": 144,
+      "trades": 48,
+      "gross_per_trade_bp": -0.6964734552483932,
+      "net_per_trade_bp": -0.7508134552483933,
+      "cost_per_trade_bp": 0.05434,
+      "round_trip_bp": 0.05434,
+      "gross_per_day_bp": -0.033464190041964846,
+      "net_per_day_bp": -0.03607512097289579,
+      "sd_daily_net_bp": 2.2326766367345843,
+      "nw_t_net": -0.5960774472908454,
+      "nw_t_gross": -0.5530310424522223,
+      "sharpe_annual": -0.2564969697101707,
+      "sharpe_annual_gross": -0.2378677974883451,
+      "usd_per_day": -108.22536291868737,
+      "gross_over_round_trip": -12.816957218409886,
+      "mde_bp": 0.2896636386502336,
+      "mde_nw_bp": 0.24817384176687726,
+      "mde_per_trade_bp": 3.636425576643706,
+      "n_val_trades_expected": 22.405111821086262,
+      "n_val_sessions_expected": 466.30638977635783,
+      "top5_trade_share": null,
+      "best_day_share": null,
+      "turnover_units_per_day": 0.0960960960960961,
+      "turnover_units_per_year": 24.0,
+      "roll_units_per_year": 0.0,
+      "long": {
+       "trades": 48,
+       "gross_per_trade_bp": -0.6964734552483932,
+       "net_per_trade_bp": -0.7508134552483933,
+       "net_sum_bp": -36.03904585192288
+      },
+      "short": {
+       "trades": 0,
+       "gross_per_trade_bp": null,
+       "net_per_trade_bp": null,
+       "net_sum_bp": 0.0
+      },
+      "subperiods": [
+       {
+        "name": "2019",
+        "start": "2019-01-01",
+        "end": "2019-12-31",
+        "sessions": 250,
+        "active": 36,
+        "trades": 12,
+        "gross_bp": -10.53030052987037,
+        "net_bp": -11.18238052987037,
+        "mean_daily_net_bp": -0.04472952211948148,
+        "net_per_trade_bp": -0.931865044155864,
+        "nw_t": -0.42545905555586905,
+        "positive": false
+       },
+       {
+        "name": "2020",
+        "start": "2020-01-01",
+        "end": "2020-12-31",
+        "sessions": 248,
+        "active": 36,
+        "trades": 12,
+        "gross_bp": 43.807739779285136,
+        "net_bp": 43.15565977928512,
+        "mean_daily_net_bp": 0.1740147571745368,
+        "net_per_trade_bp": 3.596304981607094,
+        "nw_t": 2.8196996874180287,
+        "positive": true
+       },
+       {
+        "name": "2021",
+        "start": "2021-01-01",
+        "end": "2021-12-31",
+        "sessions": 251,
+        "active": 36,
+        "trades": 12,
+        "gross_bp": 9.023325143543817,
+        "net_bp": 8.371245143543819,
+        "mean_daily_net_bp": 0.033351574277067,
+        "net_per_trade_bp": 0.6976037619619849,
+        "nw_t": 0.34596026915132794,
+        "positive": true
+       },
+       {
+        "name": "2022",
+        "start": "2022-01-01",
+        "end": "2022-12-31",
+        "sessions": 250,
+        "active": 36,
+        "trades": 12,
+        "gross_bp": -75.73149024488146,
+        "net_bp": -76.38357024488147,
+        "mean_daily_net_bp": -0.3055342809795259,
+        "net_per_trade_bp": -6.365297520406789,
+        "nw_t": -1.7971379432369252,
+        "positive": false
+       }
+      ],
+      "by_year": [
+       {
+        "name": "2019",
+        "start": "2019-01-01",
+        "end": "2019-12-31",
+        "sessions": 250,
+        "active": 36,
+        "trades": 12,
+        "gross_bp": -10.53030052987037,
+        "net_bp": -11.18238052987037,
+        "mean_daily_net_bp": -0.04472952211948148,
+        "net_per_trade_bp": -0.931865044155864,
+        "nw_t": -0.42545905555586905,
+        "positive": false
+       },
+       {
+        "name": "2020",
+        "start": "2020-01-01",
+        "end": "2020-12-31",
+        "sessions": 248,
+        "active": 36,
+        "trades": 12,
+        "gross_bp": 43.807739779285136,
+        "net_bp": 43.15565977928512,
+        "mean_daily_net_bp": 0.1740147571745368,
+        "net_per_trade_bp": 3.596304981607094,
+        "nw_t": 2.8196996874180287,
+        "positive": true
+       },
+       {
+        "name": "2021",
+        "start": "2021-01-01",
+        "end": "2021-12-31",
+        "sessions": 251,
+        "active": 36,
+        "trades": 12,
+        "gross_bp": 9.023325143543817,
+        "net_bp": 8.371245143543819,
+        "mean_daily_net_bp": 0.033351574277067,
+        "net_per_trade_bp": 0.6976037619619849,
+        "nw_t": 0.34596026915132794,
+        "positive": true
+       },
+       {
+        "name": "2022",
+        "start": "2022-01-01",
+        "end": "2022-12-31",
+        "sessions": 250,
+        "active": 36,
+        "trades": 12,
+        "gross_bp": -75.73149024488146,
+        "net_bp": -76.38357024488147,
+        "mean_daily_net_bp": -0.3055342809795259,
+        "net_per_trade_bp": -6.365297520406789,
+        "nw_t": -1.7971379432369252,
+        "positive": false
+       }
+      ],
+      "corr_eom1_booked": 0.001208531504088144,
+      "corr_eom1_mtm": 0.0011576600823973602,
+      "gates": {},
+      "info_gates": {},
+      "passed": null,
+      "roll_orders": 0,
+      "roll_gaps": 0
+     }
+    },
+    "admission": {
+     "card_id": "COUPON15-1/S1/allmonths",
+     "checks": [
+      {
+       "name": "dev_mean_net_gt_0",
+       "value": 0.05300819995866575,
+       "threshold": 0.0,
+       "passed": true
+      },
+      {
+       "name": "val_mean_net_gt_0",
+       "value": -0.03607512097289579,
+       "threshold": 0.0,
+       "passed": false
+      },
+      {
+       "name": "dev_nw_t_ge_1",
+       "value": 1.3071027946651632,
+       "threshold": 1.0,
+       "passed": true
+      },
+      {
+       "name": "dev_mean_ex_best5_gt_0",
+       "value": 0.022233395188480692,
+       "threshold": 0.0,
+       "passed": true
+      },
+      {
+       "name": "val_mean_ex_best5_gt_0",
+       "value": -0.10199117323026127,
+       "threshold": 0.0,
+       "passed": false
+      },
+      {
+       "name": "dev_year_share_le_40pct",
+       "value": 0.49313864932261803,
+       "threshold": 0.4,
+       "passed": false
+      },
+      {
+       "name": "val_year_share_le_60pct",
+       "value": null,
+       "threshold": 0.6,
+       "passed": false
+      },
+      {
+       "name": "corr_eom1_lt_0.3",
+       "value": -0.0008554322719257835,
+       "threshold": 0.3,
+       "passed": true
+      },
+      {
+       "name": "corr_eom1_booked",
+       "value": -0.0009261994013846866,
+       "threshold": 0.3,
+       "passed": true
+      },
+      {
+       "name": "corr_eom1_mtm",
+       "value": -0.0008554322719257835,
+       "threshold": 0.3,
+       "passed": true
+      }
+     ],
+     "book_candidate": false,
+     "note": "data checks only; mechanism and pre-registration are judged on the card (BOOK_2026-12-07.md sections 2 and 7b)"
+    }
+   },
+   "COUPON15-1/S2/zb": {
+    "role": "S2",
+    "rule": "+ZB, mark 3 sessions before the 15th to the payment mark, Feb/May/Aug/Nov",
+    "card_id": "COUPON15-1/S2/zb",
+    "run_id": "claude-r0-20261208",
+    "code": "e3585f548b35bae7c6833dd38ffc04f34c82df6972b13e11f72119ab138086ad",
+    "l0_passed": false,
+    "book_candidate": false,
+    "samples": {
+     "development": {
+      "card_id": "COUPON15-1/S2/zb",
+      "sample": "development",
+      "cost_id": "desk-v1",
+      "first_session": "2010-06-08",
+      "last_session": "2018-12-31",
+      "sessions": 2142,
+      "active_sessions": 102,
+      "trades": 34,
+      "gross_per_trade_bp": -0.25829191827572967,
+      "net_per_trade_bp": -0.28775191827572966,
+      "cost_per_trade_bp": 0.029460000000000004,
+      "round_trip_bp": 0.029460000000000004,
+      "gross_per_day_bp": -0.004099871718662376,
+      "net_per_day_bp": -0.0045674907662814224,
+      "sd_daily_net_bp": 1.0982543950701746,
+      "nw_t_net": -0.18539132928644694,
+      "nw_t_gross": -0.16642224737694866,
+      "sharpe_annual": -0.06601992072552004,
+      "sharpe_annual_gross": -0.059265499369804873,
+      "usd_per_day": -13.702472298844267,
+      "gross_over_round_trip": -8.767546445204673,
+      "mde_bp": 0.09730700704265687,
+      "mde_nw_bp": 0.10102739567806149,
+      "mde_per_trade_bp": 4.643504802475145,
+      "n_val_trades_expected": 15.870287539936102,
+      "n_val_sessions_expected": 999.8281150159744,
+      "top5_trade_share": null,
+      "best_day_share": null,
+      "turnover_units_per_day": 0.031746031746031744,
+      "turnover_units_per_year": 7.935143769968051,
+      "roll_units_per_year": 0.0,
+      "long": {
+       "trades": 34,
+       "gross_per_trade_bp": -0.25829191827572967,
+       "net_per_trade_bp": -0.28775191827572966,
+       "net_sum_bp": -9.783565221374808
+      },
+      "short": {
+       "trades": 0,
+       "gross_per_trade_bp": null,
+       "net_per_trade_bp": null,
+       "net_sum_bp": 0.0
+      },
+      "subperiods": [
+       {
+        "name": "2010-12",
+        "start": "2010-06-07",
+        "end": "2012-12-31",
+        "sessions": 643,
+        "active": 30,
+        "trades": 10,
+        "gross_bp": 3.023479923466908,
+        "net_bp": 2.7288799234669074,
+        "mean_daily_net_bp": 0.004243981218455532,
+        "net_per_trade_bp": 0.27288799234669064,
+        "nw_t": 0.07855376213454378,
+        "positive": true
+       },
+       {
+        "name": "2013-15",
+        "start": "2013-01-01",
+        "end": "2015-12-31",
+        "sessions": 749,
+        "active": 36,
+        "trades": 12,
+        "gross_bp": 29.948901011773494,
+        "net_bp": 29.59538101177349,
+        "mean_daily_net_bp": 0.03951319227206074,
+        "net_per_trade_bp": 2.4662817509811235,
+        "nw_t": 0.9668382264648431,
+        "positive": true
+       },
+       {
+        "name": "2016-18",
+        "start": "2016-01-01",
+        "end": "2018-12-31",
+        "sessions": 750,
+        "active": 36,
+        "trades": 12,
+        "gross_bp": -41.754306156615215,
+        "net_bp": -42.10782615661521,
+        "mean_daily_net_bp": -0.056143768208820284,
+        "net_per_trade_bp": -3.5089855130512677,
+        "nw_t": -1.7155536243858887,
+        "positive": false
+       }
+      ],
+      "by_year": [
+       {
+        "name": "2010",
+        "start": "2010-06-07",
+        "end": "2010-12-31",
+        "sessions": 143,
+        "active": 6,
+        "trades": 2,
+        "gross_bp": -2.2409397720028714,
+        "net_bp": -2.299859772002872,
+        "mean_daily_net_bp": -0.01608293546855155,
+        "net_per_trade_bp": -1.149929886001436,
+        "nw_t": -0.09457494509086525,
+        "positive": false
+       },
+       {
+        "name": "2011",
+        "start": "2011-01-01",
+        "end": "2011-12-31",
+        "sessions": 251,
+        "active": 12,
+        "trades": 4,
+        "gross_bp": 3.495873039551462,
+        "net_bp": 3.378033039551461,
+        "mean_daily_net_bp": 0.013458298962356419,
+        "net_per_trade_bp": 0.8445082598878648,
+        "nw_t": 0.1911578426858207,
+        "positive": true
+       },
+       {
+        "name": "2012",
+        "start": "2012-01-01",
+        "end": "2012-12-31",
+        "sessions": 249,
+        "active": 12,
+        "trades": 4,
+        "gross_bp": 1.7685466559183194,
+        "net_bp": 1.6507066559183219,
+        "mean_daily_net_bp": 0.006629343999671976,
+        "net_per_trade_bp": 0.41267666397957975,
+        "nw_t": 0.09494935947865274,
+        "positive": true
+       },
+       {
+        "name": "2013",
+        "start": "2013-01-01",
+        "end": "2013-12-31",
+        "sessions": 250,
+        "active": 12,
+        "trades": 4,
+        "gross_bp": -9.04208217935907,
+        "net_bp": -9.159922179359071,
+        "mean_daily_net_bp": -0.03663968871743629,
+        "net_per_trade_bp": -2.289980544839768,
+        "nw_t": -0.6261920935097011,
+        "positive": false
+       },
+       {
+        "name": "2014",
+        "start": "2014-01-01",
+        "end": "2014-12-31",
+        "sessions": 249,
+        "active": 12,
+        "trades": 4,
+        "gross_bp": 33.687926541917825,
+        "net_bp": 33.570086541917824,
+        "mean_daily_net_bp": 0.13481962466633665,
+        "net_per_trade_bp": 8.392521635479454,
+        "nw_t": 1.9496427787384467,
+        "positive": true
+       },
+       {
+        "name": "2015",
+        "start": "2015-01-01",
+        "end": "2015-12-31",
+        "sessions": 250,
+        "active": 12,
+        "trades": 4,
+        "gross_bp": 5.303056649214735,
+        "net_bp": 5.185216649214734,
+        "mean_daily_net_bp": 0.020740866596858937,
+        "net_per_trade_bp": 1.2963041623036844,
+        "nw_t": 0.26460271580962946,
+        "positive": true
+       },
+       {
+        "name": "2016",
+        "start": "2016-01-01",
+        "end": "2016-12-31",
+        "sessions": 251,
+        "active": 12,
+        "trades": 4,
+        "gross_bp": -27.074991212546998,
+        "net_bp": -27.192831212547,
+        "mean_daily_net_bp": -0.10833797295835458,
+        "net_per_trade_bp": -6.798207803136748,
+        "nw_t": -2.0095277982882287,
+        "positive": false
+       },
+       {
+        "name": "2017",
+        "start": "2017-01-01",
+        "end": "2017-12-31",
+        "sessions": 250,
+        "active": 12,
+        "trades": 4,
+        "gross_bp": -2.3447638047216968,
+        "net_bp": -2.462603804721697,
+        "mean_daily_net_bp": -0.009850415218886788,
+        "net_per_trade_bp": -0.6156509511804242,
+        "nw_t": -0.15866838173505446,
+        "positive": false
+       },
+       {
+        "name": "2018",
+        "start": "2018-01-01",
+        "end": "2018-12-31",
+        "sessions": 249,
+        "active": 12,
+        "trades": 4,
+        "gross_bp": -12.33455113934652,
+        "net_bp": -12.45239113934652,
+        "mean_daily_net_bp": -0.050009602969263135,
+        "net_per_trade_bp": -3.1130977848366297,
+        "nw_t": -0.9709450774761321,
+        "positive": false
+       }
+      ],
+      "corr_eom1_booked": 0.00029968880017803976,
+      "corr_eom1_mtm": 0.00028923799863245887,
+      "gates": {
+       "net_t_ge_2": false,
+       "sign_right_2_of_3": true,
+       "positive_2016_18": false,
+       "gross_ge_3x_round_trip": false,
+       "mde_per_trade_le_dev_mean_per_trade": false
+      },
+      "info_gates": {
+       "mde_daily_le_dev_mean_daily": false
+      },
+      "passed": false,
+      "roll_orders": 0,
+      "roll_gaps": 0
+     },
+     "validation": {
+      "card_id": "COUPON15-1/S2/zb",
+      "sample": "validation",
+      "cost_id": "desk-v1",
+      "first_session": "2019-01-02",
+      "last_session": "2022-12-30",
+      "sessions": 999,
+      "active_sessions": 48,
+      "trades": 16,
+      "gross_per_trade_bp": 1.9364570229720548,
+      "net_per_trade_bp": 1.9069970229720545,
+      "cost_per_trade_bp": 0.02946,
+      "round_trip_bp": 0.02946,
+      "gross_per_day_bp": 0.031014326694247123,
+      "net_per_day_bp": 0.03054249486241529,
+      "sd_daily_net_bp": 0.9855324318924966,
+      "nw_t_net": 1.1165325869846177,
+      "nw_t_gross": 1.1328378403095898,
+      "sharpe_annual": 0.4919646064021163,
+      "sharpe_annual_gross": 0.49950527575613385,
+      "usd_per_day": 91.62748458724586,
+      "gross_over_round_trip": 65.73173872953343,
+      "mde_bp": 0.1278612878967168,
+      "mde_nw_bp": 0.11217188155784635,
+      "mde_per_trade_bp": 4.876856827132428,
+      "n_val_trades_expected": 7.468370607028754,
+      "n_val_sessions_expected": 466.30638977635783,
+      "top5_trade_share": 1.2821427994936043,
+      "best_day_share": 0.2862552461064455,
+      "turnover_units_per_day": 0.03203203203203203,
+      "turnover_units_per_year": 8.0,
+      "roll_units_per_year": 0.0,
+      "long": {
+       "trades": 16,
+       "gross_per_trade_bp": 1.9364570229720548,
+       "net_per_trade_bp": 1.9069970229720545,
+       "net_sum_bp": 30.511952367552873
+      },
+      "short": {
+       "trades": 0,
+       "gross_per_trade_bp": null,
+       "net_per_trade_bp": null,
+       "net_sum_bp": 0.0
+      },
+      "subperiods": [
+       {
+        "name": "2019",
+        "start": "2019-01-01",
+        "end": "2019-12-31",
+        "sessions": 250,
+        "active": 12,
+        "trades": 4,
+        "gross_bp": 26.716491488978036,
+        "net_bp": 26.598651488978035,
+        "mean_daily_net_bp": 0.10639460595591214,
+        "net_per_trade_bp": 6.649662872244509,
+        "nw_t": 2.060052161326761,
+        "positive": true
+       },
+       {
+        "name": "2020",
+        "start": "2020-01-01",
+        "end": "2020-12-31",
+        "sessions": 248,
+        "active": 12,
+        "trades": 4,
+        "gross_bp": 14.17481965603206,
+        "net_bp": 14.056979656032059,
+        "mean_daily_net_bp": 0.05668136958077443,
+        "net_per_trade_bp": 3.5142449140080148,
+        "nw_t": 1.5407919104040457,
+        "positive": true
+       },
+       {
+        "name": "2021",
+        "start": "2021-01-01",
+        "end": "2021-12-31",
+        "sessions": 251,
+        "active": 12,
+        "trades": 4,
+        "gross_bp": -7.810450082260562,
+        "net_bp": -7.928290082260563,
+        "mean_daily_net_bp": -0.03158681307673531,
+        "net_per_trade_bp": -1.9820725205651404,
+        "nw_t": -0.4092116511780987,
+        "positive": false
+       },
+       {
+        "name": "2022",
+        "start": "2022-01-01",
+        "end": "2022-12-31",
+        "sessions": 250,
+        "active": 12,
+        "trades": 4,
+        "gross_bp": -2.097548695196654,
+        "net_bp": -2.215388695196655,
+        "mean_daily_net_bp": -0.00886155478078662,
+        "net_per_trade_bp": -0.5538471737991636,
+        "nw_t": -0.23579904273530078,
+        "positive": false
+       }
+      ],
+      "by_year": [
+       {
+        "name": "2019",
+        "start": "2019-01-01",
+        "end": "2019-12-31",
+        "sessions": 250,
+        "active": 12,
+        "trades": 4,
+        "gross_bp": 26.716491488978036,
+        "net_bp": 26.598651488978035,
+        "mean_daily_net_bp": 0.10639460595591214,
+        "net_per_trade_bp": 6.649662872244509,
+        "nw_t": 2.060052161326761,
+        "positive": true
+       },
+       {
+        "name": "2020",
+        "start": "2020-01-01",
+        "end": "2020-12-31",
+        "sessions": 248,
+        "active": 12,
+        "trades": 4,
+        "gross_bp": 14.17481965603206,
+        "net_bp": 14.056979656032059,
+        "mean_daily_net_bp": 0.05668136958077443,
+        "net_per_trade_bp": 3.5142449140080148,
+        "nw_t": 1.5407919104040457,
+        "positive": true
+       },
+       {
+        "name": "2021",
+        "start": "2021-01-01",
+        "end": "2021-12-31",
+        "sessions": 251,
+        "active": 12,
+        "trades": 4,
+        "gross_bp": -7.810450082260562,
+        "net_bp": -7.928290082260563,
+        "mean_daily_net_bp": -0.03158681307673531,
+        "net_per_trade_bp": -1.9820725205651404,
+        "nw_t": -0.4092116511780987,
+        "positive": false
+       },
+       {
+        "name": "2022",
+        "start": "2022-01-01",
+        "end": "2022-12-31",
+        "sessions": 250,
+        "active": 12,
+        "trades": 4,
+        "gross_bp": -2.097548695196654,
+        "net_bp": -2.215388695196655,
+        "mean_daily_net_bp": -0.00886155478078662,
+        "net_per_trade_bp": -0.5538471737991636,
+        "nw_t": -0.23579904273530078,
+        "positive": false
+       }
+      ],
+      "corr_eom1_booked": -0.0022529347511630986,
+      "corr_eom1_mtm": -0.002220407466909251,
+      "gates": {},
+      "info_gates": {},
+      "passed": null,
+      "roll_orders": 0,
+      "roll_gaps": 0
+     }
+    },
+    "admission": {
+     "card_id": "COUPON15-1/S2/zb",
+     "checks": [
+      {
+       "name": "dev_mean_net_gt_0",
+       "value": -0.0045674907662814224,
+       "threshold": 0.0,
+       "passed": false
+      },
+      {
+       "name": "val_mean_net_gt_0",
+       "value": 0.03054249486241529,
+       "threshold": 0.0,
+       "passed": true
+      },
+      {
+       "name": "dev_nw_t_ge_1",
+       "value": -0.18589457079903426,
+       "threshold": 1.0,
+       "passed": false
+      },
+      {
+       "name": "dev_mean_ex_best5_gt_0",
+       "value": -0.027858168139198745,
+       "threshold": 0.0,
+       "passed": false
+      },
+      {
+       "name": "val_mean_ex_best5_gt_0",
+       "value": -0.005367237857914997,
+       "threshold": 0.0,
+       "passed": false
+      },
+      {
+       "name": "dev_year_share_le_40pct",
+       "value": null,
+       "threshold": 0.4,
+       "passed": false
+      },
+      {
+       "name": "val_year_share_le_60pct",
+       "value": 0.8717453137238002,
+       "threshold": 0.6,
+       "passed": false
+      },
+      {
+       "name": "corr_eom1_lt_0.3",
+       "value": -0.0004352601057877629,
+       "threshold": 0.3,
+       "passed": true
+      },
+      {
+       "name": "corr_eom1_booked",
+       "value": -0.00043783566836464447,
+       "threshold": 0.3,
+       "passed": true
+      },
+      {
+       "name": "corr_eom1_mtm",
+       "value": -0.0004352601057877629,
+       "threshold": 0.3,
+       "passed": true
+      }
+     ],
+     "book_candidate": false,
+     "note": "data checks only; mechanism and pre-registration are judged on the card (BOOK_2026-12-07.md sections 2 and 7b)"
+    }
+   }
+  },
+  "payment_rule": {
+   "development": {
+    "refunding": {
+     "events": 34,
+     "shifted_15ths": [
+      "2010-08-15",
+      "2011-05-15",
+      "2014-02-15",
+      "2014-11-15",
+      "2015-02-15",
+      "2015-08-15",
+      "2015-11-15",
+      "2016-02-15",
+      "2016-05-15"
+     ],
+     "session_vs_business_day": []
+    },
+    "all_months": {
+     "events": 103,
+     "shifted_15ths": [
+      "2010-08-15",
+      "2011-01-15",
+      "2011-05-15",
+      "2011-10-15",
+      "2012-01-15",
+      "2012-04-15",
+      "2012-07-15",
+      "2012-09-15",
+      "2012-12-15",
+      "2013-06-15",
+      "2013-09-15",
+      "2013-12-15",
+      "2014-02-15",
+      "2014-03-15",
+      "2014-06-15",
+      "2014-11-15",
+      "2015-02-15",
+      "2015-03-15",
+      "2015-08-15",
+      "2015-11-15",
+      "2016-02-15",
+      "2016-05-15",
+      "2016-10-15",
+      "2017-01-15",
+      "2017-04-15",
+      "2017-07-15",
+      "2017-10-15",
+      "2018-01-15",
+      "2018-04-15",
+      "2018-07-15",
+      "2018-09-15",
+      "2018-12-15"
+     ],
+     "session_vs_business_day": []
+    }
+   },
+   "validation": {
+    "refunding": {
+     "events": 16,
+     "shifted_15ths": [
+      "2020-02-15",
+      "2020-08-15",
+      "2020-11-15",
+      "2021-02-15",
+      "2021-05-15",
+      "2021-08-15",
+      "2022-05-15"
+     ],
+     "session_vs_business_day": []
+    },
+    "all_months": {
+     "events": 48,
+     "shifted_15ths": [
+      "2019-06-15",
+      "2019-09-15",
+      "2019-12-15",
+      "2020-02-15",
+      "2020-03-15",
+      "2020-08-15",
+      "2020-11-15",
+      "2021-02-15",
+      "2021-05-15",
+      "2021-08-15",
+      "2022-01-15",
+      "2022-04-15",
+      "2022-05-15",
+      "2022-10-15"
+     ],
+     "session_vs_business_day": [
+      {
+       "fifteenth": "2022-04-15",
+       "session": "2022-04-18",
+       "business_day": "2022-04-15"
+      }
+     ]
+    }
+   }
+  },
+  "event_path": {
+   "ZN_refunding_development": {
+    "offsets": [
+     -10,
+     -9,
+     -8,
+     -7,
+     -6,
+     -5,
+     -4,
+     -3,
+     -2,
+     -1,
+     0,
+     1,
+     2,
+     3,
+     4,
+     5
+    ],
+    "mean_cum_bp": [
+     0.0,
+     1.189509177321759,
+     -0.1302421829907833,
+     1.4177770602142763,
+     1.0957134046661612,
+     1.0415848765390316,
+     0.9474524746395704,
+     1.080576229997926,
+     0.36461962896306993,
+     1.1062164619034256,
+     0.32004774995660235,
+     0.22710587359834314,
+     -0.08685019070261187,
+     0.22012937965182283,
+     0.8745083402029673,
+     2.2193975153309613
+    ],
+    "se_bp": [
+     0.0,
+     0.9316277109648529,
+     1.1144184231538317,
+     1.6691445022978109,
+     1.8658840379870745,
+     2.383335771857178,
+     2.6063273451780944,
+     2.898856061347519,
+     2.731455923710353,
+     2.9115777269421055,
+     3.2095510698746024,
+     3.082336949231684,
+     3.301662756683943,
+     3.5578660094518866,
+     3.3657645646924426,
+     3.257445535554235
+    ],
+    "events": 34
+   },
+   "ZN_refunding_validation": {
+    "offsets": [
+     -10,
+     -9,
+     -8,
+     -7,
+     -6,
+     -5,
+     -4,
+     -3,
+     -2,
+     -1,
+     0,
+     1,
+     2,
+     3,
+     4,
+     5
+    ],
+    "mean_cum_bp": [
+     0.0,
+     -1.614117081048682,
+     -1.664155842727706,
+     -2.242832379456357,
+     -3.194749854086667,
+     -3.771210439783015,
+     -4.408326104601061,
+     -2.790799950901001,
+     -2.1510073996360224,
+     -1.279573234681445,
+     -0.11025353580216368,
+     -0.9225459799178353,
+     -0.9760717332137681,
+     0.4083778098249986,
+     0.2738945178410088,
+     -0.6372508229634755
+    ],
+    "se_bp": [
+     0.0,
+     1.3876894492476588,
+     2.2081773409371777,
+     1.9472473302276765,
+     3.108282157415016,
+     2.553326350923683,
+     2.871094243135538,
+     3.8724704038061866,
+     3.9543219725593133,
+     3.681732887068132,
+     4.197009726386983,
+     4.39812145481358,
+     4.103781820889321,
+     4.022825339309727,
+     4.662339129739542,
+     4.9854028265015256
+    ],
+    "events": 16
+   },
+   "ZN_other_development": {
+    "offsets": [
+     -10,
+     -9,
+     -8,
+     -7,
+     -6,
+     -5,
+     -4,
+     -3,
+     -2,
+     -1,
+     0,
+     1,
+     2,
+     3,
+     4,
+     5
+    ],
+    "mean_cum_bp": [
+     0.0,
+     -0.7674111858281149,
+     -1.43908560674689,
+     -0.6228294700236006,
+     -1.160192149177313,
+     -0.8876352477355439,
+     -1.3295932731163127,
+     -1.284561128482272,
+     0.2891823907227383,
+     -0.030822773095737777,
+     0.8365833344602698,
+     1.357973253772922,
+     1.2713149499255736,
+     -0.2349317184495574,
+     0.02937551866465113,
+     0.5944888481895897
+    ],
+    "se_bp": [
+     0.0,
+     0.6301740442506982,
+     0.9456136889628949,
+     1.1620107084975848,
+     1.3657647244981352,
+     1.4919169897366478,
+     1.5692974684411642,
+     1.7387775918078365,
+     1.6953228803414546,
+     1.9051888862293254,
+     2.0483471370035615,
+     2.0719426836033903,
+     2.108156599294524,
+     2.098072311406705,
+     2.001904194123978,
+     2.1935752152752697
+    ],
+    "events": 68
+   },
+   "ZN_other_validation": {
+    "offsets": [
+     -10,
+     -9,
+     -8,
+     -7,
+     -6,
+     -5,
+     -4,
+     -3,
+     -2,
+     -1,
+     0,
+     1,
+     2,
+     3,
+     4,
+     5
+    ],
+    "mean_cum_bp": [
+     0.0,
+     0.7932332961800966,
+     0.3360247687426818,
+     -1.3742762495590541,
+     -2.340414049755294,
+     -3.947933186960401,
+     -5.2478612139811425,
+     -4.808884187256854,
+     -5.527087526246684,
+     -8.1153753994053,
+     -7.193867577678863,
+     -8.357206787861951,
+     -9.588971454635399,
+     -9.404247994717263,
+     -8.627061461940507,
+     -7.113327047091979
+    ],
+    "se_bp": [
+     0.0,
+     1.1070156397096222,
+     1.532379341574424,
+     1.7132610651304865,
+     2.1094695548307416,
+     2.741344551666913,
+     2.403507882681448,
+     2.42901813481996,
+     2.8510431456667362,
+     3.366841094605252,
+     3.5722437817107586,
+     3.221472456424851,
+     3.278347109944005,
+     3.792207708164015,
+     3.827623481919623,
+     4.413365866289491
+    ],
+    "events": 32
+   },
+   "ZB_refunding_development": {
+    "offsets": [
+     -10,
+     -9,
+     -8,
+     -7,
+     -6,
+     -5,
+     -4,
+     -3,
+     -2,
+     -1,
+     0,
+     1,
+     2,
+     3,
+     4,
+     5
+    ],
+    "mean_cum_bp": [
+     0.0,
+     1.11247898028191,
+     -0.7240145374015702,
+     0.44707913225269624,
+     0.6598117899979675,
+     0.6258214115774658,
+     0.13294335971406057,
+     0.4518494541883925,
+     -0.510338641101522,
+     0.5954081834059215,
+     0.19355753591266253,
+     0.2368627346789695,
+     0.09295107027462264,
+     0.8358199722459135,
+     2.029353870104438,
+     3.520586057326097
+    ],
+    "se_bp": [
+     0.0,
+     0.9251423207096332,
+     1.1177497790235644,
+     1.6117729195742616,
+     1.7163923557742415,
+     2.310144169447738,
+     2.765047509035619,
+     3.0826114075593334,
+     2.882107396083713,
+     3.1569583274325237,
+     3.3510755698424735,
+     3.2318692174929975,
+     3.5953150270901366,
+     3.9600116250041024,
+     3.811545082410615,
+     3.735144974928323
+    ],
+    "events": 34
+   },
+   "ZB_refunding_validation": {
+    "offsets": [
+     -10,
+     -9,
+     -8,
+     -7,
+     -6,
+     -5,
+     -4,
+     -3,
+     -2,
+     -1,
+     0,
+     1,
+     2,
+     3,
+     4,
+     5
+    ],
+    "mean_cum_bp": [
+     0.0,
+     -1.0734062891445058,
+     -1.2157269799532853,
+     -2.4949521402932167,
+     -3.5956713764193933,
+     -4.053667644673048,
+     -4.387738163473321,
+     -2.523022840360818,
+     -1.8515977691434025,
+     -1.1518402672253039,
+     -0.5865658173887636,
+     -0.6519931586227665,
+     -0.2382989645949234,
+     1.4003737938087162,
+     1.86605884681178,
+     1.20548370989459
+    ],
+    "se_bp": [
+     0.0,
+     1.096202771895208,
+     1.7781750082832672,
+     1.9306056212470202,
+     2.9440697382504704,
+     2.4070487950077113,
+     2.516856179428345,
+     3.3564791177533544,
+     3.508451498614493,
+     3.542597876598334,
+     3.9987771240794463,
+     4.390518346135346,
+     4.087750496589805,
+     4.05907067278505,
+     4.61971438227072,
+     4.9209663171214535
+    ],
+    "events": 16
+   },
+   "ZB_other_development": {
+    "offsets": [
+     -10,
+     -9,
+     -8,
+     -7,
+     -6,
+     -5,
+     -4,
+     -3,
+     -2,
+     -1,
+     0,
+     1,
+     2,
+     3,
+     4,
+     5
+    ],
+    "mean_cum_bp": [
+     0.0,
+     -0.6579338717449716,
+     -1.6415032426821448,
+     -1.1247360107839182,
+     -1.4989215025624363,
+     -1.5502347749775562,
+     -2.2095616450429194,
+     -2.2321645482503127,
+     -0.81023818332332,
+     -1.0100999462398708,
+     -0.38694525099615085,
+     0.06944270409402745,
+     0.3515212912693601,
+     -0.9888339833995988,
+     -0.2820893034269676,
+     0.41634934227163745
+    ],
+    "se_bp": [
+     0.0,
+     0.6456031292261684,
+     1.0145615868599729,
+     1.1816006284794047,
+     1.3589814781831226,
+     1.4579348214612358,
+     1.5172510569208808,
+     1.6702583211768187,
+     1.615462557979577,
+     1.82444000001268,
+     1.8861460480979828,
+     1.926935618482562,
+     2.0282756965748514,
+     1.99290394949849,
+     1.9434229940618537,
+     2.141963535212965
+    ],
+    "events": 68
+   },
+   "ZB_other_validation": {
+    "offsets": [
+     -10,
+     -9,
+     -8,
+     -7,
+     -6,
+     -5,
+     -4,
+     -3,
+     -2,
+     -1,
+     0,
+     1,
+     2,
+     3,
+     4,
+     5
+    ],
+    "mean_cum_bp": [
+     0.0,
+     0.376052336709116,
+     -0.029482747753859284,
+     -1.19952385915846,
+     -1.3367469607349316,
+     -2.606246657424478,
+     -3.619911990142292,
+     -3.2484234786126875,
+     -3.490642693088305,
+     -5.813643603723932,
+     -4.757160611413862,
+     -6.26663585259269,
+     -7.277458174924752,
+     -7.150072794281793,
+     -6.843813569671004,
+     -5.355236365641865
+    ],
+    "se_bp": [
+     0.0,
+     0.9413436048447028,
+     1.3767867174408317,
+     1.7067123803827706,
+     2.1239726331122073,
+     2.7931811686439154,
+     2.3735835586456786,
+     2.5234059053070217,
+     2.658151673740676,
+     3.079758512931206,
+     3.441602619140726,
+     3.044724283530593,
+     2.955518542787076,
+     3.447563526060191,
+     3.701522190043517,
+     4.177278934830212
+    ],
+    "events": 32
+   }
+  }
+ },
+ "E10 SLOPEPOOL-1": {
+  "holm": {
+   "development": {
+    "SLOPEPOOL-1/H1/lb63": {
+     "p_two_sided": 0.6659847246608332,
+     "p_holm": 1.0
+    },
+    "SLOPEPOOL-1/S1/lb126": {
+     "p_two_sided": 0.9601874539596662,
+     "p_holm": 1.0
+    }
+   },
+   "validation": {
+    "SLOPEPOOL-1/H1/lb63": {
+     "p_two_sided": 0.8581356870437513,
+     "p_holm": 0.8581356870437513
+    },
+    "SLOPEPOOL-1/S1/lb126": {
+     "p_two_sided": 0.35484189427523427,
+     "p_holm": 0.7096837885504685
+    }
+   }
+  },
+  "variants": {
+   "SLOPEPOOL-1/H1/lb63": {
+    "role": "H1",
+    "rule": "equal-risk sum of ZT/ZF, ZF/ZN, ZN/ZB, ZT/ZN, 63-session slope sign, weekly",
+    "card_id": "SLOPEPOOL-1/H1/lb63",
+    "run_id": "claude-r0-20261208",
+    "code": "e3585f548b35bae7c6833dd38ffc04f34c82df6972b13e11f72119ab138086ad",
+    "l0_passed": false,
+    "book_candidate": false,
+    "samples": {
+     "development": {
+      "card_id": "SLOPEPOOL-1/H1/lb63",
+      "sample": "development",
+      "cost_id": "desk-v1",
+      "first_session": "2010-06-08",
+      "last_session": "2018-12-31",
+      "sessions": 2142,
+      "active_sessions": 2075,
+      "trades": 152,
+      "gross_per_trade_bp": 0.8465093165701973,
+      "net_per_trade_bp": 0.6337636229757436,
+      "cost_per_trade_bp": 0.21274569359445406,
+      "round_trip_bp": 0.34734741823512094,
+      "gross_per_day_bp": 0.060069755424215596,
+      "net_per_day_bp": 0.04497295550528139,
+      "sd_daily_net_bp": 5.4027048623751135,
+      "nw_t_net": 0.4316652534909031,
+      "nw_t_gross": 0.5773729994503743,
+      "sharpe_annual": 0.13214187228976904,
+      "sharpe_annual_gross": 0.17648853780441856,
+      "usd_per_day": 134.91886651584417,
+      "gross_over_round_trip": 2.437068111435311,
+      "mde_bp": 0.47868785451929824,
+      "mde_nw_bp": 0.42722360010764115,
+      "mde_per_trade_bp": 3.9810392375620234,
+      "n_val_trades_expected": 70.94952076677316,
+      "n_val_sessions_expected": 999.8281150159744,
+      "top5_trade_share": 2.999104553321795,
+      "best_day_share": 0.3393397045420097,
+      "turnover_units_per_day": 0.4473723659316494,
+      "turnover_units_per_year": 111.82386733491944,
+      "roll_units_per_year": 61.640491808666575,
+      "long": {
+       "trades": 64,
+       "gross_per_trade_bp": -0.399999124564027,
+       "net_per_trade_bp": -0.5931633259384166,
+       "net_sum_bp": -37.96245286005866
+      },
+      "short": {
+       "trades": 88,
+       "gross_per_trade_bp": 1.7530609101223609,
+       "net_per_trade_bp": 1.5260741312769512,
+       "net_sum_bp": 134.29452355237171
+      },
+      "subperiods": [
+       {
+        "name": "2010-12",
+        "start": "2010-06-07",
+        "end": "2012-12-31",
+        "sessions": 643,
+        "active": 576,
+        "trades": 43,
+        "gross_bp": 88.46915802770991,
+        "net_bp": 80.00820495754806,
+        "mean_daily_net_bp": 0.12442955669914162,
+        "net_per_trade_bp": 1.4718647511078378,
+        "nw_t": 0.5922388580977407,
+        "positive": true
+       },
+       {
+        "name": "2013-15",
+        "start": "2013-01-01",
+        "end": "2015-12-31",
+        "sessions": 749,
+        "active": 749,
+        "trades": 57,
+        "gross_bp": -76.05627085283726,
+        "net_bp": -87.42435964942376,
+        "mean_daily_net_bp": -0.11672144145450436,
+        "net_per_trade_bp": -0.4434520956805978,
+        "nw_t": -0.650902749486867,
+        "positive": false
+       },
+       {
+        "name": "2016-18",
+        "start": "2016-01-01",
+        "end": "2018-12-31",
+        "sessions": 750,
+        "active": 750,
+        "trades": 52,
+        "gross_bp": 116.25652894379704,
+        "net_bp": 103.74822538418837,
+        "mean_daily_net_bp": 0.13833096717891782,
+        "net_per_trade_bp": 1.1215126124705785,
+        "nw_t": 0.9071745158983183,
+        "positive": true
+       }
+      ],
+      "by_year": [
+       {
+        "name": "2010",
+        "start": "2010-06-07",
+        "end": "2010-12-31",
+        "sessions": 143,
+        "active": 76,
+        "trades": 4,
+        "gross_bp": 56.42466599300898,
+        "net_bp": 55.62138400265431,
+        "mean_daily_net_bp": 0.3889607272912889,
+        "net_per_trade_bp": 18.541301243651994,
+        "nw_t": 1.0038240516876236,
+        "positive": true
+       },
+       {
+        "name": "2011",
+        "start": "2011-01-01",
+        "end": "2011-12-31",
+        "sessions": 251,
+        "active": 251,
+        "trades": 17,
+        "gross_bp": 92.75502448618155,
+        "net_bp": 88.95956428139209,
+        "mean_daily_net_bp": 0.3544205748262633,
+        "net_per_trade_bp": 4.237301774114798,
+        "nw_t": 0.9317131403977281,
+        "positive": true
+       },
+       {
+        "name": "2012",
+        "start": "2012-01-01",
+        "end": "2012-12-31",
+        "sessions": 249,
+        "active": 249,
+        "trades": 22,
+        "gross_bp": -60.710532451480574,
+        "net_bp": -64.57274332649835,
+        "mean_daily_net_bp": -0.2593282864518006,
+        "net_per_trade_bp": -3.7685977653146594,
+        "nw_t": -0.8783937453479814,
+        "positive": false
+       },
+       {
+        "name": "2013",
+        "start": "2013-01-01",
+        "end": "2013-12-31",
+        "sessions": 250,
+        "active": 250,
+        "trades": 20,
+        "gross_bp": -43.54415405044865,
+        "net_bp": -47.576030640932125,
+        "mean_daily_net_bp": -0.1903041225637285,
+        "net_per_trade_bp": -3.2128274704857036,
+        "nw_t": -0.5916261815555062,
+        "positive": false
+       },
+       {
+        "name": "2014",
+        "start": "2014-01-01",
+        "end": "2014-12-31",
+        "sessions": 249,
+        "active": 249,
+        "trades": 23,
+        "gross_bp": -31.42474929946513,
+        "net_bp": -35.495085702300955,
+        "mean_daily_net_bp": -0.14255054498916045,
+        "net_per_trade_bp": 0.6749211754491375,
+        "nw_t": -0.5808142112607337,
+        "positive": false
+       },
+       {
+        "name": "2015",
+        "start": "2015-01-01",
+        "end": "2015-12-31",
+        "sessions": 250,
+        "active": 250,
+        "trades": 14,
+        "gross_bp": -1.0873675029235272,
+        "net_bp": -4.35324330619072,
+        "mean_daily_net_bp": -0.01741297322476288,
+        "net_per_trade_bp": 1.6754709228992748,
+        "nw_t": -0.04885902415080253,
+        "positive": false
+       },
+       {
+        "name": "2016",
+        "start": "2016-01-01",
+        "end": "2016-12-31",
+        "sessions": 251,
+        "active": 251,
+        "trades": 15,
+        "gross_bp": 110.47031752308621,
+        "net_bp": 106.18907528293693,
+        "mean_daily_net_bp": 0.42306404495193994,
+        "net_per_trade_bp": 3.1350861695000183,
+        "nw_t": 1.4364876718826138,
+        "positive": true
+       },
+       {
+        "name": "2017",
+        "start": "2017-01-01",
+        "end": "2017-12-31",
+        "sessions": 250,
+        "active": 250,
+        "trades": 11,
+        "gross_bp": 103.52001869542951,
+        "net_bp": 100.2970345968514,
+        "mean_daily_net_bp": 0.40118813838740564,
+        "net_per_trade_bp": 6.855778649945903,
+        "nw_t": 1.810859008492754,
+        "positive": true
+       },
+       {
+        "name": "2018",
+        "start": "2018-01-01",
+        "end": "2018-12-31",
+        "sessions": 249,
+        "active": 249,
+        "trades": 26,
+        "gross_bp": -97.73380727471866,
+        "net_bp": -102.7378844955999,
+        "mean_daily_net_bp": -0.41260194576546144,
+        "net_per_trade_bp": -2.4662000709013516,
+        "nw_t": -1.843177493187474,
+        "positive": false
+       }
+      ],
+      "corr_eom1_booked": 0.019130294337431013,
+      "corr_eom1_mtm": 0.07883856519009723,
+      "gates": {
+       "net_t_ge_2": false,
+       "sign_right_2_of_3": true,
+       "positive_2016_18": true,
+       "gross_ge_3x_round_trip": false,
+       "mde_per_trade_le_dev_mean_per_trade": false
+      },
+      "info_gates": {
+       "mde_daily_le_dev_mean_daily": false
+      },
+      "passed": false,
+      "roll_orders": 264,
+      "roll_gaps": 0
+     },
+     "validation": {
+      "card_id": "SLOPEPOOL-1/H1/lb63",
+      "sample": "validation",
+      "cost_id": "desk-v1",
+      "first_session": "2019-01-02",
+      "last_session": "2022-12-30",
+      "sessions": 999,
+      "active_sessions": 998,
+      "trades": 71,
+      "gross_per_trade_bp": 0.6486638390845335,
+      "net_per_trade_bp": 0.448137523053321,
+      "cost_per_trade_bp": 0.2005263160312129,
+      "round_trip_bp": 0.346157661470655,
+      "gross_per_day_bp": 0.04610123380881043,
+      "net_per_day_bp": 0.03184961375053602,
+      "sd_daily_net_bp": 5.971427934045515,
+      "nw_t_net": 0.17874786054278702,
+      "nw_t_gross": 0.25907118311898936,
+      "sharpe_annual": 0.08466935373056705,
+      "sharpe_annual_gross": 0.12259361214093,
+      "usd_per_day": 95.54884125160807,
+      "gross_over_round_trip": 1.873897103212095,
+      "mde_bp": 0.774722821412716,
+      "mde_nw_bp": 0.7306581208912347,
+      "mde_per_trade_bp": 6.107989512850576,
+      "n_val_trades_expected": 33.14089456869009,
+      "n_val_sessions_expected": 466.30638977635783,
+      "top5_trade_share": 7.080937409721053,
+      "best_day_share": 1.079568622940681,
+      "turnover_units_per_day": 0.39875326269454675,
+      "turnover_units_per_year": 99.58862735796305,
+      "roll_units_per_year": 63.99814734850109,
+      "long": {
+       "trades": 18,
+       "gross_per_trade_bp": 1.359782266845937,
+       "net_per_trade_bp": 1.1098078682327754,
+       "net_sum_bp": 19.976541628189956
+      },
+      "short": {
+       "trades": 53,
+       "gross_per_trade_bp": 0.40715192022217045,
+       "net_per_trade_bp": 0.22341929261501614,
+       "net_sum_bp": 11.841222508595855
+      },
+      "subperiods": [
+       {
+        "name": "2019",
+        "start": "2019-01-01",
+        "end": "2019-12-31",
+        "sessions": 250,
+        "active": 249,
+        "trades": 19,
+        "gross_bp": 45.71317734036945,
+        "net_bp": 41.6662692987357,
+        "mean_daily_net_bp": 0.1666650771949428,
+        "net_per_trade_bp": 1.4597927791992142,
+        "nw_t": 1.0907044346392463,
+        "positive": true
+       },
+       {
+        "name": "2020",
+        "start": "2020-01-01",
+        "end": "2020-12-31",
+        "sessions": 248,
+        "active": 248,
+        "trades": 26,
+        "gross_bp": -42.304696647377256,
+        "net_bp": -46.48378564189,
+        "mean_daily_net_bp": -0.18743461952375,
+        "net_per_trade_bp": 1.8935539171656741,
+        "nw_t": -0.8423795458576742,
+        "positive": false
+       },
+       {
+        "name": "2021",
+        "start": "2021-01-01",
+        "end": "2021-12-31",
+        "sessions": 251,
+        "active": 251,
+        "trades": 11,
+        "gross_bp": 92.00082107450217,
+        "net_bp": 89.27291746863119,
+        "mean_daily_net_bp": 0.35566899389892903,
+        "net_per_trade_bp": -1.0151130809901312,
+        "nw_t": 1.2381921063474703,
+        "positive": true
+       },
+       {
+        "name": "2022",
+        "start": "2022-01-01",
+        "end": "2022-12-31",
+        "sessions": 250,
+        "active": 250,
+        "trades": 15,
+        "gross_bp": -49.354169192492776,
+        "net_bp": -52.63763698869144,
+        "mean_daily_net_bp": -0.21055054795476577,
+        "net_per_trade_bp": -2.265630441561025,
+        "nw_t": -0.3587523548794068,
+        "positive": false
+       }
+      ],
+      "by_year": [
+       {
+        "name": "2019",
+        "start": "2019-01-01",
+        "end": "2019-12-31",
+        "sessions": 250,
+        "active": 249,
+        "trades": 19,
+        "gross_bp": 45.71317734036945,
+        "net_bp": 41.6662692987357,
+        "mean_daily_net_bp": 0.1666650771949428,
+        "net_per_trade_bp": 1.4597927791992142,
+        "nw_t": 1.0907044346392463,
+        "positive": true
+       },
+       {
+        "name": "2020",
+        "start": "2020-01-01",
+        "end": "2020-12-31",
+        "sessions": 248,
+        "active": 248,
+        "trades": 26,
+        "gross_bp": -42.304696647377256,
+        "net_bp": -46.48378564189,
+        "mean_daily_net_bp": -0.18743461952375,
+        "net_per_trade_bp": 1.8935539171656741,
+        "nw_t": -0.8423795458576742,
+        "positive": false
+       },
+       {
+        "name": "2021",
+        "start": "2021-01-01",
+        "end": "2021-12-31",
+        "sessions": 251,
+        "active": 251,
+        "trades": 11,
+        "gross_bp": 92.00082107450217,
+        "net_bp": 89.27291746863119,
+        "mean_daily_net_bp": 0.35566899389892903,
+        "net_per_trade_bp": -1.0151130809901312,
+        "nw_t": 1.2381921063474703,
+        "positive": true
+       },
+       {
+        "name": "2022",
+        "start": "2022-01-01",
+        "end": "2022-12-31",
+        "sessions": 250,
+        "active": 250,
+        "trades": 15,
+        "gross_bp": -49.354169192492776,
+        "net_bp": -52.63763698869144,
+        "mean_daily_net_bp": -0.21055054795476577,
+        "net_per_trade_bp": -2.265630441561025,
+        "nw_t": -0.3587523548794068,
+        "positive": false
+       }
+      ],
+      "corr_eom1_booked": -0.00784845628108895,
+      "corr_eom1_mtm": -0.0977606513540256,
+      "gates": {},
+      "info_gates": {},
+      "passed": null,
+      "roll_orders": 128,
+      "roll_gaps": 0
+     }
+    },
+    "admission": {
+     "card_id": "SLOPEPOOL-1/H1/lb63",
+     "checks": [
+      {
+       "name": "dev_mean_net_gt_0",
+       "value": 0.04497295550528139,
+       "threshold": 0.0,
+       "passed": true
+      },
+      {
+       "name": "val_mean_net_gt_0",
+       "value": 0.03184961375053602,
+       "threshold": 0.0,
+       "passed": true
+      },
+      {
+       "name": "dev_nw_t_ge_1",
+       "value": 0.4281375209707628,
+       "threshold": 1.0,
+       "passed": false
+      },
+      {
+       "name": "dev_mean_ex_best5_gt_0",
+       "value": -0.019961213958327055,
+       "threshold": 0.0,
+       "passed": false
+      },
+      {
+       "name": "val_mean_ex_best5_gt_0",
+       "value": -0.1042514533293925,
+       "threshold": 0.0,
+       "passed": false
+      },
+      {
+       "name": "dev_year_share_le_40pct",
+       "value": 1.1023231881115456,
+       "threshold": 0.4,
+       "passed": false
+      },
+      {
+       "name": "val_year_share_le_60pct",
+       "value": 2.8057570948368484,
+       "threshold": 0.6,
+       "passed": false
+      },
+      {
+       "name": "corr_eom1_lt_0.3",
+       "value": 0.014239154966285575,
+       "threshold": 0.3,
+       "passed": true
+      },
+      {
+       "name": "corr_eom1_booked",
+       "value": 0.009111047467215916,
+       "threshold": 0.3,
+       "passed": true
+      },
+      {
+       "name": "corr_eom1_mtm",
+       "value": 0.014239154966285575,
+       "threshold": 0.3,
+       "passed": true
+      }
+     ],
+     "book_candidate": false,
+     "note": "data checks only; mechanism and pre-registration are judged on the card (BOOK_2026-12-07.md sections 2 and 7b)"
+    },
+    "curves": {
+     "development": {
+      "ZT/ZF": {
+       "runs": 55,
+       "runs_steepener": 27,
+       "runs_flattener": 28,
+       "sessions_held": {
+        "steepener": 674,
+        "flattener": 1401
+       },
+       "gross_sum_bp": 49.53077673696538,
+       "cost_sum_bp": 5.701327335700477,
+       "net_sum_bp": 43.82944940126486,
+       "net_per_run_bp": 0.7968990800229975,
+       "gross_per_run_bp": 0.9005595770357342,
+       "net_nw_t": 0.5574451522485568,
+       "mean_abs_units": 0.849990106455106,
+       "max_abs_units": 1.1715562249004552,
+       "gross_by_side_bp": {
+        "steepener": -25.516416665733086,
+        "flattener": 75.04719340269844
+       },
+       "net_by_side_bp": {
+        "steepener": -27.939442198745773,
+        "flattener": 71.76889160001065
+       }
+      },
+      "ZF/ZN": {
+       "runs": 63,
+       "runs_steepener": 32,
+       "runs_flattener": 31,
+       "sessions_held": {
+        "steepener": 811,
+        "flattener": 1264
+       },
+       "gross_sum_bp": 8.548550268153832,
+       "cost_sum_bp": 13.533628931123378,
+       "net_sum_bp": -4.98507866296956,
+       "net_per_run_bp": -0.07912823274554857,
+       "gross_per_run_bp": 0.13569127409767986,
+       "net_nw_t": -0.05989847383997755,
+       "mean_abs_units": 1.4935476506312344,
+       "max_abs_units": 1.8759827146149168,
+       "gross_by_side_bp": {
+        "steepener": -33.50436800649709,
+        "flattener": 42.052918274650914
+       },
+       "net_by_side_bp": {
+        "steepener": -39.74579452509407,
+        "flattener": 34.76071586212451
+       }
+      },
+      "ZN/ZB": {
+       "runs": 60,
+       "runs_steepener": 30,
+       "runs_flattener": 30,
+       "sessions_held": {
+        "steepener": 964,
+        "flattener": 1111
+       },
+       "gross_sum_bp": 6.246763769661371,
+       "cost_sum_bp": 8.042760904412777,
+       "net_sum_bp": -1.795997134751424,
+       "net_per_run_bp": -0.0299332855791904,
+       "gross_per_run_bp": 0.10411272949435618,
+       "net_nw_t": -0.01990283234800065,
+       "mean_abs_units": 1.0286930674931056,
+       "max_abs_units": 1.5805282244028283,
+       "gross_by_side_bp": {
+        "steepener": 28.180941326795473,
+        "flattener": -21.9341775571341
+       },
+       "net_by_side_bp": {
+        "steepener": 24.284316346131032,
+        "flattener": -26.080313480882435
+       }
+      },
+      "ZT/ZN": {
+       "runs": 57,
+       "runs_steepener": 28,
+       "runs_flattener": 29,
+       "sessions_held": {
+        "steepener": 672,
+        "flattener": 1403
+       },
+       "gross_sum_bp": 64.34332534388919,
+       "cost_sum_bp": 5.059628255120387,
+       "net_sum_bp": 59.28369708876883,
+       "net_per_run_bp": 1.0400648612064707,
+       "gross_per_run_bp": 1.1288302691910383,
+       "net_nw_t": 0.7139449911047507,
+       "mean_abs_units": 0.627769175420554,
+       "max_abs_units": 0.7787724865930098,
+       "gross_by_side_bp": {
+        "steepener": -25.615537283229425,
+        "flattener": 89.95886262711863
+       },
+       "net_by_side_bp": {
+        "steepener": -27.87622585160811,
+        "flattener": 87.15992294037693
+       }
+      }
+     },
+     "validation": {
+      "ZT/ZF": {
+       "runs": 19,
+       "runs_steepener": 9,
+       "runs_flattener": 10,
+       "sessions_held": {
+        "steepener": 349,
+        "flattener": 649
+       },
+       "gross_sum_bp": -43.355424763594414,
+       "cost_sum_bp": 2.63134878687942,
+       "net_sum_bp": -45.98677355047383,
+       "net_per_run_bp": -2.4203565026565173,
+       "gross_per_run_bp": -2.281864461241811,
+       "net_nw_t": -0.652456149435029,
+       "mean_abs_units": 0.9350649564982825,
+       "max_abs_units": 1.2504877506152676,
+       "gross_by_side_bp": {
+        "steepener": -52.053562233563675,
+        "flattener": 8.698137469969243
+       },
+       "net_by_side_bp": {
+        "steepener": -53.222171923090094,
+        "flattener": 7.235398372616246
+       }
+      },
+      "ZF/ZN": {
+       "runs": 31,
+       "runs_steepener": 16,
+       "runs_flattener": 15,
+       "sessions_held": {
+        "steepener": 407,
+        "flattener": 591
+       },
+       "gross_sum_bp": 58.62313739335164,
+       "cost_sum_bp": 6.278982364435572,
+       "net_sum_bp": 52.34415502891605,
+       "net_per_run_bp": 1.6885211299650338,
+       "gross_per_run_bp": 1.8910689481726335,
+       "net_nw_t": 0.808487846605502,
+       "mean_abs_units": 1.4106173436473448,
+       "max_abs_units": 1.77692397581424,
+       "gross_by_side_bp": {
+        "steepener": -2.3759837704858033,
+        "flattener": 60.99912116383744
+       },
+       "net_by_side_bp": {
+        "steepener": -5.237705739177468,
+        "flattener": 57.58186076809353
+       }
+      },
+      "ZN/ZB": {
+       "runs": 23,
+       "runs_steepener": 12,
+       "runs_flattener": 11,
+       "sessions_held": {
+        "steepener": 496,
+        "flattener": 502
+       },
+       "gross_sum_bp": 1.9094578084315401,
+       "cost_sum_bp": 3.4272470890816837,
+       "net_sum_bp": -1.5177892806501596,
+       "net_per_run_bp": -0.06599083828913738,
+       "gross_per_run_bp": 0.08301990471441478,
+       "net_nw_t": -0.023416038867016105,
+       "mean_abs_units": 1.0199241984782155,
+       "max_abs_units": 1.6262988316505318,
+       "gross_by_side_bp": {
+        "steepener": -20.082785026485517,
+        "flattener": 21.992242834917043
+       },
+       "net_by_side_bp": {
+        "steepener": -21.782140789646245,
+        "flattener": 20.264351508996086
+       }
+      },
+      "ZT/ZN": {
+       "runs": 17,
+       "runs_steepener": 8,
+       "runs_flattener": 9,
+       "sessions_held": {
+        "steepener": 334,
+        "flattener": 664
+       },
+       "gross_sum_bp": 28.87796213681287,
+       "cost_sum_bp": 1.899790197819442,
+       "net_sum_bp": 26.978171938993423,
+       "net_per_run_bp": 1.5869512905290248,
+       "gross_per_run_bp": 1.6987036551066392,
+       "net_nw_t": 0.4340298445485736,
+       "mean_abs_units": 0.6343935013761571,
+       "max_abs_units": 0.7573627309104514,
+       "gross_by_side_bp": {
+        "steepener": -20.53027772272784,
+        "flattener": 49.408239859540714
+       },
+       "net_by_side_bp": {
+        "steepener": -21.33770156050831,
+        "flattener": 48.31587349950175
+       }
+      }
+     }
+    },
+    "side_split": {
+     "development": {
+      "gross": {
+       "steepener": -56.45538062866413,
+       "flattener": 185.1247967473339
+      },
+      "net": {
+       "steepener": -71.27714622931691,
+       "flattener": 167.60921692162964
+      }
+     },
+     "validation": {
+      "gross": {
+       "steepener": -95.04260875326284,
+       "flattener": 141.09774132826445
+      },
+      "net": {
+       "steepener": -101.57972001242211,
+       "flattener": 133.39748414920763
+      }
+     }
+    },
+    "level_beta_zn": {
+     "development": {
+      "beta": 0.17467582754402483,
+      "corr": 0.16014327185124602,
+      "n": 2141
+     },
+     "validation": {
+      "beta": -0.1902023622656787,
+      "corr": -0.19154362515402326,
+      "n": 999
+     }
+    }
+   },
+   "SLOPEPOOL-1/S1/lb126": {
+    "role": "S1",
+    "rule": "equal-risk sum of the four curves, 126-session slope momentum, weekly",
+    "card_id": "SLOPEPOOL-1/S1/lb126",
+    "run_id": "claude-r0-20261208",
+    "code": "e3585f548b35bae7c6833dd38ffc04f34c82df6972b13e11f72119ab138086ad",
+    "l0_passed": false,
+    "book_candidate": false,
+    "samples": {
+     "development": {
+      "card_id": "SLOPEPOOL-1/S1/lb126",
+      "sample": "development",
+      "cost_id": "desk-v1",
+      "first_session": "2010-06-08",
+      "last_session": "2018-12-31",
+      "sessions": 2142,
+      "active_sessions": 2012,
+      "trades": 111,
+      "gross_per_trade_bp": 0.3080366312761155,
+      "net_per_trade_bp": 0.09146994157462568,
+      "cost_per_trade_bp": 0.21656668970148932,
+      "round_trip_bp": 0.3478418016810929,
+      "gross_per_day_bp": 0.01596268257313196,
+      "net_per_day_bp": 0.0047400389891611855,
+      "sd_daily_net_bp": 5.090826770165911,
+      "nw_t_net": 0.049918350486270115,
+      "nw_t_gross": 0.16811329932950128,
+      "sharpe_annual": 0.014780661298748263,
+      "sharpe_annual_gross": 0.049774134631910036,
+      "usd_per_day": 14.220116967483557,
+      "gross_over_round_trip": 0.8855653052261055,
+      "mde_bp": 0.4510549819796786,
+      "mde_nw_bp": 0.3893790543884121,
+      "mde_per_trade_bp": 4.666880481784684,
+      "n_val_trades_expected": 51.81182108626198,
+      "n_val_sessions_expected": 999.8281150159744,
+      "top5_trade_share": 22.651314379757437,
+      "best_day_share": 2.6580520354244106,
+      "turnover_units_per_day": 0.2821593610599518,
+      "turnover_units_per_year": 70.52771552567084,
+      "roll_units_per_year": 59.77339915690939,
+      "long": {
+       "trades": 43,
+       "gross_per_trade_bp": -3.9860938532660213,
+       "net_per_trade_bp": -4.174279554645294,
+       "net_sum_bp": -179.49402084974764
+      },
+      "short": {
+       "trades": 68,
+       "gross_per_trade_bp": 3.023442672971878,
+       "net_per_trade_bp": 2.788929181831339,
+       "net_sum_bp": 189.64718436453106
+      },
+      "subperiods": [
+       {
+        "name": "2010-12",
+        "start": "2010-06-07",
+        "end": "2012-12-31",
+        "sessions": 643,
+        "active": 513,
+        "trades": 25,
+        "gross_bp": 90.95037687807977,
+        "net_bp": 85.30998432277195,
+        "mean_daily_net_bp": 0.13267493673837008,
+        "net_per_trade_bp": 3.411976888523323,
+        "nw_t": 0.702232887791098,
+        "positive": true
+       },
+       {
+        "name": "2013-15",
+        "start": "2013-01-01",
+        "end": "2015-12-31",
+        "sessions": 749,
+        "active": 749,
+        "trades": 58,
+        "gross_bp": -52.1715692170491,
+        "net_bp": -62.912427335789395,
+        "mean_daily_net_bp": -0.08399523008783631,
+        "net_per_trade_bp": -0.6826639340229976,
+        "nw_t": -0.5157629001902831,
+        "positive": false
+       },
+       {
+        "name": "2016-18",
+        "start": "2016-01-01",
+        "end": "2018-12-31",
+        "sessions": 750,
+        "active": 750,
+        "trades": 28,
+        "gross_bp": -4.586741589382058,
+        "net_bp": -12.244393472199262,
+        "mean_daily_net_bp": -0.016325857962932348,
+        "net_per_trade_bp": -1.269705375891634,
+        "nw_t": -0.11332199748293481,
+        "positive": false
+       }
+      ],
+      "by_year": [
+       {
+        "name": "2010",
+        "start": "2010-06-07",
+        "end": "2010-12-31",
+        "sessions": 143,
+        "active": 13,
+        "trades": 2,
+        "gross_bp": -1.1062669920694024,
+        "net_bp": -1.343085517482724,
+        "mean_daily_net_bp": -0.009392206415963106,
+        "net_per_trade_bp": 11.61963019993901,
+        "nw_t": -0.1590964822988236,
+        "positive": false
+       },
+       {
+        "name": "2011",
+        "start": "2011-01-01",
+        "end": "2011-12-31",
+        "sessions": 251,
+        "active": 251,
+        "trades": 11,
+        "gross_bp": 68.74836312394035,
+        "net_bp": 66.1443882663943,
+        "mean_daily_net_bp": 0.26352345922866255,
+        "net_per_trade_bp": 3.294232790615789,
+        "nw_t": 0.702962682657083,
+        "positive": true
+       },
+       {
+        "name": "2012",
+        "start": "2012-01-01",
+        "end": "2012-12-31",
+        "sessions": 249,
+        "active": 249,
+        "trades": 12,
+        "gross_bp": 23.308280746208823,
+        "net_bp": 20.50868157386038,
+        "mean_daily_net_bp": 0.08236418302755172,
+        "net_per_trade_bp": 2.151966759702615,
+        "nw_t": 0.2682984671612656,
+        "positive": true
+       },
+       {
+        "name": "2013",
+        "start": "2013-01-01",
+        "end": "2013-12-31",
+        "sessions": 250,
+        "active": 250,
+        "trades": 17,
+        "gross_bp": 27.848115634207705,
+        "net_bp": 24.307388297337244,
+        "mean_daily_net_bp": 0.09722955318934898,
+        "net_per_trade_bp": -1.257709233085434,
+        "nw_t": 0.35638011353729593,
+        "positive": true
+       },
+       {
+        "name": "2014",
+        "start": "2014-01-01",
+        "end": "2014-12-31",
+        "sessions": 249,
+        "active": 249,
+        "trades": 22,
+        "gross_bp": -39.35691192924492,
+        "net_bp": -42.780751880968474,
+        "mean_daily_net_bp": -0.17181024851794569,
+        "net_per_trade_bp": -1.3264722718083148,
+        "nw_t": -0.6091057851044682,
+        "positive": false
+       },
+       {
+        "name": "2015",
+        "start": "2015-01-01",
+        "end": "2015-12-31",
+        "sessions": 250,
+        "active": 250,
+        "trades": 19,
+        "gross_bp": -40.662772922011854,
+        "net_bp": -44.43906375215819,
+        "mean_daily_net_bp": -0.17775625500863276,
+        "net_per_trade_bp": 0.577312566784287,
+        "nw_t": -0.5968207195921315,
+        "positive": false
+       },
+       {
+        "name": "2016",
+        "start": "2016-01-01",
+        "end": "2016-12-31",
+        "sessions": 251,
+        "active": 251,
+        "trades": 8,
+        "gross_bp": -11.176504725786607,
+        "net_bp": -13.796482240610956,
+        "mean_daily_net_bp": -0.05496606470362931,
+        "net_per_trade_bp": -6.1205311700037095,
+        "nw_t": -0.18226852285997452,
+        "positive": false
+       },
+       {
+        "name": "2017",
+        "start": "2017-01-01",
+        "end": "2017-12-31",
+        "sessions": 250,
+        "active": 250,
+        "trades": 10,
+        "gross_bp": 50.778946964327616,
+        "net_bp": 48.219512810673486,
+        "mean_daily_net_bp": 0.19287805124269394,
+        "net_per_trade_bp": 2.1463240225160916,
+        "nw_t": 0.8728193270730767,
+        "positive": true
+       },
+       {
+        "name": "2018",
+        "start": "2018-01-01",
+        "end": "2018-12-31",
+        "sessions": 249,
+        "active": 249,
+        "trades": 10,
+        "gross_bp": -44.18918382792306,
+        "net_bp": -46.667424042261764,
+        "mean_daily_net_bp": -0.18741937366370187,
+        "net_per_trade_bp": -0.805074139009698,
+        "nw_t": -0.9234196175255016,
+        "positive": false
+       }
+      ],
+      "corr_eom1_booked": 0.04060715956583565,
+      "corr_eom1_mtm": 0.10008208146705243,
+      "gates": {
+       "net_t_ge_2": false,
+       "sign_right_2_of_3": false,
+       "positive_2016_18": false,
+       "gross_ge_3x_round_trip": false,
+       "mde_per_trade_le_dev_mean_per_trade": false
+      },
+      "info_gates": {
+       "mde_daily_le_dev_mean_daily": false
+      },
+      "passed": false,
+      "roll_orders": 256,
+      "roll_gaps": 0
+     },
+     "validation": {
+      "card_id": "SLOPEPOOL-1/S1/lb126",
+      "sample": "validation",
+      "cost_id": "desk-v1",
+      "first_session": "2019-01-02",
+      "last_session": "2022-12-30",
+      "sessions": 999,
+      "active_sessions": 998,
+      "trades": 56,
+      "gross_per_trade_bp": 2.9983022851503174,
+      "net_per_trade_bp": 2.8009836772408927,
+      "cost_per_trade_bp": 0.1973186079094253,
+      "round_trip_bp": 0.34530922190757324,
+      "gross_per_day_bp": 0.16807300096938735,
+      "net_per_day_bp": 0.15701209802351365,
+      "sd_daily_net_bp": 5.979456510393882,
+      "nw_t_net": 0.9252384362350772,
+      "nw_t_gross": 0.9904787677166927,
+      "sharpe_annual": 0.4168421964203053,
+      "sharpe_annual_gross": 0.4462894925438205,
+      "usd_per_day": 471.036294070541,
+      "gross_over_round_trip": 8.682948774396921,
+      "mde_bp": 0.7757644351421679,
+      "mde_nw_bp": 0.6958735813426508,
+      "mde_per_trade_bp": 5.595354801588421,
+      "n_val_trades_expected": 26.13929712460064,
+      "n_val_sessions_expected": 466.30638977635783,
+      "top5_trade_share": 0.9992213654796316,
+      "best_day_share": 0.2174258240829557,
+      "turnover_units_per_day": 0.25877038330284097,
+      "turnover_units_per_year": 64.62790322988454,
+      "roll_units_per_year": 63.99814734850109,
+      "long": {
+       "trades": 15,
+       "gross_per_trade_bp": 5.776115855818199,
+       "net_per_trade_bp": 5.61095160573262,
+       "net_sum_bp": 84.16427408598929
+      },
+      "short": {
+       "trades": 41,
+       "gross_per_trade_bp": 1.9820290275888974,
+       "net_per_trade_bp": 1.7729466302317243,
+       "net_sum_bp": 72.6908118395007
+      },
+      "subperiods": [
+       {
+        "name": "2019",
+        "start": "2019-01-01",
+        "end": "2019-12-31",
+        "sessions": 250,
+        "active": 249,
+        "trades": 13,
+        "gross_bp": 24.768667009935687,
+        "net_bp": 21.636840036741592,
+        "mean_daily_net_bp": 0.08654736014696637,
+        "net_per_trade_bp": 3.782265549049034,
+        "nw_t": 0.5238955948921019,
+        "positive": true
+       },
+       {
+        "name": "2020",
+        "start": "2020-01-01",
+        "end": "2020-12-31",
+        "sessions": 248,
+        "active": 248,
+        "trades": 22,
+        "gross_bp": 14.907860404966659,
+        "net_bp": 11.958870941745364,
+        "mean_daily_net_bp": 0.048221253797360336,
+        "net_per_trade_bp": 0.7426703620987504,
+        "nw_t": 0.23384871459762702,
+        "positive": true
+       },
+       {
+        "name": "2021",
+        "start": "2021-01-01",
+        "end": "2021-12-31",
+        "sessions": 251,
+        "active": 251,
+        "trades": 11,
+        "gross_bp": 32.89963612612529,
+        "net_bp": 30.389884996336704,
+        "mean_daily_net_bp": 0.1210752390292299,
+        "net_per_trade_bp": -1.8341622267511015,
+        "nw_t": 0.3401447595332525,
+        "positive": true
+       },
+       {
+        "name": "2022",
+        "start": "2022-01-01",
+        "end": "2022-12-31",
+        "sessions": 250,
+        "active": 250,
+        "trades": 10,
+        "gross_bp": 95.3287644273903,
+        "net_bp": 92.86948995066646,
+        "mean_daily_net_bp": 0.37147795980266585,
+        "net_per_trade_bp": 11.152267031594215,
+        "nw_t": 0.7250245688409952,
+        "positive": true
+       }
+      ],
+      "by_year": [
+       {
+        "name": "2019",
+        "start": "2019-01-01",
+        "end": "2019-12-31",
+        "sessions": 250,
+        "active": 249,
+        "trades": 13,
+        "gross_bp": 24.768667009935687,
+        "net_bp": 21.636840036741592,
+        "mean_daily_net_bp": 0.08654736014696637,
+        "net_per_trade_bp": 3.782265549049034,
+        "nw_t": 0.5238955948921019,
+        "positive": true
+       },
+       {
+        "name": "2020",
+        "start": "2020-01-01",
+        "end": "2020-12-31",
+        "sessions": 248,
+        "active": 248,
+        "trades": 22,
+        "gross_bp": 14.907860404966659,
+        "net_bp": 11.958870941745364,
+        "mean_daily_net_bp": 0.048221253797360336,
+        "net_per_trade_bp": 0.7426703620987504,
+        "nw_t": 0.23384871459762702,
+        "positive": true
+       },
+       {
+        "name": "2021",
+        "start": "2021-01-01",
+        "end": "2021-12-31",
+        "sessions": 251,
+        "active": 251,
+        "trades": 11,
+        "gross_bp": 32.89963612612529,
+        "net_bp": 30.389884996336704,
+        "mean_daily_net_bp": 0.1210752390292299,
+        "net_per_trade_bp": -1.8341622267511015,
+        "nw_t": 0.3401447595332525,
+        "positive": true
+       },
+       {
+        "name": "2022",
+        "start": "2022-01-01",
+        "end": "2022-12-31",
+        "sessions": 250,
+        "active": 250,
+        "trades": 10,
+        "gross_bp": 95.3287644273903,
+        "net_bp": 92.86948995066646,
+        "mean_daily_net_bp": 0.37147795980266585,
+        "net_per_trade_bp": 11.152267031594215,
+        "nw_t": 0.7250245688409952,
+        "positive": true
+       }
+      ],
+      "corr_eom1_booked": 0.0108599066346177,
+      "corr_eom1_mtm": -0.05962914774295772,
+      "gates": {},
+      "info_gates": {},
+      "passed": null,
+      "roll_orders": 128,
+      "roll_gaps": 0
+     }
+    },
+    "admission": {
+     "card_id": "SLOPEPOOL-1/S1/lb126",
+     "checks": [
+      {
+       "name": "dev_mean_net_gt_0",
+       "value": 0.0047400389891611855,
+       "threshold": 0.0,
+       "passed": true
+      },
+      {
+       "name": "val_mean_net_gt_0",
+       "value": 0.15701209802351365,
+       "threshold": 0.0,
+       "passed": true
+      },
+      {
+       "name": "dev_nw_t_ge_1",
+       "value": 0.04846230549327447,
+       "threshold": 1.0,
+       "passed": false
+      },
+      {
+       "name": "dev_mean_ex_best5_gt_0",
+       "value": -0.042840132365664425,
+       "threshold": 0.0,
+       "passed": false
+      },
+      {
+       "name": "val_mean_ex_best5_gt_0",
+       "value": 0.030326161493998173,
+       "threshold": 0.0,
+       "passed": true
+      },
+      {
+       "name": "dev_year_share_le_40pct",
+       "value": 6.514658034423063,
+       "threshold": 0.4,
+       "passed": false
+      },
+      {
+       "name": "val_year_share_le_60pct",
+       "value": 0.5920719076637506,
+       "threshold": 0.6,
+       "passed": true
+      },
+      {
+       "name": "corr_eom1_lt_0.3",
+       "value": 0.03944269990174521,
+       "threshold": 0.3,
+       "passed": true
+      },
+      {
+       "name": "corr_eom1_booked",
+       "value": 0.030328342988552432,
+       "threshold": 0.3,
+       "passed": true
+      },
+      {
+       "name": "corr_eom1_mtm",
+       "value": 0.03944269990174521,
+       "threshold": 0.3,
+       "passed": true
+      }
+     ],
+     "book_candidate": false,
+     "note": "data checks only; mechanism and pre-registration are judged on the card (BOOK_2026-12-07.md sections 2 and 7b)"
+    },
+    "curves": {
+     "development": {
+      "ZT/ZF": {
+       "runs": 39,
+       "runs_steepener": 19,
+       "runs_flattener": 20,
+       "sessions_held": {
+        "steepener": 650,
+        "flattener": 1362
+       },
+       "gross_sum_bp": -39.27774729938459,
+       "cost_sum_bp": 4.8998575350693425,
+       "net_sum_bp": -44.177604834453945,
+       "net_per_run_bp": -1.1327590983193319,
+       "gross_per_run_bp": -1.007121725625246,
+       "net_nw_t": -0.5677656131057435,
+       "mean_abs_units": 0.8536624974329405,
+       "max_abs_units": 1.1715562249004552,
+       "gross_by_side_bp": {
+        "steepener": -78.41307765765447,
+        "flattener": 39.135330358269854
+       },
+       "net_by_side_bp": {
+        "steepener": -80.39711345590356,
+        "flattener": 36.219508621449606
+       }
+      },
+      "ZF/ZN": {
+       "runs": 29,
+       "runs_steepener": 15,
+       "runs_flattener": 14,
+       "sessions_held": {
+        "steepener": 674,
+        "flattener": 1338
+       },
+       "gross_sum_bp": 130.13890764975397,
+       "cost_sum_bp": 8.741673788800018,
+       "net_sum_bp": 121.39723386095397,
+       "net_per_run_bp": 4.186111512446689,
+       "gross_per_run_bp": 4.4875485396466885,
+       "net_nw_t": 1.700709930051069,
+       "mean_abs_units": 1.4948180075163247,
+       "max_abs_units": 1.8759827146149168,
+       "gross_by_side_bp": {
+        "steepener": 17.878111133797717,
+        "flattener": 112.26079651595626
+       },
+       "net_by_side_bp": {
+        "steepener": 14.367740320070446,
+        "flattener": 107.02949354088351
+       }
+      },
+      "ZN/ZB": {
+       "runs": 47,
+       "runs_steepener": 24,
+       "runs_flattener": 23,
+       "sessions_held": {
+        "steepener": 1052,
+        "flattener": 960
+       },
+       "gross_sum_bp": -119.76234700934522,
+       "cost_sum_bp": 7.082711111297549,
+       "net_sum_bp": -126.84505812064278,
+       "net_per_run_bp": -2.6988310238434634,
+       "gross_per_run_bp": -2.5481350427520257,
+       "net_nw_t": -1.525612487958992,
+       "mean_abs_units": 1.0224256419516637,
+       "max_abs_units": 1.5805282244028283,
+       "gross_by_side_bp": {
+        "steepener": -49.08755739921599,
+        "flattener": -70.67478961012921
+       },
+       "net_by_side_bp": {
+        "steepener": -52.81181500989139,
+        "flattener": -74.03324311075136
+       }
+      },
+      "ZT/ZN": {
+       "runs": 23,
+       "runs_steepener": 11,
+       "runs_flattener": 12,
+       "sessions_held": {
+        "steepener": 632,
+        "flattener": 1380
+       },
+       "gross_sum_bp": 63.093252730624435,
+       "cost_sum_bp": 3.3146601216984157,
+       "net_sum_bp": 59.778592608926004,
+       "net_per_run_bp": 2.599069243866348,
+       "gross_per_run_bp": 2.7431849013314973,
+       "net_nw_t": 0.7955863067745741,
+       "mean_abs_units": 0.6290938530990711,
+       "max_abs_units": 0.7787724865930098,
+       "gross_by_side_bp": {
+        "steepener": -36.13510858316589,
+        "flattener": 99.22836131379034
+       },
+       "net_by_side_bp": {
+        "steepener": -37.3776481481152,
+        "flattener": 97.15624075704123
+       }
+      }
+     },
+     "validation": {
+      "ZT/ZF": {
+       "runs": 21,
+       "runs_steepener": 10,
+       "runs_flattener": 11,
+       "sessions_held": {
+        "steepener": 268,
+        "flattener": 730
+       },
+       "gross_sum_bp": -83.45756721079317,
+       "cost_sum_bp": 2.800341496305185,
+       "net_sum_bp": -86.25790870709832,
+       "net_per_run_bp": -4.107519462242777,
+       "gross_per_run_bp": -3.974169867180627,
+       "net_nw_t": -1.1724744120626676,
+       "mean_abs_units": 0.9350649564982825,
+       "max_abs_units": 1.2504877506152676,
+       "gross_by_side_bp": {
+        "steepener": -72.10463345716303,
+        "flattener": -11.352933753630126
+       },
+       "net_by_side_bp": {
+        "steepener": -73.05215796048903,
+        "flattener": -13.205750746609313
+       }
+      },
+      "ZF/ZN": {
+       "runs": 14,
+       "runs_steepener": 7,
+       "runs_flattener": 7,
+       "sessions_held": {
+        "steepener": 396,
+        "flattener": 602
+       },
+       "gross_sum_bp": 100.57256842483805,
+       "cost_sum_bp": 4.089416005848422,
+       "net_sum_bp": 96.48315241898962,
+       "net_per_run_bp": 6.891653744213544,
+       "gross_per_run_bp": 7.1837548874884325,
+       "net_nw_t": 1.6293159420374892,
+       "mean_abs_units": 1.4106173436473448,
+       "max_abs_units": 1.77692397581424,
+       "gross_by_side_bp": {
+        "steepener": 18.598731745257403,
+        "flattener": 81.97383667958064
+       },
+       "net_by_side_bp": {
+        "steepener": 16.91493189024603,
+        "flattener": 79.5682205287436
+       }
+      },
+      "ZN/ZB": {
+       "runs": 10,
+       "runs_steepener": 5,
+       "runs_flattener": 5,
+       "sessions_held": {
+        "steepener": 507,
+        "flattener": 491
+       },
+       "gross_sum_bp": 74.84230693009852,
+       "cost_sum_bp": 2.2848559132608814,
+       "net_sum_bp": 72.55745101683765,
+       "net_per_run_bp": 7.255745101683765,
+       "gross_per_run_bp": 7.484230693009851,
+       "net_nw_t": 1.2074819649826314,
+       "mean_abs_units": 1.0199241984782155,
+       "max_abs_units": 1.6262988316505318,
+       "gross_by_side_bp": {
+        "steepener": 16.383639534347974,
+        "flattener": 58.45866739575054
+       },
+       "net_by_side_bp": {
+        "steepener": 15.14498914475223,
+        "flattener": 57.4124618720854
+       }
+      },
+      "ZT/ZN": {
+       "runs": 17,
+       "runs_steepener": 8,
+       "runs_flattener": 9,
+       "sessions_held": {
+        "steepener": 256,
+        "flattener": 742
+       },
+       "gross_sum_bp": 75.94761982427451,
+       "cost_sum_bp": 1.8752286275133265,
+       "net_sum_bp": 74.0723911967612,
+       "net_per_run_bp": 4.357199482162423,
+       "gross_per_run_bp": 4.467507048486736,
+       "net_nw_t": 1.2183880683354975,
+       "mean_abs_units": 0.6343935013761571,
+       "max_abs_units": 0.7573627309104514,
+       "gross_by_side_bp": {
+        "steepener": 3.0045511210029865,
+        "flattener": 72.94306870327154
+       },
+       "net_by_side_bp": {
+        "steepener": 2.404185101312292,
+        "flattener": 71.66820609544891
+       }
+      }
+     }
+    },
+    "side_split": {
+     "development": {
+      "gross": {
+       "steepener": -145.75763250623862,
+       "flattener": 179.94969857788726
+      },
+      "net": {
+       "steepener": -156.2188362938397,
+       "flattener": 166.371999808623
+      }
+     },
+     "validation": {
+      "gross": {
+       "steepener": -34.11771105655467,
+       "flattener": 202.0226390249726
+      },
+      "net": {
+       "steepener": -38.58805182417847,
+       "flattener": 195.4431377496686
+      }
+     }
+    },
+    "level_beta_zn": {
+     "development": {
+      "beta": 0.2544605272198653,
+      "corr": 0.24759022712166062,
+      "n": 2141
+     },
+     "validation": {
+      "beta": -0.1423827356334602,
+      "corr": -0.14317676434597143,
+      "n": 999
+     }
+    }
+   }
+  }
+ },
+ "_meta": {
+  "run_id": "claude-r0-20261208",
+  "batch": "research/signals/L0/batch_2026-12-08_b20_flows.md",
+  "units": "yield bp per USD 3k DV01 unit; usd_per_day at the target's units",
+  "windows": {
+   "development": "2010-06-07..2018-12-31",
+   "validation": "2019-01-01..2022-12-31"
+  }
+ }
+}
