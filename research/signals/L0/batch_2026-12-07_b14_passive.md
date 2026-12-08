@@ -114,4 +114,28 @@ from one of them, from this text alone.
 
 ## Results
 
-(Filled after the screen.)
+Claude agent screen (`L0/claude/b14/REPORT.md`, run `claude-r0-20261207`, 359 trial rows).
+**Both cards fail; Holm p 1.00 for each H1.**
+
+| card | decided on | E0 (1-min delay) | E1 rest 30 s (H1) | E2 immediate | verdict |
+|---|---|---|---|---|---|
+| P1 R05-PAS | validation 2019-22 | net −0.105, t −1.13 | net −0.206, t −2.20 | net −0.099, t −1.06 | fail (every rule) |
+| P2 REV5-PAS | development | net −0.047, t −8.84 | net −0.131, t −19.3 | net −0.033, t −6.22 | fail; validation not read |
+
+Net is bp per trade; t is the daily-series Newey-West t.
+
+- **Passive makes both worse.** A resting order fills only after the price trades through it, so the
+  fills are the trades that were going wrong. Passive-entry markouts are about −0.10 to −0.12 bp at
+  10-60 s, against about 0 for crossed entries. The fee saving against `desk-v1` is about 0.011 bp per
+  leg, and one ZN tick is about 0.2 bp of yield.
+- **R05's development edge does not carry out of sample under any execution.** Its validation gross
+  is −0.05 bp under E0 and E2, negative in all four years. In development it sat in a few large long
+  trades (without the best 1% of trades, t 0.37).
+- **Crossing at once (E2) helps the five-minute reversal a little but not enough.** Gross rises from
+  +0.007 to +0.021, which is 0.39x the round trip.
+- **The fill-rule caveat cuts in the screen's favour.** The passive fill share (39-64%) is far above
+  EXEC-1's because one-second OHLC cannot tell a marketable limit from a resting one. That flatters
+  E1's cost, and E1 still loses.
+- **What this closes.** Under this desk's cost, execution cannot rescue the technical near misses. The
+  TA lane (wave 1, wave 2, TA-3 daily, CHART-1/2, TREND-1, TAD-1 and this retest) is closed for
+  standalone sleeves.
