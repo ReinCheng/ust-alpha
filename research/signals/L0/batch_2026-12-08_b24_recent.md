@@ -45,4 +45,6 @@ marked before the 15:30 futures mark; the registered daily statistic cannot see 
 trade, the unconditional long basis was positive in 2019, 2020, 2023 and 2024 and negative in 2018;
 2021-2022 was never run for this exact rule. Calendar note: Good Fridays 2021-04-02, 2023-04-07 and
 2024-03-29 have FedInvest prices but no 15:30 futures mark (treated as early closes by agent M's R43).
-R3 (BILLSR3-1) pending.
+R3 BILLSR3-1 (agent P): 16 trades, +1.90 bp net per trade, floored t 1.17, both years positive, but
+fails without-best-5 (best five days 101% of net), gross 2.95x RT and the combined cost stress:
+closed until 2025+. Most of its gross came from the SR3 hedge leg.
