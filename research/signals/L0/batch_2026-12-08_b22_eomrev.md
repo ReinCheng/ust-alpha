@@ -21,4 +21,13 @@ Screener: a Claude background agent (`research/signals/L0/claude/b22/`), run id 
 
 ## Results
 
-(filled when the screen comes in)
+| variant | dev net bp/trade (t) | val net bp/trade (t) | verdict |
+|---|---|---|---|
+| H1 -ZF ME to ME+2 | +0.72 (1.16) | -1.23 (-0.83) | rejected at L0 and book |
+| S1 -ZF ME to ME+1 | +0.85 (1.70) | -1.00 (-0.79) | rejected |
+| S2 -ZN ME to ME+2 | +0.70 (0.96) | -1.45 (-1.06) | rejected |
+
+No month-end payback: the development gain comes from ordinary months (quarter-ends, where index
+buying is largest, lose in both windows) and is not proportional to EOM-1's own move. EOM-1's gain is
+kept after month-end, which is evidence the month-end bid is not reversed within two sessions.
+Adding H1 to the EOM-1 proxy lowers the pooled Sharpe from 1.11 to 0.85.
