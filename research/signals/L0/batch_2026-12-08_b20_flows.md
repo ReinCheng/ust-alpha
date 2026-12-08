@@ -122,6 +122,11 @@ agents (P: E5-E6, Q: E7-E8, R: E9-E10, S: E1-E4); a passing card gets a Codex se
 |---|---|---|---|---|---|---|
 | E9 COUPON15-1 H1 | agent R | 34 | -0.81 | -0.50 | +1.65 | rejected at L0 (underpowered; dev loses; S1 all months dev t 1.31 from 2013-15 only, val t -0.60) |
 | E10 SLOPEPOOL-1 H1 | agent R | 152 | +0.63 | +0.43 | +0.18 | rejected at L0 (gross 2.4x RT; ex-best-5 < 0 both windows; flatteners earn, steepeners lose) |
+| E5 BILLSR3-1 H1 | agent P | 17 | +4.29 | +1.04 | | rejected at L0 (t). Book-track flag read literally (fails only t, t >= 1, EOM-1 r -0.01); Claude review: not admitted for a validation read: 17 trades, none in 2018, one day (2020-03-18) is half the net, weak hedge (leg correlation -0.39), level beta 0.35. A pooled constant-maturity bill-SOFR spread would be a new card |
+| E6 CMB-1 H1 | agent P | 170 | +0.32 | +0.66 | | rejected at L0 (t; session-one share 53%; funding stress) |
+
+Data note from agent P: FedInvest end-of-day bill prices in 2018-2020 are for T+1 settlement (the
+buy/sell survey prices are T+0); `research/data_reports/fedinvest.md` is corrected.
 | E1 IDXIN-1 H1 | agent S | 86 | +0.39 | +0.73 | | rejected at L0 (t; underpowered; S1 to ME+3 t 0.95) |
 | E2 IDXOUT-1 H1 | agent S | 131 | +4.00 | +2.37 | | **passes L0 as written**; registered SR3-hedge diagnostic: gross +0.40, net -0.63 bp, so the ZT-hedged profit is mostly a 1y-vs-2y curve position (2019-2020 cuts); unregistered placebo (notes with 1.25-2 years left, same windows, ZT hedge): gross +0.85 bp. Claude review: mechanism not established; independent second screen and a maturity-matched bill hedge (batch 20b) before any validation read |
 | E3 REOPEN-1 H1 | agent S | 51 | +0.06 | +0.16 | | rejected at L0 (gross 1.7x RT; regime; stress) |

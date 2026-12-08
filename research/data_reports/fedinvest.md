@@ -458,3 +458,12 @@ The 2020 2y profile is the exception at those anchors and peaks at 15:03 with RÂ
 The 2020 30y peaks at 15:38, with a similar fit at 15:30. The other 30 EOD peaks fall between
 15:28 and 15:31. Correlation estimates the market snapshot clock. The exact valuation source,
 posting time and reason for the weaker 2020 2y fit remain open.
+
+## Correction (2026-12-08): settlement of end-of-day bill prices
+
+Batch 20 agent P found that in 2018-2020 the end-of-day (`eod_px`) price of a bill is for T+1
+settlement, not same-day: a bill maturing in two days carries one day of accrual, and the end-of-day
+price is exactly 100 the day before maturity. Under T+1 the end-of-day yield sits 0.5-1.5 bp from the
+survey yield at every maturity and weekday; under T+0 it is 13-17 bp off for short bills and on
+Fridays. Survey prices (`buy_px`, `sell_px`) remain same-day. Any bill yield from `eod_px` should use
+T+1 day counts (`research/signals/L0/claude/b20p/REPORT.md`, amendment R3a).
