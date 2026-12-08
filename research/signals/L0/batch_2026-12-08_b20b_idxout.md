@@ -45,4 +45,15 @@ A Claude background agent that has not seen agent S's code (`research/signals/L0
 
 ## Results
 
-(filled as the screen comes in)
+| card | trades | net bp/trade | floored t | L0 |
+|---|---|---|---|---|
+| H1 replication (ZT hedge) | 131 | +4.01 | 2.36 | pass (same as the first screen: 131, +4.00, 2.37) |
+| H1b (matched bill hedge) | 124 | -0.08 | -0.12 | fail (gross -0.02 bp) |
+| S1b (against notes that stay in the index) | 135 | +0.03 | 0.03 | fail (gross +0.10 bp) |
+
+Decision rule, second branch: **IDXOUT-1 is a front-end curve effect, not an index flow; closed as a
+sleeve.** The gross path of exiting notes against stayers is flat from ME-5 to ME+10 (within about
+0.6 bp); against ZT it gains 4.2 bp after month-end, which disappears once the one-year-against-two-
+year curve is hedged. The ZT-hedged profit grew with the 2019-2020 cuts; it is a rate-cycle position.
+Agent's note (post hoc, decides nothing): exiting notes cheapen about 1.1 bp against the matched bill
+from ME-5 to ME.
