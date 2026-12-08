@@ -64,7 +64,7 @@ from ustalpha.data import store
 from ustalpha.data._duckdb import connect_utc
 from ustalpha.data.frames import utc_frame
 from ustalpha.data.gsw import load_gsw_curve
-from ustalpha.data.stir_strip import read_stir_strip
+from ustalpha.data.stir_strip import USD_PER_BP, read_stir_strip
 from ustalpha.risk.dv01 import FUTURES_ROOTS as DV01_ROOTS
 from ustalpha.risk.dv01 import futures_dv01_bp_series
 from ustalpha.screen.windows import resolve_range, window
@@ -515,6 +515,15 @@ def stir_order_cost_bp(tick_bp: float | np.ndarray) -> float | np.ndarray:
     ``2.50 / 25`` = 0.1 rate bp at USD 25 per bp, independent of the number of contracts.
     """
     return 0.5 * (np.asarray(tick_bp, dtype=float) + STIR_FEE_USD_RT / STIR_USD_PER_BP)
+
+
+def stir_outright_order_cost_bp(root: str, tick_bp: float, *, tick_multiple: float = 1.0) -> float:
+    """Return one side of tick-v1 (or its tick stress) in rate bp of the leg's own DV01.
+
+    Use the dated outright's minimum increment in rate bp on the order date. The fixed USD
+    fee per contract is shared equally between entry and exit and is independent of stress.
+    """
+    return 0.5 * (tick_multiple * tick_bp + STIR_FEE_USD_RT / USD_PER_BP[root])
 
 
 # ------------------------------------------------------------------ session calendar

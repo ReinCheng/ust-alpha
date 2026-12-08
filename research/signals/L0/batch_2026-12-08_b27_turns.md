@@ -102,3 +102,9 @@ Run ids `codex-r0-20261208`, `claude-r0-20261208`.
 | T2 BILLTAX-1 S1 (fade) | Claude agent | 12 | -8.88 | -2.69 | rejected (same financing drag; 2019-09 SOFR spike alone -37 bp) |
 | T3 FRNDM-1 H1 (level) | Claude agent | 10 | +1.81 | 1.11 | rejected at L0 (t; underpowered). Book-track flag met literally (fails only t, every other gate passes, EOM-1 r 0.02); Claude review: **not admitted for a validation read**: 10 trades, March-April 2020 is 94% of net, 2018 negative, t 0.13 without 2020 and 0.57 after the 2-year yield beta, bill-supply correlation has the wrong sign, and a flat-index DM absorbs expected bill-rate cuts |
 | T3 FRNDM-1 S1 (rv) | Claude agent | 70 | +0.03 | 0.11 | rejected (gross 1.4x round trip; regime and stress fail) |
+| T1 TURN-1 H1 (quarter-end fly) | Codex | 10 (dev) + 8 (val), 17 paired events | -0.05 dev / +0.41 val | 1.14 pooled premium t | rejected at L0: the implied fly exceeds the realised fly by +1.7 bp an event (positive in both windows) but t 1.14, development net negative (2018-2019 lose, 2020 carries it), gross 0.9x round trip (an SR1 fly costs about 0.84 bp in ticks); recent 2023-2024 left unopened |
+| T1 TURN-1 S1 (every month) / S2 (year-end) | Codex | 30 / 3 | +0.09 / +0.13 | 0.08 / 0.08 daily | rejected (S1 premium -0.23 bp: ordinary month-ends are fairly priced) |
+
+**Batch 27 conclusion.** No sleeve. The funding turn and the tax-date bill richening exist in prices (+1.7 bp
+and about 16 bp in yield) but are not tradable: the SR1 fly costs about as much as the premium, and short
+bills carry a funding drag larger than the richening. The FRN margin paid only in March 2020.
