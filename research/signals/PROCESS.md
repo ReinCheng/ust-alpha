@@ -168,7 +168,7 @@ change for that study.
 
 | cost ID | what it is | used for |
 |---|---|---|
-| `desk-v1` | the desk's realized all-in cost per order, linear in order size (bp of yield per USD 1k DV01; platform, exchange and clearing fees included); `ustalpha.eval.desk_cost`; covers the Treasury futures roots ZT, ZF, ZN, TN, ZB, UB | decisions for Treasury futures studies registered from 2026-12-01, at **USD 3k DV01 per order** (baskets: every leg at 3k) |
+| `desk-v1` | the desk's realized all-in cost per order: cost in bp of yield = cost1 + cost2 x order DV01 (in USD 1k), so the USD cost of an order = cost_bp x 1,000 x DV01_k (linear plus quadratic in size; platform, exchange and clearing fees included); `ustalpha.eval.desk_cost`; covers the Treasury futures roots ZT, ZF, ZN, TN, ZB, UB and cash Treasuries in seven tenor buckets (2, 3, 5, 7, 10, 20, 30 years; owner 2026-12-07) | decisions for Treasury futures studies registered from 2026-12-01, at **USD 3k DV01 per order** (baskets: every leg at 3k) |
 | `tick-v1` | one tick of the contract on the trade date + USD 2.50 per contract per round trip | decisions for studies registered before 2026-12-01 and for contracts outside `desk-v1` (SR1, SR3, ZQ: STIR-1); the stress for `desk-v1` studies |
 | `tick-1.5` | 1.5 ticks (tick term only) | the stress for `tick-v1` studies |
 | `spread-v1` | one calendar-spread tick of the listed spread on the trade date + USD 2.50 per contract per leg per round trip (added 2026-12-06 for ROLL-2) | decisions for studies that trade exchange-listed calendar spreads, which `desk-v1` does not cover; the stress is `tick-v1` on both outright legs |
@@ -190,6 +190,13 @@ Rules:
   (never committed). Study extracts carry a local copy for the workers' cost function; workers
   never print or write the parameters. New extracts should give workers only the fixed 3k
   per-order cost per root, not the whole table.
+- **`desk-v1` is the benchmark for every execution cost** (owner, 2026-12-07 night): cash
+  Treasuries and Treasury futures alike, for all studies from now on. The desk's client quotes are
+  market-making quotes and are never a research cost. Order sizes stay inside the fitted range and
+  at most about USD 10k DV01 per order (UB/WN: its fitted maximum, 9.1k); larger orders are rare in
+  practice and are never costed by extrapolation (50k is out of bounds). Cash CUSIPs take the bucket
+  nearest their remaining maturity; bills, TIPS and FRNs have no bucket of their own and their
+  mapping is a ruling in each pre-registration.
 - A change to the desk table is a new cost ID (`desk-v2`), recorded here with its date.
 - **Listed spreads first** (2026-12-06): a curve, fly or calendar trade is costed on the exchange-listed
   calendar or inter-commodity spread when one exists for that pair (cost ID `spread-v1`; an `ics-v1`
