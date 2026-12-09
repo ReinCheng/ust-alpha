@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Fetch free Federal Reserve and Treasury files by security (owner-approved download, 2026-12-08).
 
-Usage: uv run --locked python scripts/fetch_fed_treasury_free.py [soma ops strips dts]
+Usage: uv run --locked python scripts/fetch_fed_treasury_free.py [soma ops strips dts taxdep]
 
 Writes local tables (never committed):
 
@@ -19,6 +19,9 @@ Writes local tables (never committed):
 - ``data/macro/dts_operating_cash.csv`` and ``data/macro/dts_deposits_withdrawals.csv``: the Daily
   Treasury Statement tables I and II from 2005 (``/v1/accounting/dts/...``), USD millions; the
   statement for day d is published at about 16:00 New York on business day d + 1.
+- ``data/macro/dts_federal_tax_deposits.csv``: Daily Treasury Statement table IV (Federal Tax
+  Deposits) from 2005 (``/v1/accounting/dts/federal_tax_deposits``; owner-approved 2026-12-09),
+  including withheld income and employment taxes by day, USD millions; same publication lag.
 
 Standard library and ``curl`` only; no keys; a generic client name.
 """
@@ -161,9 +164,16 @@ def dts() -> None:
         write(REPO / "data/macro" / name, FISCAL + ep, cols, rows)
 
 
+def taxdep() -> None:
+    """Daily Treasury Statement table IV (federal tax deposits)."""
+    ep = "v1/accounting/dts/federal_tax_deposits"
+    cols, rows = fiscal(ep)
+    write(REPO / "data/macro/dts_federal_tax_deposits.csv", FISCAL + ep, cols, rows)
+
+
 def main() -> int:
     """Fetch the named parts (all by default)."""
-    parts = {"soma": soma, "ops": ops, "strips": strips, "dts": dts}
+    parts = {"soma": soma, "ops": ops, "strips": strips, "dts": dts, "taxdep": taxdep}
     for name in sys.argv[1:] or list(parts):
         parts[name]()
     return 0
