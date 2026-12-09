@@ -89,4 +89,40 @@ Two independent Claude background agents, neither reading the other's folder:
 
 ## Results
 
-(to be filled at intake)
+Two independent Claude screens: A in `claude/b38a`, B in `claude/b38b`. Each cell gives events,
+net bp per event at desk-v1, and floored daily t.
+
+| arm | screen | development | validation | recent |
+|---|---|---|---|---|
+| H1 zn-0835 | A | 42, -0.01 (-0.02) | 38, -0.99 (-1.15) | 14, +1.42 (0.55) |
+| H1 zn-0835 | B | 40, +0.02 (0.03) | 33, -1.51 (-1.57) | 14, +1.42 (0.55) |
+| S1 zn-1500 | A | 41, +0.99 (1.18) | 37, -0.66 (-0.62) | 14, +3.46 (1.11) |
+| S3 zn-sign | A | 94, -0.11 (-0.18) | 48, -0.87 (-1.11) | 24, +0.46 (0.23) |
+
+Information test: the correlation of S with the ZN yield move from 08:29:59 to 08:35, identical
+in both screens.
+
+| window | correlation | t |
+|---|---|---|
+| development | -0.04 to -0.05 | -0.50 |
+| validation | -0.43 | -3.41 |
+| recent | +0.07 | 0.37 |
+
+ZF gives the same picture.
+
+**Decision (Claude, 2026-12-09): DTSPAY-1 is rejected. All three items of the pass rule fail in
+both screens.**
+
+- Withholding growth does not anticipate the payroll reaction in development.
+- In validation it points the wrong way, significantly. The pandemic months carry most of that
+  (2020-03..2021-12 correlation -0.60).
+- H1 gross is 0.8-1.4x the round trip.
+- **Pre-registration error.** The payroll calendar starts on 2009-12-04, so the 36-release rank
+  first exists on 2013-12-06. H1 therefore has about 40 development trades, not the "about 65
+  from 2011" the batch file stated. Both screens followed the rule text. B ranked on the history
+  available (12-36 releases) as a labelled diagnostic: 56 trades, +0.08 bp. The verdict does not
+  change.
+- **Seal note (screen A).** While inspecting the file format, screen A printed one descriptive
+  statistic of the table II withheld column over rows that included 2025-2026 deposit levels. It
+  computed no return or correlation on them. This is disclosed in A's REPORT ruling 0. B filtered
+  the rows before loading.

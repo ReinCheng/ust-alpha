@@ -155,10 +155,13 @@ independent builds (`research/signals/L0/batch_2026-12-08_b36_unconv_intraday.md
 | eight-day run then the first close back through the 5-day average (TradingView) | +0.9 bp, t 0.8 | one year carries it | rejected |
 | trading days 10-12 of each month (newsletter seasonal) | +1.0 bp, t 1.2 | loses 2022-2024 | rejected |
 
+| Treasury withheld-tax deposits as an early read of payrolls, held from the day before into the release (newsletter; new public data) | the signal does not anticipate the release-minute move (correlation -0.04) | the wrong way in 2019-2022 (-0.43, t -3.4, mostly the pandemic) | rejected |
+
 Most traders in these channels read the order book by eye, which needs depth data we hold only
 from 2025. The structural stops that practitioner rules use pay the spread and slippage on most
-trades. Three ideas need free public data we do not yet hold (Treasury withheld-tax deposits before
-2023, the SEC filing index for corporate bond supply, CFTC bank positions) and wait for the owner.
+trades. Of the three ideas that needed new free data, the tax-deposit file was downloaded and tested
+(above); the SEC filing index needs a declared contact for automated access, and CFTC bank
+positions before 2025 are no longer on the CFTC site.
 
 ## What the screens say
 
