@@ -1,0 +1,25 @@
+{
+ "id": "EXEC-2",
+ "metrics": [
+  {"sample": "development", "metric": "p0_cost_zn_grid", "value": 0.1139, "unit": "bp_yield_per_order", "n_obs": 40800, "study": "claude"},
+  {"sample": "development", "metric": "p0_ratio_max_near_miss_clocks", "value": 1.12, "unit": "ratio", "n_obs": 22, "study": "claude"},
+  {"sample": "development", "metric": "seas1_h1_net_t_desk_v2_adjusted", "value": 2.0, "unit": "t", "n_obs": 1, "study": "claude"},
+  {"sample": "development", "metric": "evcrv1_h1a_net_t_desk_v2_adjusted", "value": 1.8, "unit": "t", "n_obs": 172, "study": "claude"},
+  {"sample": "development", "metric": "auc3r_s2_net_t_desk_v2_adjusted", "value": 1.8, "unit": "t", "n_obs": 271, "study": "claude"}
+ ],
+ "evidence": [
+  "research/signals/EXEC-2/FINAL.md",
+  "research/signals/EXEC-2/README.md",
+  "research/signals/EXEC-2/claude/REPORT.md",
+  "research/signals/EXEC-2/claude/phase2_public.json",
+  "research/signals/EXEC-2/FORWARD_DESKV2.md"
+ ],
+ "stage": "closed",
+ "verdict": "validated",
+ "use": "research benchmark",
+ "candidate_id": "EXEC-2/P0/clock-ratio",
+ "gate": "step 0 per near miss at the clock-adjusted desk-v2: gross >= 3x round trip, development net t >= 2.0, other read windows net > 0; pass SEAS-1 H1 (2.0, on the edge), SEAS-2 V07 (2.7), OFI-1b (5.0, val 1.0, holdout 1.1); fail EVCRV-1 H1a (1.8), AUC-3 reversed S2 (1.8); t to one decimal (private cost)",
+ "cost_id": "tape-replay",
+ "decision_size_dv01_usd": 3000,
+ "date": "2026-12-09"
+}

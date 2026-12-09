@@ -146,3 +146,7 @@ changes below moves an H1 number.
    `validated` if NW t ≥ 1.5, else `watch`. The one-tick stress is reported beside it.
 3. Kill 4 (OFI-1F) is unchanged: one rule per researcher fixed in round 2 from the calibration year,
    merged by Claude into one rule before 2026-12-01 data is read, tested once on the forward holdout.
+
+**Amendment 2026-12-09 (EXEC-2, reported view only).** The OFI-1F forward holdout (2026-12-01 ..
+2027-02-26) reports a clock-adjusted `desk-v2` net line beside its registered cost
+(`research/signals/EXEC-2/FORWARD_DESKV2.md`). The holdout's rule, cost and verdict are unchanged.

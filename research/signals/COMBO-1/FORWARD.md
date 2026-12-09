@@ -77,3 +77,10 @@ Written by the organising pass; no COMBO-1 number was recomputed and no frozen i
    retire at a December review if the trailing 60-month mean net is ≤ 0); the 16:00 exit is reported
    beside, never deciding; tracking must use the exchange holiday calendar, not bar counts.
 5. **GK-112C** (rejected 2026-12-06) is not a candidate sleeve.
+
+## 7. Amendment 2026-12-09 (reported view only; nothing frozen changes)
+
+EXEC-2 (`research/signals/EXEC-2/FINAL.md`, `FORWARD_DESKV2.md`) adds a **reported** clock-adjusted
+`desk-v2` line for every sleeve's orders beside the frozen `desk-v1` cost and the 1.5x stress. The
+gate, sizes, books and window are unchanged; the desk-v2 line never decides. The private figure is
+passed at run time and never written.

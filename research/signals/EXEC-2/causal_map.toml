@@ -1,0 +1,70 @@
+# One-figure explainer (drawn by scripts/build_causal_maps.py; schema in src/ustalpha/causal_map.py).
+# Closed 2026-12-09: the near misses' clocks cost the same to cross as ordinary minutes; at the
+# clock-adjusted desk-v2 three near misses go to forward views and two stop. Numbers from `sources`.
+id = "EXEC-2"
+verdict = "validated"
+title = "Cost at the near misses' clocks"
+title_zh = "“差一点”信号时点的执行成本"
+subtitle = "Are the clocks where the cost-bound near misses trade harder to execute than ordinary minutes, and which survive a cheaper desk?"
+subtitle_zh = "那些败在成本上的信号，其进出场时点是否比普通时点更难成交？更低的桌面成本能救回哪些？"
+sources = ["research/signals/EXEC-2/README.md", "research/signals/EXEC-2/FINAL.md", "research/signals/EXEC-2/claude/REPORT.md", "research/signals/EXEC-2/claude/phase2_public.json", "research/signals/EXEC-2/FORWARD_DESKV2.md", "website/signals/exec-2.md"]
+
+[[stage]]
+title = "Near misses die on cost"
+title_zh = "差一点的信号败在成本"
+evidence = "Five studies: gross positive, desk-v1 net too thin"
+evidence_zh = "五个研究：毛收益为正，按 desk-v1 扣费后太薄"
+
+[[link]]
+verb = "cheaper desk tier?"
+verb_zh = "更便宜的桌面成本？"
+basis = "assumption"
+
+[[stage]]
+title = "Replay their clocks"
+title_zh = "回放它们的时点"
+evidence = "Buy and sell 3k DV01 orders, 2025-12 to 2026-11 tape"
+evidence_zh = "公开行情 2025-12 至 2026-11，买卖双向 3k DV01"
+
+[[link]]
+verb = "measured"
+verb_zh = "实测"
+basis = "data"
+
+[[stage]]
+title = "Crossing costs the same"
+title_zh = "吃单成本一样"
+evidence = "P0 ratio to grid 0.97-1.12; resting fills lose 0.12-0.17 bp in 60 s"
+evidence_zh = "相对普通时点 0.97-1.12 倍；挂单成交后 60 秒亏 0.12-0.17 bp"
+
+[stage.chart]
+labels = ["14:30", "18:00", "08:37"]
+labels_zh = ["14:30", "18:00", "08:37"]
+values = [0.99, 1.09, 1.12]
+emphasis = [2]
+decimals = [2, 2, 2]
+unit = "Cost vs ordinary minutes"
+unit_zh = "相对普通时点倍数"
+
+[[link]]
+verb = "re-score at desk-v2"
+verb_zh = "按 desk-v2 重新打分"
+basis = "data"
+
+[[stage]]
+title = "Three forward, two stop"
+title_zh = "三个前向跟踪，两个停止"
+evidence = "SEAS-1 H1 (t 2.0), SEAS-2 V07, OFI-1b go on; EVCRV-1, AUC-3R t 1.8"
+evidence_zh = "SEAS-1、SEAS-2、OFI-1b 继续；EVCRV-1、AUC-3 t 1.8"
+
+[[link]]
+verb = "desk's own fills?"
+verb_zh = "交易台自己的成交？"
+basis = "assumption"
+broken = true
+
+[[stage]]
+title = "Result: no sleeve yet"
+title_zh = "结果：还没有新组件"
+evidence = "Public tape cannot confirm desk-v2; forward ledgers from 2027"
+evidence_zh = "公开行情无法证实 desk-v2；2027 年起前向跟踪"
