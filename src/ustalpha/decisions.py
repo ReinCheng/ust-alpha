@@ -27,6 +27,7 @@ SAMPLES: Final = frozenset(
 COST_IDS: Final = frozenset(
     {
         "desk-v1",
+        "desk-v2",
         "tick-v1",
         "tick-1.5",
         "spread-v1",
