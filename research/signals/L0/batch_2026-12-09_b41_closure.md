@@ -38,4 +38,40 @@ Four Claude agents in parallel, two independent builds per card:
 
 ## Results
 
-(filled after the four screens)
+Four independent Claude screens (A1, B1 for MBS-1 and SPK-2; A2, B2 for SEMI-1 and ZQZT-1). Each
+cell: trades, net bp per trade (desk-v1, USD 3k DV01), floored daily t.
+
+| arm | screen | development | validation | recent |
+|---|---|---|---|---|
+| MBS-1 H1 (ZN, 1 session) | A1 | 65, -1.23, -1.61 | 50, +0.27, +0.23 | 42, -1.34, -1.01 |
+| MBS-1 H1 | B1 | 69, -1.31, -1.82 | 55, +0.05, +0.05 | 46, -1.37, -1.15 |
+| MBS-1 S1 (3 sessions) | A1 | 57, -1.19, -0.73 | 42, -0.26, -0.12 | 32, -0.36, -0.12 |
+| MBS-1 S1 | B1 | 69, -0.66, -0.45 | 55, -0.87, -0.42 | 46, -1.39, -0.63 |
+| SPK-2 H1 (ZN) | A1 | 163, -0.25, -2.06 | 106, -0.18, -0.80 | 89, +0.06, +0.28 |
+| SPK-2 H1 | B1 | 111, -0.24, -1.51 | 80, +0.10, +0.26 | 76, -0.02, -0.08 |
+| SPK-2 S1 (ZF) | A1 | 163, -0.16, -1.43 | 110, -0.10, -0.44 | 88, +0.19, +0.94 |
+| SPK-2 S1 | B1 | 110, -0.08, -0.57 | 84, +0.09, +0.24 | 75, +0.16, +0.73 |
+| SEMI-1 H1 (ZN) | A2 / B2 | 0 / 0 | 0 / 0 | 0 / 0 |
+| SEMI-1 S1 (UB) | A2 / B2 | 0 / 8, +1.24, 1.72 | 0 / 2 | 0 / 0 |
+| ZQZT-1 H1 (ZT) | A2 | 22, +0.03, 0.15 | 29, +1.26, 2.34 | 16, +0.30, 0.37 |
+| ZQZT-1 H1 | B2 | 21, +0.09, 0.41 | 29, +1.26, 2.34 | 16, +0.30, 0.37 |
+| ZQZT-1 S1 (ZQ-hedged) | A2 | 22, -1.38, -2.96 | 29, -0.25, -0.64 | 16, -3.03, -1.89 |
+| ZQZT-1 S1 | B2 | 21, -1.90, -2.99 | 29, -0.73, -1.70 | 16, -3.81, -2.14 |
+
+S2 of MBS-1 was not run (no FRED `MORTGAGE30US` series on disk), as pre-registered.
+
+**Decision (Claude, 2026-12-09): all four cards rejected; batch 41 ends with no pass and no book
+candidate. The 2026-12-07 gap scan is now fully screened.**
+- MBS-1: large trend breaks partly reverse the next day rather than continue (development gross
+  about -1.2 bp a trade in both builds, not significant); no convexity-hedging continuation in
+  futures closes.
+- SPK-2: following the first 15 minutes after a governor's speech loses (development t -2.1 and
+  -1.5); the speech's effect is priced at once, as SPK-1 found for the Chair. Event counts differ
+  (163 vs 111) because B1 blocked every release clock on every day; the sign agrees.
+- SEMI-1: the trigger almost never fires on 1-second futures prices (bid-ask bounce inflates the
+  variance, so a 15-minute drift-burst t above 4 together with a one-sided semivariance does not
+  occur; 0 to 8 trades in 15 years). Closed as untestable as written, not as disproved.
+- ZQZT-1: no development edge (+0.03/+0.09 bp, t under 0.5; the zero-rate years leave the
+  next-meeting ZQ unchanged on 74% of development events); the validation gain is 2022 alone; the
+  ZQ hedge costs more than any gross.
+- Positive control (B1's own EOM-1 proxy): development floored t +3.2, validation +2.2.

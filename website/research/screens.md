@@ -179,6 +179,18 @@ During QE3 the bonds the Fed bought kept getting richer for weeks after each ope
 cheapened after the operation instead. The sign depends on the policy regime, so neither direction
 is a trading rule.
 
+## Closing the gap scan (9 December 2026)
+
+The last four untested ideas of the 7 December gap scan were screened by two independent builds each
+(`research/signals/L0/batch_2026-12-09_b41_closure.md`). All four fail.
+
+| idea | 2010-2018 | verdict |
+|---|---|---|
+| mortgage convexity hedging: after a large 10-year yield break, follow it to the next day | -1.2 to -1.3 bp a trade: breaks partly reverse | rejected |
+| speeches by Fed governors other than the Chair: follow the first 15 minutes for the next 1.7 hours | -0.24 bp, t -1.5 to -2.1 | rejected: the speech is priced at once |
+| one-sided one-second "drift bursts" in the 10-year and bond futures, faded | almost never fires (0 to 8 trades in 15 years) | closed: untestable as written |
+| on CPI and payroll mornings, the part of the 2-year move not explained by the next Fed meeting, followed for half an hour | +0.03 to +0.09 bp, t under 0.5 | rejected: the 2019-2022 gain is 2022 alone |
+
 ## What the screens say
 
 Bars alone carry no tradable information for Treasury futures at 5 to 60 minutes. That agrees with
