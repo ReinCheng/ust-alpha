@@ -37,3 +37,29 @@ repo-special question (no CUSIP repo data is held; the break-even special in bat
 
 The pre-2018 years then join the cash lane as an earlier sample for later cards (a `presample`
 window in `configs/holdouts.toml`), but only after this one-time read.
+
+## Result (run once, 2026-12-08)
+
+Both frozen builds ran once on 1,626 sessions (2011-07-01..2017-12-29), through the wrappers
+`presample/run_presample_d.py` and `presample/run_presample_c.py` (outputs `results_d.json`,
+`results_c.json`). The wrappers import the batch-33 scripts unchanged (sha256 recorded); the only
+deviation: screen C's EOM-1 cash-proxy diagnostic raised on this window (a proxy trade without
+funding or DV01), so it was replaced by a zero series and that correlation is not reported; it
+decides nothing.
+
+| build | events (dates) | net bp/event | date-clustered t | floored daily t | years > 0 | net at 2x cost | gross / round trip |
+|---|---|---|---|---|---|---|---|
+| D (decides) | 84 | +0.50 | 4.07 | **1.96** | 5 of 7 (2013-2017; 2011 -0.55, 2012 -0.04) | +0.44 | 9.8x |
+| C (replication) | 126 trades (100 dates) | +0.36 | 3.50 | 2.15 | 5 of 7 (2013-2017; 2011 -0.48, 2012 -0.06) | +0.30 | 9.4x |
+
+S1 (twin hedge, D): +0.30 bp, floored t 1.81. S2 (exit the day before the auction, D): +0.08,
+floored t 0.65 (the premium is again lost after the auction). D's break-even repo special: about 44
+bp a year.
+
+**Verdict (Claude, by the rule above): fail. OTRPRE-1 is closed.** D's build meets three of the four
+conditions (net > 0, five of seven years, positive at 2x cost) and misses the fourth, floored daily t
+>= 2.0, at 1.96. C agrees in sign (and its floored t is 2.15), but the rule decides on D. The effect
+itself replicated in size: +0.50 bp an event in 2011-2017 against +0.53 in 2018-2020, positive in
+every year 2013-2024 in both builds. It is closed under the pre-registered rule; any further use
+(for example a paper forward ledger from 2027) would be a new, explicitly exploratory decision by the
+owner, not an admission.

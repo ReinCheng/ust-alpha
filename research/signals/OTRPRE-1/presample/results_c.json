@@ -1,0 +1,594 @@
+{
+  "frozen_code": "research/signals/L0/claude/b33c/run_b33c.py",
+  "frozen_sha256": "133164d6da28703d44a3aea8072459b4861db21c9a2a8351408d57286e2cd4e2",
+  "last_date_read": {
+    "fedinvest_prices": "2017-12-29",
+    "sofr_effr_rates": "2017-12-28",
+    "auctions": "2017-12-28",
+    "soma_lending": "2017-12-29",
+    "futures_1130_marks": "2017-12-29"
+  },
+  "note": "EOM-1 proxy correlation not computed (diagnostic failed on this window)",
+  "results": {
+    "OTRPRE-1/H1/b33": {
+      "trades": 126,
+      "skipped": {
+        "duration outside bracket": 203,
+        "hedge order outside fitted range": 20,
+        "Cash entry spike, missing EOD or BUY comparator": 2
+      },
+      "forced_exits": 0,
+      "mean_weight": 1.0,
+      "gross": {
+        "dates": 100.0,
+        "trades": 126.0,
+        "mean_per_event": 0.5274775656206461,
+        "sd_dates": 0.943520731965571,
+        "t_dates": 5.590524381184384,
+        "mean_per_trade": 0.5555456510498812,
+        "t_cr1": 6.5100576558228465
+      },
+      "net_gc": {
+        "dates": 100.0,
+        "trades": 126.0,
+        "mean_per_event": 0.4676776002035919,
+        "sd_dates": 0.9458895383388803,
+        "t_dates": 4.9443151789679565,
+        "mean_per_trade": 0.4961431229702907,
+        "t_cr1": 5.799653317735382
+      },
+      "net_fee": {
+        "dates": 100.0,
+        "trades": 126.0,
+        "mean_per_event": 0.36123192328090525,
+        "sd_dates": 1.031471875762832,
+        "t_dates": 3.5021015285923696,
+        "mean_per_trade": 0.4071380386756892,
+        "t_cr1": 4.392664818821674
+      },
+      "net": {
+        "dates": 100.0,
+        "trades": 126.0,
+        "mean_per_event": 0.36123192328090525,
+        "sd_dates": 1.031471875762832,
+        "t_dates": 3.5021015285923696,
+        "mean_per_trade": 0.4071380386756892,
+        "t_cr1": 4.392664818821674
+      },
+      "net_cost2x": {
+        "dates": 100.0,
+        "trades": 126.0,
+        "mean_per_event": 0.30143195786385124,
+        "sd_dates": 1.0335986522624443,
+        "t_dates": 2.916334664369451,
+        "mean_per_trade": 0.34773551059609864,
+        "t_cr1": 3.7437375874264704
+      },
+      "round_trip_bp_per_trade": 0.05940252807959053,
+      "gross_over_round_trip": 9.35222235500706,
+      "cash_bp_per_trade": -0.21117076528587153,
+      "hedge_bp_per_trade": 0.7667164163357527,
+      "hit_rate_net": 0.6111111111111112,
+      "daily": {
+        "sessions": 1626.0,
+        "net_mean_bp": 0.03154944211140027,
+        "t_floor": 2.15462044239664,
+        "t_nw10": 3.6239410908297316,
+        "net_mean_ex_best5_days_bp": 0.021298521902403254,
+        "usd_per_year_3k": 23851.378236218603
+      },
+      "daily_gc": {
+        "sessions": 1626.0,
+        "net_mean_bp": 0.03844651506411845,
+        "t_floor": 2.640183489908063,
+        "t_nw10": 4.546596948598438,
+        "net_mean_ex_best5_days_bp": 0.02802489489188948,
+        "usd_per_year_3k": 29065.565388473548
+      },
+      "by_year": {
+        "2011": {
+          "dates": 6.0,
+          "trades": 6.0,
+          "net_bp_per_event": -0.48409672448020213,
+          "t_dates": -1.7753597216956856,
+          "daily_net_share_of_total": -0.05662017002938468
+        },
+        "2012": {
+          "dates": 12.0,
+          "trades": 12.0,
+          "net_bp_per_event": -0.05950732192552854,
+          "t_dates": -0.15303000614198495,
+          "daily_net_share_of_total": -0.013920006127017501
+        },
+        "2013": {
+          "dates": 12.0,
+          "trades": 12.0,
+          "net_bp_per_event": 0.5364356611513936,
+          "t_dates": 1.838543468147549,
+          "daily_net_share_of_total": 0.12548351107655328
+        },
+        "2014": {
+          "dates": 13.0,
+          "trades": 20.0,
+          "net_bp_per_event": 0.2516578692964261,
+          "t_dates": 1.0119267520739568,
+          "daily_net_share_of_total": 0.15416767248883875
+        },
+        "2015": {
+          "dates": 14.0,
+          "trades": 20.0,
+          "net_bp_per_event": 0.6261338594045674,
+          "t_dates": 2.596256123961877,
+          "daily_net_share_of_total": 0.2689047128626721
+        },
+        "2016": {
+          "dates": 21.0,
+          "trades": 25.0,
+          "net_bp_per_event": 0.31800342613921617,
+          "t_dates": 1.1289546141209503,
+          "daily_net_share_of_total": 0.14906872995650708
+        },
+        "2017": {
+          "dates": 22.0,
+          "trades": 31.0,
+          "net_bp_per_event": 0.6631424692191065,
+          "t_dates": 4.9237051799472145,
+          "daily_net_share_of_total": 0.372915549771831
+        }
+      },
+      "by_tenor": {
+        "2y": {
+          "dates": 49.0,
+          "trades": 49.0,
+          "net_bp_per_event": 0.42813828462707254,
+          "t_dates": 1.962858214287458
+        },
+        "30y": {
+          "dates": 26.0,
+          "trades": 26.0,
+          "net_bp_per_event": -0.12113431358635772,
+          "t_dates": -4.054919871299148
+        },
+        "3y": {
+          "dates": 29.0,
+          "trades": 29.0,
+          "net_bp_per_event": 0.8152061968712571,
+          "t_dates": 6.499042081549368
+        },
+        "5y": {
+          "dates": 15.0,
+          "trades": 15.0,
+          "net_bp_per_event": 0.6407817688474367,
+          "t_dates": 6.098065946709977
+        },
+        "7y": {
+          "dates": 7.0,
+          "trades": 7.0,
+          "net_bp_per_event": 0.03105754823965434,
+          "t_dates": 0.19464503070049297
+        }
+      },
+      "near_month_end": {
+        "no_me": {
+          "dates": 43.0,
+          "trades": 52.0,
+          "net_bp_per_event": 0.4108978517650327,
+          "t_dates": 3.9372163389002166
+        },
+        "spans_me": {
+          "dates": 57.0,
+          "trades": 74.0,
+          "net_bp_per_event": 0.32376464389814263,
+          "t_dates": 1.9785437477475774
+        }
+      },
+      "top5_dates_share": 0.30741263334632113,
+      "delay_net_bp_per_trade": 0.39205973646089126,
+      "delay_gross_bp_per_trade": 0.4514622645404818,
+      "delay_trades": 126,
+      "soma_charged_share": 0.3412698412698413,
+      "soma_fee_bp_per_trade": 0.08900508429460138,
+      "yield_change_bp": {
+        "dates": 100.0,
+        "trades": 126.0,
+        "mean_per_event": 0.5207070308899379,
+        "sd_dates": 0.9480341606048495,
+        "t_dates": 5.492492280633904,
+        "mean_per_trade": 0.5494551248813984,
+        "t_cr1": 6.413334171879141
+      },
+      "eom1_corr": {
+        "full": NaN,
+        "joint_days": 0.0,
+        "joint": NaN
+      },
+      "fallbacks": {
+        "": 126
+      }
+    },
+    "OTRPRE-1/S1/b33": {
+      "trades": 184,
+      "skipped": {
+        "Cash entry spike, missing EOD or BUY comparator": 1
+      },
+      "forced_exits": 0,
+      "mean_weight": 1.0,
+      "gross": {
+        "dates": 117.0,
+        "trades": 184.0,
+        "mean_per_event": 0.4408564902444976,
+        "sd_dates": 1.08422013798735,
+        "t_dates": 4.398176970725585,
+        "mean_per_trade": 0.3878213103803923,
+        "t_cr1": 3.539853518923385
+      },
+      "net_gc": {
+        "dates": 117.0,
+        "trades": 184.0,
+        "mean_per_event": 0.3809882851162924,
+        "sd_dates": 1.0843484634668017,
+        "t_dates": 3.800455785991739,
+        "mean_per_trade": 0.32716957124995755,
+        "t_cr1": 2.9859064503198796
+      },
+      "net_fee": {
+        "dates": 117.0,
+        "trades": 184.0,
+        "mean_per_event": 0.30257231545961033,
+        "sd_dates": 1.1002931620915446,
+        "t_dates": 2.974498166975042,
+        "mean_per_trade": 0.2377228494515609,
+        "t_cr1": 2.1566419987772023
+      },
+      "net": {
+        "dates": 117.0,
+        "trades": 184.0,
+        "mean_per_event": 0.30257231545961033,
+        "sd_dates": 1.1002931620915446,
+        "t_dates": 2.974498166975042,
+        "mean_per_trade": 0.2377228494515609,
+        "t_cr1": 2.1566419987772023
+      },
+      "net_cost2x": {
+        "dates": 117.0,
+        "trades": 184.0,
+        "mean_per_event": 0.24270411033140532,
+        "sd_dates": 1.1005129086519123,
+        "t_dates": 2.385475284349989,
+        "mean_per_trade": 0.17707111032112613,
+        "t_cr1": 1.6061468493940056
+      },
+      "round_trip_bp_per_trade": 0.06065173913043478,
+      "gross_over_round_trip": 6.394232316180778,
+      "cash_bp_per_trade": -0.475273997525595,
+      "hedge_bp_per_trade": 0.8630953079059872,
+      "hit_rate_net": 0.657608695652174,
+      "daily": {
+        "sessions": 1626.0,
+        "net_mean_bp": 0.02690098665380517,
+        "t_floor": 1.3813731657043649,
+        "t_nw10": 2.0947143236307713,
+        "net_mean_ex_best5_days_bp": 0.015026429433397331,
+        "usd_per_year_3k": 20337.14591027671
+      },
+      "daily_gc": {
+        "sessions": 1626.0,
+        "net_mean_bp": 0.03702287891143431,
+        "t_floor": 1.8986377135178516,
+        "t_nw10": 2.8935769781712612,
+        "net_mean_ex_best5_days_bp": 0.02497107781405089,
+        "usd_per_year_3k": 27989.29645704434
+      },
+      "by_year": {
+        "2011": {
+          "dates": 10.0,
+          "trades": 16.0,
+          "net_bp_per_event": -0.32562794159737324,
+          "t_dates": -0.5616337437907019,
+          "daily_net_share_of_total": -0.1992419900166436
+        },
+        "2012": {
+          "dates": 18.0,
+          "trades": 30.0,
+          "net_bp_per_event": -0.044313334945030154,
+          "t_dates": -0.21153749556104845,
+          "daily_net_share_of_total": -0.06768660322144071
+        },
+        "2013": {
+          "dates": 19.0,
+          "trades": 29.0,
+          "net_bp_per_event": 0.26284150317367316,
+          "t_dates": 1.028897177093769,
+          "daily_net_share_of_total": 0.08394343462286333
+        },
+        "2014": {
+          "dates": 16.0,
+          "trades": 28.0,
+          "net_bp_per_event": 0.6843387575642619,
+          "t_dates": 2.3114470083345577,
+          "daily_net_share_of_total": 0.36547641588980345
+        },
+        "2015": {
+          "dates": 18.0,
+          "trades": 26.0,
+          "net_bp_per_event": 0.5646635914531991,
+          "t_dates": 2.2912293846318614,
+          "daily_net_share_of_total": 0.29518175741796837
+        },
+        "2016": {
+          "dates": 18.0,
+          "trades": 29.0,
+          "net_bp_per_event": 0.31796235872500617,
+          "t_dates": 1.2120013025741394,
+          "daily_net_share_of_total": 0.2500368271914137
+        },
+        "2017": {
+          "dates": 18.0,
+          "trades": 26.0,
+          "net_bp_per_event": 0.42356692051239003,
+          "t_dates": 3.8144245628230453,
+          "daily_net_share_of_total": 0.27229015811603574
+        }
+      },
+      "by_tenor": {
+        "10y": {
+          "dates": 15.0,
+          "trades": 15.0,
+          "net_bp_per_event": 0.059621960107369296,
+          "t_dates": 0.30269736008625203
+        },
+        "2y": {
+          "dates": 70.0,
+          "trades": 70.0,
+          "net_bp_per_event": -0.051505290471253865,
+          "t_dates": -0.22102964101315492
+        },
+        "3y": {
+          "dates": 26.0,
+          "trades": 26.0,
+          "net_bp_per_event": 0.8585301353506509,
+          "t_dates": 4.366307670383058
+        },
+        "5y": {
+          "dates": 73.0,
+          "trades": 73.0,
+          "net_bp_per_event": 0.33055153029243173,
+          "t_dates": 3.5493622406066314
+        }
+      },
+      "near_month_end": {
+        "no_me": {
+          "dates": 40.0,
+          "trades": 40.0,
+          "net_bp_per_event": 0.5888859666669898,
+          "t_dates": 3.7481522457189076
+        },
+        "spans_me": {
+          "dates": 77.0,
+          "trades": 144.0,
+          "net_bp_per_event": 0.15383795119603677,
+          "t_dates": 1.195238464534921
+        }
+      },
+      "top5_dates_share": 0.5423532629988167,
+      "delay_net_bp_per_trade": 0.28492261388718493,
+      "delay_gross_bp_per_trade": 0.3455593171838882,
+      "delay_trades": 182,
+      "soma_charged_share": 0.43478260869565216,
+      "soma_fee_bp_per_trade": 0.08944672179839665,
+      "yield_change_bp": {
+        "dates": 117.0,
+        "trades": 184.0,
+        "mean_per_event": 0.42245031964335844,
+        "sd_dates": 1.0882566608809392,
+        "t_dates": 4.198916515458635,
+        "mean_per_trade": 0.3717126702270597,
+        "t_cr1": 3.3769786454899564
+      },
+      "eom1_corr": {
+        "full": NaN,
+        "joint_days": 0.0,
+        "joint": NaN
+      },
+      "fallbacks": {
+        "": 184
+      }
+    },
+    "OTRPRE-1/S2/b33": {
+      "trades": 125,
+      "skipped": {
+        "duration outside bracket": 204,
+        "hedge order outside fitted range": 20,
+        "Cash entry spike, missing EOD or BUY comparator": 2
+      },
+      "forced_exits": 0,
+      "mean_weight": 1.0,
+      "gross": {
+        "dates": 99.0,
+        "trades": 125.0,
+        "mean_per_event": 0.12807142560359533,
+        "sd_dates": 0.9003495591752808,
+        "t_dates": 1.4153331695373708,
+        "mean_per_trade": 0.1456420096328025,
+        "t_cr1": 1.7691809707547932
+      },
+      "net_gc": {
+        "dates": 99.0,
+        "trades": 125.0,
+        "mean_per_event": 0.06825512494825486,
+        "sd_dates": 0.9016417173689784,
+        "t_dates": 0.7532148361527533,
+        "mean_per_trade": 0.08622972354318885,
+        "t_cr1": 1.0457572063674212
+      },
+      "net_fee": {
+        "dates": 99.0,
+        "trades": 125.0,
+        "mean_per_event": 0.0371159207884864,
+        "sd_dates": 0.9109480108200264,
+        "t_dates": 0.4054004670139681,
+        "mean_per_trade": 0.06038295388447068,
+        "t_cr1": 0.7242896976006062
+      },
+      "net": {
+        "dates": 99.0,
+        "trades": 125.0,
+        "mean_per_event": 0.0371159207884864,
+        "sd_dates": 0.9109480108200264,
+        "t_dates": 0.4054004670139681,
+        "mean_per_trade": 0.06038295388447068,
+        "t_cr1": 0.7242896976006062
+      },
+      "net_cost2x": {
+        "dates": 99.0,
+        "trades": 125.0,
+        "mean_per_event": -0.022700379866854133,
+        "sd_dates": 0.912222445755392,
+        "t_dates": -0.24759961663039798,
+        "mean_per_trade": 0.0009706677948570088,
+        "t_cr1": 0.01162394956704878
+      },
+      "round_trip_bp_per_trade": 0.05941228608961364,
+      "gross_over_round_trip": 2.4513786494114287,
+      "cash_bp_per_trade": -0.12928501333115267,
+      "hedge_bp_per_trade": 0.2749270229639552,
+      "hit_rate_net": 0.512,
+      "daily": {
+        "sessions": 1626.0,
+        "net_mean_bp": 0.0046419859997286796,
+        "t_floor": 0.6589976650772595,
+        "t_nw10": 0.7108528121375594,
+        "net_mean_ex_best5_days_bp": -0.0034848160583290525,
+        "usd_per_year_3k": 3509.341415794882
+      },
+      "daily_gc": {
+        "sessions": 1626.0,
+        "net_mean_bp": 0.006628976287145515,
+        "t_floor": 0.9451562975396053,
+        "t_nw10": 1.0222716012921116,
+        "net_mean_ex_best5_days_bp": -0.0014980811769972724,
+        "usd_per_year_3k": 5011.50607308201
+      },
+      "by_year": {
+        "2011": {
+          "dates": 6.0,
+          "trades": 6.0,
+          "net_bp_per_event": 0.04626307069222737,
+          "t_dates": 0.09790752480727369,
+          "daily_net_share_of_total": 0.03677573305664358
+        },
+        "2012": {
+          "dates": 12.0,
+          "trades": 12.0,
+          "net_bp_per_event": -0.027515312382790074,
+          "t_dates": -0.08433268259293986,
+          "daily_net_share_of_total": -0.04374529265000376
+        },
+        "2013": {
+          "dates": 12.0,
+          "trades": 12.0,
+          "net_bp_per_event": -0.31401324888960874,
+          "t_dates": -0.8013065544803226,
+          "daily_net_share_of_total": -0.49923479979264845
+        },
+        "2014": {
+          "dates": 13.0,
+          "trades": 20.0,
+          "net_bp_per_event": -0.02747809471076579,
+          "t_dates": -0.13942031126587692,
+          "daily_net_share_of_total": 0.09510052047970169
+        },
+        "2015": {
+          "dates": 13.0,
+          "trades": 19.0,
+          "net_bp_per_event": 0.1490403307148868,
+          "t_dates": 0.6699776316276167,
+          "daily_net_share_of_total": 0.5061223699740514
+        },
+        "2016": {
+          "dates": 20.0,
+          "trades": 24.0,
+          "net_bp_per_event": 0.018748538850759045,
+          "t_dates": 0.08630885009625691,
+          "daily_net_share_of_total": 0.005938537265818988
+        },
+        "2017": {
+          "dates": 23.0,
+          "trades": 32.0,
+          "net_bp_per_event": 0.24086785322203574,
+          "t_dates": 2.2339172481512906,
+          "daily_net_share_of_total": 0.8990429316664366
+        }
+      },
+      "by_tenor": {
+        "2y": {
+          "dates": 48.0,
+          "trades": 48.0,
+          "net_bp_per_event": 0.023493872532752185,
+          "t_dates": 0.11575649797901114
+        },
+        "30y": {
+          "dates": 26.0,
+          "trades": 26.0,
+          "net_bp_per_event": -0.14287788989855021,
+          "t_dates": -4.15632828234916
+        },
+        "3y": {
+          "dates": 29.0,
+          "trades": 29.0,
+          "net_bp_per_event": 0.24371082750968834,
+          "t_dates": 2.3484049280491854
+        },
+        "5y": {
+          "dates": 15.0,
+          "trades": 15.0,
+          "net_bp_per_event": 0.18164669642080186,
+          "t_dates": 2.451663534347192
+        },
+        "7y": {
+          "dates": 7.0,
+          "trades": 7.0,
+          "net_bp_per_event": 0.04895343532229198,
+          "t_dates": 0.30251834084669516
+        }
+      },
+      "near_month_end": {
+        "no_me": {
+          "dates": 91.0,
+          "trades": 108.0,
+          "net_bp_per_event": 0.10147559757941739,
+          "t_dates": 1.068788546594693
+        },
+        "spans_me": {
+          "dates": 14.0,
+          "trades": 17.0,
+          "net_bp_per_event": -0.29009851721538915,
+          "t_dates": -0.9774015684221572
+        }
+      },
+      "top5_dates_share": 1.7214021605520644,
+      "delay_net_bp_per_trade": -0.10611690934317157,
+      "delay_gross_bp_per_trade": -0.046704623253557946,
+      "delay_trades": 125,
+      "soma_charged_share": 0.288,
+      "soma_fee_bp_per_trade": 0.025846769658718186,
+      "yield_change_bp": {
+        "dates": 99.0,
+        "trades": 125.0,
+        "mean_per_event": 0.12410689347840641,
+        "sd_dates": 0.9013998839417142,
+        "t_dates": 1.3699225179546237,
+        "mean_per_trade": 0.14182012211322712,
+        "t_cr1": 1.7207579981264822
+      },
+      "eom1_corr": {
+        "full": NaN,
+        "joint_days": 0.0,
+        "joint": NaN
+      },
+      "fallbacks": {
+        "": 125
+      }
+    }
+  }
+}

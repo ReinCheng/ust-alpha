@@ -4,7 +4,7 @@ from collections.abc import Collection, Iterable
 from datetime import date, timedelta
 from functools import cache
 from runpy import run_path
-from typing import Final
+from typing import Final, cast
 from zoneinfo import ZoneInfo
 
 import numpy as np
@@ -13,7 +13,7 @@ from pandas.tseries.holiday import USFederalHolidayCalendar
 
 from ustalpha.config import REPO_ROOT
 from ustalpha.data import cash
-from ustalpha.screen.windows import HoldoutSealedError, Window, check_day
+from ustalpha.screen.windows import HoldoutSealedError, Sample, Window, check_day
 
 NY: Final = ZoneInfo("America/New_York")
 EARLY_CLOSES: Final = frozenset(
@@ -70,6 +70,12 @@ WINDOWS: Final = {
     "validation": Window(sample="validation", start=date(2021, 1, 1), end=date(2022, 12, 31)),
     # opened for research by the owner, 2026-12-08; the cash holdout is now 2025-01-01 on
     "recent": Window(sample="recent", start=date(2023, 1, 1), end=date(2024, 12, 31)),
+    # FedInvest history added by the owner, 2026-12-08; first read by the one-time OTRPRE-1 test
+    # (research/signals/OTRPRE-1/PRESAMPLE.md)
+    # The shared Window type names the three futures samples; the cash-only presample is cast.
+    "presample": Window(
+        sample=cast("Sample", "presample"), start=date(2011, 7, 1), end=date(2017, 12, 29)
+    ),
 }
 
 
