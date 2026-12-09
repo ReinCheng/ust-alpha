@@ -63,3 +63,20 @@ gate 3:
   including orders that do not fill or must be chased.
 - **Contracts:** the statement covers ZN only, so it applies to SEAS-1 H1 and SEAS-2 V07; OFI-1b
   trades ZF.
+
+## Owner statement on size, 2026-12-09 (reported view; changes no rule above)
+
+At the verdict size (USD 3k DV01, about 46 ZN contracts) the owner puts the desk's cost at about
+**twice** the 10-contract figure. With cost rising linearly with size between those two points, the
+two ZN ledgers re-scored from the same recorded results (P0 clock factors; figures private, t to one
+decimal):
+
+| Ledger | t at 10 contracts (dev / validation) | t at USD 3k DV01 (dev / validation) | Gate at 3k |
+|---|---|---|---|
+| SEAS-1 H1 | 2.0 / 1.4 | 1.1 / 0.9 | fails |
+| SEAS-2 V07 | 2.7 / 4.5 | 1.9 / 4.1 | fails narrowly (development t below 2.0) |
+
+At 10 contracts both pass, but the expected development profit is **tens of dollars a day** each;
+the size that maximises expected dollars is near or above USD 3k DV01, where the t no longer
+passes. Gate 3 therefore fails at the verdict size. The shadow ledgers still run (they cost
+nothing) and report both sizes, but neither can contribute materially to the book's target.
