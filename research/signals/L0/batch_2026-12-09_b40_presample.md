@@ -55,4 +55,29 @@ before any return is read, with the rule used instead.
 
 ## Results
 
-(filled after both screens)
+Two independent screens (A `claude/b40a`, B `claude/b40b`), one pre-sample run each, after each
+showed on development that the reversed gross is exactly minus the original. Decision version:
+desk-v1 with the SOMA fee, USD 3k DV01.
+
+| card | screen | events | net bp per event | floored daily t | years > 0 | 2x cost | delay |
+|---|---|---|---|---|---|---|---|
+| QEPOST-1R | A | 393 operations (1,073 trades) | -0.147 | -4.42 | 0 of 4 | -0.210 | -0.160 |
+| QEPOST-1R | B | 379 operations | -0.145 | -4.66 | 0 of 4 | -0.209 | -0.162 |
+| STRIPNET-1 S1 | A | 66 months (148 pairs) | -0.079 | -0.26 | 3 of 7 | -0.137 | +0.002 |
+| STRIPNET-1 S1 | B | 64 months (134 pairs) | +0.038 | -0.22 | 3 of 7 | -0.019 | +0.072 |
+
+**Decision (Claude, 2026-12-09): both cards fail and are closed; the pre-sample is spent for their
+footprints.**
+- QEPOST-1R fails every item, in both screens, with a large negative t. In 2011-2014 the CUSIPs the
+  Fed bought did **not** give back their richening: in the card's original direction the spread kept
+  rising for weeks (+0.08 bp at d+5, +0.32 bp at d+20, t about 7 in screen A; the reversed path in
+  screen B falls to -0.31 bp, t -7.2). That is the stock effect of D'Amico and King (2013): during QE3
+  the Fed held what it bought and float shrank for good. In 2018-2022 (reserve management, then the
+  2020 market-function purchases) the bought CUSIPs cheapened instead. The sign depends on the
+  regime, so neither direction is a rule; the original direction is also too small after cost
+  (net +0.019, t 0.6).
+- STRIPNET-1 S1 is flat (screens disagree in sign, t about -0.2, 3 of 7 years positive): the
+  positive signs in batch 35's three windows were noise.
+- Data rulings differed in detail (A rebuilt CTDs with the library builder, B used a two-note proxy;
+  both added 2011-2017 early closes from the SIFMA convention, not yet checked against SIFMA's
+  archive); the event counts differ by 4% and every conclusion agrees.

@@ -1,0 +1,838 @@
+{
+  "run_id": "claude-r1-20261209",
+  "stage": "presample",
+  "rulings_b35": [
+    "R1 Data and seal. FedInvest prices per window through windows.read_cash_prices (year partitions and dates filtered before loading); SOFR (EFFR before 2018-04-02) through financing.read_rates, which carries the same SOFR as data/macro/sofr.csv with release times; SOMA lending details through financing.read_seclending; front and next CTDs through cashrv.dated.read_survey_basis (basis/v1, per window). auctions.parquet is filtered to auction_date < 2025-01-01 and the master to first_auction_date < 2025-01-01. The operation files (fed_tsy_ops.csv for date, range, close and size; fed_tsy_ops_details.csv for CUSIP results) are filtered to operationDate < 2025-01-01 right after reading. mspd_strips.csv is filtered to record months <= 2024-11 (the 2024-12 statement is published in 2025-01). soma_tsy_weekly.csv and mspd_market.csv are not needed by these three rules and are not read. The run asserts that the latest price, rate, lending, basis, operation and MSPD date used is before 2025-01-01.",
+    "R2 Universe and marks. Nominal fixed-coupon non-callable notes and bonds (FedInvest MARKET BASED NOTE/BOND). Execution at eod_px of the session. A mark is usable when eod_px gives a finite dirty price, DV01 and modified duration (street yield, T+1 settlement on the bond calendar), buy_px was released by 13:00 New York that day, and |eod yield - buy yield| <= 10 bp (batch 18b spike rule). Every leg needs a usable mark on its entry session; a CUSIP without one is not a candidate that day.",
+    "R3 Sessions and windows. Offsets count FedInvest survey sessions of the window ('d-1' = the session before d, 'd+k' = k sessions after d). A trade belongs to the window of its entry session and must exit inside it ('edge' drop otherwise); an entry on a SIFMA early close is dropped. Operation day d must be a FedInvest session. Clusters: the operation date d (QEEDGE-1, QEPOST-1) and the MSPD month m (STRIPNET-1).",
+    "R4 Exit. The due session or the next three that are not early closes on which every leg has a usable mark; else the first of them on which every leg has an eod price (forced, counted); else dropped ('no_exit'). Daily marking: the trade is marked only on sessions on which every leg has a usable mark (its final session with an eod price), otherwise it carries its previous mark.",
+    "R5 Operations. A 'Fed coupon operation' is an Outright Coupon Purchase in fed_tsy_ops.csv with totalParAmtAccepted >= USD 100 million (the file carries no small-value label; OPS-1's rule). Range = [maturityRangeStart, maturityRangeEnd], inclusive, on maturity dates. For the outside-set rule of QEEDGE-1, 'any Fed coupon operation' is every Outright Coupon Purchase of any size. Assumptions applied as written (batch 35): the date and range are known by the eod of d-1 (2020-03-12..2020-04-30, when schedules were set day by day, is reported apart); CUSIP results are public at closeTime + 15 minutes. The file gives no announcement time, so neither assumption can be checked here; nothing found contradicts them (every coupon operation in 2019-2022 closes by 15:05).",
+    "R6 On-the-runs (batch 33 D's rule). New issue = nominal auction, not a reopening, round(term_years) in {2,3,5,7,10,20,30} (20 from 2020-05-01). Current on-the-runs on day t: per tenor the latest new issue auctioned on or before t, plus the previous one while the latest is not yet issued. 'Auctioned within 10 sessions' (both QE cards, and every bracket): any nominal auction (new or reopening) dated from the 10th session before the entry session to the entry session, or announced by the entry session and dated up to the scheduled exit.",
+    "R7 CTDs. Front or next CTD on entry session t = any ctd_cusip of the basis/v1 survey snapshot (all roots, contract_position front and next) on t or the four sessions before t (covers days with no basis row; conservative at CTD switches).",
+    "R8 QEEDGE-1 H1. Each Fed coupon operation on d and each edge e in {lo, hi} with (e - d) >= 1.1 x 365.25 days. Inside: lo <= maturity <= lo + 183 days (lower edge) or hi - 183 days <= maturity <= hi (upper edge). Outside: lo - 183 days <= maturity < lo, or hi < maturity <= hi + 183 days, and maturity not in the range of any coupon purchase operation dated on the sessions d-1, d or d+1. Both sets drop current on-the-runs, CUSIPs auctioned within 10 sessions, front or next CTDs, and CUSIPs whose latest listing in an operation dated before d was 'E'. Long the inside CUSIP nearest e (|maturity - e|, ties CUSIP order) with a usable entry mark, short the outside CUSIP nearest e, both at USD 3k DV01. Entry eod of d-1, exit eod of d. Event = edge (an identical pair on the same d from a second operation is counted once); daily net = sum of the day's edges (card); cluster = d.",
+    "R9 QEEDGE-1 secondaries and reports. S1: exit eod of d+3. S2: the two nearest inside CUSIPs long at 0.5 unit DV01 each against the two nearest outside short at 0.5 each (fewer than two on either side: dropped). 'Duration-matched' is read as equal DV01 per side, because both outside bonds lie on one side of both inside bonds and a four-bond duration match is not defined; the DV01-weighted duration gap is reported. Reports: path of H1 (entry d-1) to d, d+1, d+3, d+5 (gross); H1 without 2020-03-12..04-30; 20-year edges (15-25 years after d) and the rest; lower and upper edges; ex post, the share of inside legs bought on d and of outside legs listed on d. Placebo P (diagnostic): H1's rule on coupon purchases under USD 100 million (the 2022-2024 small-value operations).",
+    "R10 QEPOST-1 H1. Each Fed coupon operation on d; entry eod of d if closeTime <= 14:30, else eod of d+1; exit eod of d+5. Share = parAmountAccepted / outstanding, outstanding = sum of total_accepted_usd of the CUSIP's nominal auctions dated before d (includes SOMA add-ons). H = included ('I') CUSIPs with share >= 0.5% whose rank by share among the operation's included CUSIPs (descending, ties CUSIP order) is within the top ceil(n_included / 3). Z = included CUSIPs with par accepted 0. On the entry session both drop on-the-runs, CUSIPs auctioned within 10 sessions and front or next CTDs. Each h with a usable entry mark is paired with the z of nearest maturity (|gap| <= 365 days, ties CUSIP order) that has a usable entry mark, else h is dropped; a z may serve several h. Long h, short z, one unit of USD 3k DV01 each. Event = operation, its P&L the equal mean over its pairs; daily weight 1 / pairs of the operation; cluster = d.",
+    "R11 QEPOST-1 secondaries and reports. S1: only pairs whose z matures on h's maturity date. S2: exit eod of d+20. Reports: CRES control (R12); cumulative gross path from entry to d+1..d+20 (from S2's trades); H1 without 2020-03-12..04-30; heavy CUSIPs and pairs per operation.",
+    "R12 CRES control (QEPOST-1 H1). On each entry session, a dirty-price NSS fit (cashrv.curve.fit_nss, standard tau grid, equal hedge-bucket weights) to that session's survey (buy_px released by 13:00) of nominal non-callable notes and bonds 1.5-30 years, current on-the-runs excluded; residual positive = cheap. Pair spread = r_h - r_z. OLS of pair net on the spread (pairs pooled), slope and intercept with t clustered by d. The 11:30 survey may precede the close on entries at d: a diagnostic, not a rule.",
+    "R13 STRIPNET-1 H1. MSPD table V rows with security_class1_desc Treasury Notes or Treasury Bonds (TIPS rows dropped); the underlying CUSIP is security_class2_desc; month m = record_date. NS_m = (portion_stripped_m - portion_stripped_(m-1)) / outstanding_m, undefined when outstanding_m differs from outstanding_(m-1) or m-1 is missing (reopened or new in m). Assumed usable from the 6th FedInvest session of m+1 (unverified; no release calendar is held): entry eod of that session, exit eod of the 6th session of m+2. Universe on the entry session: a usable mark, maturity >= 5 x 365.25 days after entry, not a current on-the-run, not a front or next CTD. Long NS >= +0.5%, short NS <= -0.5%, each against its strict cash bracket (R16) with the opposite sign; one unit on the traded CUSIP. Event = position (CUSIP-month); cluster = month m; daily weight 1 / positions of the month (so a month's daily sum is the month's mean position P&L). t on monthly means and CR1 by month.",
+    "R14 STRIPNET-1 secondaries. S1 (twins): per maturity date with at least two universe CUSIPs with NS defined, long the highest NS and short the lowest (one unit each) when the gap is >= 0.5 pp (ties CUSIP order). S2: signal NS3 = NS_m + NS_(m-1) + NS_(m-2), all three defined, same thresholds and bracket as H1. Sensitivity H1dur (declared now, before any return, because batch 33 found the maturity bracket often fails to bracket duration): H1 with the duration-chosen bracket of batch 33 D's A2 (largest duration below, smallest above, excluding CUSIPs maturing on the traded CUSIP's date); never decides. Diagnostics: the NS month-to-month cross-sectional correlation and persistence of signal CUSIPs (flow only); long and short positions apart.",
+    "R15 P&L. Each leg sized at entry in DV01 (one-bp bump of the entry eod yield, fixed for the trade). Leg return per unit DV01 = (dirty price change + coupons with entry settle < coupon date <= mark settle - entry dirty price x ACT/360 SOFR over the nights between the T+1 settlement dates) / entry DV01; a short leg earns that financing (GC). Results are bp of yield per unit DV01 of the traded or long CUSIP (USD = bp x 3,000).",
+    "R16 Strict cash bracket (batch 21, as batch 33 D's R5). On the entry session, among usable nominal notes and bonds with >= 1 year to maturity not excluded: the latest maturity strictly before the traded CUSIP's and the earliest strictly after (ties CUSIP order); DV01 shares summing to 1 that match the traded CUSIP's modified duration (pnl.bracket_weights). Duration not bracketed: dropped ('bracket_duration'); a hedge order outside the desk-v1 fitted size range: dropped ('size'); no single-bond fallback. Bracket exclusions: the traded CUSIP, current on-the-runs, CUSIPs auctioned within 10 sessions, front or next CTDs.",
+    "R17 SOMA fee (batch 18c). Every short cash leg is charged its SOMA lending weighted-average fee above 5 bp a year (ACT/360 on its entry dirty price) for every financed night whose effective operation date (latest on or before the night, at most 3 calendar days earlier, published by the end of its own New York day) lists the CUSIP. Decisions use this 'fee' version; the GC version (no charge) is the upper bound.",
+    "R18 Costs. desk-v1 at USD 3k DV01 per order through pnl.OrderCosts: each leg one order at entry and one at exit at its own share of USD 3k DV01 and its own cash bucket (curve.cash_bucket of remaining maturity on the order date). Stress: all costs doubled. Only the ratio gross / round trip is reported; no cost parameter is printed.",
+    "R19 Statistics. Event P&L = mean over the event's trades. Reported per window: events, trades, dates (clusters), gross and net per event (fee and GC), t clustered by date (CR1 over events) and t over cluster means, the daily series (every window session, zero when flat) with batch 18b's floored t (SE = max of iid, NW10, NW21), by entry year, top-5 share (best five event nets / total), 2x-cost stress, the one-session delay check, and the daily correlation with a cash EOM-1 proxy (long the usable note nearest 5 years to maturity from the eod three sessions before a month's last session to that session's eod, unhedged).",
+    "R20 Delay check. Entry and exit one session later; the event-defining sets (operation ranges, earlier 'E' flags, H and Z membership, NS signals) are unchanged; the legs are re-selected on the delayed entry session by the same rule (marks, on-the-runs, recent auctions, CTDs).",
+    "R21 L0 gates (batch 18 section 5, development, fee version, H1 decides): (1) floored daily t >= 2.0; (2) power t x sqrt(2/3) >= 2.0; (3) net positive in at least two of 2018-2020 (daily series by calendar year) and no year above 60% of development net; (4) gross per event >= 3 x mean round trip; (5) delayed net per event > 0. Under 100 development events (edges, operations, CUSIP-months) cannot pass on t alone. Holm over H1, S1, S2 per card on one-sided floored-t p-values, reported only.",
+    "R22 Book admission (batch 16): net > 0 in development and validation; development floored t >= 1.0; daily mean without the five best days > 0 in both; no year above 40% of development or 60% of validation net; |EOM-1 proxy correlation| < 0.3 in development. STRIPNET-1 also needs recent net > 0 (batch 31). QEEDGE-1 and QEPOST-1 have no recent events of size and are judged on development and validation (batch 35): passing makes them only a conditional-sleeve candidate for an L1 study on Treasury buybacks."
+  ],
+  "rulings_b40": [
+    "B1 Scope (batch 40 pre-registration). Batch 35's rulings R1-R22 apply unchanged except as below. Sample presample = 2011-07-01..2017-12-29 (cashrv.windows). Decision variants: QEPOST-1R/H1/b40b (R10 with reverse = True) and STRIPNET-1/S1/b40b (R14 S1, unchanged). Reported beside, deciding nothing: QEPOST-1/H1orig/b40b (R10 as in batch 35), the R12 residual regression for both directions, the cumulative path d+1..d+20 of QEPOST-1R (exit d+20, as batch 35 drew its path from S2), and QEPOST-1R/TWIST/b40b (below).",
+    "B2 Reverse switch. reverse = True flips both legs of every QEPOST-1 pair: short the heavy CUSIP, long the zero-accepted CUSIP chosen by the unchanged R10 pairing; the SOMA fee (R17) is charged on the short leg, now the heavy (bought) CUSIP; costs (R18) are unchanged. Shown on the development window before any pre-sample return: reversed gross (GC, before fee and costs) = minus the original gross trade by trade.",
+    "B3 Pass rule (batch 40, one run, no retries), on the fee version at desk-v1: (1) net per event > 0; (2) floored daily t >= 2.0; (3) the daily series summed by calendar year (R21's convention) > 0 in >= 3 of 2011-2014 (QEPOST-1R) or >= 5 of 2011-2017 (STRIPNET-1 S1); (4) net per event > 0 at 2x cost and with the one-session delay (R20); (5) agreement in sign with screen A is judged by Claude after both screens. Event means by entry year are reported beside (3).",
+    "B4 Twist mirror. Outright Coupon Sale operations of >= USD 100 million dated 2011-09-01..2012-12-31, R10's H (sold share of outstanding in the top third and >= 0.5%) and Z (included, none sold), the same pairing, timing and costs, with the sign flipped relative to QEPOST-1R: long the heavily sold CUSIP, short the unsold one (the mirror of 'the Fed's trade moves the price during the operation and it is given back afterwards').",
+    "G1 CTDs (data gap: basis/v1 starts 2018-01). Front or next CTD on t is replaced by a proxy: for ZT, ZF, ZN, TN (contracts from 2016-03), ZB and UB and each of the two nearest quarterly delivery months starting after t, the CTD_PROXY_K deliverables (CME basket rules on original term and remaining maturity) with the lowest modified duration on t's eod marks (yields were far below the 6% notional coupon, so the lowest-duration deliverable is the textbook CTD); union over t and the four sessions before (R7). Z3N is not covered (basis/v1 lists it only from 2020; its 2011-2017 listing is unverified). CTD_PROXY_K is the smallest k whose same-day coverage of the basis/v1 front/next CTDs on development is >= 90% (no return involved; development_check): k = 1 covers 75.8%, k = 2 covers 92.3% (median set 19 CUSIPs with the lookback against 7 for basis/v1), so k = 2. Used only for exclusions; the proxy over-excludes rather than under-excludes.",
+    "G2 Early closes (data gap: windows.EARLY_CLOSES starts 2018). 2011-2017 use SIFMA's recurring 14:00 closes by rule (weekday before Good Friday, Friday before Memorial Day, weekday before the observed Independence Day, Christmas and New Year's Day, day after Thanksgiving; the rule reproduces the 2018-2024 list exactly), plus Good Friday when it is a FedInvest session (noon close on payroll Fridays) and 2012-10-29 (Hurricane Sandy, noon close). Not checked against SIFMA's archive.",
+    "G3 Financing. No SOFR before 2018-04-02: every night is financed at EFFR (the engine's rule, financing.read_rates); EFFR is present on every business day in the window and carried over weekends and holidays.",
+    "G4 Other inputs present for every pre-sample year, used unchanged: SOMA lending details (R17), MSPD table V by underlying CUSIP (R13; all 80 months 2011-05..2017-12), FedInvest (1,626 sessions, buy_px released by 13:00 on every row), the operation files (every coupon operation has CUSIP rows) and the auction file from 1979 (every included purchase CUSIP has an auction record, so outstanding is defined)."
+  ],
+  "development_check": {
+    "sample": "development",
+    "reproduces_b35b_qepost_h1": true,
+    "reproduction": {
+      "events": {
+        "b35b": 290,
+        "b40b_original": 290
+      },
+      "trades": {
+        "b35b": 2113,
+        "b40b_original": 2113
+      },
+      "dates": {
+        "b35b": 198,
+        "b40b_original": 198
+      },
+      "gross_bp_per_event": {
+        "b35b": -0.10468427178574236,
+        "b40b_original": -0.10468427178574236
+      },
+      "net_bp_per_event": {
+        "b35b": -0.1717493245968464,
+        "b40b_original": -0.1717493245968464
+      }
+    },
+    "negation_check": {
+      "aligned": true,
+      "trades": 2113,
+      "events": 290,
+      "same_legs_opposite_sign": true,
+      "max_abs_trade_gross_sum_bp": 0.0,
+      "event_gross_gc_reversed_bp": 0.10468202617225351,
+      "event_gross_gc_original_bp": -0.10468202617225351,
+      "event_fee_reversed_bp": 5.068297042834642e-05,
+      "event_fee_original_bp": 2.245613488856632e-06,
+      "max_abs_cost_gap_bp": 0.0,
+      "passed": true
+    },
+    "reversed_development_stats": {
+      "events": 290,
+      "gross_gc_bp_per_event": 0.10468202617225351,
+      "gross_bp_per_event": 0.10463134320182516,
+      "fee_bp_per_event": 5.068297042834642e-05,
+      "net_bp_per_event": 0.037566290390721103,
+      "floored_daily_t": 0.36265691162302177
+    },
+    "ctd_proxy_coverage": {
+      "roots": [
+        "ZT",
+        "ZF",
+        "ZN",
+        "TN",
+        "ZB",
+        "UB"
+      ],
+      "z3n_rows_ignored": 39,
+      "k1": {
+        "actual_ctd_rows": 4905,
+        "share_in_proxy_same_day": 0.7575942915392456,
+        "share_in_proxy_with_4_session_lookback": 0.7600407747196738,
+        "median_proxy_set_size_with_lookback": 11.0
+      },
+      "k2": {
+        "actual_ctd_rows": 4905,
+        "share_in_proxy_same_day": 0.9225280326197758,
+        "share_in_proxy_with_4_session_lookback": 0.9233435270132517,
+        "median_proxy_set_size_with_lookback": 19.0
+      },
+      "median_basis_set_size_with_lookback": 7.0
+    },
+    "dry_run_events": {
+      "QEPOST-1R/H1/b40b": 290,
+      "STRIPNET-1/S1/b40b": 58,
+      "QEPOST-1/H1orig/b40b": 290,
+      "QEPOST-1R/PATH/b40b": 280,
+      "QEPOST-1R/TWIST/b40b": 0
+    },
+    "dry_run_cres_pairs_reversed": {
+      "pairs": 1648,
+      "dates": 184,
+      "mean_spread_bp": -0.41447749649568516,
+      "intercept_bp": 0.17490098303220664,
+      "intercept_t": 2.887056371378993,
+      "slope_per_bp": 0.2754562399034077,
+      "slope_t": 4.370482081147523,
+      "net_bp_per_pair": 0.0607305703229273
+    },
+    "passed": true
+  },
+  "presample_gaps": {
+    "sessions": 1626,
+    "first_session": "2011-07-01",
+    "last_session": "2017-12-29",
+    "early_closes_held": [
+      "2011-07-01",
+      "2011-11-25",
+      "2011-12-23",
+      "2011-12-30",
+      "2012-04-05",
+      "2012-04-06",
+      "2012-05-25",
+      "2012-07-03",
+      "2012-10-29",
+      "2012-11-23",
+      "2012-12-24",
+      "2012-12-31",
+      "2013-03-28",
+      "2013-05-24",
+      "2013-07-03",
+      "2013-11-29",
+      "2013-12-24",
+      "2013-12-31",
+      "2014-04-17",
+      "2014-05-23",
+      "2014-07-03",
+      "2014-11-28",
+      "2014-12-24",
+      "2014-12-31",
+      "2015-04-02",
+      "2015-04-03",
+      "2015-05-22",
+      "2015-07-02",
+      "2015-11-27",
+      "2015-12-24",
+      "2015-12-31",
+      "2016-03-24",
+      "2016-05-27",
+      "2016-07-01",
+      "2016-11-25",
+      "2016-12-23",
+      "2016-12-30",
+      "2017-04-13",
+      "2017-05-26",
+      "2017-07-03",
+      "2017-11-24",
+      "2017-12-22",
+      "2017-12-29"
+    ],
+    "ctd_proxy_median_set_size": 18.0,
+    "ctd_proxy_k": 2,
+    "soma_fee_cusips": 688,
+    "last_prices_date": "2017-12-29",
+    "last_rates_date": "2017-12-28",
+    "last_lending_date": "2017-12-29",
+    "QEPOST-1R/H1/b40b": {
+      "intent_drops": {
+        "no_heavy_or_zero": 99
+      },
+      "entry_selection": {
+        "selected": 959,
+        "heavy_excluded": 206,
+        "no_zero_pair": 346,
+        "no_entry_mark": 4,
+        "early_close_entry": 8
+      },
+      "intents_by_year": {
+        "2011": 209,
+        "2012": 437,
+        "2013": 548,
+        "2014": 328,
+        "2016": 1
+      }
+    },
+    "STRIPNET-1/S1/b40b": {
+      "intent_drops": {
+        "edge": 1
+      },
+      "entry_selection": {
+        "no_twin": 5230,
+        "twin_gap": 619,
+        "selected": 134
+      },
+      "intents_by_year": {
+        "2011": 384,
+        "2012": 801,
+        "2013": 939,
+        "2014": 1004,
+        "2015": 1000,
+        "2016": 1002,
+        "2017": 853
+      }
+    },
+    "QEPOST-1/H1orig/b40b": {
+      "intent_drops": {
+        "no_heavy_or_zero": 99
+      },
+      "entry_selection": {
+        "selected": 959,
+        "heavy_excluded": 206,
+        "no_zero_pair": 346,
+        "no_entry_mark": 4,
+        "early_close_entry": 8
+      },
+      "intents_by_year": {
+        "2011": 209,
+        "2012": 437,
+        "2013": 548,
+        "2014": 328,
+        "2016": 1
+      }
+    },
+    "QEPOST-1R/TWIST/b40b": {
+      "intent_drops": {
+        "no_heavy_or_zero": 57
+      },
+      "entry_selection": {
+        "selected": 83,
+        "no_entry_mark": 13,
+        "heavy_excluded": 6
+      },
+      "intents_by_year": {
+        "2011": 54,
+        "2012": 48
+      }
+    }
+  },
+  "cost_id": "desk-v1",
+  "cards": [
+    "QEPOST-1",
+    "STRIPNET-1"
+  ],
+  "code_sha256": "c91815a5b2a1a5cd75b3fd90a28dea97294a4735b577b5b50457a6f3268327d9",
+  "decision_variants": [
+    "QEPOST-1R/H1/b40b",
+    "STRIPNET-1/S1/b40b"
+  ],
+  "provenance": {
+    "presample": {
+      "sessions": 1626,
+      "first_session": "2011-07-01",
+      "last_session": "2017-12-29",
+      "last_prices_date": "2017-12-29",
+      "last_rates_date": "2017-12-28",
+      "last_lending_date": "2017-12-29"
+    }
+  },
+  "eom_proxy": "ok",
+  "strip_flow_diagnostics": {
+    "presample": {
+      "months": 78,
+      "mean_xs_corr_ns_m_vs_m1": 0.1690619408844428,
+      "share_signal_repeats_same_sign": 0.2993819649498882
+    }
+  },
+  "diagnostics": {
+    "presample": {
+      "QEPOST-1R": {
+        "negation_check": {
+          "aligned": true,
+          "trades": 959,
+          "events": 379,
+          "same_legs_opposite_sign": true,
+          "max_abs_trade_gross_sum_bp": 0.0,
+          "event_gross_gc_reversed_bp": -0.08209349838015655,
+          "event_gross_gc_original_bp": 0.08209349838015655,
+          "event_fee_reversed_bp": 3.527138638212405e-05,
+          "event_fee_original_bp": 9.08151785379349e-05,
+          "max_abs_cost_gap_bp": 0.0,
+          "passed": true
+        },
+        "cres_control_reversed": {
+          "pairs": 959,
+          "dates": 373,
+          "mean_spread_bp": -0.9964934258959457,
+          "intercept_bp": -0.12565422548467586,
+          "intercept_t": -3.167972596012514,
+          "slope_per_bp": 0.0009588572663723075,
+          "slope_t": 0.02945245884047436,
+          "net_bp_per_pair": -0.12660972044698846
+        },
+        "cres_control_original": {
+          "pairs": 959,
+          "dates": 373,
+          "mean_spread_bp": 0.9964934258959457,
+          "intercept_bp": -0.0018440490782636464,
+          "intercept_t": -0.04649159000463396,
+          "slope_per_bp": 0.005561062765159186,
+          "slope_t": 0.17063716524008232,
+          "net_bp_per_pair": 0.003697513408212207
+        },
+        "path_reversed": {
+          "d+1": {
+            "events": 379,
+            "gross_bp": -0.01666678880085496,
+            "t": -1.3215979569212608
+          },
+          "d+2": {
+            "events": 379,
+            "gross_bp": -0.04099548879777153,
+            "t": -2.7285609750776376
+          },
+          "d+3": {
+            "events": 379,
+            "gross_bp": -0.04430475572302805,
+            "t": -2.71317682835631
+          },
+          "d+4": {
+            "events": 379,
+            "gross_bp": -0.07869758062786161,
+            "t": -3.810514803430727
+          },
+          "d+5": {
+            "events": 379,
+            "gross_bp": -0.08146441563848508,
+            "t": -3.7979531871439813
+          },
+          "d+6": {
+            "events": 379,
+            "gross_bp": -0.10486882547127707,
+            "t": -4.0459720355374715
+          },
+          "d+7": {
+            "events": 379,
+            "gross_bp": -0.12242767848992513,
+            "t": -4.703619307399092
+          },
+          "d+8": {
+            "events": 379,
+            "gross_bp": -0.1453758284646865,
+            "t": -5.167789238869578
+          },
+          "d+9": {
+            "events": 379,
+            "gross_bp": -0.1604056354030821,
+            "t": -5.34403067428353
+          },
+          "d+10": {
+            "events": 379,
+            "gross_bp": -0.15159272560726864,
+            "t": -4.85164486271671
+          },
+          "d+11": {
+            "events": 379,
+            "gross_bp": -0.16156622052060832,
+            "t": -5.024387249133706
+          },
+          "d+12": {
+            "events": 379,
+            "gross_bp": -0.16463947109266827,
+            "t": -4.867261643258414
+          },
+          "d+13": {
+            "events": 379,
+            "gross_bp": -0.17950951303187412,
+            "t": -5.350475171049001
+          },
+          "d+14": {
+            "events": 379,
+            "gross_bp": -0.18854567285824228,
+            "t": -5.516314347228529
+          },
+          "d+15": {
+            "events": 379,
+            "gross_bp": -0.20455997904297638,
+            "t": -5.957546092048317
+          },
+          "d+16": {
+            "events": 379,
+            "gross_bp": -0.23667120516859108,
+            "t": -5.929769553855748
+          },
+          "d+17": {
+            "events": 379,
+            "gross_bp": -0.2617861648925311,
+            "t": -6.525785866944119
+          },
+          "d+18": {
+            "events": 379,
+            "gross_bp": -0.2873138665797597,
+            "t": -6.93343568821072
+          },
+          "d+19": {
+            "events": 379,
+            "gross_bp": -0.290576078999157,
+            "t": -6.7857407784997035
+          },
+          "d+20": {
+            "events": 379,
+            "gross_bp": -0.31385378837282774,
+            "t": -7.221364586264447
+          }
+        }
+      }
+    }
+  },
+  "decision_daily_correlation": -0.00012857322792213312,
+  "results": {
+    "QEPOST-1R/H1/b40b": {
+      "presample": {
+        "events": 379,
+        "trades": 959,
+        "dates": 373,
+        "first_entry": "2011-07-06",
+        "last_entry": "2014-10-23",
+        "drops": {
+          "no_heavy_or_zero": 99,
+          "heavy_excluded": 206,
+          "no_zero_pair": 346,
+          "no_entry_mark": 4,
+          "early_close_entry": 8
+        },
+        "forced_exits": 0,
+        "gross_gc_bp_per_event": -0.08209349838015655,
+        "gross_bp_per_event": -0.08212876976653866,
+        "gross_t_date_cr1": -3.791911582939745,
+        "fee_bp_per_event": 3.527138638212405e-05,
+        "short_listed_share": 0.6715328467153284,
+        "net_bp_per_event": -0.14549331908177926,
+        "net_sd_bp": 0.42012785988037205,
+        "net_t_date_cr1": -6.719189678520612,
+        "net_t_cluster_means": -6.831788856287199,
+        "net_gc_bp_per_event": -0.14545804769539714,
+        "net_gc_t_date_cr1": -6.718389505711318,
+        "gross_over_round_trip": -1.2961312067090616,
+        "net_2x_cost_bp_per_event": -0.20885786839701986,
+        "net_2x_cost_t_date_cr1": -9.644053434503368,
+        "net_2x_cost_floored_daily_t": -5.952977312737904,
+        "top5_share": null,
+        "net_ex_best5_events_bp": -0.16154626394344698,
+        "positive_event_share": 0.2928759894459103,
+        "daily_net_mean_bp": -0.03391264940467057,
+        "floored_daily_t": -4.65948839905143,
+        "daily_mean_ex_best5_days_bp": -0.03834551034095202,
+        "max_year_share": null,
+        "by_year": {
+          "2011": {
+            "events": 41,
+            "net_bp_per_event": -0.1500949126745098,
+            "gross_bp_per_event": -0.08892418096719275,
+            "daily_share_of_net": null,
+            "daily_net_sum_bp": -5.941738455293233
+          },
+          "2012": {
+            "events": 91,
+            "net_bp_per_event": -0.19299197012938435,
+            "gross_bp_per_event": -0.1275312741586884,
+            "daily_share_of_net": null,
+            "daily_net_sum_bp": -17.774422246135646
+          },
+          "2013": {
+            "events": 122,
+            "net_bp_per_event": -0.11865627906376795,
+            "gross_bp_per_event": -0.05607385400521993,
+            "daily_share_of_net": null,
+            "daily_net_sum_bp": -14.595993677236327
+          },
+          "2014": {
+            "events": 125,
+            "net_bp_per_event": -0.13559792947828617,
+            "gross_bp_per_event": -0.07227644947828615,
+            "daily_share_of_net": null,
+            "daily_net_sum_bp": -16.82981355332913
+          },
+          "2015": {
+            "events": 0,
+            "daily_share_of_net": null,
+            "daily_net_sum_bp": 0.0
+          },
+          "2016": {
+            "events": 0,
+            "daily_share_of_net": null,
+            "daily_net_sum_bp": 0.0
+          },
+          "2017": {
+            "events": 0,
+            "daily_share_of_net": null,
+            "daily_net_sum_bp": 0.0
+          }
+        },
+        "delay_events": 367,
+        "delay_net_bp_per_event": -0.1622091751682676,
+        "delay_net_t_date_cr1": -6.830150550043908,
+        "eom_corr_all_days": -0.05413552584321142,
+        "eom_corr_joint_days": -0.2201748671190079,
+        "eom_joint_days": 116
+      },
+      "role": "registered",
+      "pass_rule": {
+        "1_net_per_event_gt_0": false,
+        "2_floored_daily_t_ge_2": false,
+        "3_years_positive_ge_3_of_4": false,
+        "4a_net_2x_cost_gt_0": false,
+        "4b_delay_net_gt_0": false,
+        "years_positive": 0,
+        "years_counted": [
+          "2011",
+          "2012",
+          "2013",
+          "2014"
+        ],
+        "daily_net_sum_bp_by_year": {
+          "2011": -5.941738455293233,
+          "2012": -17.774422246135646,
+          "2013": -14.595993677236327,
+          "2014": -16.82981355332913
+        },
+        "screen_pass": false,
+        "5_screens_agree_in_sign": "needs screen A (claude/b40a)"
+      }
+    },
+    "STRIPNET-1/S1/b40b": {
+      "presample": {
+        "events": 134,
+        "trades": 134,
+        "dates": 64,
+        "first_entry": "2011-07-11",
+        "last_entry": "2017-11-08",
+        "drops": {
+          "edge": 1,
+          "no_twin": 5230,
+          "twin_gap": 619
+        },
+        "forced_exits": 0,
+        "gross_gc_bp_per_event": 0.09553094762877526,
+        "gross_bp_per_event": 0.09552269965730516,
+        "gross_t_date_cr1": 0.6814851351640517,
+        "fee_bp_per_event": 8.247971470099081e-06,
+        "short_listed_share": 0.9477611940298507,
+        "net_bp_per_event": 0.038111356373723086,
+        "net_sd_bp": 1.648633265442859,
+        "net_t_date_cr1": 0.2719451744912396,
+        "net_t_cluster_means": -0.28399219795278563,
+        "net_gc_bp_per_event": 0.03811960434519318,
+        "net_gc_t_date_cr1": 0.27200456123132266,
+        "gross_over_round_trip": 1.6638297276110203,
+        "net_2x_cost_bp_per_event": -0.019299986909858995,
+        "net_2x_cost_t_date_cr1": -0.1377400576794436,
+        "net_2x_cost_floored_daily_t": -0.520360508436422,
+        "top5_share": 5.209109942387902,
+        "net_ex_best5_events_bp": -0.16663252038829873,
+        "positive_event_share": 0.4626865671641791,
+        "daily_net_mean_bp": -0.0016373737078835854,
+        "floored_daily_t": -0.21897831858030223,
+        "daily_mean_ex_best5_days_bp": -0.005495173604042981,
+        "max_year_share": null,
+        "by_year": {
+          "2011": {
+            "events": 13,
+            "net_bp_per_event": -1.0306223969710862,
+            "gross_bp_per_event": -0.9742408585095478,
+            "daily_share_of_net": null,
+            "daily_net_sum_bp": -7.918443383007584
+          },
+          "2012": {
+            "events": 35,
+            "net_bp_per_event": 0.618097899296438,
+            "gross_bp_per_event": 0.6755276135821521,
+            "daily_share_of_net": null,
+            "daily_net_sum_bp": 8.412334573319534
+          },
+          "2013": {
+            "events": 20,
+            "net_bp_per_event": 0.2207037124624959,
+            "gross_bp_per_event": 0.27876771246249593,
+            "daily_share_of_net": null,
+            "daily_net_sum_bp": 1.7574693835641244
+          },
+          "2014": {
+            "events": 24,
+            "net_bp_per_event": -0.1772663903683259,
+            "gross_bp_per_event": -0.11932805703499257,
+            "daily_share_of_net": null,
+            "daily_net_sum_bp": -2.5376546700783966
+          },
+          "2015": {
+            "events": 16,
+            "net_bp_per_event": -0.4842948469434222,
+            "gross_bp_per_event": -0.42790484694342223,
+            "daily_share_of_net": null,
+            "daily_net_sum_bp": -3.0998063983825306
+          },
+          "2016": {
+            "events": 13,
+            "net_bp_per_event": 0.3429669653695102,
+            "gross_bp_per_event": 0.40110850383104873,
+            "daily_share_of_net": null,
+            "daily_net_sum_bp": 0.7259679434703179
+          },
+          "2017": {
+            "events": 13,
+            "net_bp_per_event": 0.00015788924682420718,
+            "gross_bp_per_event": 0.05709942770836267,
+            "daily_share_of_net": null,
+            "daily_net_sum_bp": -0.0022370979041747008
+          }
+        },
+        "delay_events": 133,
+        "delay_net_bp_per_event": 0.07159525821259739,
+        "delay_net_t_date_cr1": 0.48865025986091126,
+        "eom_corr_all_days": -0.017856536887991412,
+        "eom_corr_joint_days": -0.04532005964770036,
+        "eom_joint_days": 191
+      },
+      "role": "registered",
+      "pass_rule": {
+        "1_net_per_event_gt_0": true,
+        "2_floored_daily_t_ge_2": false,
+        "3_years_positive_ge_5_of_7": false,
+        "4a_net_2x_cost_gt_0": false,
+        "4b_delay_net_gt_0": true,
+        "years_positive": 3,
+        "years_counted": [
+          "2011",
+          "2012",
+          "2013",
+          "2014",
+          "2015",
+          "2016",
+          "2017"
+        ],
+        "daily_net_sum_bp_by_year": {
+          "2011": -7.918443383007584,
+          "2012": 8.412334573319534,
+          "2013": 1.7574693835641244,
+          "2014": -2.5376546700783966,
+          "2015": -3.0998063983825306,
+          "2016": 0.7259679434703179,
+          "2017": -0.0022370979041747008
+        },
+        "screen_pass": false,
+        "5_screens_agree_in_sign": "needs screen A (claude/b40a)"
+      }
+    },
+    "QEPOST-1/H1orig/b40b": {
+      "presample": {
+        "events": 379,
+        "trades": 959,
+        "dates": 373,
+        "first_entry": "2011-07-06",
+        "last_entry": "2014-10-23",
+        "drops": {
+          "no_heavy_or_zero": 99,
+          "heavy_excluded": 206,
+          "no_zero_pair": 346,
+          "no_entry_mark": 4,
+          "early_close_entry": 8
+        },
+        "forced_exits": 0,
+        "gross_gc_bp_per_event": 0.08209349838015655,
+        "gross_bp_per_event": 0.0820026832016186,
+        "gross_t_date_cr1": 3.7862356425206114,
+        "fee_bp_per_event": 9.08151785379349e-05,
+        "short_listed_share": 0.7424400417101147,
+        "net_bp_per_event": 0.018638133886377986,
+        "net_sd_bp": 0.4204846293283779,
+        "net_t_date_cr1": 0.8599919481459615,
+        "net_t_cluster_means": 0.9759935335988666,
+        "net_gc_bp_per_event": 0.01872894906491593,
+        "net_gc_t_date_cr1": 0.8642595310265153,
+        "gross_over_round_trip": 1.2941413469801968,
+        "net_2x_cost_bp_per_event": -0.044726415428862604,
+        "net_2x_cost_t_date_cr1": -2.0615474717259867,
+        "net_2x_cost_floored_daily_t": -1.4394191378351342,
+        "top5_share": 1.1708847232511843,
+        "net_ex_best5_events_bp": -0.0032275521953581466,
+        "positive_event_share": 0.48812664907651715,
+        "daily_net_mean_bp": 0.004344312880035213,
+        "floored_daily_t": 0.6026477832362052,
+        "daily_mean_ex_best5_days_bp": -0.0005531269666829519,
+        "max_year_share": 0.8186495553423758,
+        "by_year": {
+          "2011": {
+            "events": 41,
+            "net_bp_per_event": 0.027600636312375082,
+            "gross_bp_per_event": 0.08877136801969215,
+            "daily_share_of_net": 0.13781050651417245,
+            "daily_net_sum_bp": 0.9734731244457098
+          },
+          "2012": {
+            "events": 91,
+            "net_bp_per_event": 0.06180952684228501,
+            "gross_bp_per_event": 0.12727022281298098,
+            "daily_share_of_net": 0.8186495553423758,
+            "daily_net_sum_bp": 5.782819907009605
+          },
+          "2013": {
+            "events": 122,
+            "net_bp_per_event": -0.0065746917485383725,
+            "gross_bp_per_event": 0.05600773331000963,
+            "daily_share_of_net": -0.08628503226860881,
+            "daily_net_sum_bp": -0.6095047618650424
+          },
+          "2014": {
+            "events": 125,
+            "net_bp_per_event": 0.008877376838428997,
+            "gross_bp_per_event": 0.072198856838429,
+            "daily_share_of_net": 0.12982497041206098,
+            "daily_net_sum_bp": 0.917064473346985
+          },
+          "2015": {
+            "events": 0,
+            "daily_share_of_net": 0.0,
+            "daily_net_sum_bp": 0.0
+          },
+          "2016": {
+            "events": 0,
+            "daily_share_of_net": 0.0,
+            "daily_net_sum_bp": 0.0
+          },
+          "2017": {
+            "events": 0,
+            "daily_share_of_net": 0.0,
+            "daily_net_sum_bp": 0.0
+          }
+        },
+        "delay_events": 367,
+        "delay_net_bp_per_event": 0.03546855088294724,
+        "delay_net_t_date_cr1": 1.4912634092178843,
+        "eom_corr_all_days": 0.05177273438242442,
+        "eom_corr_joint_days": 0.21232109458567314,
+        "eom_joint_days": 116
+      },
+      "role": "check"
+    },
+    "QEPOST-1R/TWIST/b40b": {
+      "presample": {
+        "events": 18,
+        "trades": 83,
+        "dates": 18,
+        "first_entry": "2011-10-06",
+        "last_entry": "2012-07-20",
+        "drops": {
+          "no_heavy_or_zero": 57,
+          "no_entry_mark": 13,
+          "heavy_excluded": 6
+        },
+        "forced_exits": 0,
+        "gross_gc_bp_per_event": -0.5713939814829522,
+        "gross_bp_per_event": -0.5713939814829522,
+        "gross_t_date_cr1": -0.9106308475639101,
+        "fee_bp_per_event": 0.0,
+        "short_listed_share": 0.8072289156626506,
+        "net_bp_per_event": -0.6387264259273966,
+        "net_sd_bp": 2.6623167401674306,
+        "net_t_date_cr1": -1.0178678899068307,
+        "net_t_cluster_means": -1.0178678899068307,
+        "net_gc_bp_per_event": -0.6387264259273966,
+        "net_gc_t_date_cr1": -1.0178678899068307,
+        "gross_over_round_trip": -8.486161258476299,
+        "net_2x_cost_bp_per_event": -0.7060588703718408,
+        "net_2x_cost_t_date_cr1": -1.1250896255801717,
+        "net_2x_cost_floored_daily_t": -0.6726854682183605,
+        "top5_share": null,
+        "net_ex_best5_events_bp": -1.7351894353287858,
+        "positive_event_share": 0.4444444444444444,
+        "daily_net_mean_bp": -0.007070772242738708,
+        "floored_daily_t": -0.6084982750569417,
+        "daily_mean_ex_best5_days_bp": -0.020613487048218186,
+        "max_year_share": null,
+        "by_year": {
+          "2011": {
+            "events": 9,
+            "net_bp_per_event": -0.3355850954440707,
+            "gross_bp_per_event": -0.26834509544407065,
+            "daily_share_of_net": null,
+            "daily_net_sum_bp": -3.5440652489704463
+          },
+          "2012": {
+            "events": 9,
+            "net_bp_per_event": -0.9418677564107223,
+            "gross_bp_per_event": -0.8744428675218336,
+            "daily_share_of_net": null,
+            "daily_net_sum_bp": -7.953010417722692
+          },
+          "2013": {
+            "events": 0,
+            "daily_share_of_net": null,
+            "daily_net_sum_bp": 0.0
+          },
+          "2014": {
+            "events": 0,
+            "daily_share_of_net": null,
+            "daily_net_sum_bp": 0.0
+          },
+          "2015": {
+            "events": 0,
+            "daily_share_of_net": null,
+            "daily_net_sum_bp": 0.0
+          },
+          "2016": {
+            "events": 0,
+            "daily_share_of_net": null,
+            "daily_net_sum_bp": 0.0
+          },
+          "2017": {
+            "events": 0,
+            "daily_share_of_net": null,
+            "daily_net_sum_bp": 0.0
+          }
+        },
+        "delay_events": 18,
+        "delay_net_bp_per_event": 0.08978298930192169,
+        "delay_net_t_date_cr1": 0.20834098379730576,
+        "eom_corr_all_days": 0.013012676569266768,
+        "eom_corr_joint_days": 0.1257728801438579,
+        "eom_joint_days": 12
+      },
+      "role": "mirror"
+    }
+  }
+}

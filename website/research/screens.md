@@ -163,6 +163,22 @@ from 2025. The structural stops that practitioner rules use pay the spread and s
 trades. Of the three ideas that needed new free data, the tax-deposit file and the SEC filing index were
 downloaded and tested (above); CFTC bank positions before 2025 are no longer on the CFTC site.
 
+## Fed purchases and STRIPS on the 2011-2017 cash history (9 December 2026)
+
+The owner's cash prices for 2011-2017 cover Operation Twist and QE3: 660 Fed bond purchase
+operations with the amount bought of each bond. Two cash rules were read once on these years by two
+independent builds (`research/signals/L0/batch_2026-12-09_b40_presample.md`).
+
+| rule | 2011-2017 | verdict |
+|---|---|---|
+| after each Fed purchase, short the bonds it bought most and buy those it bought none of, for five days (the direction 2018-2022 suggested) | -0.15 bp an operation, t -4.4 to -4.7, negative in every year 2011-2014 | rejected |
+| bonds being stripped into STRIPS against their same-maturity twin, monthly | about zero (-0.08 and +0.04 bp, t -0.2) | rejected |
+
+During QE3 the bonds the Fed bought kept getting richer for weeks after each operation (about
++0.3 bp by day 20): the Fed held them, so their float shrank for good. In 2018-2022 the same bonds
+cheapened after the operation instead. The sign depends on the policy regime, so neither direction
+is a trading rule.
+
 ## What the screens say
 
 Bars alone carry no tradable information for Treasury futures at 5 to 60 minutes. That agrees with
