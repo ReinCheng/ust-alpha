@@ -77,4 +77,36 @@ Pairs never read each other's folders. Run ids: `claude-r0-20261208` (a, c, e) a
 
 ## Results
 
-(to be filled after the screens)
+Six independent Claude screens, all complete (`claude_a` to `claude_f`). Every screen wrote its
+rulings and its pattern counts before computing any return; 2019-2024 was read once, only for each
+screen's frozen stage-2 list.
+
+**Count agreement (integrity check).** ZN confirmed patterns in development: intraday screens A
+and B agree within 25% in 71 of 96 pattern-bar cells (18 identical); multi-day screens C and D in
+38 of 72 cells. The disagreements are mostly low-count cells and three definitional families
+(rectangles CP10, channels CP19, failed breakouts CP22 on 30 minutes); under the rule those settings
+are ill-defined and could not pass. The earlier scan's up-to-16x disagreement is gone.
+
+**Verdict (Claude, 2026-12-08): PAT-2 rejected. No pattern, level or setting passes.**
+
+| part | screens | stage 1 (development 2010-2018) | stage 2 (2019-2024, five settings each) |
+|---|---|---|---|
+| intraday patterns, 5-60 minutes | A, B | Romano-Wolf rejects 0 of 192 ZN settings in both; SPA p 0.57-0.63; ZT, ZF, ZB, UB also none | all fail (A: no setting positive in 2019-2022, best pooled floored t 0.57; B: 1-10 trades each, t -0.54 to 1.01) |
+| multi-day patterns, 2h, 4h, daily | C, D | 0 of 144 in both; SPA p 0.94; best ZN t 1.51 | all fail (0-4 trades each; best floored t 0.76 and 1.41) |
+| price levels (Osler L1, L2) and level rules CP21, CP22 | E, F | no bounce effect at round numbers or prior highs and lows (ZN within about +/-1 pp of random levels; Osler's FX effect was +4 to +6 pp); after crossing a round number the next 15 minutes are more volatile but not directional; L3: 0 of 28-32 settings, all lose at desk-v1 | all five fail in both screens |
+
+- Classic shapes are rare once confirmation is required (for example 16 head-and-shoulders and 65
+  double tops on ZN 15-minute bars in nine years), so most shapes cannot be tested with power on one
+  contract. Double and triple tops and bottoms and broadening formations never trade at the
+  catalogue defaults: the minimum depth (3 ATR) and the risk cap (3 ATR) contradict each other. With
+  the cap removed (sensitivity only) the best t is 1.67-1.77.
+- The level rules, the only settings with thousands of trades, lose before costs in both directions:
+  price does not move after a confirmation, and the stop fill costs about a tick.
+- Diagnostics: after confirmations volume is higher (median 1.16x the same time of day) and the
+  next hour is a little more volatile (1.04x; KS tests reject on spread, not on direction). Patterns
+  mark busier moments, not predictable direction.
+- desk-v2 (the owner's lower cost tier, reported only) changes no verdict.
+- One descriptive lead (screen E, not registered): with release minutes included, breaks of ZN's
+  prior-session lows continue slightly more than breaks of random prices in all three windows,
+  consistent with stop-loss clustering below prior lows. It was picked after the fact from 324 cells
+  without latency or cost; it can only be a new pre-registration.

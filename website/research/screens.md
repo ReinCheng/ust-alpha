@@ -104,6 +104,33 @@ Batch files: `research/signals/L0/batch_2026-12-07_b15_slow.md`, `..._b16_sleeve
 `..._b17_sleeves.md`. With batches 13-14 this closed the futures-only, public-information route and
 moved the work to cash Treasuries: see [Cash Treasuries and the basis](cash.md).
 
+## PAT-2: chart patterns traded as practitioners trade them (8 December 2026)
+
+The owner's view was that patterns many traders use should create their own flows. An audit found
+the earlier pattern tests unfair to practice: no confirmation of the neckline or boundary break,
+tolerances that never bound on minute bars, no volume, no pattern stops or targets, many patterns
+missing, and two builds that disagreed on trade counts by up to 16x. PAT-2 fixed that: 24 patterns
+as written in practitioner sources (head-and-shoulders, double and triple tops, triangles,
+rectangles, flags, pennants, wedges, broadening formations, cup-and-handle, saucers, channels, gaps,
+islands, key-level breakouts, failed breakouts, swing-structure breaks), each traded both with and
+against the breakout, on 5-minute to daily bars, plus Osler-style tests of round numbers and prior
+highs and lows. Six independent builds; 2010-2018 to screen, 2019-2024 (never read by any pattern
+rule) to decide.
+
+| part | 2010-2018 | 2019-2024 |
+|---|---|---|
+| intraday patterns, 5-60 minutes (two builds) | no setting survives the family correction (0 of 192 on the 10-year) | the five best fail in both builds |
+| multi-day patterns, 2 hours to daily (two builds) | 0 of 144 | the five best fail |
+| round numbers and prior highs and lows (two builds) | price does not stop at them more often than at random prices; crossings bring more short-term volatility but no direction; breakout and failed-breakout rules lose before costs | fail |
+
+Classic shapes are rare once a confirmed break is required (about 16 head-and-shoulders on 10-year
+15-minute bars in nine years), and the level rules, which trade thousands of times, lose in both
+directions. What patterns do mark is activity: volume after a confirmation is about 16% above
+normal for the time of day and volatility a little higher, but the direction does not pay. The
+owner's lower cost tier changes no verdict. One lead, found after the fact and not yet tested: when
+a release breaks the prior session's low, the drop continues slightly more than after crossing a
+random price, which fits stop-loss orders clustered under prior lows.
+
 ## What the screens say
 
 Bars alone carry no tradable information for Treasury futures at 5 to 60 minutes. That agrees with
