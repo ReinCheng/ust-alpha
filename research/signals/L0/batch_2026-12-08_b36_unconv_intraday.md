@@ -1,6 +1,6 @@
 # L0 batch 36: intraday methods from public practitioner sources (pre-registration)
 
-Written 2026-12-08 at about 23:20 New York by Claude, before any return of these rules was computed.
+Written 2026-12-08 (pushed 23:17 New York, be2e02a) by Claude, before any return of these rules was computed.
 The push time is in git. Why this batch: four scouts searched public, no-account practitioner channels
 (video and podcast pages, open TradingView scripts, forums and newsletters, Chinese broker research);
 see `research/ideas/unconventional_2026-12-08/` and its `SUMMARY.md`. The scouts computed no returns.
@@ -153,4 +153,52 @@ Neither may read the other's folder.
 
 ## Results
 
-(to be filled at intake)
+Two independent Claude screens: A in `claude/b36a`, B in `claude/b36b`. Each cell gives events,
+net bp per event at desk-v1, and floored daily t.
+
+| card (H1) | screen | development | validation | recent |
+|---|---|---|---|---|
+| TAILREV-1 | A | 135, -0.31 (-0.99) | 87, -0.21 (-0.41) | 27, -1.99 (-1.74) |
+| TAILREV-1 | B | 127, -0.38 (-1.22) | 81, -0.09 (-0.18) | 25, -1.98 (-1.61) |
+| SMT-1 | A | 438, -0.30 (-7.37) | 171, -0.16 (-1.89) | 78, -0.33 (-3.19) |
+| SMT-1 | B | 338, -0.34 (-7.84) | 139, -0.32 (-4.74) | 77, -0.33 (-3.45) |
+| ONINV-1 | A | 1,069, -0.19 (-2.71) | 500, -0.35 (-2.41) | 273, -0.32 (-1.45) |
+| ONINV-1 | B | 1,046, -0.19 (-2.71) | 491, -0.35 (-2.36) | 267, -0.35 (-1.53) |
+| SETLVL-1 | A | 1,333, -0.05 (-3.81) | 631, -0.09 (-3.83) | 274, -0.09 (-2.42) |
+| SETLVL-1 | B | 1,015, -0.05 (-3.07) | 475, -0.08 (-3.03) | 200, -0.09 (-1.76) |
+| OPENVOL-1 | A | 829, -0.10 (-2.44) | 421, -0.17 (-2.82) | 204, -0.16 (-1.53) |
+| OPENVOL-1 | B | 814, -0.09 (-2.02) | 430, -0.14 (-2.15) | 213, -0.07 (-0.57) |
+| FVG-1 | A | 460, -0.38 (-7.56) | 217, -0.38 (-4.66) | 113, -0.57 (-6.25) |
+| FVG-1 | B | 430, -0.40 (-8.34) | 205, -0.32 (-3.54) | 108, -0.65 (-7.95) |
+| RELBRK-1 | A | 53, -0.55 (-1.68) | 31, +0.39 (0.74) | 28, +0.66 (1.02) |
+| RELBRK-1 | B | 42, -0.47 (-1.29) | 28, +0.38 (0.65) | 19, +0.86 (0.97) |
+
+**Decision (Claude, 2026-12-08): all seven cards are rejected, and none is a book candidate.**
+
+- Every arm in both screens has a negative development net. Development gross is at or below one
+  round trip everywhere.
+  - Holm finds nothing on the winning side.
+  - The one-tick stress loses everywhere.
+  - Correlation with the EOM-1 proxy is |r| <= 0.09.
+- SMT-1 and FVG-1 lose through their stops: over 80% of exits are stops. The practitioner
+  framing, a tight structural stop with a distant target, pays the spread and slippage on most
+  trades.
+- **RELBRK-1** fails its own rule.
+  - Validation and recent net are positive in both screens, but the validation floored t is
+    0.65-0.74 against the required 2.0, at about 8 events a year.
+  - The ZB arm (S3) is the best: validation +0.55 (t 1.42), recent +0.85 (t 1.27).
+  - The PAT-2 lead does not survive latency and cost at a tradable size.
+- **SETLVL-1 diagnostic** (both screens): the prior settlement does stop overnight price more
+  often than random levels.
+  - The excess first-touch hold rate on ZB is about +5 points in development and validation
+    (t 3-5), and smaller in recent.
+  - The fade's gross is still about -0.02 bp a trade. The level is real but too small to trade.
+- **Pre-registration error.** The batch file reversed the Tokyo clock: 09:00 Tokyo is 19:00 New
+  York on standard time and 20:00 on daylight time. Both screens followed the text as written and
+  also reported the correct clock, which is no better (B: development -0.12 bp, t -2.94).
+- **FVG-1 edge wording.** Both screens read "the 11:00 close beyond the box's far edge" as beyond
+  the whole box, as in the source. The literal text would contradict the limit order at the near
+  edge.
+- **Calendars.** "08:30 release day" is the BLS calendar, plus all Thursdays in screen A. The repo
+  has no Census or BEA 08:30 calendar.
+- desk-v2 was not computed.

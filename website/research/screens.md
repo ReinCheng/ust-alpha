@@ -131,6 +131,35 @@ owner's lower cost tier changes no verdict. One lead, found after the fact and n
 a release breaks the prior session's low, the drop continues slightly more than after crossing a
 random price, which fits stop-loss orders clustered under prior lows.
 
+## Methods from practitioner channels (8 December 2026)
+
+The owner asked for methods that traders share outside papers and books. Four scouts read public
+pages without an account: video and podcast pages, open TradingView scripts, forums and newsletters,
+and Chinese broker and futures-house research. They computed no returns. The 13 methods new to
+this project were written as exact rules, registered before any test, and screened by two
+independent builds (`research/signals/L0/batch_2026-12-08_b36_unconv_intraday.md`,
+`..._b37_unconv_daily.md`; sources in `research/ideas/unconventional_2026-12-08/`).
+
+| method (source) | 2010-2018 | 2019-2024 | verdict |
+|---|---|---|---|
+| tail-reversal shape two days in three, hold the next day (CICC) | -0.3 bp a trade | negative | rejected |
+| the 10-year's swing break not confirmed by the 30-year bond future, fade it (TradingView "SMT") | -0.3 bp, t -7 | negative | rejected: over 80% of trades end at the stop |
+| whole overnight session on one side of the settlement, fade back to it (TradingView) | -0.19 bp, t -2.7 | negative | rejected |
+| prior settlement as an overnight level (Topstep video) | price does stop there about 5 points more often than at random prices (t 3-5) | same | rejected: the effect is too small to pay for a trade |
+| volume burst at a regional session open, follow it for an hour (Crabel podcast) | -0.1 bp | negative | rejected |
+| fair value gap retest, "ICT silver bullet" (TradingView) | -0.4 bp, t -8 | negative | rejected: over 80% of trades end at the stop |
+| a release breaks the prior session's low, follow it (the PAT-2 lead) | -0.5 bp | +0.4 to +0.9 bp, t below 1 | rejected: about 8 trades a year, far short of the bar |
+| net basis turning, used to time the outright future (Chinese futures houses) | +0.9 bp, t 1.9-2.0 | negative | rejected; part of the early edge was a 15:00 vs 15:30 clock gap |
+| non-news opening volume shock held for days (Chinese brokers) | 1 event | 1 event | untestable: US volume shocks are almost all news days |
+| price and open interest accelerating together; roll-spread pressure (Chinese brokers) | 22-40 events | sign flips | rejected, too few events |
+| eight-day run then the first close back through the 5-day average (TradingView) | +0.9 bp, t 0.8 | one year carries it | rejected |
+| trading days 10-12 of each month (newsletter seasonal) | +1.0 bp, t 1.2 | loses 2022-2024 | rejected |
+
+Most traders in these channels read the order book by eye, which needs depth data we hold only
+from 2025. The structural stops that practitioner rules use pay the spread and slippage on most
+trades. Three ideas need free public data we do not yet hold (Treasury withheld-tax deposits before
+2023, the SEC filing index for corporate bond supply, CFTC bank positions) and wait for the owner.
+
 ## What the screens say
 
 Bars alone carry no tradable information for Treasury futures at 5 to 60 minutes. That agrees with

@@ -447,6 +447,10 @@ development = ["2010-06-07", "2018-12-31"]   # by first notice day (FND); 34 qua
 validation = ["2019-01-01", "2022-12-31"]    # 16 rolls, 48 contract-rolls (TN 16); veto only
 holdout = ["2023-01-01", "2026-11-30"]       # L1: declared, not run; 16 rolls (2023-02-28..2026-11-30), 48 contract-rolls; removed from the extract
 forward = ["2027-01-01", "2028-12-31"]       # rolls from the February 2027 roll (8 rolls, 24 contract-rolls): the one fully clean confirmation
+# EXPOSURE 2026-12-08: L0 batch 37 ROLLPRES-1 (both screens) read 2023-2024 front-minus-next settlement spreads
+# (FND-15..FND-5, 8 roll dates) as a predictor of the outright. Pre-registration error by Claude: the batch did not exclude
+# this footprint. The 2023-2024 part of the holdout is now exposed for spread-change rules; 2025-2026-11 stays unread
+# (sealed); the forward window is the clean confirmation.
 # ROLL-2 (H1, short the front-minus-next calendar spread FND-10..FND-2) and RREV-1 (H2, fade the spread's
 # settlement change FND-16..FND-11 over the same hold) share these dates and are judged separately.
 # Family calendar.futures_roll_spread; footprint: the listed front-next calendar spreads (and the

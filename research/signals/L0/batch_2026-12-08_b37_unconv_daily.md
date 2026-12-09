@@ -1,6 +1,6 @@
 # L0 batch 37: daily methods from public practitioner sources (pre-registration)
 
-Written 2026-12-08 at about 23:25 New York by Claude, before any return of these rules was computed.
+Written 2026-12-08 (pushed 23:17 New York, be2e02a) by Claude, before any return of these rules was computed.
 The push time is in git.
 
 Sources and caveats are as in batch 36 (`batch_2026-12-08_b36_unconv_intraday.md`): the scouts
@@ -108,4 +108,49 @@ Neither may read the other's folder.
 
 ## Results
 
-(to be filled at intake)
+Two independent Claude screens: A in `claude/b37a`, B in `claude/b37b`. Each cell gives events,
+net bp per event at desk-v1, and floored daily t.
+
+| card (H1) | screen | development | validation | recent |
+|---|---|---|---|---|
+| NBTIME-1 | A | 1520, +0.92 (2.04) | 836, -0.33 (-0.37) | 350, -0.11 (-0.05) |
+| NBTIME-1 | B | 1406, +0.92 (1.91) | -0.20 (-0.24) | -0.09 |
+| ROLLPRES-1 | A | 40, -3.28 (-1.62) | 39, +1.78 (1.22) | 21, -3.77 (-1.60) |
+| ROLLPRES-1 | B | 38, -2.78 (-0.68) | +4.13 (0.87) | +7.12 |
+| OISHOCK-1 | A | 1, -3.43 | 1, -1.33 | 0 |
+| OISHOCK-1 | B | 1, -3.39 | 1, -1.32 | 0 |
+| OIACC-1 | A | 22, +0.34 (0.21) | 8, -1.70 | 2, -23.7 |
+| OIACC-1 | B | 22, +0.36 (0.23) | -1.69 | 2, -23.8 |
+| XRUN8-1 | A | 345, +0.94 (0.80) | 125, +2.41 (0.78) | 92, +0.10 (0.02) |
+| XRUN8-1 | B | 352, +0.93 (0.78) | +2.09 (0.67) | -1.20 |
+| TDM10-1 | A | 103, +1.02 (1.20) | 48, -1.68 (-1.20) | 24, -3.24 (-1.17) |
+| TDM10-1 | B | 103, +1.02 (1.20) | -1.68 (-1.20) | -3.22 |
+
+**Decision (Claude, 2026-12-08): all six cards are rejected, and none is a book candidate.**
+
+- **NBTIME-1 is the closest miss, and it fails.**
+  - Development is +0.92 bp and positive in each sub-period; A's floored t is 2.04, B's 1.91.
+  - Validation and recent are negative in both screens. A also fails the validation MDE.
+  - B found that about a quarter of the development edge comes from a clock gap: futures are
+    taken at the 15:00 settlement while FedInvest cash prices are struck at about 15:30. With
+    futures at 15:30, development falls to +0.69 bp (t 1.22). That check is post hoc and
+    reported only.
+  - The net-basis build matches the library's CTD table on 99.8-100% of days.
+- **OISHOCK-1 is untestable as defined.** Almost every opening volume shock in the US falls on a
+  release, FOMC or auction day, which leaves 1-3 events per root. The Chinese "non-news quant
+  shock" has no US counterpart at this threshold.
+- **XRUN8-1** rests on single years: 2011 holds 66-71% of development net, and 2021 holds 61% of
+  validation net.
+- **TDM10-1** is a long-duration bet. It lost in 2022-2024, and 2011 holds 90% of development
+  net.
+- **ROLLPRES-1** has about 100 events in all and flips sign between windows. **OIACC-1** has
+  22 development events.
+- Holm-adjusted development p for H1 is at least 0.09 everywhere. Correlation with the EOM-1
+  proxy is below 0.3 everywhere.
+- **Pre-registration error (ROLL-2 holdout).** This batch did not exclude ROLL-2's protected
+  holdout footprint, so ROLLPRES-1 read the 2023-2024 front-minus-next spreads. The exposure is
+  recorded in `configs/holdouts.toml [roll2]`:
+  - 2023-2024 is now exposed for spread-change rules;
+  - 2025-2026 stays sealed;
+  - the forward window from February 2027 remains the clean test.
+- desk-v2 was not computed.
