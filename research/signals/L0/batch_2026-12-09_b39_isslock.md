@@ -13,6 +13,11 @@ and buying them back after pricing. The sources give no size per event.
 - The index has the filing date only, with no acceptance time. A day's filings are therefore taken
   as known only after that day: the EDGAR daily index is published overnight.
 
+Data note, added before dispatch and before any count was computed: SEC's quarterly `form.idx` and
+`master.idx` for 2012 Q2-Q4 are empty on the server. The script reads those quarters from the daily
+form indexes instead. The file holds 1,270,997 kept filings for 2009-2024. The owner ran the
+download with their own contact in the User-Agent, which is not stored anywhere.
+
 ## Rule
 
 **Supply count.**

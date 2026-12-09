@@ -12,6 +12,10 @@ form 424B2, 424B3, 424B5 or FWP from
 form, company, cik, date_filed and file_name. The index gives the filing date only, not the
 acceptance time.
 
+Where a quarter's form.idx is empty (2012 Q2-Q4 on the SEC server), the same quarter's master.idx
+is read instead, and if that is empty too, the quarter's daily form indexes. Re-running for a sub-range of years replaces only those years' rows. A quarter that yields no kept
+row has its raw index saved under ``data/raw/edgar_form_index/`` for inspection.
+
 Requests are throttled to about two a second, well inside SEC's limit of ten. Standard library and
 ``curl`` only.
 """
@@ -19,6 +23,7 @@ Requests are throttled to about two a second, well inside SEC's limit of ten. St
 from __future__ import annotations
 
 import csv
+import json
 import os
 import subprocess
 import sys
@@ -29,6 +34,7 @@ REPO = Path(__file__).resolve().parents[1]
 BASE = "https://www.sec.gov/Archives/edgar/full-index/"
 KEEP = ("424B2", "424B3", "424B5", "FWP")
 OUT = REPO / "data/supply/edgar_prospectus_filings.csv"
+RAW = REPO / "data/raw/edgar_form_index"
 
 
 def fetch(url: str, agent: str) -> str:
@@ -49,7 +55,7 @@ def fetch(url: str, agent: str) -> str:
 def parse(text: str) -> list[list[str]]:
     """Rows of a form.idx file whose form type is kept (fixed-width after the dashed rule)."""
     lines = text.splitlines()
-    start = next(i for i, line in enumerate(lines) if line.startswith("-----")) + 1
+    start = next((i + 1 for i, line in enumerate(lines) if line.startswith("-----")), 0)
     rows: list[list[str]] = []
     for line in lines[start:]:
         parts = line.split()
@@ -59,6 +65,33 @@ def parse(text: str) -> list[list[str]]:
         form, cik, filed, name = parts[0], parts[-3], parts[-2], parts[-1]
         company = " ".join(parts[1:-3])
         rows.append([form, company, cik, filed, name])
+    return rows
+
+
+def parse_master(text: str) -> list[list[str]]:
+    """Rows of a master.idx file (CIK|Company Name|Form Type|Date Filed|Filename) whose form is kept."""
+    rows: list[list[str]] = []
+    for line in text.splitlines():
+        parts = line.split("|")
+        if len(parts) == 5 and parts[2] in KEEP:
+            cik, company, form, filed, name = parts
+            rows.append([form, company, cik, filed, name])
+    return rows
+
+
+def daily(year: int, q: int, agent: str) -> list[list[str]]:
+    """Kept rows from a quarter's daily form indexes (``daily-index/<year>/QTR<q>/form.<date>.idx``)."""
+    folder = f"https://www.sec.gov/Archives/edgar/daily-index/{year}/QTR{q}/"
+    listing = json.loads(fetch(folder + "index.json", agent))
+    names = sorted(
+        i["name"]
+        for i in listing["directory"]["item"]
+        if i["name"].startswith("form.") and i["name"].endswith(".idx")
+    )
+    rows: list[list[str]] = []
+    for name in names:
+        time.sleep(0.5)
+        rows += parse(fetch(folder + name, agent))
     return rows
 
 
@@ -72,10 +105,27 @@ def main() -> int:
     rows: list[list[str]] = []
     for year in range(first, last + 1):
         for q in range(1, 5):
-            got = parse(fetch(f"{BASE}{year}/QTR{q}/form.idx", agent))
+            text = fetch(f"{BASE}{year}/QTR{q}/form.idx", agent)
+            got = parse(text)
+            if (
+                not got
+            ):  # some form.idx files are empty (2012 Q2-Q4); master.idx lists the same filings
+                time.sleep(0.5)
+                got = parse_master(fetch(f"{BASE}{year}/QTR{q}/master.idx", agent))
+            if not got:  # then the quarter's daily form indexes
+                got = daily(year, q, agent)
+            if not got:  # keep the raw file for inspection; an empty quarter is never real
+                RAW.mkdir(parents=True, exist_ok=True)
+                (RAW / f"form_{year}Q{q}.idx").write_text(text, encoding="latin-1")
             rows += got
             print(f"{year} Q{q}: {len(got)} rows", flush=True)
             time.sleep(0.5)
+    years = {str(y) for y in range(first, last + 1)}
+    if OUT.exists():  # re-fetching a sub-range keeps the other years' rows
+        with OUT.open(newline="") as f:
+            old = list(csv.reader(line for line in f if not line.startswith("#")))[1:]
+        rows = [r for r in old if r[3][:4] not in years] + rows
+        rows.sort(key=lambda r: (r[3], r[2], r[4]))
     OUT.parent.mkdir(parents=True, exist_ok=True)
     with OUT.open("w", newline="") as f:
         f.write(f"# source: {BASE}<year>/QTR<q>/form.idx, forms {', '.join(KEEP)}\n")
