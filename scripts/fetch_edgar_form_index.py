@@ -63,6 +63,8 @@ def parse(text: str) -> list[list[str]]:
             continue
         # columns: form type, company name (with spaces), CIK, date filed, file name
         form, cik, filed, name = parts[0], parts[-3], parts[-2], parts[-1]
+        if len(filed) == 8 and filed.isdigit():  # daily indexes write YYYYMMDD
+            filed = f"{filed[:4]}-{filed[4:6]}-{filed[6:]}"
         company = " ".join(parts[1:-3])
         rows.append([form, company, cik, filed, name])
     return rows
