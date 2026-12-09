@@ -9,6 +9,10 @@
 > - **Corrections to historical entries below:** `GK-112C` was corrected to `rejected` (2026-12-06); `AUC-1` was corrected to `rejected` (2026-12-05); `OFI-1` was closed with `use: none` (2026-12-06); `REF-1` was **not** the month-end effect in disguise (corrected 2026-12-06: +2.81 bp above other month-end days in development, t 3.22, gone after 2018); all nine studies in rows 10–19 (`STIR-1`, `ATT-1`, `REB-1`, `VOL-1`, `CARRY-1`, `TSM-1`, `HLW-1`, `XMOM-1`, `ANN-1`) are closed and rejected; and the 2026-12-05 `ANN-1` round-1 pass at t 1.54 noted in card 19 below was withdrawn on 2026-12-06 ([ANN-1/FINAL.md](ANN-1/FINAL.md)).
 > - **Holdouts and active book:** eleven decision holdout runs through 2026-12-07 are logged in [HOLDOUTS.md](HOLDOUTS.md) (including `SEAS-1b`, `OFI-1b`, `SEAS-2c`, `ONI-1`, `OPS-1` H1/R1, `EMR-1`, `INTRA-2`, and `INTRA-1` A and B; next scheduled: none). Ledger v1.1 ([ledger.md](../book/ledger.md)) admits only `EOM-1`, governed forward by [FORWARD_BOOK-1.md](../book/FORWARD_BOOK-1.md).
 
+> **Queued for Codex (from 2026-12-14):** the forward-ledger runner for BOOK-2, COMBO-1, the EXEC-2
+> desk-v2 views and OFI-1F ([brief](../briefs/forward_ledgers_codex.md)). Bigger-edge memo and data
+> request: [bigger_edge_2026-12-09.md](../ideas/bigger_edge_2026-12-09.md).
+
 Agreed with the owner on 2026-11-30. The roadmap (`docs/ROADMAP.md`, step 5) fixed only the first
 study; after each study the next one is chosen by the rules below, and this file records the order and
 the reason for each place. Statuses live in `registry.toml`.

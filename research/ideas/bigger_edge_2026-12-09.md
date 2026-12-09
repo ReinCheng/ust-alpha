@@ -65,3 +65,18 @@ Items 2 and 3 are worth asking about only if item 1 is not available.
 - OTRPRE-1 paper ledger when the December FedInvest prices arrive.
 - The forward ledgers of `research/signals/EXEC-2/FORWARD_DESKV2.md` and BOOK-2 need their forward
   script before 2027-01-04.
+
+## 5. Free consensus sources checked (2026-12-09, web search only, nothing downloaded)
+
+- No free, complete per-release archive of survey medians for US releases was found.
+- Closest free item: a GitHub project pairing FRED series with consensus values scraped from the
+  Investing.com calendar (https://github.com/superpilot69/fred-us-macro-open-data). Its own coverage
+  table shows payroll forecasts for only about a third of releases since 2008, and the values come
+  from a site whose terms limit reuse. Not usable as a research base.
+- The Philadelphia Fed Survey of Professional Forecasters
+  (https://www.philadelphiafed.org/surveys-and-data/real-time-data-research/survey-of-professional-forecasters)
+  is free but quarterly: no per-release surprise.
+- Consensus Economics (https://www.consensuseconomics.com/) sells survey history; monthly country
+  forecasts, not release-day medians.
+
+So item 1 of section 3 needs a terminal export (or a paid vendor); there is no free substitute.
