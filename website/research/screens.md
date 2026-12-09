@@ -156,12 +156,12 @@ independent builds (`research/signals/L0/batch_2026-12-08_b36_unconv_intraday.md
 | trading days 10-12 of each month (newsletter seasonal) | +1.0 bp, t 1.2 | loses 2022-2024 | rejected |
 
 | Treasury withheld-tax deposits as an early read of payrolls, held from the day before into the release (newsletter; new public data) | the signal does not anticipate the release-minute move (correlation -0.04) | the wrong way in 2019-2022 (-0.43, t -3.4, mostly the pandemic) | rejected |
+| investment-grade bond supply days (SEC filings, new public data): sell Treasuries before pricing the next day, buy back after (Reuters and MNI rate-lock reports) | -0.2 bp, t -1.7 to -1.8 | about zero | rejected: supply days cluster (0.38 vs 0.21) but even on the day itself prices show no rate-lock footprint |
 
 Most traders in these channels read the order book by eye, which needs depth data we hold only
 from 2025. The structural stops that practitioner rules use pay the spread and slippage on most
-trades. Of the three ideas that needed new free data, the tax-deposit file was downloaded and tested
-(above); the SEC filing index needs a declared contact for automated access, and CFTC bank
-positions before 2025 are no longer on the CFTC site.
+trades. Of the three ideas that needed new free data, the tax-deposit file and the SEC filing index were
+downloaded and tested (above); CFTC bank positions before 2025 are no longer on the CFTC site.
 
 ## What the screens say
 

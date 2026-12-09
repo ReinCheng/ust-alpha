@@ -75,4 +75,36 @@ Two independent Claude background agents, neither reading the other's folder:
 
 ## Results
 
-(to be filled at intake)
+Two independent Claude screens: A in `claude/b39a`, B in `claude/b39b`. Each cell gives events,
+net bp per event at desk-v1, and floored daily t.
+
+| arm | screen | development | validation | recent |
+|---|---|---|---|---|
+| H1 zn-pre | A | 313, -0.22 (-1.84) | 114, +0.04 (0.26) | 73, -0.13 (-0.49) |
+| H1 zn-pre | B | 298, -0.20 (-1.65) | +0.06 (0.39) | -0.10 (-0.36) |
+| S1 zn-post | A | -0.18 (-2.98) | -0.00 (-0.02) | +0.11 (0.83) |
+| S1 zn-post | B | 297, -0.19 (-2.97) | -0.01 (-0.06) | +0.08 (0.64) |
+| S2 zf-pre | A | -0.20 (-2.17) | +0.01 (0.05) | -0.08 (-0.29) |
+| S3 zn-day | A | +0.14 (0.60) | +0.40 (1.07) | -0.84 (-1.12) |
+| S3 zn-day | B | 297, +0.04 (0.18) | +0.41 (1.06) | -0.79 (-1.06) |
+
+**Decision (Claude, 2026-12-09): ISSLOCK-1 is rejected. No arm passes L0 in either screen, and
+none is a book candidate.**
+
+- **Supply waves are real.** A heavy day follows a heavy day with probability about 0.38, against
+  0.21-0.24 unconditionally (B: z 3.8-9.0).
+- **No rate-lock footprint in prices.** Even the untradable same-day oracle shows no difference
+  between heavy and normal days at 10:30-12:30 or 14:00-15:00 (B: t between -1.65 and +0.49).
+  The pre-pricing short (H1) loses in development.
+- **The unwind (S1) goes the wrong way.** It is the only arm significant after Holm (p 0.011-0.012),
+  but ZN falls rather than rises at 14:00-15:00 the day after heavy supply. The reversed arm has
+  gross about 2.5x the round trip in development and -0.9x in validation, so it does not hold
+  out of sample.
+- **Shelf filter.** Structured-note shelves file 68-89% of FWPs. After excluding them, C counts
+  about 8-10 issuers a day.
+- **Pre-registration errors.**
+  - The batch file says no arm crosses 08:30-08:35, but S3 starts at 08:25. Both screens traded
+    it as written and reported an 08:35 start, which changes little.
+  - The "about 420 heavy days" expected in development became about 300 once coupon-auction days
+    (including TIPS and FRN) were excluded on D+1.
+- desk-v2 was not computed.
