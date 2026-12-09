@@ -45,3 +45,21 @@ line is reported beside it.
 The ledgers need a forward script that reads the weekly data top-up (not built yet; it joins the
 BOOK-2 forward script). It must be written and pushed before the first scoring; it may not be tuned
 on forward data.
+
+## Owner statement, 2026-12-09 (after the run; changes no rule above)
+
+The owner confirmed that the `desk-v2` figure is the desk's **average** all-in cost for TY (ZN)
+futures at **10 contracts per order, either side**. What this settles and what it leaves open for
+gate 3:
+
+- **Side:** settled (buy and sell cost the same).
+- **Time of day:** not stated, but EXEC-2 found the near misses' clocks no harder to cross than
+  ordinary minutes (ratio 0.97-1.12), so an average figure is a reasonable stand-in at 14:30, 15:00,
+  18:00 and 19:00.
+- **Size:** open. 10 contracts is about USD 650 DV01; the verdict size is USD 3k DV01 (about 46
+  contracts). The t of a trade does not depend on size if the cost per DV01 is the same, so the
+  verdicts above hold at 10 contracts; the dollars are about one fifth.
+- **Benchmark:** open. Whether the average is measured from the mid when the order is sent,
+  including orders that do not fill or must be chased.
+- **Contracts:** the statement covers ZN only, so it applies to SEAS-1 H1 and SEAS-2 V07; OFI-1b
+  trades ZF.
