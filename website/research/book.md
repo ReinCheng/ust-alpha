@@ -157,3 +157,22 @@ it was chosen with those results in view, so that is an upper bound. It is now f
 exploratory forward book, BOOK-2, paper-traded from 9 December 2026 beside BOOK-1. New research
 goes first to the families that held out of sample: forced flows on fixed clocks and order flow.
 Details: `research/book/AGGREGATOR_2026-12-08.md`.
+
+## A walk-forward aggregator (9 December 2026)
+
+The owner asked how high an aggregated signal can go on the data we hold. Instead of picking sleeves
+by hand, a mechanical rule picked and weighted them each year using only earlier years, over all 53
+recorded sleeves (`research/book/AGG-WF-1.md`, registered before the run).
+
+| years | what the sleeves had seen | book Sharpe (main rule) |
+|---|---|---|
+| 2013-2018 | the rules were designed on these years | 2.30 |
+| 2019-2022 | the rules were designed or checked on these years | 2.29 |
+| 2023-2024 | unseen by the nine frozen sleeves that cover it | 1.66 |
+| 2025-2026 | unseen (checked after the run) | -1.80 |
+| 2023-2026 | unseen | 0.29 |
+
+On data the rules had never seen, the book earns about 0.3 to 0.4, the same as the hand-picked books.
+The 15:00 settlement-momentum sleeves worked in 2023-2024 and broke in 2025-2026; FOMC-1 faded;
+month-end held best. The combiner is not the bottleneck: the book needs sleeves that hold out of
+sample.
