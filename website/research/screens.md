@@ -204,7 +204,8 @@ Seven designs from idea round 42 were screened by two independent builds each
 | fade one contract's order-flow shock against its neighbours | real but 0.02-0.03 bp before costs, a quarter of the round trip | rejected |
 | curve converging to its release-day beta, pooled | about zero before costs | rejected |
 | auction concession as a curve fly, pooled | 2010-2018 t 0.3 | rejected |
-| walk-forward ranking of the six futures contracts | Sharpe -0.35 | rejected |
+| walk-forward ranking of the six futures contracts | Sharpe -0.35 to 0.15 | rejected |
+| walk-forward model over 15 characteristics of individual bonds, long-short inside each maturity bucket | ranks bonds better than every placebo, but net Sharpe 0.37-0.48 | rejected (cost-bound; a possible input to a cash book) |
 
 ## What the screens say
 
