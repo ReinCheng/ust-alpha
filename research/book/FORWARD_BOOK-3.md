@@ -17,6 +17,17 @@ instruments, cost or window after today is a dated amendment and restarts the wi
 - Cost: desk-v1 at USD 3k DV01 per order (tick-v1 for the SR3 pack); stress one tick per side;
   the clock-adjusted desk-v2 view of `research/signals/EXEC-2/FORWARD_DESKV2.md` reported beside.
 
+## Amendment 1 (2026-12-10, before the window opens): repaired calendars
+
+Batch 55 (`research/signals/L0/batch_2026-12-10_b55_repair.md`) found calendar defects in the frozen
+machine. From the 2027 refit BOOK-3 runs the `full` repair of `research/signals/L0/claude/b55a/clockwf1r.py`
+(builds A and B identical): vendor-hole days as sessions without marks (events never re-dated);
+auction tenor = `security_term` for reopenings whose term is a whole number of years, test auctions
+below USD 1bn dropped; Conference Board and ISM dates from `configs/events/rule_release_fixes.csv`,
+which is extended with a sourced row for each new December and January release before the refit.
+Expected Sharpe at the repaired 2019-2026 level is about 0.9-1.0 (2019-24 0.86, 2025-26 1.20), so one
+year's expected t is about 0.9-1.0. The window has not started, so nothing restarts.
+
 ## Window and gate
 
 - Window 2027-01-04 .. 2027-12-31, scored once at its end; reported quarterly (aggregates only).
