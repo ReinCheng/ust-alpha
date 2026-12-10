@@ -209,6 +209,20 @@ Seven designs from idea round 42 were screened by two independent builds each
 | walk-forward ranking of the six futures contracts | Sharpe -0.35 to 0.15 | rejected |
 | walk-forward model over 15 characteristics of individual bonds, long-short inside each maturity bucket | ranks bonds better than every placebo, but net Sharpe 0.37-0.48 | rejected (cost-bound; a possible input to a cash book) |
 
+## Datasets we had barely used (10 December 2026)
+
+Five cards built on data never used as signal inputs before, each meant to be uncorrelated with the
+clock book (`research/signals/L0/batch_2026-12-09_b46_data.md`), two builds each. All five fail, and
+all are indeed uncorrelated with it (|r| below 0.07).
+
+| idea | 2010-2018 | verdict |
+|---|---|---|
+| offer-to-cover of the Fed's bond purchases, traded as a sector futures pair | about -0.1 bp a trade | rejected |
+| reserve drain (Treasury cash balance plus reverse repo) → short fed funds futures | -0.8 bp, t -3.3 to -3.7 | rejected |
+| dealers' repo financing growth → short the 10-year | about zero; the series is withheld in most weeks after 2013 | rejected |
+| hawk/dove tone of the full text of Fed speeches | +0.2 to +0.6 bp, t under 1; negative after 2018 | rejected |
+| Treasury settlement fails → on-the-run premium | below cash costs | rejected |
+
 ## What the screens say
 
 Bars alone carry no tradable information for Treasury futures at 5 to 60 minutes. That agrees with
