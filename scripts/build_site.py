@@ -277,7 +277,7 @@ CATEGORIES: dict[str, list[str]] = {
         "Official purchase operations",
         "Forecast across event types",
     ],
-    "Calendar and flows": ["Month end", "Intraday seasonality", "Futures roll"],
+    "Calendar and flows": ["Month end", "Public clocks", "Intraday seasonality", "Futures roll"],
     "Order flow and microstructure": ["Order-book imbalance", "Trade flow", "Execution"],
     "Curve and relative value": ["Curve and butterfly", "Futures basis"],
     "Cross-asset": ["Lead-lag", "Forecast, every bar"],

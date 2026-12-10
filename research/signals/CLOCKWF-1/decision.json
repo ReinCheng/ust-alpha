@@ -1,0 +1,23 @@
+{
+ "id": "CLOCKWF-1",
+ "metrics": [
+  {"sample": "development", "metric": "book_sharpe_2013_2018", "value": 0.58, "unit": "annualised", "n_obs": 1499, "study": "claude"},
+  {"sample": "validation", "metric": "book_sharpe_2019_2024", "value": 1.04, "unit": "annualised", "n_obs": 1498, "study": "claude", "t": 2.75},
+  {"sample": "holdout", "metric": "book_sharpe_2025_2026", "value": 1.25, "unit": "annualised", "n_obs": 475, "study": "claude", "t": 1.76}
+ ],
+ "evidence": [
+  "research/signals/CLOCKWF-1/FINAL.md",
+  "research/signals/L0/batch_2026-12-09_b42_breadth.md",
+  "research/signals/L0/claude/b42_recon/RECON.md",
+  "research/book/FORWARD_BOOK-3.md",
+  "research/book/clockwf1_capacity/REPORT.md"
+ ],
+ "stage": "closed",
+ "verdict": "watch",
+ "use": "forward watch",
+ "candidate_id": "CLOCKWF-1/H1/frozen",
+ "gate": "Amendment 1 post-pass read 2025-2026: Sharpe > 0, both years positive, positive without month-end cells: 1.25 (t 1.76), 2025 +1.59, 2026 +0.79, ex-month-end 1.20; holdout t < 2.0 gives watch",
+ "cost_id": "desk-v1",
+ "decision_size_dv01_usd": 3000,
+ "date": "2026-12-10"
+}

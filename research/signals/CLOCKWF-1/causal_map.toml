@@ -1,0 +1,69 @@
+# One-figure explainer (drawn by scripts/build_causal_maps.py; schema in src/ustalpha/causal_map.py).
+# Closed 2026-12-10 as watch: the walk-forward clock book held on unseen 2025-2026 (Sharpe 1.25, t 1.76).
+id = "CLOCKWF-1"
+verdict = "watch"
+title = "Walk-forward clock book"
+title_zh = "滚动选择的时点组合"
+subtitle = "Can a machine that picks public-clock trades from earlier years only hold on years it never saw?"
+subtitle_zh = "只用过去年份挑选公开时点交易的机器，能在没见过的年份上站住吗？"
+sources = ["research/signals/CLOCKWF-1/FINAL.md", "research/signals/L0/batch_2026-12-09_b42_breadth.md", "research/signals/L0/claude/b42_recon/RECON.md", "website/signals/clockwf-1.md"]
+
+[[stage]]
+title = "Forced flows on clocks"
+title_zh = "固定时点的被动资金流"
+evidence = "Month-end, FOMC, auctions held best"
+evidence_zh = "月末、FOMC、拍卖最站得住"
+
+[[link]]
+verb = "list every clock"
+verb_zh = "列出所有时点"
+basis = "assumption"
+
+[[stage]]
+title = "972 cells, machine picks"
+title_zh = "972 个格子，机器挑选"
+evidence = "21 clocks x 4 windows x 12 futures; earlier years only"
+evidence_zh = "21 个时点 × 4 个窗口 × 12 个期货；只用以前的年份"
+
+[[link]]
+verb = "walk forward"
+verb_zh = "逐年滚动"
+basis = "data"
+
+[[stage]]
+title = "Held on design-free years"
+title_zh = "滚动检验为正"
+evidence = "2019-2024 Sharpe 1.04, t 2.75, above all fake calendars"
+evidence_zh = "2019-2024 Sharpe 1.04，t 2.75，高于所有假日历"
+
+[[link]]
+verb = "read once, frozen"
+verb_zh = "冻结后读一次"
+basis = "data"
+
+[[stage]]
+title = "Held on unseen years"
+title_zh = "没见过的年份也为正"
+evidence = "2025-2026 Sharpe 1.25, t 1.76, both years positive"
+evidence_zh = "2025-2026 Sharpe 1.25，t 1.76，两年都为正"
+
+[stage.chart]
+labels = ["dev", "val", "new"]
+labels_zh = ["早", "中", "新"]
+values = [0.58, 1.04, 1.25]
+emphasis = [2]
+decimals = [2, 2, 2]
+unit = "Book Sharpe"
+unit_zh = "组合 Sharpe"
+
+[[link]]
+verb = "short sample"
+verb_zh = "样本还短"
+basis = "assumption"
+broken = true
+
+[[stage]]
+title = "Result: watch, forward"
+title_zh = "结果：观察，前向跟踪"
+evidence = "t below 2.0; BOOK-3 forward ledger from 2027"
+evidence_zh = "t 低于 2.0；2027 年起前向跟踪"

@@ -22,8 +22,9 @@ holdout NW t >= 2.0.
 | 10 | 2026-12-07 | INTRA-2 | event-local ridge forecast of ZN 30 (15) minutes after 08:30 BLS, 13:00 auctions, FOMC (IC gate) | 2019-01..2022-12 (holdout A, 536 events) | 0.55 (IC t; 15m 0.36) | rejected | `research/signals/INTRA-2/FINAL.md` |
 | 11 | 2026-12-07 | INTRA-1 | walk-forward gradient-boosting forecast of ZN 30 (15) minutes on a 5-minute grid, 08:30-14:25 (IC gate; Amendment A1) | 2019-01..2022-12 (holdout A, 982 sessions) | 2.84 (IC t; 15m 4.01); money NW t -1.27 | rejected as a sleeve; forecast-layer candidate, holdout B (IC only) next | `research/signals/INTRA-1/FINAL.md` |
 | 11b | 2026-12-07 | INTRA-1 | same frozen forecast, holdout B, gates 1 and 4 only (Amendment A1) | 2023-01..2026-11-20 (951 sessions) | 0.78 (IC t; 15m 1.27) | rejected; closed | `research/signals/INTRA-1/FINAL.md` |
+| 12 | 2026-12-09 | CLOCKWF-1 | walk-forward clock book (21 public clocks x 4 windows x 12 futures instruments), frozen machine sha256 8a0b623d | 2025-01..2026-11 (475 sessions) | 1.76 (Sharpe 1.25; lag-10 variant t 2.09) | watch (t < 2.0); forward ledger BOOK-3 | `research/signals/CLOCKWF-1/FINAL.md` |
 
-Reading: seven decision holdouts (eight reads of a window counting SEAS-1c). The best t, FOMC-1's
+Reading (2026-12-10 update): CLOCKWF-1's t of 1.76 is the largest decision-holdout t on the ledger and above the about 1.49 expected from nine pure-noise holdouts, but below 2.0; it is a watch with a forward ledger. Earlier reading: seven decision holdouts (eight reads of a window counting SEAS-1c). The best t, FOMC-1's
 1.22, is below the 1.35 expected from seven pure-noise draws, so no holdout so far is evidence on its
 own after this count; FOMC-1 and EOM-1 rest on their mechanisms, development and validation, and a
 forward record. COMBO-1 holdout numbers are *reused holdouts* and are not listed.
