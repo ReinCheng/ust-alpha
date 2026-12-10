@@ -273,6 +273,24 @@ both builds agreeing.
 | month-end and quarter-end days split into five intraday slots inside the clock machine | slots were eligible every year but never beat the whole-day windows; the book is unchanged. Most month-end gain sits in the three days before month-end, not in one hour | rejected |
 | fill the clock book's release legs five minutes away from the release minute | keeps the gross but adds under 0.02 Sharpe. Quotes show the spread stays one tick at the release minute and only depth thins, so the release-minute cost risk was overstated | rejected |
 
+## Intraday forecast with optimal trading (10 December 2026)
+
+A deep search (`research/STRATEGY_2026-12-10.md`) found that the intraday forecast INTRA-1 failed partly because
+of its trading rule (trade only the strongest tenth of signals, pay a full round trip each time). Holding the
+same forecast as a smoothly adjusted position would have kept most of its gross on the years that chose the
+model. Batch 53 (`research/signals/L0/batch_2026-12-10_b53_intragp.md`) first asked whether the forecast is
+still good enough for any rule: it needs a rank correlation (IC) of about 0.020 with the next 30 minutes in both
+2014-2018 and 2023-2024. Both builds say no.
+
+| forecast | IC 2014-2018 | IC 2019-2022 | IC 2023-2024 | verdict |
+|---|---|---|---|---|
+| blend of three models (two builds) | 0.013-0.019 | 0.021-0.027 | 0.011-0.014 | rejected before any money was computed |
+| gradient-boosting model alone | 0.032-0.033 | 0.026-0.027 | 0.014-0.015 | below the bar in 2023-2024 |
+
+The same search tested the order book on one disclosed month (December 2025): the imbalance between bid and
+offer queues predicts the next 10-60 seconds strongly, but the predicted move is a fraction of a tick, less
+than the cost of crossing the spread. It belongs in execution, not in a sleeve.
+
 ## What the screens say
 
 Bars alone carry no tradable information for Treasury futures at 5 to 60 minutes. That agrees with

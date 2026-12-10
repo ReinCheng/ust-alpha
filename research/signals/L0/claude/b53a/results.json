@@ -1,0 +1,989 @@
+{
+ "card": "INTRAGP-1",
+ "build": "b53a",
+ "run_id": "claude-r0-20261210",
+ "code_sha256": "5dc62a80c205fb9c5e10ae956ae22c7d925231bfac6b397bb839a4079b1879a1",
+ "engine_sha256": "aa88945ed6637463fb2e470082f6ea38cdde1facd1927eb705a257db1bd8b9bf",
+ "wrapper_sha256": "e793029659fafa9eafb5c6666d2064eb3d6dc74a5f24b1ee4d4364e3879f8837",
+ "rulings": [
+  "1 Sign and units: every return is the INTRA-1 engine's (P_exit / P_entry - 1) x 1e4 / D (D = 6.3 ZN, 4.4 ZF), the 'yield bp' of INTRA-1 with the price sign; the card's 'yield changes' are read as this price-signed bp, so a forecast > 0 predicts a price rise (long).",
+  "2 Sessions and hygiene: the decision rows are INTRA-1's ZN kept sessions on the 08:30-14:25 5-minute grid with the holdout hygiene 1-4 of INTRA-1 HOLDOUT.md (weekend roll rows removed, fixed half-day list plus the engine's half-day and coverage rule, roll days dropped, days_to_me from the reference roll table). The ZF return of a row is ZF's own front on the same session date, missing when ZF's session is not kept (roll, half day, coverage).",
+  "3 Level target: for each root, the 30-minute return of INTRA-1 (fill at the close of minute t+1, exit at the close of minute t+31) divided by its sample sd (ddof 1) at the same clock over the previous 60 rows of kept ZN sessions (the current session excluded), needing at least 40 finite values and a full 60-session lookback; the level target is the mean of the two scaled returns and is missing (never trained on) unless both exist.",
+  "4 Training rows for forecast year Y: every decision row of a kept session from 2010-06-07 to 31 December Y-1 with a finite level target (annual expanding refit; the first out-of-sample year is 2014). Inputs are INTRA-1 blocks A-E (70 inputs, h = 30 versions of evt_in_h and prev_target_h) from the engine's matrix_for, standardised by the engine's Standardiser (winsorise at the training 1st/99th percentiles, z-score with the training mean and sd, missing and zero-variance inputs set to 0) for all three models.",
+  "5 Ridge (S3): sklearn Ridge with intercept, alpha = 100 x n_train on the standardised inputs (the engine's make_model M1, value 100).",
+  "6 Sign-ensemble (S4): slope_j = univariate OLS slope (with intercept) of the level target on standardised input j in the training rows; s = (1/70) x sum_j sign(slope_j) x z_j over all 70 inputs (a zero-variance input contributes 0); forecast = a + b x s with a, b from the OLS of the level target on s in the training rows.",
+  "7 M2 (S5): the engine's make_model M2 with 300 iterations (max depth 3, learning rate 0.05, l2 1.0, early stopping off, min samples per leaf 2000, seed 20261207), 3 OpenMP threads as INTRA-1 fitted it, target = the level target.",
+  "8 z-scoring: z_k = (forecast_k - mean of model k's in-sample fitted values) / sd (ddof 0) of those fitted values. The mean is removed because the card's 'z-scored' needs a centre and ridge at lambda = 100 n has an in-sample fitted mean (its intercept, the training drift) several times its fitted sd (ratios in results.json fits); without centring the forecast would be a near-constant long. Primary f = (z_ridge + z_sign + z_m2) / 3; sd_fit = sd of the in-sample fitted f (stored in the forecast file for the trading rule x* = f / sd_fit).",
+  "9 IC: Spearman (average ranks) over every decision row of the window where forecast and target are finite, pooled over the window's rows (not an average of yearly ICs); 72 decisions a session including 14:25, whose 30-minute target ends at 14:56, as INTRA-1's IC. The ZN target is INTRA-1's h = 30 target; the ZF IC uses the same rows where ZF's session is kept. Model ICs (S3-S5) use the z-scored forecasts that enter f (per year identical to the raw forecasts' ICs).",
+  "10 Gate: stage 0 passes only if the primary forecast's pooled ZN IC is >= 0.020 (unrounded, inclusive) in both 2014-2018 and 2023-2024. ZF, the models, 2019-2022 and the bootstrap t (INTRA-1's 5-session moving-block bootstrap, 2000 draws, primary pooled only) are reported and never decide.",
+  "11 Seal: bars, rolls and the reference roll table are filtered at read to sessions on or before 2024-12-31 and checked; the four public schedule files (BLS 08:30, coupon auctions, FOMC, Fed Treasury operations) are read whole and rows after 2024-12-31 dropped before use. The extract is INTRA-1's holdout-B extract (intra1_hb), read only to 2024-12-31. The BLS, auction and FOMC files must hold rows in every forecast year; the Fed Treasury operation file is exempt from that check because it holds no Treasury operation dated in 2015 (the same file INTRA-1 used; on such days the engine sets to/since_fedop to the 480-minute cap).",
+  "12 Reproduction check: INTRA-1's M2 300 on its own raw ZN h = 30 target, walk-forward 2016-2018 on these inputs, must give the pooled 2016-2018 ZN IC that INTRA-1's holdout A reported with the same hygiene (tuning_ic_with_hygiene) within 0.002.",
+  "13 Trials: stage-0 rows use candidate INTRAGP-1/IC0/b53a with the forecast, target and window in the metric name (spearman_ic_<root>_<forecast>[_y<year>]), sample development (2014-2018 and its years), validation (2019-2022) or recent (2023-2024), cost_id desk-v1 as the card's decision cost (no cost enters an IC)."
+ ],
+ "config": {
+  "data_end": "2024-12-31",
+  "seal": "2025-01-01",
+  "fit_start": "2010-06-07",
+  "oos_years": [
+   2014,
+   2015,
+   2016,
+   2017,
+   2018,
+   2019,
+   2020,
+   2021,
+   2022,
+   2023,
+   2024
+  ],
+  "windows": {
+   "2014-2018": [
+    2014,
+    2015,
+    2016,
+    2017,
+    2018
+   ],
+   "2019-2022": [
+    2019,
+    2020,
+    2021,
+    2022
+   ],
+   "2023-2024": [
+    2023,
+    2024
+   ]
+  },
+  "horizon_min": 30,
+  "sd_sessions": 60,
+  "sd_min_obs": 40,
+  "ridge_lambda_x_n": 100,
+  "m2_iter": 300,
+  "fit_threads": 3,
+  "inputs": [
+   "ret_ZN_1m",
+   "ret_ZN_5m",
+   "ret_ZN_15m",
+   "ret_ZN_60m",
+   "ret_ZN_s0820",
+   "ret_ZN_sprev15",
+   "ret_ZT_1m",
+   "ret_ZT_5m",
+   "ret_ZT_15m",
+   "ret_ZT_60m",
+   "ret_ZT_s0820",
+   "ret_ZT_sprev15",
+   "ret_ZF_1m",
+   "ret_ZF_5m",
+   "ret_ZF_15m",
+   "ret_ZF_60m",
+   "ret_ZF_s0820",
+   "ret_ZF_sprev15",
+   "ret_ZB_1m",
+   "ret_ZB_5m",
+   "ret_ZB_15m",
+   "ret_ZB_60m",
+   "ret_ZB_s0820",
+   "ret_ZB_sprev15",
+   "resid_zn_15m",
+   "resid_zn_60m",
+   "ret_ES_5m",
+   "ret_ES_15m",
+   "ret_ES_60m",
+   "ret_ES_s0820",
+   "ret_NQ_5m",
+   "ret_NQ_15m",
+   "ret_NQ_60m",
+   "ret_NQ_s0820",
+   "ret_CL_5m",
+   "ret_CL_15m",
+   "ret_CL_60m",
+   "ret_CL_s0820",
+   "ret_GC_5m",
+   "ret_GC_15m",
+   "ret_GC_60m",
+   "ret_GC_s0820",
+   "ret_6E_5m",
+   "ret_6E_15m",
+   "ret_6E_60m",
+   "ret_6E_s0820",
+   "ret_6J_5m",
+   "ret_6J_15m",
+   "ret_6J_60m",
+   "ret_6J_s0820",
+   "rv30_rel",
+   "vol30_rel",
+   "pos_on_range",
+   "pos_day_range",
+   "on_range_bp",
+   "min_since_0820",
+   "to_bls",
+   "since_bls",
+   "to_auction",
+   "since_auction",
+   "to_fomc",
+   "since_fomc",
+   "to_fedop",
+   "since_fedop",
+   "evt_in_h",
+   "dow",
+   "days_to_me",
+   "refund_wk",
+   "prev_target_h",
+   "sum_ret5_session"
+  ],
+  "extract": "data/studies/intra1_hb (read to 2024-12-31)"
+ },
+ "data": {
+  "latest_loaded": {
+   "rolls": "2024-12-31",
+   "bars_ZN": "2024-12-31",
+   "bars_ZT": "2024-12-31",
+   "bars_ZF": "2024-12-31",
+   "bars_ZB": "2024-12-31",
+   "bars_ES": "2024-12-31",
+   "bars_NQ": "2024-12-31",
+   "bars_CL": "2024-12-31",
+   "bars_GC": "2024-12-31",
+   "bars_6E": "2024-12-31",
+   "bars_6J": "2024-12-31",
+   "calendars": "2024-12-26",
+   "ref_roll_table": "2024-12-31"
+  },
+  "zn_sessions_by_reason_2010_06_07_to_2024": {
+   "coverage": 11,
+   "half_day": 123,
+   "kept": 3561,
+   "roll": 58
+  },
+  "zf_sessions_by_reason_2010_06_07_to_2024": {
+   "coverage": 20,
+   "half_day": 124,
+   "kept": 3551,
+   "roll": 58
+  },
+  "kept_zn_sessions_by_year": {
+   "2010": 140,
+   "2011": 247,
+   "2012": 243,
+   "2013": 243,
+   "2014": 242,
+   "2015": 245,
+   "2016": 245,
+   "2017": 244,
+   "2018": 242,
+   "2019": 245,
+   "2020": 244,
+   "2021": 246,
+   "2022": 247,
+   "2023": 244,
+   "2024": 244
+  },
+  "decision_rows": 256392,
+  "level_target_finite_rows": 250848,
+  "zf_target_finite_rows": 255168
+ },
+ "intra1_reproduction": {
+  "ic_2016_2018": 0.024734,
+  "intra1_reported": 0.024734,
+  "abs_diff": 0.0,
+  "tolerance": 0.002,
+  "ok": true,
+  "n": 52632
+ },
+ "fits": {
+  "2014": {
+   "n_train": 58104,
+   "train_first": "2010-09-03",
+   "train_last": "2013-12-30",
+   "n_test": 17424,
+   "sd_fit": 0.873297,
+   "fitted_mean_over_fitted_sd": {
+    "ridge": 1.928337,
+    "sign": 0.080046,
+    "m2": 0.043738
+   }
+  },
+  "2015": {
+   "n_train": 75528,
+   "train_first": "2010-09-03",
+   "train_last": "2014-12-30",
+   "n_test": 17640,
+   "sd_fit": 0.872117,
+   "fitted_mean_over_fitted_sd": {
+    "ridge": 3.741554,
+    "sign": 0.146135,
+    "m2": 0.080957
+   }
+  },
+  "2016": {
+   "n_train": 93096,
+   "train_first": "2010-09-03",
+   "train_last": "2015-12-30",
+   "n_test": 17640,
+   "sd_fit": 0.833317,
+   "fitted_mean_over_fitted_sd": {
+    "ridge": 5.958137,
+    "sign": 0.259322,
+    "m2": 0.103248
+   }
+  },
+  "2017": {
+   "n_train": 110736,
+   "train_first": "2010-09-03",
+   "train_last": "2016-12-30",
+   "n_test": 17568,
+   "sd_fit": 0.846431,
+   "fitted_mean_over_fitted_sd": {
+    "ridge": 6.04019,
+    "sign": 0.191097,
+    "m2": 0.096169
+   }
+  },
+  "2018": {
+   "n_train": 128232,
+   "train_first": "2010-09-03",
+   "train_last": "2017-12-29",
+   "n_test": 17424,
+   "sd_fit": 0.842806,
+   "fitted_mean_over_fitted_sd": {
+    "ridge": 6.856517,
+    "sign": 0.220876,
+    "m2": 0.114883
+   }
+  },
+  "2019": {
+   "n_train": 145440,
+   "train_first": "2010-09-03",
+   "train_last": "2018-12-28",
+   "n_test": 17640,
+   "sd_fit": 0.842436,
+   "fitted_mean_over_fitted_sd": {
+    "ridge": 5.800974,
+    "sign": 0.208696,
+    "m2": 0.096604
+   }
+  },
+  "2020": {
+   "n_train": 163008,
+   "train_first": "2010-09-03",
+   "train_last": "2019-12-30",
+   "n_test": 17568,
+   "sd_fit": 0.83904,
+   "fitted_mean_over_fitted_sd": {
+    "ridge": 5.843151,
+    "sign": 0.237954,
+    "m2": 0.106989
+   }
+  },
+  "2021": {
+   "n_train": 180504,
+   "train_first": "2010-09-03",
+   "train_last": "2020-12-30",
+   "n_test": 17712,
+   "sd_fit": 0.841083,
+   "fitted_mean_over_fitted_sd": {
+    "ridge": 5.688954,
+    "sign": 0.225604,
+    "m2": 0.09976
+   }
+  },
+  "2022": {
+   "n_train": 198000,
+   "train_first": "2010-09-03",
+   "train_last": "2021-12-30",
+   "n_test": 17784,
+   "sd_fit": 0.825721,
+   "fitted_mean_over_fitted_sd": {
+    "ridge": 4.841814,
+    "sign": 0.197675,
+    "m2": 0.077116
+   }
+  },
+  "2023": {
+   "n_train": 215784,
+   "train_first": "2010-09-03",
+   "train_last": "2022-12-30",
+   "n_test": 17568,
+   "sd_fit": 0.829579,
+   "fitted_mean_over_fitted_sd": {
+    "ridge": 1.276026,
+    "sign": 0.050496,
+    "m2": 0.019286
+   }
+  },
+  "2024": {
+   "n_train": 233352,
+   "train_first": "2010-09-03",
+   "train_last": "2023-12-29",
+   "n_test": 17568,
+   "sd_fit": 0.843252,
+   "fitted_mean_over_fitted_sd": {
+    "ridge": 0.549605,
+    "sign": 0.020679,
+    "m2": 0.008756
+   }
+  }
+ },
+ "model_z_correlation_by_year": {
+  "2014": {
+   "ridge_sign": 0.925451,
+   "ridge_m2": 0.476958,
+   "sign_m2": 0.436399
+  },
+  "2015": {
+   "ridge_sign": 0.914988,
+   "ridge_m2": 0.458339,
+   "sign_m2": 0.402243
+  },
+  "2016": {
+   "ridge_sign": 0.795742,
+   "ridge_m2": 0.46272,
+   "sign_m2": 0.327863
+  },
+  "2017": {
+   "ridge_sign": 0.832477,
+   "ridge_m2": 0.415917,
+   "sign_m2": 0.390174
+  },
+  "2018": {
+   "ridge_sign": 0.887646,
+   "ridge_m2": 0.508346,
+   "sign_m2": 0.440492
+  },
+  "2019": {
+   "ridge_sign": 0.900667,
+   "ridge_m2": 0.387648,
+   "sign_m2": 0.350074
+  },
+  "2020": {
+   "ridge_sign": 0.897835,
+   "ridge_m2": 0.465725,
+   "sign_m2": 0.457775
+  },
+  "2021": {
+   "ridge_sign": 0.906133,
+   "ridge_m2": 0.414126,
+   "sign_m2": 0.353684
+  },
+  "2022": {
+   "ridge_sign": 0.903952,
+   "ridge_m2": 0.351522,
+   "sign_m2": 0.217238
+  },
+  "2023": {
+   "ridge_sign": 0.898354,
+   "ridge_m2": 0.186129,
+   "sign_m2": 0.049789
+  },
+  "2024": {
+   "ridge_sign": 0.966752,
+   "ridge_m2": 0.396703,
+   "sign_m2": 0.356205
+  }
+ },
+ "stage0": {
+  "ic": {
+   "ZN": {
+    "primary": {
+     "pooled": {
+      "2014-2018": {
+       "ic": 0.01922,
+       "n": 87696
+      },
+      "2019-2022": {
+       "ic": 0.021385,
+       "n": 70704
+      },
+      "2023-2024": {
+       "ic": 0.014236,
+       "n": 35136
+      }
+     },
+     "by_year": {
+      "2014": {
+       "ic": 0.021527,
+       "n": 17424
+      },
+      "2015": {
+       "ic": 0.016601,
+       "n": 17640
+      },
+      "2016": {
+       "ic": 0.023631,
+       "n": 17640
+      },
+      "2017": {
+       "ic": 0.007168,
+       "n": 17568
+      },
+      "2018": {
+       "ic": 0.026016,
+       "n": 17424
+      },
+      "2019": {
+       "ic": 0.048081,
+       "n": 17640
+      },
+      "2020": {
+       "ic": 0.036222,
+       "n": 17568
+      },
+      "2021": {
+       "ic": 0.021769,
+       "n": 17712
+      },
+      "2022": {
+       "ic": -0.018244,
+       "n": 17784
+      },
+      "2023": {
+       "ic": 0.032609,
+       "n": 17568
+      },
+      "2024": {
+       "ic": -0.006782,
+       "n": 17568
+      }
+     }
+    },
+    "S3": {
+     "pooled": {
+      "2014-2018": {
+       "ic": 0.009045,
+       "n": 87696
+      },
+      "2019-2022": {
+       "ic": 0.013617,
+       "n": 70704
+      },
+      "2023-2024": {
+       "ic": 0.007595,
+       "n": 35136
+      }
+     },
+     "by_year": {
+      "2014": {
+       "ic": 0.016285,
+       "n": 17424
+      },
+      "2015": {
+       "ic": -0.007452,
+       "n": 17640
+      },
+      "2016": {
+       "ic": 0.013796,
+       "n": 17640
+      },
+      "2017": {
+       "ic": 0.004749,
+       "n": 17568
+      },
+      "2018": {
+       "ic": 0.021178,
+       "n": 17424
+      },
+      "2019": {
+       "ic": 0.043993,
+       "n": 17640
+      },
+      "2020": {
+       "ic": 0.024544,
+       "n": 17568
+      },
+      "2021": {
+       "ic": 0.004409,
+       "n": 17712
+      },
+      "2022": {
+       "ic": -0.017454,
+       "n": 17784
+      },
+      "2023": {
+       "ic": 0.025645,
+       "n": 17568
+      },
+      "2024": {
+       "ic": -0.012298,
+       "n": 17568
+      }
+     }
+    },
+    "S4": {
+     "pooled": {
+      "2014-2018": {
+       "ic": 0.003664,
+       "n": 87696
+      },
+      "2019-2022": {
+       "ic": 0.016264,
+       "n": 70704
+      },
+      "2023-2024": {
+       "ic": 0.014362,
+       "n": 35136
+      }
+     },
+     "by_year": {
+      "2014": {
+       "ic": 0.016501,
+       "n": 17424
+      },
+      "2015": {
+       "ic": -0.014832,
+       "n": 17640
+      },
+      "2016": {
+       "ic": -0.001441,
+       "n": 17640
+      },
+      "2017": {
+       "ic": 0.004201,
+       "n": 17568
+      },
+      "2018": {
+       "ic": 0.019089,
+       "n": 17424
+      },
+      "2019": {
+       "ic": 0.040382,
+       "n": 17640
+      },
+      "2020": {
+       "ic": 0.030594,
+       "n": 17568
+      },
+      "2021": {
+       "ic": 0.00154,
+       "n": 17712
+      },
+      "2022": {
+       "ic": -0.012322,
+       "n": 17784
+      },
+      "2023": {
+       "ic": 0.031604,
+       "n": 17568
+      },
+      "2024": {
+       "ic": -0.004704,
+       "n": 17568
+      }
+     }
+    },
+    "S5": {
+     "pooled": {
+      "2014-2018": {
+       "ic": 0.032964,
+       "n": 87696
+      },
+      "2019-2022": {
+       "ic": 0.02595,
+       "n": 70704
+      },
+      "2023-2024": {
+       "ic": 0.014601,
+       "n": 35136
+      }
+     },
+     "by_year": {
+      "2014": {
+       "ic": 0.022106,
+       "n": 17424
+      },
+      "2015": {
+       "ic": 0.059789,
+       "n": 17640
+      },
+      "2016": {
+       "ic": 0.041943,
+       "n": 17640
+      },
+      "2017": {
+       "ic": 0.01146,
+       "n": 17568
+      },
+      "2018": {
+       "ic": 0.024433,
+       "n": 17424
+      },
+      "2019": {
+       "ic": 0.037561,
+       "n": 17640
+      },
+      "2020": {
+       "ic": 0.039225,
+       "n": 17568
+      },
+      "2021": {
+       "ic": 0.052763,
+       "n": 17712
+      },
+      "2022": {
+       "ic": -0.014483,
+       "n": 17784
+      },
+      "2023": {
+       "ic": 0.020664,
+       "n": 17568
+      },
+      "2024": {
+       "ic": 0.003084,
+       "n": 17568
+      }
+     }
+    }
+   },
+   "ZF": {
+    "primary": {
+     "pooled": {
+      "2014-2018": {
+       "ic": 0.014401,
+       "n": 87336
+      },
+      "2019-2022": {
+       "ic": 0.024077,
+       "n": 70344
+      },
+      "2023-2024": {
+       "ic": 0.010386,
+       "n": 35064
+      }
+     },
+     "by_year": {
+      "2014": {
+       "ic": 0.019278,
+       "n": 17424
+      },
+      "2015": {
+       "ic": 0.015924,
+       "n": 17568
+      },
+      "2016": {
+       "ic": 0.02123,
+       "n": 17640
+      },
+      "2017": {
+       "ic": 0.001588,
+       "n": 17496
+      },
+      "2018": {
+       "ic": 0.014368,
+       "n": 17208
+      },
+      "2019": {
+       "ic": 0.05105,
+       "n": 17568
+      },
+      "2020": {
+       "ic": 0.032438,
+       "n": 17496
+      },
+      "2021": {
+       "ic": 0.028679,
+       "n": 17496
+      },
+      "2022": {
+       "ic": -0.011743,
+       "n": 17784
+      },
+      "2023": {
+       "ic": 0.029464,
+       "n": 17568
+      },
+      "2024": {
+       "ic": -0.011837,
+       "n": 17496
+      }
+     }
+    },
+    "S3": {
+     "pooled": {
+      "2014-2018": {
+       "ic": 0.003852,
+       "n": 87336
+      },
+      "2019-2022": {
+       "ic": 0.01513,
+       "n": 70344
+      },
+      "2023-2024": {
+       "ic": 0.004709,
+       "n": 35064
+      }
+     },
+     "by_year": {
+      "2014": {
+       "ic": 0.014825,
+       "n": 17424
+      },
+      "2015": {
+       "ic": -0.009947,
+       "n": 17568
+      },
+      "2016": {
+       "ic": 0.011373,
+       "n": 17640
+      },
+      "2017": {
+       "ic": -0.001876,
+       "n": 17496
+      },
+      "2018": {
+       "ic": 0.009605,
+       "n": 17208
+      },
+      "2019": {
+       "ic": 0.044111,
+       "n": 17568
+      },
+      "2020": {
+       "ic": 0.021138,
+       "n": 17496
+      },
+      "2021": {
+       "ic": 0.008658,
+       "n": 17496
+      },
+      "2022": {
+       "ic": -0.012318,
+       "n": 17784
+      },
+      "2023": {
+       "ic": 0.023327,
+       "n": 17568
+      },
+      "2024": {
+       "ic": -0.016329,
+       "n": 17496
+      }
+     }
+    },
+    "S4": {
+     "pooled": {
+      "2014-2018": {
+       "ic": -0.000821,
+       "n": 87336
+      },
+      "2019-2022": {
+       "ic": 0.018069,
+       "n": 70344
+      },
+      "2023-2024": {
+       "ic": 0.010069,
+       "n": 35064
+      }
+     },
+     "by_year": {
+      "2014": {
+       "ic": 0.015809,
+       "n": 17424
+      },
+      "2015": {
+       "ic": -0.015606,
+       "n": 17568
+      },
+      "2016": {
+       "ic": -0.003512,
+       "n": 17640
+      },
+      "2017": {
+       "ic": -0.003153,
+       "n": 17496
+      },
+      "2018": {
+       "ic": 0.008957,
+       "n": 17208
+      },
+      "2019": {
+       "ic": 0.04306,
+       "n": 17568
+      },
+      "2020": {
+       "ic": 0.024657,
+       "n": 17496
+      },
+      "2021": {
+       "ic": 0.005527,
+       "n": 17496
+      },
+      "2022": {
+       "ic": -0.007832,
+       "n": 17784
+      },
+      "2023": {
+       "ic": 0.028031,
+       "n": 17568
+      },
+      "2024": {
+       "ic": -0.010401,
+       "n": 17496
+      }
+     }
+    },
+    "S5": {
+     "pooled": {
+      "2014-2018": {
+       "ic": 0.030841,
+       "n": 87336
+      },
+      "2019-2022": {
+       "ic": 0.029459,
+       "n": 70344
+      },
+      "2023-2024": {
+       "ic": 0.01256,
+       "n": 35064
+      }
+     },
+     "by_year": {
+      "2014": {
+       "ic": 0.018715,
+       "n": 17424
+      },
+      "2015": {
+       "ic": 0.062141,
+       "n": 17568
+      },
+      "2016": {
+       "ic": 0.039929,
+       "n": 17640
+      },
+      "2017": {
+       "ic": 0.011121,
+       "n": 17496
+      },
+      "2018": {
+       "ic": 0.018746,
+       "n": 17208
+      },
+      "2019": {
+       "ic": 0.041103,
+       "n": 17568
+      },
+      "2020": {
+       "ic": 0.037063,
+       "n": 17496
+      },
+      "2021": {
+       "ic": 0.063838,
+       "n": 17496
+      },
+      "2022": {
+       "ic": -0.006617,
+       "n": 17784
+      },
+      "2023": {
+       "ic": 0.018749,
+       "n": 17568
+      },
+      "2024": {
+       "ic": 0.000567,
+       "n": 17496
+      }
+     }
+    }
+   }
+  },
+  "bootstrap_primary": {
+   "ZN": {
+    "2014-2018": {
+     "ic": 0.01922,
+     "se": 0.006256,
+     "t": 3.072163,
+     "n": 87696,
+     "sessions": 1218
+    },
+    "2019-2022": {
+     "ic": 0.021385,
+     "se": 0.007497,
+     "t": 2.852391,
+     "n": 70704,
+     "sessions": 982
+    },
+    "2023-2024": {
+     "ic": 0.014236,
+     "se": 0.010699,
+     "t": 1.330491,
+     "n": 35136,
+     "sessions": 488
+    }
+   },
+   "ZF": {
+    "2014-2018": {
+     "ic": 0.014401,
+     "se": 0.006301,
+     "t": 2.28562,
+     "n": 87336,
+     "sessions": 1213
+    },
+    "2019-2022": {
+     "ic": 0.024077,
+     "se": 0.007581,
+     "t": 3.176094,
+     "n": 70344,
+     "sessions": 977
+    },
+    "2023-2024": {
+     "ic": 0.010386,
+     "se": 0.010632,
+     "t": 0.976861,
+     "n": 35064,
+     "sessions": 487
+    }
+   }
+  },
+  "ic_on_level_target_diagnostic": {
+   "primary": {
+    "2014-2018": 0.018278,
+    "2019-2022": 0.024842,
+    "2023-2024": 0.013348
+   },
+   "S3": {
+    "2014-2018": 0.007756,
+    "2019-2022": 0.016713,
+    "2023-2024": 0.008306
+   },
+   "S4": {
+    "2014-2018": 0.002349,
+    "2019-2022": 0.018518,
+    "2023-2024": 0.014396
+   },
+   "S5": {
+    "2014-2018": 0.033429,
+    "2019-2022": 0.029841,
+    "2023-2024": 0.012294
+   }
+  },
+  "gate": {
+   "threshold": 0.02,
+   "ic": {
+    "2014-2018": 0.01922,
+    "2023-2024": 0.014236
+   },
+   "pass_2014_2018": false,
+   "pass_2023_2024": false,
+   "pass": false
+  }
+ },
+ "forecast_file": {
+  "path": "runs/b53a/intragp1_forecast_b53a.parquet",
+  "sha256": "1548256658a9a1c538b2ef92addb9479848e894f80fc80c2ec40ebc485a452a1",
+  "f_float64_sha256": "14bf50e1ceb10a16d77112878f16c3ed0591b05f59afeb6e9c7d404a154784e8",
+  "rows": 193536,
+  "first_decision_utc": "2014-01-02T13:30:00+00:00",
+  "last_decision_utc": "2024-12-30T19:25:00+00:00",
+  "columns": [
+   "decision_utc",
+   "f",
+   "z_ridge",
+   "z_sign",
+   "z_m2",
+   "sd_fit"
+  ]
+ },
+ "verdict": "rejected at stage 0: the primary forecast's pooled ZN IC is below 0.020 in 2014-2018 and 2023-2024; no money computed (card kill rule)",
+ "money": null
+}

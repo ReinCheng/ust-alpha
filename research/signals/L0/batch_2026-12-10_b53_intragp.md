@@ -55,4 +55,18 @@ the next session; no 2025-26 read.
 
 ## Results
 
-(to be filled after intake)
+Filled 2026-12-10 by Claude after intake of both builds (`claude/b53a`, `claude/b53b`; REPORT.md files written by
+Claude from the agents' final messages). **Rejected at stage 0 by both builds; no money was computed.** The two
+forecast series correlate 0.996-0.998 in every year 2014-2024 (checked by Claude), so the builds agree.
+
+| Pooled Spearman IC, ZN 30 min | 2014-18 | 2019-22 | 2023-24 | gate |
+|---|---|---|---|---|
+| primary f, build A | 0.0192 | 0.0214 | 0.0142 | fail |
+| primary f, build B | 0.0125 | 0.0270 | 0.0111 | fail |
+| M2 alone (S5), A / B | 0.0330 / 0.0321 | 0.0260 / 0.0269 | 0.0146 / 0.0141 | fail (recent) |
+
+The 2023-24 leg fails for every model and blend (best 0.0146); 2022 is negative for every arm and 2024 about
+zero. Ridge and the sign-ensemble add nothing to INTRA-1's gradient-boosting model (they pull the blend down in
+2014-18). The A/B gap in 2014-18 comes from centring the model z-scores (A centres, B does not) and the 14:25
+slot. Conclusion: the trading-rule gap identified in the deep search is real, but the intraday forecast itself
+has decayed below the IC that any rule needs (about 0.020 for net 1.0); the forecast lane is closed on data held.
