@@ -1,0 +1,544 @@
+{
+ "card": "CLOCKWF-2",
+ "rulings_b44h": [
+  "B1 Lists: CLOCKWF-2 = CLOCKWF-1's 21 clocks without the pooled FOMC-statement and pooled TIPS clocks (each split, below) plus 14 added clocks = 33 clocks; windows W0 (mark D-5 to mark D-3), W1-W4 as frozen, W5 (mark D+2 to mark D+5); 17 instruments (CLOCKWF-1's 12, ZN/UB, flies ZT/ZF/ZN and ZF/ZN/ZB, white and green packs). The machine (rulings 2-11) is unchanged; CLOCKWF-1's lists run through this code as a reproduction.",
+  "B2 FOMC SEP: the scheduled statements of CLOCKWF-1's clock (fomc_dates.csv kind 'statement' with an fomc_events.csv time) whose date is a release_date of sep_medians.csv (2012-01-25 on) form fomc_sep; the other statements form fomc_nonsep. The pooled clock is replaced (the pre-registration makes SEP statements 'a separate clock from non-SEP statements'). The 2011 press-conference meetings are non-SEP because the file starts in 2012.",
+  "B3 TIPS: inflation-indexed auctions of treasury_auctions_notes_bonds.csv split by original_security_term 5-, 10- and 30-Year (reopenings keep the original term; 20-year TIPS ended in 2009), closing_time_comp; they replace the pooled TIPS clock.",
+  "B4 Bills and FRN: data/cash/securities/auctions.parquet (read with SQL cut at 2024-12-31), cash-management bills excluded. The auction's own term is security_term (the file's original_security_term is the CUSIP's first term: most 4-, 13- and 8-week auctions reopen longer CUSIPs). bill_short = 4-, 6- and 8-Week (the file has no 6-week auction before 2025); bill_13_26 = 13- and 26-Week; bill_52w = 52-Week; 17-week bills are in no list; frn = security_type 'frn'. One event per date; release minute = the earliest close_time_et of that date's auctions of the clock, 11:30 when missing.",
+  "B5 Claims: every Thursday at 08:30; when the Thursday is a federal holiday (pandas USFederalHolidayCalendar, observed dates; Juneteenth from 2021, Columbus and Veterans Day included) the Wednesday before. Days with an 08:30 BLS release are kept.",
+  "B6 First session: the first master session of each calendar month (untimed).",
+  "B7 FOMC blackout: for each scheduled statement of B2, the meeting starts on the statement date (one-day meeting) or the day before (two-day meeting, from the meeting label in fomc_dates.csv); the blackout starts the second Saturday before the meeting starts (Fed policy on external communications); the event is the first master session after that Saturday (untimed). The rule is applied to every year 2010-2024. Unscheduled meetings have no blackout.",
+  "B8 First notice day: of each quarterly Treasury contract, the last CBOT business day of the month before the delivery month (CME rule; ustalpha.studies.roll2.first_notice_day), untimed. It always falls on the last business day of February, May, August or November, so the clock is a quarterly subset of the month-end sessions; kept because it is listed.",
+  "B9 COT: release dates from the as-of dates of the CFTC TFF futures-only reports on disk (data/positioning/cftc_tff, report dates to 2024-12-31) with ustalpha.data.positioning.cot_release_date: the Friday of the as-of week, or the next federal business day when a federal holiday falls after the as-of date through that Friday (the library matches the CFTC 2026 schedule; older schedules were not checked); 15:30. Reports in the 2013 and 2018-19 shutdown backlogs have only an estimated release date and are dropped; a release after 2024-12-31 is not loaded.",
+  "B10 Dates without a master session (no ZN 15:00 mark) are dropped (ruling 1), counted per clock. W3 is undefined for a release after the 15:00 mark (COT at 15:30: the interval from the minute after the release to mark D is empty), as for untimed clocks; COT's W2 runs from mark D-1 to 15:29 on D.",
+  "B11 Instruments: flies DV01 1:-2:1 as 0.25 / -0.5 / 0.25 unit (summed absolute DV01 one unit, as the pairs' 0.5 / 0.5); ZN/UB 0.5 / -0.5; white (forward positions 1-4) and green (9-12) packs built exactly as the red pack (harness stir_pack_marks, GE then SR3, legs fixed at entry, leg minute bars, tick-v1). The OPS-1 footprint covers Treasury futures only, so no pack is excluded by it.",
+  "B12 New-only book: the CLOCKWF-2 book restricted to its held cells whose clock, window or instrument is outside CLOCKWF-1's lists, at the same sizes (the split clocks count as new). A strict variant counting the split clocks as old is reported.",
+  "B13 Pass (decision 2019-2024): CLOCKWF-2 Sharpe >= 1.2, NW t (lag 10) >= 2.5, >= 5 of 6 years positive, above the 95th percentile of 200 placebo calendars through the same machine; incremental: Sharpe above CLOCKWF-1's 1.04 and the new-only book's 2019-2024 net positive; gate 3 (both builds agree) is judged against screen G.",
+  "B14 Placebo: frozen ruling 11 on the CLOCKWF-2 clock set. The weekly clocks leave few sessions that are no clock's real date, so many fake dates come from other weekdays and a fake clock has fewer events when a year's free pool is short; the fake event count is reported.",
+  "B15 Seal: every input cut at 2024-12-31 (SQL filters for parquet, calendar files cut on load), guard() raises on a later row, any test year after 2024 is refused; no post-pass read."
+ ],
+ "sessions": 3640,
+ "first_session": "2010-06-08",
+ "last_session": "2024-12-31",
+ "release_minutes": [
+  510,
+  540,
+  600,
+  630,
+  660,
+  690,
+  750,
+  780,
+  840,
+  855,
+  930
+ ],
+ "clocks": {
+  "first_session": {
+   "events": 175,
+   "dropped_no_mark": 0,
+   "per_year": {
+    "2010": 7,
+    "2011": 12,
+    "2012": 12,
+    "2013": 12,
+    "2014": 12,
+    "2015": 12,
+    "2016": 12,
+    "2017": 12,
+    "2018": 12,
+    "2019": 12,
+    "2020": 12,
+    "2021": 12,
+    "2022": 12,
+    "2023": 12,
+    "2024": 12
+   },
+   "release_minutes": {
+    "untimed": 175
+   },
+   "weekday_counts_mon0": {
+    "0": 64,
+    "1": 34,
+    "2": 26,
+    "3": 25,
+    "4": 26
+   }
+  },
+  "fomc_sep": {
+   "events": 52,
+   "dropped_no_mark": 0,
+   "per_year": {
+    "2010": 0,
+    "2011": 0,
+    "2012": 5,
+    "2013": 4,
+    "2014": 4,
+    "2015": 4,
+    "2016": 4,
+    "2017": 4,
+    "2018": 4,
+    "2019": 4,
+    "2020": 3,
+    "2021": 4,
+    "2022": 4,
+    "2023": 4,
+    "2024": 4
+   },
+   "release_minutes": {
+    "12:30": 5,
+    "14:00": 47
+   },
+   "weekday_counts_mon0": {
+    "2": 50,
+    "3": 2
+   }
+  },
+  "fomc_nonsep": {
+   "events": 64,
+   "dropped_no_mark": 0,
+   "per_year": {
+    "2010": 5,
+    "2011": 8,
+    "2012": 3,
+    "2013": 4,
+    "2014": 4,
+    "2015": 4,
+    "2016": 4,
+    "2017": 4,
+    "2018": 4,
+    "2019": 4,
+    "2020": 4,
+    "2021": 4,
+    "2022": 4,
+    "2023": 4,
+    "2024": 4
+   },
+   "release_minutes": {
+    "12:30": 3,
+    "14:00": 47,
+    "14:15": 14
+   },
+   "weekday_counts_mon0": {
+    "1": 7,
+    "2": 54,
+    "3": 3
+   }
+  },
+  "fomc_blackout": {
+   "events": 116,
+   "dropped_no_mark": 0,
+   "per_year": {
+    "2010": 5,
+    "2011": 8,
+    "2012": 8,
+    "2013": 8,
+    "2014": 8,
+    "2015": 8,
+    "2016": 8,
+    "2017": 8,
+    "2018": 8,
+    "2019": 8,
+    "2020": 7,
+    "2021": 8,
+    "2022": 8,
+    "2023": 8,
+    "2024": 8
+   },
+   "release_minutes": {
+    "untimed": 116
+   },
+   "weekday_counts_mon0": {
+    "0": 103,
+    "1": 13
+   }
+  },
+  "claims": {
+   "events": 756,
+   "dropped_no_mark": 4,
+   "per_year": {
+    "2010": 30,
+    "2011": 52,
+    "2012": 52,
+    "2013": 52,
+    "2014": 52,
+    "2015": 51,
+    "2016": 52,
+    "2017": 52,
+    "2018": 52,
+    "2019": 52,
+    "2020": 51,
+    "2021": 52,
+    "2022": 52,
+    "2023": 52,
+    "2024": 52
+   },
+   "release_minutes": {
+    "08:30": 756
+   },
+   "weekday_counts_mon0": {
+    "2": 21,
+    "3": 735
+   }
+  },
+  "auc_tips5": {
+   "events": 50,
+   "dropped_no_mark": 0,
+   "per_year": {
+    "2010": 1,
+    "2011": 3,
+    "2012": 3,
+    "2013": 3,
+    "2014": 3,
+    "2015": 3,
+    "2016": 3,
+    "2017": 3,
+    "2018": 3,
+    "2019": 4,
+    "2020": 5,
+    "2021": 4,
+    "2022": 4,
+    "2023": 4,
+    "2024": 4
+   },
+   "release_minutes": {
+    "11:00": 1,
+    "11:30": 4,
+    "13:00": 45
+   },
+   "weekday_counts_mon0": {
+    "0": 1,
+    "1": 1,
+    "2": 1,
+    "3": 46,
+    "4": 1
+   }
+  },
+  "auc_tips10": {
+   "events": 87,
+   "dropped_no_mark": 0,
+   "per_year": {
+    "2010": 3,
+    "2011": 6,
+    "2012": 6,
+    "2013": 6,
+    "2014": 6,
+    "2015": 6,
+    "2016": 6,
+    "2017": 6,
+    "2018": 6,
+    "2019": 6,
+    "2020": 6,
+    "2021": 6,
+    "2022": 6,
+    "2023": 6,
+    "2024": 6
+   },
+   "release_minutes": {
+    "11:30": 3,
+    "13:00": 84
+   },
+   "weekday_counts_mon0": {
+    "1": 1,
+    "2": 2,
+    "3": 83,
+    "4": 1
+   }
+  },
+  "auc_tips30": {
+   "events": 37,
+   "dropped_no_mark": 0,
+   "per_year": {
+    "2010": 1,
+    "2011": 3,
+    "2012": 3,
+    "2013": 3,
+    "2014": 3,
+    "2015": 3,
+    "2016": 3,
+    "2017": 3,
+    "2018": 3,
+    "2019": 2,
+    "2020": 2,
+    "2021": 2,
+    "2022": 2,
+    "2023": 2,
+    "2024": 2
+   },
+   "release_minutes": {
+    "11:30": 1,
+    "13:00": 36
+   },
+   "weekday_counts_mon0": {
+    "0": 1,
+    "2": 1,
+    "3": 35
+   }
+  },
+  "bill_short": {
+   "events": 758,
+   "dropped_no_mark": 3,
+   "per_year": {
+    "2010": 30,
+    "2011": 52,
+    "2012": 51,
+    "2013": 53,
+    "2014": 52,
+    "2015": 52,
+    "2016": 52,
+    "2017": 52,
+    "2018": 53,
+    "2019": 52,
+    "2020": 51,
+    "2021": 52,
+    "2022": 52,
+    "2023": 52,
+    "2024": 52
+   },
+   "release_minutes": {
+    "10:00": 13,
+    "11:30": 721,
+    "13:00": 24
+   },
+   "weekday_counts_mon0": {
+    "0": 5,
+    "1": 400,
+    "2": 47,
+    "3": 305,
+    "4": 1
+   }
+  },
+  "bill_13_26": {
+   "events": 758,
+   "dropped_no_mark": 2,
+   "per_year": {
+    "2010": 29,
+    "2011": 52,
+    "2012": 51,
+    "2013": 53,
+    "2014": 52,
+    "2015": 52,
+    "2016": 52,
+    "2017": 52,
+    "2018": 52,
+    "2019": 52,
+    "2020": 52,
+    "2021": 52,
+    "2022": 52,
+    "2023": 52,
+    "2024": 53
+   },
+   "release_minutes": {
+    "10:00": 6,
+    "11:30": 749,
+    "13:00": 3
+   },
+   "weekday_counts_mon0": {
+    "0": 661,
+    "1": 95,
+    "2": 2
+   }
+  },
+  "bill_52w": {
+   "events": 190,
+   "dropped_no_mark": 0,
+   "per_year": {
+    "2010": 7,
+    "2011": 13,
+    "2012": 13,
+    "2013": 13,
+    "2014": 13,
+    "2015": 13,
+    "2016": 13,
+    "2017": 13,
+    "2018": 14,
+    "2019": 13,
+    "2020": 13,
+    "2021": 13,
+    "2022": 13,
+    "2023": 13,
+    "2024": 13
+   },
+   "release_minutes": {
+    "11:30": 164,
+    "13:00": 26
+   },
+   "weekday_counts_mon0": {
+    "0": 3,
+    "1": 175,
+    "2": 12
+   }
+  },
+  "frn": {
+   "events": 133,
+   "dropped_no_mark": 1,
+   "per_year": {
+    "2010": 0,
+    "2011": 0,
+    "2012": 0,
+    "2013": 0,
+    "2014": 12,
+    "2015": 12,
+    "2016": 12,
+    "2017": 12,
+    "2018": 12,
+    "2019": 13,
+    "2020": 12,
+    "2021": 12,
+    "2022": 13,
+    "2023": 12,
+    "2024": 11
+   },
+   "release_minutes": {
+    "11:00": 1,
+    "11:30": 118,
+    "13:00": 14
+   },
+   "weekday_counts_mon0": {
+    "1": 19,
+    "2": 110,
+    "3": 3,
+    "4": 1
+   }
+  },
+  "fnd": {
+   "events": 53,
+   "dropped_no_mark": 5,
+   "per_year": {
+    "2010": 2,
+    "2011": 4,
+    "2012": 4,
+    "2013": 3,
+    "2014": 3,
+    "2015": 4,
+    "2016": 4,
+    "2017": 4,
+    "2018": 4,
+    "2019": 3,
+    "2020": 3,
+    "2021": 4,
+    "2022": 4,
+    "2023": 4,
+    "2024": 3
+   },
+   "release_minutes": {
+    "untimed": 53
+   },
+   "weekday_counts_mon0": {
+    "0": 7,
+    "1": 9,
+    "2": 10,
+    "3": 9,
+    "4": 18
+   }
+  },
+  "cot": {
+   "events": 728,
+   "dropped_no_mark": 16,
+   "per_year": {
+    "2010": 29,
+    "2011": 52,
+    "2012": 51,
+    "2013": 46,
+    "2014": 50,
+    "2015": 51,
+    "2016": 52,
+    "2017": 51,
+    "2018": 50,
+    "2019": 41,
+    "2020": 50,
+    "2021": 51,
+    "2022": 52,
+    "2023": 51,
+    "2024": 51
+   },
+   "release_minutes": {
+    "15:30": 728
+   },
+   "weekday_counts_mon0": {
+    "0": 54,
+    "4": 674
+   }
+  },
+  "auc_tips": {
+   "events": 174,
+   "dropped_no_mark": 0,
+   "per_year": {
+    "2010": 5,
+    "2011": 12,
+    "2012": 12,
+    "2013": 12,
+    "2014": 12,
+    "2015": 12,
+    "2016": 12,
+    "2017": 12,
+    "2018": 12,
+    "2019": 12,
+    "2020": 13,
+    "2021": 12,
+    "2022": 12,
+    "2023": 12,
+    "2024": 12
+   },
+   "release_minutes": {
+    "11:00": 1,
+    "11:30": 8,
+    "13:00": 165
+   },
+   "weekday_counts_mon0": {
+    "0": 2,
+    "1": 2,
+    "2": 4,
+    "3": 164,
+    "4": 2
+   }
+  },
+  "fomc_statement": {
+   "events": 116,
+   "dropped_no_mark": 0,
+   "per_year": {
+    "2010": 5,
+    "2011": 8,
+    "2012": 8,
+    "2013": 8,
+    "2014": 8,
+    "2015": 8,
+    "2016": 8,
+    "2017": 8,
+    "2018": 8,
+    "2019": 8,
+    "2020": 7,
+    "2021": 8,
+    "2022": 8,
+    "2023": 8,
+    "2024": 8
+   },
+   "release_minutes": {
+    "12:30": 8,
+    "14:00": 94,
+    "14:15": 14
+   },
+   "weekday_counts_mon0": {
+    "1": 7,
+    "2": 104,
+    "3": 5
+   }
+  }
+ },
+ "seal": {
+  "latest_date_loaded": {
+   "gsw": "2024-12-31",
+   "treasury_marks": "2024-12-31",
+   "calendar:fomc_dates.csv": "2024-12-18",
+   "calendar:fomc_events.csv": "2024-12-18",
+   "calendar:us_bls_0830_2009_2026.csv": "2024-12-13",
+   "calendar:us_1000_rule_releases.csv": "2024-12-31",
+   "calendar:treasury_auctions_notes_bonds.csv": "2024-12-26",
+   "calendar:treasury_refunding.csv": "2024-10-30",
+   "calendar:sep_medians.csv": "2024-12-18",
+   "auctions.parquet": "2024-12-30",
+   "cftc_tff": "2024-12-31"
+  },
+  "last_readable": "2024-12-31"
+ }
+}

@@ -53,4 +53,19 @@ frozen script's refusal of later years).
 
 ## Results
 
-(filled after the screens)
+| book, walk-forward | screen | 2013-2018 | 2019-2024 (decision) |
+|---|---|---|---|
+| CLOCKWF-2 (3,247 cells) | G | Sharpe 0.41, t 1.08, placebo pct 38.5 | **0.81**, t 1.94, 5/6 years, placebo pct 100 |
+| CLOCKWF-2 | H | 0.41, t 1.08, placebo pct 47 | **0.85**, t 2.04, 5/6 years, placebo pct 100 |
+| CLOCKWF-1 lists through each build's code | G / H | 0.58 / 0.58 | 1.0405 / 1.0405 (exact reproduction) |
+| new-only cells | G / H | | 0.36 (pct 44.5) / 0.42 (pct 82.5) |
+
+**Decision (Claude, 2026-12-09): CLOCKWF-2 rejected; both builds agree.** Widening the menu from 972
+to 3,247 cells lowers the 2019-2024 Sharpe from 1.04 to 0.81-0.85. The book holds 22-26 cells a year
+instead of 11-15; the new cells earn less (new-only Sharpe 0.36-0.42, not above the fake calendars),
+and with equal risk they dilute the old winners; the highest training t over three times more cells
+also picks more noise. The weekly clocks (claims, bills, COT) leave few free sessions, so their
+placebo is degraded. **Lesson:** breadth helps only when the added cells carry information; a menu
+widened by plausible clocks is mostly noise for this machine. CLOCKWF-1 stays the candidate (BOOK-3).
+Differences between builds (SEP/non-SEP split, 6-week bill as the 42-day CMB, COT backlog dates)
+change no conclusion.

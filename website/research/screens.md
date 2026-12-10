@@ -199,6 +199,7 @@ Seven designs from idea round 42 were screened by two independent builds each
 | design | result | verdict |
 |---|---|---|
 | clock book: every public clock x window x futures instrument, chosen each year from earlier years | 2019-2024 Sharpe 1.04; unseen 2025-2026 1.25 | **forward candidate** (see the book page) |
+| the same clock book with three times more clocks, instruments and windows | 2019-2024 Sharpe 0.81-0.85, below the original 1.04: the added cells are mostly noise and dilute the winners | rejected |
 | TIPS at month-end against a nominal hedge | positive only in 2011-2020; the later gain is inflation accrual | rejected |
 | seasoned bonds against the on-the-run at month-end | a level bet in the 2-year bucket, correlated with month-end | rejected |
 | fade one contract's order-flow shock against its neighbours | real but 0.02-0.03 bp before costs, a quarter of the round trip | rejected |
