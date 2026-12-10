@@ -242,6 +242,15 @@ two independent builds each (`research/signals/L0/batch_2026-12-10_b49_advisers.
 | the same, continuously (position in proportion to the drift every day) | about 1,800 trading days, but the edge per day is tiny: t about 1, 2023-2024 flat or negative | rejected |
 | sign of the shock after FOMC statements and Chair speeches (rates and equities moving opposite = a pure policy shock) | positive before 2023, negative in 2023-2024; the hawkish leg loses | rejected |
 
+The remaining three adviser ideas (`research/signals/L0/batch_2026-12-10_b50_advisers2.md`) also fail,
+both builds agreeing:
+
+| idea | result | verdict |
+|---|---|---|
+| governors' speeches aligned with the Chair's latest text: follow the rate move; not aligned: fade it | +0.1 to +0.9 bp a trade, t at most 1.2; the alignment score does not separate follow from fade | rejected |
+| Treasury variance risk premium (implied minus forecast realised variance) → long the 10-year weekly | negative in 2012-2018, positive only in 2023-2024 | rejected |
+| SOFR futures slope against the Treasury forward slope after convexity, fade extremes | loses in 2010-2018 and 2019-2022; only 2023 positive | rejected |
+
 ## What the screens say
 
 Bars alone carry no tradable information for Treasury futures at 5 to 60 minutes. That agrees with

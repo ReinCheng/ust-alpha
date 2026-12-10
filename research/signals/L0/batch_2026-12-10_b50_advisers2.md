@@ -72,4 +72,26 @@ Trial ids `<ID>/<arm>/<build>` (one hyphen in the ID).
 
 ## Results
 
-(filled after the screens)
+H1, net bp per trade or week (floored daily t):
+
+| card | screen | development | validation | recent | verdict |
+|---|---|---|---|---|---|
+| FEDALIGN-1 | I | +0.55 (1.01, 66 trades) | +0.90 (1.24) | +0.07 (0.05) | rejected |
+| FEDALIGN-1 | J | +0.20 (0.30, 32 trades) | +0.14 (0.14) | +0.07 (0.05) | rejected |
+| TVRP-1 (per week) | K | -0.09 (-0.34) | +0.26 (0.43) | +1.26 (1.82) | rejected |
+| TVRP-1 (per week) | L | -0.10 (-0.36) | +0.27 (0.46) | +1.26 (1.83) | rejected |
+| SR3CVX-1 | M | -2.17 (-1.38, 67 trades) | -4.13 (-2.18) | +6.94 (1.65) | rejected |
+| SR3CVX-1 | N | -2.17 (-1.38, 67 trades) | -4.13 (-2.18) | +6.94 (1.65) | rejected |
+
+**Decision (Claude, 2026-12-10): all three rejected; both builds agree on each; no 2025-2026 read.**
+FEDALIGN-1: thin and noisy; aligned and not-aligned items earn about the same, so the alignment score
+does not separate follow from fade (the two builds differ in trade counts through the text-fit and
+release-time rulings, not in the verdict). TVRP-1: the variance premium has no development edge
+(IC about 0 in 2012-2018); only 2023-2024 is positive. SR3CVX-1: the residual is persistently
+negative (futures slope below forward slope after convexity) and fading it loses in 2010-2022.
+**Card error disclosed:** the SR3CVX-1 leg wording (z > 1.5: sell the deferred pack, buy the front)
+follows the move instead of fading it; both builds traded the fade, as the card's stated intent,
+and both also ran the literal legs (XLEGS), which are negative in development too, so the error does
+not change the verdict. Both builds also ruled that the ZN implied vol is a price vol, so sigma =
+IV / 7-year duration (the card's IV x yield makes C about 50 times too small). All |r| with
+CLOCKWF-1 <= 0.17.

@@ -1,0 +1,875 @@
+{
+ "run_id": "claude-r0-20261210",
+ "build": "b50i",
+ "code_sha256": "2ba9fe94d403125b4edbdaeb82bc77ab97db7fd339532ca84127679f0c40e871",
+ "cost_id": "desk-v1",
+ "unit": "yield bp per USD 3k DV01 per leg, trade = ZT leg + ZN leg",
+ "post_pass_read": false,
+ "rulings": [
+  "R1 Seal. Nothing dated 2025-01-01 or later is read. The speech CSV is streamed row by row and rows dated after the last readable date are dropped before any frame is built; a speech page is opened only through body_text(), which refuses an item dated after that date. Parquet and calendar inputs are cut on their dates at read time (the GSW curve before any DV01). Every input passes guard(); results.json records the latest date loaded per input and the run fails if any is 2025-01-01 or later.",
+  "R2 Corpus and text. Text = the article body of the item's page (b46m rule T2: the <p> paragraphs of div col-xs-12 col-sm-8 col-md-8 inside id=article, stopping at a References, Footnotes or Notes heading, skipping 'Return to text' paragraphs), joined by spaces. A page with under 200 characters of body (or a row without a url) has no text. The TF-IDF corpus is every Board item with text (every role: Chair, Vice Chairs, Governors, staff).",
+  "R3 TF-IDF. sklearn TfidfVectorizer(ngram_range=(1, 2), stop_words='english', sublinear_tf=True; defaults otherwise: lowercase, l2 norm, smoothed idf, min_df 1). For an item of calendar year Y the vectorizer is fitted on the corpus items dated before Y-01-01 only. The corpus starts in 2010, so 2010 items have no vectorizer and no score. a = cosine of the item's and the reference's l2-normalised vectors (the dot product).",
+  "R4 Chair reference. The latest corpus item with role Chair whose release time ts_utc is strictly before the item's ts_utc, whoever held the Chair then (after a change of Chair the outgoing Chair's last text stays the reference until the new Chair's first Chair item). No other filter applies to the reference (blackout, clock, prerecorded are item filters).",
+  "R5 Items. Board speech or testimony dated within the run, role Governor, Vice Chair or Vice Chair for Supervision; time usable = time_usable True and time_source = pdf (the cover time; feed-only clocks often record the posting time, as SPK-1 and b46m T6); not prerecorded; not in_blackout; t0 = time_et (New York) with 08:00 <= t0 <= 14:30; no release with its time in [t0 - 10m, t0 + 35m] among: BLS 08:30 releases (us_bls_0830_2009_2026.csv), the 10:00 releases (us_1000_rule_releases.csv, any rule status), FOMC minutes (fomc_dates.csv kind minutes, 14:00) and every FOMC statement (fomc_events.csv, scheduled or not, at statement_et). Other 14:00 releases (Beige Book, Treasury statement) and auctions are not held in the calendars and are not excluded.",
+  "R6 Aligned. Scored items = items (R5) with a score a (R3, R4). An item is aligned when a > the median a of the previous 40 scored items with ts_utc strictly before its own; with fewer than 40 such items it has no flag and does not trade. Equal times are not 'previous'.",
+  "R7 Move. Pack = the first four quarterly contracts by forward_position in the STIR strip (features stir_strip) of the latest trade date strictly before the item date, skipping a contract whose last_trade_date is on or before the item date; GE through 2022-06-06 (marks.STIR_SWITCH), SR3 after. Price at T = close of the last 1-minute bar (norm ohlcv-1m, labelled by start) ending at or before T (start <= T - 1m), same New York date as the session, starting at or after T - 60m; else missing. dR (bp) = mean over the four legs of -(P(t0+30m) - P(t0-5m)) x 100 (rate = 100 - price); all four legs required. No bar ending after t0 + 30m is read by the signal (asserted).",
+  "R8 Size. The item trades only if |dR| >= the median |dR| of the previous 40 items (R5) with a dR and ts_utc strictly before its own (fewer than 40: no trade) and dR != 0.",
+  "R9 Direction. d = sign(dR) if aligned else -sign(dR). d = +1: 2s10s flattener, short ZT and long ZN; d = -1: steepener, long ZT and short ZN; USD 3k DV01 per leg (DV01-neutral).",
+  "R10 Calendar and marks. Master sessions = sessions with a ZN 15:00 mark (harness marks.treasury_marks: close of the last 1-minute bar starting 14:00-14:59 New York of the panel front). The item date must be a master session with a ZT mark. Each leg trades the panel front of the item session (the contract of that session's 15:00 mark). Entry = close of the last rates_1m panel bar of that contract ending at or before t0 + 31m (the bar starting t0 + 30m), not older than 60 minutes; missing: listed, not traded.",
+  "R11 Exit. H1, S1, S2: the 15:00 mark of the third master session after the item session. S3: the 15:00 mark of the item session; S3 trades only items with t0 + 31m < 15:00 (t0 <= 14:28), so the entry precedes the mark. In H1 an entry at or after 15:00 is first marked on the next session.",
+  "R12 P&L. Leg P&L = side x (mark - previous price) x 100 / dv01_bp, dv01_bp = RISK-1 DV01 of the item session (harness column), price bp per yield bp; yield bp per USD 3k DV01 per leg, a trade's gross = the sum of its two legs (flattener gross = the fall of the ZT-ZN yield spread change in bp). Marked to market at every 15:00 mark. No trade across a roll: a leg whose contract rolls out (roll_out) before its exit mark, or lacks a mark, voids the trade (counted). A trade whose exit is after the data end is dropped (seal).",
+  "R13 Costs. desk-v1 round trip per leg at USD 3k DV01 (ustalpha.eval.desk_cost, never printed); a trade pays ZT + ZN. Stress (one tick): one tick plus USD 1.25 per contract per side on each leg instead of desk-v1, converted with the entry DV01; ticks ZT 1/128 point before 2019-01-14 and 1/256 from then (first 1/256-only ZT price in the panel), ZN 1/64.",
+  "R14 Daily series. MTM pieces on mark sessions; half the round trip at the first mark, half at the exit mark. A trade belongs to the window of its item session; a window's daily series covers its master sessions plus its trades' exit sessions; flat = 0. Floored t = mean / max(iid SE, Newey-West lag 10 SE, lag 21 SE) of the daily net.",
+  "R15 L0 (development): floored t >= 2.0; net per trade > 0 in 2 of the 3 sub-periods (2010-06-07..2012, 2013-15, 2016-18); gross >= 3x the round trip (mean gross / mean desk-v1 round trip per trade); validation MDE = 2.0 x sd(net per trade) / sqrt(4 x development trades a year) <= development mean net; at least 100 development trades (batch 31).",
+  "R16 Admission (batch 16 + batch 31): development and validation net per trade > 0; development floored t >= 1; daily mean without the five best days > 0 in both; the largest calendar year <= 40% of development net and <= 60% of validation net; daily correlation with the EOM-1 proxy (long ZN, harness 15:00-to-15:00 return, on the last three master sessions of each month) < 0.3 on pooled development + validation sessions; and recent net per trade > 0.",
+  "R17 CLOCKWF-1. Its 2019-2024 full-book daily net is rebuilt with the frozen b42_recon/clockwf1_frozen.py (sha256 asserted; make_config(test years 2019-2024), load_inputs, run_machine with the primary lag). Correlation = Pearson of the two daily nets on the CLOCKWF-1 sessions (this card 0 where flat). A pass needs < 0.3.",
+  "R18 Holm within the card over H1, S1, S2, S3 per window (two-sided normal p of the floored t). The card passes this build only if H1 passes L0, admission, recent net > 0 and the CLOCKWF-1 correlation; a secondary never passes the card.",
+  "R19 Post-pass read. --post-pass-read is refused unless results.json records an H1 pass. It loads every input through 2026-11-30 (the TF-IDF and the 40-item histories use all earlier items) and reports 2025-01-01..2026-11-30 only. Not run by this build."
+ ],
+ "signals": {
+  "filters": {
+   "role": 308,
+   "time_not_usable_or_feed": 31,
+   "prerecorded": 14,
+   "blackout": 30,
+   "outside_0800_1430": 192,
+   "release_in_window": 20,
+   "items": 461,
+   "no_text": 0,
+   "no_vectorizer_2010": 23,
+   "no_chair_reference": 1,
+   "scored": 438,
+   "flagged": 398
+  },
+  "rows_loaded": 1056,
+  "development": {
+   "items": 189,
+   "scored": 179,
+   "flagged": 139,
+   "aligned": 54,
+   "mean_a": 0.0808,
+   "sd_a": 0.0484,
+   "median_ref_lag_days": 10.9167
+  },
+  "validation": {
+   "items": 144,
+   "scored": 144,
+   "flagged": 144,
+   "aligned": 71,
+   "mean_a": 0.0719,
+   "sd_a": 0.053,
+   "median_ref_lag_days": 13.0851
+  },
+  "recent": {
+   "items": 115,
+   "scored": 115,
+   "flagged": 115,
+   "aligned": 58,
+   "mean_a": 0.0544,
+   "sd_a": 0.0404,
+   "median_ref_lag_days": 28.0174
+  },
+  "mean_a_by_role": {
+   "Governor": 0.0714,
+   "Vice Chair": 0.0882,
+   "Vice Chair for Supervision": 0.0459
+  }
+ },
+ "census": {
+  "sessions": 3640,
+  "items_with_pack": 448,
+  "items_with_dr": 430,
+  "items_dr_zero": 41,
+  "items_size_ok": 205,
+  "items_with_direction": 203,
+  "items_on_session": 428,
+  "same_time_items": 10,
+  "arm_counts": {
+   "H1": {
+    "signals": 203,
+    "not_session": 3,
+    "no_entry": 0,
+    "roll_or_gap": 12
+   },
+   "S1": {
+    "signals": 91,
+    "not_session": 1,
+    "no_entry": 0,
+    "roll_or_gap": 7
+   },
+   "S2": {
+    "signals": 112,
+    "not_session": 2,
+    "no_entry": 0,
+    "roll_or_gap": 5
+   },
+   "S3": {
+    "signals": 200,
+    "not_session": 3,
+    "no_entry": 0,
+    "roll_or_gap": 0
+   }
+  },
+  "by_window": {
+   "development": {
+    "items": 189,
+    "scored": 179,
+    "flagged": 139,
+    "with_dr": 180,
+    "size_ok": 74,
+    "with_direction": 72,
+    "median_abs_dr_bp": 0.25
+   },
+   "validation": {
+    "items": 144,
+    "scored": 144,
+    "flagged": 144,
+    "with_dr": 141,
+    "size_ok": 77,
+    "with_direction": 77,
+    "median_abs_dr_bp": 0.25
+   },
+   "recent": {
+    "items": 115,
+    "scored": 115,
+    "flagged": 115,
+    "with_dr": 109,
+    "size_ok": 54,
+    "with_direction": 54,
+    "median_abs_dr_bp": 0.625
+   }
+  }
+ },
+ "card": {
+  "id": "FEDALIGN-1",
+  "arms": {
+   "H1": {
+    "windows": {
+     "development": {
+      "trades": 66,
+      "sessions": 2142,
+      "aligned_trades": 24,
+      "not_aligned_trades": 42,
+      "mean_alignment_traded": 0.0723,
+      "gross": 0.6424,
+      "net": 0.5522,
+      "gross_over_rt": 7.1204,
+      "net_stress": -0.7066,
+      "t_floored": 1.0125,
+      "t_floored_gross": 1.1781,
+      "t_floored_stress": -1.2663,
+      "sd_net_trade": 4.4489,
+      "hit_rate": 0.6364,
+      "daily_sessions": 2142,
+      "daily_mean": 0.017,
+      "daily_mean_ex_best5": -0.0011,
+      "sharpe_annual": 0.3473,
+      "trades_per_year": 7.7647,
+      "max_year_share": 0.6394,
+      "net_by_year": {
+       "2013": -1.1222,
+       "2014": -2.4922,
+       "2015": 2.1182,
+       "2016": 1.0683,
+       "2017": 1.2886,
+       "2018": 0.715
+      },
+      "trades_by_year": {
+       "2013": 11,
+       "2014": 5,
+       "2015": 11,
+       "2016": 9,
+       "2017": 12,
+       "2018": 18
+      },
+      "net_aligned": 1.0104,
+      "net_not_aligned": 0.2904,
+      "flattener": {
+       "n": 30,
+       "net": 0.7609
+      },
+      "steepener": {
+       "n": 36,
+       "net": 0.3783
+      },
+      "holm_p": 0.6868
+     },
+     "validation": {
+      "trades": 70,
+      "sessions": 999,
+      "aligned_trades": 32,
+      "not_aligned_trades": 38,
+      "mean_alignment_traded": 0.0614,
+      "gross": 0.9855,
+      "net": 0.8953,
+      "gross_over_rt": 10.9235,
+      "net_stress": 0.0556,
+      "t_floored": 1.236,
+      "t_floored_gross": 1.3601,
+      "t_floored_stress": 0.0764,
+      "sd_net_trade": 5.3229,
+      "hit_rate": 0.5,
+      "daily_sessions": 999,
+      "daily_mean": 0.0627,
+      "daily_mean_ex_best5": 0.0019,
+      "sharpe_annual": 0.6208,
+      "trades_per_year": 17.6577,
+      "max_year_share": 0.7726,
+      "net_by_year": {
+       "2019": -0.1335,
+       "2020": -0.5354,
+       "2021": 0.9161,
+       "2022": 2.8482
+      },
+      "trades_by_year": {
+       "2019": 23,
+       "2020": 7,
+       "2021": 23,
+       "2022": 17
+      },
+      "net_aligned": 0.8802,
+      "net_not_aligned": 0.9081,
+      "flattener": {
+       "n": 34,
+       "net": 2.194
+      },
+      "steepener": {
+       "n": 36,
+       "net": -0.3313
+      },
+      "holm_p": 0.8658
+     },
+     "recent": {
+      "trades": 52,
+      "sessions": 499,
+      "aligned_trades": 27,
+      "not_aligned_trades": 25,
+      "mean_alignment_traded": 0.0577,
+      "gross": 0.1647,
+      "net": 0.0744,
+      "gross_over_rt": 1.8251,
+      "net_stress": -0.9121,
+      "t_floored": 0.0548,
+      "t_floored_gross": 0.1212,
+      "t_floored_stress": -0.6602,
+      "sd_net_trade": 9.4719,
+      "hit_rate": 0.4038,
+      "daily_sessions": 499,
+      "daily_mean": 0.0078,
+      "daily_mean_ex_best5": -0.202,
+      "sharpe_annual": 0.0393,
+      "trades_per_year": 26.2605,
+      "max_year_share": 15.389,
+      "net_by_year": {
+       "2023": 2.0542,
+       "2024": -2.4218
+      },
+      "trades_by_year": {
+       "2023": 29,
+       "2024": 23
+      },
+      "net_aligned": -1.1486,
+      "net_not_aligned": 1.3954,
+      "flattener": {
+       "n": 23,
+       "net": 2.1383
+      },
+      "steepener": {
+       "n": 29,
+       "net": -1.5624
+      },
+      "holm_p": 1.0
+     }
+    },
+    "subperiods_dev": {
+     "2010-12": null,
+     "2013-15": -0.0557,
+     "2016-18": 0.973
+    },
+    "l0": {
+     "gates": {
+      "t_ge_2": false,
+      "subperiods_2_of_3": false,
+      "gross_ge_3x_rt": true,
+      "val_mde_le_dev_mean": false,
+      "trades_ge_100": false
+     },
+     "val_mde": 1.5966,
+     "pass": false
+    },
+    "admission": {
+     "checks": {
+      "dev_net_gt_0": true,
+      "val_net_gt_0": true,
+      "dev_t_ge_1": true,
+      "dev_ex_best5_gt_0": false,
+      "val_ex_best5_gt_0": true,
+      "dev_year_share_le_40": false,
+      "val_year_share_le_60": false,
+      "eom_corr_lt_0p3": true
+     },
+     "batch16_admitted": false,
+     "recent_net_gt_0": true,
+     "eom_corr_devval": 0.0271
+    },
+    "clockwf1_corr_2019_2024": 0.0055,
+    "all_gates_pass": false
+   },
+   "S1": {
+    "windows": {
+     "development": {
+      "trades": 24,
+      "sessions": 2142,
+      "aligned_trades": 24,
+      "not_aligned_trades": 0,
+      "mean_alignment_traded": 0.117,
+      "gross": 1.1006,
+      "net": 1.0104,
+      "gross_over_rt": 12.1988,
+      "net_stress": -0.2576,
+      "t_floored": 1.2031,
+      "t_floored_gross": 1.3079,
+      "t_floored_stress": -0.3071,
+      "sd_net_trade": 3.3925,
+      "hit_rate": 0.6667,
+      "daily_sessions": 2142,
+      "daily_mean": 0.0113,
+      "daily_mean_ex_best5": -0.0012,
+      "sharpe_annual": 0.4127,
+      "trades_per_year": 2.8235,
+      "max_year_share": 0.7816,
+      "net_by_year": {
+       "2013": 2.0832,
+       "2014": -0.9005,
+       "2015": 4.7379,
+       "2016": 1.767,
+       "2017": 0.171,
+       "2018": -1.1355
+      },
+      "trades_by_year": {
+       "2013": 2,
+       "2014": 1,
+       "2015": 4,
+       "2016": 6,
+       "2017": 3,
+       "2018": 8
+      },
+      "net_aligned": 1.0104,
+      "net_not_aligned": null,
+      "flattener": {
+       "n": 13,
+       "net": 0.7647
+      },
+      "steepener": {
+       "n": 11,
+       "net": 1.3006
+      },
+      "holm_p": 0.6868
+     },
+     "validation": {
+      "trades": 32,
+      "sessions": 999,
+      "aligned_trades": 32,
+      "not_aligned_trades": 0,
+      "mean_alignment_traded": 0.0926,
+      "gross": 0.9704,
+      "net": 0.8802,
+      "gross_over_rt": 10.7557,
+      "net_stress": 0.0443,
+      "t_floored": 0.9602,
+      "t_floored_gross": 1.0563,
+      "t_floored_stress": 0.049,
+      "sd_net_trade": 4.5251,
+      "hit_rate": 0.5312,
+      "daily_sessions": 999,
+      "daily_mean": 0.0282,
+      "daily_mean_ex_best5": -0.011,
+      "sharpe_annual": 0.4822,
+      "trades_per_year": 8.0721,
+      "max_year_share": 1.188,
+      "net_by_year": {
+       "2019": -0.8522,
+       "2020": 0.2292,
+       "2021": 0.5662,
+       "2022": 4.7801
+      },
+      "trades_by_year": {
+       "2019": 13,
+       "2020": 3,
+       "2021": 9,
+       "2022": 7
+      },
+      "net_aligned": 0.8802,
+      "net_not_aligned": null,
+      "flattener": {
+       "n": 18,
+       "net": 1.0488
+      },
+      "steepener": {
+       "n": 14,
+       "net": 0.6633
+      },
+      "holm_p": 0.8658
+     },
+     "recent": {
+      "trades": 27,
+      "sessions": 499,
+      "aligned_trades": 27,
+      "not_aligned_trades": 0,
+      "mean_alignment_traded": 0.0867,
+      "gross": -1.0584,
+      "net": -1.1486,
+      "gross_over_rt": -11.7316,
+      "net_stress": -2.1314,
+      "t_floored": -0.9542,
+      "t_floored_gross": -0.8799,
+      "t_floored_stress": -1.6819,
+      "sd_net_trade": 6.2252,
+      "hit_rate": 0.4074,
+      "daily_sessions": 499,
+      "daily_mean": -0.0622,
+      "daily_mean_ex_best5": -0.1401,
+      "sharpe_annual": -0.6781,
+      "trades_per_year": 13.6353,
+      "max_year_share": null,
+      "net_by_year": {
+       "2023": 0.036,
+       "2024": -2.2487
+      },
+      "trades_by_year": {
+       "2023": 13,
+       "2024": 14
+      },
+      "net_aligned": -1.1486,
+      "net_not_aligned": null,
+      "flattener": {
+       "n": 12,
+       "net": 2.9363
+      },
+      "steepener": {
+       "n": 15,
+       "net": -4.4166
+      },
+      "holm_p": 1.0
+     }
+    },
+    "subperiods_dev": {
+     "2010-12": null,
+     "2013-15": 3.1739,
+     "2016-18": 0.1195
+    },
+    "l0": {
+     "gates": {
+      "t_ge_2": false,
+      "subperiods_2_of_3": true,
+      "gross_ge_3x_rt": true,
+      "val_mde_le_dev_mean": false,
+      "trades_ge_100": false
+     },
+     "val_mde": 2.019,
+     "pass": false
+    },
+    "admission": {
+     "checks": {
+      "dev_net_gt_0": true,
+      "val_net_gt_0": true,
+      "dev_t_ge_1": true,
+      "dev_ex_best5_gt_0": false,
+      "val_ex_best5_gt_0": false,
+      "dev_year_share_le_40": false,
+      "val_year_share_le_60": false,
+      "eom_corr_lt_0p3": true
+     },
+     "batch16_admitted": false,
+     "recent_net_gt_0": false,
+     "eom_corr_devval": 0.0614
+    },
+    "clockwf1_corr_2019_2024": 0.0202,
+    "all_gates_pass": false
+   },
+   "S2": {
+    "windows": {
+     "development": {
+      "trades": 42,
+      "sessions": 2142,
+      "aligned_trades": 0,
+      "not_aligned_trades": 42,
+      "mean_alignment_traded": 0.0467,
+      "gross": 0.3806,
+      "net": 0.2904,
+      "gross_over_rt": 4.2184,
+      "net_stress": -0.9631,
+      "t_floored": 0.4039,
+      "t_floored_gross": 0.5285,
+      "t_floored_stress": -1.3181,
+      "sd_net_trade": 4.9728,
+      "hit_rate": 0.619,
+      "daily_sessions": 2142,
+      "daily_mean": 0.0057,
+      "daily_mean_ex_best5": -0.0074,
+      "sharpe_annual": 0.1478,
+      "trades_per_year": 4.9412,
+      "max_year_share": 1.8003,
+      "net_by_year": {
+       "2013": -1.8345,
+       "2014": -2.8901,
+       "2015": 0.6213,
+       "2016": -0.3292,
+       "2017": 1.6611,
+       "2018": 2.1955
+      },
+      "trades_by_year": {
+       "2013": 9,
+       "2014": 4,
+       "2015": 7,
+       "2016": 3,
+       "2017": 9,
+       "2018": 10
+      },
+      "net_aligned": null,
+      "net_not_aligned": 0.2904,
+      "flattener": {
+       "n": 17,
+       "net": 0.7579
+      },
+      "steepener": {
+       "n": 25,
+       "net": -0.0276
+      },
+      "holm_p": 0.6868
+     },
+     "validation": {
+      "trades": 38,
+      "sessions": 999,
+      "aligned_trades": 0,
+      "not_aligned_trades": 38,
+      "mean_alignment_traded": 0.0352,
+      "gross": 0.9983,
+      "net": 0.9081,
+      "gross_over_rt": 11.0649,
+      "net_stress": 0.0651,
+      "t_floored": 0.8394,
+      "t_floored_gross": 0.9234,
+      "t_floored_stress": 0.0595,
+      "sd_net_trade": 5.9734,
+      "hit_rate": 0.4737,
+      "daily_sessions": 999,
+      "daily_mean": 0.0345,
+      "daily_mean_ex_best5": -0.0191,
+      "sharpe_annual": 0.4216,
+      "trades_per_year": 9.5856,
+      "max_year_share": 0.4629,
+      "net_by_year": {
+       "2019": 0.8009,
+       "2020": -1.1089,
+       "2021": 1.141,
+       "2022": 1.4959
+      },
+      "trades_by_year": {
+       "2019": 10,
+       "2020": 4,
+       "2021": 14,
+       "2022": 10
+      },
+      "net_aligned": null,
+      "net_not_aligned": 0.9081,
+      "flattener": {
+       "n": 16,
+       "net": 3.4824
+      },
+      "steepener": {
+       "n": 22,
+       "net": -0.9642
+      },
+      "holm_p": 0.8658
+     },
+     "recent": {
+      "trades": 25,
+      "sessions": 499,
+      "aligned_trades": 0,
+      "not_aligned_trades": 25,
+      "mean_alignment_traded": 0.0263,
+      "gross": 1.4856,
+      "net": 1.3954,
+      "gross_over_rt": 16.4665,
+      "net_stress": 0.4048,
+      "t_floored": 0.5869,
+      "t_floored_gross": 0.6242,
+      "t_floored_stress": 0.1711,
+      "sd_net_trade": 12.0485,
+      "hit_rate": 0.4,
+      "daily_sessions": 499,
+      "daily_mean": 0.0699,
+      "daily_mean_ex_best5": -0.1145,
+      "sharpe_annual": 0.4296,
+      "trades_per_year": 12.6253,
+      "max_year_share": 1.6943,
+      "net_by_year": {
+       "2023": 3.694,
+       "2024": -2.6911
+      },
+      "trades_by_year": {
+       "2023": 16,
+       "2024": 9
+      },
+      "net_aligned": null,
+      "net_not_aligned": 1.3954,
+      "flattener": {
+       "n": 11,
+       "net": 1.2677
+      },
+      "steepener": {
+       "n": 14,
+       "net": 1.4957
+      },
+      "holm_p": 1.0
+     }
+    },
+    "subperiods_dev": {
+     "2010-12": null,
+     "2013-15": -1.1861,
+     "2016-18": 1.6326
+    },
+    "l0": {
+     "gates": {
+      "t_ge_2": false,
+      "subperiods_2_of_3": false,
+      "gross_ge_3x_rt": true,
+      "val_mde_le_dev_mean": false,
+      "trades_ge_100": false
+     },
+     "val_mde": 2.2371,
+     "pass": false
+    },
+    "admission": {
+     "checks": {
+      "dev_net_gt_0": true,
+      "val_net_gt_0": true,
+      "dev_t_ge_1": false,
+      "dev_ex_best5_gt_0": false,
+      "val_ex_best5_gt_0": false,
+      "dev_year_share_le_40": false,
+      "val_year_share_le_60": true,
+      "eom_corr_lt_0p3": true
+     },
+     "batch16_admitted": false,
+     "recent_net_gt_0": true,
+     "eom_corr_devval": -0.01
+    },
+    "clockwf1_corr_2019_2024": -0.0058,
+    "all_gates_pass": false
+   },
+   "S3": {
+    "windows": {
+     "development": {
+      "trades": 70,
+      "sessions": 2142,
+      "aligned_trades": 27,
+      "not_aligned_trades": 43,
+      "mean_alignment_traded": 0.0733,
+      "gross": -0.121,
+      "net": -0.2112,
+      "gross_over_rt": -1.3412,
+      "net_stress": -1.4684,
+      "t_floored": -1.5941,
+      "t_floored_gross": -0.9224,
+      "t_floored_stress": -5.8606,
+      "sd_net_trade": 1.0929,
+      "hit_rate": 0.5,
+      "daily_sessions": 2142,
+      "daily_mean": -0.0069,
+      "daily_mean_ex_best5": -0.0108,
+      "sharpe_annual": -0.5468,
+      "trades_per_year": 8.2353,
+      "max_year_share": null,
+      "net_by_year": {
+       "2013": -0.4076,
+       "2014": -0.908,
+       "2015": -0.0343,
+       "2016": -0.0192,
+       "2017": -0.0166,
+       "2018": -0.2745
+      },
+      "trades_by_year": {
+       "2013": 11,
+       "2014": 5,
+       "2015": 11,
+       "2016": 11,
+       "2017": 14,
+       "2018": 18
+      },
+      "net_aligned": -0.1846,
+      "net_not_aligned": -0.228,
+      "flattener": {
+       "n": 32,
+       "net": 0.0198
+      },
+      "steepener": {
+       "n": 38,
+       "net": -0.4058
+      },
+      "holm_p": 0.4437
+     },
+     "validation": {
+      "trades": 74,
+      "sessions": 999,
+      "aligned_trades": 34,
+      "not_aligned_trades": 40,
+      "mean_alignment_traded": 0.0615,
+      "gross": -0.1034,
+      "net": -0.1936,
+      "gross_over_rt": -1.1464,
+      "net_stress": -1.0332,
+      "t_floored": -1.1051,
+      "t_floored_gross": -0.5958,
+      "t_floored_stress": -4.7274,
+      "sd_net_trade": 1.408,
+      "hit_rate": 0.527,
+      "daily_sessions": 999,
+      "daily_mean": -0.0143,
+      "daily_mean_ex_best5": -0.0235,
+      "sharpe_annual": -0.555,
+      "trades_per_year": 18.6667,
+      "max_year_share": null,
+      "net_by_year": {
+       "2019": 0.1209,
+       "2020": -0.119,
+       "2021": -0.485,
+       "2022": -0.2185
+      },
+      "trades_by_year": {
+       "2019": 23,
+       "2020": 7,
+       "2021": 25,
+       "2022": 19
+      },
+      "net_aligned": 0.301,
+      "net_not_aligned": -0.6141,
+      "flattener": {
+       "n": 37,
+       "net": -0.4997
+      },
+      "steepener": {
+       "n": 37,
+       "net": 0.1124
+      },
+      "holm_p": 0.8658
+     },
+     "recent": {
+      "trades": 53,
+      "sessions": 499,
+      "aligned_trades": 29,
+      "not_aligned_trades": 24,
+      "mean_alignment_traded": 0.0615,
+      "gross": 0.2049,
+      "net": 0.1146,
+      "gross_over_rt": 2.2706,
+      "net_stress": -0.8714,
+      "t_floored": 0.418,
+      "t_floored_gross": 0.7454,
+      "t_floored_stress": -2.788,
+      "sd_net_trade": 2.0856,
+      "hit_rate": 0.4528,
+      "daily_sessions": 499,
+      "daily_mean": 0.0122,
+      "daily_mean_ex_best5": -0.0326,
+      "sharpe_annual": 0.2971,
+      "trades_per_year": 26.7655,
+      "max_year_share": 2.5922,
+      "net_by_year": {
+       "2023": 0.525,
+       "2024": -0.4206
+      },
+      "trades_by_year": {
+       "2023": 30,
+       "2024": 23
+      },
+      "net_aligned": -0.1231,
+      "net_not_aligned": 0.4019,
+      "flattener": {
+       "n": 24,
+       "net": 0.2224
+      },
+      "steepener": {
+       "n": 29,
+       "net": 0.0255
+      },
+      "holm_p": 1.0
+     }
+    },
+    "subperiods_dev": {
+     "2010-12": null,
+     "2013-15": -0.3482,
+     "2016-18": -0.1252
+    },
+    "l0": {
+     "gates": {
+      "t_ge_2": false,
+      "subperiods_2_of_3": false,
+      "gross_ge_3x_rt": false,
+      "val_mde_le_dev_mean": false,
+      "trades_ge_100": false
+     },
+     "val_mde": 0.3808,
+     "pass": false
+    },
+    "admission": {
+     "checks": {
+      "dev_net_gt_0": false,
+      "val_net_gt_0": false,
+      "dev_t_ge_1": false,
+      "dev_ex_best5_gt_0": false,
+      "val_ex_best5_gt_0": false,
+      "dev_year_share_le_40": false,
+      "val_year_share_le_60": false,
+      "eom_corr_lt_0p3": true
+     },
+     "batch16_admitted": false,
+     "recent_net_gt_0": true,
+     "eom_corr_devval": 0.1034
+    },
+    "clockwf1_corr_2019_2024": 0.0695,
+    "all_gates_pass": false
+   }
+  },
+  "card_pass": false
+ },
+ "clockwf1_sessions": 1498,
+ "clockwf1_sharpe_2019_2024": 1.0549,
+ "loaded_max_date": "2024-12-31",
+ "loaded": {
+  "bars:ohlcv-1m/root=GE": "2022-06-03",
+  "bars:ohlcv-1m/root=SR3": "2024-12-03",
+  "bars:v2/root=ZN": "2024-12-03",
+  "bars:v2/root=ZT": "2024-12-03",
+  "calendar:fomc_dates.csv": "2024-12-18",
+  "calendar:fomc_events.csv": "2024-12-18",
+  "calendar:us_1000_rule_releases.csv": "2024-12-31",
+  "calendar:us_bls_0830_2009_2026.csv": "2024-12-13",
+  "clockwf1:calendar:fomc_dates.csv": "2024-12-18",
+  "clockwf1:calendar:fomc_events.csv": "2024-12-18",
+  "clockwf1:calendar:treasury_auctions_notes_bonds.csv": "2024-12-26",
+  "clockwf1:calendar:treasury_refunding.csv": "2024-10-30",
+  "clockwf1:calendar:us_1000_rule_releases.csv": "2024-12-31",
+  "clockwf1:calendar:us_bls_0830_2009_2026.csv": "2024-12-13",
+  "clockwf1:gsw": "2024-12-31",
+  "clockwf1:intraday:root=GE": "2022-06-06",
+  "clockwf1:intraday:root=SR3": "2024-12-31",
+  "clockwf1:intraday:root=TN": "2024-12-31",
+  "clockwf1:intraday:root=UB": "2024-12-31",
+  "clockwf1:intraday:root=ZB": "2024-12-31",
+  "clockwf1:intraday:root=ZF": "2024-12-31",
+  "clockwf1:intraday:root=ZN": "2024-12-31",
+  "clockwf1:intraday:root=ZT": "2024-12-31",
+  "clockwf1:stir_pack": "2024-12-31",
+  "clockwf1:stir_strip": "2024-12-31",
+  "clockwf1:treasury_marks": "2024-12-31",
+  "clockwf1:tsy_buybacks": "2024-12-19",
+  "gsw": "2024-12-31",
+  "marks:ZN": "2024-12-31",
+  "marks:ZT": "2024-12-31",
+  "speeches": "2024-12-03",
+  "strip:GE": "2022-06-06",
+  "strip:SR3": "2024-12-31"
+ }
+}
