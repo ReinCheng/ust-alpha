@@ -83,3 +83,17 @@ sha256 `aab279a2041449ddc3b77514be644f61c864c0a05b27004ef08287975e30f460`. Gate:
 2025-2026 Sharpe > 0 → STATEWF-1 becomes a forward-ledger candidate beside BOOK-3 (with the 2025 and
 2026 signs and the combined book with CLOCKWF-1 reported); builds split → watch only; both <= 0 →
 closed.
+
+### Post-pass read, 2025-01..2026-11 (both builds, run once by Claude, 2026-12-10)
+
+| build | 2025-2026 Sharpe | NW t | 2025 | 2026 |
+|---|---|---|---|---|
+| T | 0.54 | 0.73 | -0.03 | +1.19 |
+| U | 0.11 | 0.16 | -0.65 | +0.99 |
+
+**Decision (Claude, 2026-12-10): the literal gate passes (both builds above 0), but the evidence is
+weak.** Both builds were flat or negative in 2025 and positive in 2026; the two-year t is 0.2-0.7.
+The book held about 8 cells a year, led by the ES 5-day-rally state (short ZF/ZN or ZT/ZN for a day)
+and the VIX-change state. STATEWF-1 goes to the forward ledgers as a **watch** (reported beside BOOK-3,
+never summed into its gate); it is not evidence of a second sleeve until a forward year confirms it.
+Its 2025-2026 window is now spent for this family.

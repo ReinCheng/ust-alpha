@@ -204,6 +204,7 @@ Seven designs from idea round 42 were screened by two independent builds each
 | the clock book sized by recent volatility | better in 2013-2018, worse in 2019-2024 | rejected |
 | an ensemble of 21 clock books with different settings | worse in both periods; the chosen setting is near the top | rejected |
 | the clock machine on minute windows around the events | 2019-2024 Sharpe 0.30, no better than fake calendars | rejected |
+| the same walk-forward machine on 19 market states (trend, volatility, stocks, VIX, oil, dollar, funding, positioning ...) | 2019-2024 Sharpe 0.90-1.06, uncorrelated with the clock book; unseen 2025-2026 only 0.11-0.54 (2025 flat or negative) | forward watch (weak) |
 | TIPS at month-end against a nominal hedge | positive only in 2011-2020; the later gain is inflation accrual | rejected |
 | seasoned bonds against the on-the-run at month-end | a level bet in the 2-year bucket, correlated with month-end | rejected |
 | fade one contract's order-flow shock against its neighbours | real but 0.02-0.03 bp before costs, a quarter of the round trip | rejected |
