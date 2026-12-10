@@ -44,4 +44,49 @@ Four Claude agents, two independent builds per card family:
 
 ## Results
 
-(filled after the screens)
+### TIPSEOM-1 and EOMSEAS-1 (screens C `claude/b42c`, D `claude/b42d`): both rejected
+
+| card | screen | development (2011-07..2020) | validation 2021-2022 | recent 2023-2024 | EOM-1 corr |
+|---|---|---|---|---|---|
+| TIPSEOM-1 H1 | C | 101, +1.06 bp, t 2.70 | 23, +0.08, t 0.04 | 24, +0.10, t 0.13 | 0.05 |
+| TIPSEOM-1 H1 | D | 114, +0.93, t 2.28 | 24, +0.54, t 0.31 | 17, -0.51, t -0.55 | 0.02-0.23 |
+| EOMSEAS-1 H1 | C | 110, +0.22, t 3.68 | 23, -0.05, t -0.27 | 24, +0.13, t 0.95 | 0.39-0.66 |
+| EOMSEAS-1 H1 | D | 114, +0.22, t 4.00 | 24, +0.06, t 0.31 | 18, +0.17, t 1.06 | 0.35-0.62 |
+
+- **TIPSEOM-1: rejected.** Screen D fails on recent; screen C passes the letter of the gates, but its
+  validation and recent net are smaller than the TIPS index-ratio accrual earned over the hold
+  (0.89 and 0.42 bp an event), so without the accrual the month-end part is negative. The development
+  edge sits in 2011-2017. Hedge betas agree (median 0.67-0.69; residual nominal beta about zero).
+- **EOMSEAS-1: rejected.** Screen C fails validation; screen D passes the letter, but almost all of
+  it is the 2-year bucket, whose basket is half a year longer than the on-the-run, and a regression on
+  the ZN return leaves a validation intercept of +0.01 bp (t 0.03). Correlation with EOM-1 0.35-0.66:
+  not a new sleeve. Gross 0.29 bp per pair, below the card's own target.
+- Citations: Bloomberg's month-end rule confirmed; ICE's general rule confirmed; "passive holders own
+  more of the TIPS float" could not be confirmed and is dropped.
+
+### CLOCKWF-1 (screens A `claude/b42a`, B `claude/b42b`, reconciliation `claude/b42_recon`)
+
+As built: A 2019-2024 Sharpe 0.37 (t 0.93, fail); B 0.87 (t 2.37, pass as written). Both beat the
+fake-calendar placebo (95.5th and 100th percentile). An audit of both builds against the card
+(`claude/b42_recon/RECON.md`) found identical inputs (clock dates, window returns, pairs, red pack,
+costs) and three different rulings:
+1. **Training Newey-West lag** (main cause): A fixed 10, B automatic (3-4). The card says only
+   "training NW t". Swapping only the lag moves A to 0.99 and B to 0.41.
+2. **Sizing**: A follows the card (equal risk, one scale a year); B capped 13 of 141 cell-years.
+3. **End of W2**: B follows the card (price one minute before the event); A ended one minute later,
+   inside some NFP release minutes.
+
+Corrected to card-faithful rulings with the automatic lag, both builds give **2019-2024 Sharpe
+1.03-1.04, NW t 2.75, 6 of 6 years positive, placebo 100th percentile** (daily nets correlate 0.996).
+With lag 10 instead: 0.46 (t 1.25). Over training lags 0-6 the book is 0.70-1.19; over 8-12 it is
+0.37-0.64.
+
+**Amendment 1 (2026-12-09, after both results; a disclosed fork).** The card did not fix the lag.
+The ruling "automatic lag" is the reconciliation's card-faithful reading (events do not overlap, and
+a lag of 10 spans a third of a 30-event sample), but it was made after seeing both builds' results,
+so 2013-2024 cannot decide it. **Decision:** CLOCKWF-1 is frozen as `claude/b42_recon/clockwf1_frozen.py` (sha256 `173e9015db42a3adb65595d1cbacb7e1c46c7e6351190dca96f46ef2554693fa`; its 2013-2024 run reproduces 1.04 and lag-10 0.46)
+(automatic lag, A's sizing, B's W2 end) and gets the one post-pass read the batch rule allowed, on
+2025-01..2026-11, run once by Claude. The automatic-lag book decides; the lag-10 book is reported
+beside it. Gate for that read: Sharpe > 0 over 2025-2026 with the 2025 and 2026 signs reported, and
+positive without the month-end cells. A pass makes CLOCKWF-1 a forward-ledger candidate (BOOK-3);
+a fail closes it.
