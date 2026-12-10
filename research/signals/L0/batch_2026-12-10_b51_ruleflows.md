@@ -65,4 +65,20 @@ Trial ids `<ID>/<arm>/<build>` (one hyphen in the ID).
 
 ## Results
 
-(filled after the screens)
+| card | screen | 2013/14-2018 | 2019-2024 (decision) | verdict |
+|---|---|---|---|---|
+| RULEWF-1 | O / P | Sharpe 0.59 / 0.68 (placebo pct 93 / 95) | -0.03 / -0.08 (t -0.07 / -0.19; placebo pct 55 / 45); sum with CLOCKWF-1 0.75 / 0.72 | rejected |
+| MPS-1 H1 (per event) | Q / R | dev +0.70 / +0.59 bp (t 1.68 / 1.45; 52-53 events) | val -0.69 / -0.67 bp; recent +0.68 / +0.39 | rejected |
+| OPXCLK-1 | S / T | no OPX cell ever eligible (best training t 2.36 < 2.5) | 22-clock book = CLOCKWF-1 (1.04); OPX sub-book 0 bp | rejected |
+
+**Decision (Claude, 2026-12-10): all three rejected; both builds agree on each; no 2025-2026 read.**
+RULEWF-1: only Donchian-55 and ES triggers ever pass the 2.5 training gate (0-3 cells a year); the
+2014-2018 edge (placebo pct 93-95) does not carry into 2019-2024, and adding it lowers CLOCKWF-1.
+MPS-1: the Bauer-Swanson predictability holds in the paper's own years (IC +0.31 to +0.38 in
+2012-2018) and reverses in 2019-2022 (IC -0.11 to -0.34). Build R disclosed an amendment to its own
+ruling 7 (news roots chained over each root's own marks) after a first run left 18 events; both
+runs are recorded. OPXCLK-1: the expiry clock never qualifies, so the book is unchanged.
+CASHDAY-1 (report only): split months vs normal months, held month-end cells, -0.95 bp (t -1.0)
+pooled, +1.23 (t 1.8) in 2013-2018 and -3.03 (t -2.0) in 2019-2024: no clean answer to index vs
+cash flow; the month-end clock stays as it is. Data note: the master calendar lacks 2020-06-30
+(OPX June 2020 computed as 06-19, CME 06-26), to be fixed in the calendar.

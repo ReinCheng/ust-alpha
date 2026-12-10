@@ -1,0 +1,813 @@
+{
+ "card": "RULEWF-1",
+ "candidate_id": "RULEWF-1/H1/b51o",
+ "run_id": "claude-r0-20261210",
+ "code_sha256": "aae87e95d5e824d0d7b0a78c10c996791ea73d2542c91e35017f423a9403f6cb",
+ "frozen_machine_sha256": "8a0b623dc09b970c8c26b78103193b6f2f2326a32d040218463a75be0257fa19",
+ "statewf1_script_sha256": "5aee986e29877569376cdbfb9d1992b05dbc2cecf4fe7f97f53cdfad9d4c2c54",
+ "rulings": [
+  "1 Marks: ZN, ZB, ZF = the harness 15:00 New York marks (the frozen machine's load_treasury_marks: close of the last 1-minute bar starting 14:00-14:59 of the panel front); the daily return is the same-contract log return log(mark / previous mark of the contract held into the session). ES = close of the last 1-minute bar starting 14:00-14:59 New York of the rolls_volume front (previous session's volume leader), same-contract log return over the previous master session. Every series lives on the master sessions (days with a ZN mark); a missing price gives a NaN return.",
+  "2 Back-adjusted level: L = cumulative sum of the same-contract log returns (a NaN return adds 0); r_k(D) = L(D) - L(D - k) over master sessions. RV20(D) = sd (ddof 1) of the last 20 known returns up to D (unknown returns skipped, as the scout's counts do).",
+  "3 Flips (1-4): S = mean(sign r21, sign r63, sign r252); an event when sign(S(D)) differs from sign(S(D-1)), both known; d = sign(S(D)), or sign(S(D) - S(D-1)) when S(D) = 0. Trigger 5: S4 over 20/60/120/250; an event when sign(S4(D)) is non-zero and differs from sign(S4(D-1)); d = sign(S4(D)). No debounce.",
+  "4 Donchian (6-9): L(D) >= max(L(D-N..D-1)) gives d = +1, L(D) <= min(...) gives d = -1 (N previous sessions, D excluded). 'First in 10 sessions': the same-side condition did not hold on any of the previous 9 sessions D-9..D-1 (per side; this reading reproduces the scout's binding count table, the either-side reading gives about 30-40% fewer events).",
+  "5 Vol-scaling (10): for each of ZN, ZB, ZF: S(D-5) = ... = S(D) != 0 and RV20(D) / RV20(D-5) >= 1.25 (d = -sign S) or <= 0.8 (d = +sign S). Pooled: a date where roots fire with opposite d is skipped; otherwise one event with that d. 'First in 10 sessions across the three roots': no pooled condition (any root, any side, opposite-d dates included) on D-9..D-1.",
+  "6 RV crossings (11-12): p80(D), p20(D) = percentiles (linear) of RV20 over the 250 sessions D-250..D-1 (D excluded; at least 225 known). Up: RV20(D) > p80(D) and RV20(D-1) <= p80(D-1), d = -1. Down: RV20(D) < p20(D) and RV20(D-1) >= p20(D-1), d = +1. 'First in 20 each': no crossing of the same side on D-19..D-1.",
+  "7 Events: dated on or after 2011-06-01 only (the card's training start); computed from marks up to and including the 15:00 mark of D, and W1 enters at that same mark (zero latency, as the card's 'D to D+1').",
+  "8 Windows: W1 mark D to mark D+1; W2 mark D+1 to mark D+3; W3 mark D+3 to mark D+10 (master sessions). An event is valid in an instrument when the frozen leg_stats rule holds for every leg (marks at both ends, no unknown return inside) and the exit lies inside the data.",
+  "9 Cell position: after each mark the cell holds the average of d over its valid events open then (entry mark <= mark < exit mark), so |position| <= 1 unit and opposite events net toward 0; x the training sign.",
+  "10 Training (card: 'NW t on the cell's daily P&L'): the cell's daily mark-to-market P&L of that averaged position on every master session from 2011-06-01 to the last session before 1 January Y (flat sessions 0); cost = the cell's own netted orders (desk-v1 / tick-v1 via the frozen bases; a roll trades both contracts). Direction = sign of the training gross; net = direction x gross - cost. Eligible: >= 30 valid events with exit before 1 January Y, NW t of the net >= 2.5 (automatic lag floor(4 (n/100)^(2/9))), net mean > 0 in both halves (by session count). One cell per trigger: the highest training t (at most 12 cells a year).",
+  "11 Size: the frozen size_year: weight = r_Y / sd, sd = sd of the directional daily net on the training sessions holding a position; r_Y = min over held cells of sd / c with c = 1 (the averaged position never exceeds one unit). Equal risk, one scale a year.",
+  "12 Book: test year Y trades the valid events whose entry session is in Y (outside the OPS-1 footprint for Treasury legs, frozen ruling 9), averaged within the held cell; the position path is fed to the frozen ledger as one-session pieces, so orders of one contract at one minute net across cells before cost and rolls are charged. Daily net on every session, Sharpe x sqrt(252), NW t lag 10, a year is positive when its summed net > 0.",
+  "13 Placebo: 200 runs (seed 20261251 + k); each trigger's (date, d) sequence on the master sessions 2011-06-01..2024-12-31 is shifted circularly by its own offset drawn uniformly from [250, span - 250] sessions; the same machine runs. Percentile = share of placebo Sharpes below the real one (ties half).",
+  "14 Comparison books: CLOCKWF-1 = the frozen run_machine (primary lag, full book); STATEWF-1 = build T (b48t/run_b48t.py, sha checked) run_machine on the same inputs; both recomputed in this process. Equal-risk sum = each daily book divided by its own sd over the period.",
+  "15 Seal: the default run reads through 2024-12-31 only (frozen guard on every input). --post-pass-read is refused unless results.json records a pass of this exact file (sha256); then it loads to 2026-11-30 and tests 2025-2026, writing results_postpass.json."
+ ],
+ "config": {
+  "test_years": [
+   2014,
+   2015,
+   2016,
+   2017,
+   2018,
+   2019,
+   2020,
+   2021,
+   2022,
+   2023,
+   2024
+  ],
+  "decision": "2019-2024",
+  "training_start": "2011-06-01",
+  "data_end": "2024-12-31",
+  "post_pass_read": false,
+  "windows": {
+   "W1": [
+    0,
+    1
+   ],
+   "W2": [
+    1,
+    3
+   ],
+   "W3": [
+    3,
+    10
+   ]
+  },
+  "training_t_min": 2.5,
+  "training_nw_lag": "auto floor(4 (n/100)^(2/9))",
+  "min_training_events": 30,
+  "book_nw_lag": 10,
+  "n_placebo": 200,
+  "placebo_seed": 20261251,
+  "placebo_min_shift": 250,
+  "placebo_shift_min_drawn": 250
+ },
+ "seal": {
+  "latest_date_loaded": "2024-12-31",
+  "per_input": {
+   "gsw": "2024-12-31",
+   "treasury_marks": "2024-12-31",
+   "calendar:fomc_dates.csv": "2024-12-18",
+   "calendar:fomc_events.csv": "2024-12-18",
+   "calendar:us_bls_0830_2009_2026.csv": "2024-12-13",
+   "calendar:us_1000_rule_releases.csv": "2024-12-31",
+   "calendar:treasury_auctions_notes_bonds.csv": "2024-12-26",
+   "calendar:treasury_refunding.csv": "2024-10-30",
+   "intraday:root=ZT": "2024-12-31",
+   "intraday:root=ZF": "2024-12-31",
+   "intraday:root=ZN": "2024-12-31",
+   "intraday:root=TN": "2024-12-31",
+   "intraday:root=ZB": "2024-12-31",
+   "intraday:root=UB": "2024-12-31",
+   "stir_pack": "2024-12-31",
+   "stir_strip": "2024-12-31",
+   "intraday:root=GE": "2022-06-06",
+   "intraday:root=SR3": "2024-12-31",
+   "tsy_buybacks": "2024-12-19",
+   "ohlcv15:ES": "2024-12-31",
+   "rolls:ES": "2024-12-31"
+  },
+  "last_readable": "2024-12-31"
+ },
+ "data": {
+  "sessions": 3640,
+  "first_session": "2010-06-08",
+  "last_session": "2024-12-31",
+  "first_training_session": "2011-06-01",
+  "triggers": 12,
+  "cells_defined": 432,
+  "ops1_operations": 38
+ },
+ "event_counts": {
+  "t01_zn_cta_flip": {
+   "per_year": {
+    "2011": 2,
+    "2012": 13,
+    "2013": 16,
+    "2014": 25,
+    "2015": 21,
+    "2016": 18,
+    "2017": 24,
+    "2018": 17,
+    "2019": 9,
+    "2020": 18,
+    "2021": 16,
+    "2022": 8,
+    "2023": 23,
+    "2024": 15
+   },
+   "up": 112,
+   "down": 113,
+   "total": 225
+  },
+  "t02_zb_cta_flip": {
+   "per_year": {
+    "2011": 2,
+    "2012": 31,
+    "2013": 16,
+    "2014": 11,
+    "2015": 17,
+    "2016": 12,
+    "2017": 21,
+    "2018": 24,
+    "2019": 11,
+    "2020": 24,
+    "2021": 22,
+    "2022": 12,
+    "2023": 17,
+    "2024": 19
+   },
+   "up": 119,
+   "down": 120,
+   "total": 239
+  },
+  "t03_zf_cta_flip": {
+   "per_year": {
+    "2011": 0,
+    "2012": 13,
+    "2013": 16,
+    "2014": 37,
+    "2015": 17,
+    "2016": 18,
+    "2017": 26,
+    "2018": 11,
+    "2019": 9,
+    "2020": 11,
+    "2021": 21,
+    "2022": 6,
+    "2023": 23,
+    "2024": 9
+   },
+   "up": 108,
+   "down": 109,
+   "total": 217
+  },
+  "t04_es_cta_flip": {
+   "per_year": {
+    "2011": 27,
+    "2012": 10,
+    "2013": 4,
+    "2014": 10,
+    "2015": 14,
+    "2016": 22,
+    "2017": 0,
+    "2018": 17,
+    "2019": 23,
+    "2020": 6,
+    "2021": 6,
+    "2022": 13,
+    "2023": 17,
+    "2024": 4
+   },
+   "up": 87,
+   "down": 86,
+   "total": 173
+  },
+  "t05_zn_blend4_flip": {
+   "per_year": {
+    "2011": 2,
+    "2012": 11,
+    "2013": 20,
+    "2014": 19,
+    "2015": 19,
+    "2016": 12,
+    "2017": 15,
+    "2018": 13,
+    "2019": 6,
+    "2020": 15,
+    "2021": 13,
+    "2022": 4,
+    "2023": 17,
+    "2024": 18
+   },
+   "up": 81,
+   "down": 103,
+   "total": 184
+  },
+  "t06_zn_donchian20": {
+   "per_year": {
+    "2011": 7,
+    "2012": 12,
+    "2013": 10,
+    "2014": 12,
+    "2015": 12,
+    "2016": 10,
+    "2017": 13,
+    "2018": 11,
+    "2019": 9,
+    "2020": 9,
+    "2021": 14,
+    "2022": 12,
+    "2023": 9,
+    "2024": 12
+   },
+   "up": 81,
+   "down": 71,
+   "total": 152
+  },
+  "t07_zn_donchian55": {
+   "per_year": {
+    "2011": 4,
+    "2012": 7,
+    "2013": 8,
+    "2014": 5,
+    "2015": 5,
+    "2016": 5,
+    "2017": 8,
+    "2018": 6,
+    "2019": 5,
+    "2020": 5,
+    "2021": 7,
+    "2022": 8,
+    "2023": 9,
+    "2024": 7
+   },
+   "up": 45,
+   "down": 44,
+   "total": 89
+  },
+  "t08_es_donchian20": {
+   "per_year": {
+    "2011": 7,
+    "2012": 6,
+    "2013": 11,
+    "2014": 12,
+    "2015": 15,
+    "2016": 10,
+    "2017": 11,
+    "2018": 11,
+    "2019": 7,
+    "2020": 10,
+    "2021": 11,
+    "2022": 9,
+    "2023": 9,
+    "2024": 11
+   },
+   "up": 74,
+   "down": 66,
+   "total": 140
+  },
+  "t09_es_donchian55": {
+   "per_year": {
+    "2011": 4,
+    "2012": 5,
+    "2013": 6,
+    "2014": 9,
+    "2015": 8,
+    "2016": 8,
+    "2017": 7,
+    "2018": 9,
+    "2019": 4,
+    "2020": 5,
+    "2021": 6,
+    "2022": 7,
+    "2023": 7,
+    "2024": 8
+   },
+   "up": 65,
+   "down": 28,
+   "total": 93
+  },
+  "t10_bond_volscale": {
+   "per_year": {
+    "2011": 5,
+    "2012": 6,
+    "2013": 8,
+    "2014": 7,
+    "2015": 8,
+    "2016": 6,
+    "2017": 4,
+    "2018": 9,
+    "2019": 4,
+    "2020": 8,
+    "2021": 9,
+    "2022": 9,
+    "2023": 5,
+    "2024": 10
+   },
+   "up": 52,
+   "down": 46,
+   "total": 98
+  },
+  "t11_zn_rv_cross": {
+   "per_year": {
+    "2011": 3,
+    "2012": 4,
+    "2013": 5,
+    "2014": 5,
+    "2015": 4,
+    "2016": 7,
+    "2017": 6,
+    "2018": 8,
+    "2019": 4,
+    "2020": 5,
+    "2021": 5,
+    "2022": 5,
+    "2023": 7,
+    "2024": 6
+   },
+   "up": 42,
+   "down": 32,
+   "total": 74
+  },
+  "t12_es_rv_cross": {
+   "per_year": {
+    "2011": 2,
+    "2012": 4,
+    "2013": 7,
+    "2014": 8,
+    "2015": 5,
+    "2016": 5,
+    "2017": 5,
+    "2018": 4,
+    "2019": 4,
+    "2020": 5,
+    "2021": 7,
+    "2022": 4,
+    "2023": 5,
+    "2024": 10
+   },
+   "up": 47,
+   "down": 28,
+   "total": 75
+  }
+ },
+ "periods": {
+  "2014-2018": {
+   "years": [
+    2014,
+    2015,
+    2016,
+    2017,
+    2018
+   ],
+   "sessions": 1249,
+   "sharpe": 0.5908,
+   "nw_t_lag10": 1.241,
+   "nw_t_auto": 1.2393,
+   "mean_daily_net_bp": 0.01478,
+   "years_positive": 4,
+   "gross_mean_daily_bp": 0.01738,
+   "cost_share_of_gross": 0.1495,
+   "sessions_with_position": 137,
+   "placebo": {
+    "n": 200,
+    "percentile": 93.0,
+    "p50": 0.0,
+    "p95": 0.6813,
+    "p99": 1.0374
+   }
+  },
+  "2019-2024": {
+   "years": [
+    2019,
+    2020,
+    2021,
+    2022,
+    2023,
+    2024
+   ],
+   "sessions": 1498,
+   "sharpe": -0.0315,
+   "nw_t_lag10": -0.0747,
+   "nw_t_auto": -0.0734,
+   "mean_daily_net_bp": -0.00073,
+   "years_positive": 2,
+   "gross_mean_daily_bp": 0.00022,
+   "cost_share_of_gross": 4.2443,
+   "sessions_with_position": 115,
+   "placebo": {
+    "n": 200,
+    "percentile": 54.5,
+    "p50": -0.0698,
+    "p95": 0.5848,
+    "p99": 0.8392
+   }
+  }
+ },
+ "years": {
+  "2014": {
+   "sharpe": 0.0,
+   "net_bp": 0.0,
+   "n_cells": 0,
+   "n_w3_fade": 0,
+   "cells_held": []
+  },
+  "2015": {
+   "sharpe": 0.106,
+   "net_bp": 0.29,
+   "n_cells": 2,
+   "n_w3_fade": 0,
+   "cells_held": [
+    {
+     "cell": "t04_es_cta_flip/W1/ZF/ZN",
+     "sign": -1,
+     "train_t": 2.551,
+     "train_events": 51,
+     "relative_weight": 0.9079,
+     "test_events": 14
+    },
+    {
+     "cell": "t08_es_donchian20/W1/ZF/ZN",
+     "sign": -1,
+     "train_t": 2.563,
+     "train_events": 36,
+     "relative_weight": 1.0,
+     "test_events": 15
+    }
+   ]
+  },
+  "2016": {
+   "sharpe": 0.418,
+   "net_bp": 2.93,
+   "n_cells": 1,
+   "n_w3_fade": 0,
+   "cells_held": [
+    {
+     "cell": "t04_es_cta_flip/W1/ZT/ZN",
+     "sign": -1,
+     "train_t": 2.682,
+     "train_events": 65,
+     "relative_weight": 1.0,
+     "test_events": 22
+    }
+   ]
+  },
+  "2017": {
+   "sharpe": 1.38,
+   "net_bp": 14.14,
+   "n_cells": 2,
+   "n_w3_fade": 0,
+   "cells_held": [
+    {
+     "cell": "t04_es_cta_flip/W1/ZB",
+     "sign": 1,
+     "train_t": 2.63,
+     "train_events": 87,
+     "relative_weight": 0.5958,
+     "test_events": 0
+    },
+    {
+     "cell": "t07_zn_donchian55/W1/ZF",
+     "sign": -1,
+     "train_t": 2.714,
+     "train_events": 34,
+     "relative_weight": 1.0,
+     "test_events": 8
+    }
+   ]
+  },
+  "2018": {
+   "sharpe": 0.19,
+   "net_bp": 1.11,
+   "n_cells": 3,
+   "n_w3_fade": 0,
+   "cells_held": [
+    {
+     "cell": "t04_es_cta_flip/W1/ZB",
+     "sign": 1,
+     "train_t": 2.622,
+     "train_events": 87,
+     "relative_weight": 0.1925,
+     "test_events": 17
+    },
+    {
+     "cell": "t07_zn_donchian55/W1/ZF",
+     "sign": -1,
+     "train_t": 3.06,
+     "train_events": 42,
+     "relative_weight": 0.3166,
+     "test_events": 6
+    },
+    {
+     "cell": "t09_es_donchian55/W3/ZN/ZB",
+     "sign": 1,
+     "train_t": 2.503,
+     "train_events": 47,
+     "relative_weight": 1.0,
+     "test_events": 9
+    }
+   ]
+  },
+  "2019": {
+   "sharpe": 0.099,
+   "net_bp": 0.45,
+   "n_cells": 2,
+   "n_w3_fade": 0,
+   "cells_held": [
+    {
+     "cell": "t07_zn_donchian55/W1/ZF",
+     "sign": -1,
+     "train_t": 2.766,
+     "train_events": 48,
+     "relative_weight": 0.3063,
+     "test_events": 5
+    },
+    {
+     "cell": "t09_es_donchian55/W3/ZN/ZB",
+     "sign": 1,
+     "train_t": 2.634,
+     "train_events": 56,
+     "relative_weight": 1.0,
+     "test_events": 4
+    }
+   ]
+  },
+  "2020": {
+   "sharpe": 0.302,
+   "net_bp": 2.14,
+   "n_cells": 2,
+   "n_w3_fade": 0,
+   "cells_held": [
+    {
+     "cell": "t07_zn_donchian55/W1/ZF",
+     "sign": -1,
+     "train_t": 2.708,
+     "train_events": 53,
+     "relative_weight": 0.2792,
+     "test_events": 5
+    },
+    {
+     "cell": "t09_es_donchian55/W3/ZN/ZB",
+     "sign": 1,
+     "train_t": 2.507,
+     "train_events": 60,
+     "relative_weight": 1.0,
+     "test_events": 5
+    }
+   ]
+  },
+  "2021": {
+   "sharpe": -0.61,
+   "net_bp": -0.8,
+   "n_cells": 1,
+   "n_w3_fade": 0,
+   "cells_held": [
+    {
+     "cell": "t07_zn_donchian55/W2/ZB/UB",
+     "sign": 1,
+     "train_t": 2.841,
+     "train_events": 58,
+     "relative_weight": 1.0,
+     "test_events": 7
+    }
+   ]
+  },
+  "2022": {
+   "sharpe": -0.08,
+   "net_bp": -0.37,
+   "n_cells": 1,
+   "n_w3_fade": 0,
+   "cells_held": [
+    {
+     "cell": "t07_zn_donchian55/W2/ZB/UB",
+     "sign": 1,
+     "train_t": 2.519,
+     "train_events": 65,
+     "relative_weight": 1.0,
+     "test_events": 8
+    }
+   ]
+  },
+  "2023": {
+   "sharpe": -0.246,
+   "net_bp": -2.52,
+   "n_cells": 1,
+   "n_w3_fade": 0,
+   "cells_held": [
+    {
+     "cell": "t09_es_donchian55/W2/ZT/ZN",
+     "sign": -1,
+     "train_t": 2.745,
+     "train_events": 78,
+     "relative_weight": 1.0,
+     "test_events": 7
+    }
+   ]
+  },
+  "2024": {
+   "sharpe": 0.0,
+   "net_bp": 0.0,
+   "n_cells": 0,
+   "n_w3_fade": 0,
+   "cells_held": []
+  }
+ },
+ "held_2014_2024": {
+  "trigger_years": 15,
+  "cells": {
+   "t07_zn_donchian55/W1/ZF/fade": 4,
+   "t09_es_donchian55/W3/ZN/ZB/follow": 3,
+   "t04_es_cta_flip/W1/ZB/follow": 2,
+   "t07_zn_donchian55/W2/ZB/UB/follow": 2,
+   "t04_es_cta_flip/W1/ZF/ZN/fade": 1,
+   "t08_es_donchian20/W1/ZF/ZN/fade": 1,
+   "t04_es_cta_flip/W1/ZT/ZN/fade": 1,
+   "t09_es_donchian55/W2/ZT/ZN/fade": 1
+  },
+  "triggers": {
+   "t07_zn_donchian55": 6,
+   "t04_es_cta_flip": 4,
+   "t09_es_donchian55": 4,
+   "t08_es_donchian20": 1
+  },
+  "windows": {
+   "W1": 9,
+   "W3": 3,
+   "W2": 3
+  },
+  "instruments": {
+   "ZF": 4,
+   "ZN/ZB": 3,
+   "ZF/ZN": 2,
+   "ZT/ZN": 2,
+   "ZB": 2,
+   "ZB/UB": 2
+  },
+  "follow_d": 7,
+  "w3_fade": 0,
+  "w3_fade_share": 0.0
+ },
+ "held_2019_2024": {
+  "trigger_years": 7,
+  "cells": {
+   "t07_zn_donchian55/W1/ZF/fade": 2,
+   "t09_es_donchian55/W3/ZN/ZB/follow": 2,
+   "t07_zn_donchian55/W2/ZB/UB/follow": 2,
+   "t09_es_donchian55/W2/ZT/ZN/fade": 1
+  },
+  "triggers": {
+   "t07_zn_donchian55": 4,
+   "t09_es_donchian55": 3
+  },
+  "windows": {
+   "W2": 3,
+   "W1": 2,
+   "W3": 2
+  },
+  "instruments": {
+   "ZF": 2,
+   "ZN/ZB": 2,
+   "ZB/UB": 2,
+   "ZT/ZN": 1
+  },
+  "follow_d": 4,
+  "w3_fade": 0,
+  "w3_fade_share": 0.0
+ },
+ "comparison": {
+  "2014_2018": {
+   "clockwf1_sharpe": 0.648,
+   "clockwf1_nw_t_lag10": 1.6435,
+   "statewf1_sharpe": 0.2781,
+   "daily_corr_clockwf1": -0.0955,
+   "daily_corr_statewf1": -0.042,
+   "equal_risk_sum_clockwf1_sharpe": 0.9211,
+   "equal_risk_sum_clockwf1_nw_t_lag10": 2.0165
+  },
+  "2019_2024": {
+   "clockwf1_sharpe": 1.0405,
+   "clockwf1_nw_t_lag10": 2.7499,
+   "statewf1_sharpe": 1.0554,
+   "daily_corr_clockwf1": -0.1003,
+   "daily_corr_statewf1": 0.0944,
+   "equal_risk_sum_clockwf1_sharpe": 0.7522,
+   "equal_risk_sum_clockwf1_nw_t_lag10": 1.7537
+  }
+ },
+ "report_rows": {
+  "ctarev_ZN": {
+   "2014-2018": {
+    "years": [
+     2014,
+     2015,
+     2016,
+     2017,
+     2018
+    ],
+    "sessions": 1249,
+    "sharpe": 0.7635,
+    "nw_t_lag10": 1.6073,
+    "nw_t_auto": 1.6121,
+    "mean_daily_net_bp": 0.08463,
+    "years_positive": 5
+   },
+   "2019-2024": {
+    "years": [
+     2019,
+     2020,
+     2021,
+     2022,
+     2023,
+     2024
+    ],
+    "sessions": 1498,
+    "sharpe": -0.248,
+    "nw_t_lag10": -0.6064,
+    "nw_t_auto": -0.6033,
+    "mean_daily_net_bp": -0.03726,
+    "years_positive": 3
+   }
+  },
+  "ctarev_ZB": {
+   "2014-2018": {
+    "years": [
+     2014,
+     2015,
+     2016,
+     2017,
+     2018
+    ],
+    "sessions": 1249,
+    "sharpe": 0.408,
+    "nw_t_lag10": 0.9207,
+    "nw_t_auto": 0.919,
+    "mean_daily_net_bp": 0.04757,
+    "years_positive": 4
+   },
+   "2019-2024": {
+    "years": [
+     2019,
+     2020,
+     2021,
+     2022,
+     2023,
+     2024
+    ],
+    "sessions": 1498,
+    "sharpe": -0.1991,
+    "nw_t_lag10": -0.4613,
+    "nw_t_auto": -0.4675,
+    "mean_daily_net_bp": -0.0258,
+    "years_positive": 2
+   }
+  },
+  "t10_w3_zn_follow_d": {
+   "2014-2018": {
+    "years": [
+     2014,
+     2015,
+     2016,
+     2017,
+     2018
+    ],
+    "sessions": 1249,
+    "sharpe": 0.1103,
+    "nw_t_lag10": 0.2702,
+    "nw_t_auto": 0.2656,
+    "mean_daily_net_bp": 0.01367,
+    "years_positive": 3
+   },
+   "2019-2024": {
+    "years": [
+     2019,
+     2020,
+     2021,
+     2022,
+     2023,
+     2024
+    ],
+    "sessions": 1498,
+    "sharpe": 0.1664,
+    "nw_t_lag10": 0.4047,
+    "nw_t_auto": 0.403,
+    "mean_daily_net_bp": 0.03168,
+    "years_positive": 4
+   }
+  }
+ },
+ "verdict": {
+  "gates": {
+   "sharpe_ge_0.7": false,
+   "nw_t_ge_2": false,
+   "years_positive_ge_4": false,
+   "above_placebo_p95": false,
+   "corr_with_clockwf1_lt_0.3": true,
+   "corr_with_statewf1_lt_0.3": true,
+   "equal_risk_sum_above_clockwf1": false
+  },
+  "pass_this_build": false,
+  "both_builds_agree": "pending reconciliation with screen P"
+ }
+}
