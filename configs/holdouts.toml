@@ -287,6 +287,8 @@ holdout = ["2024-05-01", "2026-11-20"]       # L1: declared, not run; Treasury b
 # before an operation to its window close. 2023-01..2024-04 is a gap (QT, no operations of size).
 # AUC-1b's holdout read UB on auction days 2024-08..2026-11; SEAS-1's holdout read 14:30-15:00 marks
 # of 2023-2026. No operation- or buyback-conditioned statistic was ever computed.
+# EXPOSURE 2026-12-10: CLOCKWF-1's 2025 walk-forward training (and its red-team re-run) read futures marks on
+# buyback days 2024-05..2024-12 as ordinary clock-cell events; no buyback-conditioned statistic was computed.
 
 [auc2]
 declared = "2026-12-05"

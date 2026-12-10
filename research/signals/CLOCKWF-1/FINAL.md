@@ -35,6 +35,23 @@ with one scale a year; nets same-instrument orders; desk-v1 at USD 3k DV01 (tick
 - Holdout ledger: t 1.76 is the largest decision-holdout t so far, above the about 1.49 expected from
   nine pure-noise holdouts, below the 2.0 bar for `validated`.
 
+## Red-team audit (2026-12-10, `review_redteam/REVIEW.md`): no blocker, four majors
+
+No look-ahead in prices or training, no test-year data in selection or sign, no cost-accounting
+error; the frozen script reproduces 1.0405 and 1.2527 exactly. Majors and their effect:
+1. **Data holes in 2020** (no 15:00 marks on 2020-02-27, 02-28 and 06-30): seven held 2020 events are
+   dated with hindsight; dropping them gives 2019-2024 Sharpe 0.91 (t 2.43). No holes in 2025-2026.
+2. **"Ex-month-end" was not clean**: ISM manufacturing W1 ends at the month-end mark and late-month
+   auction cells overlap the last three sessions; with every overlapping event removed, 2019-2024 is
+   0.80 (t 2.18) but 2025-2026 rises to 1.60, so the unseen years are not month-end driven.
+3. **2019-2024 is not a clean test**: every post-hoc ruling moved it upward (range 0.37-1.04), and the
+   menu was built by people who had studied those years. Only 2025-2026 is clean.
+4. **Release-minute fills**: with half a tick of extra slippage on orders at T-1 and T+1, 0.92
+   (2019-2024) and 1.16 (2025-2026); with one tick, 0.79 and 1.06.
+
+Honest reading: on the clean years the book earns about 1.1-1.6 depending on slippage and the
+month-end overlap; on the design-influenced years about 0.8-1.0.
+
 ## Status
 
 stage closed · verdict watch (holdout t 1.76 < 2.0) · use forward watch (BOOK-3 from 2027-01-04) ·

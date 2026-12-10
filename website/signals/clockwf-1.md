@@ -78,6 +78,15 @@ on cash spreads: 0.20-0.30 after cash costs. The frozen machine sits near the to
 - Two unseen years are short: t 1.76.
 - Capacity: noise-bound (0.73 bp gross an event against an event standard deviation of 6.2 bp).
 
+## Red-team audit
+
+An independent audit found no look-ahead, selection or cost error, and reproduced both results
+exactly. It found four weaknesses: three missing 15:00 marks in 2020 (dropping the affected events:
+2019-2024 Sharpe 0.91); month-end overlap in the "without month-end" book (fully removed: 0.80 in
+2019-2024 but 1.60 in 2025-2026); 2019-2024 is not a clean test because every ruling after the
+results moved it up; and release-minute slippage (half a tick: 0.92 and 1.16; one tick: 0.79 and
+1.06). On the clean years the book earns about 1.1-1.6; on the others about 0.8-1.0.
+
 ## How we got here
 
 AGG-WF-1 (9 December) showed hand-picked books earn about 0.3 on unseen years. Idea round 42 proposed
