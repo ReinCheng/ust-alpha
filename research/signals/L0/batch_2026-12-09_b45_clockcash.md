@@ -51,4 +51,19 @@ off-the-run, futures front and roll, the 30-year contract choice) is written bef
 
 ## Results
 
-(filled after the screens)
+| test years | screen | Sharpe | NW t | years positive | placebo pct | 2x cost Sharpe |
+|---|---|---|---|---|---|---|
+| 2014-2018 | I | 0.92 | 2.64 | 5/5 | 99.5 | 0.20 |
+| 2014-2018 | J | 0.74 | 2.03 | 4/5 | 100 | 0.09 |
+| **2019-2024** | I | **0.20** | 0.62 | 4/6 | 67 | -0.18 |
+| **2019-2024** | J | **0.30** | 1.02 | 4/6 | 86.5 | -0.29 |
+
+Correlation with CLOCKWF-1's 2019-2024 book: -0.04 (I), -0.05 (J); equal-risk sum 0.91 (I), 0.99
+(J), both below CLOCKWF-1 alone (1.05 when recomputed on 2019-2024 test years only).
+
+**Decision (Claude, 2026-12-09): CLOCKCASH-1 rejected; both builds agree. No 2025-2026 read.** Cash
+spreads around the clocks carried information in 2014-2018 (above every placebo in both builds) but
+it faded in 2019-2024, and desk cash costs plus the SOMA lending fee take about 70% of the gross
+(gross Sharpe 0.71 in screen I). It is uncorrelated with the futures clock book but too weak to add
+to it. Most-held cells: on-the-run minus off-the-run 10-year around releases and auctions, the
+2-year cash-futures basis around month-ends.
