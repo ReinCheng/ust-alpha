@@ -1,0 +1,3347 @@
+{
+ "run_id": "claude-r0-20261209",
+ "cost_id": "desk-v1",
+ "code_sha256": "97e9684b3297485515fa97b956612094461e85da3ab7fdcfc4b968cdcef81b9c",
+ "preregistration": "research/signals/L0/batch_2026-12-09_b42_breadth.md",
+ "windows": {
+  "development": [
+   "2011-07-01",
+   "2020-12-31"
+  ],
+  "validation": [
+   "2021-01-01",
+   "2022-12-31"
+  ],
+  "recent": [
+   "2023-01-01",
+   "2024-12-31"
+  ],
+  "2011_2017": [
+   "2011-07-01",
+   "2017-12-31"
+  ],
+  "2018_2020": [
+   "2018-01-01",
+   "2020-12-31"
+  ]
+ },
+ "data": {
+  "tips_settling_on_E": {
+   "development": {
+    "new": 39,
+    "reopen": 75
+   },
+   "scout_span_2011_07_2020_12": {
+    "new": 39,
+    "reopen": 75
+   },
+   "validation": {
+    "new": 10,
+    "reopen": 14
+   },
+   "recent": {
+    "new": 10,
+    "reopen": 13,
+    "none": 1
+   }
+  },
+  "entries_on_early_close": 5,
+  "exits_on_early_close": 21,
+  "sessions": 3377,
+  "first": "2011-07-01",
+  "last": "2024-12-31",
+  "last_read": {
+   "fedinvest_prices": "2024-12-31",
+   "effr_sofr": "2024-12-30",
+   "auctions": "2024-12-31",
+   "cpi_release": "2024-12-11",
+   "soma_lending": "2024-12-31",
+   "zn_1500": "2024-12-31",
+   "ZT_1530": "2024-12-31",
+   "ZF_1530": "2024-12-31",
+   "ZN_1530": "2024-12-31",
+   "ZB_1530": "2024-12-31",
+   "basis_survey": "2024-12-31"
+  },
+  "month_ends": 162,
+  "futures_late_marks": {
+   "ZT": 98,
+   "ZF": 98,
+   "ZN": 98,
+   "ZB": 98
+  },
+  "early_closes_used": 86,
+  "gc_intervals_filled_c3a": 3,
+  "cpi": {
+   "latest_month": "2024-11",
+   "released": "2024-12-11"
+  }
+ },
+ "citations": [
+  {
+   "claim": "Bloomberg US TIPS index rebalances on the last business day of the month (Projected universe becomes the next month's Returns universe); a new issue must be issued by month-end",
+   "status": "confirmed",
+   "url": "https://www.betashares.com.au/wp-content/uploads/2023/09/UTIP-methodology.pdf"
+  },
+  {
+   "claim": "ICE bond indices rebalance on the last calendar day of the month using information up to three business days before; series-specific G0QI rules not found",
+   "status": "partly confirmed (general ICE rules only)",
+   "url": "https://www.ice.com/publicdocs/data/Bond_Index_Methodologies.pdf"
+  },
+  {
+   "claim": "TIPS trade at a small fraction of nominal coupon volume (TRACE, about USD 18bn a day against about USD 700bn for notes and bonds, 2023-2025)",
+   "status": "confirmed",
+   "url": "https://libertystreeteconomics.newyorkfed.org/2025/10/end-of-month-activity-across-the-treasury-market"
+  },
+  {
+   "claim": "passive and benchmarked holders own a larger share of TIPS float than of nominal float",
+   "status": "not confirmed: dropped",
+   "url": ""
+  },
+  {
+   "claim": "EOMSEAS-1: month-end off-the-run interdealer volume about +80% (notes and bonds) against about +44% on-the-run (the scout's 'about doubles' overstates it)",
+   "status": "confirmed with correction",
+   "url": "https://libertystreeteconomics.newyorkfed.org/2025/10/end-of-month-activity-across-the-treasury-market"
+  },
+  {
+   "claim": "EOMSEAS-1: dealers trim repo intermediation at quarter-ends (Bostrom, Bowman, Rose and Xia 2025)",
+   "status": "confirmed",
+   "url": "https://www.federalreserve.gov/econres/notes/feds-notes/what-happens-on-quarter-ends-in-the-repo-market-20250606.html"
+  }
+ ],
+ "verdicts": {
+  "TIPSEOM-1": {
+   "dev_t_floor_ge_2": true,
+   "dev_gross_ge_3x_round_trip": true,
+   "validation_net_pos": true,
+   "recent_net_pos": true,
+   "dev_net_3x_cost_pos": true,
+   "dev_abs_eom1_corr_lt_0_3": true,
+   "pass": true
+  },
+  "EOMSEAS-1": {
+   "dev_t_floor_ge_2": true,
+   "dev_gross_ge_3x_round_trip": true,
+   "validation_net_pos": false,
+   "recent_net_pos": true,
+   "dev_net_3x_cost_pos": true,
+   "pass": false
+  }
+ },
+ "TIPSEOM-1": {
+  "H1": {
+   "windows": {
+    "development": {
+     "events": 101,
+     "gross_bp_per_event": 1.1255612265441166,
+     "cost_bp_per_event": 0.06753977666732104,
+     "net_bp_per_event": 1.0580214498767953,
+     "net3x_bp_per_event": 0.9229418965421532,
+     "gross_over_round_trip": 16.66516062213627,
+     "event_t_net": 2.7250630275493593,
+     "hit_rate": 0.6138613861386139,
+     "daily_sessions": 2376,
+     "daily_net_mean_bp": 0.044974817524224046,
+     "t_floor": 2.6990614549987164,
+     "t_floor_3x": 2.360790574931234,
+     "net_ex_best5_events_bp": 0.6378522955240807,
+     "usd_per_year_3k": 33724.66226208305,
+     "net_bp_by_year": {
+      "2012": 13.553881880675721,
+      "2013": 0.1602753236687543,
+      "2014": -4.405851676870393,
+      "2015": 9.181516319868773,
+      "2016": 38.15439787240404,
+      "2017": 17.016735910088666,
+      "2018": 6.969700074200393,
+      "2019": 14.672598924695102,
+      "2020": 11.55691180882526
+     },
+     "years_positive": "8/9",
+     "eom1_corr": {
+      "full": 0.053863037258131435,
+      "joint": 0.03264495374179565,
+      "joint_days": 290
+     },
+     "forced_exits": 0,
+     "carried_basket_marks": 0
+    },
+    "validation": {
+     "events": 23,
+     "gross_bp_per_event": 0.155703794829227,
+     "cost_bp_per_event": 0.07576980952854083,
+     "net_bp_per_event": 0.07993398530068617,
+     "net3x_bp_per_event": -0.07160563375639539,
+     "gross_over_round_trip": 2.0549582452174016,
+     "event_t_net": 0.04290441568878785,
+     "hit_rate": 0.6086956521739131,
+     "daily_sessions": 500,
+     "daily_net_mean_bp": 0.0036769633238315793,
+     "t_floor": 0.04376414355709368,
+     "t_floor_3x": -0.03921591192562236,
+     "net_ex_best5_events_bp": -3.157253009198156,
+     "usd_per_year_3k": 2759.611343896189,
+     "net_bp_by_year": {
+      "2021": -2.735331245972408,
+      "2022": 4.57381290788819
+     },
+     "years_positive": "1/2",
+     "eom1_corr": {
+      "full": 0.2947927682472183,
+      "joint": 0.3051428417231537,
+      "joint_days": 68
+     },
+     "forced_exits": 0,
+     "carried_basket_marks": 0
+    },
+    "recent": {
+     "events": 24,
+     "gross_bp_per_event": 0.17283034963063618,
+     "cost_bp_per_event": 0.07715569146095248,
+     "net_bp_per_event": 0.09567465816968368,
+     "net3x_bp_per_event": -0.05863672475222118,
+     "gross_over_round_trip": 2.2400207471162825,
+     "event_t_net": 0.13720357586291276,
+     "hit_rate": 0.6666666666666666,
+     "daily_sessions": 501,
+     "daily_net_mean_bp": 0.004583217157829158,
+     "t_floor": 0.13157312304851276,
+     "t_floor_3x": -0.08043470479499021,
+     "net_ex_best5_events_bp": -0.9858401742746592,
+     "usd_per_year_3k": 3441.931820172834,
+     "net_bp_by_year": {
+      "2023": -10.043813503253798,
+      "2024": 12.340005299326208
+     },
+     "years_positive": "1/2",
+     "eom1_corr": {
+      "full": 0.09295768083254229,
+      "joint": 0.09553461921652785,
+      "joint_days": 69
+     },
+     "forced_exits": 0,
+     "carried_basket_marks": 0
+    },
+    "development_2011_2017": {
+     "events": 67,
+     "gross_bp_per_event": 1.1674400324837753,
+     "cost_bp_per_event": 0.06802278427727476,
+     "net_bp_per_event": 1.099417248206501,
+     "net3x_bp_per_event": 0.9633716796519514,
+     "gross_over_round_trip": 17.162485259719027,
+     "event_t_net": 2.3725285972095556,
+     "hit_rate": 0.6119402985074627,
+     "daily_sessions": 1626,
+     "daily_net_mean_bp": 0.045301940731756196,
+     "t_floor": 2.3428153540290593,
+     "t_floor_3x": 2.0586519799275957,
+     "net_ex_best5_events_bp": 0.5015968489482046,
+     "usd_per_year_3k": 33970.53540883516,
+     "net_bp_by_year": {
+      "2012": 13.553881880675721,
+      "2013": 0.1602753236687543,
+      "2014": -4.405851676870393,
+      "2015": 9.181516319868773,
+      "2016": 38.15439787240404,
+      "2017": 17.016735910088666
+     },
+     "years_positive": "5/6",
+     "eom1_corr": {
+      "full": 0.03146447439641994,
+      "joint": 0.009251789240538889,
+      "joint_days": 195
+     },
+     "forced_exits": 0,
+     "carried_basket_marks": 0
+    },
+    "development_2018_2020": {
+     "events": 34,
+     "gross_bp_per_event": 1.0430353442512579,
+     "cost_bp_per_event": 0.06658796755358871,
+     "net_bp_per_event": 0.9764473766976692,
+     "net3x_bp_per_event": 0.8432714415904919,
+     "gross_over_round_trip": 15.664021332560468,
+     "event_t_net": 1.3668437677010803,
+     "hit_rate": 0.6176470588235294,
+     "daily_sessions": 750,
+     "daily_net_mean_bp": 0.04426561441029435,
+     "t_floor": 1.3776382050842177,
+     "t_floor_3x": 1.1929786173716865,
+     "net_ex_best5_events_bp": -0.05916818848913995,
+     "usd_per_year_3k": 33191.63799503651,
+     "net_bp_by_year": {
+      "2018": 6.969700074200393,
+      "2019": 14.672598924695102,
+      "2020": 11.55691180882526
+     },
+     "years_positive": "3/3",
+     "eom1_corr": {
+      "full": 0.1052423512665595,
+      "joint": 0.0913156928450984,
+      "joint_days": 95
+     },
+     "forced_exits": 0,
+     "carried_basket_marks": 0
+    }
+   },
+   "not_built": {
+    "beta history too short": 6,
+    "index ratio not public at entry": 2,
+    "TIPS entry mark unchecked": 2
+   },
+   "not_priced": {
+    "entry on an early close": 4
+   },
+   "hedge": {
+    "development": {
+     "beta_mean": 0.6739191382088846,
+     "beta_sd": 0.10290166790052716,
+     "beta_min_max": [
+      0.4196911619590803,
+      0.8865660300639434
+     ],
+     "residual_beta_event": {
+      "slope": -0.008708069405423407,
+      "t": -0.15709645448685683,
+      "n": 99
+     },
+     "unhedged_beta_event": {
+      "slope": -0.6909946582390671,
+      "t": -12.627440719300937,
+      "n": 104
+     },
+     "residual_beta_daily": 0.0038641881408657697
+    },
+    "validation": {
+     "beta_mean": 0.6915969539959795,
+     "beta_sd": 0.10378253163872103,
+     "beta_min_max": [
+      0.4056201134327676,
+      0.7963607818209413
+     ],
+     "residual_beta_event": {
+      "slope": 0.019692784756608104,
+      "t": 0.1297171189870879,
+      "n": 23
+     },
+     "unhedged_beta_event": {
+      "slope": -0.6360377798299304,
+      "t": -4.178525490732677,
+      "n": 23
+     },
+     "residual_beta_daily": -0.27026928537403666
+    },
+    "recent": {
+     "beta_mean": 0.6926199263929455,
+     "beta_sd": 0.024886029251903804,
+     "beta_min_max": [
+      0.6385475581281035,
+      0.72553700893586
+     ],
+     "residual_beta_event": {
+      "slope": -0.025040058745481965,
+      "t": -0.2756189671118326,
+      "n": 23
+     },
+     "unhedged_beta_event": {
+      "slope": -0.725640175809467,
+      "t": -8.040635106890855,
+      "n": 23
+     },
+     "residual_beta_daily": -0.03563953450363735
+    }
+   },
+   "index_ratio_accrual_bp_per_event": {
+    "development": 0.19853834023850636,
+    "validation": 0.8894771744087671,
+    "recent": 0.4186441243854245
+   }
+  },
+  "S1-5y": {
+   "windows": {
+    "development": {
+     "events": 101,
+     "gross_bp_per_event": 1.9634529046354214,
+     "cost_bp_per_event": 0.06272778058656728,
+     "net_bp_per_event": 1.9007251240488545,
+     "net3x_bp_per_event": 1.7752695628757196,
+     "gross_over_round_trip": 31.301169693478386,
+     "event_t_net": 3.6937456336733887,
+     "hit_rate": 0.6435643564356436,
+     "daily_sessions": 2376,
+     "daily_net_mean_bp": 0.08079681714180736,
+     "t_floor": 3.6180683692611333,
+     "t_floor_3x": 3.3869361000609883,
+     "net_ex_best5_events_bp": 1.229671734803668,
+     "usd_per_year_3k": 60586.02391196134,
+     "net_bp_by_year": {
+      "2012": 33.234175231552264,
+      "2013": 4.235828532670355,
+      "2014": -1.8042165682619062,
+      "2015": 20.513658286423354,
+      "2016": 73.34440869306546,
+      "2017": 16.39770605917689,
+      "2018": -1.4302495630648573,
+      "2019": 15.191499253126464,
+      "2020": 32.290427604246254
+     },
+     "years_positive": "7/9",
+     "eom1_corr": {
+      "full": 0.0729850831987489,
+      "joint": 0.04241554490768924,
+      "joint_days": 290
+     },
+     "forced_exits": 0,
+     "carried_basket_marks": 0
+    },
+    "validation": {
+     "events": 21,
+     "gross_bp_per_event": 0.2500681958307497,
+     "cost_bp_per_event": 0.06311543075341183,
+     "net_bp_per_event": 0.18695276507733802,
+     "net3x_bp_per_event": 0.06072190357051434,
+     "gross_over_round_trip": 3.9620769888706135,
+     "event_t_net": 0.06735976808189063,
+     "hit_rate": 0.47619047619047616,
+     "daily_sessions": 500,
+     "daily_net_mean_bp": 0.007852016133248188,
+     "t_floor": 0.06596600000393495,
+     "t_floor_3x": 0.02142849388503005,
+     "net_ex_best5_events_bp": -4.923958759655991,
+     "usd_per_year_3k": 5893.045669867611,
+     "net_bp_by_year": {
+      "2021": 12.30641493357541,
+      "2022": -8.380406866951308
+     },
+     "years_positive": "1/2",
+     "eom1_corr": {
+      "full": 0.337524319703482,
+      "joint": 0.3869926099567777,
+      "joint_days": 62
+     },
+     "forced_exits": 0,
+     "carried_basket_marks": 0
+    },
+    "recent": {
+     "events": 24,
+     "gross_bp_per_event": 1.1061717906300643,
+     "cost_bp_per_event": 0.08023622697832784,
+     "net_bp_per_event": 1.0259355636517364,
+     "net3x_bp_per_event": 0.8654631096950807,
+     "gross_over_round_trip": 13.786438274681663,
+     "event_t_net": 1.123250752627126,
+     "hit_rate": 0.5833333333333334,
+     "daily_sessions": 501,
+     "daily_net_mean_bp": 0.049146613827628076,
+     "t_floor": 1.0841105781424611,
+     "t_floor_3x": 0.9173814356501158,
+     "net_ex_best5_events_bp": -0.550307427904012,
+     "usd_per_year_3k": 36908.41785624263,
+     "net_bp_by_year": {
+      "2023": 6.713786941260899,
+      "2024": 17.908666586380775
+     },
+     "years_positive": "2/2",
+     "eom1_corr": {
+      "full": 0.18667011463703154,
+      "joint": 0.18445181820879553,
+      "joint_days": 69
+     },
+     "forced_exits": 0,
+     "carried_basket_marks": 0
+    },
+    "development_2011_2017": {
+     "events": 67,
+     "gross_bp_per_event": 2.2393722853545324,
+     "cost_bp_per_event": 0.06143855050936194,
+     "net_bp_per_event": 2.1779337348451717,
+     "net3x_bp_per_event": 2.0550566338264464,
+     "gross_over_round_trip": 36.44897652677042,
+     "event_t_net": 3.230219627833602,
+     "hit_rate": 0.6865671641791045,
+     "daily_sessions": 1626,
+     "daily_net_mean_bp": 0.08974265697086498,
+     "t_floor": 3.15521965227199,
+     "t_floor_3x": 2.9840686242361687,
+     "net_ex_best5_events_bp": 1.1901627352669488,
+     "usd_per_year_3k": 67295.26499456733,
+     "net_bp_by_year": {
+      "2012": 33.234175231552264,
+      "2013": 4.235828532670355,
+      "2014": -1.8042165682619062,
+      "2015": 20.513658286423354,
+      "2016": 73.34440869306546,
+      "2017": 16.39770605917689
+     },
+     "years_positive": "5/6",
+     "eom1_corr": {
+      "full": 0.047522296851818246,
+      "joint": 0.013928360422881614,
+      "joint_days": 195
+     },
+     "forced_exits": 0,
+     "carried_basket_marks": 0
+    },
+    "development_2018_2020": {
+     "events": 34,
+     "gross_bp_per_event": 1.4197294191007028,
+     "cost_bp_per_event": 0.06526832220929547,
+     "net_bp_per_event": 1.3544610968914077,
+     "net3x_bp_per_event": 1.2239244524728166,
+     "gross_over_round_trip": 21.752197253486408,
+     "event_t_net": 1.7810664572560913,
+     "hit_rate": 0.5588235294117647,
+     "daily_sessions": 750,
+     "daily_net_mean_bp": 0.06140223639241047,
+     "t_floor": 1.7722993209129445,
+     "t_floor_3x": 1.6056519494152415,
+     "net_ex_best5_events_bp": 0.1516575313776499,
+     "usd_per_year_3k": 46041.17280587394,
+     "net_bp_by_year": {
+      "2018": -1.4302495630648573,
+      "2019": 15.191499253126464,
+      "2020": 32.290427604246254
+     },
+     "years_positive": "2/3",
+     "eom1_corr": {
+      "full": 0.14702862819840706,
+      "joint": 0.13880796203824453,
+      "joint_days": 95
+     },
+     "forced_exits": 0,
+     "carried_basket_marks": 0
+    }
+   },
+   "not_built": {
+    "beta history too short": 6,
+    "index ratio not public at entry": 2,
+    "TIPS entry mark unchecked": 4
+   },
+   "not_priced": {
+    "entry on an early close": 4
+   }
+  },
+  "S1-30y": {
+   "windows": {
+    "development": {
+     "events": 102,
+     "gross_bp_per_event": 0.47361740035823324,
+     "cost_bp_per_event": 0.07729798409069616,
+     "net_bp_per_event": 0.39631941626753725,
+     "net3x_bp_per_event": 0.2417234480861447,
+     "gross_over_round_trip": 6.1271636761254085,
+     "event_t_net": 0.9753994756276944,
+     "hit_rate": 0.5196078431372549,
+     "daily_sessions": 2376,
+     "daily_net_mean_bp": 0.01701371231451548,
+     "t_floor": 0.9771606670233451,
+     "t_floor_3x": 0.5964870646085242,
+     "net_ex_best5_events_bp": 0.004783804578502862,
+     "usd_per_year_3k": 12757.843905030446,
+     "net_bp_by_year": {
+      "2012": -12.875195055166309,
+      "2013": -0.8607953233379424,
+      "2014": 3.1375575749923956,
+      "2015": -2.6545733046775117,
+      "2016": 22.008084128664372,
+      "2017": 17.549271355830722,
+      "2018": 11.832704517399138,
+      "2019": 14.409250123702217,
+      "2020": -12.121723558118305
+     },
+     "years_positive": "5/9",
+     "eom1_corr": {
+      "full": 0.020534143726365993,
+      "joint": 0.011642880594971206,
+      "joint_days": 293
+     },
+     "forced_exits": 0,
+     "carried_basket_marks": 0
+    },
+    "validation": {
+     "events": 23,
+     "gross_bp_per_event": -0.12033197264200916,
+     "cost_bp_per_event": 0.0826388356191945,
+     "net_bp_per_event": -0.20297080826120362,
+     "net3x_bp_per_event": -0.3682484794995925,
+     "gross_over_round_trip": -1.4561189268990582,
+     "event_t_net": -0.13415862636636994,
+     "hit_rate": 0.5652173913043478,
+     "daily_sessions": 500,
+     "daily_net_mean_bp": -0.009336657180015362,
+     "t_floor": -0.12633066554185665,
+     "t_floor_3x": -0.22876202749978863,
+     "net_ex_best5_events_bp": -2.4855142400239516,
+     "usd_per_year_3k": -7007.289113014958,
+     "net_bp_by_year": {
+      "2021": 1.1015295380578527,
+      "2022": -5.769858128065533
+     },
+     "years_positive": "1/2",
+     "eom1_corr": {
+      "full": 0.015633331376792837,
+      "joint": 0.012716848429129018,
+      "joint_days": 68
+     },
+     "forced_exits": 0,
+     "carried_basket_marks": 0
+    },
+    "recent": {
+     "events": 24,
+     "gross_bp_per_event": -0.5557630314075062,
+     "cost_bp_per_event": 0.08342381227759658,
+     "net_bp_per_event": -0.6391868436851027,
+     "net3x_bp_per_event": -0.8060344682402958,
+     "gross_over_round_trip": -6.661923211542755,
+     "event_t_net": -0.7149063688166135,
+     "hit_rate": 0.5,
+     "daily_sessions": 501,
+     "daily_net_mean_bp": -0.03061972903880731,
+     "t_floor": -0.6760879784422527,
+     "t_floor_3x": -0.8486942164612172,
+     "net_ex_best5_events_bp": -2.1277670695381645,
+     "usd_per_year_3k": -22994.98716173848,
+     "net_bp_by_year": {
+      "2023": -22.565141707801704,
+      "2024": 7.224657459359242
+     },
+     "years_positive": "1/2",
+     "eom1_corr": {
+      "full": -0.007342470461986918,
+      "joint": -0.004188244575502752,
+      "joint_days": 69
+     },
+     "forced_exits": 0,
+     "carried_basket_marks": 0
+    },
+    "development_2011_2017": {
+     "events": 68,
+     "gross_bp_per_event": 0.4635412391036283,
+     "cost_bp_per_event": 0.07671257180501467,
+     "net_bp_per_event": 0.38682866729861376,
+     "net3x_bp_per_event": 0.23340352368858433,
+     "gross_over_round_trip": 6.042572008690326,
+     "event_t_net": 0.8224867527539504,
+     "hit_rate": 0.5,
+     "daily_sessions": 1626,
+     "daily_net_mean_bp": 0.016177336639794423,
+     "t_floor": 0.8248533416753113,
+     "t_floor_3x": 0.49808266150306774,
+     "net_ex_best5_events_bp": -0.20326578070227372,
+     "usd_per_year_3k": 12130.888396080394,
+     "net_bp_by_year": {
+      "2012": -12.875195055166309,
+      "2013": -0.8607953233379424,
+      "2014": 3.1375575749923956,
+      "2015": -2.6545733046775117,
+      "2016": 22.008084128664372,
+      "2017": 17.549271355830722
+     },
+     "years_positive": "3/6",
+     "eom1_corr": {
+      "full": 0.010852839237182162,
+      "joint": 0.003852431336351697,
+      "joint_days": 198
+     },
+     "forced_exits": 0,
+     "carried_basket_marks": 0
+    },
+    "development_2018_2020": {
+     "events": 34,
+     "gross_bp_per_event": 0.49376972286744303,
+     "cost_bp_per_event": 0.07846880866205913,
+     "net_bp_per_event": 0.4153009142053838,
+     "net3x_bp_per_event": 0.2583632968812657,
+     "gross_over_round_trip": 6.292560461749284,
+     "event_t_net": 0.5284425157800337,
+     "hit_rate": 0.5588235294117647,
+     "daily_sessions": 750,
+     "daily_net_mean_bp": 0.018826974777310733,
+     "t_floor": 0.5355080462990084,
+     "t_floor_3x": 0.3335277574460564,
+     "net_ex_best5_events_bp": -0.6054763720344456,
+     "usd_per_year_3k": 14117.010227352805,
+     "net_bp_by_year": {
+      "2018": 11.832704517399138,
+      "2019": 14.409250123702217,
+      "2020": -12.121723558118305
+     },
+     "years_positive": "2/3",
+     "eom1_corr": {
+      "full": 0.041363655179796746,
+      "joint": 0.027499952884430225,
+      "joint_days": 95
+     },
+     "forced_exits": 0,
+     "carried_basket_marks": 0
+    }
+   },
+   "not_built": {
+    "beta history too short": 6,
+    "index ratio not public at entry": 2,
+    "TIPS entry mark unchecked": 1
+   },
+   "not_priced": {
+    "entry on an early close": 4
+   }
+  },
+  "S2": {
+   "windows": {
+    "development": {
+     "events": 104,
+     "gross_bp_per_event": 1.1486774118079421,
+     "cost_bp_per_event": 0.11793762832530229,
+     "net_bp_per_event": 1.0307397834826397,
+     "net3x_bp_per_event": 0.7948645268320355,
+     "gross_over_round_trip": 9.739702486127621,
+     "event_t_net": 2.7291519973791085,
+     "hit_rate": 0.6153846153846154,
+     "daily_sessions": 2376,
+     "daily_net_mean_bp": 0.04511655617937481,
+     "t_floor": 2.721553008100536,
+     "t_floor_3x": 2.1127903463081323,
+     "net_ex_best5_events_bp": 0.5876045405910644,
+     "usd_per_year_3k": 33830.94592342012,
+     "net_bp_by_year": {
+      "2012": 3.675743839115026,
+      "2013": -2.725615941181468,
+      "2014": -6.383941049483999,
+      "2015": 12.83330007889051,
+      "2016": 45.784784401131134,
+      "2017": 18.67004974072764,
+      "2018": 3.5863032146128146,
+      "2019": 15.751803412854073,
+      "2020": 16.004509785528818
+     },
+     "years_positive": "7/9",
+     "eom1_corr": {
+      "full": 0.05533616165651051,
+      "joint": 0.030839463971212802,
+      "joint_days": 299
+     },
+     "forced_exits": 0,
+     "carried_basket_marks": 0
+    },
+    "validation": {
+     "events": 23,
+     "gross_bp_per_event": 0.3519567551593781,
+     "cost_bp_per_event": 0.1297229709350002,
+     "net_bp_per_event": 0.22223378422437784,
+     "net3x_bp_per_event": -0.03721215764562251,
+     "gross_over_round_trip": 2.7131413397534017,
+     "event_t_net": 0.11141291963804413,
+     "hit_rate": 0.6086956521739131,
+     "daily_sessions": 500,
+     "daily_net_mean_bp": 0.010222754074321369,
+     "t_floor": 0.11505228754826785,
+     "t_floor_3x": -0.01930222569335348,
+     "net_ex_best5_events_bp": -3.057111965553231,
+     "usd_per_year_3k": 7672.316970505242,
+     "net_bp_by_year": {
+      "2021": 4.468929382005507,
+      "2022": 0.6424476551551819
+     },
+     "years_positive": "2/2",
+     "eom1_corr": {
+      "full": 0.2170198881562811,
+      "joint": 0.21924411092829307,
+      "joint_days": 68
+     },
+     "forced_exits": 0,
+     "carried_basket_marks": 0
+    },
+    "recent": {
+     "events": 24,
+     "gross_bp_per_event": -0.06575259327243062,
+     "cost_bp_per_event": 0.12685692888336594,
+     "net_bp_per_event": -0.1926095221557965,
+     "net3x_bp_per_event": -0.4463233799225284,
+     "gross_over_round_trip": -0.5183208662798741,
+     "event_t_net": -0.2576843618118094,
+     "hit_rate": 0.5,
+     "daily_sessions": 501,
+     "daily_net_mean_bp": -0.0092268034565651,
+     "t_floor": -0.2541532624513166,
+     "t_floor_3x": -0.5862586654758105,
+     "net_ex_best5_events_bp": -1.3080120104717834,
+     "usd_per_year_3k": -6929.200018677341,
+     "net_bp_by_year": {
+      "2023": -12.316209076079161,
+      "2024": 7.693580544340047
+     },
+     "years_positive": "1/2",
+     "eom1_corr": {
+      "full": 0.06054478790904601,
+      "joint": 0.06268951532795233,
+      "joint_days": 69
+     },
+     "forced_exits": 0,
+     "carried_basket_marks": 0
+    },
+    "development_2011_2017": {
+     "events": 70,
+     "gross_bp_per_event": 1.1277790453327174,
+     "cost_bp_per_event": 0.1012887443441625,
+     "net_bp_per_event": 1.0264903009885549,
+     "net3x_bp_per_event": 0.8239128123002301,
+     "gross_over_round_trip": 11.134297819910865,
+     "event_t_net": 2.215613666743994,
+     "hit_rate": 0.6,
+     "daily_sessions": 1626,
+     "daily_net_mean_bp": 0.04419084936605096,
+     "t_floor": 2.215932400698805,
+     "t_floor_3x": 1.7842053517945782,
+     "net_ex_best5_events_bp": 0.39782180611722584,
+     "usd_per_year_3k": 33137.36208399606,
+     "net_bp_by_year": {
+      "2012": 3.675743839115026,
+      "2013": -2.725615941181468,
+      "2014": -6.383941049483999,
+      "2015": 12.83330007889051,
+      "2016": 45.784784401131134,
+      "2017": 18.67004974072764
+     },
+     "years_positive": "4/6",
+     "eom1_corr": {
+      "full": 0.0428659253781297,
+      "joint": 0.02181619488156877,
+      "joint_days": 204
+     },
+     "forced_exits": 0,
+     "carried_basket_marks": 0
+    },
+    "development_2018_2020": {
+     "events": 34,
+     "gross_bp_per_event": 1.191703460433405,
+     "cost_bp_per_event": 0.15221474240411947,
+     "net_bp_per_event": 1.0394887180292856,
+     "net3x_bp_per_event": 0.7350592332210466,
+     "gross_over_round_trip": 7.829093566177156,
+     "event_t_net": 1.5710024506174352,
+     "hit_rate": 0.6470588235294118,
+     "daily_sessions": 750,
+     "daily_net_mean_bp": 0.047123488550660945,
+     "t_floor": 1.5776498637345275,
+     "t_floor_3x": 1.1320254633742781,
+     "net_ex_best5_events_bp": 0.031884135820331165,
+     "usd_per_year_3k": 35334.55468479931,
+     "net_bp_by_year": {
+      "2018": 3.5863032146128146,
+      "2019": 15.751803412854073,
+      "2020": 16.004509785528818
+     },
+     "years_positive": "3/3",
+     "eom1_corr": {
+      "full": 0.08477488284038392,
+      "joint": 0.05230308683386572,
+      "joint_days": 95
+     },
+     "forced_exits": 0,
+     "carried_basket_marks": 0
+    }
+   },
+   "not_built": {
+    "beta history too short": 6,
+    "basket too small": 1
+   },
+   "not_priced": {
+    "entry on an early close": 4
+   }
+  },
+  "S4": {
+   "windows": {
+    "development": {
+     "events": 88,
+     "gross_bp_per_event": -0.3857692988364667,
+     "cost_bp_per_event": 0.06351097624566406,
+     "net_bp_per_event": -0.44928027508213114,
+     "net3x_bp_per_event": -0.5763022275734592,
+     "gross_over_round_trip": -6.0740571416236655,
+     "event_t_net": -1.0154516704956817,
+     "hit_rate": 0.42045454545454547,
+     "daily_sessions": 2376,
+     "daily_net_mean_bp": -0.016640010188227073,
+     "t_floor": -1.0263696430371805,
+     "t_floor_3x": -1.3140108324565112,
+     "net_ex_best5_events_bp": -1.017452404787523,
+     "usd_per_year_3k": -12477.62091159838,
+     "net_bp_by_year": {
+      "2012": 5.02730957521547,
+      "2013": -7.971480392868533,
+      "2014": -10.45815444641763,
+      "2015": -2.3076481295204117,
+      "2016": -5.976508185274171,
+      "2017": -6.261878641531055,
+      "2018": -6.676948182789647,
+      "2019": -12.310116040800366,
+      "2020": 7.398760236758809
+     },
+     "years_positive": "2/9",
+     "eom1_corr": {
+      "full": 0.001095247844326939,
+      "joint": 0.0614732431617059,
+      "joint_days": 87
+     },
+     "forced_exits": 0,
+     "carried_basket_marks": 0
+    },
+    "validation": {
+     "events": 19,
+     "gross_bp_per_event": 0.30073878986838964,
+     "cost_bp_per_event": 0.06418902675445125,
+     "net_bp_per_event": 0.23654976311393847,
+     "net3x_bp_per_event": 0.10817170960503605,
+     "gross_over_round_trip": 4.685205635206716,
+     "event_t_net": 0.19919178083659245,
+     "hit_rate": 0.47368421052631576,
+     "daily_sessions": 500,
+     "daily_net_mean_bp": 0.008988890998329658,
+     "t_floor": 0.14669879884815692,
+     "t_floor_3x": 0.06700596541770766,
+     "net_ex_best5_events_bp": -2.0603854105251793,
+     "usd_per_year_3k": 6746.285829739539,
+     "net_bp_by_year": {
+      "2021": 15.132215436672237,
+      "2022": -10.637769937507407
+     },
+     "years_positive": "1/2",
+     "eom1_corr": {
+      "full": -0.0007154895697023143,
+      "joint": null,
+      "joint_days": 19
+     },
+     "forced_exits": 0,
+     "carried_basket_marks": 0
+    },
+    "recent": {
+     "events": 20,
+     "gross_bp_per_event": -1.64301147131685,
+     "cost_bp_per_event": 0.06489930375245642,
+     "net_bp_per_event": -1.707910775069306,
+     "net3x_bp_per_event": -1.8377093825742192,
+     "gross_over_round_trip": -25.31631891743773,
+     "event_t_net": -1.5652365895010023,
+     "hit_rate": 0.3,
+     "daily_sessions": 501,
+     "daily_net_mean_bp": -0.06818007086105016,
+     "t_floor": -1.4812296955935107,
+     "t_floor_3x": -1.5959956831154576,
+     "net_ex_best5_events_bp": -3.5697154593685725,
+     "usd_per_year_3k": -51202.277203343154,
+     "net_bp_by_year": {
+      "2023": -9.625857029949495,
+      "2024": -24.53235847143663
+     },
+     "years_positive": "0/2",
+     "eom1_corr": {
+      "full": 0.0009181641029988525,
+      "joint": -0.37416647307896383,
+      "joint_days": 20
+     },
+     "forced_exits": 0,
+     "carried_basket_marks": 0
+    },
+    "development_2011_2017": {
+     "events": 59,
+     "gross_bp_per_event": -0.4083921884973564,
+     "cost_bp_per_event": 0.06530883218732694,
+     "net_bp_per_event": -0.47370102068468356,
+     "net3x_bp_per_event": -0.6043186850593375,
+     "gross_over_round_trip": -6.253245921255413,
+     "event_t_net": -0.861403054003831,
+     "hit_rate": 0.4745762711864407,
+     "daily_sessions": 1626,
+     "daily_net_mean_bp": -0.017188413419677938,
+     "t_floor": -0.8692484997901901,
+     "t_floor_3x": -1.1067437714423691,
+     "net_ex_best5_events_bp": -1.27295327544515,
+     "usd_per_year_3k": -12889.063851641113,
+     "net_bp_by_year": {
+      "2012": 5.02730957521547,
+      "2013": -7.971480392868533,
+      "2014": -10.45815444641763,
+      "2015": -2.3076481295204117,
+      "2016": -5.976508185274171,
+      "2017": -6.261878641531055
+     },
+     "years_positive": "1/6",
+     "eom1_corr": {
+      "full": 0.0011234240449162936,
+      "joint": -0.011660367188088445,
+      "joint_days": 59
+     },
+     "forced_exits": 0,
+     "carried_basket_marks": 0
+    },
+    "development_2018_2020": {
+     "events": 29,
+     "gross_bp_per_event": -0.3397434198712087,
+     "cost_bp_per_event": 0.05985326932986718,
+     "net_bp_per_event": -0.3995966892010758,
+     "net3x_bp_per_event": -0.5193032278608102,
+     "gross_over_round_trip": -5.676271717068502,
+     "event_t_net": -0.5287542237415919,
+     "hit_rate": 0.3103448275862069,
+     "daily_sessions": 750,
+     "daily_net_mean_bp": -0.015451071982441602,
+     "t_floor": -0.5462420560098954,
+     "t_floor_3x": -0.7085956821043413,
+     "net_ex_best5_events_bp": -1.779543194809914,
+     "usd_per_year_3k": -11585.660669315954,
+     "net_bp_by_year": {
+      "2018": -6.676948182789647,
+      "2019": -12.310116040800366,
+      "2020": 7.398760236758809
+     },
+     "years_positive": "1/3",
+     "eom1_corr": {
+      "full": 0.0009513925151432434,
+      "joint": 0.008698295037606968,
+      "joint_days": 28
+     },
+     "forced_exits": 0,
+     "carried_basket_marks": 0
+    }
+   },
+   "not_built": {
+    "beta history too short": 6,
+    "index ratio not public at entry": 2,
+    "TIPS entry mark unchecked": 2,
+    "give-back exit after the seal": 1
+   },
+   "not_priced": {
+    "entry on an early close": 19,
+    "unchecked entry mark": 4,
+    "no futures entry mark": 1
+   }
+  },
+  "S5": {
+   "windows": {
+    "development": {
+     "events": 106,
+     "gross_bp_per_event": 2.888156887171472,
+     "cost_bp_per_event": 0.02700000000000001,
+     "net_bp_per_event": 2.8611568871714717,
+     "net3x_bp_per_event": 2.807156887171472,
+     "gross_over_round_trip": 106.96877359894336,
+     "event_t_net": 4.561432939648555,
+     "hit_rate": 0.6981132075471698,
+     "daily_sessions": 2376,
+     "daily_net_mean_bp": 0.12764420456236367,
+     "t_floor": 4.405577870865501,
+     "t_floor_3x": 4.328014586008617,
+     "net_ex_best5_events_bp": 2.1309289019008326,
+     "usd_per_year_3k": 95714.84500763909,
+     "net_bp_by_year": {
+      "2011": 23.061128914279234,
+      "2012": 40.523671744272455,
+      "2013": -10.594424475470573,
+      "2014": 23.27672111671822,
+      "2015": 24.968497319258933,
+      "2016": 73.62616187986495,
+      "2017": 21.480733772411725,
+      "2018": 30.504817261752468,
+      "2019": 38.24691534628761,
+      "2020": 38.18840716080102
+     },
+     "years_positive": "9/10",
+     "eom1_corr": {
+      "full": 0.729049036034398,
+      "joint": 0.7891948174586045,
+      "joint_days": 305
+     },
+     "forced_exits": 0,
+     "carried_basket_marks": 0
+    },
+    "validation": {
+     "events": 23,
+     "gross_bp_per_event": 1.7114444146436432,
+     "cost_bp_per_event": 0.02700000000000001,
+     "net_bp_per_event": 1.684444414643643,
+     "net3x_bp_per_event": 1.6304444146436439,
+     "gross_over_round_trip": 63.38683017198676,
+     "event_t_net": 0.666495939316957,
+     "hit_rate": 0.5652173913043478,
+     "daily_sessions": 500,
+     "daily_net_mean_bp": 0.07748444307360759,
+     "t_floor": 0.585601758275529,
+     "t_floor_3x": 0.5668164854445179,
+     "net_ex_best5_events_bp": -2.8434110108467032,
+     "usd_per_year_3k": 58153.13595746952,
+     "net_bp_by_year": {
+      "2021": 7.202022025205994,
+      "2022": 31.5401995115978
+     },
+     "years_positive": "2/2",
+     "eom1_corr": {
+      "full": 0.6868045029138437,
+      "joint": 0.7246605192453639,
+      "joint_days": 68
+     },
+     "forced_exits": 0,
+     "carried_basket_marks": 0
+    },
+    "recent": {
+     "events": 24,
+     "gross_bp_per_event": 0.5164624036312911,
+     "cost_bp_per_event": 0.027000000000000007,
+     "net_bp_per_event": 0.48946240363129095,
+     "net3x_bp_per_event": 0.43546240363129085,
+     "gross_over_round_trip": 19.128237171529296,
+     "event_t_net": 0.3453505159376685,
+     "hit_rate": 0.4583333333333333,
+     "daily_sessions": 501,
+     "daily_net_mean_bp": 0.02344730077275645,
+     "t_floor": 0.2731514318069911,
+     "t_floor_3x": 0.24299081949957882,
+     "net_ex_best5_events_bp": -1.99624203357561,
+     "usd_per_year_3k": 17608.594104918862,
+     "net_bp_by_year": {
+      "2023": -8.166502646755763,
+      "2024": 19.913600333906757
+     },
+     "years_positive": "1/2",
+     "eom1_corr": {
+      "full": 0.8599675343885242,
+      "joint": 0.8980505939861422,
+      "joint_days": 69
+     },
+     "forced_exits": 0,
+     "carried_basket_marks": 0
+    },
+    "development_2011_2017": {
+     "events": 72,
+     "gross_bp_per_event": 2.753979031546318,
+     "cost_bp_per_event": 0.027,
+     "net_bp_per_event": 2.726979031546319,
+     "net3x_bp_per_event": 2.672979031546318,
+     "gross_over_round_trip": 101.99922339060439,
+     "event_t_net": 3.509594248317906,
+     "hit_rate": 0.6805555555555556,
+     "daily_sessions": 1626,
+     "daily_net_mean_bp": 0.12075183903526135,
+     "t_floor": 3.3166135612895054,
+     "t_floor_3x": 3.252708846234875,
+     "net_ex_best5_events_bp": 1.6966697672780227,
+     "usd_per_year_3k": 90548.09920657208,
+     "net_bp_by_year": {
+      "2011": 23.061128914279234,
+      "2012": 40.523671744272455,
+      "2013": -10.594424475470573,
+      "2014": 23.27672111671822,
+      "2015": 24.968497319258933,
+      "2016": 73.62616187986495,
+      "2017": 21.480733772411725
+     },
+     "years_positive": "6/7",
+     "eom1_corr": {
+      "full": 0.7850001947281169,
+      "joint": 0.8218263669676336,
+      "joint_days": 210
+     },
+     "forced_exits": 0,
+     "carried_basket_marks": 0
+    },
+    "development_2018_2020": {
+     "events": 34,
+     "gross_bp_per_event": 3.1722982284953263,
+     "cost_bp_per_event": 0.027000000000000003,
+     "net_bp_per_event": 3.145298228495326,
+     "net3x_bp_per_event": 3.091298228495326,
+     "gross_over_round_trip": 117.49252698130837,
+     "event_t_net": 2.934881846715762,
+     "hit_rate": 0.7352941176470589,
+     "daily_sessions": 750,
+     "daily_net_mean_bp": 0.14258685302512147,
+     "t_floor": 2.858100008434827,
+     "t_floor_3x": 2.8133382160426357,
+     "net_ex_best5_events_bp": 1.4030974849082485,
+     "usd_per_year_3k": 106915.74648878432,
+     "net_bp_by_year": {
+      "2018": 30.504817261752468,
+      "2019": 38.24691534628761,
+      "2020": 38.18840716080102
+     },
+     "years_positive": "3/3",
+     "eom1_corr": {
+      "full": 0.5560707077097005,
+      "joint": 0.6646886471670739,
+      "joint_days": 95
+     },
+     "forced_exits": 0,
+     "carried_basket_marks": 0
+    }
+   },
+   "not_built": {
+    "index ratio not public at entry": 2,
+    "TIPS entry mark unchecked": 2
+   },
+   "not_priced": {
+    "entry on an early close": 5
+   }
+  },
+  "S6": {
+   "windows": {
+    "development": {
+     "events": 69,
+     "gross_bp_per_event": 0.9662533474058176,
+     "cost_bp_per_event": 0.04622360563072635,
+     "net_bp_per_event": 0.9200297417750911,
+     "net3x_bp_per_event": 0.8275825305136387,
+     "gross_over_round_trip": 20.903893891901788,
+     "event_t_net": 1.9033262547820118,
+     "hit_rate": 0.5507246376811594,
+     "daily_sessions": 2376,
+     "daily_net_mean_bp": 0.026718035430337246,
+     "t_floor": 1.901253734600099,
+     "t_floor_3x": 1.7146717703208296,
+     "net_ex_best5_events_bp": 0.2976775711919538,
+     "usd_per_year_3k": 20034.694319975195,
+     "net_bp_by_year": {
+      "2012": 7.680335141839761,
+      "2013": -3.6472712630300346,
+      "2014": -0.4945436695450779,
+      "2015": 2.0929259590672675,
+      "2016": 38.39220617729841,
+      "2017": 10.29576997395585,
+      "2018": -1.26592915478599,
+      "2019": 6.32736235624297,
+      "2020": 4.101196661438137
+     },
+     "years_positive": "6/9",
+     "eom1_corr": {
+      "full": 0.04922431342726937,
+      "joint": 0.03938336378017224,
+      "joint_days": 200
+     },
+     "forced_exits": 0,
+     "carried_basket_marks": 0
+    },
+    "validation": {
+     "events": 6,
+     "gross_bp_per_event": 0.1441656514148776,
+     "cost_bp_per_event": 0.04262676812228481,
+     "net_bp_per_event": 0.10153888329259282,
+     "net3x_bp_per_event": 0.01628534704802324,
+     "gross_over_round_trip": 3.3820450802487505,
+     "event_t_net": 0.09185443220868872,
+     "hit_rate": 0.5,
+     "daily_sessions": 500,
+     "daily_net_mean_bp": 0.001218466599511114,
+     "t_floor": 0.041918234176402426,
+     "t_floor_3x": 0.0067370149441447445,
+     "net_ex_best5_events_bp": -4.853482837890691,
+     "usd_per_year_3k": 914.475874256372,
+     "net_bp_by_year": {
+      "2021": 0.609233299755557
+     },
+     "years_positive": "1/1",
+     "eom1_corr": {
+      "full": 0.2529894373327579,
+      "joint": null,
+      "joint_days": 18
+     },
+     "forced_exits": 0,
+     "carried_basket_marks": 0
+    },
+    "recent": {
+     "events": 0
+    },
+    "development_2011_2017": {
+     "events": 50,
+     "gross_bp_per_event": 1.132744123224793,
+     "cost_bp_per_event": 0.046355676833069355,
+     "net_bp_per_event": 1.0863884463917237,
+     "net3x_bp_per_event": 0.9936770927255849,
+     "gross_over_round_trip": 24.435931057676036,
+     "event_t_net": 1.8997680399929266,
+     "hit_rate": 0.6,
+     "daily_sessions": 1626,
+     "daily_net_mean_bp": 0.03340677879433344,
+     "t_floor": 1.8896907180149276,
+     "t_floor_3x": 1.733551875756585,
+     "net_ex_best5_events_bp": 0.31295220466653273,
+     "usd_per_year_3k": 25050.718437157644,
+     "net_bp_by_year": {
+      "2012": 7.680335141839761,
+      "2013": -3.6472712630300346,
+      "2014": -0.4945436695450779,
+      "2015": 2.0929259590672675,
+      "2016": 38.39220617729841,
+      "2017": 10.29576997395585
+     },
+     "years_positive": "4/6",
+     "eom1_corr": {
+      "full": 0.07583963427884428,
+      "joint": 0.0780189392107599,
+      "joint_days": 145
+     },
+     "forced_exits": 0,
+     "carried_basket_marks": 0
+    },
+    "development_2018_2020": {
+     "events": 19,
+     "gross_bp_per_event": 0.5281197268295669,
+     "cost_bp_per_event": 0.04587604983508687,
+     "net_bp_per_event": 0.48224367699448,
+     "net3x_bp_per_event": 0.39049157732430617,
+     "gross_over_round_trip": 11.511883188025726,
+     "event_t_net": 0.5236072553748952,
+     "hit_rate": 0.42105263157894735,
+     "daily_sessions": 750,
+     "daily_net_mean_bp": 0.012216839817193494,
+     "t_floor": 0.5406800481836878,
+     "t_floor_3x": 0.43850325889943237,
+     "net_ex_best5_events_bp": -1.3980599072277733,
+     "usd_per_year_3k": 9160.53984695924,
+     "net_bp_by_year": {
+      "2018": -1.26592915478599,
+      "2019": 6.32736235624297,
+      "2020": 4.101196661438137
+     },
+     "years_positive": "2/3",
+     "eom1_corr": {
+      "full": -0.026780831221696822,
+      "joint": -0.07102958487360286,
+      "joint_days": 55
+     },
+     "forced_exits": 0,
+     "carried_basket_marks": 0
+    }
+   },
+   "not_built": {
+    "beta history too short": 82,
+    "index ratio not public at entry": 2,
+    "TIPS entry mark unchecked": 2
+   },
+   "not_priced": {
+    "entry on an early close": 1
+   }
+  },
+  "S3-new": {
+   "windows": {
+    "development": {
+     "events": 37,
+     "gross_bp_per_event": 1.4850441035855608,
+     "cost_bp_per_event": 0.06529598841214578,
+     "net_bp_per_event": 1.4197481151734148,
+     "net3x_bp_per_event": 1.289156138349124,
+     "gross_over_round_trip": 22.74326707809398,
+     "event_t_net": 2.127052100002257,
+     "hit_rate": 0.7027027027027027,
+     "daily_sessions": 2376,
+     "daily_net_mean_bp": 0.022108872163895777,
+     "t_floor": 2.0756011436048936,
+     "t_floor_3x": 1.8966990662473717,
+     "net_ex_best5_events_bp": 0.4384204471062697,
+     "usd_per_year_3k": 16578.482977087257,
+     "net_bp_by_year": {
+      "2012": 11.33565257278055,
+      "2013": 8.478368134514149,
+      "2014": -1.5710850708771291,
+      "2015": 3.6986913131767176,
+      "2016": 20.146663128135867,
+      "2017": 7.193445938612092,
+      "2018": 6.785172349808126,
+      "2019": 7.179813244445963,
+      "2020": -10.716041349179973
+     },
+     "years_positive": "7/9",
+     "eom1_corr": {
+      "full": 0.11097931971393392,
+      "joint": 0.1673013570899149,
+      "joint_days": 108
+     },
+     "forced_exits": 0,
+     "carried_basket_marks": 0
+    },
+    "validation": {
+     "events": 10,
+     "gross_bp_per_event": 3.405864440150183,
+     "cost_bp_per_event": 0.06908415018596402,
+     "net_bp_per_event": 3.3367802899642185,
+     "net3x_bp_per_event": 3.1986119895922913,
+     "gross_over_round_trip": 49.30022922742937,
+     "event_t_net": 1.1034356421675808,
+     "hit_rate": 0.7,
+     "daily_sessions": 500,
+     "daily_net_mean_bp": 0.06673560579928438,
+     "t_floor": 1.104608454833144,
+     "t_floor_3x": 1.0629276166137576,
+     "net_ex_best5_events_bp": -3.673431295882395,
+     "usd_per_year_3k": 50085.986338743736,
+     "net_bp_by_year": {
+      "2021": -7.972340500897676,
+      "2022": 41.340143400539866
+     },
+     "years_positive": "1/2",
+     "eom1_corr": {
+      "full": 0.28574586329844104,
+      "joint": 0.5422959701135913,
+      "joint_days": 30
+     },
+     "forced_exits": 0,
+     "carried_basket_marks": 0
+    },
+    "recent": {
+     "events": 10,
+     "gross_bp_per_event": -0.49481774368887804,
+     "cost_bp_per_event": 0.07239149867429404,
+     "net_bp_per_event": -0.567209242363172,
+     "net3x_bp_per_event": -0.7119922397117603,
+     "gross_over_round_trip": -6.835301834476126,
+     "event_t_net": -0.4587227169736983,
+     "hit_rate": 0.6,
+     "daily_sessions": 501,
+     "daily_net_mean_bp": -0.01132154176373597,
+     "t_floor": -0.44424913566554264,
+     "t_floor_3x": -0.5565314966923093,
+     "net_ex_best5_events_bp": -3.304237966819683,
+     "usd_per_year_3k": -8502.319115177097,
+     "net_bp_by_year": {
+      "2023": -15.062336817586809,
+      "2024": 9.390244393955088
+     },
+     "years_positive": "1/2",
+     "eom1_corr": {
+      "full": 0.13674160431070762,
+      "joint": 0.21938281683471605,
+      "joint_days": 30
+     },
+     "forced_exits": 0,
+     "carried_basket_marks": 0
+    },
+    "development_2011_2017": {
+     "events": 23,
+     "gross_bp_per_event": 2.2081399602817324,
+     "cost_bp_per_event": 0.06545578565815655,
+     "net_bp_per_event": 2.142684174623576,
+     "net3x_bp_per_event": 2.0117726033072625,
+     "gross_over_round_trip": 33.73483242281689,
+     "event_t_net": 3.252192978428469,
+     "hit_rate": 0.782608695652174,
+     "daily_sessions": 1626,
+     "daily_net_mean_bp": 0.03030857073575784,
+     "t_floor": 2.819475350590561,
+     "t_floor_3x": 2.684687519398178,
+     "net_ex_best5_events_bp": 0.8799012508921561,
+     "usd_per_year_3k": 22727.467272688144,
+     "net_bp_by_year": {
+      "2012": 11.33565257278055,
+      "2013": 8.478368134514149,
+      "2014": -1.5710850708771291,
+      "2015": 3.6986913131767176,
+      "2016": 20.146663128135867,
+      "2017": 7.193445938612092
+     },
+     "years_positive": "5/6",
+     "eom1_corr": {
+      "full": 0.070867820569157,
+      "joint": 0.05559764755374246,
+      "joint_days": 68
+     },
+     "forced_exits": 0,
+     "carried_basket_marks": 0
+    },
+    "development_2018_2020": {
+     "events": 14,
+     "gross_bp_per_event": 0.2971009104418504,
+     "cost_bp_per_event": 0.06503346436512804,
+     "net_bp_per_event": 0.23206744607672233,
+     "net3x_bp_per_event": 0.10200051734646655,
+     "gross_over_round_trip": 4.568431242933454,
+     "event_t_net": 0.16928691510259875,
+     "hit_rate": 0.5714285714285714,
+     "daily_sessions": 750,
+     "daily_net_mean_bp": 0.004331925660098823,
+     "t_floor": 0.17852864442935892,
+     "t_floor_3x": 0.07844382617317934,
+     "net_ex_best5_events_bp": -2.5619715547568718,
+     "usd_per_year_3k": 3248.203153777334,
+     "net_bp_by_year": {
+      "2018": 6.785172349808126,
+      "2019": 7.179813244445963,
+      "2020": -10.716041349179973
+     },
+     "years_positive": "2/3",
+     "eom1_corr": {
+      "full": 0.19194042816983492,
+      "joint": 0.37935031367703265,
+      "joint_days": 40
+     },
+     "forced_exits": 0,
+     "carried_basket_marks": 0
+    }
+   },
+   "not_built": {},
+   "not_priced": {}
+  },
+  "S3-reopen": {
+   "windows": {
+    "development": {
+     "events": 64,
+     "gross_bp_per_event": 0.9177351882545312,
+     "cost_bp_per_event": 0.06883696675234427,
+     "net_bp_per_event": 0.8488982215021867,
+     "net3x_bp_per_event": 0.7112242879974985,
+     "gross_over_round_trip": 13.33201085916932,
+     "event_t_net": 1.7757636944072472,
+     "hit_rate": 0.5625,
+     "daily_sessions": 2376,
+     "daily_net_mean_bp": 0.022865945360328266,
+     "t_floor": 1.7600603719841577,
+     "t_floor_3x": 1.4797143507905317,
+     "net_ex_best5_events_bp": 0.23881723010618583,
+     "usd_per_year_3k": 17146.179284995782,
+     "net_bp_by_year": {
+      "2012": 2.2182293078951716,
+      "2013": -8.318092810845396,
+      "2014": -2.834766605993265,
+      "2015": 5.482825006692055,
+      "2016": 18.007734744268177,
+      "2017": 9.823289971476573,
+      "2018": 0.18452772439226806,
+      "2019": 7.49278568024914,
+      "2020": 22.27295315800523
+     },
+     "years_positive": "7/9",
+     "eom1_corr": {
+      "full": -0.01537403636397584,
+      "joint": -0.04439760138676307,
+      "joint_days": 182
+     },
+     "forced_exits": 0,
+     "carried_basket_marks": 0
+    },
+    "validation": {
+     "events": 13,
+     "gross_bp_per_event": -2.3444197784945855,
+     "cost_bp_per_event": 0.08091262440744604,
+     "net_bp_per_event": -2.425332402902031,
+     "net3x_bp_per_event": -2.5871576517169235,
+     "gross_over_round_trip": -28.974709393789464,
+     "event_t_net": -1.1093264095193407,
+     "hit_rate": 0.5384615384615384,
+     "daily_sessions": 500,
+     "daily_net_mean_bp": -0.0630586424754528,
+     "t_floor": -1.1119989773944674,
+     "t_floor_3x": -1.1825272706599987,
+     "net_ex_best5_events_bp": -6.758022488881235,
+     "usd_per_year_3k": -47326.374994847545,
+     "net_bp_by_year": {
+      "2021": 5.23700925492527,
+      "2022": -36.76633049265168
+     },
+     "years_positive": "1/2",
+     "eom1_corr": {
+      "full": 0.12800601332065586,
+      "joint": 0.19376169543373672,
+      "joint_days": 38
+     },
+     "forced_exits": 0,
+     "carried_basket_marks": 0
+    },
+    "recent": {
+     "events": 13,
+     "gross_bp_per_event": 0.5711671685573811,
+     "cost_bp_per_event": 0.0817513215473625,
+     "net_bp_per_event": 0.4894158470100187,
+     "net3x_bp_per_event": 0.32591320391529355,
+     "gross_over_round_trip": 6.986641411374326,
+     "event_t_net": 0.553158346173877,
+     "hit_rate": 0.6923076923076923,
+     "daily_sessions": 501,
+     "daily_net_mean_bp": 0.012699413195868748,
+     "t_floor": 0.5471589056785339,
+     "t_floor_3x": 0.36341401534294593,
+     "net_ex_best5_events_bp": -1.3336272489558083,
+     "usd_per_year_3k": 9537.081240350157,
+     "net_bp_by_year": {
+      "2023": 5.018523314333011,
+      "2024": 1.3438826967972308
+     },
+     "years_positive": "2/2",
+     "eom1_corr": {
+      "full": -0.007988058552954246,
+      "joint": -0.014967245643628358,
+      "joint_days": 37
+     },
+     "forced_exits": 0,
+     "carried_basket_marks": 0
+    },
+    "development_2011_2017": {
+     "events": 44,
+     "gross_bp_per_event": 0.6234377974984802,
+     "cost_bp_per_event": 0.06936462446454111,
+     "net_bp_per_event": 0.554073173033939,
+     "net3x_bp_per_event": 0.4153439241048569,
+     "gross_over_round_trip": 8.987834970795218,
+     "event_t_net": 0.9163018131595865,
+     "hit_rate": 0.5227272727272727,
+     "daily_sessions": 1626,
+     "daily_net_mean_bp": 0.014993369995998347,
+     "t_floor": 0.9227334489877145,
+     "t_floor_3x": 0.6925722502926578,
+     "net_ex_best5_events_bp": -0.3926727596553749,
+     "usd_per_year_3k": 11243.068136147012,
+     "net_bp_by_year": {
+      "2012": 2.2182293078951716,
+      "2013": -8.318092810845396,
+      "2014": -2.834766605993265,
+      "2015": 5.482825006692055,
+      "2016": 18.007734744268177,
+      "2017": 9.823289971476573
+     },
+     "years_positive": "4/6",
+     "eom1_corr": {
+      "full": -0.008266947029028741,
+      "joint": -0.02305090330727226,
+      "joint_days": 127
+     },
+     "forced_exits": 0,
+     "carried_basket_marks": 0
+    },
+    "development_2018_2020": {
+     "events": 20,
+     "gross_bp_per_event": 1.565189447917843,
+     "cost_bp_per_event": 0.06767611978551119,
+     "net_bp_per_event": 1.4975133281323323,
+     "net3x_bp_per_event": 1.3621610885613098,
+     "gross_over_round_trip": 23.12764757906429,
+     "event_t_net": 1.9798835455453867,
+     "hit_rate": 0.65,
+     "daily_sessions": 750,
+     "daily_net_mean_bp": 0.03993368875019551,
+     "t_floor": 1.8597327573591895,
+     "t_floor_3x": 1.6977780704754746,
+     "net_ex_best5_events_bp": 0.1703944425297541,
+     "usd_per_year_3k": 29943.43484125918,
+     "net_bp_by_year": {
+      "2018": 0.18452772439226806,
+      "2019": 7.49278568024914,
+      "2020": 22.27295315800523
+     },
+     "years_positive": "3/3",
+     "eom1_corr": {
+      "full": -0.03471144809701967,
+      "joint": -0.1228388677476133,
+      "joint_days": 55
+     },
+     "forced_exits": 0,
+     "carried_basket_marks": 0
+    }
+   },
+   "not_built": {},
+   "not_priced": {
+    "entry on an early close": 4
+   }
+  },
+  "S3-none": {
+   "windows": {
+    "development": {
+     "events": 0
+    },
+    "validation": {
+     "events": 0
+    },
+    "recent": {
+     "events": 1,
+     "gross_bp_per_event": 1.6709326367780957,
+     "cost_bp_per_event": 0.06505442820420693,
+     "net_bp_per_event": 1.6058782085738887,
+     "net3x_bp_per_event": 1.475769352165475,
+     "gross_over_round_trip": 25.68514831201053,
+     "event_t_net": null,
+     "hit_rate": 1.0,
+     "daily_sessions": 501,
+     "daily_net_mean_bp": 0.003205345725696384,
+     "t_floor": 0.6450879878972632,
+     "t_floor_3x": 0.5843290559658391,
+     "net_ex_best5_events_bp": null,
+     "usd_per_year_3k": 2407.1696949997795,
+     "net_bp_by_year": {
+      "2024": 1.6058782085738887
+     },
+     "years_positive": "1/1",
+     "eom1_corr": {
+      "full": -0.01234219787302791,
+      "joint": null,
+      "joint_days": 2
+     },
+     "forced_exits": 0,
+     "carried_basket_marks": 0
+    },
+    "development_2011_2017": {
+     "events": 0
+    },
+    "development_2018_2020": {
+     "events": 0
+    }
+   },
+   "not_built": {},
+   "not_priced": {}
+  }
+ },
+ "EOMSEAS-1": {
+  "H1": {
+   "windows": {
+    "development": {
+     "events": 110,
+     "gross_bp_per_event": 0.282309445221771,
+     "cost_bp_per_event": 0.06356518071975623,
+     "net_bp_per_event": 0.21874426450201476,
+     "net3x_bp_per_event": 0.0916139030625023,
+     "gross_over_round_trip": 4.441259224392144,
+     "event_t_net": 5.0484290123420665,
+     "hit_rate": 0.6727272727272727,
+     "daily_sessions": 2376,
+     "daily_net_mean_bp": 0.010127049282500682,
+     "t_floor": 3.684023831464343,
+     "t_floor_3x": 1.5327647181499884,
+     "net_ex_best5_events_bp": 0.17316600031330298,
+     "usd_per_year_3k": 7593.8344069957075,
+     "net_bp_by_year": {
+      "2011": 1.513850529035957,
+      "2012": 4.4604979623676,
+      "2013": 0.20163200856941557,
+      "2014": 0.601340894845172,
+      "2015": 3.998876521252474,
+      "2016": 5.567960082940709,
+      "2017": 1.16450208237419,
+      "2018": 1.8274431344735231,
+      "2019": 1.9768267363580196,
+      "2020": 2.7489391430045615
+     },
+     "years_positive": "10/10",
+     "eom1_corr": {
+      "full": 0.3862506096245297,
+      "joint": 0.38290579438252575,
+      "joint_days": 317
+     },
+     "forced_exits": 0,
+     "carried_basket_marks": 0
+    },
+    "validation": {
+     "events": 23,
+     "gross_bp_per_event": 0.01051496898411259,
+     "cost_bp_per_event": 0.06416048519422515,
+     "net_bp_per_event": -0.05364551621011257,
+     "net3x_bp_per_event": -0.18196648659856288,
+     "gross_over_round_trip": 0.1638854343492247,
+     "event_t_net": -0.2579200815426146,
+     "hit_rate": 0.5652173913043478,
+     "daily_sessions": 500,
+     "daily_net_mean_bp": -0.002467693745665179,
+     "t_floor": -0.2655916423710854,
+     "t_floor_3x": -0.900580277934282,
+     "net_ex_best5_events_bp": -0.3524769625317219,
+     "usd_per_year_3k": -1852.0379601456295,
+     "net_bp_by_year": {
+      "2021": -3.822540824918971,
+      "2022": 2.58869395208638
+     },
+     "years_positive": "1/2",
+     "eom1_corr": {
+      "full": 0.5204475868097471,
+      "joint": 0.5383841452793151,
+      "joint_days": 68
+     },
+     "forced_exits": 0,
+     "carried_basket_marks": 0
+    },
+    "recent": {
+     "events": 24,
+     "gross_bp_per_event": 0.19782881038202615,
+     "cost_bp_per_event": 0.06431412166135388,
+     "net_bp_per_event": 0.1335146887206723,
+     "net3x_bp_per_event": 0.004886445397964535,
+     "gross_over_round_trip": 3.0759777988369974,
+     "event_t_net": 1.283286371976858,
+     "hit_rate": 0.6666666666666666,
+     "daily_sessions": 501,
+     "daily_net_mean_bp": 0.006395913232128014,
+     "t_floor": 0.9510174703302356,
+     "t_floor_3x": 0.03450381304258387,
+     "net_ex_best5_events_bp": -0.04641707765718364,
+     "usd_per_year_3k": 4803.241154550261,
+     "net_bp_by_year": {
+      "2023": 2.0198398354751532,
+      "2024": 1.1845126938209822
+     },
+     "years_positive": "2/2",
+     "eom1_corr": {
+      "full": 0.6580625081348345,
+      "joint": 0.6672865378978915,
+      "joint_days": 69
+     },
+     "forced_exits": 0,
+     "carried_basket_marks": 0
+    },
+    "development_2011_2017": {
+     "events": 75,
+     "gross_bp_per_event": 0.2967800464015828,
+     "cost_bp_per_event": 0.06333124531644253,
+     "net_bp_per_event": 0.2334488010851403,
+     "net3x_bp_per_event": 0.1067863104522552,
+     "gross_over_round_trip": 4.686155229045062,
+     "event_t_net": 4.280625161915198,
+     "hit_rate": 0.6666666666666666,
+     "daily_sessions": 1626,
+     "daily_net_mean_bp": 0.010767933629388387,
+     "t_floor": 3.043909464008984,
+     "t_floor_3x": 1.3833948700355438,
+     "net_ex_best5_events_bp": 0.1690737175041217,
+     "usd_per_year_3k": 8074.543048896543,
+     "net_bp_by_year": {
+      "2011": 1.513850529035957,
+      "2012": 4.4604979623676,
+      "2013": 0.20163200856941557,
+      "2014": 0.601340894845172,
+      "2015": 3.998876521252474,
+      "2016": 5.567960082940709,
+      "2017": 1.16450208237419
+     },
+     "years_positive": "7/7",
+     "eom1_corr": {
+      "full": 0.42957183448704567,
+      "joint": 0.4203601208680475,
+      "joint_days": 219
+     },
+     "forced_exits": 0,
+     "carried_basket_marks": 0
+    },
+    "development_2018_2020": {
+     "events": 35,
+     "gross_bp_per_event": 0.2513010141221743,
+     "cost_bp_per_event": 0.06406647086971418,
+     "net_bp_per_event": 0.18723454325246014,
+     "net3x_bp_per_event": 0.05910160151303179,
+     "gross_over_round_trip": 3.9225044037968164,
+     "event_t_net": 2.6473388127800668,
+     "hit_rate": 0.6857142857142857,
+     "daily_sessions": 750,
+     "daily_net_mean_bp": 0.00873761201844814,
+     "t_floor": 2.1165258152568067,
+     "t_floor_3x": 0.6633713068577158,
+     "net_ex_best5_events_bp": 0.07218192103738229,
+     "usd_per_year_3k": 6551.714212509956,
+     "net_bp_by_year": {
+      "2018": 1.8274431344735231,
+      "2019": 1.9768267363580196,
+      "2020": 2.7489391430045615
+     },
+     "years_positive": "3/3",
+     "eom1_corr": {
+      "full": 0.251516362089439,
+      "joint": 0.24793980237977972,
+      "joint_days": 98
+     },
+     "forced_exits": 0,
+     "carried_basket_marks": 0
+    }
+   },
+   "not_built": {
+    "2y: fewer than 3 members": 1
+   },
+   "not_priced": {
+    "entry on an early close": 20
+   }
+  },
+  "S1-2y": {
+   "windows": {
+    "development": {
+     "events": 110,
+     "gross_bp_per_event": 0.7822680716579926,
+     "cost_bp_per_event": 0.0649209912820107,
+     "net_bp_per_event": 0.7173470803759817,
+     "net3x_bp_per_event": 0.5875050978119603,
+     "gross_over_round_trip": 12.04953985160044,
+     "event_t_net": 5.114456352225675,
+     "hit_rate": 0.6636363636363637,
+     "daily_sessions": 2376,
+     "daily_net_mean_bp": 0.033210512980369526,
+     "t_floor": 3.520864717197198,
+     "t_floor_3x": 2.8903858361425634,
+     "net_ex_best5_events_bp": 0.5668724412058096,
+     "usd_per_year_3k": 24903.12124580012,
+     "net_bp_by_year": {
+      "2011": 9.436571553280455,
+      "2012": 13.036772779675617,
+      "2013": 3.246327407298378,
+      "2014": 1.307853604674737,
+      "2015": 15.19377426851853,
+      "2016": 15.661823170283348,
+      "2017": 2.2595970116190855,
+      "2018": 5.5096167750299685,
+      "2019": 10.237249331236955,
+      "2020": 3.0185929397409237
+     },
+     "years_positive": "10/10",
+     "eom1_corr": {
+      "full": 0.41205368975073003,
+      "joint": 0.41573130902016076,
+      "joint_days": 317
+     },
+     "forced_exits": 0,
+     "carried_basket_marks": 0
+    },
+    "validation": {
+     "events": 22,
+     "gross_bp_per_event": 0.7182907629268679,
+     "cost_bp_per_event": 0.06504189811069926,
+     "net_bp_per_event": 0.6532488648161686,
+     "net3x_bp_per_event": 0.5231650685947702,
+     "gross_over_round_trip": 11.043508627382916,
+     "event_t_net": 1.6150823955428268,
+     "hit_rate": 0.6818181818181818,
+     "daily_sessions": 500,
+     "daily_net_mean_bp": 0.02874295005191143,
+     "t_floor": 1.5388749418237693,
+     "t_floor_3x": 1.2415059161574358,
+     "net_ex_best5_events_bp": -0.03598599705167206,
+     "usd_per_year_3k": 21571.97775300133,
+     "net_bp_by_year": {
+      "2021": 1.1836262867151235,
+      "2022": 13.187848739240588
+     },
+     "years_positive": "2/2",
+     "eom1_corr": {
+      "full": 0.4749485258636726,
+      "joint": 0.47685222924097737,
+      "joint_days": 65
+     },
+     "forced_exits": 0,
+     "carried_basket_marks": 0
+    },
+    "recent": {
+     "events": 24,
+     "gross_bp_per_event": 0.36101470678886133,
+     "cost_bp_per_event": 0.06496021557187964,
+     "net_bp_per_event": 0.29605449121698174,
+     "net3x_bp_per_event": 0.16613406007322248,
+     "gross_over_round_trip": 5.557473964805306,
+     "event_t_net": 0.9972168787786098,
+     "hit_rate": 0.5416666666666666,
+     "daily_sessions": 501,
+     "daily_net_mean_bp": 0.014182251076262597,
+     "t_floor": 0.8783005807999985,
+     "t_floor_3x": 0.4910966672991326,
+     "net_ex_best5_events_bp": -0.2626195906083484,
+     "usd_per_year_3k": 10650.671696339514,
+     "net_bp_by_year": {
+      "2023": 8.597587538340209,
+      "2024": -1.4922797491326478
+     },
+     "years_positive": "1/2",
+     "eom1_corr": {
+      "full": 0.4096798181492235,
+      "joint": 0.4200917033486928,
+      "joint_days": 69
+     },
+     "forced_exits": 0,
+     "carried_basket_marks": 0
+    },
+    "development_2011_2017": {
+     "events": 75,
+     "gross_bp_per_event": 0.8667882238272813,
+     "cost_bp_per_event": 0.06488529322261251,
+     "net_bp_per_event": 0.8019029306046687,
+     "net3x_bp_per_event": 0.6721323441594438,
+     "gross_over_round_trip": 13.35877794145817,
+     "event_t_net": 4.465540763002913,
+     "hit_rate": 0.6933333333333334,
+     "daily_sessions": 1626,
+     "daily_net_mean_bp": 0.03698814255556589,
+     "t_floor": 2.9407620708264797,
+     "t_floor_3x": 2.4698675253911135,
+     "net_ex_best5_events_bp": 0.5822306754371738,
+     "usd_per_year_3k": 27736.27323895409,
+     "net_bp_by_year": {
+      "2011": 9.436571553280455,
+      "2012": 13.036772779675617,
+      "2013": 3.246327407298378,
+      "2014": 1.307853604674737,
+      "2015": 15.19377426851853,
+      "2016": 15.661823170283348,
+      "2017": 2.2595970116190855
+     },
+     "years_positive": "7/7",
+     "eom1_corr": {
+      "full": 0.45330058013445973,
+      "joint": 0.4477650823865384,
+      "joint_days": 219
+     },
+     "forced_exits": 0,
+     "carried_basket_marks": 0
+    },
+    "development_2018_2020": {
+     "events": 35,
+     "gross_bp_per_event": 0.6011534598666596,
+     "cost_bp_per_event": 0.06499748712357828,
+     "net_bp_per_event": 0.5361559727430814,
+     "net3x_bp_per_event": 0.4061609984959248,
+     "gross_over_round_trip": 9.24887232522851,
+     "event_t_net": 2.4890712024703507,
+     "hit_rate": 0.6,
+     "daily_sessions": 750,
+     "daily_net_mean_bp": 0.025020612061343796,
+     "t_floor": 2.046215040575951,
+     "t_floor_3x": 1.5563278471110213,
+     "net_ex_best5_events_bp": 0.23274172530404022,
+     "usd_per_year_3k": 18761.178603707205,
+     "net_bp_by_year": {
+      "2018": 5.5096167750299685,
+      "2019": 10.237249331236955,
+      "2020": 3.0185929397409237
+     },
+     "years_positive": "3/3",
+     "eom1_corr": {
+      "full": 0.26939875349537695,
+      "joint": 0.2828204861404485,
+      "joint_days": 98
+     },
+     "forced_exits": 0,
+     "carried_basket_marks": 0
+    }
+   },
+   "not_built": {
+    "2y: fewer than 3 members": 1
+   },
+   "not_priced": {
+    "entry on an early close": 5
+   }
+  },
+  "S1-5y": {
+   "windows": {
+    "development": {
+     "events": 110,
+     "gross_bp_per_event": 0.19016683438980547,
+     "cost_bp_per_event": 0.05660249434400966,
+     "net_bp_per_event": 0.13356434004579582,
+     "net3x_bp_per_event": 0.02035935135777649,
+     "gross_over_round_trip": 3.3596900029535743,
+     "event_t_net": 2.499438313202195,
+     "hit_rate": 0.6363636363636364,
+     "daily_sessions": 2376,
+     "daily_net_mean_bp": 0.006183534261379436,
+     "t_floor": 2.0590840144075915,
+     "t_floor_3x": 0.3108657221864457,
+     "net_ex_best5_events_bp": 0.07732355641533836,
+     "usd_per_year_3k": 4636.7637720535395,
+     "net_bp_by_year": {
+      "2011": -1.8208881876211986,
+      "2012": -0.7620016912544743,
+      "2013": 0.904944456589273,
+      "2014": 5.510755825053654,
+      "2015": 3.3888102878578383,
+      "2016": 2.804566827380218,
+      "2017": 2.422173191531163,
+      "2018": 1.565093598933138,
+      "2019": 0.12761772758554613,
+      "2020": 0.5510053689823817
+     },
+     "years_positive": "8/10",
+     "eom1_corr": {
+      "full": -0.050661899789813954,
+      "joint": -0.08821649140643778,
+      "joint_days": 317
+     },
+     "forced_exits": 0,
+     "carried_basket_marks": 0
+    },
+    "validation": {
+     "events": 23,
+     "gross_bp_per_event": 0.07280232569833896,
+     "cost_bp_per_event": 0.05657206177887248,
+     "net_bp_per_event": 0.016230263919466463,
+     "net3x_bp_per_event": -0.0969138596382785,
+     "gross_over_round_trip": 1.28689539339943,
+     "event_t_net": 0.13633735142268721,
+     "hit_rate": 0.4782608695652174,
+     "daily_sessions": 500,
+     "daily_net_mean_bp": 0.0007465921402954571,
+     "t_floor": 0.10080579265133588,
+     "t_floor_3x": -0.5916781909598727,
+     "net_ex_best5_events_bp": -0.20428944400335844,
+     "usd_per_year_3k": 560.3276285813338,
+     "net_bp_by_year": {
+      "2021": -0.2173441703061143,
+      "2022": 0.5906402404538424
+     },
+     "years_positive": "1/2",
+     "eom1_corr": {
+      "full": -0.4232827294890131,
+      "joint": -0.4354701207258731,
+      "joint_days": 68
+     },
+     "forced_exits": 0,
+     "carried_basket_marks": 0
+    },
+    "recent": {
+     "events": 24,
+     "gross_bp_per_event": 0.33242484531878774,
+     "cost_bp_per_event": 0.05664310532980909,
+     "net_bp_per_event": 0.2757817399889787,
+     "net3x_bp_per_event": 0.1624955293293605,
+     "gross_over_round_trip": 5.868760961872006,
+     "event_t_net": 2.3761598180086323,
+     "hit_rate": 0.625,
+     "daily_sessions": 501,
+     "daily_net_mean_bp": 0.0132111013168373,
+     "t_floor": 1.946834178861478,
+     "t_floor_3x": 1.1373818802872162,
+     "net_ex_best5_events_bp": 0.058572193562050644,
+     "usd_per_year_3k": 9921.351844364106,
+     "net_bp_by_year": {
+      "2023": 2.3911645792723126,
+      "2024": 4.227597180463176
+     },
+     "years_positive": "2/2",
+     "eom1_corr": {
+      "full": -0.009448865379947404,
+      "joint": -0.022005139092893197,
+      "joint_days": 69
+     },
+     "forced_exits": 0,
+     "carried_basket_marks": 0
+    },
+    "development_2011_2017": {
+     "events": 75,
+     "gross_bp_per_event": 0.2225802658191779,
+     "cost_bp_per_event": 0.05660212302535827,
+     "net_bp_per_event": 0.16597814279381967,
+     "net3x_bp_per_event": 0.05277389674310313,
+     "gross_over_round_trip": 3.932366030148019,
+     "event_t_net": 2.565708158577298,
+     "hit_rate": 0.68,
+     "daily_sessions": 1626,
+     "daily_net_mean_bp": 0.007655818394548878,
+     "t_floor": 2.1671117869893806,
+     "t_floor_3x": 0.6842446601807538,
+     "net_ex_best5_events_bp": 0.09651011145923431,
+     "usd_per_year_3k": 5740.86331964419,
+     "net_bp_by_year": {
+      "2011": -1.8208881876211986,
+      "2012": -0.7620016912544743,
+      "2013": 0.904944456589273,
+      "2014": 5.510755825053654,
+      "2015": 3.3888102878578383,
+      "2016": 2.804566827380218,
+      "2017": 2.422173191531163
+     },
+     "years_positive": "5/7",
+     "eom1_corr": {
+      "full": -0.08474335272659209,
+      "joint": -0.12260011476285938,
+      "joint_days": 219
+     },
+     "forced_exits": 0,
+     "carried_basket_marks": 0
+    },
+    "development_2018_2020": {
+     "events": 35,
+     "gross_bp_per_event": 0.12070948132686457,
+     "cost_bp_per_event": 0.05660329002683412,
+     "net_bp_per_event": 0.06410619130003047,
+     "net3x_bp_per_event": -0.04910038875363777,
+     "gross_over_round_trip": 2.132552388202866,
+     "event_t_net": 0.6740231710275699,
+     "hit_rate": 0.5428571428571428,
+     "daily_sessions": 750,
+     "daily_net_mean_bp": 0.0029916222606680876,
+     "t_floor": 0.5299195575149128,
+     "t_floor_3x": -0.40007681001192913,
+     "net_ex_best5_events_bp": -0.10654815674522179,
+     "usd_per_year_3k": 2243.204898809574,
+     "net_bp_by_year": {
+      "2018": 1.565093598933138,
+      "2019": 0.12761772758554613,
+      "2020": 0.5510053689823817
+     },
+     "years_positive": "3/3",
+     "eom1_corr": {
+      "full": 0.027580462605930382,
+      "joint": 0.004415895369981595,
+      "joint_days": 98
+     },
+     "forced_exits": 0,
+     "carried_basket_marks": 0
+    }
+   },
+   "not_built": {},
+   "not_priced": {
+    "entry on an early close": 5
+   }
+  },
+  "S1-10y": {
+   "windows": {
+    "development": {
+     "events": 110,
+     "gross_bp_per_event": 0.10647807666564808,
+     "cost_bp_per_event": 0.0557938528749352,
+     "net_bp_per_event": 0.050684223790712885,
+     "net3x_bp_per_event": -0.060903481959157485,
+     "gross_over_round_trip": 1.908419497472673,
+     "event_t_net": 0.8265127453192729,
+     "hit_rate": 0.5272727272727272,
+     "daily_sessions": 2376,
+     "daily_net_mean_bp": 0.0023464918421626344,
+     "t_floor": 0.7606716768271086,
+     "t_floor_3x": -0.9020121982591744,
+     "net_ex_best5_events_bp": -0.01354554415703305,
+     "usd_per_year_3k": 1759.5323168358589,
+     "net_bp_by_year": {
+      "2011": 0.28043280951775934,
+      "2012": 3.433853559996194,
+      "2013": -1.764592901577865,
+      "2014": -2.734039184561153,
+      "2015": -0.2837868217931828,
+      "2016": 3.5044810850786408,
+      "2017": -0.46365203539905997,
+      "2018": 0.2951766970015395,
+      "2019": -0.9949862739668834,
+      "2020": 4.302377682682429
+     },
+     "years_positive": "5/10",
+     "eom1_corr": {
+      "full": 0.030421260457699138,
+      "joint": 0.01840243648633593,
+      "joint_days": 317
+     },
+     "forced_exits": 0,
+     "carried_basket_marks": 0
+    },
+    "validation": {
+     "events": 23,
+     "gross_bp_per_event": -0.09749137240070052,
+     "cost_bp_per_event": 0.055998714647070694,
+     "net_bp_per_event": -0.15349008704777117,
+     "net3x_bp_per_event": -0.2654875163419126,
+     "gross_over_round_trip": -1.7409573240231562,
+     "event_t_net": -0.5442560897726431,
+     "hit_rate": 0.5652173913043478,
+     "daily_sessions": 500,
+     "daily_net_mean_bp": -0.007060544004197475,
+     "t_floor": -0.5541796510213495,
+     "t_floor_3x": -0.9536237580256676,
+     "net_ex_best5_events_bp": -0.5249637926146499,
+     "usd_per_year_3k": -5299.034994931084,
+     "net_bp_by_year": {
+      "2021": -5.360743544246031,
+      "2022": 1.830471542147292
+     },
+     "years_positive": "1/2",
+     "eom1_corr": {
+      "full": 0.42885191396695527,
+      "joint": 0.45250276452473576,
+      "joint_days": 68
+     },
+     "forced_exits": 0,
+     "carried_basket_marks": 0
+    },
+    "recent": {
+     "events": 24,
+     "gross_bp_per_event": 0.04517946827424937,
+     "cost_bp_per_event": 0.056163442590882566,
+     "net_bp_per_event": -0.01098397431663319,
+     "net3x_bp_per_event": -0.12331085949839833,
+     "gross_over_round_trip": 0.8044284002203186,
+     "event_t_net": -0.05936139226491899,
+     "hit_rate": 0.5833333333333334,
+     "daily_sessions": 501,
+     "daily_net_mean_bp": -0.0005261784103776396,
+     "t_floor": -0.054055116324584596,
+     "t_floor_3x": -0.6075428356011341,
+     "net_ex_best5_events_bp": -0.29030153075367854,
+     "usd_per_year_3k": -395.1526081789598,
+     "net_bp_by_year": {
+      "2023": -1.1608365826634692,
+      "2024": 0.897221199064272
+     },
+     "years_positive": "1/2",
+     "eom1_corr": {
+      "full": 0.4729109709749047,
+      "joint": 0.474425646940066,
+      "joint_days": 69
+     },
+     "forced_exits": 0,
+     "carried_basket_marks": 0
+    },
+    "development_2011_2017": {
+     "events": 75,
+     "gross_bp_per_event": 0.08207231773121199,
+     "cost_bp_per_event": 0.05576969758106087,
+     "net_bp_per_event": 0.026302620150151106,
+     "net3x_bp_per_event": -0.08523677501197062,
+     "gross_over_round_trip": 1.4716292411648895,
+     "event_t_net": 0.3428013957750789,
+     "hit_rate": 0.5466666666666666,
+     "daily_sessions": 1626,
+     "daily_net_mean_bp": 0.0012132204866305855,
+     "t_floor": 0.32484962265237544,
+     "t_floor_3x": -1.0330881156321319,
+     "net_ex_best5_events_bp": -0.06783624692824275,
+     "usd_per_year_3k": 909.7568191138912,
+     "net_bp_by_year": {
+      "2011": 0.28043280951775934,
+      "2012": 3.433853559996194,
+      "2013": -1.764592901577865,
+      "2014": -2.734039184561153,
+      "2015": -0.2837868217931828,
+      "2016": 3.5044810850786408,
+      "2017": -0.46365203539905997
+     },
+     "years_positive": "3/7",
+     "eom1_corr": {
+      "full": 0.020427268231220267,
+      "joint": 0.012166906408867108,
+      "joint_days": 219
+     },
+     "forced_exits": 0,
+     "carried_basket_marks": 0
+    },
+    "development_2018_2020": {
+     "events": 35,
+     "gross_bp_per_event": 0.15877613152515405,
+     "cost_bp_per_event": 0.055845614218951616,
+     "net_bp_per_event": 0.10293051730620244,
+     "net3x_bp_per_event": -0.008760711131700802,
+     "gross_over_round_trip": 2.843126246273288,
+     "event_t_net": 1.01349786340047,
+     "hit_rate": 0.4857142857142857,
+     "daily_sessions": 750,
+     "daily_net_mean_bp": 0.004803424140956113,
+     "t_floor": 0.8773980384036075,
+     "t_floor_3x": -0.07461445000584994,
+     "net_ex_best5_events_bp": -0.06616131084736471,
+     "usd_per_year_3k": 3601.7463520433357,
+     "net_bp_by_year": {
+      "2018": 0.2951766970015395,
+      "2019": -0.9949862739668834,
+      "2020": 4.302377682682429
+     },
+     "years_positive": "2/3",
+     "eom1_corr": {
+      "full": 0.055171890562425156,
+      "joint": 0.034063538016016644,
+      "joint_days": 98
+     },
+     "forced_exits": 0,
+     "carried_basket_marks": 0
+    }
+   },
+   "not_built": {},
+   "not_priced": {
+    "entry on an early close": 5
+   }
+  },
+  "S1-30y": {
+   "windows": {
+    "development": {
+     "events": 110,
+     "gross_bp_per_event": 0.0503247981736379,
+     "cost_bp_per_event": 0.07694338437806938,
+     "net_bp_per_event": -0.026618586204431482,
+     "net3x_bp_per_event": -0.18050535496057019,
+     "gross_over_round_trip": 0.6540497091518841,
+     "event_t_net": -0.6316675501346564,
+     "hit_rate": 0.44545454545454544,
+     "daily_sessions": 2376,
+     "daily_net_mean_bp": -0.001232341953908865,
+     "t_floor": -0.6330650915189279,
+     "t_floor_3x": -4.097607478759327,
+     "net_ex_best5_events_bp": -0.07317877890928605,
+     "usd_per_year_3k": -924.079706706693,
+     "net_bp_by_year": {
+      "2011": -1.8407140590331872,
+      "2012": 2.1333672010530638,
+      "2013": -1.580150928032126,
+      "2014": -1.6792066657865516,
+      "2015": -2.303291649573286,
+      "2016": 0.30096924902063243,
+      "2017": 0.4398901617455725,
+      "2018": -0.0601145330705537,
+      "2019": -1.4625738394235395,
+      "2020": 3.1237805806125127
+     },
+     "years_positive": "4/10",
+     "eom1_corr": {
+      "full": 0.21552902177549965,
+      "joint": 0.23485195334540954,
+      "joint_days": 317
+     },
+     "forced_exits": 0,
+     "carried_basket_marks": 0
+    },
+    "validation": {
+     "events": 23,
+     "gross_bp_per_event": -0.6241124404271374,
+     "cost_bp_per_event": 0.07908188432312727,
+     "net_bp_per_event": -0.7031943247502646,
+     "net3x_bp_per_event": -0.861358093396519,
+     "gross_over_round_trip": -7.891977357001565,
+     "event_t_net": -2.1882023845092387,
+     "hit_rate": 0.30434782608695654,
+     "daily_sessions": 500,
+     "daily_net_mean_bp": -0.03234693893851217,
+     "t_floor": -2.17872533934884,
+     "t_floor_3x": -2.620376301939258,
+     "net_ex_best5_events_bp": -1.0973415662417945,
+     "usd_per_year_3k": -24276.820782105962,
+     "net_bp_by_year": {
+      "2021": -10.895701871838858,
+      "2022": -5.277767597417227
+     },
+     "years_positive": "0/2",
+     "eom1_corr": {
+      "full": 0.3742912168785708,
+      "joint": 0.4318723604313999,
+      "joint_days": 68
+     },
+     "forced_exits": 0,
+     "carried_basket_marks": 0
+    },
+    "recent": {
+     "events": 24,
+     "gross_bp_per_event": 0.052696221146206146,
+     "cost_bp_per_event": 0.07948972315284421,
+     "net_bp_per_event": -0.02679350200663805,
+     "net3x_bp_per_event": -0.1857729483123264,
+     "gross_over_round_trip": 0.6629312451482684,
+     "event_t_net": -0.18121652758329318,
+     "hit_rate": 0.5416666666666666,
+     "daily_sessions": 501,
+     "daily_net_mean_bp": -0.001283521054210207,
+     "t_floor": -0.14057112522305587,
+     "t_floor_3x": -0.9698940384798583,
+     "net_ex_best5_events_bp": -0.254057845149131,
+     "usd_per_year_3k": -963.9063143236218,
+     "net_bp_by_year": {
+      "2023": -1.7485561930484412,
+      "2024": 1.1055121448891276
+     },
+     "years_positive": "1/2",
+     "eom1_corr": {
+      "full": 0.7171656771716384,
+      "joint": 0.7255449718928256,
+      "joint_days": 69
+     },
+     "forced_exits": 0,
+     "carried_basket_marks": 0
+    },
+    "development_2011_2017": {
+     "events": 75,
+     "gross_bp_per_event": 0.01567937822866006,
+     "cost_bp_per_event": 0.0760678674367385,
+     "net_bp_per_event": -0.06038848920807844,
+     "net3x_bp_per_event": -0.21252422408155547,
+     "gross_over_round_trip": 0.2061235414769547,
+     "event_t_net": -1.3081270657700854,
+     "hit_rate": 0.44,
+     "daily_sessions": 1626,
+     "daily_net_mean_bp": -0.00278544691919181,
+     "t_floor": -1.3103809715031667,
+     "t_floor_3x": -4.38417516973839,
+     "net_ex_best5_events_bp": -0.1034007370602113,
+     "usd_per_year_3k": -2088.7211821260084,
+     "net_bp_by_year": {
+      "2011": -1.8407140590331872,
+      "2012": 2.1333672010530638,
+      "2013": -1.580150928032126,
+      "2014": -1.6792066657865516,
+      "2015": -2.303291649573286,
+      "2016": 0.30096924902063243,
+      "2017": 0.4398901617455725
+     },
+     "years_positive": "3/7",
+     "eom1_corr": {
+      "full": 0.28458085249467135,
+      "joint": 0.3031401898717419,
+      "joint_days": 219
+     },
+     "forced_exits": 0,
+     "carried_basket_marks": 0
+    },
+    "development_2018_2020": {
+     "events": 35,
+     "gross_bp_per_event": 0.12456498377001896,
+     "cost_bp_per_event": 0.07881949210949267,
+     "net_bp_per_event": 0.045745491660526244,
+     "net3x_bp_per_event": -0.11189349255845907,
+     "gross_over_round_trip": 1.5803829793394075,
+     "event_t_net": 0.5204035147803044,
+     "hit_rate": 0.45714285714285713,
+     "daily_sessions": 750,
+     "daily_net_mean_bp": 0.0021347896108245587,
+     "t_floor": 0.518218193355217,
+     "t_floor_3x": -1.2224278076801431,
+     "net_ex_best5_events_bp": -0.10515450316230518,
+     "usd_per_year_3k": 1600.7269954797055,
+     "net_bp_by_year": {
+      "2018": -0.0601145330705537,
+      "2019": -1.4625738394235395,
+      "2020": 3.1237805806125127
+     },
+     "years_positive": "1/3",
+     "eom1_corr": {
+      "full": 0.09744676308150886,
+      "joint": 0.09944560176716101,
+      "joint_days": 98
+     },
+     "forced_exits": 0,
+     "carried_basket_marks": 0
+    }
+   },
+   "not_built": {},
+   "not_priced": {
+    "entry on an early close": 5
+   }
+  },
+  "S3": {
+   "windows": {
+    "development": {
+     "events": 99,
+     "gross_bp_per_event": 0.05699945227322479,
+     "cost_bp_per_event": 0.0634431561920146,
+     "net_bp_per_event": -0.006443703918789806,
+     "net3x_bp_per_event": -0.13333001630281904,
+     "gross_over_round_trip": 0.8984334275664416,
+     "event_t_net": -0.13951292253001824,
+     "hit_rate": 0.5050505050505051,
+     "daily_sessions": 2376,
+     "daily_net_mean_bp": -0.0002684876632829084,
+     "t_floor": -0.11077818472620256,
+     "t_floor_3x": -2.2540457754342316,
+     "net_ex_best5_events_bp": -0.05114469159155016,
+     "usd_per_year_3k": -201.32723742292026,
+     "net_bp_by_year": {
+      "2011": -0.4269434178518313,
+      "2012": -0.1351189962512273,
+      "2013": -0.6321611338263056,
+      "2014": -0.006745177620027687,
+      "2015": -0.8251176012736539,
+      "2016": -0.08120265195298974,
+      "2017": 2.3906342952608535,
+      "2018": -3.3150423572717957,
+      "2019": -0.1526692106956019,
+      "2020": 2.5464395635223886
+     },
+     "years_positive": "2/10",
+     "eom1_corr": {
+      "full": -0.006010404660089786,
+      "joint": -0.030384847823400236,
+      "joint_days": 97
+     },
+     "forced_exits": 0,
+     "carried_basket_marks": 0
+    },
+    "validation": {
+     "events": 21,
+     "gross_bp_per_event": -0.06234606490524856,
+     "cost_bp_per_event": 0.06490280780493782,
+     "net_bp_per_event": -0.12724887271018637,
+     "net3x_bp_per_event": -0.257054488320062,
+     "gross_over_round_trip": -0.9606065902822969,
+     "event_t_net": -0.9204698078573545,
+     "hit_rate": 0.42857142857142855,
+     "daily_sessions": 500,
+     "daily_net_mean_bp": -0.005344452653827828,
+     "t_floor": -0.785079503053062,
+     "t_floor_3x": -1.5656983033333463,
+     "net_ex_best5_events_bp": -0.3800971628305396,
+     "usd_per_year_3k": -4011.0849283779735,
+     "net_bp_by_year": {
+      "2021": 1.3558673588082946,
+      "2022": -4.028093685722208
+     },
+     "years_positive": "1/2",
+     "eom1_corr": {
+      "full": -0.0033755024198943453,
+      "joint": -0.2552608775258654,
+      "joint_days": 21
+     },
+     "forced_exits": 0,
+     "carried_basket_marks": 0
+    },
+    "recent": {
+     "events": 20,
+     "gross_bp_per_event": 0.1892402726163399,
+     "cost_bp_per_event": 0.06432869670694806,
+     "net_bp_per_event": 0.12491157590939188,
+     "net3x_bp_per_event": -0.0037458175045042784,
+     "gross_over_round_trip": 2.941770660743082,
+     "event_t_net": 0.6162416314206283,
+     "hit_rate": 0.55,
+     "daily_sessions": 501,
+     "daily_net_mean_bp": 0.004986490056263148,
+     "t_floor": 0.6065556289033119,
+     "t_floor_3x": -0.017921028635758552,
+     "net_ex_best5_events_bp": -0.22621267301487943,
+     "usd_per_year_3k": 3744.784112249416,
+     "net_bp_by_year": {
+      "2023": 0.8527833301718319,
+      "2024": 1.6454481880160052
+     },
+     "years_positive": "2/2",
+     "eom1_corr": {
+      "full": -0.002785219322514834,
+      "joint": 0.42383456944411146,
+      "joint_days": 20
+     },
+     "forced_exits": 0,
+     "carried_basket_marks": 0
+    },
+    "development_2011_2017": {
+     "events": 68,
+     "gross_bp_per_event": 0.06731842561662847,
+     "cost_bp_per_event": 0.06315158272714587,
+     "net_bp_per_event": 0.004166842889482606,
+     "net3x_bp_per_event": -0.12213632256480912,
+     "gross_over_round_trip": 1.065981606628704,
+     "event_t_net": 0.07439387186526446,
+     "hit_rate": 0.5147058823529411,
+     "daily_sessions": 1626,
+     "daily_net_mean_bp": 0.00017425911222928542,
+     "t_floor": 0.059749146401849286,
+     "t_floor_3x": -1.7277420749078551,
+     "net_ex_best5_events_bp": -0.05963350032899804,
+     "usd_per_year_3k": 130.6715616743428,
+     "net_bp_by_year": {
+      "2011": -0.4269434178518313,
+      "2012": -0.1351189962512273,
+      "2013": -0.6321611338263056,
+      "2014": -0.006745177620027687,
+      "2015": -0.8251176012736539,
+      "2016": -0.08120265195298974,
+      "2017": 2.3906342952608535
+     },
+     "years_positive": "1/7",
+     "eom1_corr": {
+      "full": -0.004828806461014999,
+      "joint": -0.007798932697112804,
+      "joint_days": 68
+     },
+     "forced_exits": 0,
+     "carried_basket_marks": 0
+    },
+    "development_2018_2020": {
+     "events": 31,
+     "gross_bp_per_event": 0.03436428493930712,
+     "cost_bp_per_event": 0.0640827366955977,
+     "net_bp_per_event": -0.029718451756290596,
+     "net3x_bp_per_event": -0.157883925147486,
+     "gross_over_round_trip": 0.5362487108274177,
+     "event_t_net": -0.3588220416122226,
+     "hit_rate": 0.4838709677419355,
+     "daily_sessions": 750,
+     "daily_net_mean_bp": -0.0012283626725933452,
+     "t_floor": -0.28183073320471086,
+     "t_floor_3x": -1.462548687919155,
+     "net_ex_best5_events_bp": -0.15377358470929492,
+     "usd_per_year_3k": -921.0618602834105,
+     "net_bp_by_year": {
+      "2018": -3.3150423572717957,
+      "2019": -0.1526692106956019,
+      "2020": 2.5464395635223886
+     },
+     "years_positive": "1/3",
+     "eom1_corr": {
+      "full": -0.00870258444408094,
+      "joint": -0.10344005021492864,
+      "joint_days": 29
+     },
+     "forced_exits": 0,
+     "carried_basket_marks": 0
+    }
+   },
+   "not_built": {
+    "2y: fewer than 3 members": 1,
+    "2y: fewer than 3 members checked at E": 2,
+    "5y: fewer than 3 members checked at E": 2,
+    "10y: fewer than 3 members checked at E": 2,
+    "30y: fewer than 3 members checked at E": 1,
+    "give-back exit after the seal": 1
+   },
+   "not_priced": {
+    "entry on an early close": 80,
+    "unchecked entry mark": 1
+   }
+  },
+  "S4-reopened": {
+   "windows": {
+    "development": {
+     "events": 0
+    },
+    "validation": {
+     "events": 0
+    },
+    "recent": {
+     "events": 0
+    },
+    "development_2011_2017": {
+     "events": 0
+    },
+    "development_2018_2020": {
+     "events": 0
+    }
+   },
+   "not_built": {
+    "2y: fewer than 3 members": 162,
+    "5y: fewer than 3 members": 162,
+    "10y: fewer than 3 members": 162,
+    "30y: fewer than 3 members": 162
+   },
+   "not_priced": {}
+  },
+  "S4-other": {
+   "windows": {
+    "development": {
+     "events": 110,
+     "gross_bp_per_event": 0.28263884167055137,
+     "cost_bp_per_event": 0.06356489628033446,
+     "net_bp_per_event": 0.21907394539021685,
+     "net3x_bp_per_event": 0.09194415282954792,
+     "gross_over_round_trip": 4.446461147738763,
+     "event_t_net": 5.055003334815786,
+     "hit_rate": 0.6727272727272727,
+     "daily_sessions": 2376,
+     "daily_net_mean_bp": 0.010142312286584111,
+     "t_floor": 3.6875589228150365,
+     "t_floor_3x": 1.5374880996693598,
+     "net_ex_best5_events_bp": 0.1735113802914195,
+     "usd_per_year_3k": 7605.279470837073,
+     "net_bp_by_year": {
+      "2011": 1.513850529035957,
+      "2012": 4.4604979623676,
+      "2013": 0.20163200856941557,
+      "2014": 0.601340894845172,
+      "2015": 4.014015850485716,
+      "2016": 5.567960082940709,
+      "2017": 1.173107428371362,
+      "2018": 1.8274431344735231,
+      "2019": 1.989346958829835,
+      "2020": 2.7489391430045615
+     },
+     "years_positive": "10/10",
+     "eom1_corr": {
+      "full": 0.3868218571225365,
+      "joint": 0.3836008434613364,
+      "joint_days": 317
+     },
+     "forced_exits": 0,
+     "carried_basket_marks": 0
+    },
+    "validation": {
+     "events": 23,
+     "gross_bp_per_event": 0.01051496898411259,
+     "cost_bp_per_event": 0.06416048519422515,
+     "net_bp_per_event": -0.05364551621011257,
+     "net3x_bp_per_event": -0.18196648659856288,
+     "gross_over_round_trip": 0.1638854343492247,
+     "event_t_net": -0.2579200815426146,
+     "hit_rate": 0.5652173913043478,
+     "daily_sessions": 500,
+     "daily_net_mean_bp": -0.002467693745665179,
+     "t_floor": -0.2655916423710854,
+     "t_floor_3x": -0.900580277934282,
+     "net_ex_best5_events_bp": -0.3524769625317219,
+     "usd_per_year_3k": -1852.0379601456295,
+     "net_bp_by_year": {
+      "2021": -3.822540824918971,
+      "2022": 2.58869395208638
+     },
+     "years_positive": "1/2",
+     "eom1_corr": {
+      "full": 0.5204475868097471,
+      "joint": 0.5383841452793151,
+      "joint_days": 68
+     },
+     "forced_exits": 0,
+     "carried_basket_marks": 0
+    },
+    "recent": {
+     "events": 24,
+     "gross_bp_per_event": 0.19782881038202615,
+     "cost_bp_per_event": 0.06431412166135388,
+     "net_bp_per_event": 0.1335146887206723,
+     "net3x_bp_per_event": 0.004886445397964535,
+     "gross_over_round_trip": 3.0759777988369974,
+     "event_t_net": 1.283286371976858,
+     "hit_rate": 0.6666666666666666,
+     "daily_sessions": 501,
+     "daily_net_mean_bp": 0.006395913232128014,
+     "t_floor": 0.9510174703302356,
+     "t_floor_3x": 0.03450381304258387,
+     "net_ex_best5_events_bp": -0.04641707765718364,
+     "usd_per_year_3k": 4803.241154550261,
+     "net_bp_by_year": {
+      "2023": 2.0198398354751532,
+      "2024": 1.1845126938209822
+     },
+     "years_positive": "2/2",
+     "eom1_corr": {
+      "full": 0.6580625081348345,
+      "joint": 0.6672865378978915,
+      "joint_days": 69
+     },
+     "forced_exits": 0,
+     "carried_basket_marks": 0
+    },
+    "development_2011_2017": {
+     "events": 75,
+     "gross_bp_per_event": 0.2970960094900728,
+     "cost_bp_per_event": 0.06333061273519368,
+     "net_bp_per_event": 0.23376539675487915,
+     "net3x_bp_per_event": 0.10710417128449173,
+     "gross_over_round_trip": 4.691191142146846,
+     "event_t_net": 4.28588693164079,
+     "hit_rate": 0.6666666666666666,
+     "daily_sessions": 1626,
+     "daily_net_mean_bp": 0.010782536750686305,
+     "t_floor": 3.0475137462239106,
+     "t_floor_3x": 1.3872712205932631,
+     "net_ex_best5_events_bp": 0.1694129271502705,
+     "usd_per_year_3k": 8085.49348150754,
+     "net_bp_by_year": {
+      "2011": 1.513850529035957,
+      "2012": 4.4604979623676,
+      "2013": 0.20163200856941557,
+      "2014": 0.601340894845172,
+      "2015": 4.014015850485716,
+      "2016": 5.567960082940709,
+      "2017": 1.173107428371362
+     },
+     "years_positive": "7/7",
+     "eom1_corr": {
+      "full": 0.4303278348331807,
+      "joint": 0.4211493528430711,
+      "joint_days": 219
+     },
+     "forced_exits": 0,
+     "carried_basket_marks": 0
+    },
+    "development_2018_2020": {
+     "events": 35,
+     "gross_bp_per_event": 0.2516591963430052,
+     "cost_bp_per_event": 0.06406693244849325,
+     "net_bp_per_event": 0.18759226389451197,
+     "net3x_bp_per_event": 0.05945839899752549,
+     "gross_over_round_trip": 3.9280668938742647,
+     "event_t_net": 2.651257191040783,
+     "hit_rate": 0.6857142857142857,
+     "daily_sessions": 750,
+     "daily_net_mean_bp": 0.008754305648410558,
+     "t_floor": 2.1166703608463515,
+     "t_floor_3x": 0.6662303235052064,
+     "net_ex_best5_events_bp": 0.07259926178644281,
+     "usd_per_year_3k": 6564.231579091607,
+     "net_bp_by_year": {
+      "2018": 1.8274431344735231,
+      "2019": 1.989346958829835,
+      "2020": 2.7489391430045615
+     },
+     "years_positive": "3/3",
+     "eom1_corr": {
+      "full": 0.2516895502069532,
+      "joint": 0.24848339974411845,
+      "joint_days": 98
+     },
+     "forced_exits": 0,
+     "carried_basket_marks": 0
+    }
+   },
+   "not_built": {
+    "2y: fewer than 3 members": 1
+   },
+   "not_priced": {
+    "entry on an early close": 20
+   }
+  },
+  "S5": {
+   "windows": {
+    "development": {
+     "events": 110,
+     "gross_bp_per_event": 0.33332406070297266,
+     "cost_bp_per_event": 0.07750902246807348,
+     "net_bp_per_event": 0.2558150382348992,
+     "net3x_bp_per_event": 0.1007969932987523,
+     "gross_over_round_trip": 4.3004549675526,
+     "event_t_net": 3.0091140820714535,
+     "hit_rate": 0.6,
+     "daily_sessions": 2376,
+     "daily_net_mean_bp": 0.011843288807171264,
+     "t_floor": 2.5563899447728042,
+     "t_floor_3x": 1.0134794963928453,
+     "net_ex_best5_events_bp": 0.1429098727687362,
+     "usd_per_year_3k": 8880.767884806448,
+     "net_bp_by_year": {
+      "2011": 4.439004226780167,
+      "2012": 4.27557762486123,
+      "2013": 0.7235437496345198,
+      "2014": 3.9503909447539023,
+      "2015": 8.02336624952868,
+      "2016": -1.372344446400314,
+      "2017": 2.9493585121836428,
+      "2018": 2.0936102801724017,
+      "2019": 5.135428289828307,
+      "2020": -2.0782812255036163
+     },
+     "years_positive": "8/10",
+     "eom1_corr": {
+      "full": 0.020145675777369722,
+      "joint": -0.007570395730563165,
+      "joint_days": 317
+     },
+     "forced_exits": 0,
+     "carried_basket_marks": 0
+    },
+    "validation": {
+     "events": 23,
+     "gross_bp_per_event": 0.1288696310773073,
+     "cost_bp_per_event": 0.08487418084639906,
+     "net_bp_per_event": 0.04399545023090825,
+     "net3x_bp_per_event": -0.1257529114618898,
+     "gross_over_round_trip": 1.5183608229519054,
+     "event_t_net": 0.15836906531289235,
+     "hit_rate": 0.6086956521739131,
+     "daily_sessions": 500,
+     "daily_net_mean_bp": 0.002023790710621783,
+     "t_floor": 0.1403018514005329,
+     "t_floor_3x": -0.40033570590694956,
+     "net_ex_best5_events_bp": -0.3933135099798337,
+     "usd_per_year_3k": 1518.882651482065,
+     "net_bp_by_year": {
+      "2021": 4.36288467538824,
+      "2022": -3.3509893200773506
+     },
+     "years_positive": "1/2",
+     "eom1_corr": {
+      "full": -0.3852656756835809,
+      "joint": -0.3962246969778132,
+      "joint_days": 68
+     },
+     "forced_exits": 0,
+     "carried_basket_marks": 0
+    },
+    "recent": {
+     "events": 24,
+     "gross_bp_per_event": 0.40096018130647626,
+     "cost_bp_per_event": 0.08608745499468722,
+     "net_bp_per_event": 0.31487272631178903,
+     "net3x_bp_per_event": 0.14269781632241457,
+     "gross_over_round_trip": 4.657591298653457,
+     "event_t_net": 1.2653285097172846,
+     "hit_rate": 0.625,
+     "daily_sessions": 501,
+     "daily_net_mean_bp": 0.015083723416133604,
+     "t_floor": 1.1696117359452947,
+     "t_floor_3x": 0.5260096654527093,
+     "net_ex_best5_events_bp": -0.13900247672116547,
+     "usd_per_year_3k": 11327.664783238615,
+     "net_bp_by_year": {
+      "2023": 4.72609642285342,
+      "2024": 2.830849008629517
+     },
+     "years_positive": "2/2",
+     "eom1_corr": {
+      "full": -0.7013446261491458,
+      "joint": -0.7317702453833776,
+      "joint_days": 69
+     },
+     "forced_exits": 0,
+     "carried_basket_marks": 0
+    },
+    "development_2011_2017": {
+     "events": 75,
+     "gross_bp_per_event": 0.3814514034676669,
+     "cost_bp_per_event": 0.07493277864977585,
+     "net_bp_per_event": 0.306518624817891,
+     "net3x_bp_per_event": 0.15665306751833932,
+     "gross_over_round_trip": 5.090581322901576,
+     "event_t_net": 3.1492337222441784,
+     "hit_rate": 0.6133333333333333,
+     "daily_sessions": 1626,
+     "daily_net_mean_bp": 0.01413831295285475,
+     "t_floor": 2.5234615454267506,
+     "t_floor_3x": 1.299093961299098,
+     "net_ex_best5_events_bp": 0.14739428770486568,
+     "usd_per_year_3k": 10601.887094198362,
+     "net_bp_by_year": {
+      "2011": 4.439004226780167,
+      "2012": 4.27557762486123,
+      "2013": 0.7235437496345198,
+      "2014": 3.9503909447539023,
+      "2015": 8.02336624952868,
+      "2016": -1.372344446400314,
+      "2017": 2.9493585121836428
+     },
+     "years_positive": "6/7",
+     "eom1_corr": {
+      "full": 0.026912250349483587,
+      "joint": 0.0037384280986711344,
+      "joint_days": 219
+     },
+     "forced_exits": 0,
+     "carried_basket_marks": 0
+    },
+    "development_2018_2020": {
+     "events": 35,
+     "gross_bp_per_event": 0.2301940404929139,
+     "cost_bp_per_event": 0.08302954493585413,
+     "net_bp_per_event": 0.1471644955570598,
+     "net3x_bp_per_event": -0.018894594314648464,
+     "gross_over_round_trip": 2.7724352900013383,
+     "event_t_net": 0.8774775039022584,
+     "hit_rate": 0.5714285714285714,
+     "daily_sessions": 750,
+     "daily_net_mean_bp": 0.006867676459329454,
+     "t_floor": 0.8334026298585181,
+     "t_floor_3x": -0.10740440378772118,
+     "net_ex_best5_events_bp": -0.10274535167812165,
+     "usd_per_year_3k": 5149.582445467781,
+     "net_bp_by_year": {
+      "2018": 2.0936102801724017,
+      "2019": 5.135428289828307,
+      "2020": -2.0782812255036163
+     },
+     "years_positive": "2/3",
+     "eom1_corr": {
+      "full": 0.004119979655818342,
+      "joint": -0.040798842306153243,
+      "joint_days": 98
+     },
+     "forced_exits": 0,
+     "carried_basket_marks": 0
+    }
+   },
+   "not_built": {
+    "2y: fewer than 3 members": 1
+   },
+   "not_priced": {
+    "entry on an early close": 20
+   }
+  },
+  "S2-quarter": {
+   "windows": {
+    "development": {
+     "events": 38,
+     "gross_bp_per_event": 0.269067424331767,
+     "cost_bp_per_event": 0.06356914368128909,
+     "net_bp_per_event": 0.20549828065047787,
+     "net3x_bp_per_event": 0.0783599932878997,
+     "gross_over_round_trip": 4.232673412760855,
+     "event_t_net": 2.9066025362409187,
+     "hit_rate": 0.6842105263157895,
+     "daily_sessions": 2376,
+     "daily_net_mean_bp": 0.003286588663601919,
+     "t_floor": 2.0039864439497874,
+     "t_floor_3x": 0.760962272573867,
+     "net_ex_best5_events_bp": 0.09905226945506959,
+     "usd_per_year_3k": 2464.470091838976,
+     "net_bp_by_year": {
+      "2011": -0.3704260051888597,
+      "2012": 1.4082408006805318,
+      "2013": 1.0302599670738868,
+      "2014": 0.4196037833522554,
+      "2015": 2.064666958677397,
+      "2016": 1.1549656069998273,
+      "2017": -0.29811159185867586,
+      "2018": 1.1562946785990307,
+      "2019": 0.25118167175771744,
+      "2020": 0.9922587946250476
+     },
+     "years_positive": "8/10",
+     "eom1_corr": {
+      "full": 0.15030231168377095,
+      "joint": 0.24078184806791694,
+      "joint_days": 110
+     },
+     "forced_exits": 0,
+     "carried_basket_marks": 0
+    },
+    "validation": {
+     "events": 8,
+     "gross_bp_per_event": 0.3801418077387191,
+     "cost_bp_per_event": 0.06418823680194326,
+     "net_bp_per_event": 0.31595357093677584,
+     "net3x_bp_per_event": 0.18757709733288933,
+     "gross_over_round_trip": 5.922297085549646,
+     "event_t_net": 1.65688011199797,
+     "hit_rate": 0.75,
+     "daily_sessions": 500,
+     "daily_net_mean_bp": 0.0050552571349884124,
+     "t_floor": 1.4609892750130589,
+     "t_floor_3x": 0.8619610859160569,
+     "net_ex_best5_events_bp": -0.20854029549524003,
+     "usd_per_year_3k": 3794.039729906544,
+     "net_bp_by_year": {
+      "2021": -0.05612748241987625,
+      "2022": 2.5837560499140833
+     },
+     "years_positive": "1/2",
+     "eom1_corr": {
+      "full": 0.4188801206166992,
+      "joint": 0.5691056986718872,
+      "joint_days": 24
+     },
+     "forced_exits": 0,
+     "carried_basket_marks": 0
+    },
+    "recent": {
+     "events": 8,
+     "gross_bp_per_event": -0.001897443879863514,
+     "cost_bp_per_event": 0.06430714242805989,
+     "net_bp_per_event": -0.06620458630792339,
+     "net3x_bp_per_event": -0.1948188711640432,
+     "gross_over_round_trip": -0.029505958564185555,
+     "event_t_net": -0.376497066113138,
+     "hit_rate": 0.5,
+     "daily_sessions": 501,
+     "daily_net_mean_bp": -0.0010571590628011725,
+     "t_floor": -0.28109920570718955,
+     "t_floor_3x": -0.806086060264398,
+     "net_ex_best5_events_bp": -0.5446348305491581,
+     "usd_per_year_3k": -793.9116327978885,
+     "net_bp_by_year": {
+      "2023": -0.27162248990284577,
+      "2024": -0.2580142005605414
+     },
+     "years_positive": "0/2",
+     "eom1_corr": {
+      "full": 0.40542305889625235,
+      "joint": 0.715118554756581,
+      "joint_days": 23
+     },
+     "forced_exits": 0,
+     "carried_basket_marks": 0
+    },
+    "development_2011_2017": {
+     "events": 26,
+     "gross_bp_per_event": 0.2713839363732868,
+     "cost_bp_per_event": 0.06333780099881124,
+     "net_bp_per_event": 0.20804613537447555,
+     "net3x_bp_per_event": 0.08137053337685299,
+     "gross_over_round_trip": 4.284707269492673,
+     "event_t_net": 2.1560372313636607,
+     "hit_rate": 0.6153846153846154,
+     "daily_sessions": 1626,
+     "daily_net_mean_bp": 0.003326690971547579,
+     "t_floor": 1.476961699454706,
+     "t_floor_3x": 0.5752473412004327,
+     "net_ex_best5_events_bp": 0.04138046414454765,
+     "usd_per_year_3k": 2494.5834906359937,
+     "net_bp_by_year": {
+      "2011": -0.3704260051888597,
+      "2012": 1.4082408006805318,
+      "2013": 1.0302599670738868,
+      "2014": 0.4196037833522554,
+      "2015": 2.064666958677397,
+      "2016": 1.1549656069998273,
+      "2017": -0.29811159185867586
+     },
+     "years_positive": "5/7",
+     "eom1_corr": {
+      "full": 0.16811386732529765,
+      "joint": 0.2787732389270766,
+      "joint_days": 77
+     },
+     "forced_exits": 0,
+     "carried_basket_marks": 0
+    },
+    "development_2018_2020": {
+     "events": 12,
+     "gross_bp_per_event": 0.26404831490847397,
+     "cost_bp_per_event": 0.06407038615999101,
+     "net_bp_per_event": 0.19997792874848294,
+     "net3x_bp_per_event": 0.07183715642850097,
+     "gross_over_round_trip": 4.121222466946202,
+     "event_t_net": 2.3266645894205684,
+     "hit_rate": 0.8333333333333334,
+     "daily_sessions": 750,
+     "daily_net_mean_bp": 0.003199646859975728,
+     "t_floor": 1.8009852753753774,
+     "t_floor_3x": 0.6443058846585318,
+     "net_ex_best5_events_bp": -0.0054064672983062945,
+     "usd_per_year_3k": 2399.1877601403303,
+     "net_bp_by_year": {
+      "2018": 1.1562946785990307,
+      "2019": 0.25118167175771744,
+      "2020": 0.9922587946250476
+     },
+     "years_positive": "3/3",
+     "eom1_corr": {
+      "full": 0.0819661980705607,
+      "joint": 0.048197055139828034,
+      "joint_days": 33
+     },
+     "forced_exits": 0,
+     "carried_basket_marks": 0
+    }
+   },
+   "not_built": {},
+   "not_priced": {}
+  },
+  "S2-other": {
+   "windows": {
+    "development": {
+     "events": 72,
+     "gross_bp_per_event": 0.2892982895803842,
+     "cost_bp_per_event": 0.063563089156725,
+     "net_bp_per_event": 0.22573520042365924,
+     "net3x_bp_per_event": 0.09860902211020921,
+     "gross_over_round_trip": 4.55135666655648,
+     "event_t_net": 4.103179292146095,
+     "hit_rate": 0.6666666666666666,
+     "daily_sessions": 2376,
+     "daily_net_mean_bp": 0.006840460618898763,
+     "t_floor": 3.0947071099252192,
+     "t_floor_3x": 1.343351596364433,
+     "net_ex_best5_events_bp": 0.1568544522412716,
+     "usd_per_year_3k": 5129.364315156732,
+     "net_bp_by_year": {
+      "2011": 1.8842765342248167,
+      "2012": 3.052257161687068,
+      "2013": -0.8286279585044714,
+      "2014": 0.18173711149291655,
+      "2015": 1.934209562575077,
+      "2016": 4.412994475940883,
+      "2017": 1.4626136742328661,
+      "2018": 0.6711484558744922,
+      "2019": 1.725645064600302,
+      "2020": 1.756680348379514
+     },
+     "years_positive": "9/10",
+     "eom1_corr": {
+      "full": 0.3688373220944169,
+      "joint": 0.45801547598244213,
+      "joint_days": 207
+     },
+     "forced_exits": 0,
+     "carried_basket_marks": 0
+    },
+    "validation": {
+     "events": 15,
+     "gross_bp_per_event": -0.18661934501834435,
+     "cost_bp_per_event": 0.06414568433677549,
+     "net_bp_per_event": -0.25076502935511974,
+     "net3x_bp_per_event": -0.37905639802867075,
+     "gross_over_round_trip": -2.9093047638023752,
+     "event_t_net": -0.8523206646197762,
+     "hit_rate": 0.4666666666666667,
+     "daily_sessions": 500,
+     "daily_net_mean_bp": -0.007522950880653592,
+     "t_floor": -0.8814540639079103,
+     "t_floor_3x": -1.3150578241289612,
+     "net_ex_best5_events_bp": -0.7589854505665382,
+     "usd_per_year_3k": -5646.077690052174,
+     "net_bp_by_year": {
+      "2021": -3.766413342499093,
+      "2022": 0.0049379021722969485
+     },
+     "years_positive": "1/2",
+     "eom1_corr": {
+      "full": 0.3688064342428042,
+      "joint": 0.5425016236650386,
+      "joint_days": 44
+     },
+     "forced_exits": 0,
+     "carried_basket_marks": 0
+    },
+    "recent": {
+     "events": 16,
+     "gross_bp_per_event": 0.29769193751297096,
+     "cost_bp_per_event": 0.06431761127800087,
+     "net_bp_per_event": 0.23337432623497015,
+     "net3x_bp_per_event": 0.10473910367896844,
+     "gross_over_round_trip": 4.628466940823612,
+     "event_t_net": 1.8632868136836684,
+     "hit_rate": 0.75,
+     "daily_sessions": 501,
+     "daily_net_mean_bp": 0.007453072294929185,
+     "t_floor": 1.3374254643163832,
+     "t_floor_3x": 0.5999008352643839,
+     "net_ex_best5_events_bp": 0.00975378280754721,
+     "usd_per_year_3k": 5597.152787348149,
+     "net_bp_by_year": {
+      "2023": 2.2914623253779993,
+      "2024": 1.4425268943815233
+     },
+     "years_positive": "2/2",
+     "eom1_corr": {
+      "full": 0.5205690297376278,
+      "joint": 0.6396392371254955,
+      "joint_days": 46
+     },
+     "forced_exits": 0,
+     "carried_basket_marks": 0
+    },
+    "development_2011_2017": {
+     "events": 49,
+     "gross_bp_per_event": 0.3102555333553725,
+     "cost_bp_per_event": 0.06332776679110401,
+     "net_bp_per_event": 0.24692776656426846,
+     "net3x_bp_per_event": 0.12027223298206043,
+     "gross_over_round_trip": 4.8992021837560795,
+     "event_t_net": 3.7082731548223125,
+     "hit_rate": 0.6938775510204082,
+     "daily_sessions": 1626,
+     "daily_net_mean_bp": 0.007441242657840809,
+     "t_floor": 2.722359978744166,
+     "t_floor_3x": 1.3175938001104206,
+     "net_ex_best5_events_bp": 0.15410577776284928,
+     "usd_per_year_3k": 5579.959558260549,
+     "net_bp_by_year": {
+      "2011": 1.8842765342248167,
+      "2012": 3.052257161687068,
+      "2013": -0.8286279585044714,
+      "2014": 0.18173711149291655,
+      "2015": 1.934209562575077,
+      "2016": 4.412994475940883,
+      "2017": 1.4626136742328661
+     },
+     "years_positive": "6/7",
+     "eom1_corr": {
+      "full": 0.41742004629294677,
+      "joint": 0.5060268782348396,
+      "joint_days": 142
+     },
+     "forced_exits": 0,
+     "carried_basket_marks": 0
+    },
+    "development_2018_2020": {
+     "events": 23,
+     "gross_bp_per_event": 0.24465024849453965,
+     "cost_bp_per_event": 0.06406442810956973,
+     "net_bp_per_event": 0.1805858203849699,
+     "net3x_bp_per_event": 0.05245696416583047,
+     "gross_over_round_trip": 3.8188157720867033,
+     "event_t_net": 1.8213309374895938,
+     "hit_rate": 0.6086956521739131,
+     "daily_sessions": 750,
+     "daily_net_mean_bp": 0.00553796515847241,
+     "t_floor": 1.4836019426541174,
+     "t_floor_3x": 0.4282783135672501,
+     "net_ex_best5_events_bp": -0.01301541743668484,
+     "usd_per_year_3k": 4152.526452369623,
+     "net_bp_by_year": {
+      "2018": 0.6711484558744922,
+      "2019": 1.725645064600302,
+      "2020": 1.756680348379514
+     },
+     "years_positive": "3/3",
+     "eom1_corr": {
+      "full": 0.239153468518639,
+      "joint": 0.3210097836317554,
+      "joint_days": 65
+     },
+     "forced_exits": 0,
+     "carried_basket_marks": 0
+    }
+   },
+   "not_built": {},
+   "not_priced": {
+    "entry on an early close": 20
+   }
+  }
+ }
+}
