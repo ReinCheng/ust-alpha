@@ -84,4 +84,31 @@ Trial ids `<ID>/<arm>/<build>` (one hyphen in the ID, alphanumeric arm).
 
 ## Results
 
-(to be filled after intake)
+Filled 2026-12-10 by Claude after intake of all six builds (`claude/b52u` .. `claude/b52z`). The build
+agents could not write .md files; each REPORT.md was written by Claude from the agent's final message, and
+every number is in that build's `results.json`. **All three cards are rejected; both builds agree on each.
+No 2025-2026 read is triggered. CLOCKWF-1 remains the only held book.**
+
+| card | build | 2013-18 Sharpe | 2019-24 Sharpe | 2019-24 NW t | key gate | verdict |
+|---|---|---|---|---|---|---|
+| RXWF-1 | U / V | 0.38 / 0.38 | 0.05 / 0.05 | 0.13 / 0.13 | placebo pct 66 / 63.5 (needs > 95); sum with CLOCKWF-1 0.78 < 1.04 | rejected |
+| JSRX-1 (arm) | U / V | -0.22 / -0.22 | -0.42 / -0.42 | -1.07 / -1.07 | 0 of 6 years positive | rejected |
+| SLOTWF-1 | W / X | 0.5792 / 0.5792 | 1.0405 / 1.0405 | 2.75 / 2.75 | no slot cell ever held (needs >= 4 years; 1.14 Sharpe) | rejected |
+| CLOCKEXEC-1 | Y / Z | 0.543 / 0.543 (k=5) | 1.048 / 1.048 (k=5) | 2.81 (Z) | stressed gain -0.030/+0.013 (Y), -0.028/+0.012 (Z); needs +0.10 | rejected |
+
+Notes:
+- RXWF-1: both builds give identical book numbers (they share the frozen machine code; only the placebo
+  seeds differ). RXWF-1 made money in 2013-2019 and lost 2020-2022 on fades kept from training (net -9.8 bp in
+  2022), the same regime break FOMC-1 H2 and ATT-1 found. Its correlation with CLOCKWF-1 is about 0, but
+  it adds noise. Secondary S2 (large reactions only) 0.44, report only.
+- SLOTWF-1: slot cells were eligible every year (training gross 3-16x the round trip) but the daily cells
+  always had a higher training t, so the book equals CLOCKWF-1 bit for bit. The month-end gross sits mostly
+  in W1 (D-3 to D-1): 0.72 of held month-end gross in 2013-18 and 0.53-0.55 in 2019-24. Build X notes the
+  literal 2013-18 gate ">= 0.58" fails unrounded for the frozen book itself; build W reads it as "not below
+  frozen"; the verdict does not depend on it.
+- CLOCKEXEC-1: step 0 on the 2025-12..2026-11 quote tape (quotes only) shows the spread stays one tick one
+  minute either side of a release; only top-of-book depth thins (to about a quarter at T+1). The measured
+  extra cost is about a tenth of the red team's fixed half tick, so the frozen book's measured-stress Sharpe
+  is 0.57 / 1.03, close to its desk-v1 0.58 / 1.04. The red team's M4 stress (0.38 / 0.92) was too
+  pessimistic. Lesson for BOOK-3: log T±1 fills separately; no shadow variant is needed.
+- Not carded: ECBCLK-1 (needs an ECB-dates download; owner approval).

@@ -262,6 +262,17 @@ both builds agreeing.
 | fade the FOMC surprise predicted by stock and commodity moves since the last meeting (Bauer and Swanson) | works in the paper's own years (2012-2018), reverses in 2019-2022 | rejected |
 | Treasury options expiry as an extra clock | never strong enough in training to be chosen; the book is unchanged | rejected |
 
+## Reaction-signed clocks, month-end intraday slots, quiet-minute fills (10 December 2026)
+
+Auto research round 52 (`research/signals/L0/batch_2026-12-10_b52_reaction.md`); all three fail,
+both builds agreeing.
+
+| idea | result | verdict |
+|---|---|---|
+| the clock machine with each position signed by the market's first five-minute reaction (follow or fade chosen per clock); arm: the stock-bond joint reaction as a news-type label | 2019-2024 Sharpe 0.05 (arm -0.42), no better than shuffled reaction signs; adding it to the clock book lowers the book | rejected |
+| month-end and quarter-end days split into five intraday slots inside the clock machine | slots were eligible every year but never beat the whole-day windows; the book is unchanged. Most month-end gain sits in the three days before month-end, not in one hour | rejected |
+| fill the clock book's release legs five minutes away from the release minute | keeps the gross but adds under 0.02 Sharpe. Quotes show the spread stays one tick at the release minute and only depth thins, so the release-minute cost risk was overstated | rejected |
+
 ## What the screens say
 
 Bars alone carry no tradable information for Treasury futures at 5 to 60 minutes. That agrees with
