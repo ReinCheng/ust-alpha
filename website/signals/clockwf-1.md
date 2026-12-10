@@ -87,6 +87,18 @@ exactly. It found four weaknesses: three missing 15:00 marks in 2020 (dropping t
 results moved it up; and release-minute slippage (half a tick: 0.92 and 1.16; one tick: 0.79 and
 1.06). On the clean years the book earns about 1.1-1.6; on the others about 0.8-1.0.
 
+## Calendar repair (10 December)
+
+A later audit found more calendar errors: four days missing from the price data (one in 2014, three
+in 2020), on which the machine had moved events to the neighbouring day; new 2-, 3- and 5-year notes
+that Treasury records as reopenings of older notes, which the machine filed as 7- or 10-year
+auctions, plus three small test auctions; and Conference Board (December) and ISM (January) release
+dates that did not follow the usual rule. Two independent builds re-ran the frozen machine with all
+three fixed and agree exactly: 2013-2018 Sharpe 0.42 (was 0.58), 2019-2024 0.86 (was 1.04, still
+above 199 of 200 fake calendars), 2025-2026 1.20 (was 1.25). The pre-registered rule keeps the
+headline (it changes only below 0.70), but 0.86 is the honest figure for 2019-2024, and the forward
+book uses the repaired calendars.
+
 ## How we got here
 
 AGG-WF-1 (9 December) showed hand-picked books earn about 0.3 on unseen years. Idea round 42 proposed

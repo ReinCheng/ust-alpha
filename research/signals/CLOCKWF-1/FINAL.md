@@ -52,6 +52,28 @@ error; the frozen script reproduces 1.0405 and 1.2527 exactly. Majors and their 
 Honest reading: on the clean years the book earns about 1.1-1.6 depending on slippage and the
 month-end overlap; on the design-influenced years about 0.8-1.0.
 
+## Calendar repair (batch 55, 2026-12-10): 2019-2024 is 0.86 on correct calendars
+
+A forensic audit (`research/ideas/round55_2026-12-10/SCOUT_AUDIT.md`) found calendar defects beyond the
+red team's 2020 holes: four vendor-hole days (2014-10-03, 2020-02-27, 02-28, 06-30) on which the
+machine re-dated events onto neighbouring sessions; auction tenors taken from `original_security_term`,
+so new 2-, 3- and 5-year issues that are formally reopenings were filed as 7- or 10-year auctions,
+plus three USD 25m test auctions; Conference Board December dates and ISM January dates set by a
+rule that the publishers did not follow (verified dates: `configs/events/rule_release_fixes.csv`).
+CLOCKWF-1R (`research/signals/L0/batch_2026-12-10_b55_repair.md`) re-ran the frozen machine with all
+three repaired; two independent builds agree to four decimals and on every held cell.
+
+| years | frozen | repaired | placebo pct (repaired) |
+|---|---|---|---|
+| 2013-2018 | 0.58 | 0.42 (t 1.14) | 92.0 |
+| 2019-2024 | 1.04 | **0.86** (t 2.23) | 99.5 |
+| 2025-2026 (already read; record only) | 1.25 | 1.20 (t 1.64) | - |
+
+Alone, the holes give 0.76, the tenor fix 0.95 and the release fix 1.07 on 2019-2024; 20 of 252
+(year, clock) selections change. By the pre-registered rule (replace the headline only below 0.70 or
+a placebo percentile below 95) the headline and status stand, but **0.86 is the honest
+design-period figure** and BOOK-3 trades the repaired calendars and tenor rule from 2027-01-04.
+
 ## Status
 
 stage closed · verdict watch (holdout t 1.76 < 2.0) · use forward watch (BOOK-3 from 2027-01-04) ·

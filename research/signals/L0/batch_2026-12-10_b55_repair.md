@@ -122,6 +122,25 @@ D is below 2.0, so by the pre-registration nothing opens: the defect is recorded
 closed, no OTRPRE-2. The 2018-2024 windows move by 1-9 trades each and decide nothing.
 Reports: `claude/b55c/REPORT.md`, `claude/b55d/REPORT.md`.
 
-### Card A: CLOCKWF-1R
+### Card A: CLOCKWF-1R: repaired 2019-24 Sharpe 0.86; headline kept by the rule
 
-(pending: builds A and B start after `configs/events/rule_release_fixes.csv` is committed)
+Fix table committed first (4798c26, 56 verified rows). Two builds (A `claude/b55a`, B `claude/b55b`)
+each reproduced the frozen 0.5792 / 1.0405 / 1.2527 and placebo percentiles 94.5 / 100 exactly, then
+gave **identical** results to four decimals and identical held cells (100% agreement; 20 of 252
+(year, clock) slots change from frozen to full).
+
+| arm | 2013-18 Sharpe | 2019-24 Sharpe | notes |
+|---|---|---|---|
+| frozen | 0.5792 | 1.0405 | reproduction |
+| holes only | 0.5319 | 0.7597 | also changes selection in 2018, 2020, 2022-24 |
+| tenor only | 0.5168 | 0.9470 | 19 auctions relabelled, 5 test auctions dropped |
+| releases only | 0.5373 | 1.0720 | 31 events moved |
+| **full** | **0.4163** (t 1.14, placebo pct 92.0) | **0.8604** (t 2.23, placebo pct 99.5) | 2025-26 (record only) 1.1989 (t 1.64) |
+
+Full by year 2019-24: 1.32, 2.55, 0.50, 0.49, 0.55, 0.57. Without month-end: 0.25 / 0.98 / 1.15.
+
+**Decision.** 0.86 >= 0.70 and 99.5 >= 95: CLOCKWF-1's headline and status stand by the pre-registered
+rule. Claude records the repaired figures in FINAL.md and on the signal page as the honest
+design-period numbers (0.42 / 0.86 / 1.20), and BOOK-3 will use the repaired calendars and tenor
+rule. Build rulings that the card did not fix (W2 on a hole day invalid; the USD 1bn floor applied to
+TIPS and FRNs; release times kept at 10:00) were made independently and identically by both builds.

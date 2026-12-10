@@ -303,6 +303,21 @@ agreeing.
 | the clock machine run on large daily ETF creations and redemptions (long, medium and short maturities) | no flow cell was strong enough to hold in 2019-2024; the two held in 2013-2018 lost. Medium-maturity flows mildly follow past prices | rejected |
 | the ECB decision as an extra clock | never strong enough in training to be chosen; the book is unchanged | rejected |
 
+## Calendar audit of the held book (10 December 2026)
+
+Round 55 tried three new lenses. A slow-factor machine (carry, momentum and value held for weeks to
+months) and clocks of other markets (mortgage settlement days, equity option expiries, futures
+delivery days) were not screened: the first repeats machines already rejected and cannot be detected in
+six years, and every forced flow from the second lands on days the book already holds. The third lens,
+a forensic audit, found real calendar errors. Batch 55
+(`research/signals/L0/batch_2026-12-10_b55_repair.md`) re-ran both affected studies with the errors
+fixed; two builds each, all agreeing.
+
+| study | errors fixed | result | verdict |
+|---|---|---|---|
+| the held clock book (CLOCKWF-1) | four days missing from the price data; new 2-, 3- and 5-year notes filed as 7- or 10-year auctions, and three test auctions; Conference Board December and ISM January dates | Sharpe 2013-2018 0.58 to 0.42; 2019-2024 1.04 to 0.86 (still above 199 of 200 fake calendars); 2025-2026 1.25 to 1.20 | kept (pre-registered bar 0.70); 0.86 is now the honest 2019-2024 figure; the forward book uses the repaired calendars |
+| short the on-the-run note before a new issue (OTRPRE-1, closed at t 1.96 against 2.0) | the same reopening error in its definition of a new issue | the fix lowers both builds (2.15 to 2.14, 1.96 to 1.88) | stays closed |
+
 ## What the screens say
 
 Bars alone carry no tradable information for Treasury futures at 5 to 60 minutes. That agrees with
