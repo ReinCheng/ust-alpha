@@ -52,3 +52,19 @@ Cost: Databento prices per schema/size; get an exact quote with the Databento co
 - This Mac has no Bloomberg Terminal, no `blpapi`, and nothing listening on the Desktop API port (8194). The Desktop API needs a running Terminal on the same (Windows) machine; Bloomberg Anywhere in a browser has no API.
 - Intraday history through the Terminal API is short (community reports: ~140 business days for ticks/bars), so Bloomberg can't replace Databento for intraday history. Its value here is **reference and event data**: CTD/conversion factors/futures DV01, ECO calendar with consensus, cash OTR daily/limited intraday yields.
 - Terminal data is licensed for the subscriber's own use; storing it in a shared repo or giving it to third parties may breach the license. Confirm what you may export and keep (and the daily limits) with Bloomberg Help (`HELP HELP` on the Terminal). Never commit Bloomberg data to Git.
+
+## 4. Free public additions (owner approved 2026-12-10)
+
+- **Treasury ETF shares outstanding** (local only, `data/raw/etf_shares/2026-12-10/` with manifest;
+  clean table `data/derived/etf_shares/v1/etf_shares.parquet`): daily shares outstanding and NAV from the
+  issuers' public files for iShares TLT, IEF, SHY, IEI, TLH, GOVT, SHV, SGOV, TIP (2002-2026), SPDR SPTL,
+  SPTI, SPTS (2007/2011-2026; splits adjusted in `shares_out_split_adj`) and ProShares TBT (2008-2026).
+  Vanguard, Schwab, PIMCO and Direxion have no free daily history or block automated access. Timing: a value
+  dated T is public on the morning of T+1 at the earliest, and may reflect orders of T-1 or T; use it from the
+  15:00 mark of T+1.
+- **ECB decisions** (`configs/calendars/ecb_decisions.csv`, raw pages in `data/raw/ecb/2026-12-10/`): every
+  monetary-policy decision 2010-2026 with standing release time (13:45 CET to 2022-06-09, 14:15 from
+  2022-07-21), press-conference time, deposit rate before and after, and 4 unscheduled actions.
+- **Bond index rules** (`data/raw/index_rebal/2026-12-10/`, PDFs only): Bloomberg, ICE and FTSE methodology
+  documents. No free history of projected or realised month-end duration extension exists (Bloomberg Terminal
+  only); the repo's own proxy (IDXDUR-1) remains the only extension series.
