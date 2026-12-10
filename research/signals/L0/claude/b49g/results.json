@@ -1,0 +1,677 @@
+{
+ "run_id": "claude-r0-20261210",
+ "code_sha256": "bfb507c5e45fc306c54e3febbce8f4577e7f5dd5abebdf4d028e30b8c8e8c5b2",
+ "base_code_sha256": "21f6e41bc4a51c4cf7f39ddb3946eca532898e30a22b949e38dedb58a297cbf5",
+ "cost_id": "desk-v1",
+ "unit": "yield bp per unit of position (1 unit = USD 3k DV01); per day = per session",
+ "post_pass_read": false,
+ "rulings": [
+  "D1 base: screen E's code is reused as is (sha256 pinned): master calendar = ZN 15:00 marks (E R1), ES and ZN 15:00-to-15:00 held-contract returns with a missing ES mark counting 0 (E R2), harness RISK-1 DV01 from the GSW curve cut at the data end (E R6, R19), stress ticks (E R7), floored t (E R9), Holm, the EOM-1 proxy (E R17) and the CLOCKWF-1 2019-2024 frozen book (E R18).",
+  "D2 tracker: w = 0.60 on the first session (2010-06-08); at each master session w_t = w_{t-1}(1 + R_ES) / (w_{t-1}(1 + R_ES) + (1 - w_{t-1})(1 + R_ZN)); the position uses the drifted w_t at that mark; after the mark of the last session of each month w resets to 0.60; there is no other reset (screen E's tracker with an infinite threshold).",
+  "D3 position: x_t = clip((w_t - 0.60) / 0.02, -1, +1) units on sessions ranked fourth-last of the month or earlier; x_t = 0 on the last three sessions of each month and on the last loaded session (no next mark: seal). S1: the same x_t (ES and ZN weights) traded in ZB. S2: no clip.",
+  "D4 P&L: x_t is held from the 15:00 mark of session t to the next 15:00 mark of the traded root; gross = x_t x (next mark - entry price) x 100 / DV01 of session t (price bp per yield bp), yield bp per unit. Entry price = the session's mark, or on a roll session the next contract's mark at that 15:00 (harness roll rule), so no holding spans two contracts. The holding is re-set to x_t units of USD 3k DV01 at each mark; the contract-count drift from DV01 changes is not charged.",
+  "D5 costs: a change of position of u units at a mark costs u orders of USD 3k DV01 at desk-v1 (one order = half the desk-v1 round trip at 3k), never printed. On a roll session the old contract is closed (|x_old| orders) and the new one opened (|x_t| orders). Stress: one tick plus USD 1.25 per contract per side per unit of change, converted with that session's DV01. Turnover = the sum of order units.",
+  "D6 gaps: if the traded root has no mark on a master session the position is carried (no trade) and its P&L runs to the root's next mark; a span that would join two contracts without a roll mark is booked 0 and counted.",
+  "D7 daily series: the gross is booked on the session where it is realized, the cost on the decision session; a window's series covers its master sessions (flat days count 0). Every window ends on a month end, so the position is flat at each window boundary (asserted).",
+  "D8 per-window statistics: active days (decision sessions with x != 0), mean |x| over all sessions, turnover (units; per year), position changes, gross and net bp per day (mean over all sessions), gross and net bp per unit of turnover (sum over sum), gross per round trip = 2 x gross per unit of turnover, gross / cost = sum gross over sum desk-v1 cost (= gross per round trip over the round trip), floored daily t of net (also gross and stress), annualised Sharpe, mean without the five best days, calendar-year shares of net, long and short days apart.",
+  "D9 L0 gates (development): floored t >= 2; net per day > 0 in at least 2 of 2010-12, 2013-15, 2016-18; gross >= 3x the round trip per unit of turnover (gross / cost >= 3); validation MDE = 2.0 x development daily sd of net / sqrt(4 x development sessions per year) <= development net per day; at least 100 active development days (the batch 31 100-trade floor read for a daily position).",
+  "D10 admission (batch 16) on the daily series: development and validation net per day > 0, development floored t >= 1, mean without the five best days > 0 in both, no calendar year above 40% of development net or 60% of validation net, daily correlation with the EOM-1 proxy < 0.3 on development + validation pooled; plus recent net > 0 (batch 31).",
+  "D11 card pass = H1 passes L0, admission, recent net > 0 and daily correlation with CLOCKWF-1's 2019-2024 full book (frozen machine, test years 2019-2024) < 0.3. Holm within the card across H1, S1, S2 per window (two-sided normal p of the floored t); a secondary never passes the card on its own. 'Both builds agree' is judged at intake, not here.",
+  "D12 seal: every reader is cut at 2024-12-31 and the latest date loaded is recorded and checked. --post-pass-read (off by default) loads to 2026-11-30 and reports 2025-01-01..2026-11-30 pooled and 2025 and 2026 apart (gate: pooled net > 0)."
+ ],
+ "data": {
+  "sessions": 3640,
+  "es_sessions_with_mark": 3625,
+  "weight_dev_abs_mean": {
+   "development": 0.0065,
+   "validation": 0.0079,
+   "recent": 0.0052
+  },
+  "H1_gaps": 0,
+  "H1_carried_sessions": 0,
+  "S1_gaps": 0,
+  "S1_carried_sessions": 0,
+  "S2_gaps": 0,
+  "S2_carried_sessions": 0
+ },
+ "arms": {
+  "H1": {
+   "windows": {
+    "development": {
+     "sessions": 2142,
+     "active_days": 1832,
+     "mean_abs_position": 0.2545,
+     "max_abs_position": 1.0,
+     "position_changes": 1877,
+     "turnover_units": 201.7397,
+     "turnover_per_year": 23.5417,
+     "roll_turnover_share": 0.0,
+     "gross_day": 0.0488,
+     "net_day": 0.0462,
+     "net_stress_day": 0.0284,
+     "gross_per_turnover": 0.5177,
+     "net_per_turnover": 0.4906,
+     "net_stress_per_turnover": 0.3012,
+     "gross_per_round_trip": 1.0355,
+     "gross_over_cost": 19.0557,
+     "gross_over_stress": 2.3912,
+     "t_floored": 1.0288,
+     "t_floored_gross": 1.0858,
+     "t_floored_stress": 0.6316,
+     "sd_net_day": 2.0785,
+     "sharpe_annual": 0.3529,
+     "hit_rate_active": 0.4978,
+     "daily_mean_ex_best5": 0.0162,
+     "max_year_share": 0.3282,
+     "sessions_per_year": 249.957,
+     "long_days": 1104,
+     "long_gross_day": 0.0917,
+     "short_days": 728,
+     "short_gross_day": 0.0044,
+     "by_year": {
+      "2010": {
+       "net_day": 0.17,
+       "share": 0.2456
+      },
+      "2011": {
+       "net_day": 0.1294,
+       "share": 0.3282
+      },
+      "2012": {
+       "net_day": 0.103,
+       "share": 0.2591
+      },
+      "2013": {
+       "net_day": 0.1293,
+       "share": 0.3267
+      },
+      "2014": {
+       "net_day": 0.0343,
+       "share": 0.0864
+      },
+      "2015": {
+       "net_day": 0.036,
+       "share": 0.0908
+      },
+      "2016": {
+       "net_day": -0.1249,
+       "share": -0.3167
+      },
+      "2017": {
+       "net_day": 0.0472,
+       "share": 0.1193
+      },
+      "2018": {
+       "net_day": -0.0554,
+       "share": -0.1394
+      }
+     },
+     "holm_p": 0.9107
+    },
+    "validation": {
+     "sessions": 999,
+     "active_days": 855,
+     "mean_abs_position": 0.2989,
+     "max_abs_position": 1.0,
+     "position_changes": 880,
+     "turnover_units": 113.2019,
+     "turnover_per_year": 28.3005,
+     "roll_turnover_share": 0.0035,
+     "gross_day": 0.0571,
+     "net_day": 0.054,
+     "net_stress_day": 0.0328,
+     "gross_per_turnover": 0.5036,
+     "net_per_turnover": 0.4764,
+     "net_stress_per_turnover": 0.2894,
+     "gross_per_round_trip": 1.0072,
+     "gross_over_cost": 18.535,
+     "gross_over_stress": 2.3514,
+     "t_floored": 0.6144,
+     "t_floored_gross": 0.6494,
+     "t_floored_stress": 0.3733,
+     "sd_net_day": 2.7775,
+     "sharpe_annual": 0.3086,
+     "hit_rate_active": 0.524,
+     "daily_mean_ex_best5": -0.0343,
+     "max_year_share": 1.0942,
+     "sessions_per_year": 249.75,
+     "long_days": 583,
+     "long_gross_day": 0.0574,
+     "short_days": 272,
+     "short_gross_day": 0.0867,
+     "by_year": {
+      "2019": {
+       "net_day": 0.0081,
+       "share": 0.0374
+      },
+      "2020": {
+       "net_day": 0.238,
+       "share": 1.0942
+      },
+      "2021": {
+       "net_day": -0.0046,
+       "share": -0.0212
+      },
+      "2022": {
+       "net_day": -0.0238,
+       "share": -0.1104
+      }
+     },
+     "holm_p": 1.0
+    },
+    "recent": {
+     "sessions": 499,
+     "active_days": 427,
+     "mean_abs_position": 0.2128,
+     "max_abs_position": 1.0,
+     "position_changes": 451,
+     "turnover_units": 41.5426,
+     "turnover_per_year": 20.7571,
+     "roll_turnover_share": 0.0378,
+     "gross_day": -0.0236,
+     "net_day": -0.0258,
+     "net_stress_day": -0.0459,
+     "gross_per_turnover": -0.2833,
+     "net_per_turnover": -0.3105,
+     "net_stress_per_turnover": -0.5508,
+     "gross_per_round_trip": -0.5667,
+     "gross_over_cost": -10.428,
+     "gross_over_stress": -1.0592,
+     "t_floored": -0.2575,
+     "t_floored_gross": -0.2349,
+     "t_floored_stress": -0.4572,
+     "sd_net_day": 2.2429,
+     "sharpe_annual": -0.183,
+     "hit_rate_active": 0.5035,
+     "daily_mean_ex_best5": -0.1262,
+     "max_year_share": null,
+     "sessions_per_year": 249.3293,
+     "long_days": 273,
+     "long_gross_day": -0.1237,
+     "short_days": 154,
+     "short_gross_day": 0.1428,
+     "by_year": {
+      "2023": {
+       "net_day": 0.0421,
+       "share": null
+      },
+      "2024": {
+       "net_day": -0.0935,
+       "share": null
+      }
+     },
+     "holm_p": 1.0
+    }
+   },
+   "subperiods_dev": {
+    "2010-12": 0.1282,
+    "2013-15": 0.0666,
+    "2016-18": -0.0444
+   },
+   "l0": {
+    "gates": {
+     "t_ge_2": false,
+     "subperiods_2_of_3": true,
+     "gross_ge_3x_rt": true,
+     "val_mde_le_dev_mean": false,
+     "active_days_ge_100": true
+    },
+    "val_mde_day": 0.1315,
+    "pass": false,
+    "verdict": "fail"
+   },
+   "admission": {
+    "checks": {
+     "dev_net_gt_0": true,
+     "val_net_gt_0": true,
+     "dev_t_ge_1": true,
+     "dev_ex_best5_gt_0": true,
+     "val_ex_best5_gt_0": false,
+     "dev_year_share_le_40": true,
+     "val_year_share_le_60": false,
+     "eom_corr_lt_0p3": true
+    },
+    "batch16_admitted": false,
+    "recent_net_gt_0": false,
+    "eom_corr_devval": 0.0222
+   },
+   "clockwf1_corr_2019_2024": 0.0454,
+   "all_gates_pass": false
+  },
+  "S1": {
+   "windows": {
+    "development": {
+     "sessions": 2142,
+     "active_days": 1832,
+     "mean_abs_position": 0.2545,
+     "max_abs_position": 1.0,
+     "position_changes": 1877,
+     "turnover_units": 201.7397,
+     "turnover_per_year": 23.5417,
+     "roll_turnover_share": 0.0,
+     "gross_day": 0.0374,
+     "net_day": 0.036,
+     "net_stress_day": 0.02,
+     "gross_per_turnover": 0.397,
+     "net_per_turnover": 0.3822,
+     "net_stress_per_turnover": 0.2124,
+     "gross_per_round_trip": 0.7939,
+     "gross_over_cost": 26.9484,
+     "gross_over_stress": 2.1507,
+     "t_floored": 0.8109,
+     "t_floored_gross": 0.8422,
+     "t_floored_stress": 0.4505,
+     "sd_net_day": 2.0545,
+     "sharpe_annual": 0.2781,
+     "hit_rate_active": 0.5011,
+     "daily_mean_ex_best5": 0.0025,
+     "max_year_share": 0.5432,
+     "sessions_per_year": 249.957,
+     "long_days": 1104,
+     "long_gross_day": 0.0753,
+     "short_days": 728,
+     "short_gross_day": -0.0043,
+     "by_year": {
+      "2010": {
+       "net_day": 0.0431,
+       "share": 0.0799
+      },
+      "2011": {
+       "net_day": 0.0543,
+       "share": 0.1769
+      },
+      "2012": {
+       "net_day": 0.0735,
+       "share": 0.2373
+      },
+      "2013": {
+       "net_day": 0.0473,
+       "share": 0.1534
+      },
+      "2014": {
+       "net_day": 0.0615,
+       "share": 0.1987
+      },
+      "2015": {
+       "net_day": 0.1675,
+       "share": 0.5432
+      },
+      "2016": {
+       "net_day": -0.0911,
+       "share": -0.2965
+      },
+      "2017": {
+       "net_day": 0.0206,
+       "share": 0.0669
+      },
+      "2018": {
+       "net_day": -0.0494,
+       "share": -0.1597
+      }
+     },
+     "holm_p": 0.9107
+    },
+    "validation": {
+     "sessions": 999,
+     "active_days": 855,
+     "mean_abs_position": 0.2989,
+     "max_abs_position": 1.0,
+     "position_changes": 880,
+     "turnover_units": 113.2019,
+     "turnover_per_year": 28.3005,
+     "roll_turnover_share": 0.0,
+     "gross_day": 0.0611,
+     "net_day": 0.0595,
+     "net_stress_day": 0.0431,
+     "gross_per_turnover": 0.5394,
+     "net_per_turnover": 0.5247,
+     "net_stress_per_turnover": 0.3804,
+     "gross_per_round_trip": 1.0788,
+     "gross_over_cost": 36.6193,
+     "gross_over_stress": 3.3931,
+     "t_floored": 0.7026,
+     "t_floored_gross": 0.7223,
+     "t_floored_stress": 0.5095,
+     "sd_net_day": 2.6747,
+     "sharpe_annual": 0.3529,
+     "hit_rate_active": 0.5135,
+     "daily_mean_ex_best5": -0.0343,
+     "max_year_share": 1.0819,
+     "sessions_per_year": 249.75,
+     "long_days": 583,
+     "long_gross_day": 0.0551,
+     "short_days": 272,
+     "short_gross_day": 0.1063,
+     "by_year": {
+      "2019": {
+       "net_day": -0.0294,
+       "share": -0.1238
+      },
+      "2020": {
+       "net_day": 0.2591,
+       "share": 1.0819
+      },
+      "2021": {
+       "net_day": -0.0309,
+       "share": -0.1307
+      },
+      "2022": {
+       "net_day": 0.041,
+       "share": 0.1726
+      }
+     },
+     "holm_p": 1.0
+    },
+    "recent": {
+     "sessions": 499,
+     "active_days": 427,
+     "mean_abs_position": 0.2128,
+     "max_abs_position": 1.0,
+     "position_changes": 451,
+     "turnover_units": 41.5426,
+     "turnover_per_year": 20.7571,
+     "roll_turnover_share": 0.0224,
+     "gross_day": 0.0091,
+     "net_day": 0.0079,
+     "net_stress_day": -0.0112,
+     "gross_per_turnover": 0.1099,
+     "net_per_turnover": 0.0952,
+     "net_stress_per_turnover": -0.1342,
+     "gross_per_round_trip": 0.2198,
+     "gross_over_cost": 7.4601,
+     "gross_over_stress": 0.4502,
+     "t_floored": 0.0899,
+     "t_floored_gross": 0.1038,
+     "t_floored_stress": -0.1268,
+     "sd_net_day": 1.9693,
+     "sharpe_annual": 0.0639,
+     "hit_rate_active": 0.5082,
+     "daily_mean_ex_best5": -0.0806,
+     "max_year_share": 6.2608,
+     "sessions_per_year": 249.3293,
+     "long_days": 273,
+     "long_gross_day": -0.0767,
+     "short_days": 154,
+     "short_gross_day": 0.1655,
+     "by_year": {
+      "2023": {
+       "net_day": 0.0994,
+       "share": 6.2608
+      },
+      "2024": {
+       "net_day": -0.0832,
+       "share": -5.2608
+      }
+     },
+     "holm_p": 1.0
+    }
+   },
+   "subperiods_dev": {
+    "2010-12": 0.0592,
+    "2013-15": 0.0922,
+    "2016-18": -0.04
+   },
+   "l0": {
+    "gates": {
+     "t_ge_2": false,
+     "subperiods_2_of_3": true,
+     "gross_ge_3x_rt": true,
+     "val_mde_le_dev_mean": false,
+     "active_days_ge_100": true
+    },
+    "val_mde_day": 0.1299,
+    "pass": false,
+    "verdict": "fail"
+   },
+   "admission": {
+    "checks": {
+     "dev_net_gt_0": true,
+     "val_net_gt_0": true,
+     "dev_t_ge_1": false,
+     "dev_ex_best5_gt_0": true,
+     "val_ex_best5_gt_0": false,
+     "dev_year_share_le_40": false,
+     "val_year_share_le_60": false,
+     "eom_corr_lt_0p3": true
+    },
+    "batch16_admitted": false,
+    "recent_net_gt_0": true,
+    "eom_corr_devval": 0.0314
+   },
+   "clockwf1_corr_2019_2024": 0.0666,
+   "all_gates_pass": false
+  },
+  "S2": {
+   "windows": {
+    "development": {
+     "sessions": 2142,
+     "active_days": 1832,
+     "mean_abs_position": 0.2659,
+     "max_abs_position": 2.2108,
+     "position_changes": 1934,
+     "turnover_units": 215.9687,
+     "turnover_per_year": 25.2021,
+     "roll_turnover_share": 0.0,
+     "gross_day": 0.0548,
+     "net_day": 0.0521,
+     "net_stress_day": 0.033,
+     "gross_per_turnover": 0.5437,
+     "net_per_turnover": 0.5165,
+     "net_stress_per_turnover": 0.3271,
+     "gross_per_round_trip": 1.0874,
+     "gross_over_cost": 20.011,
+     "gross_over_stress": 2.5106,
+     "t_floored": 1.0271,
+     "t_floored_gross": 1.0812,
+     "t_floored_stress": 0.6502,
+     "sd_net_day": 2.3468,
+     "sharpe_annual": 0.3523,
+     "hit_rate_active": 0.4978,
+     "daily_mean_ex_best5": 0.0111,
+     "max_year_share": 0.2898,
+     "sessions_per_year": 249.957,
+     "long_days": 1104,
+     "long_gross_day": 0.1003,
+     "short_days": 728,
+     "short_gross_day": 0.0092,
+     "by_year": {
+      "2010": {
+       "net_day": 0.1961,
+       "share": 0.2514
+      },
+      "2011": {
+       "net_day": 0.1262,
+       "share": 0.284
+      },
+      "2012": {
+       "net_day": 0.1031,
+       "share": 0.2301
+      },
+      "2013": {
+       "net_day": 0.1293,
+       "share": 0.2898
+      },
+      "2014": {
+       "net_day": 0.0448,
+       "share": 0.0999
+      },
+      "2015": {
+       "net_day": 0.0634,
+       "share": 0.1421
+      },
+      "2016": {
+       "net_day": -0.125,
+       "share": -0.2813
+      },
+      "2017": {
+       "net_day": 0.0478,
+       "share": 0.107
+      },
+      "2018": {
+       "net_day": -0.0551,
+       "share": -0.1231
+      }
+     },
+     "holm_p": 0.9107
+    },
+    "validation": {
+     "sessions": 999,
+     "active_days": 855,
+     "mean_abs_position": 0.3184,
+     "max_abs_position": 3.7492,
+     "position_changes": 903,
+     "turnover_units": 124.2511,
+     "turnover_per_year": 31.0628,
+     "roll_turnover_share": 0.0032,
+     "gross_day": 0.0529,
+     "net_day": 0.0495,
+     "net_stress_day": 0.0264,
+     "gross_per_turnover": 0.425,
+     "net_per_turnover": 0.3978,
+     "net_stress_per_turnover": 0.2124,
+     "gross_per_round_trip": 0.8499,
+     "gross_over_cost": 15.6406,
+     "gross_over_stress": 1.9996,
+     "t_floored": 0.3559,
+     "t_floored_gross": 0.3802,
+     "t_floored_stress": 0.1901,
+     "sd_net_day": 4.3935,
+     "sharpe_annual": 0.1788,
+     "hit_rate_active": 0.524,
+     "daily_mean_ex_best5": -0.1305,
+     "max_year_share": 1.058,
+     "sessions_per_year": 249.75,
+     "long_days": 583,
+     "long_gross_day": 0.0666,
+     "short_days": 272,
+     "short_gross_day": 0.0515,
+     "by_year": {
+      "2019": {
+       "net_day": 0.0086,
+       "share": 0.0433
+      },
+      "2020": {
+       "net_day": 0.2109,
+       "share": 1.058
+      },
+      "2021": {
+       "net_day": -0.0046,
+       "share": -0.0232
+      },
+      "2022": {
+       "net_day": -0.0154,
+       "share": -0.0781
+      }
+     },
+     "holm_p": 1.0
+    },
+    "recent": {
+     "sessions": 499,
+     "active_days": 427,
+     "mean_abs_position": 0.2131,
+     "max_abs_position": 1.106,
+     "position_changes": 451,
+     "turnover_units": 41.7546,
+     "turnover_per_year": 20.863,
+     "roll_turnover_share": 0.0376,
+     "gross_day": -0.0213,
+     "net_day": -0.0235,
+     "net_stress_day": -0.0436,
+     "gross_per_turnover": -0.254,
+     "net_per_turnover": -0.2812,
+     "net_stress_per_turnover": -0.5215,
+     "gross_per_round_trip": -0.5081,
+     "gross_over_cost": -9.3497,
+     "gross_over_stress": -0.9498,
+     "t_floored": -0.2331,
+     "t_floored_gross": -0.2106,
+     "t_floored_stress": -0.4328,
+     "sd_net_day": 2.2548,
+     "sharpe_annual": -0.1657,
+     "hit_rate_active": 0.5035,
+     "daily_mean_ex_best5": -0.1262,
+     "max_year_share": null,
+     "sessions_per_year": 249.3293,
+     "long_days": 273,
+     "long_gross_day": -0.1237,
+     "short_days": 154,
+     "short_gross_day": 0.1504,
+     "by_year": {
+      "2023": {
+       "net_day": 0.0421,
+       "share": null
+      },
+      "2024": {
+       "net_day": -0.0889,
+       "share": null
+      }
+     },
+     "holm_p": 1.0
+    }
+   },
+   "subperiods_dev": {
+    "2010-12": 0.1328,
+    "2013-15": 0.0792,
+    "2016-18": -0.0442
+   },
+   "l0": {
+    "gates": {
+     "t_ge_2": false,
+     "subperiods_2_of_3": true,
+     "gross_ge_3x_rt": true,
+     "val_mde_le_dev_mean": false,
+     "active_days_ge_100": true
+    },
+    "val_mde_day": 0.1484,
+    "pass": false,
+    "verdict": "fail"
+   },
+   "admission": {
+    "checks": {
+     "dev_net_gt_0": true,
+     "val_net_gt_0": true,
+     "dev_t_ge_1": true,
+     "dev_ex_best5_gt_0": true,
+     "val_ex_best5_gt_0": false,
+     "dev_year_share_le_40": true,
+     "val_year_share_le_60": false,
+     "eom_corr_lt_0p3": true
+    },
+    "batch16_admitted": false,
+    "recent_net_gt_0": false,
+    "eom_corr_devval": 0.0147
+   },
+   "clockwf1_corr_2019_2024": 0.043,
+   "all_gates_pass": false
+  }
+ },
+ "card_pass": false,
+ "loaded_max_date": "2024-12-31",
+ "loaded": {
+  "clockwf1:calendar:fomc_dates.csv": "2024-12-18",
+  "clockwf1:calendar:fomc_events.csv": "2024-12-18",
+  "clockwf1:calendar:treasury_auctions_notes_bonds.csv": "2024-12-26",
+  "clockwf1:calendar:treasury_refunding.csv": "2024-10-30",
+  "clockwf1:calendar:us_1000_rule_releases.csv": "2024-12-31",
+  "clockwf1:calendar:us_bls_0830_2009_2026.csv": "2024-12-13",
+  "clockwf1:gsw": "2024-12-31",
+  "clockwf1:intraday:root=GE": "2022-06-06",
+  "clockwf1:intraday:root=SR3": "2024-12-31",
+  "clockwf1:intraday:root=TN": "2024-12-31",
+  "clockwf1:intraday:root=UB": "2024-12-31",
+  "clockwf1:intraday:root=ZB": "2024-12-31",
+  "clockwf1:intraday:root=ZF": "2024-12-31",
+  "clockwf1:intraday:root=ZN": "2024-12-31",
+  "clockwf1:intraday:root=ZT": "2024-12-31",
+  "clockwf1:stir_pack": "2024-12-31",
+  "clockwf1:stir_strip": "2024-12-31",
+  "clockwf1:treasury_marks": "2024-12-31",
+  "clockwf1:tsy_buybacks": "2024-12-19",
+  "es_1m": "2024-12-31",
+  "gsw": "2024-12-31",
+  "marks:ZB": "2024-12-31",
+  "marks:ZF": "2024-12-31",
+  "marks:ZN": "2024-12-31",
+  "marks:ZT": "2024-12-31"
+ }
+}

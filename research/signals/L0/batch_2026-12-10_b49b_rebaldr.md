@@ -36,4 +36,19 @@ G (`claude/b49g/`, from `claude/b49e/` code, `claude-r0-20261210`) and H (`claud
 
 ## Results
 
-(filled after the screens)
+Net bp per session per USD 3k DV01 unit (floored daily t):
+
+| arm | screen | development | validation | recent |
+|---|---|---|---|---|
+| H1 (ZN, clipped) | G | +0.046 (1.03) | +0.054 (0.61) | -0.026 (-0.26) |
+| H1 | H | +0.042 (0.96) | +0.016 (0.18) | -0.004 (-0.04) |
+| S1 (ZB) | G / H | +0.036 / +0.034 | +0.059 / +0.020 | +0.008 / +0.036 |
+| S2 (unclipped) | G / H | +0.052 / +0.045 | +0.050 / +0.019 | -0.024 / -0.001 |
+
+**Decision (Claude, 2026-12-10): REBALDR-1 rejected; both builds agree; no 2025-2026 read.** Trading
+the drift continuously gives about 1,830 active development days instead of REBALTH-1's 60 trades,
+but the edge thins (mean |position| 0.24 units: the monthly reset keeps the weight within about half
+a percent of 0.60 on a typical day); development t is about 1, the gain sits in 2010-2015, 2016-2018
+loses, 2020 is more than all of validation, and recent is flat or negative. The rebalancing effect,
+if real, lives only in large deviations, which are too rare to test with power on these years.
+Correlation with CLOCKWF-1 0.05-0.10.
