@@ -1,0 +1,929 @@
+{
+ "card": "STATEWF-1",
+ "candidate_id": "STATEWF-1/H1/b48t",
+ "run_id": "claude-r0-20261210",
+ "code_sha256": "5aee986e29877569376cdbfb9d1992b05dbc2cecf4fe7f97f53cdfad9d4c2c54",
+ "frozen_machine_sha256": "8a0b623dc09b970c8c26b78103193b6f2f2326a32d040218463a75be0257fa19",
+ "config": {
+  "test_years": [
+   2013,
+   2014,
+   2015,
+   2016,
+   2017,
+   2018,
+   2019,
+   2020,
+   2021,
+   2022,
+   2023,
+   2024
+  ],
+  "decision": "2019-2024",
+  "data_end": "2024-12-31",
+  "post_pass_read": false,
+  "horizons": [
+   1,
+   5
+  ],
+  "tercile_window": 750,
+  "tercile_min_known": 700,
+  "training_t_min": 2.5,
+  "training_nw_lag": "auto floor(4 (n/100)^(2/9))",
+  "min_active_training_sessions": 250,
+  "book_nw_lag": 10,
+  "n_placebo": 200,
+  "placebo_seed": 20261210,
+  "placebo_min_shift": 250,
+  "placebo_shift_min_drawn": 250
+ },
+ "seal": {
+  "latest_date_loaded": {
+   "gsw": "2024-12-31",
+   "treasury_marks": "2024-12-31",
+   "calendar:fomc_dates.csv": "2024-12-18",
+   "calendar:fomc_events.csv": "2024-12-18",
+   "calendar:us_bls_0830_2009_2026.csv": "2024-12-13",
+   "calendar:us_1000_rule_releases.csv": "2024-12-31",
+   "calendar:treasury_auctions_notes_bonds.csv": "2024-12-26",
+   "calendar:treasury_refunding.csv": "2024-10-30",
+   "intraday:root=ZT": "2024-12-31",
+   "intraday:root=ZF": "2024-12-31",
+   "intraday:root=ZN": "2024-12-31",
+   "intraday:root=TN": "2024-12-31",
+   "intraday:root=ZB": "2024-12-31",
+   "intraday:root=UB": "2024-12-31",
+   "stir_pack": "2024-12-31",
+   "stir_strip": "2024-12-31",
+   "intraday:root=GE": "2022-06-06",
+   "intraday:root=SR3": "2024-12-31",
+   "tsy_buybacks": "2024-12-19",
+   "vix": "2024-12-31",
+   "ohlcv15:ES": "2024-12-31",
+   "rolls:ES": "2024-12-31",
+   "ohlcv15:CL": "2024-12-31",
+   "rolls:CL": "2024-12-31",
+   "ohlcv15:6E": "2024-12-31",
+   "rolls:6E": "2024-12-31",
+   "tips_fred": "2024-12-31",
+   "swap_spread": "2024-12-31",
+   "rrp": "2024-12-31",
+   "dts_operating_cash": "2024-12-31",
+   "cftc_tff": "2024-12-31",
+   "epu_daily": "2024-12-31",
+   "zn_option_iv": "2024-12-31",
+   "nyfed_primary_dealer": "2024-12-25"
+  },
+  "last_readable": "2024-12-31"
+ },
+ "data": {
+  "sessions": 3640,
+  "first_session": "2010-06-08",
+  "last_session": "2024-12-31",
+  "pre_futures_sessions": 1114,
+  "states_used": 19,
+  "cells_defined": 912,
+  "ops1_operations": 38
+ },
+ "states": {
+  "zn_ret20": {
+   "source": "ZN 15:00 marks (harness treasury_marks via the frozen machine; rates_1m panel)",
+   "transform": "sum of the 20 daily mark-to-mark long returns (bp per DV01 unit) to mark D",
+   "known_at_d": "lag 0: the mark of D is the close of the bar ending 15:00"
+  },
+  "zn_rv20": {
+   "source": "ZN 15:00 marks",
+   "transform": "sd of the 20 daily mark-to-mark returns to mark D",
+   "known_at_d": "lag 0"
+  },
+  "slope_2s10s_chg20": {
+   "source": "ZT and ZN 15:00 marks",
+   "transform": "sum20(ZT return) - sum20(ZN return): the 20-session change of the futures-implied 10y minus 2y yield, bp (return per DV01 unit = minus the yield change)",
+   "known_at_d": "lag 0"
+  },
+  "zn_ret5": {
+   "source": "ZN 15:00 marks",
+   "transform": "sum of the 5 daily returns to mark D",
+   "known_at_d": "lag 0"
+  },
+  "es_ret5": {
+   "source": "ES front contract (ref/v1/rolls_volume: the previous session's volume leader), close of the last 1-minute bar starting 14:00-14:59 New York (norm/v1/ohlcv-1m)",
+   "transform": "sum of the 5 same-contract daily log returns to the D 15:00 price",
+   "known_at_d": "lag 0 (bar closes at 15:00)"
+  },
+  "vix_level": {
+   "source": "FRED VIXCLS (data/macro/vix.csv)",
+   "transform": "level",
+   "known_at_d": "lag 1 session (the close of D prints at 16:15 New York, after the mark)"
+  },
+  "vix_chg5": {
+   "source": "FRED VIXCLS",
+   "transform": "known value at D minus known value at D-5",
+   "known_at_d": "lag 1 session"
+  },
+  "cl_ret5": {
+   "source": "CL front contract, 15:00 price as for ES",
+   "transform": "sum of 5 same-contract daily log returns",
+   "known_at_d": "lag 0"
+  },
+  "6e_ret5": {
+   "source": "6E front contract, 15:00 price as for ES",
+   "transform": "sum of 5 same-contract daily log returns",
+   "known_at_d": "lag 0"
+  },
+  "be10_chg20": {
+   "source": "FRED T10YIE (data/macro/tips_fred, column t10yie_pct)",
+   "transform": "20-session change of the known value, bp",
+   "known_at_d": "the file's available_at stamp (median about 1.8 days after the date, never less than the card's one day)"
+  },
+  "swap_spread_chg20": {
+   "source": "data/swaps/v1/swap_spread: 15:00 mark, primary benchmark (LIBOR to 2023-04-14, SOFR after), Treasury leg = GSW; mean spread_bp of the 2y, 3y and 5y tenors (no 4y on disk)",
+   "transform": "20-session change of the known value; undefined when the two ends use different benchmarks",
+   "known_at_d": "the file's available_at stamp (GSW leg: 14 days before 2021, about 1 day after)"
+  },
+  "rrp_chg20": {
+   "source": "FRED RRPONTSYD (data/macro/rrp.csv), USD bn",
+   "transform": "20-session change of the known value",
+   "known_at_d": "lag 1 session (conservative: the NY Fed posts results at 13:15 New York the same day; this file is FRED's next-day copy)"
+  },
+  "tga_chg20": {
+   "source": "Daily Treasury Statement operating cash (data/macro/dts_operating_cash.csv): TGA closing balance; 'Federal Reserve Account' closing balance before 2021-10-01",
+   "transform": "20-session change of the known value",
+   "known_at_d": "lag 2 sessions (the statement for D is posted about 16:00 New York on the next business day)"
+  },
+  "tff_lev_z": {
+   "source": "CFTC TFF futures-only, ZN (contract code 043602): leveraged funds long - short",
+   "transform": "z-score over the trailing 52 weekly reports",
+   "known_at_d": "from the 15:00 mark of the Monday after the release date (available_at)"
+  },
+  "tff_am_z": {
+   "source": "CFTC TFF futures-only, ZN: asset managers long - short",
+   "transform": "z-score over the trailing 52 weekly reports",
+   "known_at_d": "from the 15:00 mark of the Monday after the release date"
+  },
+  "epu_mean20": {
+   "source": "Daily news EPU index (data/epu/daily_news.csv)",
+   "transform": "mean of the known value over the last 20 sessions",
+   "known_at_d": "lag 1 session (the day's index is posted the next day)"
+  },
+  "zn_iv": {
+   "source": "data/features/v1/zn_option_iv constant_maturity, 30-day ATM implied volatility in yield bp per day (atm_iv_yield_bp_per_day)",
+   "transform": "level",
+   "known_at_d": "the file's available_at stamp (13:00 New York the next day: D-1's value at mark D)"
+  },
+  "zn_zf_rel5": {
+   "source": "ZN and ZF 15:00 marks",
+   "transform": "sum5(ZN return) - sum5(ZF return), bp per DV01 unit",
+   "known_at_d": "lag 0"
+  },
+  "pd_coupon_z": {
+   "source": "NY Fed primary dealer statistics (data/funding/nyfed_primary_dealer.parquet): net positions in Treasury coupons ex TIPS, sum of the maturity buckets (PDPUSGCS*NOP 2001-07..2013-03, PDPOSGSC-* from 2013-04; spliced)",
+   "transform": "z-score over the trailing 52 weekly reports",
+   "known_at_d": "the file's available_at stamp (Thursday 16:15 New York after the Wednesday as-of date: known from the next session's mark)"
+  }
+ },
+ "dropped_states": {
+  "sofr_minus_iorb": "dropped: no IORB or IOER series on disk (data/raw/fred holds only TIPS and breakeven series; data/funding/nyfed_rates holds EFFR, SOFR and the target range, not the reserve rate). The card's 20 states become 19."
+ },
+ "state_coverage": {
+  "zn_ret20": {
+   "first_known_value": "2010-07-07",
+   "first_tercile_session": "2013-04-23",
+   "share_known_master": 0.995,
+   "share_top": 0.254,
+   "share_bottom": 0.302
+  },
+  "zn_rv20": {
+   "first_known_value": "2010-07-07",
+   "first_tercile_session": "2013-04-23",
+   "share_known_master": 0.995,
+   "share_top": 0.289,
+   "share_bottom": 0.277
+  },
+  "slope_2s10s_chg20": {
+   "first_known_value": "2010-07-07",
+   "first_tercile_session": "2013-04-23",
+   "share_known_master": 0.995,
+   "share_top": 0.276,
+   "share_bottom": 0.256
+  },
+  "zn_ret5": {
+   "first_known_value": "2010-06-15",
+   "first_tercile_session": "2013-04-02",
+   "share_known_master": 0.999,
+   "share_top": 0.259,
+   "share_bottom": 0.289
+  },
+  "es_ret5": {
+   "first_known_value": "2010-06-15",
+   "first_tercile_session": "2013-04-18",
+   "share_known_master": 0.978,
+   "share_top": 0.264,
+   "share_bottom": 0.263
+  },
+  "vix_level": {
+   "first_known_value": "2006-01-03",
+   "first_tercile_session": "2010-06-08",
+   "share_known_master": 1.0,
+   "share_top": 0.28,
+   "share_bottom": 0.44
+  },
+  "vix_chg5": {
+   "first_known_value": "2006-01-10",
+   "first_tercile_session": "2010-06-08",
+   "share_known_master": 1.0,
+   "share_top": 0.329,
+   "share_bottom": 0.319
+  },
+  "cl_ret5": {
+   "first_known_value": "2010-06-15",
+   "first_tercile_session": "2013-04-02",
+   "share_known_master": 0.995,
+   "share_top": 0.274,
+   "share_bottom": 0.273
+  },
+  "6e_ret5": {
+   "first_known_value": "2010-06-15",
+   "first_tercile_session": "2013-04-02",
+   "share_known_master": 0.993,
+   "share_top": 0.256,
+   "share_bottom": 0.266
+  },
+  "be10_chg20": {
+   "first_known_value": "2006-02-01",
+   "first_tercile_session": "2010-06-08",
+   "share_known_master": 1.0,
+   "share_top": 0.315,
+   "share_bottom": 0.326
+  },
+  "swap_spread_chg20": {
+   "first_known_value": "2010-07-21",
+   "first_tercile_session": "2013-05-07",
+   "share_known_master": 0.986,
+   "share_top": 0.262,
+   "share_bottom": 0.259
+  },
+  "rrp_chg20": {
+   "first_known_value": "2006-02-01",
+   "first_tercile_session": "2010-06-08",
+   "share_known_master": 1.0,
+   "share_top": 0.296,
+   "share_bottom": 0.287
+  },
+  "tga_chg20": {
+   "first_known_value": "2006-02-02",
+   "first_tercile_session": "2010-06-08",
+   "share_known_master": 1.0,
+   "share_top": 0.354,
+   "share_bottom": 0.351
+  },
+  "tff_lev_z": {
+   "first_known_value": "2007-06-11",
+   "first_tercile_session": "2010-06-08",
+   "share_known_master": 1.0,
+   "share_top": 0.377,
+   "share_bottom": 0.361
+  },
+  "tff_am_z": {
+   "first_known_value": "2007-06-11",
+   "first_tercile_session": "2010-06-08",
+   "share_known_master": 1.0,
+   "share_top": 0.368,
+   "share_bottom": 0.358
+  },
+  "epu_mean20": {
+   "first_known_value": "2006-01-31",
+   "first_tercile_session": "2010-06-08",
+   "share_known_master": 1.0,
+   "share_top": 0.325,
+   "share_bottom": 0.323
+  },
+  "zn_iv": {
+   "first_known_value": "2010-06-08",
+   "first_tercile_session": "2013-03-25",
+   "share_known_master": 1.0,
+   "share_top": 0.285,
+   "share_bottom": 0.291
+  },
+  "zn_zf_rel5": {
+   "first_known_value": "2010-06-15",
+   "first_tercile_session": "2013-04-02",
+   "share_known_master": 0.999,
+   "share_top": 0.267,
+   "share_bottom": 0.262
+  },
+  "pd_coupon_z": {
+   "first_known_value": "2006-01-03",
+   "first_tercile_session": "2010-06-08",
+   "share_known_master": 1.0,
+   "share_top": 0.38,
+   "share_bottom": 0.341
+  }
+ },
+ "periods": {
+  "2013-2018": {
+   "years": [
+    2013,
+    2014,
+    2015,
+    2016,
+    2017,
+    2018
+   ],
+   "sessions": 1499,
+   "sharpe": 0.2539,
+   "nw_t_lag10": 0.7878,
+   "nw_t_auto": 0.7689,
+   "mean_daily_net_bp": 0.03733,
+   "years_positive": 3,
+   "gross_mean_daily_bp": 0.04222,
+   "cost_share_of_gross": 0.1157,
+   "placebo": {
+    "n": 200,
+    "percentile": 76.5,
+    "p50": 0.0483,
+    "p95": 0.5058,
+    "p99": 0.6937
+   }
+  },
+  "2019-2024": {
+   "years": [
+    2019,
+    2020,
+    2021,
+    2022,
+    2023,
+    2024
+   ],
+   "sessions": 1498,
+   "sharpe": 1.0554,
+   "nw_t_lag10": 2.8851,
+   "nw_t_auto": 2.8483,
+   "mean_daily_net_bp": 0.08911,
+   "years_positive": 5,
+   "gross_mean_daily_bp": 0.09725,
+   "cost_share_of_gross": 0.0837,
+   "placebo": {
+    "n": 200,
+    "percentile": 100.0,
+    "p50": -0.0633,
+    "p95": 0.5752,
+    "p99": 0.7735
+   }
+  }
+ },
+ "years": {
+  "2013": {
+   "sharpe": 0.0,
+   "net_bp": 0.0,
+   "n_cells": 0,
+   "cells_held": []
+  },
+  "2014": {
+   "sharpe": 0.0,
+   "net_bp": 0.0,
+   "n_cells": 0,
+   "cells_held": []
+  },
+  "2015": {
+   "sharpe": 0.234,
+   "net_bp": 20.44,
+   "n_cells": 3,
+   "cells_held": [
+    {
+     "cell": "vix_chg5/bottom/H5/ZN",
+     "sign": 1,
+     "train_t": 2.563,
+     "train_active_sessions": 714,
+     "relative_weight": 0.1841,
+     "test_entries": 100
+    },
+    {
+     "cell": "be10_chg20/top/H1/ZT",
+     "sign": 1,
+     "train_t": 3.125,
+     "train_active_sessions": 279,
+     "relative_weight": 1.0,
+     "test_entries": 87
+    },
+    {
+     "cell": "tga_chg20/top/H5/ZF",
+     "sign": 1,
+     "train_t": 2.532,
+     "train_active_sessions": 640,
+     "relative_weight": 0.1582,
+     "test_entries": 99
+    }
+   ]
+  },
+  "2016": {
+   "sharpe": 2.48,
+   "net_bp": 39.75,
+   "n_cells": 3,
+   "cells_held": [
+    {
+     "cell": "vix_chg5/bottom/H1/ZF/ZN",
+     "sign": -1,
+     "train_t": 2.635,
+     "train_active_sessions": 432,
+     "relative_weight": 1.0,
+     "test_entries": 93
+    },
+    {
+     "cell": "tga_chg20/top/H5/ZF",
+     "sign": 1,
+     "train_t": 2.758,
+     "train_active_sessions": 781,
+     "relative_weight": 0.045,
+     "test_entries": 108
+    },
+    {
+     "cell": "tff_lev_z/bottom/H1/PACK",
+     "sign": 1,
+     "train_t": 2.966,
+     "train_active_sessions": 488,
+     "relative_weight": 0.2077,
+     "test_entries": 0
+    }
+   ]
+  },
+  "2017": {
+   "sharpe": 0.496,
+   "net_bp": 3.69,
+   "n_cells": 5,
+   "cells_held": [
+    {
+     "cell": "es_ret5/bottom/H1/ZF/ZN",
+     "sign": 1,
+     "train_t": 2.843,
+     "train_active_sessions": 297,
+     "relative_weight": 1.0,
+     "test_entries": 54
+    },
+    {
+     "cell": "vix_chg5/bottom/H1/ZF/ZN",
+     "sign": -1,
+     "train_t": 3.032,
+     "train_active_sessions": 526,
+     "relative_weight": 0.8212,
+     "test_entries": 49
+    },
+    {
+     "cell": "6e_ret5/bottom/H1/UB",
+     "sign": 1,
+     "train_t": 2.535,
+     "train_active_sessions": 327,
+     "relative_weight": 0.1507,
+     "test_entries": 43
+    },
+    {
+     "cell": "tga_chg20/top/H5/ZF",
+     "sign": 1,
+     "train_t": 3.004,
+     "train_active_sessions": 924,
+     "relative_weight": 0.0348,
+     "test_entries": 61
+    },
+    {
+     "cell": "tff_lev_z/bottom/H1/PACK",
+     "sign": 1,
+     "train_t": 2.954,
+     "train_active_sessions": 488,
+     "relative_weight": 0.1608,
+     "test_entries": 48
+    }
+   ]
+  },
+  "2018": {
+   "sharpe": -0.563,
+   "net_bp": -7.91,
+   "n_cells": 5,
+   "cells_held": [
+    {
+     "cell": "es_ret5/bottom/H1/ZF/ZN",
+     "sign": 1,
+     "train_t": 2.969,
+     "train_active_sessions": 351,
+     "relative_weight": 1.0,
+     "test_entries": 104
+    },
+    {
+     "cell": "vix_chg5/bottom/H1/ZF/ZN",
+     "sign": -1,
+     "train_t": 3.141,
+     "train_active_sessions": 575,
+     "relative_weight": 0.8104,
+     "test_entries": 83
+    },
+    {
+     "cell": "6e_ret5/bottom/H1/UB",
+     "sign": 1,
+     "train_t": 2.642,
+     "train_active_sessions": 370,
+     "relative_weight": 0.1471,
+     "test_entries": 90
+    },
+    {
+     "cell": "tga_chg20/top/H1/ZF",
+     "sign": 1,
+     "train_t": 2.794,
+     "train_active_sessions": 686,
+     "relative_weight": 0.1263,
+     "test_entries": 77
+    },
+    {
+     "cell": "tff_lev_z/bottom/H1/PACK",
+     "sign": 1,
+     "train_t": 2.896,
+     "train_active_sessions": 535,
+     "relative_weight": 0.1551,
+     "test_entries": 222
+    }
+   ]
+  },
+  "2019": {
+   "sharpe": -0.078,
+   "net_bp": -0.66,
+   "n_cells": 3,
+   "cells_held": [
+    {
+     "cell": "es_ret5/top/H1/ZF/ZN",
+     "sign": -1,
+     "train_t": 3.06,
+     "train_active_sessions": 427,
+     "relative_weight": 1.0,
+     "test_entries": 109
+    },
+    {
+     "cell": "vix_chg5/bottom/H1/ZF/ZN",
+     "sign": -1,
+     "train_t": 3.005,
+     "train_active_sessions": 658,
+     "relative_weight": 0.8383,
+     "test_entries": 99
+    },
+    {
+     "cell": "6e_ret5/bottom/H1/ZB",
+     "sign": 1,
+     "train_t": 2.564,
+     "train_active_sessions": 460,
+     "relative_weight": 0.1266,
+     "test_entries": 82
+    }
+   ]
+  },
+  "2020": {
+   "sharpe": 1.301,
+   "net_bp": 26.53,
+   "n_cells": 4,
+   "cells_held": [
+    {
+     "cell": "es_ret5/top/H1/ZF/ZN",
+     "sign": -1,
+     "train_t": 2.831,
+     "train_active_sessions": 537,
+     "relative_weight": 1.0,
+     "test_entries": 112
+    },
+    {
+     "cell": "vix_chg5/bottom/H1/ZF/ZN",
+     "sign": -1,
+     "train_t": 2.866,
+     "train_active_sessions": 757,
+     "relative_weight": 0.8355,
+     "test_entries": 106
+    },
+    {
+     "cell": "cl_ret5/bottom/H1/UB",
+     "sign": 1,
+     "train_t": 2.703,
+     "train_active_sessions": 564,
+     "relative_weight": 0.1308,
+     "test_entries": 94
+    },
+    {
+     "cell": "6e_ret5/bottom/H1/ZB",
+     "sign": 1,
+     "train_t": 2.606,
+     "train_active_sessions": 542,
+     "relative_weight": 0.1232,
+     "test_entries": 70
+    }
+   ]
+  },
+  "2021": {
+   "sharpe": 0.295,
+   "net_bp": 4.26,
+   "n_cells": 5,
+   "cells_held": [
+    {
+     "cell": "es_ret5/top/H1/ZF/ZN",
+     "sign": -1,
+     "train_t": 3.07,
+     "train_active_sessions": 648,
+     "relative_weight": 1.0,
+     "test_entries": 71
+    },
+    {
+     "cell": "vix_chg5/bottom/H1/ZF/ZN",
+     "sign": -1,
+     "train_t": 2.922,
+     "train_active_sessions": 862,
+     "relative_weight": 0.8484,
+     "test_entries": 81
+    },
+    {
+     "cell": "cl_ret5/bottom/H1/ZN",
+     "sign": 1,
+     "train_t": 2.993,
+     "train_active_sessions": 658,
+     "relative_weight": 0.1041,
+     "test_entries": 60
+    },
+    {
+     "cell": "6e_ret5/bottom/H1/ZB",
+     "sign": 1,
+     "train_t": 2.846,
+     "train_active_sessions": 612,
+     "relative_weight": 0.1162,
+     "test_entries": 91
+    },
+    {
+     "cell": "tga_chg20/top/H5/ZT/ZF",
+     "sign": -1,
+     "train_t": 2.684,
+     "train_active_sessions": 1402,
+     "relative_weight": 0.1328,
+     "test_entries": 35
+    }
+   ]
+  },
+  "2022": {
+   "sharpe": 1.227,
+   "net_bp": 33.89,
+   "n_cells": 5,
+   "cells_held": [
+    {
+     "cell": "es_ret5/top/H1/ZF/ZN",
+     "sign": -1,
+     "train_t": 2.526,
+     "train_active_sessions": 720,
+     "relative_weight": 1.0,
+     "test_entries": 77
+    },
+    {
+     "cell": "vix_chg5/bottom/H5/ZT/ZN",
+     "sign": -1,
+     "train_t": 2.994,
+     "train_active_sessions": 1881,
+     "relative_weight": 0.1277,
+     "test_entries": 94
+    },
+    {
+     "cell": "cl_ret5/bottom/H1/UB",
+     "sign": 1,
+     "train_t": 3.09,
+     "train_active_sessions": 718,
+     "relative_weight": 0.1147,
+     "test_entries": 96
+    },
+    {
+     "cell": "6e_ret5/bottom/H1/ZB",
+     "sign": 1,
+     "train_t": 2.987,
+     "train_active_sessions": 703,
+     "relative_weight": 0.1221,
+     "test_entries": 96
+    },
+    {
+     "cell": "tga_chg20/top/H5/ZT/ZF",
+     "sign": -1,
+     "train_t": 2.572,
+     "train_active_sessions": 1464,
+     "relative_weight": 0.1375,
+     "test_entries": 73
+    }
+   ]
+  },
+  "2023": {
+   "sharpe": 1.175,
+   "net_bp": 26.35,
+   "n_cells": 4,
+   "cells_held": [
+    {
+     "cell": "es_ret5/top/H1/ZF/ZN",
+     "sign": -1,
+     "train_t": 3.627,
+     "train_active_sessions": 797,
+     "relative_weight": 1.0,
+     "test_entries": 74
+    },
+    {
+     "cell": "vix_chg5/bottom/H5/ZT/ZN",
+     "sign": -1,
+     "train_t": 3.569,
+     "train_active_sessions": 2062,
+     "relative_weight": 0.13,
+     "test_entries": 56
+    },
+    {
+     "cell": "tga_chg20/top/H5/ZT/ZF",
+     "sign": -1,
+     "train_t": 2.583,
+     "train_active_sessions": 1561,
+     "relative_weight": 0.1389,
+     "test_entries": 123
+    },
+    {
+     "cell": "zn_zf_rel5/top/H1/TN",
+     "sign": -1,
+     "train_t": 2.553,
+     "train_active_sessions": 602,
+     "relative_weight": 0.1088,
+     "test_entries": 102
+    }
+   ]
+  },
+  "2024": {
+   "sharpe": 1.622,
+   "net_bp": 43.11,
+   "n_cells": 7,
+   "cells_held": [
+    {
+     "cell": "es_ret5/top/H1/ZT/ZN",
+     "sign": -1,
+     "train_t": 3.674,
+     "train_active_sessions": 871,
+     "relative_weight": 0.6097,
+     "test_entries": 73
+    },
+    {
+     "cell": "vix_chg5/bottom/H5/ZT/ZN",
+     "sign": -1,
+     "train_t": 3.442,
+     "train_active_sessions": 2183,
+     "relative_weight": 0.1868,
+     "test_entries": 25
+    },
+    {
+     "cell": "be10_chg20/bottom/H1/ZT/ZF",
+     "sign": -1,
+     "train_t": 2.529,
+     "train_active_sessions": 1125,
+     "relative_weight": 0.6908,
+     "test_entries": 50
+    },
+    {
+     "cell": "tga_chg20/top/H5/ZT/ZF",
+     "sign": -1,
+     "train_t": 2.536,
+     "train_active_sessions": 1705,
+     "relative_weight": 0.2,
+     "test_entries": 54
+    },
+    {
+     "cell": "tff_lev_z/bottom/H5/ZT/ZN",
+     "sign": -1,
+     "train_t": 2.588,
+     "train_active_sessions": 1350,
+     "relative_weight": 0.1069,
+     "test_entries": 20
+    },
+    {
+     "cell": "zn_zf_rel5/top/H1/TN",
+     "sign": -1,
+     "train_t": 2.758,
+     "train_active_sessions": 705,
+     "relative_weight": 0.154,
+     "test_entries": 39
+    },
+    {
+     "cell": "pd_coupon_z/top/H5/ZT/ZF",
+     "sign": -1,
+     "train_t": 3.12,
+     "train_active_sessions": 1392,
+     "relative_weight": 0.1714,
+     "test_entries": 87
+    }
+   ]
+  }
+ },
+ "held_2013_2024": {
+  "state_years": 44,
+  "cells": {
+   "vix_chg5/bottom/H1/ZF/ZN/-": 6,
+   "es_ret5/top/H1/ZF/ZN/-": 5,
+   "6e_ret5/bottom/H1/ZB/+": 4,
+   "tga_chg20/top/H5/ZT/ZF/-": 4,
+   "tga_chg20/top/H5/ZF/+": 3,
+   "tff_lev_z/bottom/H1/PACK/+": 3,
+   "vix_chg5/bottom/H5/ZT/ZN/-": 3,
+   "es_ret5/bottom/H1/ZF/ZN/+": 2,
+   "6e_ret5/bottom/H1/UB/+": 2,
+   "cl_ret5/bottom/H1/UB/+": 2,
+   "zn_zf_rel5/top/H1/TN/-": 2,
+   "vix_chg5/bottom/H5/ZN/+": 1,
+   "be10_chg20/top/H1/ZT/+": 1,
+   "tga_chg20/top/H1/ZF/+": 1,
+   "cl_ret5/bottom/H1/ZN/+": 1
+  },
+  "states": {
+   "vix_chg5": 10,
+   "tga_chg20": 8,
+   "es_ret5": 8,
+   "6e_ret5": 6,
+   "tff_lev_z": 4,
+   "cl_ret5": 3,
+   "be10_chg20": 2,
+   "zn_zf_rel5": 2,
+   "pd_coupon_z": 1
+  },
+  "tercile_horizon": {
+   "bottom/H1": 21,
+   "top/H1": 10,
+   "top/H5": 8,
+   "bottom/H5": 5
+  },
+  "instruments": {
+   "ZF/ZN": 13,
+   "ZT/ZF": 6,
+   "ZT/ZN": 5,
+   "ZF": 4,
+   "UB": 4,
+   "ZB": 4,
+   "PACK": 3,
+   "ZN": 2,
+   "TN": 2,
+   "ZT": 1
+  },
+  "direction_long": 20
+ },
+ "held_2019_2024": {
+  "state_years": 28,
+  "cells": {
+   "es_ret5/top/H1/ZF/ZN/-": 5,
+   "6e_ret5/bottom/H1/ZB/+": 4,
+   "tga_chg20/top/H5/ZT/ZF/-": 4,
+   "vix_chg5/bottom/H1/ZF/ZN/-": 3,
+   "vix_chg5/bottom/H5/ZT/ZN/-": 3,
+   "cl_ret5/bottom/H1/UB/+": 2,
+   "zn_zf_rel5/top/H1/TN/-": 2,
+   "cl_ret5/bottom/H1/ZN/+": 1,
+   "es_ret5/top/H1/ZT/ZN/-": 1,
+   "be10_chg20/bottom/H1/ZT/ZF/-": 1,
+   "tff_lev_z/bottom/H5/ZT/ZN/-": 1,
+   "pd_coupon_z/top/H5/ZT/ZF/-": 1
+  },
+  "states": {
+   "es_ret5": 6,
+   "vix_chg5": 6,
+   "6e_ret5": 4,
+   "tga_chg20": 4,
+   "cl_ret5": 3,
+   "zn_zf_rel5": 2,
+   "be10_chg20": 1,
+   "tff_lev_z": 1,
+   "pd_coupon_z": 1
+  },
+  "tercile_horizon": {
+   "bottom/H1": 11,
+   "top/H1": 8,
+   "top/H5": 5,
+   "bottom/H5": 4
+  },
+  "instruments": {
+   "ZF/ZN": 8,
+   "ZT/ZF": 6,
+   "ZT/ZN": 5,
+   "ZB": 4,
+   "UB": 2,
+   "TN": 2,
+   "ZN": 1
+  },
+  "direction_long": 7
+ },
+ "comparison_clockwf1": {
+  "clockwf1_sharpe_2013_2018": 0.5792,
+  "clockwf1_nw_t_lag10_2013_2018": 1.5949,
+  "daily_corr_2013_2018": 0.2943,
+  "equal_risk_sum_sharpe_2013_2018": 0.5178,
+  "equal_risk_sum_nw_t_lag10_2013_2018": 1.5196,
+  "clockwf1_sharpe_2019_2024": 1.0549,
+  "clockwf1_nw_t_lag10_2019_2024": 2.7768,
+  "daily_corr_2019_2024": 0.0699,
+  "equal_risk_sum_sharpe_2019_2024": 1.4426,
+  "equal_risk_sum_nw_t_lag10_2019_2024": 3.7134
+ },
+ "verdict": {
+  "gates": {
+   "sharpe_ge_0.7": true,
+   "nw_t_ge_2": true,
+   "years_positive_ge_4": true,
+   "above_placebo_p95": true,
+   "corr_with_clockwf1_lt_0.3": true,
+   "equal_risk_sum_above_clockwf1": true
+  },
+  "pass_this_build": true,
+  "both_builds_agree": "pending reconciliation with screen U"
+ }
+}

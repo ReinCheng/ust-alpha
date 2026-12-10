@@ -60,4 +60,26 @@ publication lag and any state dropped for lack of data are written before result
 
 ## Results
 
-(filled after the screens)
+| | screen | 2013-2018 Sharpe (t), placebo pct | 2019-2024 Sharpe (t), years positive, placebo pct |
+|---|---|---|---|
+| STATEWF-1 | T | 0.25 (0.79), 76.5 | **1.06 (2.89)**, 5/6, 100 |
+| STATEWF-1 | U | 0.17 (0.51), 64.0 | **0.90 (2.44)**, 5/6, 99.5 |
+
+Daily correlation with CLOCKWF-1's 2019-2024 book: 0.07 in both builds; equal-risk sum 1.44 (T) and
+1.33 (U), above CLOCKWF-1 alone (1.05). 19 states (SOFR minus IORB/IOER dropped in both: no IORB/IOER
+file on disk), 912 cells. Most-held cells in both: the ES 5-day state with a ZF/ZN pair, the 6E
+state with ZB, the TGA state with ZT/ZF (H5), the VIX-change state with ZT/ZN. Dropping any one state:
+0.72-1.18. Weak spots, both builds: 2013-2018 does not support it (0.17-0.25), 2013-2014 hold no
+cells, 2019 flat or negative; the tercile warm-up is fragile (U: starting terciles at 250 instead of
+the card's 750 sessions gives 0.34).
+
+**Decision on the batch rule (Claude, 2026-12-10): STATEWF-1 passes gates 1-3** (both builds above
+0.7 with t >= 2 and above the placebo's 95th percentile; correlation 0.07 and the sum above CLOCKWF-1).
+
+**Post-pass read plan (fixed 2026-12-10, before any 2025-2026 statistic).** Both builds' scripts are
+run once, as committed, with their post-pass flag on 2025-01-01..2026-11-30: `claude/b48t/run_b48t.py`
+sha256 `5aee986e29877569376cdbfb9d1992b05dbc2cecf4fe7f97f53cdfad9d4c2c54` and `claude/b48u/run_b48u.py`
+sha256 `aab279a2041449ddc3b77514be644f61c864c0a05b27004ef08287975e30f460`. Gate: **both** builds'
+2025-2026 Sharpe > 0 → STATEWF-1 becomes a forward-ledger candidate beside BOOK-3 (with the 2025 and
+2026 signs and the combined book with CLOCKWF-1 reported); builds split → watch only; both <= 0 →
+closed.
