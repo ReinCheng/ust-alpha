@@ -366,6 +366,9 @@ def _csv(path: Path, date_col: str, end: date) -> pd.DataFrame:
 type RawClocks = dict[str, tuple[list[date], list[int]]]
 
 
+DROPPED_STATEMENTS: list[object] = []
+
+
 def raw_calendars(root: Path, end: date) -> RawClocks:
     """Dated, timed events of the 18 file-based clocks, cut at ``end``."""
     out: RawClocks = {}
@@ -375,9 +378,10 @@ def raw_calendars(root: Path, end: date) -> RawClocks:
     times = dict(zip(fe["date"], fe["statement_et"], strict=True))
     st = fd.loc[fd["kind"].eq("statement"), "date"].tolist()
     missing = [d for d in st if d not in times]
-    if missing:
-        msg = f"FOMC statements without a time in fomc_events.csv: {missing[:5]}"
-        raise ValueError(msg)
+    # Amendment 2 (2026-12-09): a "statement" with no meeting time (2025-08-22, the revised
+    # longer-run framework statement, no policy meeting) is not a policy-statement clock event.
+    DROPPED_STATEMENTS.extend(missing)
+    st = [d for d in st if d in times]
     out["fomc_statement"] = (st, [_hhmm(times[d]) for d in st])
     mins = fd.loc[fd["kind"].eq("minutes"), "date"].tolist()
     out["fomc_minutes"] = (mins, [FOMC_MINUTES_MIN] * len(mins))

@@ -90,3 +90,11 @@ so 2013-2024 cannot decide it. **Decision:** CLOCKWF-1 is frozen as `claude/b42_
 beside it. Gate for that read: Sharpe > 0 over 2025-2026 with the 2025 and 2026 signs reported, and
 positive without the month-end cells. A pass makes CLOCKWF-1 a forward-ledger candidate (BOOK-3);
 a fail closes it.
+
+**Amendment 2 (2026-12-09, before any 2025-2026 return was computed).** The first launch of the
+post-pass read stopped while loading calendars: `configs/calendars/fomc_dates.csv` lists 2025-08-22
+as a "statement" (the FOMC's revised longer-run framework statement, released with the Jackson Hole
+speech; no policy meeting) and `fomc_events.csv` has no statement time for it. Ruling: the clock is
+policy-meeting statements; a statement with no meeting time is excluded and recorded (no such row
+exists before 2025, so the 2013-2024 result is unchanged). Re-frozen script sha256
+`8a0b623dc09b970c8c26b78103193b6f2f2326a32d040218463a75be0257fa19`.
