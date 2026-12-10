@@ -1,0 +1,1354 @@
+{
+  "run_id": "claude-r1-20261210",
+  "cost_id": "desk-v1",
+  "card": "OTRPRE-1R (batch 55 Card B), build D",
+  "code_sha256": "741c70367fb939757a3fb2ac93699c66dde76fcbb38a17b5e135580a444a64c6",
+  "base_code": "b55d-claude/research/signals/L0/claude/b33d/run_b33d.py",
+  "base_code_sha256": "eab8f3e76faf1673f5cdbba19e13eae40c1b89f35680a6c27b1fbb79d57c6bfa",
+  "rule_change": "B55 (batch 55 Card B, pre-registered 2026-12-10) On-the-run switch. 'old' is R6 as frozen. 'fixed': a new issue of tenor k is a nominal auction that is not a reopening with round(term_years) = k in {2,3,5,7,10,20,30} (20 only from 2020-05-01), OR a reopening whose security_term matches ^k-Year$ for k in {2,3,5,7,10} (filed under that k, not under the original security's term); auctions with offering_amt below USD 1bn are not new issues. The on-the-run set (R6, used by every bracket exclusion), the OTRPRE-1 events (R13) and P (the latest such new issue of tenor k auctioned before A) all follow the switch. An event's tenor is its new-issue tenor k. Nothing else changes.",
+  "rulings": [
+    "R1 Data and seal. FedInvest prices per window through windows.read_cash_prices (year partitions and dates filtered before loading); SOFR/EFFR through financing.read_rates; SOMA lending details through financing.read_seclending (only the window's year partitions are visible); the bond calendar through windows.settlement_holidays and market_closures. auctions.parquet is filtered to auction_date < 2025-01-01 and the security master to first_auction_date < 2025-01-01 (only maturity, type, coupon, call date and issue date are used). data/macro/sofr.csv is not read: the funding table carries the same SOFR with release times. The run asserts the latest price, rate and lending date loaded is before 2025-01-01.",
+    "R2 Universe and marks. Nominal fixed-coupon non-callable notes and bonds (FedInvest MARKET BASED NOTE/BOND; auctions security_type note/bond, no TIPS, FRN or bills). Execution at eod_px of the session (batch 18 section 2). A mark is usable when eod_px gives a finite dirty price, DV01 and modified duration (street yield, T+1 settlement on the bond calendar), buy_px was released by 13:00 New York that day, and |eod yield - buy yield| <= 10 bp (18b spike rule).",
+    "R3 Sessions and windows. Offsets count FedInvest survey sessions of the window. A trade belongs to the window that contains its entry session and must exit inside it; an event whose due exit lies beyond the window's last session is dropped as 'edge' (no trade spans two windows). An entry session that is a SIFMA early close is dropped ('early_close_entry'). The event (cluster) date of a trade is its entry session; trades sharing an entry session form one event.",
+    "R4 Clock. 'eod of X' is the session X itself; 'X-1' is the last session before X; 'I+k' is the last session on or before I plus k sessions. Exit: the due session or the next three that is not an early close on which every leg has a usable mark; else the first of them on which every leg has an eod price (forced, counted); else dropped ('no_exit'). Entry is never moved: every leg must have a usable mark on the entry session ('no_entry_mark' otherwise), except TWINAUC S2 (R11). An event with exit session <= entry session is dropped ('zero_gap').",
+    "R5 Strict cash bracket (batch 21). On the entry session, among usable nominal notes and bonds with at least 1 year to maturity, not excluded: the shorter leg is the latest maturity strictly before the traded CUSIP's (ties: CUSIP order), the longer leg the earliest maturity strictly after. DV01 shares (w_L, w_H) sum to 1 and match the traded CUSIP's modified duration (pnl.bracket_weights). If the duration is not bracketed ('bracket_duration') or a hedge order of w x USD 3k DV01 is outside the desk-v1 fitted size range ('bracket_size'), the event is dropped, with no single-bond fallback. Exclusions for every bracket: the traded CUSIP; the current on-the-runs (R6); CUSIPs auctioned within 10 sessions, meaning any nominal auction dated from the 10th session before entry to the entry session, or an auction already announced by the entry session and dated after it up to the scheduled exit session; plus each card's own exclusions (TWINAUC: N and every CUSIP maturing on M; OTRPRE: P and N).",
+    "R6 On-the-runs and tenors. A new issue is a nominal auction that is not a reopening with round(term_years) in {2,3,5,7,10,20,30} (20 only from 2020-05-01). The current on-the-run set on day d is, per tenor, the latest new issue auctioned on or before d and, when that issue has not yet been issued on d, also the previous new issue (still the traded on-the-run until issue). An event's tenor is round(term_years) of the auctioned security.",
+    "R7 Twins and outstanding. A twin of a CUSIP with maturity M on day d is another nominal non-callable note or bond in the master with maturity exactly M and issue date before d. Outstanding par on d = sum of total_accepted_usd over the CUSIP's nominal auctions dated before d (buybacks and SOMA holdings ignored). With several twins, the largest outstanding, ties to CUSIP order. A twin without a usable mark at entry drops the event ('no_entry_mark').",
+    "R8 P&L. Each leg is sized at entry in DV01 (one-bp bump of the entry eod yield, fixed for the trade): the traded CUSIP at USD 3k DV01 (one unit), bracket legs at w_L and w_H units, a same-maturity pair hedge at one unit. Leg return per unit DV01 = (dirty price change + coupons with entry settle < coupon date <= mark settle - entry dirty price x ACT/360 SOFR over the nights between the T+1 settlement dates (EFFR before 2018-04-02)) / entry DV01; a short leg earns that financing (general collateral, 'GC'). Results are bp of yield per unit DV01 of the traded CUSIP (USD = bp x 3,000). Daily mark-to-market at each usable eod (an unusable mark carries the previous value) gives the daily series.",
+    "R9 SOMA fee (batch 18c). Every short cash leg is also charged its SOMA securities-lending weighted-average fee above 5 bp a year (ACT/360 on its entry dirty price) for every financed night whose effective operation date (the latest operation on or before the night, at most 3 calendar days earlier, published by the end of its own New York day) lists the CUSIP; nights where it is not listed cost nothing. 'fee' results include this charge; 'GC' results do not and are an upper bound. Every variant is decided on the fee version (equal to GC when no short leg is listed above 5 bp). The share of trades whose short legs were listed at all is reported.",
+    "R10 Costs. desk-v1 at USD 3k DV01 per order through pnl.OrderCosts: each leg is charged one order at entry and one at exit at its own share of USD 3k DV01 and its own cash bucket (curve.cash_bucket of remaining maturity on the order date); the order cost in bp of the leg times its share. A bracket trade is six orders, a pair trade four. Stress: all costs doubled. The round trip is reported only as the ratio gross / round trip; no cost parameter is printed.",
+    "R11 TWINAUC-1. Events: nominal auctions (new or reopening) dated A in the window of N with maturity M having a twin O (R7, issue before A). H1: long O, short its bracket, entry eod of A, exit eod of I+5 (I = N's issue date). S1: short O, long its bracket, entry eod of the announcement day D, exit eod of A-1 (the twin chosen with issue date before D). S2: long O, short N at one unit each, entry at the first session from I to I+3 on which N and O both have usable marks (N's first FedInvest session), exit eod of I+10. Month-end: a hold whose sessions include any of the last four sessions of a month (E-3..E) is reported apart.",
+    "R12 REOPENPRE-1. Events: nominal reopening auctions A of CUSIP R announced on D. H1: short R, long its bracket (excluding on-the-runs other than R and recent auctions), entry eod of D, exit eod of A-1. S1: H1 scaled by w = clip(ratio / median of the 12 previous reopenings' ratios, 0, 2), ratio = offering_amt_usd / R's outstanding par before A; 'previous' = nominal reopenings announced before D (all public at D); gross, fee and costs all scale by w (cost at the 3k-order rate, a linear approximation). S2: the 20-year subset, short R, long R's same-maturity twin (R7, issued before D) at one unit instead of the bracket.",
+    "R13 OTRPRE-1. Events: new-issue auctions (R6) of tenor k at A, announced D, issued I. P = the latest new issue of tenor k auctioned before A (no P: dropped 'no_otr'). H1: short P, long its bracket (excluding P, N, the other on-the-runs and recent auctions), entry eod of D, exit eod of the session before I. S1: the subset where P has a twin (R7, issued before D): short P, long the twin at one unit. S2: H1 with exit at eod of A-1.",
+    "R14 Statistics. Per event (entry session) the equal-weight mean of its trades; 'net/gross per event' are means over events and 't (date-clustered)' is mean / (sd / sqrt(events)). Also: a CR1 cluster-by-date t over trades; the daily series (each trade weighted 1 / trades in its event, every window session, zero when flat) with batch 18b's floored t (SE = max of iid, NW10, NW21; cashrv.cards.se_floor); the card's yield statistic (position-signed yield change of the legs, positive when the trade gains on yields); by year (entry year); top-5 share (best five event nets over total net); 2x-cost stress; fee version; GC version; the one-session delay check (entry and exit one session later, legs re-selected by the same rule on the delayed entry session); by tenor; and the daily correlation with a cash EOM-1 proxy (long the usable note nearest 5 years to maturity from the eod three sessions before a month's last session to that session's eod, unhedged, carry-inclusive).",
+    "R15 L0 gates (batch 18 section 5, development, fee version, H1 decides): (1) floored daily t >= 2.0; (2) power: t x sqrt(2/3) >= 2.0; (3) net positive in at least two of 2018-2020 and no calendar year above 60% of development net (daily series by calendar year; a non-positive total fails); (4) gross (fee) per event >= 3 x the mean round trip; (5) delay: the one-session delayed net per event > 0. Under 100 development events (dates) is underpowered and cannot pass L0 on t alone: 'L0 pass' needs (1)-(5) and at least 100 events. Holm across each card's H1 and two secondaries on one-sided floored-t p-values, reported only.",
+    "R16 Book admission (batch 16) plus batch 31's recent rule: net > 0 in development and validation; development floored daily t >= 1.0; daily mean without the five best days > 0 in development and validation; no calendar year above 40% of development or 60% of validation net; |daily correlation with the EOM-1 proxy| < 0.3 in development; recent net > 0. OTRPRE-1 and REOPENPRE-1 are one family: their H1 daily correlation is reported."
+  ],
+  "amendments_inherited": [
+    "A1 (written after the first pass had been run and its returns seen; it changes no trade's entry, exit, legs or total) Daily marking. A trade is marked only on sessions on which every leg has a usable mark (its final session also with an eod price); otherwise the whole trade carries its previous mark. The first pass carried each leg separately, which left one-day unhedged artefacts: one bracket leg failing the spike rule on the 2018-05-29 rally gave a -12.5 / +11.9 bp swing in OTRPRE-1 H1's daily series. Only the daily series (floored t, year shares, best days, EOM-1 correlation) changes."
+  ],
+  "variant": "OTRPRE-1/H1/d_to_i1",
+  "provenance": {
+    "presample": {
+      "sessions": 1626,
+      "first_session": "2011-07-01",
+      "last_session": "2017-12-29",
+      "last_prices_date": "2017-12-29",
+      "last_rates_date": "2017-12-28",
+      "last_lending_date": "2017-12-29"
+    },
+    "development": {
+      "sessions": 750,
+      "first_session": "2018-01-02",
+      "last_session": "2020-12-31",
+      "last_prices_date": "2020-12-31",
+      "last_rates_date": "2020-12-30",
+      "last_lending_date": "2020-12-31"
+    },
+    "validation": {
+      "sessions": 500,
+      "first_session": "2021-01-04",
+      "last_session": "2022-12-30",
+      "last_prices_date": "2022-12-30",
+      "last_rates_date": "2022-12-29",
+      "last_lending_date": "2022-12-30"
+    },
+    "recent": {
+      "sessions": 501,
+      "first_session": "2023-01-03",
+      "last_session": "2024-12-31",
+      "last_prices_date": "2024-12-31",
+      "last_rates_date": "2024-12-30",
+      "last_lending_date": "2024-12-31"
+    }
+  },
+  "step0_old_vs_recorded": {
+    "presample": {
+      "diff": {
+        "events": 0.0,
+        "net_bp_per_event": 0.0,
+        "floored_daily_t": 0.0,
+        "net_t_date_clustered": 0.0
+      },
+      "reproduced": true
+    },
+    "development": {
+      "diff": {
+        "events": 0.0,
+        "net_bp_per_event": 0.0,
+        "floored_daily_t": 0.0,
+        "net_t_date_clustered": 0.0
+      },
+      "reproduced": true
+    },
+    "validation": {
+      "diff": {
+        "events": 0.0,
+        "net_bp_per_event": 0.0,
+        "floored_daily_t": 0.0,
+        "net_t_date_clustered": 0.0
+      },
+      "reproduced": true
+    },
+    "recent": {
+      "diff": {
+        "events": 0.0,
+        "net_bp_per_event": 0.0,
+        "floored_daily_t": 0.0,
+        "net_t_date_clustered": 0.0
+      },
+      "reproduced": true
+    }
+  },
+  "changes_fixed_vs_old": {
+    "presample": {
+      "rows": [
+        {
+          "kind": "added",
+          "announce": "2013-08-22",
+          "auction": "2013-08-28",
+          "issue": "2013-09-03",
+          "tenor": 5,
+          "new_issue": "912828RE2",
+          "security_term": "5-Year",
+          "p_old": null,
+          "p_fixed": "912828VQ0",
+          "h1_old": null,
+          "h1_fixed": "bracket_duration"
+        },
+        {
+          "kind": "added",
+          "announce": "2013-09-19",
+          "auction": "2013-09-25",
+          "issue": "2013-09-30",
+          "tenor": 5,
+          "new_issue": "912828RH5",
+          "security_term": "5-Year",
+          "p_old": null,
+          "p_fixed": "912828RE2",
+          "h1_old": null,
+          "h1_fixed": "trade net -0.453"
+        },
+        {
+          "kind": "p_changed",
+          "announce": "2013-10-24",
+          "auction": "2013-10-29",
+          "issue": "2013-10-31",
+          "tenor": 5,
+          "new_issue": "912828WD8",
+          "security_term": "5-Year",
+          "p_old": "912828VQ0",
+          "p_fixed": "912828RH5",
+          "h1_old": "bracket_duration",
+          "h1_fixed": "bracket_size"
+        },
+        {
+          "kind": "added",
+          "announce": "2015-05-21",
+          "auction": "2015-05-26",
+          "issue": "2015-06-01",
+          "tenor": 2,
+          "new_issue": "912828SY7",
+          "security_term": "2-Year",
+          "p_old": null,
+          "p_fixed": "912828K66",
+          "h1_old": null,
+          "h1_fixed": "bracket_duration"
+        },
+        {
+          "kind": "p_changed",
+          "announce": "2015-06-18",
+          "auction": "2015-06-23",
+          "issue": "2015-06-30",
+          "tenor": 2,
+          "new_issue": "912828XJ4",
+          "security_term": "2-Year",
+          "p_old": "912828K66",
+          "p_fixed": "912828SY7",
+          "h1_old": "bracket_duration",
+          "h1_fixed": "trade net +1.957"
+        },
+        {
+          "kind": "added",
+          "announce": "2015-08-20",
+          "auction": "2015-08-25",
+          "issue": "2015-08-31",
+          "tenor": 2,
+          "new_issue": "912828TM2",
+          "security_term": "2-Year",
+          "p_old": null,
+          "p_fixed": "912828XP0",
+          "h1_old": null,
+          "h1_fixed": "bracket_duration"
+        },
+        {
+          "kind": "added",
+          "announce": "2015-09-17",
+          "auction": "2015-09-22",
+          "issue": "2015-09-30",
+          "tenor": 2,
+          "new_issue": "912828TS9",
+          "security_term": "2-Year",
+          "p_old": null,
+          "p_fixed": "912828TM2",
+          "h1_old": null,
+          "h1_fixed": "no_entry_mark"
+        },
+        {
+          "kind": "added",
+          "announce": "2015-10-30",
+          "auction": "2015-11-04",
+          "issue": "2015-11-05",
+          "tenor": 2,
+          "new_issue": "912828TW0",
+          "security_term": "2-Year",
+          "p_old": null,
+          "p_fixed": "912828TS9",
+          "h1_old": null,
+          "h1_fixed": "trade net +0.061"
+        },
+        {
+          "kind": "p_changed",
+          "announce": "2015-11-19",
+          "auction": "2015-11-23",
+          "issue": "2015-11-30",
+          "tenor": 2,
+          "new_issue": "912828M72",
+          "security_term": "2-Year",
+          "p_old": "912828XP0",
+          "p_fixed": "912828TW0",
+          "h1_old": "bracket_duration",
+          "h1_fixed": "trade net -0.734"
+        },
+        {
+          "kind": "added",
+          "announce": "2016-02-18",
+          "auction": "2016-02-23",
+          "issue": "2016-02-29",
+          "tenor": 2,
+          "new_issue": "912828UR9",
+          "security_term": "2-Year",
+          "p_old": null,
+          "p_fixed": "912828P20",
+          "h1_old": null,
+          "h1_fixed": "trade net +0.123"
+        },
+        {
+          "kind": "p_changed",
+          "announce": "2016-03-24",
+          "auction": "2016-03-28",
+          "issue": "2016-03-31",
+          "tenor": 2,
+          "new_issue": "912828Q45",
+          "security_term": "2-Year",
+          "p_old": "912828P20",
+          "p_fixed": "912828UR9",
+          "h1_old": "trade net -0.931",
+          "h1_fixed": "trade net -0.781"
+        },
+        {
+          "kind": "added",
+          "announce": "2017-04-20",
+          "auction": "2017-04-25",
+          "issue": "2017-05-01",
+          "tenor": 2,
+          "new_issue": "912828ST8",
+          "security_term": "2-Year",
+          "p_old": null,
+          "p_fixed": "912828W97",
+          "h1_old": null,
+          "h1_fixed": "trade net -0.523"
+        },
+        {
+          "kind": "p_changed",
+          "announce": "2017-05-18",
+          "auction": "2017-05-23",
+          "issue": "2017-05-31",
+          "tenor": 2,
+          "new_issue": "912828XS4",
+          "security_term": "2-Year",
+          "p_old": "912828W97",
+          "p_fixed": "912828ST8",
+          "h1_old": "trade net -2.310",
+          "h1_fixed": "trade net -0.306"
+        },
+        {
+          "kind": "added",
+          "announce": "2017-10-19",
+          "auction": "2017-10-24",
+          "issue": "2017-10-31",
+          "tenor": 2,
+          "new_issue": "912828F62",
+          "security_term": "2-Year",
+          "p_old": null,
+          "p_fixed": "9128282X7",
+          "h1_old": null,
+          "h1_fixed": "trade net +0.218"
+        },
+        {
+          "kind": "p_changed",
+          "announce": "2017-11-22",
+          "auction": "2017-11-27",
+          "issue": "2017-11-30",
+          "tenor": 2,
+          "new_issue": "9128283H1",
+          "security_term": "2-Year",
+          "p_old": "9128282X7",
+          "p_fixed": "912828F62",
+          "h1_old": "trade net +1.972",
+          "h1_fixed": "trade net -0.771"
+        },
+        {
+          "kind": "added",
+          "announce": "2017-11-22",
+          "auction": "2017-11-27",
+          "issue": "2017-11-30",
+          "tenor": 5,
+          "new_issue": "912828M80",
+          "security_term": "5-Year",
+          "p_old": null,
+          "p_fixed": "9128283C2",
+          "h1_old": null,
+          "h1_fixed": "bracket_duration"
+        },
+        {
+          "kind": "added",
+          "announce": "2017-12-21",
+          "auction": "2017-12-27",
+          "issue": "2018-01-02",
+          "tenor": 5,
+          "new_issue": "912828N30",
+          "security_term": "5-Year",
+          "p_old": null,
+          "p_fixed": "912828M80",
+          "h1_old": null,
+          "h1_fixed": "trade net -1.306"
+        }
+      ],
+      "unchanged_events_same_outcome": 347,
+      "unchanged_events_new_outcome": 0
+    },
+    "development": {
+      "rows": [
+        {
+          "kind": "p_changed",
+          "announce": "2018-01-18",
+          "auction": "2018-01-24",
+          "issue": "2018-01-31",
+          "tenor": 5,
+          "new_issue": "9128283U2",
+          "security_term": "5-Year",
+          "p_old": "9128283C2",
+          "p_fixed": "912828N30",
+          "h1_old": "bracket_duration",
+          "h1_fixed": "trade net -0.976"
+        },
+        {
+          "kind": "added",
+          "announce": "2019-03-21",
+          "auction": "2019-03-26",
+          "issue": "2019-04-01",
+          "tenor": 2,
+          "new_issue": "912828C57",
+          "security_term": "2-Year",
+          "p_old": null,
+          "p_fixed": "9128286D7",
+          "h1_old": null,
+          "h1_fixed": "trade net +0.905"
+        },
+        {
+          "kind": "added",
+          "announce": "2019-03-21",
+          "auction": "2019-03-27",
+          "issue": "2019-04-01",
+          "tenor": 5,
+          "new_issue": "912828W71",
+          "security_term": "5-Year",
+          "p_old": null,
+          "p_fixed": "9128286G0",
+          "h1_old": null,
+          "h1_fixed": "trade net +0.827"
+        },
+        {
+          "kind": "added",
+          "announce": "2019-04-18",
+          "auction": "2019-04-23",
+          "issue": "2019-04-30",
+          "tenor": 2,
+          "new_issue": "912828WG1",
+          "security_term": "2-Year",
+          "p_old": null,
+          "p_fixed": "912828C57",
+          "h1_old": null,
+          "h1_fixed": "early_close_entry"
+        },
+        {
+          "kind": "p_changed",
+          "announce": "2019-04-18",
+          "auction": "2019-04-24",
+          "issue": "2019-04-30",
+          "tenor": 5,
+          "new_issue": "9128286R6",
+          "security_term": "5-Year",
+          "p_old": "9128286G0",
+          "p_fixed": "912828W71",
+          "h1_old": "early_close_entry",
+          "h1_fixed": "early_close_entry"
+        },
+        {
+          "kind": "p_changed",
+          "announce": "2019-05-23",
+          "auction": "2019-05-28",
+          "issue": "2019-05-31",
+          "tenor": 2,
+          "new_issue": "9128286V7",
+          "security_term": "2-Year",
+          "p_old": "9128286D7",
+          "p_fixed": "912828WG1",
+          "h1_old": "trade net +1.081",
+          "h1_fixed": "bracket_duration"
+        },
+        {
+          "kind": "added",
+          "announce": "2019-05-23",
+          "auction": "2019-05-28",
+          "issue": "2019-05-31",
+          "tenor": 5,
+          "new_issue": "912828XT2",
+          "security_term": "5-Year",
+          "p_old": null,
+          "p_fixed": "9128286R6",
+          "h1_old": null,
+          "h1_fixed": "trade net +0.480"
+        },
+        {
+          "kind": "p_changed",
+          "announce": "2019-06-20",
+          "auction": "2019-06-26",
+          "issue": "2019-07-01",
+          "tenor": 5,
+          "new_issue": "9128286Z8",
+          "security_term": "5-Year",
+          "p_old": "9128286R6",
+          "p_fixed": "912828XT2",
+          "h1_old": "trade net +0.181",
+          "h1_fixed": "trade net -0.626"
+        },
+        {
+          "kind": "added",
+          "announce": "2019-10-30",
+          "auction": "2019-11-05",
+          "issue": "2019-11-15",
+          "tenor": 3,
+          "new_issue": "912828TY6",
+          "security_term": "3-Year",
+          "p_old": null,
+          "p_fixed": "912828YK0",
+          "h1_old": null,
+          "h1_fixed": "trade net +0.738"
+        },
+        {
+          "kind": "p_changed",
+          "announce": "2019-12-05",
+          "auction": "2019-12-09",
+          "issue": "2019-12-16",
+          "tenor": 3,
+          "new_issue": "912828YW4",
+          "security_term": "3-Year",
+          "p_old": "912828YK0",
+          "p_fixed": "912828TY6",
+          "h1_old": "trade net +0.560",
+          "h1_fixed": "trade net +0.314"
+        }
+      ],
+      "unchanged_events_same_outcome": 161,
+      "unchanged_events_new_outcome": 0
+    },
+    "validation": {
+      "rows": [
+        {
+          "kind": "added",
+          "announce": "2022-01-20",
+          "auction": "2022-01-25",
+          "issue": "2022-01-31",
+          "tenor": 5,
+          "new_issue": "912828Z78",
+          "security_term": "5-Year",
+          "p_old": null,
+          "p_fixed": "91282CDQ1",
+          "h1_old": null,
+          "h1_fixed": "bracket_duration"
+        },
+        {
+          "kind": "p_changed",
+          "announce": "2022-02-17",
+          "auction": "2022-02-23",
+          "issue": "2022-02-28",
+          "tenor": 5,
+          "new_issue": "91282CEC1",
+          "security_term": "5-Year",
+          "p_old": "91282CDQ1",
+          "p_fixed": "912828Z78",
+          "h1_old": "trade net -0.987",
+          "h1_fixed": "bracket_duration"
+        }
+      ],
+      "unchanged_events_same_outcome": 118,
+      "unchanged_events_new_outcome": 0
+    },
+    "recent": {
+      "rows": [],
+      "unchanged_events_same_outcome": 120,
+      "unchanged_events_new_outcome": 0
+    }
+  },
+  "results": {
+    "old": {
+      "presample": {
+        "events": 84,
+        "trades": 101,
+        "first_event": "2011-07-21",
+        "last_event": "2017-12-21",
+        "drops": {
+          "bracket_duration": 206,
+          "no_bracket": 26,
+          "bracket_size": 18,
+          "no_entry_mark": 2
+        },
+        "forced_exits": 0,
+        "gross_gc_bp_per_event": 0.6814444382598863,
+        "gross_bp_per_event": 0.5523138671734781,
+        "gross_t_date_clustered": 4.533811461612428,
+        "fee_bp_per_event": 0.12913057108640827,
+        "short_listed_share": 0.45544554455445546,
+        "special_cost_per_100bp_bp_per_event": 1.1304721815065781,
+        "breakeven_special_bp_per_year": 43.891135974245216,
+        "net_bp_per_event": 0.4961770823360684,
+        "net_sd_bp": 1.1174052355366537,
+        "net_t_date_clustered": 4.069730417569328,
+        "net_t_trade_cr1": 4.70088144923871,
+        "net_gc_bp_per_event": 0.6253076534224767,
+        "net_gc_t_date_clustered": 5.71694722529567,
+        "gross_over_round_trip": 9.83871571507273,
+        "net_2x_cost_bp_per_event": 0.44004029749865897,
+        "net_2x_cost_t_date_clustered": 3.606363767116324,
+        "net_2x_cost_floored_daily_t": 1.738710790740933,
+        "yield_bp_per_event": 0.6747160913174413,
+        "yield_t_date_clustered": 6.138954167495935,
+        "top5_share": 0.28722692391440086,
+        "net_ex_best5_events_bp": 0.3760453149598481,
+        "positive_event_share": 0.7261904761904762,
+        "daily_net_mean_bp": 0.025632764401125305,
+        "floored_daily_t": 1.9603053063683828,
+        "daily_nw10_t": 3.3802485449041852,
+        "daily_mean_ex_best5_days_bp": 0.016829113435136097,
+        "max_year_share": 0.37091219653393886,
+        "by_year": {
+          "2011": {
+            "events": 4,
+            "net_bp_per_event": -0.5498127087848188,
+            "gross_bp_per_event": -0.49006037271342673,
+            "daily_share_of_net": -0.05276655954748165,
+            "daily_net_sum_bp": -2.199250835139277
+          },
+          "2012": {
+            "events": 8,
+            "net_bp_per_event": -0.04337323071155777,
+            "gross_bp_per_event": 0.01635716402155539,
+            "daily_share_of_net": -0.008325221023596941,
+            "daily_net_sum_bp": -0.34698584569246305
+          },
+          "2013": {
+            "events": 8,
+            "net_bp_per_event": 0.9038832330631212,
+            "gross_bp_per_event": 0.9637729837723987,
+            "daily_share_of_net": 0.1734947471360172,
+            "daily_net_sum_bp": 7.23106586450497
+          },
+          "2014": {
+            "events": 9,
+            "net_bp_per_event": 0.39977489208962846,
+            "gross_bp_per_event": 0.4559946736150564,
+            "daily_share_of_net": 0.08632608332250365,
+            "daily_net_sum_bp": 3.5979740288066564
+          },
+          "2015": {
+            "events": 11,
+            "net_bp_per_event": 0.9008778513082324,
+            "gross_bp_per_event": 0.9561007052297043,
+            "daily_share_of_net": 0.23776208893133385,
+            "daily_net_sum_bp": 9.909656364390557
+          },
+          "2016": {
+            "events": 21,
+            "net_bp_per_event": 0.3822482045293925,
+            "gross_bp_per_event": 0.4379124956313271,
+            "daily_share_of_net": 0.19259666464728514,
+            "daily_net_sum_bp": 8.027212295117248
+          },
+          "2017": {
+            "events": 23,
+            "net_bp_per_event": 0.6721392627931331,
+            "gross_bp_per_event": 0.725927953163222,
+            "daily_share_of_net": 0.37091219653393886,
+            "daily_net_sum_bp": 15.459203044242061
+          }
+        },
+        "by_tenor": {
+          "2y": {
+            "trades": 50,
+            "net_bp_per_trade": 0.4012105584990273
+          },
+          "3y": {
+            "trades": 29,
+            "net_bp_per_trade": 0.8155242716790182
+          },
+          "5y": {
+            "trades": 15,
+            "net_bp_per_trade": 0.6407817688474368
+          },
+          "7y": {
+            "trades": 7,
+            "net_bp_per_trade": 0.03105754823965549
+          }
+        },
+        "month_end_trades": 72,
+        "month_end_net_bp_per_trade": 0.41513412910195147,
+        "other_net_bp_per_trade": 0.8155242716790182,
+        "delay_events": 83,
+        "delay_net_bp_per_event": 0.5244596066552392,
+        "delay_net_t_date_clustered": 5.21139465639972,
+        "eom_corr_all_days": 0.013946975825951493,
+        "eom_corr_joint_days": 0.006627561572015502,
+        "eom_joint_days": 127,
+        "years_positive": 5,
+        "years_with_events": 7,
+        "repair_rule": {
+          "floored_t_ge_2": false,
+          "net_gt_0": true,
+          "net_2x_cost_gt_0": true,
+          "delay_net_gt_0": true,
+          "met": false
+        }
+      },
+      "development": {
+        "events": 46,
+        "trades": 59,
+        "first_event": "2018-01-04",
+        "last_event": "2020-10-22",
+        "drops": {
+          "no_otr": 1,
+          "bracket_duration": 83,
+          "no_bracket": 12,
+          "bracket_size": 4,
+          "early_close_entry": 7
+        },
+        "forced_exits": 0,
+        "gross_gc_bp_per_event": 0.6154369617416338,
+        "gross_bp_per_event": 0.5814159686447915,
+        "gross_t_date_clustered": 4.035102641577392,
+        "fee_bp_per_event": 0.03402099309684219,
+        "short_listed_share": 0.7288135593220338,
+        "special_cost_per_100bp_bp_per_event": 1.157255980466539,
+        "breakeven_special_bp_per_year": 45.37534823323676,
+        "net_bp_per_event": 0.5251089310866505,
+        "net_sd_bp": 0.9768501126239331,
+        "net_t_date_clustered": 3.645863374217513,
+        "net_t_trade_cr1": 3.4912795541442194,
+        "net_gc_bp_per_event": 0.5591299241834927,
+        "net_gc_t_date_clustered": 3.919872398755807,
+        "gross_over_round_trip": 10.325813501455103,
+        "net_2x_cost_bp_per_event": 0.4688018935285096,
+        "net_2x_cost_t_date_clustered": 3.2562461067901087,
+        "net_2x_cost_floored_daily_t": 1.628981711665161,
+        "yield_bp_per_event": 0.6050768699767499,
+        "yield_t_date_clustered": 4.224852526792038,
+        "top5_share": 0.5279131086759433,
+        "net_ex_best5_events_bp": 0.27812838957626784,
+        "positive_event_share": 0.717391304347826,
+        "daily_net_mean_bp": 0.032206681106647914,
+        "floored_daily_t": 1.826837715605024,
+        "daily_nw10_t": 2.828880112360146,
+        "daily_mean_ex_best5_days_bp": 0.01400229481073417,
+        "max_year_share": 0.46855548871181135,
+        "by_year": {
+          "2018": {
+            "events": 17,
+            "net_bp_per_event": 0.608683146652673,
+            "gross_bp_per_event": 0.6635197360502857,
+            "daily_share_of_net": 0.4283837240201091,
+            "daily_net_sum_bp": 10.34761349309544
+          },
+          "2019": {
+            "events": 18,
+            "net_bp_per_event": 0.6287757169046196,
+            "gross_bp_per_event": 0.6842375750993676,
+            "daily_share_of_net": 0.46855548871181135,
+            "daily_net_sum_bp": 11.317962904283155
+          },
+          "2020": {
+            "events": 11,
+            "net_bp_per_event": 0.22631222114612115,
+            "gross_bp_per_event": 0.2862747902742672,
+            "daily_share_of_net": 0.1030607872680794,
+            "daily_net_sum_bp": 2.4894344326073345
+          }
+        },
+        "by_tenor": {
+          "2y": {
+            "trades": 25,
+            "net_bp_per_trade": 0.5859369333096636
+          },
+          "3y": {
+            "trades": 18,
+            "net_bp_per_trade": 0.5612830463335196
+          },
+          "5y": {
+            "trades": 10,
+            "net_bp_per_trade": 0.10619716092130412
+          },
+          "7y": {
+            "trades": 6,
+            "net_bp_per_trade": 0.09522074989975042
+          }
+        },
+        "month_end_trades": 45,
+        "month_end_net_bp_per_trade": 0.4312226825981452,
+        "other_net_bp_per_trade": 0.49855668274571013,
+        "delay_events": 45,
+        "delay_net_bp_per_event": 0.5633637783973737,
+        "delay_net_t_date_clustered": 4.586551312236328,
+        "eom_corr_all_days": 0.0006447872698990278,
+        "eom_corr_joint_days": 0.028594667325437324,
+        "eom_joint_days": 67,
+        "years_positive": 3,
+        "years_with_events": 3,
+        "repair_rule": {
+          "floored_t_ge_2": false,
+          "net_gt_0": true,
+          "net_2x_cost_gt_0": true,
+          "delay_net_gt_0": true,
+          "met": false
+        }
+      },
+      "validation": {
+        "events": 24,
+        "trades": 28,
+        "first_event": "2021-01-21",
+        "last_event": "2022-10-06",
+        "drops": {
+          "bracket_duration": 65,
+          "no_bracket": 8,
+          "bracket_size": 12,
+          "early_close_entry": 3,
+          "no_entry_mark": 1,
+          "no_exit": 2
+        },
+        "forced_exits": 0,
+        "gross_gc_bp_per_event": 0.6742265947219183,
+        "gross_bp_per_event": 0.4754239287855433,
+        "gross_t_date_clustered": 1.685385161134145,
+        "fee_bp_per_event": 0.19880266593637497,
+        "short_listed_share": 0.9642857142857143,
+        "special_cost_per_100bp_bp_per_event": 1.1877640969586787,
+        "breakeven_special_bp_per_year": 35.19336222039544,
+        "net_bp_per_event": 0.4180141209664767,
+        "net_sd_bp": 1.3820592475188715,
+        "net_t_date_clustered": 1.4817328612852105,
+        "net_t_trade_cr1": 0.5900577342224539,
+        "net_gc_bp_per_event": 0.6168167869028517,
+        "net_gc_t_date_clustered": 2.3413510700493365,
+        "gross_over_round_trip": 8.281231846026989,
+        "net_2x_cost_bp_per_event": 0.36060431314741015,
+        "net_2x_cost_t_date_clustered": 1.2781057713652304,
+        "net_2x_cost_floored_daily_t": 0.926578650003319,
+        "yield_bp_per_event": 0.6663515453170255,
+        "yield_t_date_clustered": 2.5143957499825618,
+        "top5_share": 1.24489590395348,
+        "net_ex_best5_events_bp": -0.1293094054981952,
+        "positive_event_share": 0.5416666666666666,
+        "daily_net_mean_bp": 0.020064677806390888,
+        "floored_daily_t": 1.0713896244902597,
+        "daily_nw10_t": 1.3983497018851732,
+        "daily_mean_ex_best5_days_bp": 0.0006535618138539589,
+        "max_year_share": 0.7418508625959591,
+        "by_year": {
+          "2021": {
+            "events": 10,
+            "net_bp_per_event": 0.2589839634004905,
+            "gross_bp_per_event": 0.3178827579275465,
+            "daily_share_of_net": 0.25814913740404083,
+            "daily_net_sum_bp": 2.5898396340049055
+          },
+          "2022": {
+            "events": 14,
+            "net_bp_per_event": 0.5316070906564668,
+            "gross_bp_per_event": 0.5879533365412553,
+            "daily_share_of_net": 0.7418508625959591,
+            "daily_net_sum_bp": 7.442499269190538
+          }
+        },
+        "by_tenor": {
+          "2y": {
+            "trades": 17,
+            "net_bp_per_trade": 0.11868170793367352
+          },
+          "3y": {
+            "trades": 6,
+            "net_bp_per_trade": 0.984410298128132
+          },
+          "5y": {
+            "trades": 3,
+            "net_bp_per_trade": -0.9322286146605121
+          },
+          "7y": {
+            "trades": 1,
+            "net_bp_per_trade": 0.8482718006370366
+          },
+          "10y": {
+            "trades": 1,
+            "net_bp_per_trade": -0.2191697716015773
+          }
+        },
+        "month_end_trades": 21,
+        "month_end_net_bp_per_trade": 0.0032940472156166947,
+        "other_net_bp_per_trade": 0.8124702881667448,
+        "delay_events": 26,
+        "delay_net_bp_per_event": 0.3098622130872514,
+        "delay_net_t_date_clustered": 1.4525441633381246,
+        "eom_corr_all_days": -0.0523676427721415,
+        "eom_corr_joint_days": -0.15181554946367032,
+        "eom_joint_days": 39,
+        "years_positive": 2,
+        "years_with_events": 2,
+        "repair_rule": {
+          "floored_t_ge_2": false,
+          "net_gt_0": true,
+          "net_2x_cost_gt_0": true,
+          "delay_net_gt_0": true,
+          "met": false
+        }
+      },
+      "recent": {
+        "events": 23,
+        "trades": 28,
+        "first_event": "2023-02-16",
+        "last_event": "2024-12-19",
+        "drops": {
+          "bracket_size": 18,
+          "bracket_duration": 60,
+          "no_entry_mark": 4,
+          "no_bracket": 8,
+          "early_close_entry": 2
+        },
+        "forced_exits": 0,
+        "gross_gc_bp_per_event": 0.5750428644440355,
+        "gross_bp_per_event": 0.5598016314183362,
+        "gross_t_date_clustered": 2.70930772287347,
+        "fee_bp_per_event": 0.01524123302569942,
+        "short_listed_share": 0.6785714285714286,
+        "special_cost_per_100bp_bp_per_event": 1.2112383349784932,
+        "breakeven_special_bp_per_year": 41.42253599352315,
+        "net_bp_per_event": 0.5017256352738169,
+        "net_sd_bp": 0.9899953024485789,
+        "net_t_date_clustered": 2.430508116300128,
+        "net_t_trade_cr1": 2.1846766962862487,
+        "net_gc_bp_per_event": 0.5169668682995163,
+        "net_gc_t_date_clustered": 2.5253125702834365,
+        "gross_over_round_trip": 9.639122332491675,
+        "net_2x_cost_bp_per_event": 0.4436496391292975,
+        "net_2x_cost_t_date_clustered": 2.1511609692732767,
+        "net_2x_cost_floored_daily_t": 1.2547830445348742,
+        "yield_bp_per_event": 0.5520483121158547,
+        "yield_t_date_clustered": 2.72543467433914,
+        "top5_share": 0.841931497188565,
+        "net_ex_best5_events_bp": 0.10133674776480615,
+        "positive_event_share": 0.6956521739130435,
+        "daily_net_mean_bp": 0.023033312597400775,
+        "floored_daily_t": 1.4180397441111217,
+        "daily_nw10_t": 2.119150439369369,
+        "daily_mean_ex_best5_days_bp": 0.005760200322615677,
+        "max_year_share": 0.7500046707439854,
+        "by_year": {
+          "2023": {
+            "events": 10,
+            "net_bp_per_event": 0.5202541931766254,
+            "gross_bp_per_event": 0.5794024849712797,
+            "daily_share_of_net": 0.24999532925601484,
+            "daily_net_sum_bp": 2.8848685038886046
+          },
+          "2024": {
+            "events": 13,
+            "net_bp_per_event": 0.4874728984255027,
+            "gross_bp_per_event": 0.5447240517622258,
+            "daily_share_of_net": 0.7500046707439854,
+            "daily_net_sum_bp": 8.654821107409184
+          }
+        },
+        "by_tenor": {
+          "2y": {
+            "trades": 19,
+            "net_bp_per_trade": 0.5960655210909647
+          },
+          "5y": {
+            "trades": 4,
+            "net_bp_per_trade": 0.0957435380566824
+          },
+          "7y": {
+            "trades": 3,
+            "net_bp_per_trade": -0.008536520492601701
+          },
+          "10y": {
+            "trades": 2,
+            "net_bp_per_trade": 0.30513372931290605
+          }
+        },
+        "month_end_trades": 27,
+        "month_end_net_bp_per_trade": 0.43773775865167,
+        "other_net_bp_per_trade": 0.47395746650797604,
+        "delay_events": 19,
+        "delay_net_bp_per_event": 0.5700546548286561,
+        "delay_net_t_date_clustered": 2.3116199179245935,
+        "eom_corr_all_days": -0.05307666291713582,
+        "eom_corr_joint_days": -0.1079858483665459,
+        "eom_joint_days": 48,
+        "years_positive": 2,
+        "years_with_events": 2,
+        "repair_rule": {
+          "floored_t_ge_2": false,
+          "net_gt_0": true,
+          "net_2x_cost_gt_0": true,
+          "delay_net_gt_0": true,
+          "met": false
+        }
+      }
+    },
+    "fixed": {
+      "presample": {
+        "events": 88,
+        "trades": 109,
+        "first_event": "2011-07-21",
+        "last_event": "2017-12-21",
+        "drops": {
+          "bracket_duration": 207,
+          "no_bracket": 26,
+          "bracket_size": 19,
+          "no_entry_mark": 3
+        },
+        "forced_exits": 0,
+        "gross_gc_bp_per_event": 0.6337775645273404,
+        "gross_bp_per_event": 0.5089683367048459,
+        "gross_t_date_clustered": 4.341938924358757,
+        "fee_bp_per_event": 0.12480922782249443,
+        "short_listed_share": 0.5045871559633027,
+        "special_cost_per_100bp_bp_per_event": 1.1337160832934843,
+        "breakeven_special_bp_per_year": 39.928218263348505,
+        "net_bp_per_event": 0.4526726322241083,
+        "net_sd_bp": 1.1005623441398469,
+        "net_t_date_clustered": 3.8584326631384696,
+        "net_t_trade_cr1": 4.469175698361307,
+        "net_gc_bp_per_event": 0.5774818600466027,
+        "net_gc_t_date_clustered": 5.443148047179207,
+        "gross_over_round_trip": 9.040979971731172,
+        "net_2x_cost_bp_per_event": 0.3963769277433707,
+        "net_2x_cost_t_date_clustered": 3.375714917741099,
+        "net_2x_cost_floored_daily_t": 1.6420884972109653,
+        "yield_bp_per_event": 0.6267306548839716,
+        "yield_t_date_clustered": 5.882676509900441,
+        "top5_share": 0.3001370705066194,
+        "net_ex_best5_events_bp": 0.33589366162778656,
+        "positive_event_share": 0.7159090909090909,
+        "daily_net_mean_bp": 0.02449888784484719,
+        "floored_daily_t": 1.8751477325502877,
+        "daily_nw10_t": 3.259742378295789,
+        "daily_mean_ex_best5_days_bp": 0.01569173941878309,
+        "max_year_share": 0.3248548614244168,
+        "by_year": {
+          "2011": {
+            "events": 4,
+            "net_bp_per_event": -0.5498127087848188,
+            "gross_bp_per_event": -0.49006037271342673,
+            "daily_share_of_net": -0.05520874244187482,
+            "daily_net_sum_bp": -2.199250835139277
+          },
+          "2012": {
+            "events": 8,
+            "net_bp_per_event": -0.04337323071155777,
+            "gross_bp_per_event": 0.01635716402155539,
+            "daily_share_of_net": -0.008710535369467368,
+            "daily_net_sum_bp": -0.34698584569246305
+          },
+          "2013": {
+            "events": 8,
+            "net_bp_per_event": 0.7935848014291482,
+            "gross_bp_per_event": 0.8528678417941711,
+            "daily_share_of_net": 0.15937361289709767,
+            "daily_net_sum_bp": 6.348678411433184
+          },
+          "2014": {
+            "events": 9,
+            "net_bp_per_event": 0.39977489208962846,
+            "gross_bp_per_event": 0.4559946736150564,
+            "daily_share_of_net": 0.09032149416297108,
+            "daily_net_sum_bp": 3.5979740288066564
+          },
+          "2015": {
+            "events": 14,
+            "net_bp_per_event": 0.7995441569584119,
+            "gross_bp_per_event": 0.8556847773235156,
+            "daily_share_of_net": 0.28099822638684324,
+            "daily_net_sum_bp": 11.193618197417765
+          },
+          "2016": {
+            "events": 22,
+            "net_bp_per_event": 0.3772955463753754,
+            "gross_bp_per_event": 0.43308270363929646,
+            "daily_share_of_net": 0.2083710829400134,
+            "daily_net_sum_bp": 8.30050202025826
+          },
+          "2017": {
+            "events": 23,
+            "net_bp_per_event": 0.5626372025494525,
+            "gross_bp_per_event": 0.6167085499663081,
+            "daily_share_of_net": 0.3248548614244168,
+            "daily_net_sum_bp": 12.940655658637406
+          }
+        },
+        "by_tenor": {
+          "2y": {
+            "trades": 56,
+            "net_bp_per_trade": 0.36737420974881874
+          },
+          "3y": {
+            "trades": 29,
+            "net_bp_per_trade": 0.8155242716790182
+          },
+          "5y": {
+            "trades": 17,
+            "net_bp_per_trade": 0.46196075057689706
+          },
+          "7y": {
+            "trades": 7,
+            "net_bp_per_trade": 0.03105754823965549
+          }
+        },
+        "month_end_trades": 80,
+        "month_end_net_bp_per_trade": 0.3580461417927336,
+        "other_net_bp_per_trade": 0.8155242716790182,
+        "delay_events": 88,
+        "delay_net_bp_per_event": 0.533257832181513,
+        "delay_net_t_date_clustered": 5.30710797835716,
+        "eom_corr_all_days": 0.04107170016801598,
+        "eom_corr_joint_days": 0.07308174448111154,
+        "eom_joint_days": 134,
+        "years_positive": 5,
+        "years_with_events": 7,
+        "repair_rule": {
+          "floored_t_ge_2": false,
+          "net_gt_0": true,
+          "net_2x_cost_gt_0": true,
+          "delay_net_gt_0": true,
+          "met": false
+        }
+      },
+      "development": {
+        "events": 47,
+        "trades": 63,
+        "first_event": "2018-01-04",
+        "last_event": "2020-10-22",
+        "drops": {
+          "no_otr": 1,
+          "bracket_duration": 83,
+          "no_bracket": 12,
+          "bracket_size": 4,
+          "early_close_entry": 8
+        },
+        "forced_exits": 0,
+        "gross_gc_bp_per_event": 0.5641002876372071,
+        "gross_bp_per_event": 0.5307166939117874,
+        "gross_t_date_clustered": 3.8977781150051225,
+        "fee_bp_per_event": 0.03338359372541957,
+        "short_listed_share": 0.7301587301587301,
+        "special_cost_per_100bp_bp_per_event": 1.1525280462446998,
+        "breakeven_special_bp_per_year": 41.18212934560128,
+        "net_bp_per_event": 0.47463559074882367,
+        "net_sd_bp": 0.9331234156552146,
+        "net_t_date_clustered": 3.487146090902039,
+        "net_t_trade_cr1": 3.5203063011349767,
+        "net_gc_bp_per_event": 0.5080191844742432,
+        "net_gc_t_date_clustered": 3.766680560034336,
+        "gross_over_round_trip": 9.463378285723092,
+        "net_2x_cost_bp_per_event": 0.4185544875858601,
+        "net_2x_cost_t_date_clustered": 3.076169261139937,
+        "net_2x_cost_floored_daily_t": 1.4960708655266963,
+        "yield_bp_per_event": 0.5535145923521231,
+        "yield_t_date_clustered": 4.095410187706656,
+        "top5_share": 0.5258782781102845,
+        "net_ex_best5_events_bp": 0.25182492969359066,
+        "positive_event_share": 0.7021276595744681,
+        "daily_net_mean_bp": 0.02974383035359296,
+        "floored_daily_t": 1.6985797565732923,
+        "daily_nw10_t": 2.652655734880306,
+        "daily_mean_ex_best5_days_bp": 0.01152291485799429,
+        "max_year_share": 0.4982470813562289,
+        "by_year": {
+          "2018": {
+            "events": 17,
+            "net_bp_per_event": 0.5119768138860592,
+            "gross_bp_per_event": 0.5665887986027994,
+            "daily_share_of_net": 0.39015848474994813,
+            "daily_net_sum_bp": 8.703605836063005
+          },
+          "2019": {
+            "events": 19,
+            "net_bp_per_event": 0.5849911840275988,
+            "gross_bp_per_event": 0.640139597083657,
+            "daily_share_of_net": 0.4982470813562289,
+            "daily_net_sum_bp": 11.114832496524375
+          },
+          "2020": {
+            "events": 11,
+            "net_bp_per_event": 0.22631222114612115,
+            "gross_bp_per_event": 0.2862747902742672,
+            "daily_share_of_net": 0.11159443389382291,
+            "daily_net_sum_bp": 2.4894344326073345
+          }
+        },
+        "by_tenor": {
+          "2y": {
+            "trades": 25,
+            "net_bp_per_trade": 0.5789140835396147
+          },
+          "3y": {
+            "trades": 19,
+            "net_bp_per_trade": 0.5576350291143137
+          },
+          "5y": {
+            "trades": 13,
+            "net_bp_per_trade": 0.04515671927959462
+          },
+          "7y": {
+            "trades": 6,
+            "net_bp_per_trade": 0.09522074989975042
+          }
+        },
+        "month_end_trades": 49,
+        "month_end_net_bp_per_trade": 0.39781391071107497,
+        "other_net_bp_per_trade": 0.4809569904894918,
+        "delay_events": 46,
+        "delay_net_bp_per_event": 0.5438599029836171,
+        "delay_net_t_date_clustered": 4.3966884709072716,
+        "eom_corr_all_days": 0.016741716228748687,
+        "eom_corr_joint_days": 0.05460618892970213,
+        "eom_joint_days": 68,
+        "years_positive": 3,
+        "years_with_events": 3,
+        "repair_rule": {
+          "floored_t_ge_2": false,
+          "net_gt_0": true,
+          "net_2x_cost_gt_0": true,
+          "delay_net_gt_0": true,
+          "met": false
+        }
+      },
+      "validation": {
+        "events": 24,
+        "trades": 27,
+        "first_event": "2021-01-21",
+        "last_event": "2022-10-06",
+        "drops": {
+          "bracket_duration": 67,
+          "no_bracket": 8,
+          "bracket_size": 12,
+          "early_close_entry": 3,
+          "no_entry_mark": 1,
+          "no_exit": 2
+        },
+        "forced_exits": 0,
+        "gross_gc_bp_per_event": 0.7144748184879299,
+        "gross_bp_per_event": 0.5069777823075491,
+        "gross_t_date_clustered": 1.8063308974047407,
+        "fee_bp_per_event": 0.20749703618038104,
+        "short_listed_share": 0.9629629629629629,
+        "special_cost_per_100bp_bp_per_event": 1.2054964443825025,
+        "breakeven_special_bp_per_year": 37.278866017960155,
+        "net_bp_per_event": 0.44939540435262665,
+        "net_sd_bp": 1.3751414560785233,
+        "net_t_date_clustered": 1.6009835621635138,
+        "net_t_trade_cr1": 0.6892450599375541,
+        "net_gc_bp_per_event": 0.6568924405330075,
+        "net_gc_t_date_clustered": 2.5049061616248873,
+        "gross_over_round_trip": 8.804391209832108,
+        "net_2x_cost_bp_per_event": 0.3918130263977042,
+        "net_2x_cost_t_date_clustered": 1.3956708804346478,
+        "net_2x_cost_floored_daily_t": 0.987197211428258,
+        "yield_bp_per_event": 0.7062421576099808,
+        "yield_t_date_clustered": 2.6771630275660385,
+        "top5_share": 1.1579648166084762,
+        "net_ex_best5_events_bp": -0.08966988964200585,
+        "positive_event_share": 0.5833333333333334,
+        "daily_net_mean_bp": 0.02157097940892608,
+        "floored_daily_t": 1.1294981370762158,
+        "daily_nw10_t": 1.502577195863059,
+        "daily_mean_ex_best5_days_bp": 0.0017264077020505376,
+        "max_year_share": 0.7598774181822057,
+        "by_year": {
+          "2021": {
+            "events": 10,
+            "net_bp_per_event": 0.2589839634004905,
+            "gross_bp_per_event": 0.3178827579275465,
+            "daily_share_of_net": 0.2401225818177943,
+            "daily_net_sum_bp": 2.5898396340049055
+          },
+          "2022": {
+            "events": 14,
+            "net_bp_per_event": 0.5854035764612951,
+            "gross_bp_per_event": 0.6420456568646936,
+            "daily_share_of_net": 0.7598774181822057,
+            "daily_net_sum_bp": 8.195650070458136
+          }
+        },
+        "by_tenor": {
+          "2y": {
+            "trades": 17,
+            "net_bp_per_trade": 0.11868170793367352
+          },
+          "3y": {
+            "trades": 6,
+            "net_bp_per_trade": 0.984410298128132
+          },
+          "5y": {
+            "trades": 2,
+            "net_bp_per_trade": -0.9047119606881646
+          },
+          "7y": {
+            "trades": 1,
+            "net_bp_per_trade": 0.8482718006370366
+          },
+          "10y": {
+            "trades": 1,
+            "net_bp_per_trade": -0.2191697716015773
+          }
+        },
+        "month_end_trades": 20,
+        "month_end_net_bp_per_trade": 0.05282184570665782,
+        "other_net_bp_per_trade": 0.8124702881667448,
+        "delay_events": 26,
+        "delay_net_bp_per_event": 0.34953344974228406,
+        "delay_net_t_date_clustered": 1.625082044112778,
+        "eom_corr_all_days": -0.05203290391848413,
+        "eom_corr_joint_days": -0.15380575560635795,
+        "eom_joint_days": 39,
+        "years_positive": 2,
+        "years_with_events": 2,
+        "repair_rule": {
+          "floored_t_ge_2": false,
+          "net_gt_0": true,
+          "net_2x_cost_gt_0": true,
+          "delay_net_gt_0": true,
+          "met": false
+        }
+      },
+      "recent": {
+        "events": 23,
+        "trades": 28,
+        "first_event": "2023-02-16",
+        "last_event": "2024-12-19",
+        "drops": {
+          "bracket_size": 18,
+          "bracket_duration": 60,
+          "no_entry_mark": 4,
+          "no_bracket": 8,
+          "early_close_entry": 2
+        },
+        "forced_exits": 0,
+        "gross_gc_bp_per_event": 0.5750428644440355,
+        "gross_bp_per_event": 0.5598016314183362,
+        "gross_t_date_clustered": 2.70930772287347,
+        "fee_bp_per_event": 0.01524123302569942,
+        "short_listed_share": 0.6785714285714286,
+        "special_cost_per_100bp_bp_per_event": 1.2112383349784932,
+        "breakeven_special_bp_per_year": 41.42253599352315,
+        "net_bp_per_event": 0.5017256352738169,
+        "net_sd_bp": 0.9899953024485789,
+        "net_t_date_clustered": 2.430508116300128,
+        "net_t_trade_cr1": 2.1846766962862487,
+        "net_gc_bp_per_event": 0.5169668682995163,
+        "net_gc_t_date_clustered": 2.5253125702834365,
+        "gross_over_round_trip": 9.639122332491675,
+        "net_2x_cost_bp_per_event": 0.4436496391292975,
+        "net_2x_cost_t_date_clustered": 2.1511609692732767,
+        "net_2x_cost_floored_daily_t": 1.2547830445348742,
+        "yield_bp_per_event": 0.5520483121158547,
+        "yield_t_date_clustered": 2.72543467433914,
+        "top5_share": 0.841931497188565,
+        "net_ex_best5_events_bp": 0.10133674776480615,
+        "positive_event_share": 0.6956521739130435,
+        "daily_net_mean_bp": 0.023033312597400775,
+        "floored_daily_t": 1.4180397441111217,
+        "daily_nw10_t": 2.119150439369369,
+        "daily_mean_ex_best5_days_bp": 0.005760200322615677,
+        "max_year_share": 0.7500046707439854,
+        "by_year": {
+          "2023": {
+            "events": 10,
+            "net_bp_per_event": 0.5202541931766254,
+            "gross_bp_per_event": 0.5794024849712797,
+            "daily_share_of_net": 0.24999532925601484,
+            "daily_net_sum_bp": 2.8848685038886046
+          },
+          "2024": {
+            "events": 13,
+            "net_bp_per_event": 0.4874728984255027,
+            "gross_bp_per_event": 0.5447240517622258,
+            "daily_share_of_net": 0.7500046707439854,
+            "daily_net_sum_bp": 8.654821107409184
+          }
+        },
+        "by_tenor": {
+          "2y": {
+            "trades": 19,
+            "net_bp_per_trade": 0.5960655210909647
+          },
+          "5y": {
+            "trades": 4,
+            "net_bp_per_trade": 0.0957435380566824
+          },
+          "7y": {
+            "trades": 3,
+            "net_bp_per_trade": -0.008536520492601701
+          },
+          "10y": {
+            "trades": 2,
+            "net_bp_per_trade": 0.30513372931290605
+          }
+        },
+        "month_end_trades": 27,
+        "month_end_net_bp_per_trade": 0.43773775865167,
+        "other_net_bp_per_trade": 0.47395746650797604,
+        "delay_events": 19,
+        "delay_net_bp_per_event": 0.5700546548286561,
+        "delay_net_t_date_clustered": 2.3116199179245935,
+        "eom_corr_all_days": -0.05307666291713582,
+        "eom_corr_joint_days": -0.1079858483665459,
+        "eom_joint_days": 48,
+        "years_positive": 2,
+        "years_with_events": 2,
+        "repair_rule": {
+          "floored_t_ge_2": false,
+          "net_gt_0": true,
+          "net_2x_cost_gt_0": true,
+          "delay_net_gt_0": true,
+          "met": false
+        }
+      }
+    }
+  },
+  "decision_presample_fixed": {
+    "floored_t_ge_2": false,
+    "net_gt_0": true,
+    "net_2x_cost_gt_0": true,
+    "delay_net_gt_0": true,
+    "met": false
+  }
+}

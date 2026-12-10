@@ -103,4 +103,25 @@ final message), `results.json`, `trials.jsonl`, code with a test file.
 
 ## Results
 
-(to be filled after intake)
+### Card B: OTRPRE-1R: no change; OTRPRE-1 stays closed
+
+Two builds (C from b33c, D from b33d), each first reproducing its recorded pre-sample figures exactly with
+the old definition. Pre-sample 2011-07..2017-12, desk-v1 + SOMA fee, H1:
+
+| build | definition | events / trades | net bp per event | floored daily t | 2x cost | delay |
+|---|---|---|---|---|---|---|
+| C | old | 126 trades | +0.361 | 2.15 | +0.301 | +0.392 |
+| C | fixed | 133 trades | +0.332 | **2.14** | +0.272 | +0.420 |
+| D | old | 84 events | +0.496 | 1.96 | +0.440 | +0.524 |
+| D | fixed | 88 events | +0.453 | **1.88** | +0.396 | +0.533 |
+
+The fix adds 11 pre-sample new issues (7 two-year, 4 five-year reopenings that are new issues) and
+corrects about 6 previous-on-the-run values; most added trades net about zero or below, and one
+corrected P turns a +1.97 trade into -0.77. Both builds move **down** (C 2.15 to 2.14, D 1.96 to 1.88).
+D is below 2.0, so by the pre-registration nothing opens: the defect is recorded, OTRPRE-1 stays
+closed, no OTRPRE-2. The 2018-2024 windows move by 1-9 trades each and decide nothing.
+Reports: `claude/b55c/REPORT.md`, `claude/b55d/REPORT.md`.
+
+### Card A: CLOCKWF-1R
+
+(pending: builds A and B start after `configs/events/rule_release_fixes.csv` is committed)
