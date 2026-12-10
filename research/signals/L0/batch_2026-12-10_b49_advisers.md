@@ -83,4 +83,19 @@ Trial ids `<ID>/<arm>/<variant>` (one hyphen in the ID; CASHPANEL-GP logs as `CA
 
 ## Results
 
-(filled after the screens)
+| card | screen | development | validation / decision | verdict |
+|---|---|---|---|---|
+| CLOCKEB-1 | A / B | 2013-2018 Sharpe 0.45 / 0.45 (CLOCKWF-1 0.58) | 2019-2024 0.72 / 0.72, t 1.88 (CLOCKWF-1 1.04) | rejected |
+| CASHPANEL-GP | C / D | 2014-2018 net Sharpe 0.09 / -0.23 | 2019-2024 0.33 (t 1.21) / 0.44 (t 1.14); placebo pct 100; 2x cost 0.30 / 0.40 | rejected |
+| REBALTH-1 H1 | E / F | +1.14 bp (t 0.98, 60 trades) / +1.57 (t 1.25, 53) | val +4.76 / +2.17; recent +3.20 / +3.10 | rejected (power, admission) |
+| FOMCSIGN-1 H1 | E / F | +1.57 bp (t 1.06, 39) / +2.67 (t 1.67, 24) | val +2.23 / +2.12; recent -2.26 / -1.28 | rejected |
+
+**Decision (Claude, 2026-12-10): all four rejected; both builds agree on each; no 2025-2026 read.**
+CLOCKEB-1: the James-Stein factor rescales a whole clock, so it acts as an on/off switch and leaves
+about 20 overlapping cells per active clock; diluted risk loses to the argmax in both periods.
+CASHPANEL-GP: turnover falls 5-10x and the 2x-cost Sharpe improves, but the slow aim cuts gross
+Sharpe (0.58 to 0.40 in C, 0.78 to 0.48 in D): the ranking signal, not cost, is the limit.
+REBALTH-1: consistent sign across all windows and builds but about 7 trades a year; the
+results-informed continuous version (REBALDR-1, batch 49b) is also rejected. FOMCSIGN-1: dovish leg
+carries it, hawkish flattener loses, recent negative in both builds. All four have |r| <= 0.10 with
+CLOCKWF-1.

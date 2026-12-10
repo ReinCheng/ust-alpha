@@ -227,6 +227,21 @@ all are indeed uncorrelated with it (|r| below 0.07).
 | hawk/dove tone of the full text of Fed speeches | +0.2 to +0.6 bp, t under 1; negative after 2018 | rejected |
 | Treasury settlement fails → on-the-run premium | below cash costs | rejected |
 
+## Ideas from the AI advisers (10 December 2026)
+
+After we told every AI adviser where the research stands, Gemini Deep Research proposed ways to get
+more from the data we hold. The top four, plus a continuous version of one of them, were screened by
+two independent builds each (`research/signals/L0/batch_2026-12-10_b49_advisers.md`,
+`..._b49b_rebaldr.md`). All five fail; both builds agree on each.
+
+| idea | result | verdict |
+|---|---|---|
+| clock book with shrinkage (keep every cell of a clock, weighted by its shrunk evidence, instead of the single best cell) | 2013-2018 Sharpe 0.45, 2019-2024 0.72, both below the original book (0.58, 1.04): about 20 overlapping cells per clock dilute the risk | rejected |
+| the bond-characteristics model traded slowly (move 10% a day towards a smoothed target) | turnover falls five to ten times and it survives double costs, but the edge before costs falls too: 2019-2024 net Sharpe 0.33-0.44 | rejected (the signal, not the cost, is the limit) |
+| 60/40 rebalancing: trade the 10-year after the equity weight drifts 1.5-2.5% from target | positive in all three periods (+1 to +5 bp a trade, 20-30 times the cost) but only about seven trades a year, t about 1 | rejected (too rare to prove) |
+| the same, continuously (position in proportion to the drift every day) | about 1,800 trading days, but the edge per day is tiny: t about 1, 2023-2024 flat or negative | rejected |
+| sign of the shock after FOMC statements and Chair speeches (rates and equities moving opposite = a pure policy shock) | positive before 2023, negative in 2023-2024; the hawkish leg loses | rejected |
+
 ## What the screens say
 
 Bars alone carry no tradable information for Treasury futures at 5 to 60 minutes. That agrees with
