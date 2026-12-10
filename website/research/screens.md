@@ -191,6 +191,21 @@ The last four untested ideas of the 7 December gap scan were screened by two ind
 | one-sided one-second "drift bursts" in the 10-year and bond futures, faded | almost never fires (0 to 8 trades in 15 years) | closed: untestable as written |
 | on CPI and payroll mornings, the part of the 2-year move not explained by the next Fed meeting, followed for half an hour | +0.03 to +0.09 bp, t under 0.5 | rejected: the 2019-2022 gain is 2022 alone |
 
+## Breadth designs (9 December 2026)
+
+Seven designs from idea round 42 were screened by two independent builds each
+(`research/signals/L0/batch_2026-12-09_b42_breadth.md`, `..._b43_breadth2.md`).
+
+| design | result | verdict |
+|---|---|---|
+| clock book: every public clock x window x futures instrument, chosen each year from earlier years | 2019-2024 Sharpe 1.04; unseen 2025-2026 1.25 | **forward candidate** (see the book page) |
+| TIPS at month-end against a nominal hedge | positive only in 2011-2020; the later gain is inflation accrual | rejected |
+| seasoned bonds against the on-the-run at month-end | a level bet in the 2-year bucket, correlated with month-end | rejected |
+| fade one contract's order-flow shock against its neighbours | real but 0.02-0.03 bp before costs, a quarter of the round trip | rejected |
+| curve converging to its release-day beta, pooled | about zero before costs | rejected |
+| auction concession as a curve fly, pooled | 2010-2018 t 0.3 | rejected |
+| walk-forward ranking of the six futures contracts | Sharpe -0.35 | rejected |
+
 ## What the screens say
 
 Bars alone carry no tradable information for Treasury futures at 5 to 60 minutes. That agrees with

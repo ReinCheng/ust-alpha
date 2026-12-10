@@ -176,3 +176,22 @@ On data the rules had never seen, the book earns about 0.3 to 0.4, the same as t
 The 15:00 settlement-momentum sleeves worked in 2023-2024 and broke in 2025-2026; FOMC-1 faded;
 month-end held best. The combiner is not the bottleneck: the book needs sleeves that hold out of
 sample.
+
+## A clock book that held on unseen years (9 December 2026)
+
+Instead of designing sleeves by hand, CLOCKWF-1 lists every public clock we hold a calendar for (21:
+month-end, quarter-end, the 15th, FOMC statements and minutes, the main releases, every auction
+tenor, refunding), four windows around each and twelve futures instruments: 972 cells. Each year a
+mechanical rule keeps at most one cell per clock, using only earlier years, and weights them
+equally by risk (`research/signals/L0/batch_2026-12-09_b42_breadth.md`).
+
+| years | what the machine had seen | book Sharpe |
+|---|---|---|
+| 2019-2024 | earlier years only (walk-forward), after an audit fixed an ambiguity in the rule | 1.04 (t 2.75, every year positive, above all 200 fake calendars) |
+| 2025-2026 | nothing: read once, after the machine was frozen | **1.25** (t 1.76, both years positive) |
+| 2025-2026 without the month-end cells | nothing | 1.20 |
+
+It is the first book here that stays positive on years no part of it had seen, in the two years in
+which the hand-built sleeves broke. Two years are short (t 1.76), and the Sharpe is about 1, not 2-3.
+It becomes a forward-ledger candidate from January 2027; more clocks, instruments and windows are the
+next lever.

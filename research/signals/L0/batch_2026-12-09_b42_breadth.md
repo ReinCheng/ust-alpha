@@ -98,3 +98,26 @@ speech; no policy meeting) and `fomc_events.csv` has no statement time for it. R
 policy-meeting statements; a statement with no meeting time is excluded and recorded (no such row
 exists before 2025, so the 2013-2024 result is unchanged). Re-frozen script sha256
 `8a0b623dc09b970c8c26b78103193b6f2f2326a32d040218463a75be0257fa19`.
+
+### CLOCKWF-1 post-pass read, 2025-01..2026-11 (run once by Claude, 2026-12-09; frozen script sha256 `8a0b623d...`)
+
+| book | 2025-2026 Sharpe | NW t | 2025 | 2026 |
+|---|---|---|---|---|
+| **primary (automatic training lag)** | **1.25** | **1.76** | 1.59 | 0.79 |
+| without the month-end cells | 1.20 | 1.70 | 1.53 | 0.76 |
+| without month-end and quarter-end cells | 1.10 | 1.54 | 1.46 | 0.49 |
+| variant: training lag 10 (reported) | 1.30 | 2.09 | 1.41 | 1.36 |
+
+475 sessions; 12-13 cells held a year (most often month-end W1 ZF, quarter-end W1 ZF, FOMC
+statement W2 TN, plus auction and release cells); latest data loaded 2026-11-27. Placebo not run on
+this read (the gate does not use it).
+
+**Decision (Claude, 2026-12-09): CLOCKWF-1 passes Amendment 1's gate** (2025-2026 Sharpe > 0, both
+years positive, positive without the month-end cells), under both training lags. It is the first
+book in this project positive on data no part of it had seen, in the two years in which the
+hand-built sleeves broke (AGG-WF-1: -1.8). Weight of evidence: 2019-2024 Sharpe 1.04 (walk-forward,
+cells not designed, but the lag ruling was made after seeing results) and 2025-2026 1.25 (clean); the
+2025-2026 t is 1.76 on two years, so this is strong-looking but short. **Use:** forward-ledger
+candidate (BOOK-3, its own pre-registration before 2027-01-04); its 2025-2026 window is now spent
+for the CLOCKWF family. It does not yet reach the owner's Sharpe 2-3: breadth (more clocks,
+instruments, windows) is the next lever, to be designed and judged forward.
