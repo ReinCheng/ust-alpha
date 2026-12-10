@@ -48,4 +48,23 @@ the 15:00 mark). The 12 instruments of CLOCKWF-1; one-minute bar closes; the sam
 
 ## Results
 
-(filled after the screens)
+| book | screen | 2013-2018 Sharpe (t) | 2019-2024 Sharpe (t), years positive |
+|---|---|---|---|
+| CLOCKWF-1 (reference, reproduced exactly) | P, Q | 0.58 (1.59) | 1.04 (2.75), 6/6 |
+| CLOCKVOL-1 | P, Q | 0.70 (1.94) | 0.99 (2.36), 6/6 |
+| CLOCKENS-1 | P, Q | 0.51 (1.38) | 0.82 (2.21), 5/6 |
+| CLOCKMIN-1 | R, S | 0.32 (0.79), placebo pct 82 | 0.30 (0.81), 4/6, placebo pct 70 |
+
+CLOCKMIN-1: daily correlation with CLOCKWF-1 0.21; the equal-risk sum 0.87, below CLOCKWF-1 alone
+(1.05 on test years 2019-2024). Most-held minute cells: auctions (2-year M4 ZN, TIPS M1 ZF,
+3-year M1 ZT); the hour before the event (M1) is the most used window.
+
+**Decision (Claude, 2026-12-10): all three rejected; the builds agree to the reported digits.**
+- CLOCKVOL-1 lifts 2013-2018 (+0.12) but lowers 2019-2024 (-0.05): sizing by recent volatility does
+  not cut the book's noise where it matters.
+- CLOCKENS-1 is worse in both periods: the long-lag members (lag 8-10, 2019-2024 Sharpe 0.21-0.47)
+  drag the average, and no member beats the frozen setting. The frozen machine is not an unlucky
+  draw from a better family; it sits near the top of it.
+- CLOCKMIN-1 finds nothing beyond fake calendars at minute horizons around the same events, and
+  costs take about 56% of its gross. The clock information is at the session horizon, not inside
+  the event hour.

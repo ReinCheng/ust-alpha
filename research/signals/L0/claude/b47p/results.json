@@ -1,0 +1,869 @@
+{
+ "batch": "research/signals/L0/batch_2026-12-10_b47_clockplus.md",
+ "screen": "P",
+ "run_id": "claude-r0-20261210",
+ "code_sha256": "0b6e7d74695b3c98048ffdd16410808cc7567c1483e0ec3c98e62c4511d24f13",
+ "frozen_machine": {
+  "file": "b42_recon/clockwf1_frozen.py",
+  "sha256": "8a0b623dc09b970c8c26b78103193b6f2f2326a32d040218463a75be0257fa19"
+ },
+ "rulings_frozen": [
+  "1 Clocks: all 21 clocks the card lists (its '20' is a miscount); W3 does not exist for the untimed month-end, quarter-end and 15th clocks: 972 cells. Calendars as screens A and B (identical event sessions): FOMC statements of fomc_dates.csv with fomc_events.csv times; minutes at 14:00; BLS 08:30 file (ECI and import prices one clock); 10:00 file; nominal auctions by original term (not TIPS, not FRN), TIPS one clock, closing_time_comp; refunding statement time (2013-Q1 'NOT STATED' = 09:00). Sessions = days with a ZN 15:00 mark; a clock date without one is dropped.",
+  "2 Windows: W1 mark D-3 to mark D-1; W2 mark D-1 to the price one minute before the event (last close of bars starting T-60..T-2; screen B), untimed clocks mark D-1 to mark D; W3 from the first price after the release minute (close of the first bar starting T..T+29) to mark D; W4 mark D to mark D+2. Marks = the harness 15:00 New York marks (ustalpha.screen.marks).",
+  "3 Instruments: ZT, ZF, ZN, TN (from 2016-01-11), ZB, UB outrights (+1 = USD 3k DV01 unit, GSW DV01 at entry); DV01-neutral pairs 0.5 unit long / 0.5 short; red pack = GE/SR3 positions 5-8 (harness stir_pack_marks; legs fixed at entry; leg minute bars for W2/W3).",
+  "4 Costs: desk-v1 per order at USD 3k DV01 (ustalpha.eval.desk_cost) for Treasury legs, tick-v1 for the pack; never written. Training uses each cell's unnetted entry + exit + roll cost; the book nets orders of the same contract at the same minute before cost.",
+  "5 Training statistic: direction = sign of the training mean gross; net = direction x gross - cost; eligible when n >= 30, Newey-West t of that net >= 2.5 with the AUTOMATIC lag floor(4 (n/100)^(2/9)) (desk_cost.nw_t), and the net mean > 0 in both halves (first floor(n/2) events, rest). The card does not fix the lag; this ruling was written after both screens were known (RECON.md). A fixed-lag-10 variant is reported, never deciding.",
+  "6 Walk-forward: training for test year Y = valid events whose exit session is before 1 January Y; an event is traded in the test year of its entry session; per clock the eligible cell with the highest training t is held (at most 21 cells).",
+  "7 Size (screen A's rule): equal risk, weight = r_Y / sd, sd = training sd of net per event; one common scale r_Y per test year = min over held cells of sd / c, c = the most events of that cell open at one time in the year, so no clock ever holds more than one USD 3k unit of summed absolute DV01 and every held cell has equal risk. Overlapping events are scaled, not skipped. No per-cell cap.",
+  "8 Book: daily net ledger on every session (flat = 0), Sharpe = mean / sd x sqrt(252), NW t of the daily net at lag 10 (harness L0 convention; the automatic-lag t is reported), a year is positive when its summed net > 0. A December event whose exit falls after the last loaded session is not traded.",
+  "9 OPS-1 footprint (configs/holdouts.toml [ops1]): a Treasury-futures event whose holding interval overlaps [15:00 mark of the session before a buyback operation, operation close] for an operation from 2024-05-01 is not traded (all roots; the pack is outside the footprint). Applied in every run, the post-pass read included.",
+  "10 Month-end: the ex-month-end book drops the month-end clock's cells (sizes unchanged); a book without month-end and quarter-end is also reported.",
+  "11 Placebo: 200 fake calendars (seed 20261209 + k): per clock and year the real count per weekday drawn without replacement from sessions that are no clock's real date and lie at least 3 sessions from either end of the data (other weekdays of the year if a pool is short); timed clocks keep the year's real release times, shuffled. Same machine (primary lag). Percentile = share of placebo Sharpes below the real one (ties half).",
+  "12 Pass (H1, decision 2019-2024): Sharpe >= 0.7, NW t >= 2, >= 4 of 6 years positive, above the placebo's 95th percentile; the ex-month-end book reported beside it.",
+  "13 Seal: the default run reads through 2024-12-31 only (public screen readers, sample 'recent'; every input is cut and guard() raises on a later row). --post-pass-read is the card's single frozen read: loading ends 2026-11-30, test years may include 2025 and 2026, training is everything before each test year, output goes to a separate file."
+ ],
+ "rulings_b47p": [
+  "P1 Baseline: CLOCKWF-1 reproduced in the same run by the frozen machine; pass thresholds use the reproduced Sharpes: >= base + 0.15 on 2019-2024 and >= base + 0.10 on 2013-2018, NW t of the daily net (lag 10) >= 2.5 on 2019-2024; build agreement is judged at intake.",
+  "P2 Statistics: frozen period_stats on the full book (flat sessions = 0, Sharpe x sqrt(252), NW t lag 10, a year is positive when its summed net > 0).",
+  "V1 Instrument daily change: the mark-to-mark long P&L (bp per USD 3k DV01 unit) of the instrument, legs weighted as in the frozen INSTRUMENTS; defined when every leg has a mark and a finite change; gross of cost.",
+  "V2 Known at entry: the last change counted ends at mark e = entry session for W1, W2, W4 and e = event session - 1 for W3; v_t = sd (ddof 1) over master sessions e-62..e, at least 42 defined values.",
+  "V3 v_ref = median of v_t over the cell's training events for the test year (frozen training mask); multiplier = min(v_ref / v_t, 2), no floor; undefined v_t or v_ref -> 1.",
+  "V4 Cells, signs, weights, test events and OPS-1 exclusion are CLOCKWF-1's; scaled legs go through the frozen netted ledger (costs at the scaled size); no one-unit cap is re-imposed.",
+  "E1 21 members: training lag {0,2,4,auto,6,8,10} x training t threshold {2.0,2.5,3.0}; the frozen select_year with the threshold as a parameter; each member keeps its own r_Y scale.",
+  "E2 Book: every member's legs at 1/21 size through one frozen ledger (orders netted across members per contract and minute before cost).",
+  "E3 Member books (own ledgers) reported for information only."
+ ],
+ "config": {
+  "test_years": [
+   2013,
+   2014,
+   2015,
+   2016,
+   2017,
+   2018,
+   2019,
+   2020,
+   2021,
+   2022,
+   2023,
+   2024
+  ],
+  "data_end": "2024-12-31",
+  "post_pass_read": false,
+  "vol_window": 63,
+  "vol_min_obs": 42,
+  "vol_cap": 2.0,
+  "ensemble_lags": [
+   "0",
+   "2",
+   "4",
+   "auto",
+   "6",
+   "8",
+   "10"
+  ],
+  "ensemble_t": [
+   2.0,
+   2.5,
+   3.0
+  ]
+ },
+ "seal": {
+  "latest_date_loaded": {
+   "gsw": "2024-12-31",
+   "treasury_marks": "2024-12-31",
+   "calendar:fomc_dates.csv": "2024-12-18",
+   "calendar:fomc_events.csv": "2024-12-18",
+   "calendar:us_bls_0830_2009_2026.csv": "2024-12-13",
+   "calendar:us_1000_rule_releases.csv": "2024-12-31",
+   "calendar:treasury_auctions_notes_bonds.csv": "2024-12-26",
+   "calendar:treasury_refunding.csv": "2024-10-30",
+   "intraday:root=ZT": "2024-12-31",
+   "intraday:root=ZF": "2024-12-31",
+   "intraday:root=ZN": "2024-12-31",
+   "intraday:root=TN": "2024-12-31",
+   "intraday:root=ZB": "2024-12-31",
+   "intraday:root=UB": "2024-12-31",
+   "stir_pack": "2024-12-31",
+   "stir_strip": "2024-12-31",
+   "intraday:root=GE": "2022-06-06",
+   "intraday:root=SR3": "2024-12-31",
+   "tsy_buybacks": "2024-12-19"
+  },
+  "last_readable": "2024-12-31"
+ },
+ "data": {
+  "sessions": 3640,
+  "first_session": "2010-06-08",
+  "last_session": "2024-12-31",
+  "cells_defined": 972
+ },
+ "baseline": {
+  "card": "CLOCKWF-1",
+  "reproduced_sharpe": {
+   "2013-2018": 0.5792,
+   "2019-2024": 1.0405
+  },
+  "expected_sharpe": {
+   "2013-2018": 0.5792,
+   "2019-2024": 1.0405
+  },
+  "periods": {
+   "2013-2018": {
+    "years": [
+     2013,
+     2014,
+     2015,
+     2016,
+     2017,
+     2018
+    ],
+    "sessions": 1499,
+    "sharpe": 0.5792,
+    "nw_t_lag10": 1.5949,
+    "nw_t_auto": 1.5831,
+    "mean_daily_net_bp": 0.01951,
+    "years_positive": 5,
+    "gross_sharpe": 0.7911,
+    "year_sharpe": {
+     "2013": -0.015,
+     "2014": 0.804,
+     "2015": 0.146,
+     "2016": 1.361,
+     "2017": 0.41,
+     "2018": 0.926
+    }
+   },
+   "2019-2024": {
+    "years": [
+     2019,
+     2020,
+     2021,
+     2022,
+     2023,
+     2024
+    ],
+    "sessions": 1498,
+    "sharpe": 1.0405,
+    "nw_t_lag10": 2.7499,
+    "nw_t_auto": 2.7425,
+    "mean_daily_net_bp": 0.09267,
+    "years_positive": 6,
+    "gross_sharpe": 1.1476,
+    "year_sharpe": {
+     "2019": 1.458,
+     "2020": 2.616,
+     "2021": 0.829,
+     "2022": 0.69,
+     "2023": 0.258,
+     "2024": 0.784
+    }
+   }
+  },
+  "cells_per_year": {
+   "2013": 9,
+   "2014": 6,
+   "2015": 14,
+   "2016": 11,
+   "2017": 11,
+   "2018": 13,
+   "2019": 13,
+   "2020": 13,
+   "2021": 13,
+   "2022": 11,
+   "2023": 15,
+   "2024": 12
+  }
+ },
+ "cards": {
+  "CLOCKVOL-1": {
+   "periods": {
+    "2013-2018": {
+     "years": [
+      2013,
+      2014,
+      2015,
+      2016,
+      2017,
+      2018
+     ],
+     "sessions": 1499,
+     "sharpe": 0.6998,
+     "nw_t_lag10": 1.9358,
+     "nw_t_auto": 1.9071,
+     "mean_daily_net_bp": 0.01976,
+     "years_positive": 5,
+     "gross_sharpe": 0.9994,
+     "year_sharpe": {
+      "2013": -0.374,
+      "2014": 0.86,
+      "2015": 0.422,
+      "2016": 1.244,
+      "2017": 0.85,
+      "2018": 0.98
+     }
+    },
+    "2019-2024": {
+     "years": [
+      2019,
+      2020,
+      2021,
+      2022,
+      2023,
+      2024
+     ],
+     "sessions": 1498,
+     "sharpe": 0.9887,
+     "nw_t_lag10": 2.3605,
+     "nw_t_auto": 2.3923,
+     "mean_daily_net_bp": 0.07022,
+     "years_positive": 6,
+     "gross_sharpe": 1.1157,
+     "year_sharpe": {
+      "2019": 1.254,
+      "2020": 3.034,
+      "2021": 0.351,
+      "2022": 0.767,
+      "2023": 0.801,
+      "2024": 1.052
+     }
+    }
+   },
+   "verdict": {
+    "threshold_val_sharpe": 1.1905,
+    "threshold_dev_sharpe": 0.6792,
+    "delta_val": -0.0518,
+    "delta_dev": 0.1206,
+    "gates": {
+     "val_sharpe_ge_base_plus_0.15": false,
+     "dev_sharpe_ge_base_plus_0.10": true,
+     "val_nw_t_ge_2.5": false
+    },
+    "pass_this_build": false
+   },
+   "multiplier": {
+    "test_events": 1606,
+    "mean": 0.972,
+    "median": 0.9211,
+    "share_at_cap": 0.0486,
+    "undefined_vol_events": 0
+   }
+  },
+  "CLOCKENS-1": {
+   "periods": {
+    "2013-2018": {
+     "years": [
+      2013,
+      2014,
+      2015,
+      2016,
+      2017,
+      2018
+     ],
+     "sessions": 1499,
+     "sharpe": 0.5128,
+     "nw_t_lag10": 1.3759,
+     "nw_t_auto": 1.3605,
+     "mean_daily_net_bp": 0.01845,
+     "years_positive": 4,
+     "gross_sharpe": 0.7198,
+     "year_sharpe": {
+      "2013": 0.359,
+      "2014": 1.459,
+      "2015": -0.178,
+      "2016": 1.413,
+      "2017": -0.354,
+      "2018": 0.575
+     }
+    },
+    "2019-2024": {
+     "years": [
+      2019,
+      2020,
+      2021,
+      2022,
+      2023,
+      2024
+     ],
+     "sessions": 1498,
+     "sharpe": 0.8211,
+     "nw_t_lag10": 2.2068,
+     "nw_t_auto": 2.2063,
+     "mean_daily_net_bp": 0.06785,
+     "years_positive": 5,
+     "gross_sharpe": 0.9269,
+     "year_sharpe": {
+      "2019": 0.905,
+      "2020": 2.679,
+      "2021": 0.485,
+      "2022": 0.707,
+      "2023": -0.069,
+      "2024": 1.188
+     }
+    }
+   },
+   "verdict": {
+    "threshold_val_sharpe": 1.1905,
+    "threshold_dev_sharpe": 0.6792,
+    "delta_val": -0.2194,
+    "delta_dev": -0.0664,
+    "gates": {
+     "val_sharpe_ge_base_plus_0.15": false,
+     "dev_sharpe_ge_base_plus_0.10": false,
+     "val_nw_t_ge_2.5": false
+    },
+    "pass_this_build": false
+   },
+   "members": {
+    "lag=0/t=2.0": {
+     "2013-2018": {
+      "sharpe": 0.3498,
+      "nw_t_lag10": 0.8509
+     },
+     "2019-2024": {
+      "sharpe": 1.0028,
+      "nw_t_lag10": 2.574
+     },
+     "cells_per_year": {
+      "2013": 10,
+      "2014": 14,
+      "2015": 15,
+      "2016": 16,
+      "2017": 15,
+      "2018": 15,
+      "2019": 15,
+      "2020": 18,
+      "2021": 17,
+      "2022": 16,
+      "2023": 18,
+      "2024": 16
+     }
+    },
+    "lag=0/t=2.5": {
+     "2013-2018": {
+      "sharpe": 0.4814,
+      "nw_t_lag10": 1.253
+     },
+     "2019-2024": {
+      "sharpe": 0.97,
+      "nw_t_lag10": 2.694
+     },
+     "cells_per_year": {
+      "2013": 8,
+      "2014": 8,
+      "2015": 12,
+      "2016": 12,
+      "2017": 8,
+      "2018": 12,
+      "2019": 13,
+      "2020": 12,
+      "2021": 12,
+      "2022": 11,
+      "2023": 14,
+      "2024": 13
+     }
+    },
+    "lag=0/t=3.0": {
+     "2013-2018": {
+      "sharpe": 0.3487,
+      "nw_t_lag10": 0.9255
+     },
+     "2019-2024": {
+      "sharpe": 0.898,
+      "nw_t_lag10": 2.4458
+     },
+     "cells_per_year": {
+      "2013": 5,
+      "2014": 6,
+      "2015": 8,
+      "2016": 4,
+      "2017": 5,
+      "2018": 5,
+      "2019": 7,
+      "2020": 8,
+      "2021": 9,
+      "2022": 9,
+      "2023": 9,
+      "2024": 7
+     }
+    },
+    "lag=2/t=2.0": {
+     "2013-2018": {
+      "sharpe": 0.5538,
+      "nw_t_lag10": 1.509
+     },
+     "2019-2024": {
+      "sharpe": 0.9785,
+      "nw_t_lag10": 2.4694
+     },
+     "cells_per_year": {
+      "2013": 12,
+      "2014": 15,
+      "2015": 15,
+      "2016": 16,
+      "2017": 15,
+      "2018": 16,
+      "2019": 16,
+      "2020": 17,
+      "2021": 17,
+      "2022": 18,
+      "2023": 18,
+      "2024": 17
+     }
+    },
+    "lag=2/t=2.5": {
+     "2013-2018": {
+      "sharpe": 0.6311,
+      "nw_t_lag10": 1.7843
+     },
+     "2019-2024": {
+      "sharpe": 1.0026,
+      "nw_t_lag10": 2.6907
+     },
+     "cells_per_year": {
+      "2013": 9,
+      "2014": 6,
+      "2015": 12,
+      "2016": 12,
+      "2017": 10,
+      "2018": 12,
+      "2019": 13,
+      "2020": 12,
+      "2021": 12,
+      "2022": 11,
+      "2023": 14,
+      "2024": 13
+     }
+    },
+    "lag=2/t=3.0": {
+     "2013-2018": {
+      "sharpe": 0.4449,
+      "nw_t_lag10": 1.183
+     },
+     "2019-2024": {
+      "sharpe": 0.743,
+      "nw_t_lag10": 2.0725
+     },
+     "cells_per_year": {
+      "2013": 5,
+      "2014": 5,
+      "2015": 6,
+      "2016": 4,
+      "2017": 4,
+      "2018": 5,
+      "2019": 8,
+      "2020": 7,
+      "2021": 9,
+      "2022": 10,
+      "2023": 8,
+      "2024": 9
+     }
+    },
+    "lag=4/t=2.0": {
+     "2013-2018": {
+      "sharpe": 0.5357,
+      "nw_t_lag10": 1.4269
+     },
+     "2019-2024": {
+      "sharpe": 0.8633,
+      "nw_t_lag10": 2.2517
+     },
+     "cells_per_year": {
+      "2013": 11,
+      "2014": 14,
+      "2015": 15,
+      "2016": 17,
+      "2017": 15,
+      "2018": 17,
+      "2019": 16,
+      "2020": 16,
+      "2021": 16,
+      "2022": 16,
+      "2023": 18,
+      "2024": 18
+     }
+    },
+    "lag=4/t=2.5": {
+     "2013-2018": {
+      "sharpe": 0.4219,
+      "nw_t_lag10": 1.1289
+     },
+     "2019-2024": {
+      "sharpe": 0.8112,
+      "nw_t_lag10": 2.1881
+     },
+     "cells_per_year": {
+      "2013": 9,
+      "2014": 7,
+      "2015": 14,
+      "2016": 12,
+      "2017": 9,
+      "2018": 14,
+      "2019": 13,
+      "2020": 13,
+      "2021": 12,
+      "2022": 11,
+      "2023": 15,
+      "2024": 12
+     }
+    },
+    "lag=4/t=3.0": {
+     "2013-2018": {
+      "sharpe": 0.3858,
+      "nw_t_lag10": 1.0633
+     },
+     "2019-2024": {
+      "sharpe": 0.7665,
+      "nw_t_lag10": 2.0932
+     },
+     "cells_per_year": {
+      "2013": 5,
+      "2014": 5,
+      "2015": 4,
+      "2016": 5,
+      "2017": 5,
+      "2018": 5,
+      "2019": 8,
+      "2020": 7,
+      "2021": 9,
+      "2022": 9,
+      "2023": 9,
+      "2024": 10
+     }
+    },
+    "lag=auto/t=2.0": {
+     "2013-2018": {
+      "sharpe": 0.549,
+      "nw_t_lag10": 1.4636
+     },
+     "2019-2024": {
+      "sharpe": 1.0009,
+      "nw_t_lag10": 2.6143
+     },
+     "cells_per_year": {
+      "2013": 12,
+      "2014": 14,
+      "2015": 15,
+      "2016": 17,
+      "2017": 15,
+      "2018": 16,
+      "2019": 16,
+      "2020": 16,
+      "2021": 16,
+      "2022": 18,
+      "2023": 18,
+      "2024": 18
+     }
+    },
+    "lag=auto/t=2.5": {
+     "2013-2018": {
+      "sharpe": 0.5792,
+      "nw_t_lag10": 1.5949
+     },
+     "2019-2024": {
+      "sharpe": 1.0405,
+      "nw_t_lag10": 2.7499
+     },
+     "cells_per_year": {
+      "2013": 9,
+      "2014": 6,
+      "2015": 14,
+      "2016": 11,
+      "2017": 11,
+      "2018": 13,
+      "2019": 13,
+      "2020": 13,
+      "2021": 13,
+      "2022": 11,
+      "2023": 15,
+      "2024": 12
+     }
+    },
+    "lag=auto/t=3.0": {
+     "2013-2018": {
+      "sharpe": 0.4225,
+      "nw_t_lag10": 1.1236
+     },
+     "2019-2024": {
+      "sharpe": 0.7834,
+      "nw_t_lag10": 2.1451
+     },
+     "cells_per_year": {
+      "2013": 5,
+      "2014": 5,
+      "2015": 4,
+      "2016": 4,
+      "2017": 4,
+      "2018": 5,
+      "2019": 8,
+      "2020": 7,
+      "2021": 9,
+      "2022": 9,
+      "2023": 9,
+      "2024": 10
+     }
+    },
+    "lag=6/t=2.0": {
+     "2013-2018": {
+      "sharpe": 0.5683,
+      "nw_t_lag10": 1.4876
+     },
+     "2019-2024": {
+      "sharpe": 0.8367,
+      "nw_t_lag10": 2.1678
+     },
+     "cells_per_year": {
+      "2013": 14,
+      "2014": 14,
+      "2015": 17,
+      "2016": 18,
+      "2017": 15,
+      "2018": 17,
+      "2019": 17,
+      "2020": 17,
+      "2021": 17,
+      "2022": 17,
+      "2023": 18,
+      "2024": 18
+     }
+    },
+    "lag=6/t=2.5": {
+     "2013-2018": {
+      "sharpe": 0.5453,
+      "nw_t_lag10": 1.4601
+     },
+     "2019-2024": {
+      "sharpe": 0.8166,
+      "nw_t_lag10": 2.168
+     },
+     "cells_per_year": {
+      "2013": 9,
+      "2014": 10,
+      "2015": 14,
+      "2016": 13,
+      "2017": 11,
+      "2018": 13,
+      "2019": 14,
+      "2020": 13,
+      "2021": 12,
+      "2022": 14,
+      "2023": 15,
+      "2024": 12
+     }
+    },
+    "lag=6/t=3.0": {
+     "2013-2018": {
+      "sharpe": 0.5349,
+      "nw_t_lag10": 1.5192
+     },
+     "2019-2024": {
+      "sharpe": 0.7191,
+      "nw_t_lag10": 1.9465
+     },
+     "cells_per_year": {
+      "2013": 6,
+      "2014": 5,
+      "2015": 7,
+      "2016": 6,
+      "2017": 6,
+      "2018": 5,
+      "2019": 8,
+      "2020": 8,
+      "2021": 9,
+      "2022": 9,
+      "2023": 10,
+      "2024": 10
+     }
+    },
+    "lag=8/t=2.0": {
+     "2013-2018": {
+      "sharpe": 0.3955,
+      "nw_t_lag10": 0.9915
+     },
+     "2019-2024": {
+      "sharpe": 0.4645,
+      "nw_t_lag10": 1.1763
+     },
+     "cells_per_year": {
+      "2013": 14,
+      "2014": 15,
+      "2015": 16,
+      "2016": 18,
+      "2017": 15,
+      "2018": 17,
+      "2019": 17,
+      "2020": 17,
+      "2021": 17,
+      "2022": 17,
+      "2023": 18,
+      "2024": 19
+     }
+    },
+    "lag=8/t=2.5": {
+     "2013-2018": {
+      "sharpe": 0.2934,
+      "nw_t_lag10": 0.7379
+     },
+     "2019-2024": {
+      "sharpe": 0.4392,
+      "nw_t_lag10": 1.1089
+     },
+     "cells_per_year": {
+      "2013": 10,
+      "2014": 11,
+      "2015": 15,
+      "2016": 12,
+      "2017": 12,
+      "2018": 12,
+      "2019": 15,
+      "2020": 13,
+      "2021": 14,
+      "2022": 14,
+      "2023": 15,
+      "2024": 12
+     }
+    },
+    "lag=8/t=3.0": {
+     "2013-2018": {
+      "sharpe": 0.2744,
+      "nw_t_lag10": 0.6986
+     },
+     "2019-2024": {
+      "sharpe": 0.2344,
+      "nw_t_lag10": 0.5733
+     },
+     "cells_per_year": {
+      "2013": 8,
+      "2014": 7,
+      "2015": 10,
+      "2016": 8,
+      "2017": 9,
+      "2018": 7,
+      "2019": 10,
+      "2020": 7,
+      "2021": 9,
+      "2022": 8,
+      "2023": 7,
+      "2024": 9
+     }
+    },
+    "lag=10/t=2.0": {
+     "2013-2018": {
+      "sharpe": 0.2795,
+      "nw_t_lag10": 0.6929
+     },
+     "2019-2024": {
+      "sharpe": 0.3966,
+      "nw_t_lag10": 1.0629
+     },
+     "cells_per_year": {
+      "2013": 14,
+      "2014": 16,
+      "2015": 16,
+      "2016": 18,
+      "2017": 15,
+      "2018": 17,
+      "2019": 16,
+      "2020": 17,
+      "2021": 17,
+      "2022": 17,
+      "2023": 18,
+      "2024": 19
+     }
+    },
+    "lag=10/t=2.5": {
+     "2013-2018": {
+      "sharpe": 0.2024,
+      "nw_t_lag10": 0.5222
+     },
+     "2019-2024": {
+      "sharpe": 0.4551,
+      "nw_t_lag10": 1.2396
+     },
+     "cells_per_year": {
+      "2013": 11,
+      "2014": 13,
+      "2015": 15,
+      "2016": 13,
+      "2017": 12,
+      "2018": 15,
+      "2019": 15,
+      "2020": 13,
+      "2021": 14,
+      "2022": 13,
+      "2023": 15,
+      "2024": 13
+     }
+    },
+    "lag=10/t=3.0": {
+     "2013-2018": {
+      "sharpe": -0.0616,
+      "nw_t_lag10": -0.1529
+     },
+     "2019-2024": {
+      "sharpe": 0.2131,
+      "nw_t_lag10": 0.5544
+     },
+     "cells_per_year": {
+      "2013": 8,
+      "2014": 8,
+      "2015": 10,
+      "2016": 10,
+      "2017": 9,
+      "2018": 7,
+      "2019": 12,
+      "2020": 7,
+      "2021": 9,
+      "2022": 8,
+      "2023": 9,
+      "2024": 8
+     }
+    }
+   },
+   "average_of_member_books_unnetted": {
+    "2013-2018": {
+     "years": [
+      2013,
+      2014,
+      2015,
+      2016,
+      2017,
+      2018
+     ],
+     "sessions": 1499,
+     "sharpe": 0.5003,
+     "nw_t_lag10": 1.342,
+     "nw_t_auto": 1.3271,
+     "mean_daily_net_bp": 0.01801,
+     "years_positive": 4
+    },
+    "2019-2024": {
+     "years": [
+      2019,
+      2020,
+      2021,
+      2022,
+      2023,
+      2024
+     ],
+     "sessions": 1498,
+     "sharpe": 0.8184,
+     "nw_t_lag10": 2.1999,
+     "nw_t_auto": 2.1993,
+     "mean_daily_net_bp": 0.06763,
+     "years_positive": 5
+    }
+   }
+  }
+ },
+ "daily_net_correlation": {
+  "2013-2018": {
+   "vol_vs_base": 0.9406,
+   "ens_vs_base": 0.929
+  },
+  "2019-2024": {
+   "vol_vs_base": 0.8586,
+   "ens_vs_base": 0.962
+  }
+ }
+}
