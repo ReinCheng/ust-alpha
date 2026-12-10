@@ -15,6 +15,7 @@ Four shadow ledgers are frozen and none has code that runs on new data:
 | BOOK-2 (exploratory) | `research/book/AGGREGATOR_2026-12-08.md` item 1 | 2026-12-09 | EOM-1 (ZN H1), FOMC-1 H1-ZT, SEAS-1c (TN 14:55-15:00, filtered), OFI-1b, AUC-1b; equal risk on development sd; desk-v1 |
 | COMBO-1 (books A and B) | `research/signals/COMBO-1/FORWARD.md` | 2027-01-04 | FOMC-1 H1, EOM-1, OFI-1b; replay code `src/ustalpha/combo/replay.py`, `scripts/build_combo1_replay.py` at `ba5c1dd` |
 | SEAS-1 H1 and SEAS-2 V07 desk-v2 views | `research/signals/EXEC-2/FORWARD_DESKV2.md` | 2027-01-04 (V07: sessions opening 2027-01-03 18:00) | the two frozen rules quoted there |
+| BOOK-3 (CLOCKWF-1 clock book) | `research/book/FORWARD_BOOK-3.md` | 2027-01-04 | the frozen machine `research/signals/L0/claude/b42_recon/clockwf1_frozen.py` refit each January |
 | OFI-1F forward holdout | `research/signals/OFI-1/README.md` | 2026-12-01 | true-aggressor OFI rule (its own holdout code); add only the reported desk-v2 line |
 
 ## What to build
