@@ -28,11 +28,13 @@ it passes development and validation, and published whether it worked or not.
 
 ## Findings
 
-Two rules validated thinly (`FOMC-1`, `OPS-1`, both on forward watch), three on watch (`EOM-1`, plus
-`OFI-1` and `AUC-2` closed with no use; `EQS-1` stays in study as watch), and the rest rejected
-(`GK-112C` was corrected to rejected on 6 December 2026). Most published Treasury effects are real
-before costs and gone after them; the survivors are slow, calendar-driven sleeves, and breadth
-across uncorrelated signals is the route to the desk's target. [Read the synthesis](findings.md).
+**The project is paused (10 December 2026).** About 250 ideas, 55 screening batches and 15 one-time
+holdout reads later, one design held on years it had never seen: `CLOCKWF-1`, a walk-forward
+machine that trades forced flows around public calendar clocks, at an honest Sharpe of about
+0.9-1.2. `FOMC-1` and `OPS-1` passed thinly and `EOM-1` is on watch; everything else was rejected.
+Most published Treasury effects are real before costs and gone after them, too rare to measure, or
+decayed. The closing synthesis is written as a textbook: what each family of ideas was, what
+happened to it, and why. [Read it](findings.md).
 
 ## Working papers
 

@@ -36,6 +36,13 @@ context; the Gemini desktop app runs Deep Research (always confirm its research 
 starts). Model floors and flags: `.claude/skills/ai-fleet/SKILL.md`.
 
 ## Current state (keep updated; context is finite)
+- **PAUSED 2026-12-10 (owner).** Read `research/SUMMARY_2026-12-10.md` first: every family tested, what
+  is alive, lessons, and the data that would reopen work. The website's Findings page is the textbook
+  version (EN + zh). The book is CLOCKWF-1 alone (honest Sharpe about 0.9-1.2 on repaired calendars);
+  BOOK-3 forward ledger from 2027-01-04 (Codex runner brief `research/briefs/forward_ledgers_codex.md`,
+  not built yet). No auto-research rounds; a queue-aware execution algo on MBO data was judged a separate
+  project. Old study worktrees were removed; their changed files are archived outside the repo
+  (`~/Desktop/ust-alpha-archive/`). The notes below are history up to the pause.
 - Research order and why: `research/signals/QUEUE.md`. Status of every signal: `research/signals/registry.toml`.
 - The owner's target: an annual Sharpe of 2-3 earning about USD 3k a day. Since 2026-12-04 research
   may use more than USD 3k DV01 of risk (verdicts still judged at 3k per order; PROCESS.md section 3).

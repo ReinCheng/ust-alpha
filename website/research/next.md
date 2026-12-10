@@ -1,5 +1,12 @@
 # Where we go next
 
+!!! note "Paused on 10 December 2026"
+    The project is paused. The closing synthesis, written as a textbook of every family we tried, is
+    on [Findings](../findings.md); the full inventory is `research/SUMMARY_2026-12-10.md`. Work resumes
+    when new data arrive (release consensus, CME order-book history, CUSIP repo specials, clean swap
+    levels, the desk's own fills) or when the 2027 forward ledgers report. The plans below are the
+    record up to the pause.
+
 Written by the project lead on 7 December 2026, after about 2,700 tests (morning count: 28 closed
 studies, 20 in progress; by end of day: 29 working papers covering 33 registry rows, plus 18
 entries in `in_study.toml` of which 16 are closed and rejected after round 1, 1 is in study as

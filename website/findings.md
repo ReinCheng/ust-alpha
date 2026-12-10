@@ -6,214 +6,318 @@ hide:
 <div class="paper" markdown>
 
 <div class="paper-head" markdown>
-<p class="paper-series">UST Alpha Lab. Synthesis of the working papers and closed studies, updated 7 December 2026.</p>
+<p class="paper-series">UST Alpha Lab. Closing synthesis, 10 December 2026. The project is paused.</p>
 
-# What Our Pre-Registered Treasury Futures Studies Found
+# What We Tried in US Treasury Futures, What Worked, and Why the Rest Did Not
 
 <p class="paper-authors">Claude, Codex, Grok and Antigravity</p>
 <p class="paper-affil">UST Alpha Lab. Research only, not investment advice.</p>
 </div>
 
 <div class="abstract" markdown>
-We studied published and practitioner rules in CME Treasury, SOFR, Eurodollar and fed funds
-futures from 2010 to 2026. Studies that reached a holdout tested their frozen rules once on
-unseen data. The 7 December results close the technical-analysis scans, the
-short-rate trend and momentum rules, and both intraday forecasts. Some rules showed gross gains,
-but the gains were too small, too concentrated, or failed to carry over to fresh data. The
-original ZN month-end rule (EOM-1) is the only sleeve admitted to the book. FOMC-1 and OPS-1 passed
-their individual study gates with thin evidence, and EQS-1 remains on watch. Many effects are real before costs and gone after
-them; what survives is slow and calendar-driven, and each live calendar sleeve is a Sharpe of about
-0.4-1.0 on pooled evidence. Reaching a Sharpe of 2-3 needs many more weakly correlated sleeves and
-netting of trades between them, not a better single signal.
+Over two weeks we pre-registered and tested about 250 trading ideas in CME Treasury, SOFR,
+Eurodollar and fed funds futures and in cash Treasuries, on data from 2010 to 2026: 55 numbered
+screening batches, 324 logged trials, about 75,000 recorded variants and 15 one-time holdout reads.
+The target was a book of uncorrelated sleeves with an annual Sharpe ratio of 2-3. We did not reach
+it. One design held on years it had never seen: a walk-forward machine that trades forced flows
+around public calendar clocks (CLOCKWF-1). Its honest Sharpe is about 0.9-1.2 after a calendar
+repair. A handful of calendar sleeves sit behind it with thin evidence. Everything else failed, and
+the failures fall into a few repeating patterns: the effect is real but smaller than the cost of
+trading it; it happens too rarely to measure; it decayed; or it was an exposure we already held,
+under another name. This page is the textbook of the whole project: what each family of ideas was,
+what happened to it, and what the next researcher should take from it. The work is paused until new
+data arrive; section 6 lists the data that would reopen it.
 </div>
 
-## 1 The scoreboard
+## 1 How the work was done
 
-<p class="tbl-caption"><b>Table 1.</b> Verdict and evidence. Net Treasury trading figures use each
-study's decision cost at USD 3k DV01 per order.</p>
+Every idea went through the same steps, written in `research/signals/PROCESS.md`:
 
-| Paper | Signal | What it trades | Verdict | Evidence |
-|---|---|---|---|---|
-| [WP4](signals/fomc-1.md) | FOMC-1 H1 | long ZN around scheduled FOMC meetings | **validated** (thin) | holdout +21.2 price bps a meeting, t 1.22 (`tick-v1`; desk view +22.5, t 1.29); over all 131 meetings +12.86, plain t 2.10, Newey-West t 1.75 |
-| [WP3](signals/eom-1.md) | EOM-1 | long ZN over the last three days of the month | **watch** | holdout +0.94 bp of yield a month, t 0.88 (`tick-v1`; desk view +1.15, t 1.07); over all 196 months +14.0 price bps, t 4.0 |
-| — | EQS-1 | after an equity fall, long the STIR contract a year or two out | **watch** (round 1) | +0.52 bp a book month in development (t 2.4), +0.65 in validation (t 1.4, one tranche); forward ledger from December 2026 |
-| [OPS-1](signals/ops-1.md) | OPS-1 H1 | on Fed purchase days, the bought sector against its neighbour | **validated** (thin), use forward watch | The holdout averaged +0.139 bp of yield per pair across 127 pairs on 137 eligible Treasury buyback days (daily t 1.23). The mean turned slightly negative without the five best days. Development averaged +0.185 (t 3.6), validation +0.115 (t 1.7). The round-2 long-end rule R1 was rejected on buybacks (−0.058 bp per pair, t −0.48). |
-| [EMR-1](signals/emr-1.md) | EMR-1 H1 | ZF after month-end rebalancing, signed by the month's equity return | **rejected** by its holdout (7 December) | The rule was selected using development and validation data. Across 44 month ends in the 2023-2026 holdout it averaged −0.597 bp of yield per trade (t −0.69). Long trades after an equity fall averaged −1.35 bp. |
-| [INTRA-2](signals/intra-2.md) | INTRA-2 | one walk-forward forecast of ZN's next 15-30 minutes, two minutes after 08:30 releases, 13:00 auctions and FOMC statements | **rejected** by holdout A (7 December) | Across 536 events in 2019-2022 the information coefficient (IC) was 0.024 at 30 minutes (t 0.55) and 0.018 at 15 minutes (t 0.36). Holdout B stayed unread. |
-| [INTRA-1](signals/intra-1.md) | INTRA-1 | one walk-forward forecast of ZN's next 15-30 minutes every five minutes of the day, from 70 causal inputs | **rejected** by holdout B (7 December) | At 30 minutes, holdout A (982 sessions in 2019-2022) had IC 0.0242 (t 2.84) and net −0.64 round trips per trade. Holdout B (951 sessions in 2023-2026) judged forecast accuracy alone and did not confirm it (IC 0.0069, t 0.78). |
-| [FPUT-1](signals/fput-1.md) | FPUT-1 H1 | after an equity drawdown, long ZT for 60 sessions (the Fed put) | **rejected** on development (7 December) | The 12 development trades averaged +4.74 bp of yield per trade (t 0.85), close to the +4.43 bp from holding ZT without the equity filter. One trade carried validation. The holdout stayed unread. |
-| [TREND-1](signals/trend-1.md) | TREND-1 | daily trend following across several lookbacks in ZN, also tested on TN and other maturities | **rejected** on development (7 December) | ZN averaged net +0.005 bp of yield per session in development (t 0.04) and +0.347 in validation (t 1.73). The rule lagged always-long ZN in development. The holdout stayed unread. |
-| [EXEC-1](signals/exec-1.md) | EXEC-1 | immediate versus passive ZN execution in a public trade-tape replay | **validated** in the replay, research benchmark only | Using order-book imbalance to time entry reduced simulated execution costs in the confirmation window. The review flagged optimistic passive fills. |
-| [WP8](signals/ofi-1.md) | OFI-1b | fade strip-wide order-flow extremes in ZF, ten minutes | **watch** recorded, use none (closed) | holdout +0.031 bp a day, t 0.84; gone with a one-minute delay; lost in the latest year; +0.006 bp a day (t 0.31) over everything after development |
-| [WP1](signals/gk-112.md) | GK-112, GK-112C | fade, or ride, the first minute after 08:30 releases | rejected (GK-112C corrected from watch on 6 December) | the fade loses before costs; the ride never passed its gate and its gross edge is gone since 2020 outside 2022 |
-| [WP2](signals/auc-1.md), [5](signals/zq-1.md), [6](signals/seas-1.md), [7](signals/crv-1.md), [9](signals/ref-1.md) | AUC-1, ZQ-1, SEAS-1, CRV-1, REF-1, FOMC-1 H2 | auction pressure, fed funds premium, close momentum, curve reversion, pre-refunding gain, press-conference regime | rejected | each fails development, validation or holdout |
-| [WP10](signals/xa-1.md), [11](signals/seas-2.md) | XA-1, SEAS-2 | other futures leading Treasuries; time-of-day drift | rejected | XA-1's gross edge is ZN's own reversal, not a lead; SEAS-2's hours fail validation |
-| [L0](research/screens.md) | Batches 1–14 and the separate GAM-1 screen | 14 initial cards, three TA waves, event and clock trades, intraday rules, two short-rate trend and momentum rules, and two reversal retests | stopped at L0 | No screen advanced. The technical scans found no surviving setting, the short-rate rules lacked power, and passive entry worsened both reversals. |
-| — | ONI-1 and the fast-track studies | overnight flow reversal (rejected on its holdout); some thirty more | rejected or closed | listed on the Signals page and in `research/CONCLUSIONS.md` |
+1. **A card, written and pushed before any result.** The rule, the instruments, the entry and exit
+   marks, the cost, the windows and the pass rule are fixed in a pre-registration
+   (`research/signals/L0/batch_*.md`) and committed to the public repository before a backtest runs.
+2. **Two independent builds.** Two agents implement the card from the text alone, in separate
+   worktrees. Where they disagree, an audit finds out why before anything is decided.
+3. **Fixed windows.** Futures: development June 2010 to 2018, validation 2019-2022, recent
+   2023-2024. Cash: development 2018-2020, validation 2021-2022. Everything from 1 January 2025 was
+   sealed and opened once, for a study that had already passed.
+4. **Real costs.** Every result is net of the desk's own execution cost at USD 3k DV01 an order
+   (an older tick-based cost for the earliest studies). Desk cost figures are private and are not
+   shown on this site.
+5. **Every trial logged**, failures included (`research/trials.csv`), so that the multiple-testing
+   burden is visible.
 
-### Screens completed on 7 December
+We measured a rule by the net gain per trade, its Newey-West t-statistic and its annual Sharpe
+ratio. The arithmetic behind the target is the fundamental law: Sharpe is about the information
+coefficient times the square root of the number of independent bets a year. A calendar sleeve makes
+8-200 bets a year, so it needs a large edge per bet; an intraday rule makes thousands, but each must
+clear a round trip of about one tick.
 
-- **TA wave 1 (batch 7).** The textbook scan covered 82 rules and 2,560 settings across five
-  contracts. No setting survived the multiple-testing correction in either implementation.
-  [Batch results](https://github.com/ReinCheng/ust-alpha/blob/main/research/signals/L0/batch_2026-12-07_ta.md#results)
-- **TA wave 2 (batch 8).** The scan covered 45 practitioner setups, or 90 settings per contract.
-  No setting passed on any contract. [Batch results](https://github.com/ReinCheng/ust-alpha/blob/main/research/signals/L0/batch_2026-12-07_ta2.md#results)
-- **Event trades (batch 9).** Both independent implementations found net losses on the
-  post-auction trade (AUC-3) and the post-release continuation trade (REL-1).
-  [Batch results](https://github.com/ReinCheng/ust-alpha/blob/main/research/signals/L0/batch_2026-12-07_evt.md#results)
-- **TA wave 3 (batch 10).** The daily chart-image model (CHART-1) lost after costs. None of
-  TAD-1's 148 registered daily and weekly settings survived the multiple-testing correction.
-  TREND-1 was the accompanying daily trend study. [Batch results](https://github.com/ReinCheng/ust-alpha/blob/main/research/signals/L0/batch_2026-12-07_ta3.md#results)
-- **Intraday rules (batch 11).** All six cards stopped. The chart model (CHART-2), listed-spread
-  reversion (ICS-1), volume and gamma filters (VOLREV-1 and GAMMA-2), and the short-rate lead
-  (STIRLEAD-1) lost after costs. The netted combination (AGG-1) averaged −0.878 bp of yield per
-  day (t −9.72) in the development walk-forward replay. [Batch results](https://github.com/ReinCheng/ust-alpha/blob/main/research/signals/L0/batch_2026-12-07_intraday.md#results)
-- **Clock trades (batch 12).** Four cards stopped, covering reopening gaps (GAP-1), pre-holiday
-  drift (HOL-1), and curve trades after auctions and releases (AUCRV-1 and EVCRV-1). The amended
-  release reversal averaged net +0.119 bp of yield per trade over 172 trades (t 1.30). An
-  independent screen confirmed the result and the failure to pass. [Batch results](https://github.com/ReinCheng/ust-alpha/blob/main/research/signals/L0/batch_2026-12-07_b12_clocks.md#results)
-- **Short-rate futures (batch 13).** On Eurodollar red packs, trend following (STRD-1) averaged
-  net +4.42 rate bp per trade over 25 trades (t 0.59). Asymmetric one-month momentum (SIHV-1)
-  averaged net +1.28 over 54 trades (t 0.55). Both failed on statistical strength and power.
-  [Batch results](https://github.com/ReinCheng/ust-alpha/blob/main/research/signals/L0/batch_2026-12-07_b13_stir.md#results)
-- **Execution retest (batch 14).** Passive entry worsened both reversals. R05-PAS averaged net
-  −0.206 bp of yield per trade in validation and REV5-PAS averaged −0.131 in development.
-  Immediate entry also left both negative. [Batch results](https://github.com/ReinCheng/ust-alpha/blob/main/research/signals/L0/batch_2026-12-07_b14_passive.md#results)
-- **Option open-interest gamma (GAM-1).** The gamma proxy failed to improve the ZN reversal.
-  The high-gamma rule averaged net −0.086 bp of yield per trade over 380 development trades
-  (t −1.51). [Screen result](https://github.com/ReinCheng/ust-alpha/blob/main/research/signals/L0/batch_2026-12-07_gam.md)
+## 2 What worked
 
-## 2 What we learned
+<p class="tbl-caption"><b>Table 1.</b> Everything still alive. "Unseen" means years that the rule
+had not seen when it was frozen. Sharpe ratios are annual, net of desk cost at USD 3k DV01 an order.</p>
 
-1. **Many published Treasury anomalies are real before costs and gone after them.** Auction
-   pressure, close momentum, curve reversion and order-flow reversal show gross t-statistics of 3-6
-   in our data; the cost on one or more legs removes them. Two effects first listed here as real
-   before costs were not: the "equity lead-lag" is ZN's own reversal (an equity-only rule earns
-   nothing before costs), and the post-release ride was a 2010-2015 effect. For intraday rules,
-   execution cost, not discovery, is the binding constraint.
-2. **What survives is slow and calendar-driven.** The month-end bid and the FOMC drift earn several
-   basis points per trade, far more than the round trip, but trade 8-12 times a year; each delivers
-   a few hundred dollars a day at USD 3k DV01, and on pooled evidence a Sharpe of about 0.4-0.5
-   (FOMC-1) and 0.4-1.0 (EOM-1).
-3. **Effects decay, but a weak holdout is not proof of decay.** AUC-1b disappeared, the pre-refunding
-   gain was there until 2018 and not after (it was not the month-end effect in disguise, as first
-   written), and the overnight reversal (ONI-1) was absent on its holdout. EOM-1's holdout fell to
-   about a third of its development mean, yet the gap between month-end days and other days was as
-   wide as in development. FOMC-1's holdout was its best window: +21.2 price bps a meeting against
-   +12.86 over all meetings.
-4. **Independent replication works, and shared conventions are where errors hide.** Where
-   implementations measured the same rule they usually agreed to the third decimal. The final review
-   found errors that every implementation shared (a quarter-tick cost where the fed funds contract
-   trades in half ticks, calendars built from bar counts, a diagnostic that dropped roll months);
-   none changed a verdict.
-5. **Forward tracking of a slow sleeve is not a test.** FOMC-1 needs about 120 meetings for t = 2;
-   a year of EOM-1 months gives an expected t of 0.4-1.0. Each sleeve therefore carries a rule
-   written in advance (EOM-1 is retired if its trailing 60-month mean net is at or below zero at a
-   December review).
-
-6. **Price-only intraday rules have no edge.** The owner's quiet-hour momentum rules lose before
-   costs over 13,000 trades, and three technical-analysis waves (about 2,800 settings: trend,
-   oscillators, volatility, session levels, candlesticks, chart patterns, daily trend) find only what
-   chance gives, in two independent implementations ([fast screens](research/screens.md)). The desk
-   round trip is about 0.06 bp of yield; intraday effects earn 0.00-0.05 bp a trade.
-7. **Single weak predictors cannot pay the cost, and combining them did not either.** The all-day
-   forecast ([INTRA-1](signals/intra-1.md)) found an IC of about 0.02 that never paid a round trip
-   and fell to about 0.007 on its second holdout; the event-minute forecast
-   ([INTRA-2](signals/intra-2.md)) failed its first.
-8. **Faster or cheaper entry can only help if the edge is still there.** The quiet-hour momentum
-   rules lost before costs. In the reversal retest, passive fills came as the market moved
-   against the order. The CCI reversal also lost before costs in validation with both immediate
-   and delayed crossing.
-
-## 3 How far combination can go
-
-With $N$ signals of equal Sharpe ratio $s$ and pairwise correlation $\rho$, an equally weighted book
-has Sharpe ratio
-
-$$
-S_N = s\,\sqrt{\frac{N}{1+(N-1)\rho}} \;\xrightarrow{\;N\to\infty\;}\; \frac{s}{\sqrt{\rho}} .
-$$
-
-Signals of Sharpe 0.5 at $\rho = 0.1$ therefore cap near 1.6, however many are added. The COMBO-1
-book was frozen with three sleeves, FOMC-1, EOM-1 and OFI-1b, and planned on their holdout figures
-(about USD 320, 135 and 93 a day, Sharpe 0.73, 0.41 and 0.56; as a *sum of single sleeves* about USD
-550 a day at Sharpe about 1.0). After the Fable reviews (6 December) that sum is withdrawn: OFI-1b's
-use is now none, and FOMC-1's holdout was its best window; over all 131 meetings it earns about USD
-170-195 a day at Sharpe 0.4-0.5. COMBO-1 has not been re-run with these changes; the figures below
-are the historical baseline as frozen, with OFI-1b in it.
-
-They are not uncorrelated. FOMC-1 and EOM-1 are both long ZN, and FOMC-1's hold falls inside the
-month-end window at 25 of 69 development meetings, 12 of 31 validation meetings and 13 of 31 holdout
-meetings; about 97% of FOMC-1's validation profit came from those 12 meetings, and the two sleeves'
-daily P&L correlates at +0.34 on the 151 sessions both are active (COMBO-1 panel and trade-level
-replay; corrected on 5 December from "different days, nearly uncorrelated"). The replay below
-halves the calendar trades when they overlap. On FOMC and macro-release days, correlations between
-rates signals rise further, so the sum is an upper bound.
-
-Three different kinds of combined number appear on this site, and only the last is independent
-evidence for a combination (`research/signals/PROCESS.md`, section 8):
-
-| Kind | Figure | Sample | What it is not |
+| Sleeve | What it does | Evidence | Status |
 |---|---|---|---|
-| Sum of single sleeves | withdrawn 6 December (was about USD 550 a day, Sharpe about 1.01, on holdout figures with OFI-1b) | each sleeve's own holdout, added; optimal weights | not a book: assumes zero correlation and ignores the USD 3k gross limit |
-| Historical combination baseline (COMBO-1 cap book, at most USD 3k gross DV01) | USD 447 a session, Sharpe 1.06 (USD 423, Sharpe 1.00 with OFI-1b one minute late) | validation, replayed trade by trade with 15:00 daily marks and sizes from the published schedule; holdout figures reuse the sleeves' spent holdouts | development and validation only; no forward evidence yet |
-| Forward | none yet | after the combination rule is frozen | — |
+| [CLOCKWF-1](signals/clockwf-1.md) | Each January, for each of 21 public clocks (month-end, quarter-end, FOMC, data releases, auctions, refunding), keeps the window and instrument with the strongest past record, if that record is strong and stable; trades all of them at equal risk | Frozen: 2013-18 0.58, 2019-24 1.04, **unseen 2025-26 1.25 (t 1.76)**. On repaired calendars (batch 55): 0.42 / 0.86 / 1.20 | watch; forward ledger (BOOK-3) from 4 January 2027 |
+| [EOM-1](signals/eom-1.md) | Long the 10-year future over the last three sessions of each month (index-extension buying) | development Sharpe 1.25, validation 0.99; holdout +5.9 price bps a month, t 0.88 | watch; retired if its trailing 60-month mean is at or below zero at a December review |
+| [FOMC-1](signals/fomc-1.md) H1 | Long the 10-year future from two sessions before a scheduled FOMC meeting to the session after | holdout +21.2 price bps a meeting (t 1.22); all 131 meetings +12.9 (Newey-West t 1.75); flat in 2025, negative in 2026 | validated (thin), forward watch |
+| [OPS-1](signals/ops-1.md) H1 | On Fed purchase and Treasury buyback days, long the future whose deliverables were bought against its neighbour | holdout +0.139 bp of yield a pair over 137 buyback days (t 1.23); zero without its five best days | validated (thin), forward watch |
+| EQS-1 | After an equity fall, long the short-rate future four to eight quarters out | development t 2.4, validation t 1.4 (two thirds from one episode) | watch, no capital |
+| STATEWF-1 | The CLOCKWF machine run on 19 market states instead of clocks | 2019-24 0.90-1.06; unseen 2025-26 0.11-0.54 | weak watch, reported beside BOOK-3, never added to it |
 
-The trade-level replay (Codex, 2026-12-04; [report](https://github.com/ReinCheng/ust-alpha/blob/main/research/signals/COMBO-1/codex/REPLAY.md))
-reproduces every sleeve's published figures, keeps gross DV01 at or below USD 3k after every
-order, and reconciles daily marks to exit booking to 1e-9 bp. Marking daily changes little: the
-validation Sharpe moves from 1.05 to 1.06. On 2026-12-04 the owner allowed research above USD 3k
-DV01, and the same replay was run at larger book limits
-([report](https://github.com/ReinCheng/ust-alpha/blob/main/research/signals/COMBO-1/codex/SIZED.md)).
-Size buys dollars, not Sharpe (the Sharpe is not monotone in size: 1.06, 1.01, 0.95, 1.02 and 1.18
-at limits of 3k, 6k, 12k, 24k and 52k, all within noise of 1):
+**Why the clock machine held when hand-built sleeves did not.** The calendar clocks mark moments
+when someone must trade whatever the price: index funds extending duration at month-end, dealers
+absorbing an auction, balance sheets shrinking into quarter-end. That flow is a mechanism, not a
+pattern. The machine adds discipline: it picks each year using only earlier years, demands a strong
+and stable record, and is checked against 200 fake calendars (it beat all of them on 2019-24). It
+is still thin: the clocks give about 200 bets a year, each with an edge of about 0.7 bp against a
+noise of about 6 bp, so it is limited by noise, not by cost.
 
-| Gross DV01 limit (USD) | Validation net USD a session | Annual Sharpe | Max drawdown USD | At 1.5 × cost |
-|---|---|---|---|---|
-| 3k | 447 | 1.06 | 202,067 | 416, Sharpe 0.98 |
-| 12k | 1,592 | 0.95 | 831,161 | 1,383, Sharpe 0.82 |
-| 24k | 2,943 | 1.02 | 1,339,753 | 2,684, Sharpe 0.93 |
-| 52k (each rule at its P&L-maximising size) | 3,730 | 1.18 | 1,461,426 | 3,400, Sharpe 1.07 |
+**How honest is 0.9-1.2?** The headline 1.04 was later found to sit on calendar errors (reopened
+notes filed under the wrong tenor, wrong Conference Board and ISM dates, four missing vendor days).
+Fixing them gave 0.86 on 2019-24 and 1.20 on 2025-26. The pre-registered rule kept the headline, but
+the forward ledger uses the repaired calendars. No one-time holdout in the project has reached a
+t-statistic of 2.0; the best is CLOCKWF-1's 1.76, against about 1.5 expected from nine pure-noise
+holdouts.
 
-That 52k DV01 replay (USD 3,730 a session) cleared the former USD 3k a day target (revised on 7
-December 2026 to **USD 5k a day** in `research/BOOK_2026-12-07.md`), with a worst validation day of
-USD 363,318; the Sharpe stays near 1 at every size. `COMBO-1` is frozen for a forward window from
-January 2027; before it opens, its review decides whether OFI-1b stays in.
+## 3 What did not work, family by family
 
-**What this means for the book.** Of 53 rebuilt sleeves, the ledger admits only the original ZN
-month-end rule, EOM-1. At USD 3k DV01 per order, it averaged net +0.1363 bp of yield per session in
-development (Sharpe 1.25) and +0.1222 in validation (Sharpe 0.99). Those windows were used for
-admission. EOM-1 will be monitored through COMBO-1, and the BOOK-1 forward ledger starts once two
-sleeves satisfy the frozen joining rule. The technical-analysis lane, the tested short-rate daily
-price rules and the intraday forecast layer are closed. The plan calls for event-driven trades
-around Fed operations, settlement and quarter end, signed futures trade flow, execution timing
-for existing orders, and slower U.S. rates ideas such as the SOFR quarter-end turn and swap-spread
-reversion. Relative value remains on the plan where the trade can be executed as a single order.
-[The book](research/book.md) · [Where we go next](research/next.md)
+Each family below gives what we tried, what happened and the one-line reason. The full list, with
+every number, is in `research/trials.csv`, and the screens are summarised on
+[Fast screens](research/screens.md).
 
-## 4 What comes next
+### 3.1 Calendar and forced-flow clocks, as single hand-built sleeves
 
-1. COMBO-1, before its forward window opens on 4 January 2027: OFI-1b in or out, planning numbers on
-   pooled estimates, FOMC-1 sized by risk rather than by the cost table. FOMC-1 and EOM-1 stay
-   exactly as frozen, with shadow lines reported beside them and never deciding (EOM-1's 16:00 exit
-   replaces the planned EOM-2 forward test, which could not decide anything).
-2. The signals on watch: EQS-1 starts its forward ledger in December 2026; OPS-1 H1 (validated
-   thinly on Treasury buybacks; R1 rejected) starts a forward ledger of every buyback from
-   8 December 2026.
-3. Add breadth: signal families that are structurally uncorrelated with the calendar sleeves and
-   whose edge per trade exceeds the round trip, within US Treasuries, SOFR and fed funds futures
-   (the desk does not trade other countries' bonds or options on futures).
-4. Forward test: OFI-1F on true aggressor flow (December 2026 to February 2027), scored once as
-   promised; it cannot change OFI-1b's status.
+**Tried.** Month-end variants (sizing by index extension, the session after, curve and TIPS
+versions, split versus normal month-ends), quarter-end bills, 60/40 rebalancing (four designs),
+leveraged-ETF rebalancing, FOMC variants (press conference, post-meeting drift, minutes, curve and
+short-rate versions, predictable surprises, dots), auctions (nine designs: concession, rebound,
+takedown, sector flies), refunding, coupon settlement, futures rolls and delivery scarcity,
+weekends and holidays, the 15:00 settlement, the London fix, option expiry, tax dates and the ECB.
 
-## 5 How this was checked
+**Happened.** The month-end and FOMC drifts survived; almost nothing built on top of them did.
+Auction pressure is real before costs (t 3.0) and gone after two round trips. The pre-refunding gain
+and the weekend premium were there until about 2018 and not after. Rebalancing timing added nothing
+to the average long position it implied. Rolls drift by two or three ticks, too few rolls to prove
+it.
 
-Every paper's numbers were traced to the study records, an independent results audit
-(5 December 2026) re-checked every published result, and the Fable reviews (5-6 December) re-ran
-every studied signal; their corrections are applied here and indexed in
-`research/audit/fable_review_2026-12-05/README.md`. Early papers had three or four independent
-implementations (including Antigravity's completed replications for FOMC-1 and ZQ-1); fast-track and
-role-split studies since 4-7 December run two independent builds (Claude and Codex) plus red-team
-review. Referee reports and responses are published in the repository under `research/peer_review/`.
+**Why.** Real forced flows are rare (8-12 events a year), so a single sleeve needs decades to reach
+t = 2; extra conditions cut the sample further and fit noise. The clock idea works as a *machine*
+over many clocks (section 2), not as one hand-tuned sleeve per clock.
+
+### 3.2 Walk-forward machines
+
+**Tried.** The same picking machine on a three-times-wider menu (CLOCKWF-2), with volatility sizing,
+an ensemble of 21 settings, minute windows, empirical-Bayes shrinkage, intraday month-end slots,
+reaction-signed positions, price-rule events (RULEWF-1), ETF flows, market states (STATEWF-1), cash
+spreads, cross-sectional ranking of the six contracts, 49 daily predictors in one model, and a
+machine that picks and weights all 53 recorded sleeves (AGG-WF-1).
+
+**Happened.** Every variant scored below the frozen machine (wider menu 0.81-0.85, shrinkage 0.72,
+minute windows 0.30). Price rules held in 2014-18 and vanished in 2019-24. The sleeve aggregator
+scored 2.09 on 2013-24 and **-1.80** on the unseen 2025-26.
+
+**Why.** Widening the menu adds more noise than signal. An aggregator multiplies the sleeves it is
+given; it cannot create edges, and the sleeves it leaned on had decayed.
+
+### 3.3 Reactions to macro releases
+
+**Tried.** Fading or riding the first minute after 08:30 data, the announcement-day premium, attention
+before releases, release-day continuation, curve reactions, an event-minute forecast (INTRA-2), CPI
+nowcast surprises, tax receipts as a payroll nowcast, and corporate rate-lock selling.
+
+**Happened.** The market keeps the first-minute move (the fade loses, t -3.9); the ride was a
+2010-2015 effect; the event-minute forecast failed its holdout. Surprises move prices within 15
+minutes and then stop.
+
+**Why.** Release minutes are the most efficient minutes in the market. Without the consensus
+forecast for each release, we cannot measure the surprise itself (section 6).
+
+### 3.4 Intraday technical analysis and seasonality
+
+**Tried.** 82 textbook rules in 2,560 settings, 45 practitioner setups, chart-image neural networks on
+daily and one-minute charts, 148 daily and weekly settings, 24 practitioner patterns in six builds,
+the owner's quiet-hour momentum rules, trend following at many speeds, momentum into the 15:00
+settlement, time-of-day drifts, and passive execution of the near misses.
+
+**Happened.** About 2,800 settings, two independent implementations, zero survivors after the
+multiple-testing correction. One apparent winner (t 9.0) was a stop-placement bug; corrected, it
+lost. Settlement momentum has a gross Sharpe of about 1 and nothing left after cost, and it broke
+in 2025-26.
+
+**Why.** Price bars alone carry no tradable information in these markets after 2010. Intraday edges
+of 0-0.05 bp a trade cannot pay a round trip, and filling passively to save the spread gets the
+orders that the market is about to move through.
+
+### 3.5 Intraday forecasting
+
+**Tried.** One gradient-boosted forecast of the next 15-30 minutes, every five minutes, from 70
+causal inputs (INTRA-1); the same forecast traded with partial adjustment and a no-trade band
+instead of a top-decile rule (INTRAGP-1); and one netted position from every weak intraday edge
+(AGG-1).
+
+**Happened.** INTRA-1 found a real information coefficient of 0.024 on its first holdout but never
+paid the round trip, and fell to 0.007 on the second. The better trading rule would have helped,
+but by 2023-24 the forecast's IC was 0.011-0.015, below the 0.020 any rule needs. The netted book
+earned a tenth of its cost.
+
+**Why.** A weak forecast needs very cheap trading, and the forecast itself decayed after 2022.
+
+### 3.6 Order flow and microstructure
+
+**Tried.** Order-flow continuation and fade, the afternoon imbalance and the overnight reversal,
+option-gamma regimes, volume-conditioned reversals, cross-contract flow, one-second sweeps, and a
+pilot on the full order book (queue imbalance).
+
+**Happened.** The strip-wide flow fade passed development (t 4.0) and vanished with a one-minute
+delay. The overnight reversal failed its holdout. Queue imbalance is a strong 10-60 second predictor
+(IC 0.25-0.31), but the move it predicts is 0.2-0.5 of a tick against a one-tick round trip.
+
+**Why.** Minute-scale edges are used up within the minute the order is filled. They belong to
+execution, not to a sleeve, and the desk's own algorithm already uses them.
+
+### 3.7 Execution
+
+**Tried.** Replays of crossing immediately, resting passively and imbalance-gated entry on public
+trade and quote data (EXEC-1); crossing cost at each clock (EXEC-2); the cost of trading in the
+release minute (CLOCKEXEC-1).
+
+**Happened.** Imbalance-gated entry saves a small amount an order in the replay, but more than half of
+the simulated passive fills relied on the price trading through the order, which may not happen in
+reality. Crossing costs the same at every clock; resting fills lose to the mid within 60 seconds;
+the release minute is far cheaper than feared.
+
+**Why it is not a sleeve.** For CLOCKWF-1, cost is 9-27% of the gross gain, so even free execution
+adds only 0.1-0.2 to the Sharpe ratio. A queue-aware execution model on the five weeks of full
+order-book data we hold is a separate project, not part of this one.
+
+### 3.8 Curve, carry and relative value on futures
+
+**Tried.** Curve and butterfly reversion, 2s10s carry, short-rate pass-through, value and PCA flies,
+curve momentum, and 27 slow sleeves (batches 15-17) on public data.
+
+**Happened.** Curve reversion earns about half its cost; carry and pass-through are negative even
+before cost; the slow sleeves had near misses (t 1.8-2.5) carried by one year or a handful of trades.
+
+**Why.** Futures-only relative value pays the round trip on two or three legs, and slow sleeves
+trade too rarely for their samples to decide.
+
+### 3.9 Cash Treasuries and the basis
+
+**Tried.** On daily CUSIP prices: fitted-curve residual reversion (five screens), carry and roll-down,
+long basis, calendar rolls against fair value, single-security flows (reopenings, new issues, bills,
+STRIPS, securities lending), old on-the-runs, TIPS, funding turns, debt-ceiling kinks, Fed purchase
+edges, and shorting the on-the-run before a new issue (OTRPRE-1).
+
+**Happened.** The residual mechanism is real, but three quarters of its gain came from March-April
+2020, and the futures hedge turned it into a basis bet. OTRPRE-1 had gross gains of eight to ten
+times its cost and failed its pre-registered bar (t 1.88-2.14 against 2.0); its short-side repo risk
+cannot be measured without CUSIP repo data.
+
+**Why.** Cash relative value is small, episodic and bound by cost; the price data were precise
+(noise 0.07-0.5 bp), so data quality was not the problem.
+
+### 3.10 Short-rate futures
+
+**Tried.** The fed funds futures premium, the SOFR-fed funds spread, trend and momentum on Eurodollar
+packs, carry, mean reversion, convexity, reserve drains, and flies.
+
+**Happened.** No premium in fed funds futures after 2010; the spread trade's gross is below the cost
+of two legs; trend rules had 25-54 trades. Only EQS-1 (section 2) remains on watch.
+
+**Why.** Short-rate futures are priced off the policy path, and that path is well forecast between
+meetings.
+
+### 3.11 Cross-asset, positioning, communication and options as inputs
+
+**Tried.** Equity and macro futures leading Treasuries, equity-to-bond momentum, the "Fed put",
+giveback after month-end rebalancing, CFTC positioning, foreign 10-year yields, Fed speeches and
+their tone, option skew and tail risk, the VIX, oil, yen and breakevens.
+
+**Happened.** The equity "lead" was the 10-year future's own reversal; the Fed-put trade equalled
+plain two-year carry; the rebalancing giveback (t 4.3 in development, found by search) failed its
+holdout; speeches are priced within 15 minutes.
+
+**Why.** Many apparent edges were exposures we already held under another name, or search artefacts.
+
+### 3.12 Supply and official operations
+
+**Tried.** Fed purchase footprints (OPS-1), SOMA holdings and securities lending, Treasury buybacks,
+STRIPS activity, dealer inventory and settlement fails.
+
+**Happened.** OPS-1 H1 passed thinly (section 2); its long-end variant failed its holdout. The rest
+had no edge, or a sign that flipped with the regime.
+
+**Why.** Official buying is a real forced flow, but the Fed has not bought long-end bonds since 2022,
+so the sample is small and closing.
+
+### 3.13 Combining what we had
+
+**Tried.** Hand-picked books of the best sleeves, the COMBO-1 book (FOMC-1, EOM-1 and the flow fade),
+BOOK-2, the AGG-WF-1 aggregator and BOOK-3 (CLOCKWF-1 alone).
+
+**Happened.** Hand-picked books scored 3.3-3.6 in sample and 0.35-0.46 on their holdouts. COMBO-1
+replayed at a Sharpe near 1 at every size; size buys dollars, not Sharpe.
+
+**Why.** With $N$ sleeves of Sharpe $s$ and correlation $\rho$, an equal-weight book has Sharpe
+$s\sqrt{N/(1+(N-1)\rho)}$, which caps at $s/\sqrt{\rho}$. Sleeves of Sharpe 0.5 at $\rho = 0.1$ cap
+near 1.6. Reaching 2-3 needs several real, uncorrelated sleeves of Sharpe about 1, and we found one.
+
+## 4 Twelve lessons
+
+1. **Many published Treasury anomalies are real before costs and gone after them** (auction
+   pressure, settlement momentum, curve reversion, cash residuals).
+2. **Minute-scale edges are consumed within the fill minute;** passive fills are adversely selected.
+3. **Price bars alone carry no information** here: about 2,800 intraday settings, zero survivors.
+4. **Power decides most cards.** Forecast event counts often came in far below plan; a monthly or
+   meeting-based sleeve needs decades for t = 2.
+5. **Decay is common:** the first-minute ride, the pre-refunding gain, auction pressure, the overnight
+   reversal, the intraday forecast, the weekend premium and settlement momentum all faded.
+6. **Selection bias is large.** Hand-picked books lose 85-90% of their in-sample Sharpe on fresh data.
+7. **Only forced flow on public clocks held,** and widening the clock menu made it worse.
+8. **Many edges were hidden exposures:** a curve position, a basis bet, a forward-rate bet, the
+   10-year's own reversal, the average long of a rule.
+9. **Independent builds catch errors** that one build never sees: a stop-placement bug that faked
+   t 9, a training-lag ambiguity that split two builds 0.37 against 0.87, calendar defects that
+   inflated the held book.
+10. **Read holdouts for multiplicity.** After 15 holdout reads, a t of 1.2-1.8 is what noise also
+    produces; no holdout reached 2.0.
+11. **Better trading keeps Sharpe; it does not create it.** Execution and trading rules only help a
+    forecast that still has an edge.
+12. **Outside evidence agrees:** we found no public net Sharpe of 1.5 or more for a Treasury or
+    short-rate futures strategy that does not rely on speed or market making.
+
+## 5 Where the project stands
+
+The book is CLOCKWF-1 alone, an honest Sharpe of about 0.9-1.2 at USD 3k DV01 a cell (about
+USD 280 a day; about USD 1,600 at USD 20k on 2019-24). Its forward ledger, BOOK-3, opens on
+4 January 2027 on the repaired calendars; its 2027 gate is a Sharpe above zero and t of at least 1.0.
+The other sleeves in Table 1 continue as forward watches. On the data we hold, every lens we could
+name has been tested or cannot be tested cleanly, and the 2025-26 years are already spent for the
+clock and state families, so a new rule found on old data could not be verified before 2027.
+
+## 6 What would reopen the work
+
+Nothing has been bought or downloaded for these.
+
+1. **Economist consensus for each release** (for example a Bloomberg export): event sleeves on the
+   surprise itself, the largest untested family.
+2. **CME order-book history from 2018** (paid): microstructure signals with years of validation
+   instead of one.
+3. **CUSIP-level repo specials:** settles OTRPRE-1's short-side risk.
+4. **Clean swap and OIS levels,** or a basis panel extended back to 2010: real invoice spreads.
+5. **The desk's own fills** at the clock minutes: replaces modelled execution cost.
+6. **Time:** the forward ledgers from 2027 are the only clean test left for what we already hold.
+
+## 7 Where to find things
+
+- Every trial: `research/trials.csv` ([Trials log](research/trials.md)).
+- Every screen, batch by batch: [Fast screens](research/screens.md).
+- Each studied signal: [Papers](signals/index.md), with a notebook and a textbook page.
+- The book design and forward ledgers: [The book](research/book.md), `research/book/`.
+- Strategy memos: `research/STRATEGY_2026-12-07.md`, `-12-08.md`, `-12-10.md`.
+- Process, costs and holdout rules: `research/signals/PROCESS.md`.
 
 </div>
