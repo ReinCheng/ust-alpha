@@ -45,3 +45,43 @@ Annualised Sharpe (sqrt 252), mean, Newey-West t, worst day, number of sleeves, 
   the search goes back to finding sleeves.
 
 Code: `scripts/agg_wf1.py`; output `research/book/agg_wf1_results.json` (aggregates only).
+
+## Results (Claude, 2026-12-09)
+
+Annualised Sharpe (Newey-West t), out-of-sample stream of the walk-forward:
+
+| rule | 2013-2018 | 2019-2022 | 2023-2024 | 2013-2024 |
+|---|---|---|---|---|
+| W1 | 2.3 (5.54) | 2.29 (4.15) | 1.66 (2.47) | 2.09 (7.07) |
+| W2 | 1.46 (3.57) | 1.81 (3.69) | 1.16 (1.78) | 1.5 (5.29) |
+| W3 | 2.25 (5.72) | 2.91 (4.75) | 1.72 (2.56) | 2.34 (7.67) |
+| W4 | 2.15 (5.6) | 2.33 (3.86) | 1.45 (2.14) | 2.04 (6.94) |
+
+W1 holds 20-23 sleeves a year in 2019-2022 and 9-11 in 2023-2024 (`agg_wf1_results.json`).
+
+**Literal reading.** W1's 2019-2024 Sharpe is above 1.5 and 2023-2024 is positive, so by the rule
+above W1 becomes a proposal for a forward ledger.
+
+**Diagnostic added after the run (not registered): 2025-2026.** The streams of nine sleeves continue
+through 2026-11 (their one-time holdouts, already spent and read). Extending the same walk-forward:
+
+| rule | 2025-2026 | 2023-2026 | 2013-2026 |
+|---|---|---|---|
+| W1 | -1.80 (-2.15) | 0.29 (0.54) | 1.56 (5.41) |
+| W2 | -1.42 (-1.71) | -0.14 (-0.26) | 0.96 (3.43) |
+| W3 | -1.19 (-1.34) | 0.44 (0.78) | 1.84 (6.20) |
+| W4 | -1.51 (-1.69) | 0.32 (0.58) | 1.64 (6.94) |
+
+Per sleeve (Sharpe by year on the spent holdouts): the settlement-momentum family worked in
+2023-2024 and broke in 2025-2026 (SEAS-1 H1 3.26, 2.30, -0.78, -1.94; SEAS-1b 1.06, 0.96, -2.97,
+-4.10; SEAS-1c 1.80, 1.72, 0.94, -1.67); FOMC-1 faded (1.40, 1.03, 0.10, -1.43); EOM-1 held best
+(0.04, 0.87, 1.39, -0.45; ZF 0.09, 0.69, 1.49, 0.08).
+
+**What it means.**
+- 2013-2022 Sharpes of 2-3 are not out of sample: the sleeve rules were designed on those years.
+  Walk-forward weighting removes the selection among sleeves, not the selection inside each rule.
+- On data no rule had seen (2023-2026, nine frozen sleeves), the walk-forward book earns about 0.3
+  (W1) to 0.4 (W3): the same ceiling as the hand-picked books (0.35-0.46). The aggregator works; the
+  sleeves underneath are weak and several decayed in 2025-2026.
+- W1 goes to the forward ledgers as registered (it overlaps BOOK-2), with this warning attached.
+  Reaching Sharpe 2-3 needs sleeves that hold out of sample, not a better combiner.
