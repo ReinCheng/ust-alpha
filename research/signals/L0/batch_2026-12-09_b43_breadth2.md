@@ -40,3 +40,8 @@ data ruling written in the report before results; candidate ids exactly `<ID>/<a
 ## Results
 
 (filled after the screens)
+
+Record note (2026-12-09): trial ids follow `<ID>/<arm>/<variant>` with an ID of one hyphen, so
+XSROOT-WF-1 and CASHPANEL-WF-1 are logged as `XSROOTWF-1` and `CASHPANELWF-1`; arm suffixes such as
+`S1-5y` were moved into the variant; rows whose statistic was undefined (empty sample) are logged as
+`failed` with the reason in the note.
