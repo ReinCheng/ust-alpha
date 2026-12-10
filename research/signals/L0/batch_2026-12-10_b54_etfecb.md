@@ -77,4 +77,22 @@ Trial ids `<ID>/<arm>/<build>` (one hyphen in the ID, alphanumeric arm).
 
 ## Results
 
-(to be filled after intake)
+Filled 2026-12-10 by Claude after intake of all four builds (`claude/b54a` .. `claude/b54d`; REPORT.md files
+written by Claude from the agents' final messages). **Both cards fail; both builds agree on each. No 2025-2026
+read is triggered. CLOCKWF-1 remains the only held book.**
+
+| card | build | 2013-18 Sharpe | 2019-24 Sharpe | key fact | verdict |
+|---|---|---|---|---|---|
+| ETFWF-1 | A / B | -0.41 / -0.41 | 0.00 / 0.00 (no cell held) | best 2019-24 training t 2.17-2.47 < 2.5; placebo pct 55 / 60; 2013 and 2015 holdings lost | rejected |
+| ECBCLK-1 | C / D | 0.5792 / 0.5792 | 1.0405 / 1.0405 | no ECB cell eligible in any year (best training t 1.46-2.18); ECB sub-book 0 | no change (rejected as an addition) |
+
+Notes:
+- ETFWF-1 report rows: flows of medium-maturity ETFs mildly chase past prices after 2019 (correlation about
+  +0.15-0.19 with the prior 5-session ZN/ZB return); long and short segments are weak. Threshold 1.0: 2019-24
+  Sharpe 0.01; threshold 2.0: -0.13; iShares only: nothing held. Some one-day share-count spikes look like file
+  glitches (kept; the card set no filter). The two builds also found that the SPDR NAV in the clean table is not
+  split-adjusted; both divided it by the split factor (ruling), so the flow series agree.
+- ECBCLK-1: 134 scheduled ECB decisions to 2024 (release 07:45 New York for most; 08:15 from 2022-07); W3/ZN
+  gross per event about -0.6 to -1.0 bp, t about -1, noise as the scout expected.
+- Data follow-up: the clean ETF table's `nav` column should carry a split-adjusted twin
+  (`nav_split_adj`) before any later use.

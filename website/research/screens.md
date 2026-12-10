@@ -291,6 +291,18 @@ The same search tested the order book on one disclosed month (December 2025): th
 offer queues predicts the next 10-60 seconds strongly, but the predicted move is a fraction of a tick, less
 than the cost of crossing the spread. It belongs in execution, not in a sleeve.
 
+## Treasury ETF flows and the ECB clock (10 December 2026)
+
+The owner approved downloading free public data: daily shares outstanding of 13 Treasury ETFs (iShares, SPDR,
+ProShares) and the ECB's decision calendar. Free month-end index-extension histories do not exist (Bloomberg
+Terminal only). Batch 54 (`research/signals/L0/batch_2026-12-10_b54_etfecb.md`); both ideas fail, both builds
+agreeing.
+
+| idea | result | verdict |
+|---|---|---|
+| the clock machine run on large daily ETF creations and redemptions (long, medium and short maturities) | no flow cell was strong enough to hold in 2019-2024; the two held in 2013-2018 lost. Medium-maturity flows mildly follow past prices | rejected |
+| the ECB decision as an extra clock | never strong enough in training to be chosen; the book is unchanged | rejected |
+
 ## What the screens say
 
 Bars alone carry no tradable information for Treasury futures at 5 to 60 minutes. That agrees with
